@@ -827,6 +827,8 @@ public final class LegacyJarTransformer {
         int bridgeMethods = 0;
         int livingCasts = 0;
         for (ClassNode node : nodes.values()) {
+            // first: the fixes match the mod's own instructions, and what they insert is linked like the rest
+            result.notes.addAll(org.kylepitcock.legacyconnector.loader.transform.compat.PortFixes.apply(node, version));
             if (LegacyAsmVisitorApi.upgrade(node)) result.compatRedirects++;
             result.compatRedirects += JavaCompatRedirects.apply(node);
             int superWrappers = SuperWrappers.apply(node);
@@ -851,6 +853,11 @@ public final class LegacyJarTransformer {
             org.kylepitcock.legacyconnector.loader.transform.compat.BuildCraftChestPairing.apply(node, version);
             if (org.kylepitcock.legacyconnector.loader.transform.compat.Ic2MinerDepth.apply(node, version) > 0) result.notes.add("The mining machine digs down to the bottom of the world, not only to y=0");
             org.kylepitcock.legacyconnector.loader.transform.compat.AtumKilnRecipeIds.apply(node, version);
+            if (org.kylepitcock.legacyconnector.loader.transform.compat.ArcaneTableMerge.apply(node, version) > 0) result.notes.add(org.kylepitcock.legacyconnector.loader.transform.compat.ArcaneTableMerge.NOTE);
+            if (org.kylepitcock.legacyconnector.loader.transform.compat.WarpPoolMerge.apply(node, version) > 0) result.notes.add(org.kylepitcock.legacyconnector.loader.transform.compat.WarpPoolMerge.NOTE);
+            if (org.kylepitcock.legacyconnector.loader.transform.compat.FluxScrubberLink.apply(node, version) > 0) result.notes.add(org.kylepitcock.legacyconnector.loader.transform.compat.FluxScrubberLink.NOTE);
+            if (org.kylepitcock.legacyconnector.loader.transform.compat.ResearchSyncHooks.apply(node, version) > 0) result.notes.add(org.kylepitcock.legacyconnector.loader.transform.compat.ResearchSyncHooks.NOTE);
+            if (org.kylepitcock.legacyconnector.loader.transform.compat.CrucibleInfusionMerge.apply(node, version) > 0) result.notes.add(org.kylepitcock.legacyconnector.loader.transform.compat.CrucibleInfusionMerge.NOTE);
             org.kylepitcock.legacyconnector.loader.transform.compat.MagicBeesRailcraftRemaps1122.apply(node);
             org.kylepitcock.legacyconnector.loader.transform.compat.RailcraftOriginalCertificate.apply(node, version);
             org.kylepitcock.legacyconnector.loader.transform.compat.AoaParticleAtlas1122.apply(node, version);

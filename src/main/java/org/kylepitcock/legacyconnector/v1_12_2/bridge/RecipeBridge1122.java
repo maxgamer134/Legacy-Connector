@@ -227,7 +227,7 @@ public final class RecipeBridge1122 {
     }
 
     private static JsonElement result(ItemStack output) {
-        net.minecraft.world.item.ItemStack modern = Stacks1122.toModern(output).copy();
+        net.minecraft.world.item.ItemStack modern = org.kylepitcock.legacyconnector.core.VersionTwins.result(Stacks1122.toModern(output).copy());
         if (modern.isEmpty()) throw new IllegalArgumentException("empty result");
         if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
         var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
@@ -272,6 +272,7 @@ public final class RecipeBridge1122 {
             var twin = TwinOres1122.deepslateForm(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id)));
             if (twin != null) ids.add(BuiltInRegistries.ITEM.getKey(twin).toString());
         }
+        org.kylepitcock.legacyconnector.core.VersionTwins.widen(ids); // the same item of the mod's other legacy version
         if (ids.isEmpty()) return null;
         if (ids.size() == 1) {
             JsonObject j = new JsonObject();

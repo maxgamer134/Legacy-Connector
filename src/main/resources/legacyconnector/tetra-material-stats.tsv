@@ -1,0 +1,289 @@
+# Hand-tuned stats of the Tetra materials Legacy Connector generates (compat/tetra). Every value was picked by hand;
+# the method, the reference scale and the recipe research behind each row are in docs/wiki/Tetra-Material-Tuning.md.
+#
+# Rule: a material's tier follows the CHEAPEST way to make or get its item, across every mod in the pack (all recipes,
+# machines, rituals, trades, drops and ore generation), not the stats its own mod gave it. Ranks (column "route"):
+#   R1 overworld common / furnace or basic loss-free alloy    competes with iron       ttir iron (stone if soft), hammer wood
+#   R2 uncommon ore, a basic machine, early magic             iron..amethyst          ttir iron,   hammer gold
+#   R3 Nether / early mod dimension / rare ore / mid chain    competes with diamond   ttir diamond (iron if weak), hammer stone
+#   R4 mid-late chain, boss-gated area, mid-late magic        rivals netherite        ttir diamond, hammer stone
+#   R5 late game                                              far past it             ttir netherite, hammer iron
+#   R6 endgame (final dimension, boss-gated last material)    two to three times it    ttir netherite, hammer diamond
+# Caps: durability <= 6500, efficiency <= 17, primary <= 14 (R5: 4000 / 14 / 10); never tetra:maxed_forge_hammer.
+#
+# Columns (tab separated):
+#   key            material key (metal/gem/stone name as the generator names it), or, for hides, scales, fibres, fabrics, bones and rods, the
+#                  ITEM ID of the tetra-extra-materials.tsv row (contains ':'; the generated key is that item's path, or
+#                  namespace_path when two items share a path)
+#   category       Tetra folder: metal, gem, stone, skin, scale, fibre, fabric, bone, rod, wood (rods get JSON category misc, as Tetra's own)
+#                  (a key may list several item ids, ',' separated, as its tetra-extra-materials.tsv row does)
+#   primary secondary tertiary durability integrityCost integrityGain magicCapacity   Tetra material fields, as written to the JSON
+#   toolLevel      a tier id (minecraft:iron ...), or - for none (written as 0)
+#   toolEfficiency 0 when toolLevel is -
+#   required       requiredTools as tool:tier, e.g. hammer_dig:minecraft:gold or cut:minecraft:gold; - for none
+#   effects        name=level or name=level/strength, ';' separated; - for none. Keys exist in Tetra (ItemEffect) or the layer
+#                  (TetraTraits: frostbite irradiated smiting vampiric jagged stonebound regenerating prosperous; EnergizedTools: energized)
+#   improvements   name=level, ';' separated (Tetra: workable, arrested, hollow); - for none
+#   textures       Tetra texture variants, ',' separated, first wins
+#   route          cheapest way to get it, its rank; research details in the wiki page
+#key	category	primary	secondary	tertiary	durability	integrityCost	integrityGain	magicCapacity	toolLevel	toolEfficiency	required	effects	improvements	textures	route
+bronze	metal	5.2	4	2.8	300	1	5	78	minecraft:iron	6	hammer_dig:minecraft:wood	-	-	metal,default	R1: 3 copper + 1 tin -> 4 in a Tinkers smeltery or TE induction smelter (no loss); TF also crafts 4 bronze dust from 3 copper + 1 tin dust; overworld ores; Tinkers bronze 550 uses, more than iron -> top of R1
+steel	metal	5.5	3.8	3.2	380	2	5	84	minecraft:iron	6.8	hammer_dig:minecraft:gold	-	-	metal,default	R1: Artifice smelts an iron ingot into steel in a plain furnace; else R2: TE induction smelter iron + 2 coal dust, or Tinkers melts chainmail
+hsla	metal	5.8	3.4	3.4	520	2	5	78	minecraft:iron	7.2	hammer_dig:minecraft:gold	-	-	metal,default	R2: RotaryCraft blast furnace beside lava (600 C): iron ingot + coal (+ gunpowder, sand by chance), no shaft power
+lead	metal	5	4.8	2	200	1	5	72	minecraft:stone	5	hammer_dig:minecraft:wood	stonebound=1	workable=1	heavy,metal,default	R1: TF lead ore (8 veins of 8, y 10-35), furnace; soft and heavy, TF gave its Tinkers material Stonebound
+silver	metal	5	4	1.8	200	2	5	126	minecraft:iron	8.5	hammer_dig:minecraft:wood	smiting=1	workable=1	shiny,metal,default	R1-R2: TF silver ore (6 veins of 8, y 5-30), furnace; soft precious metal
+nickel	metal	5.4	3.8	3	420	1	5	78	minecraft:iron	6.9	hammer_dig:minecraft:gold	-	-	metal,default	R2: TF nickel (ferrous) ore, uncommon (3 veins of 4, y 5-20), furnace; also 10% byproduct of pulverized iron ore
+invar	metal	5.5	3.6	3.4	520	2	6	78	minecraft:iron	6.8	hammer_dig:minecraft:gold	-	-	metal,default	R2: 2 iron + 1 nickel -> 3 (TF dust crafting, induction smelter or Tinkers); nickel is the uncommon part
+electrum	metal	4.2	4.4	1.6	140	2	4	150	minecraft:stone	12	hammer_dig:minecraft:wood	stabilizing=15;stonebound=1	workable=1	shiny,metal,default	R2: 1 gold + 1 silver -> 2 (TF dust crafting, induction smelter, Tinkers); soft precious alloy like gold; TF's Tinkers electrum: Reinforced I, Stonebound I -> Stonebound
+pig_iron	metal	5.5	3.8	3	400	2	5	90	minecraft:iron	6.8	hammer_dig:minecraft:gold	satiating=1	-	metal,default	R2: Tinkers smeltery alloy, per ingot 1 iron + 1 emerald (640 mB) + 80 mB blood; Tinkers material ability Tasty
+thaumium	metal	5.8	3.6	3.1	560	2	6	144	minecraft:iron	7.8	hammer_dig:minecraft:gold	stabilizing=15	-	shiny,metal,default	R2: Thaumcraft crucible, iron ingot + 4 Praecantatio, research THAUMIUM (early alchemy); Thaumcraft: 'harder than iron', enchants beyond iron (enchantability 22 -> 132)
+manasteel	metal	5.5	3.8	3.1	480	2	6	132	minecraft:iron	7.2	hammer_dig:minecraft:gold	stabilizing=15	-	shiny,metal,default	R2: Botania mana pool, iron ingot + 3000 mana (a pool and a generating flower); Botania enchantability 20 -> 120
+alumite	metal	5.9	3.6	3.2	760	2	6	90	minecraft:iron	7.6	hammer_dig:minecraft:gold	-	-	metal,default	R2: Tinkers smeltery alloy 5 aluminium + 2 iron + 2 obsidian -> 3; aluminium ore overworld, obsidian from lava + water in the smeltery
+abyssalnite	metal	6	3.6	3.2	800	2	6	84	minecraft:iron	7.8	hammer_dig:minecraft:gold	-	-	metal,default	R2: AbyssalCraft abyssalnite ore in the overworld Darklands biomes (y 4-31, iron pick), smelted 1:1; AC's own 1261 uses ignored; Necronomicon: 'stronger than diamonds' -> top of R2 (the route keeps it R2); AbyssalCraft enchantability 13 -> 78
+dark_steel	metal	6	4	3	820	2	5	156	minecraft:iron	7.6	hammer_dig:minecraft:gold	-	-	metal,default	R2 (top): Ender IO alloy smelter, 1 iron ingot + 1 coal dust + 1 obsidian -> 1 (20k RF; a SAG mill or pulverizer for the dust); Ender IO's own 1561 uses / 7 / 25 enchantability -> 150 magic, held to R2 by its cheap route; obsidian in it -> denser than iron. Not generated yet: its ingot is a subtype item (itemAlloy:6), see the wiki
+platinum	metal	6.6	4.8	2.3	1400	2	6	126	minecraft:diamond	9	hammer_dig:minecraft:stone	stabilizing=15	-	shiny,metal,default	R3: TF platinum (shiny) ore, rare (1 sparse vein of 3 per chunk, y 5-30) like diamond; or 10% byproduct of pulverized nickel ore; denser than gold and soft -> density above gold's 4.6, low flexibility
+cobalt	metal	6.4	3.3	3.3	1250	2	7	90	minecraft:diamond	10.5	hammer_dig:minecraft:stone	-	-	metal,default	R3: Tinkers Nether ore (needs a harvest-4 Tinkers pick: alumite, steel), melted in a smeltery or a pyrotheum induction smelter; Tinkers Reinforced II (20% less wear) -> durability
+ardite	metal	6.8	4.4	2.8	1000	2	7	78	minecraft:diamond	8	hammer_dig:minecraft:stone	stonebound=1	-	heavy,metal,default	R3: Tinkers Nether ore, same gates as cobalt; Tinkers material Stonebound II
+titanium	metal	6.5	2.7	3.8	1450	2	7	78	minecraft:diamond	9.2	hammer_dig:minecraft:stone	-	-	shiny,metal,default	R3: Mariculture: rutile (ocean-floor limestone) + magnesium alloyed in the crucible furnace at 1662 C; a mid machine chain
+thauminite	metal	6	3.6	3.3	780	2	6	150	minecraft:iron	8	hammer_dig:minecraft:gold	stabilizing=20	-	shiny,metal,default	R2 (top): Thaumic Bases crucible, 1 thaumium ingot + 1 of each primal + 8 Vitreus + 2 Fabrico -> 8 nuggets (9 make an ingot); research TB.Thauminite right after TB.THAUMIUM; TB's own tools 3 / 974 / 7 / 2.8 / 15; Thaumic Bases: vis storage 'not that much better than its predecessor' -> as thaumium
+shadow	metal	5.8	3.5	3.1	620	2	6	168	minecraft:iron	8	hammer_dig:minecraft:gold	stabilizing=15	-	shiny,metal,default	R2: Tainted Magic shadow metal (ingotShadow): Thaumcraft crucible, iron ingot + 3 Tenebrae + 7 Metallum + 2 Praecantatio; research SHADOWMETAL, child of the auto-unlocked TAINTEDMAGIC entry; TM's own 3 / 2500 / 17 / 6 / 30 ignored; Tainted Magic tool material enchantability 30 -> magic cap 150
+void	metal	6.6	3.3	3.5	950	2	7	114	minecraft:diamond	9.2	hammer_dig:minecraft:stone	regenerating=1	-	shiny,metal,default	R3: Thaumcraft void metal (ingotVoid): crucible void seed (seeds + 8 Tenebrae + 8 Vacuos + 2 Alienis) + 8 Metallum; research VOIDMETAL needs THAUMIUM and the warp-gated ELDRITCHMINOR; TC's own 4 / 150 / 8 / 3 / 10, self-repairing; Thaumcraft: 'all but the most devastating damage soon repairs itself' -> Regenerating (was Stabilizing); Thaumcraft: 'isn't as easy to enchant as thaumium, but still compares favorably to ... iron' -> magic between iron 84 and thaumium 132
+liquified_coralium	metal	6.6	3.2	3.3	1500	2	7	96	minecraft:diamond	9.2	hammer_dig:minecraft:stone	-	-	metal,default	R3: AbyssalCraft refined coralium ingot: liquified coralium ore smelted 1:1, Abyssal Wasteland only (Gateway Key), needs an abyssalnite pick
+manyullyn	metal	7.6	3.2	3.6	1900	2	8	96	minecraft:diamond	9.6	hammer_dig:minecraft:stone	-	-	heavy,metal,default	R3-R4: Tinkers smeltery alloy 1 cobalt + 1 ardite -> 1: two Nether ingots per ingot
+enderium	metal	7.6	3	3.6	2400	2	8	120	minecraft:diamond	10.8	hammer_dig:minecraft:stone	janking=2/0.01	-	metal,default	R4: TF enderium dust (2 tin + silver + platinum dust + 1000 mB resonant ender = 4 ender pearls) -> 4, then induction smelter with pyrotheum (Nether blaze)
+mithril	metal	7.8	2.4	4	2500	2	9	108	minecraft:diamond	11	hammer_dig:minecraft:stone	-	-	shiny,metal,default	R4: LOTR mithril ore deep in the Misty Mountains (~1 vein per 4 chunks, y 0-16), smelts only in a Dwarven Forge; or dwarven-mine chests. TF mithril ore never generates
+elven_elementium	metal	7	3.4	3.4	1700	2	8	150	minecraft:diamond	10	hammer_dig:minecraft:stone	stabilizing=20	-	shiny,metal,default	R4: Botania elven trade, 2 manasteel -> 1, after opening the Alfheim portal (core needs terrasteel, 75k mana); Botania: durability 'about half of that of diamond' -> below the R4 band; Botania enchantability 20, as manasteel -> 120
+terrasteel	metal	8	3.4	3.6	2500	2	9	180	minecraft:diamond	10.8	hammer_dig:minecraft:stone	stabilizing=25	-	shiny,metal,default	R4: Botania terrestrial agglomeration plate (or Alfheim mana infuser): manasteel + mana pearl + mana diamond + 500k mana; Botania enchantability 26 -> 150 (cap)
+dreadium	metal	7.8	3.2	3.6	2300	2	8	108	minecraft:diamond	10.6	hammer_dig:minecraft:stone	-	-	heavy,metal,default	R4: AbyssalCraft Dreadlands (Asorah boss, 10k PE ritual): dreadshards from Dreadlands mobs and chests, 1 shard -> 1 ingot in the Transmutator; AbyssalCraft enchantability 15 -> 90
+ethaxium	metal	10	3	4	4000	2	9	150	minecraft:netherite	13	hammer_dig:minecraft:iron	unbreaking=1	-	heavy,metal,default	R5: AbyssalCraft: End stone -> ethaxium in the Transmutator, smelt to bricks, 8 bricks + life crystal (crystallizer, Dreadlands) -> 1 ingot; Necronomicon: 'extremely hard', 'almost indestructible' -> top of R5; AbyssalCraft enchantability 20 -> 120
+elvorium	metal	9	3.2	3.8	3100	2	9	200	minecraft:netherite	12.5	hammer_dig:minecraft:iron	stabilizing=30	-	shiny,metal,default	R5: Alfheim mana infuser: elementium + pixie dust + dragonstone + 500k mana; Alfheim: 'as strong as terrasteel' -> R5 floor
+gelid_enderium	metal	9.5	2.9	3.9	3400	2	9	126	minecraft:netherite	14	hammer_dig:minecraft:iron	energized=2	-	metal,default	R5: Redstone Armory: enderium ingot filled with 1000 mB cryotheum in a transposer; its own tools were unbreakable flux tools -> energized only
+mauftrium	metal	14	2.9	4.5	6000	2	11	240	minecraft:netherite	17	hammer_dig:minecraft:diamond	stabilizing=40;armorPenetration=30	-	shiny,metal,default	R6: Alfheim mana infuser: gaia ingot + Muspelheim + Niflheim power ingots + 1M mana (Gaia Guardian, Flugel, Surtr, Thrym bosses)
+eezo	metal	5.4	5	2.8	360	2	5	78	minecraft:iron	7.6	hammer_dig:minecraft:gold	-	-	heavy,metal,default	R2: TAIGA eezo ore just above bedrock (y 0-10, 3 tries a chunk, overworld and other dimensions; harvest 4 = a diamond pick here), melted in a Tinkers smeltery (no furnace recipe); its own 50 uses / speed 23 crafting material ignored; Superheavy trait (over 9000) -> high density
+terrax	metal	5.8	3.8	3.1	700	2	6	84	minecraft:iron	7	hammer_dig:minecraft:gold	-	-	heavy,metal,default	R2 (top): smeltery alloy 1 karmesine + 1 ovium + 1 jauxum -> 2; the three TAIGA ores replace overworld andesite, diorite and granite (8 tries each)
+tiberium	metal	5.9	3	2.8	850	2	6	90	minecraft:iron	8.5	hammer_dig:minecraft:stone	-	-	shiny,metal,default	R3 (low): TAIGA tiberium ore, Nether, common (15 tries, y 32-128), drops crystals melted in a smeltery; its own 80 uses (crafting material)
+triberium	metal	6.3	3	3	950	2	6	90	minecraft:iron	9	hammer_dig:minecraft:stone	-	-	shiny,metal,default	R3: smeltery alloy 5 tiberium + 1 basalt (or 2 dilithium, overworld biome ore) -> 1
+meteorite	metal	6	4.2	2.9	1350	2	6	72	minecraft:iron	7	hammer_dig:minecraft:stone	-	-	heavy,metal,default	R3 (low): meteorite rock, the shell of TAIGA meteors (overworld and other dimensions, rare): 1 block crafts into 9 ingots, no machine; speed 1.5 crafting material
+prometheum	metal	6.2	3.4	3.1	1150	2	6	102	minecraft:diamond	9.2	hammer_dig:minecraft:stone	-	-	shiny,metal,default	R3: TAIGA prometheum ore, deep Nether (y 0-32, 18 tries of 2-4), smeltery
+ignitz	metal	6.3	3.4	3.1	1050	2	7	108	minecraft:diamond	9.2	hammer_dig:minecraft:stone	-	-	shiny,metal,default	R3: smeltery alloy 2 ardite + 2 terrax + 1 osram -> 2 (ardite and osram are Nether ores; osram only beside lava, 1 try a chunk)
+seismum	metal	6.4	3.8	3.1	1200	2	7	84	minecraft:diamond	8	hammer_dig:minecraft:stone	-	-	heavy,metal,default	R3: smeltery alloy 4 obsidian + 2 triberium + 1 eezo -> 4
+tritonite	metal	6.6	3.6	3.3	1250	2	7	90	minecraft:diamond	8.4	hammer_dig:minecraft:stone	-	-	metal,default	R3: smeltery alloy 3 cobalt + 2 terrax -> 2
+valyrium	metal	6.6	3.3	3.4	1350	2	7	96	minecraft:diamond	9	hammer_dig:minecraft:stone	-	-	metal,default	R3: TAIGA valyrium ore, Nether, rare (10 tries of 2-4, y 0-128), smeltery
+duranite	metal	6.4	3.4	3.5	1500	2	7	84	minecraft:diamond	8	hammer_dig:minecraft:stone	intuit=1	-	heavy,metal,default	R3: core of TAIGA meteors (overworld and other dimensions, about 1 meteor try a chunk), smeltery; its Analysing trait (more XP) -> intuit
+vibranium	metal	6.9	3.2	3.6	1600	2	7	96	minecraft:diamond	9.8	hammer_dig:minecraft:stone	-	-	metal,default	R3 (top): TAIGA overworld ore, stone y 0-64 in hills, ice, mesa and desert biomes (8 tries) and 1 try in 15 chunks anywhere; smeltery. TAIGA's top-tier stats ignored: harvest 7 is a diamond pick here, no gate
+aurorium	metal	7	3.4	3.2	1800	2	7	144	minecraft:diamond	9.5	hammer_dig:minecraft:stone	regenerating=1	-	shiny,metal,default	R4 (low): TAIGA End ore (end stone y 32-48, 10 tries of 2-4), smeltery; the End needs a stronghold and eyes of ender (Nether blaze); Arcane trait; Arcane repairs the tool at night -> Regenerating (was Stabilizing by the name)
+palladium	metal	7.1	3.4	3.4	1850	2	7	114	minecraft:diamond	9.8	hammer_dig:minecraft:stone	-	-	shiny,metal,default	R4 (low): TAIGA End ore (end stone y 48-64, 10 tries of 2-4), smeltery
+lumix	metal	7	3.3	3.3	1850	2	7	150	minecraft:diamond	10	hammer_dig:minecraft:stone	-	-	shiny,metal,default	R4: smeltery alloy 1 palladium + 1 terrax -> 1
+astrium	metal	7.3	3.2	3.4	1950	2	8	132	minecraft:diamond	10	hammer_dig:minecraft:stone	-	-	shiny,metal,default	R4: smeltery alloy 3 terrax + 2 aurorium -> 2
+fractum	metal	7.6	3.2	3.4	2000	2	7	108	minecraft:diamond	10	hammer_dig:minecraft:stone	-	-	metal,default	R4: smeltery alloy 3 triberium + 3 obsidian + 1 abyssum (End ore at the islands' underside) -> 2
+uru	metal	7.4	3.5	3.5	2100	2	8	102	minecraft:diamond	9.6	hammer_dig:minecraft:stone	-	-	metal,default	R4: TAIGA End: the uru core of obsidiorite cubes (1 try a chunk), smeltery
+violium	metal	7.2	3.6	3.4	2050	2	7	150	minecraft:diamond	9.6	hammer_dig:minecraft:stone	regenerating=1	-	shiny,metal,default	R4: smeltery alloy 3 aurorium + 2 ardite -> 2; Arcane trait; Arcane repairs the tool at night -> Regenerating (was Stabilizing by the name)
+niob	metal	7.2	3.4	3.4	2150	2	8	114	minecraft:diamond	10	hammer_dig:minecraft:stone	-	-	metal,default	R4: smeltery alloy 3 palladium + 1 duranite + 1 osram -> 3; Reviving trait; Reviving makes killed enemies revive (no Tetra match), so no effect
+proxii	metal	7.7	3.4	3.5	2200	2	8	102	minecraft:diamond	10.2	hammer_dig:minecraft:stone	-	-	metal,default	R4: smeltery alloy 3 prometheum + 3 palladium + 1 eezo -> 3
+dyonite	metal	7.9	3.2	3.6	2300	2	8	102	minecraft:diamond	10.4	hammer_dig:minecraft:stone	-	-	metal,default	R4 (top): smeltery alloy 3 triberium (or 12 tiberium) + 1 fractum + 1 seismum + 1 osram -> 3
+imperomite	metal	7.7	3.8	3.6	2350	2	8	96	minecraft:diamond	10.2	hammer_dig:minecraft:stone	-	-	heavy,metal,default	R4 (top): smeltery alloy 3 duranite + 1 prometheum + 1 abyssum -> 2
+yrdeen	metal	8	3.2	3.6	2400	2	8	102	minecraft:diamond	10.6	hammer_dig:minecraft:stone	regenerating=1	-	metal,default	R4 (top): smeltery alloy 3 uru + 3 valyrium + 1 osram (or eezo, or abyssum) -> 3; Naturebound trait: repairs the tool -> Regenerating
+iridium	metal	9.2	5	2.6	3600	2	8	108	minecraft:netherite	11.5	hammer_dig:minecraft:iron	-	-	heavy,metal,default	R5 (assumed): PlusTiC iridium, bound to ingotIridium; no jar in this pack registers that name (Alfheim, Minechem, RotaryCraft only read it), so its source is unknown; ranked like IC2/GregTech iridium, a late rare metal; PlusTiC traits Dense (wears slower) -> Unbreaking, and Alien; densest metal, brittle -> high density, low flexibility; Dense as durability, not Unbreaking (Tetra Unbreaking I skips half the wear per part)
+mirion	metal	9	3.4	3.8	3000	2	9	190	minecraft:netherite	12	hammer_dig:minecraft:iron	stabilizing=30	-	shiny,metal,default	R5 (low): PlusTiC smeltery alloy, per ingot 1/4 ingot each of terrasteel, manasteel, elementium (both R4) and cobalt + 250 mB glass; Mana/Mirabile traits
+nucleum	metal	9.5	3.2	3.8	3300	2	9	120	minecraft:netherite	12.5	hammer_dig:minecraft:iron	irradiated=2	-	shiny,metal,default	R5: alloy of R4 alloys: 3 proxii + 1 abyssum + 1 osram -> 3 (or 3 imperomite + osram + eezo, or 3 niob + eezo + abyssum); Decay/Mutate traits -> irradiated
+solarium	metal	10	5.2	4	3800	2	9	132	minecraft:netherite	13	hammer_dig:minecraft:iron	crushing=4	-	heavy,metal,default	R5 (top): smeltery alloy 2 valyrium + 2 uru + 1 nucleum -> 2; Crushing trait; Superheavy -> high density and Tetra Crushing for the heavy blow (TAIGA's own Crushing is a mining-drop trait)
+nihilite	metal	12	3.4	4.2	5000	2	10	180	minecraft:netherite	15	hammer_dig:minecraft:diamond	-	-	shiny,metal,default	R6: smeltery alloy 1 vibranium + 1 solarium -> 1
+adamant	metal	14	3.2	4.5	6500	2	11	150	minecraft:netherite	16.5	hammer_dig:minecraft:diamond	-	-	shiny,metal,default	R6: smeltery alloy 1 vibranium + 1 solarium + 3 iox -> 3 (iox: 2 eezo + 2 abyssum + 2 osram + 9 obsidiorite -> 1); TAIGA's last metal
+coralium	gem	5.2	2.6	0	850	2	2	78	minecraft:iron	7	hammer_dig:minecraft:stone	-	arrested=0	shiny,crude	R1: AbyssalCraft coralium ore, overworld swamps and oceans below y 40, 1-3 gems per ore, iron pick; the gem has no tool material of its own
+azurite	gem	5.8	2.7	0	1050	2	2	162	minecraft:iron	8.5	hammer_dig:minecraft:stone	intuit=1	arrested=0	shiny,crude	R3: Shadow World ore in the Shadow dimension (lapis-block portal); its own tool enchantability 25; Shadow World enchantability 25 -> 150
+umarite	gem	6.4	2.8	0	1600	2	2	90	minecraft:diamond	8.4	hammer_dig:minecraft:stone	-	arrested=0	shiny,crude	R3: Shadow World ore in the Shadow dimension (cave-wall generator, common there); its own 4000 uses / harvest 10 ignored; Shadow World enchantability 14 -> 84
+bloodstone	gem	6.1	2.8	0	1200	2	2	108	minecraft:iron	7.8	hammer_dig:minecraft:stone	vampiric=1	arrested=0	shiny,crude	R3: Shadow World: only dwarf trades (2 shadow coins) and dwarf-house loot - its ore generator places azurite by mistake; Shadow World BLOOD enchantability 16 -> 96; GEM: the Blood Stone item is a polished red gem dropped by its ore, like azurite and umarite (was stone only because of its name)
+basalt	stone	5	4.2	0	520	1	4	84	minecraft:iron	5.8	hammer_dig:minecraft:gold	-	-	grainy,crude,default	R2: TAIGA basalt block (beside overworld lava below y 64, 12 tries) melted and cast in a smeltery; its own 200 uses, Softy trait
+obsidiorite	stone	6.3	5.2	0	1300	1	4	84	minecraft:iron	8	hammer_dig:minecraft:stone	-	arrested=0	grainy,crude,default	R3: smeltery alloy 1 meteorite + 1 obsidian -> 1 (cheaper than the End cubes' shell, 1 block -> 9); TAIGA's own 1500 uses, speed 0.5; obsidian alloy -> Arrested as Tetra's obsidian
+natura:imp_leather	skin	3.4	1.8	4.8	320	1	5	99	-	0	cut:minecraft:gold	-	-	skin,crude,default	R2 (extra rank 1): Natura imps, Nether, always 2-6, groups of 8-12, breedable
+eternalfrost:pelt	skin	3.4	1.8	5	310	1	5	105	-	0	cut:minecraft:gold	-	-	skin,crude,default	R2 (1): Eternal Frost (Freezer dimension) mobs such as the Fury Boar; no recipe
+eternalfrost:stitched_fur	skin	3.8	1.8	5.3	400	1	6	108	-	0	cut:minecraft:gold	-	-	skin,crude,default	R2 (1): rough wool + pelt + 2 string -> 2; rough wool from 4 pelts or a mammoth
+abyssalcraft:skin	skin	4.8	1.6	5	750	1	7	126	-	0	cut:minecraft:stone	-	-	skin,crude,default	R3 (2): 8 coralium-plagued flesh + Essence of the Abyssal Wasteland (drain staff, 5000 PE ritual); metas 1-2 (Dreadlands, Omothol) cost more
+candycraftmod:cranfish_scale	scale	4.1	1.4	3.4	300	1	5	99	-	0	cut:minecraft:gold	-	-	scale,skin,crude,default	R2 (1): CandyCraft Cranfish (Candy dimension), 0-2 per fish; 6-8 in Kingslime dungeon chests
+artifice:plaited_string	fibre	1.2	0.9	3.5	340	1	4	93	-	0	cut:minecraft:wood	-	-	crude,default	R1 (0): 3 string crafted diagonally -> 1
+chromaticraft:nature_fiber	fibre	1	0.8	3.2	260	1	4	108	-	0	cut:minecraft:wood	-	-	crude,default	R1 (0): breaking Flowivy (overworld mountain biomes) always drops one; the casting table only uses it
+rarm:flux_string	fibre	1.3	0.7	3.4	560	1	5	108	-	0	cut:minecraft:wood	-	-	crude,default	R2 (1-2) if obtainable: transposer, string + 200 mB destabilized redstone. NOT OBTAINABLE as shipped: RArm checks isModLoaded("Thermal Expansion")
+mna:infused_silk	fabric	1.2	0.7	5.4	520	1	5	132	-	0	cut:minecraft:wood	-	-	crude,default	R2 (1): Mana and Artifice manaweaving tier 1: wool + string + minor focus; base of all MnA cloth; fabric now (Tetra wool scale, tertiary 5 + rank)
+mna:infused_thread	fibre	1.4	0.7	3.7	640	1	5	138	-	0	cut:minecraft:wood	-	-	crude,default	R2 (1-2): manaweaving tier 2: infused silk + vinteum dust (made from silk, never cheaper)
+mna:runic_silk	fabric	1.5	0.6	5.8	1150	1	7	159	-	0	cut:minecraft:stone	stabilizing=15	-	crude,default	R3 (2): manaweaving tier 3: infused silk + 2 metal ritual runes; fabric now (Tetra wool scale, tertiary 5 + rank)
+magichem:chromatic_silk	fabric	1.8	0.4	6.5	2600	2	9	210	-	0	cut:minecraft:stone	stabilizing=30	-	crude,default	R5 (4): MnA manaweaving tier 5: infused bolt (12 infused silk) + stardust + moonshine, after a Magichem tier-4 step; fabric now (Tetra wool scale, tertiary 5 + rank)
+magichem:auroral_silk	fabric	2.2	0.2	7.5	5000	2	11	280	-	0	cut:minecraft:iron	stabilizing=45	-	crude,default	R6 (4+): Magichem sublimation tier 5: all 12 dyed chromatic silks + admixtures; fabric now (Tetra wool scale, tertiary 5 + rank)
+abyssalcraft:cloth	fabric	1	0.8	5.1	260	1	4	96	-	0	cut:minecraft:wood	-	-	crude,default	R1 (0): AbyssalCraft washcloth, wool + cobweb (cleans dirty plates); wool with spider silk, barely past wool
+tconstruct:silky_cloth	fabric	1.1	0.7	5.3	320	1	5	105	-	0	cut:minecraft:wood	-	-	crude,default	R1 (0-1): Tinkers 1.7.10, 8 string around a gold nugget (or a lava crystal); TinkerTools recipe read
+thaumcraft:enchanted_fabric	fabric	1.2	0.7	5.4	520	1	5	144	-	0	cut:minecraft:wood	-	-	crude,default	R2 (1): Thaumcraft 4 arcane worktable, research ENCHFABRIC (early): spider silk and wool infused with primal vis; cloth of the vis-discount robes; Thaumcraft magic -> 132 like thauminite
+thaumcraft:fabric	fabric	1.2	0.7	5.4	520	1	5	144	-	0	cut:minecraft:wood	-	-	crude,default	R2 (1): Thaumcraft 6 enchanted fabric, arcane workbench (string + wool + vis), as Thaumcraft 4
+botania:manaweave_cloth	fabric	1.2	0.7	5.5	560	1	6	132	-	0	cut:minecraft:wood	-	-	crude,default	R2 (1): Botania, string made manaweave thread in a mana pool, woven into cloth; "powerful ties to the primal energies" of mana (lexicon); Botania magic 120 as manasteel
+abyssalcraft:dreadcloth	fabric	1.4	0.7	5.5	1250	1	6	108	-	0	cut:minecraft:stone	-	-	crude,default	R3 (2): AbyssalCraft, dread fragments (Dreadlands mobs, behind the Asorah gateway key) + string + leather (Necronomicon); cloth of the dreadium samurai armor
+taintedmagic:crimson_stained_cloth	fabric	1.4	0.6	5.6	1150	1	7	156	-	0	cut:minecraft:stone	-	-	crude,default	R3 (2): Tainted Magic, enchanted fabric stained with crimson blood (Crimson Cult, Thaumcraft eldritch line); its caps 7% vis discount over enchanted cloth
+taintedmagic:shadow_imbued_cloth	fabric	1.4	0.6	5.6	1200	1	7	165	-	0	cut:minecraft:stone	-	-	crude,default	R3 (2): Tainted Magic, enchanted fabric + shadow metal (Thaumcraft crucible line); caps 7% vis discount
+thaumicbases:bloody_enchanted_fabric	fabric	1.4	0.6	5.6	1100	1	7	150	-	0	cut:minecraft:stone	-	-	crude,default	R3 (low, 2): Thaumic Bases, enchanted fabric with blood; "does not lose its properties", armor material
+thaumicbases:void_cloth	fabric	1.5	0.6	5.8	1400	2	7	168	-	0	cut:minecraft:stone	-	-	crude,default	R3 (top, 2-3): Thaumic Bases, enchanted fabric with void (void metal line: void seed in the crucible)
+witchery:woven_cruor	fabric	1.4	0.6	5.6	1150	1	7	144	-	0	cut:minecraft:stone	-	-	crude,default	R3 (2): Witchery blood-woven cloth (spinning wheel, mid Witchery); recipe not read in full
+thaumictinkerer:ichorcloth	fabric	2.2	0.2	7.5	5000	2	11	260	-	0	cut:minecraft:iron	stabilizing=40	-	crude,default	R6 (4): Thaumic Tinkerer, enchanted fabric + ichor (Kami: Ichor from a Thaumcraft endgame ritual); its robes are "completely unbreakable" -> durability at the cloth top (no Unbreaking, see the wiki)
+tconstruct:necrotic_bone	bone	5.8	1.9	4.4	400	1	5	114	minecraft:stone	5.5	hammer_dig:minecraft:gold	vampiric=1	-	bone,crude	R2 (1): wither skeletons (Nether fortresses), 20% (50% at Looting III), player kills; Tinkers Necrotic modifier = life steal
+eternalfrost:mammoth_tusk	bone	6	2.2	4	560	1	6	129	minecraft:stone	5.8	hammer_dig:minecraft:gold	-	-	bone,crude	R2 (1): Eternal Frost mammoths (Freezer dimension) always drop one
+thermalfoundation:blizz_rod	rod	5	0.4	1.2	140	2	7	111	-	0	hammer_dig:minecraft:wood	frostbite=1	-	metal,default	R1 (0): blizzes (cold, snowy overworld biomes), 0-1 per kill like blaze rods
+thermalfoundation:blitz_rod	rod	5	0.4	1.2	130	2	7	114	-	0	hammer_dig:minecraft:wood	stun=8/1	-	metal,default	R1 (0): blitzes (plains, sandy biomes), 0-1 per kill
+thermalfoundation:basalz_rod	rod	5	0.5	1.2	170	2	7	108	-	0	hammer_dig:minecraft:wood	crushing=1	-	metal,default	R1 (0): basalzes (mountain, wasteland biomes), 0-1 per kill
+eternalfrost:glace_rod	rod	5.2	0.4	1.4	220	2	8	114	-	0	hammer_dig:minecraft:wood	frostbite=1	-	metal,default	R2 (1): an Ice Oven smelts a blaze rod into it (Nether + Freezer frozen cobble); the Glace mob never spawns (spawner name mismatch)
+redstonearsenal:obsidian_rod	rod	5.3	0.6	1.5	350	2	7	102	-	0	hammer_dig:minecraft:gold	-	arrested=0	crude,default	R2 (1): 2 obsidian dust (pulverizer, 1 obsidian -> 4) + blaze powder; obsidian -> Arrested as Tetra's obsidian
+hardcoreenderexpansion:obsidian_rod	rod	5.6	0.6	1.7	600	2	8	108	-	0	hammer_dig:minecraft:stone	-	arrested=0	crude,default	R3 (2): 2 obsidian fragments from Ender Guardians (0-3) or Enchanted Island laboratory chests, HEE's End; obsidian -> Arrested as Tetra's obsidian
+redstonearsenal:flux_infused_obsidian_rod	rod	6	0.5	1.8	900	2	9	120	-	0	hammer_dig:minecraft:stone	energized=1	arrested=0	metal,default	R3 (2): obsidian rod + 2 flux crystals (diamond filled with destabilized redstone in a transposer); Redstone Arsenal flux tool rod; obsidian -> Arrested as Tetra's obsidian
+rarm:gelid_rod	rod	7	0.4	2.4	1800	2	10	138	-	0	hammer_dig:minecraft:iron	energized=2	-	metal,default	R4 (3) if obtainable: flux-infused rod + 2 gelid gems (cryotheum). NOT OBTAINABLE as shipped: RArm checks isModLoaded("Thermal Expansion")
+thaumcraft:reed_rod	rod	5.2	0.2	2.5	300	2	8	156	-	0	hammer_dig:minecraft:gold	stabilizing=15	hollow=0	crude,default	R3 (2): Thaumcraft infusion (INFUSION research): sugar cane + 2 air shards + ~24 essentia; wand core capacity 75; a hollow reed -> Hollow as Tetra's bamboo
+thaumcraft:blazing_rod	rod	5.4	0.4	2.2	340	2	8	156	-	0	hammer_dig:minecraft:gold	stabilizing=15	-	metal,default	R3 (2): infusion of a blaze rod + 2 fire shards + ~24 essentia; capacity 75
+thaumcraft:obsidian_rod	rod	5.4	0.5	2.2	420	2	8	150	-	0	hammer_dig:minecraft:gold	stabilizing=15	arrested=0	metal,default	R3 (2): infusion of obsidian + 2 earth shards + ~24 essentia; capacity 75; obsidian -> Arrested as Tetra's obsidian
+thaumcraft:icy_rod	rod	5.2	0.4	2.2	320	2	8	162	-	0	hammer_dig:minecraft:gold	stabilizing=15	-	metal,default	R3 (2): infusion of ice + 2 water shards + ~24 essentia; capacity 75
+thaumcraft:quartz_rod	rod	5.4	0.4	2.2	340	2	8	159	-	0	hammer_dig:minecraft:gold	stabilizing=15	-	metal,default	R3 (2): infusion of nether quartz + 2 order shards + ~24 essentia; capacity 75
+thaumcraft:bone_rod	rod	5.4	0.4	2.4	360	2	8	153	-	0	hammer_dig:minecraft:gold	stabilizing=15	-	crude,default	R3 (2): infusion of a bone + 2 entropy shards + ~24 essentia (adds 1 warp); capacity 75
+thaumcraft:silverwood_rod	rod	6.5	0.2	3	1200	2	10	216	-	0	hammer_dig:minecraft:stone	stabilizing=30	-	crude,default	R4 (3): infusion of a silverwood log (rare magical tree) + all 7 shards + ~63 essentia; capacity 100, the best core
+# --- more compat (2026-12-11): woods, stones, gems without a tool material of their own, more hides, bones and fibres
+natura:planks	wood	3.2	1.7	6.2	75	1	4	93	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Natura eucalyptus trees in overworld plains; saplings regrow it
+natura:sakura_planks	wood	3.1	1.4	7	70	1	4	105	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Natura sakura trees, overworld forests; light wood like Tetra's cherry
+natura:hopseed_planks	wood	3	1.5	6.5	64	1	4	96	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Natura hopseed, a bush tree; thin trunks
+natura:redwood_planks	wood	3.5	1.9	5.8	105	1	5	87	minecraft:wood	2.6	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Natura redwood, huge trees in overworld plains; heartwood, sturdier than oak
+natura:maple_planks	wood	3.4	1.7	6.3	85	1	4	92	minecraft:wood	2.3	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Natura maple, overworld forests; a hardwood
+natura:silverbell_planks	wood	3.1	1.5	6.8	74	1	4	111	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Natura silverbell, overworld forests; pale wood
+natura:amaranth_planks	wood	3.9	2	5.8	115	1	5	88	minecraft:wood	2.8	axe_dig:minecraft:stone	-	-	crude,wooden	R1: Natura amaranth (purpleheart), jungles; a dense hardwood
+natura:tigerwood_planks	wood	3.7	1.8	6.3	100	1	5	92	minecraft:wood	2.7	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Natura tigerwood, jungles; striped hardwood
+natura:willow_planks	wood	2.8	1.2	7.8	64	1	4	102	minecraft:wood	2.1	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Natura willow, swamps; soft and flexible
+natura:ghostwood_planks	wood	3.9	1.2	9	180	1	6	114	minecraft:gold	4.8	axe_dig:minecraft:stone	-	-	crude,wooden	R3: Natura ghostwood, pale Nether trees; Natura's ghostwood tools are wood tier but light (fletching wood)
+natura:bloodwood_planks	wood	5.2	2.4	7.8	350	2	6	132	minecraft:iron	6	axe_dig:minecraft:stone	-	-	crude,wooden	R3: Natura bloodwood, hanging under the Nether ceiling, fireproof; Natura's own bloodwood tools: harvest 3, 350 uses, speed 7, enchantability 24 -> the best wood here
+natura:darkwood_planks	wood	4.5	2.1	7.6	200	2	5	99	minecraft:gold	4.6	axe_dig:minecraft:stone	-	-	crude,wooden	R3: Natura darkwood, Nether forests; Natura's darkwood tools are stone tier
+natura:fusewood_planks	wood	4.8	2.3	7.6	250	2	5	99	minecraft:gold	5.2	axe_dig:minecraft:stone	-	-	crude,wooden	R3: Natura fusewood, Nether; Natura's fusewood tools are iron tier
+witchery:witchwood	wood	3.4	1.7	6.4	80	1	4	117	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Witchery rowan trees grow wild in the overworld; a warding wood in its lore
+witchery:alder_planks	wood	3.3	1.6	6.6	80	1	5	126	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R2: Witchery alder, a sapling mutated with Mutandis; 'bleeds when cut'
+witchery:hawthorn_planks	wood	3.8	1.7	6.4	95	1	5	126	minecraft:wood	2.6	axe_dig:minecraft:wood	-	-	crude,wooden	R2: Witchery hawthorn, a sapling mutated with Mutandis; a thorny hardwood
+abyssalcraft:dltplank	wood	3.5	1.8	6.2	90	1	4	93	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R1: AbyssalCraft Darklands oak, overworld Darklands biomes
+abyssalcraft:dreadplanks	wood	5.5	2.2	8	420	2	6	114	minecraft:gold	6	axe_dig:minecraft:stone	-	-	crude,wooden	R4: AbyssalCraft Dreadlands trees, in the Dreadlands (Asorah boss gate)
+thaumcraft:greatwood_planks,thaumcraft:plank_greatwood	wood	3.8	1.8	6.5	150	1	5	138	minecraft:wood	3.2	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Thaumcraft greatwood, large trees of overworld forests (a sapling regrows it); the wand wood of early Thaumcraft
+thaumcraft:silverwood_planks,thaumcraft:plank_silverwood	wood	4	1.5	7.5	230	2	6	168	minecraft:gold	4.5	axe_dig:minecraft:stone	stabilizing=20	-	crude,wooden	R2: Thaumcraft silverwood, rare trees of magical forests (or a crucible-made sapling); the best wand wood
+taintedmagic:blockwarpwoodplanks	wood	4.6	1.3	8.8	300	2	7	180	minecraft:gold	5.5	axe_dig:minecraft:stone	unstable=20	-	crude,wooden	R3: Tainted Magic warpwood, a silverwood sapling transfigured by a warped fertilizer (research WARPTREE); 'the opposite of a silverwood', corrupt magic -> unstable
+forbiddenmagic:taintplank	wood	3.8	1.3	7.8	130	2	6	132	minecraft:gold	4	axe_dig:minecraft:stone	unstable=15	-	crude,wooden	R2: Forbidden Magic tainted planks from tainted trees of taint biomes; tainted -> unstable
+thaumicbases:enderplanks	wood	4	2	6.8	170	2	5	120	minecraft:gold	4.5	axe_dig:minecraft:stone	-	-	crude,wooden	R2: Thaumic Bases ender tree (research enderTree); 'special planks with a pretty high explosion resistance'
+arsmagica2:plankswitchwood	wood	3.5	1.6	7	120	1	5	150	minecraft:wood	2.8	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Ars Magica 2 witchwood trees, overworld; the magic wood of its staves
+botania:livingwood1	wood	3.7	1.6	7	120	1	5	132	minecraft:wood	2.8	axe_dig:minecraft:wood	-	-	crude,wooden	R1: Botania livingwood: a Pure Daisy turns wood into it, no mana; planks crafted 1:4
+botania:dreamwood1	wood	5.2	1.6	8.5	400	2	7	180	minecraft:gold	6	axe_dig:minecraft:stone	stabilizing=25	-	crude,wooden	R4: Botania dreamwood: livingwood traded through the Alfheim portal (core needs terrasteel); Alfheim also grows dreamwood trees
+alfheim:altplanks	wood	5.2	1.5	7.8	360	1	5	117	minecraft:wood	6	axe_dig:minecraft:wood	-	-	crude,wooden	R4: Alfheim dry trees (Alfheim dimension); a dry, light wood
+alfheim:golden_planks	wood	4.8	1.7	8	340	1	6	168	minecraft:wood	5	axe_dig:minecraft:wood	-	-	crude,wooden	R4: Alfheim golden trees
+alfheim:vivid_planks	wood	4.7	1.6	8.2	320	1	6	150	minecraft:wood	5	axe_dig:minecraft:wood	-	-	crude,wooden	R4: Alfheim vivid trees
+alfheim:scorched_planks	wood	5.3	1.9	8	340	2	6	117	minecraft:gold	5.5	axe_dig:minecraft:stone	-	-	crude,wooden	R4: Alfheim scorched trees
+alfheim:infused_planks	wood	5	1.6	8.2	380	2	7	189	minecraft:gold	5.5	axe_dig:minecraft:stone	stabilizing=20	-	crude,wooden	R4: Alfheim infused trees, mana-soaked
+alfheim:mutated_planks	wood	5	1.4	9	320	2	7	156	minecraft:gold	5.2	axe_dig:minecraft:stone	unstable=10	-	crude,wooden	R4: Alfheim mutated trees
+alfheim:yggdrasil_planks	wood	7	1.6	10	900	2	9	210	minecraft:iron	8	axe_dig:minecraft:stone	-	-	crude,wooden	R4: Alfheim Yggdrasil, the world tree of the dimension
+alfheim:dwarfplanks	wood	5.4	2.2	7	440	2	6	111	minecraft:gold	5.8	axe_dig:minecraft:stone	-	-	crude,wooden	R4: Alfheim dwarf planks
+alfheim:netherplanks	wood	5.6	2.1	8.2	440	2	6	120	minecraft:gold	6.2	axe_dig:minecraft:stone	-	-	crude,wooden	R4: Alfheim infernal oak: 'so saturated with fire energy, it repulses external flames' (fireproof planks), Botania special sapling
+alfheim:lightningplanks	wood	5.5	1.5	9.5	400	2	7	138	minecraft:gold	6.5	axe_dig:minecraft:stone	-	-	crude,wooden	R4: Alfheim thunderous tree, a special sapling
+alfheim:sealingplanks	wood	4.8	1.7	7.8	340	1	6	138	minecraft:wood	5	axe_dig:minecraft:wood	-	-	crude,wooden	R4: Alfheim sealing oak: sounds near it are half as loud
+alfheim:calicoplanks	wood	5.2	2.4	7.2	400	2	7	129	minecraft:gold	5.5	axe_dig:minecraft:stone	-	-	crude,wooden	R4: Alfheim calico tree, a special sapling
+alfheim:circuitplanks	wood	4.8	1.6	8	340	1	6	138	minecraft:wood	5.2	axe_dig:minecraft:wood	-	-	crude,wooden	R4: Alfheim circuitree, a special sapling (its planks work as redstone)
+alfheim:barrierplanks	wood	5.3	2.6	6.8	480	2	7	123	minecraft:gold	5.5	axe_dig:minecraft:stone	-	-	crude,wooden	R4: Alfheim barrier tree, a special sapling
+alfheim:auroraplanks	wood	4.9	1.5	8.8	360	1	6	165	minecraft:wood	5.2	axe_dig:minecraft:wood	-	-	crude,wooden	R4: Alfheim aurora tree
+mariculture:polished_planks	wood	3.6	1.8	6.6	130	1	5	96	minecraft:wood	2.8	axe_dig:minecraft:wood	-	-	crude,wooden	R2: Mariculture polished logs: wood soaked in fish oil in a vat
+candycraftmod:marshmallow_planks	wood	2.8	1	8.5	75	1	5	114	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: CandyCraft marshmallow trees (candy dimension); soft
+candycraftmod:dark_marshmallow_planks	wood	3	1.1	8.3	85	1	5	114	minecraft:wood	2.3	axe_dig:minecraft:wood	-	-	crude,wooden	R3: CandyCraft dark marshmallow trees; soft
+candycraftmod:light_marshmallow_planks	wood	2.6	0.8	9.2	68	1	5	120	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: CandyCraft light marshmallow trees; the softest
+shadowworld:shadowplanks	wood	4.3	1.8	7.6	180	2	5	117	minecraft:gold	4.2	axe_dig:minecraft:stone	-	-	crude,wooden	R3: Shadow World trees (Shadow dimension, lapis-block portal)
+thebetweenlands:weedwood_planks	wood	3.5	1.6	7	120	1	4	108	minecraft:wood	2.5	axe_dig:minecraft:wood	-	-	crude,wooden	R3: Betweenlands weedwood, the dimension's common tree; BL's weedwood tools: 80 uses, wood tier
+thebetweenlands:rubber_tree_planks	wood	3	1.4	8.2	95	1	5	99	minecraft:wood	2.3	axe_dig:minecraft:wood	-	-	crude,wooden	R3: Betweenlands rubber trees; rubbery
+thebetweenlands:giant_root_planks	wood	4.1	2	6	170	1	5	99	minecraft:wood	3	axe_dig:minecraft:wood	-	-	crude,wooden	R3: Betweenlands giant roots; dense
+thebetweenlands:hearthgrove_planks	wood	3.9	1.7	7	150	1	5	111	minecraft:wood	3	axe_dig:minecraft:wood	-	-	crude,wooden	R3: Betweenlands hearthgrove trees
+thebetweenlands:nibbletwig_planks	wood	3.2	1.3	7	85	1	5	102	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: Betweenlands nibbletwig, a small tree
+thebetweenlands:rotten_planks	wood	2.5	1	5.5	40	1	4	111	minecraft:wood	1.8	axe_dig:minecraft:wood	-	-	crude,wooden	R3: Betweenlands rotten wood (ruins); decayed, the weakest wood
+undergarden:smogstem_planks	wood	3.7	1.7	6.5	115	1	4	96	minecraft:wood	2.6	axe_dig:minecraft:wood	-	-	crude,wooden	R3: Undergarden smogstem trees (Undergarden, catalyst portal)
+undergarden:wigglewood_planks	wood	3.2	1.2	8.5	95	1	5	108	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: Undergarden wigglewood; bendy
+undergarden:grongle_planks	wood	4	1.9	6.5	140	1	5	102	minecraft:wood	3	axe_dig:minecraft:wood	-	-	crude,wooden	R3: Undergarden grongle trees
+undergarden:ancient_root_planks	wood	4.5	2	7.2	210	2	6	117	minecraft:gold	4.5	axe_dig:minecraft:stone	-	-	crude,wooden	R3: Undergarden ancient roots, rarer and older wood
+lotr:almond_wood_planks	wood	3.2	1.6	6.4	78	1	4	96	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR almond trees in Middle-earth; on Tetra's oak scale
+lotr:apple_wood_planks	wood	3.3	1.6	6.4	80	1	4	98	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR apple trees in Middle-earth; on Tetra's oak scale
+lotr:aspen_wood_planks	wood	3	1.4	7.2	72	1	4	96	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR aspen trees in Middle-earth; on Tetra's oak scale
+lotr:banana_wood_planks	wood	2.7	1.2	7.2	62	1	4	99	minecraft:wood	2.1	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR banana trees in Middle-earth; on Tetra's oak scale
+lotr:baobab_wood_planks	wood	3.8	2	5.8	120	1	5	90	minecraft:wood	2.8	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR baobab trees in Middle-earth; on Tetra's oak scale
+lotr:beech_wood_planks	wood	3.6	1.8	6.2	95	1	4	93	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR beech trees in Middle-earth; on Tetra's oak scale
+lotr:cedar_wood_planks	wood	3.5	1.6	6.8	100	1	5	108	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR cedar trees in Middle-earth; on Tetra's oak scale
+lotr:charred_wood_planks	wood	4	1.6	5.4	75	1	4	93	minecraft:wood	2.6	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR charred trees in Middle-earth; on Tetra's oak scale
+lotr:cherry_wood_planks	wood	3.8	1.6	6.8	92	1	5	90	minecraft:wood	2.3	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR cherry trees in Middle-earth; on Tetra's oak scale
+lotr:cypress_wood_planks	wood	3.5	1.7	6.5	98	1	4	99	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR cypress trees in Middle-earth; on Tetra's oak scale
+lotr:date_palm_wood_planks	wood	2.8	1.2	7.3	66	1	4	96	minecraft:wood	2.1	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR date palm trees in Middle-earth; on Tetra's oak scale
+lotr:fir_wood_planks	wood	3.2	1.5	6.6	78	1	4	94	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR fir trees in Middle-earth; on Tetra's oak scale
+lotr:green_oak_wood_planks	wood	3.6	1.7	6.4	95	1	4	108	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR green oak trees in Middle-earth; on Tetra's oak scale
+lotr:holly_wood_planks	wood	3.6	1.7	6.3	92	1	4	111	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR holly trees in Middle-earth; on Tetra's oak scale
+lotr:kanuka_wood_planks	wood	3.7	1.8	6.3	94	1	4	96	minecraft:wood	2.5	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR kanuka trees in Middle-earth; on Tetra's oak scale
+lotr:larch_wood_planks	wood	3.4	1.6	6.5	86	1	4	93	minecraft:wood	2.3	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR larch trees in Middle-earth; on Tetra's oak scale
+lotr:lemon_wood_planks	wood	3	1.5	6.7	73	1	4	99	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR lemon trees in Middle-earth; on Tetra's oak scale
+lotr:lime_wood_planks	wood	3	1.4	6.8	72	1	4	102	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR lime trees in Middle-earth; on Tetra's oak scale
+lotr:mahogany_wood_planks	wood	4	1.9	6	130	1	5	93	minecraft:wood	2.9	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR mahogany trees in Middle-earth; on Tetra's oak scale
+lotr:mango_wood_planks	wood	3.1	1.5	6.6	76	1	4	96	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR mango trees in Middle-earth; on Tetra's oak scale
+lotr:mangrove_wood_planks	wood	4.3	2	5.6	85	1	5	84	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR mangrove trees in Middle-earth; on Tetra's oak scale
+lotr:maple_wood_planks	wood	3.6	1.7	6.4	98	1	4	93	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR maple trees in Middle-earth; on Tetra's oak scale
+lotr:olive_wood_planks	wood	3.6	1.8	6.2	90	1	4	102	minecraft:wood	2.4	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR olive trees in Middle-earth; on Tetra's oak scale
+lotr:orange_wood_planks	wood	3.1	1.5	6.7	74	1	4	99	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR orange trees in Middle-earth; on Tetra's oak scale
+lotr:palm_wood_planks	wood	2.8	1.2	7.4	68	1	4	93	minecraft:wood	2.1	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR palm trees in Middle-earth; on Tetra's oak scale
+lotr:pear_wood_planks	wood	3.4	1.6	6.4	82	1	4	96	minecraft:wood	2.3	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR pear trees in Middle-earth; on Tetra's oak scale
+lotr:pine_wood_planks	wood	3.2	1.5	6.7	80	1	4	92	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR pine trees in Middle-earth; on Tetra's oak scale
+lotr:pomegranate_wood_planks	wood	3.1	1.5	6.6	75	1	4	102	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR pomegranate trees in Middle-earth; on Tetra's oak scale
+lotr:redwood_wood_planks	wood	3.8	1.9	6	120	1	5	90	minecraft:wood	2.8	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR redwood trees in Middle-earth; on Tetra's oak scale
+lotr:willow_wood_planks	wood	2.9	1.2	8	72	1	4	105	minecraft:wood	2.2	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR willow trees in Middle-earth; on Tetra's oak scale
+lotr:dragonblood_wood_planks	wood	4.6	2	7.2	190	2	6	123	minecraft:gold	4.2	axe_dig:minecraft:stone	-	-	crude,wooden	R3: LOTR dragonblood trees, rare (Harad); red heartwood
+lotr:laireloss_wood_planks	wood	3.8	1.5	7.8	130	1	5	126	minecraft:wood	2.9	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR laireloss trees
+lotr:lebethron_wood_planks	wood	4.8	2	6.6	220	1	6	105	minecraft:wood	3.6	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR lebethron, Gondor's prized black hardwood
+lotr:mallorn_wood_planks	wood	4.6	1.5	8.5	240	1	6	144	minecraft:wood	3.6	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR mallorn, the great trees of Lothlorien; the elves' light, strong wood
+lotr:mirk_oak_wood_planks	wood	3.9	1.9	6	125	1	5	96	minecraft:wood	2.8	axe_dig:minecraft:wood	-	-	crude,wooden	R3: LOTR mirk oak, Mirkwood
+botania:livingrock	stone	4.2	3.6	0	220	1	4	120	minecraft:stone	4.8	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R1: Botania livingrock, stone turned by a Pure Daisy (no mana)
+abyssalcraft:darkstone_cobble	stone	4.2	3.4	0	190	1	4	96	minecraft:stone	4.6	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R1: AbyssalCraft darkstone, overworld Darklands biomes
+abyssalcraft:abystone	stone	4.9	4	0	450	1	4	96	minecraft:stone	5.4	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: AbyssalCraft abyssal stone, the Abyssal Wasteland's stone
+abyssalcraft:dreadstone	stone	6.8	4.8	0	1500	1	4	108	minecraft:diamond	9.5	hammer_dig:minecraft:stone	-	-	grainy,crude,default	R4: AbyssalCraft dreadstone, the Dreadlands (Asorah boss gate)
+abyssalcraft:omotholstone	stone	9	5.4	0	3200	2	5	144	minecraft:netherite	12	hammer_dig:minecraft:iron	-	-	grainy,crude,default	R6: AbyssalCraft Omothol stone, the final dimension (Dreadlands boss gate); as Tetra's blackstone
+thebetweenlands:betweenstone	stone	4.2	3.3	0	190	1	4	96	minecraft:stone	4.5	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: Betweenlands betweenstone, the dimension's common stone: Tetra's stone
+thebetweenlands:cragrock	stone	4.4	3.6	0	240	1	4	96	minecraft:stone	4.7	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: Betweenlands cragrock, surface rock
+thebetweenlands:pitstone	stone	4.7	4	0	360	1	4	96	minecraft:stone	5.2	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: Betweenlands pitstone, the deep layer
+thebetweenlands:limestone	stone	4	3.2	0	170	1	4	108	minecraft:stone	4.6	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: Betweenlands limestone; soft
+lotr:tile.rock	stone	4.7	4	0	320	1	4	90	minecraft:stone	5	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: LOTR Mordor rock (Middle-earth)
+lotr:gondor_rock	stone	4.5	3.8	0	290	1	4	102	minecraft:stone	5	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: LOTR Gondor rock, the white stone of Gondor
+lotr:rohan_rock	stone	4.3	3.6	0	250	1	4	96	minecraft:stone	4.8	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: LOTR Rohan rock
+undergarden:depthrock	stone	4.3	3.4	0	220	1	4	96	minecraft:stone	4.7	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: Undergarden depthrock, the dimension's common stone
+undergarden:shiverstone	stone	4.5	3.7	0	270	1	4	102	minecraft:stone	5	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: Undergarden shiverstone, its frosty biomes
+undergarden:tremblecrust	stone	5	4.4	0	550	1	4	96	minecraft:iron	5.8	hammer_dig:minecraft:stone	-	-	grainy,crude,default	R3: Undergarden tremblecrust, the deep layer
+undergarden:dreadrock	stone	4.7	4	0	360	1	4	90	minecraft:stone	5.2	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: Undergarden dreadrock
+shadowworld:shadowcobble	stone	4.6	3.7	0	320	1	4	108	minecraft:stone	5	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: Shadow World stone (Shadow dimension)
+artifice:marble_cobblestone	stone	4.1	3.5	0	190	1	4	102	minecraft:stone	4.5	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R1: Artifice marble, overworld stone layers
+candycraftmod:chocolate_cobblestone	stone	4	2.8	0	150	1	5	114	minecraft:stone	4.4	hammer_dig:minecraft:wood	-	-	grainy,crude,default	R3: CandyCraft chocolate stone (candy dimension); softer than stone
+undergarden:utherium_crystal	gem	6.4	2.8	0	1600	2	2	114	minecraft:diamond	8.8	hammer_dig:minecraft:stone	-	-	shiny,crude	R3: Undergarden utherium ore (y < 32, 3 tries a chunk) and crystal growths; Undergarden's utherium tools: 1279 uses, speed 8.5, diamond tier, enchantability 17
+undergarden:regalium_crystal	gem	5.9	2.5	0	1150	2	2	126	minecraft:iron	8	hammer_dig:minecraft:stone	-	-	shiny,crude	R3: Undergarden regalium ore; a precious crystal (beacon payment, trims), no tools of its own: as Tetra's emerald
+lotr:item.ruby	gem	6	2.6	0	1150	2	2	78	minecraft:iron	7.6	hammer_dig:minecraft:stone	-	-	shiny,crude	R3: LOTR ruby ore, Middle-earth; as Tetra's emerald
+lotr:item.sapphire	gem	5.9	2.7	0	1150	2	2	90	minecraft:iron	7.8	hammer_dig:minecraft:stone	-	-	shiny,crude	R3: LOTR sapphire ore, Middle-earth
+lotr:item.topaz	gem	5.8	2.6	0	1050	2	2	96	minecraft:iron	7.8	hammer_dig:minecraft:stone	-	-	shiny,crude	R3: LOTR topaz ore, Middle-earth
+lotr:item.opal	gem	5.6	2.4	0	900	2	2	126	minecraft:iron	7.8	hammer_dig:minecraft:stone	-	-	shiny,crude	R3: LOTR opal ore, Middle-earth; a soft gem
+thaumcraft:amber,thaumcraft:itemresource_amber,lotr:item.amber	gem	4.8	2.2	0	450	1	3	120	minecraft:stone	6	hammer_dig:minecraft:wood	-	-	shiny,crude	R1: Thaumcraft amber ore, overworld (both Thaumcraft versions); LOTR amber too; fossil resin, soft
+arsmagica2:blue_topaz	gem	5.2	2.6	0	850	2	2	132	minecraft:iron	7	hammer_dig:minecraft:stone	-	-	shiny,crude	R1: Ars Magica 2 blue topaz ore, overworld; a magic gem (enchantability)
+arsmagica2:moonstone	gem	5.7	2.6	0	1050	2	2	144	minecraft:iron	7.6	hammer_dig:minecraft:stone	-	-	shiny,crude	R2: Ars Magica 2 moonstone, from moonstone meteors that fall at night
+botania:mana_diamond	gem	6.5	2.9	0	1850	2	2	126	minecraft:diamond	8.8	hammer_dig:minecraft:stone	stabilizing=15	-	shiny,crude	R3: Botania mana diamond, a diamond soaked with 10k mana in a pool: a diamond and a little more
+botania:dragonstone	gem	7.4	2.9	0	2300	2	3	156	minecraft:diamond	10	hammer_dig:minecraft:stone	stabilizing=25	-	shiny,crude	R4: Botania dragonstone, a diamond traded through the Alfheim portal (core needs terrasteel)
+abyssalcraft:shadowgem	gem	5.5	2.4	0	900	2	2	96	minecraft:iron	7.2	hammer_dig:minecraft:stone	-	-	shiny,crude	R2: AbyssalCraft shadow gem, crafted from shadow shards of the Darklands' shadow creatures
+thebetweenlands:valonite_shard	gem	6.8	2.9	0	2000	2	2	84	minecraft:diamond	9.2	hammer_dig:minecraft:stone	-	-	shiny,crude	R3 (top): Betweenlands valonite ore in the deep pitstone layer; BL's valonite tools: 2500 uses, speed 8, harvest 3 -> its diamond
+lotr:item.gemsbokhide	skin	3.5	1.8	4.8	350	1	5	99	-	0	cut:minecraft:gold	-	-	skin,crude,default	R3: LOTR gemsbok, Harad; as Tetra's leather
+lotr:item.lionfur	skin	3.8	1.7	5.2	410	1	6	111	-	0	cut:minecraft:gold	-	-	skin,crude,default	R3: LOTR lions, Harad
+lotr:item.wargfur	skin	4	1.9	5	450	1	6	99	-	0	cut:minecraft:gold	-	-	skin,crude,default	R3: LOTR wargs (orc mounts); thick fur
+thebetweenlands:lurker_skin	skin	4.2	1.7	4.6	480	1	5	99	-	0	cut:minecraft:stone	-	-	skin,scale,crude,default	R3: Betweenlands lurkers (water); tough, BL makes armor of it
+thebetweenlands:anadia_scales	scale	4.2	1.3	3.3	340	1	5	102	-	0	cut:minecraft:gold	-	-	scale,skin,crude,default	R3: Betweenlands anadia fish; as Tetra's turtle scute
+ganysnether:silverfishscale	scale	3.8	1.4	3.1	230	1	4	90	-	0	cut:minecraft:gold	-	-	scale,skin,crude,default	R1: Gany's Nether: silverfish drop it
+undergarden:brute_tusk	bone	5.9	1.9	4.5	420	1	5	114	minecraft:stone	5.6	hammer_dig:minecraft:wood	-	-	bone,crude	R3: Undergarden brutes (boar-like mobs); a tusk
+thebetweenlands:slimy_bone	bone	5.2	1.7	4.9	300	1	5	120	minecraft:stone	5	hammer_dig:minecraft:wood	-	-	bone,crude	R3: Betweenlands slimy bone, from bone ore and skeletal mobs; BL's bone tools: 320 uses, stone tier
+thebetweenlands:angler_tooth	bone	5.8	1.6	4.2	240	1	5	108	minecraft:stone	5.2	hammer_dig:minecraft:wood	-	-	bone,crude	R3: Betweenlands angler fish; sharp, small
+lotr:item.orcbone	bone	5.2	1.8	4.6	190	1	5	108	minecraft:stone	4.8	hammer_dig:minecraft:wood	-	-	bone,crude	R3: LOTR orcs; as Tetra's bone
+lotr:item.trollbone	bone	6.1	2.1	4.3	480	1	6	108	minecraft:stone	5.6	hammer_dig:minecraft:gold	-	-	bone,crude	R3: LOTR trolls, big and rarer; heavy bones
+lotr:item.wargbone	bone	5.5	1.8	4.6	240	1	5	108	minecraft:stone	5	hammer_dig:minecraft:wood	-	-	bone,crude	R3: LOTR wargs
+lotr:item.rhinohorn	bone	6	2	4.1	400	1	5	105	minecraft:stone	5.5	hammer_dig:minecraft:gold	-	-	bone,crude	R3: LOTR rhinos (Harad); a heavy horn
+lotr:item.gemsbokhorn	bone	5.6	1.7	4.4	260	1	5	111	minecraft:stone	5	hammer_dig:minecraft:wood	-	-	bone,crude	R3: LOTR gemsbok; long thin horns
+lotr:item.kinearawhorn	bone	5.8	1.9	4.3	320	1	5	114	minecraft:stone	5.3	hammer_dig:minecraft:wood	-	-	bone,crude	R3: LOTR kine of Araw (Rhun wild oxen)
+botania:mana_string	fibre	1.2	0.7	3.4	340	1	5	120	-	0	cut:minecraft:wood	-	-	crude,default	R1: Botania: string soaked in a mana pool (little mana)
+farmersdelight:straw	fibre	0.8	0.8	3	200	1	4	93	-	0	cut:minecraft:wood	-	-	crude,default	R1: Farmer's Delight: tall grass and wheat cut with a knife; weaker than string, like Tetra's vine
+farmersdelight:canvas	fabric	1	0.9	5	260	1	4	94	-	0	cut:minecraft:wood	-	-	crude,default	R1: Farmer's Delight canvas, woven from straw; as Tetra's wool
+witchery:golden_thread	fibre	1.2	0.8	3.5	420	1	5	150	-	0	cut:minecraft:wood	-	-	crude,default	R2: Witchery golden thread, spun on a spinning wheel with gold
+pastel:topaz_shard	gem	5.2	2.6	0	850	2	2	102	minecraft:iron	7	hammer_dig:minecraft:stone	-	-	shiny,crude	R1: Pastel topaz geodes, overworld underground; as Tetra's amethyst; hidden until Pastel progress reveals it
+pastel:citrine_shard	gem	5.1	2.6	0	850	2	2	108	minecraft:iron	7.2	hammer_dig:minecraft:stone	-	-	shiny,crude	R1: Pastel citrine geodes, overworld underground; as Tetra's amethyst; hidden until revealed
+pastel:onyx_shard	gem	5.8	2.8	0	1200	2	2	96	minecraft:iron	7.6	hammer_dig:minecraft:stone	-	-	shiny,crude	R2: Pastel onyx, deep geodes found later in its progression; hidden until revealed
+pastel:moonstone_shard	gem	7.2	2.8	0	2100	2	3	144	minecraft:diamond	10	hammer_dig:minecraft:stone	-	-	shiny,crude	R4: Pastel moonstone, the Deeper Down dimension; hidden until revealed
+pastel:pure_malachite	gem	10	3	0	3800	2	4	180	minecraft:netherite	13.5	hammer_dig:minecraft:iron	-	-	shiny,crude	R5: Pastel pure malachite (malachite purified in its shrines); Pastel's malachite tools: 1536 uses, speed 14, netherite tier, enchantability 20; hidden until revealed
+pastel:dragonbone_chunk	bone	7.8	2	5.5	2200	1	8	144	minecraft:diamond	9.8	hammer_dig:minecraft:stone	-	-	bone,crude	R4: Pastel dragonbone, preserved giant bones that only its late tools break; hidden until revealed
+octine	metal	6.1	3.6	3.3	1050	2	6	84	minecraft:iron	7.8	hammer_dig:minecraft:gold	-	-	metal,default	R3: Betweenlands octine ore (deeper layers), smelted; BL's octine tools: 900 uses, speed 6, harvest 2 (iron)

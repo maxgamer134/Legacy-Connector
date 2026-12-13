@@ -20,6 +20,7 @@ technical documentation; the [README](../../README.md) has installation and the 
 | [Rendering](Rendering.md) | Textures, block models, tile entity renderers, item renderers |
 | [Create and Sable](Create-and-Sable.md) | Legacy blocks on Create contraptions and Aeronautics/Sable ships |
 | [Recipes](Recipes.md) | Changing legacy recipes with data packs, KubeJS and MineTweaker |
+| [Port fixes](Port-Fixes.md) | Bug fixes for individual mods, applied to the original 1.7.10 jars |
 | [Configuration](Configuration.md) | `config/legacyconnector.properties` |
 | [Diagnostic switches](Diagnostic-Switches.md) | Every `-Dlegacyconnector.*` system property: type, default, what it does (generated from the code) |
 | [Performance](Performance.md) | Measured memory, frame rate and startup cost |

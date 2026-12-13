@@ -25,3 +25,21 @@ MineTweaker removing vanilla recipes (they are not in the legacy lists; remove t
 and `replaceInput` on custom legacy recipe classes (`legacyconnector:legacy_recipe`: KubeJS sees their output, not their
 inputs; remove them by id or output and add a new recipe), and machine recipes kept in a mod's own API (IC2 macerator, Thermal
 pulverizer), which are not modern recipes.
+
+## The same thing from different mods
+
+Packs used the ore dictionary to make two mods' copies of one thing interchangeable. The layer does that by itself for things that
+carry no progression: a legacy mod's plant or flower, sapling, leaves, log, planks, food or seed and another mod's (or vanilla's) of
+the same kind with the same English name ("Bamboo Shoot", "bamboo shoot" and "Bamboo-Shoot" are one name) share an item tag, and a
+block tag for their blocks, `legacyconnector:same/<kind>/<name>` (e.g. `legacyconnector:same/food/tomato`). Every legacy recipe of
+the generated pack that asks for one of them by item takes the tag, so any of them works; results are never changed.
+
+- Never joined: tools, armor, weapons and anything damageable or unstackable, blocks with a block entity (machines), ores, metals,
+  gems and other materials (those already share their ore dictionary tags), and items of one mod only.
+- Names that do not tell a species apart ("Leaves", "Seeds", "Berry", "Mushroom", ...) join nothing: two mods' "Leaves" are
+  different trees.
+- A group needs at least one legacy item; modern mods' own recipes are not changed (they name their own items or tags).
+- Each version tells the kind of its items from its legacy classes (`SameThings1710`, `SameThings1122`: `BlockSapling`,
+  `BlockLeaves`, `BlockLog`, `BlockBush`, `ItemFood`, `ItemSeeds`/`IPlantable`); modern items from their modern classes. Code:
+  `core/recipe/SameThings`. The groups are logged at start-up ("Same thing from different mods, ...").
+- Switch: `oreDictionary.sameThings` (on) in [Configuration](Configuration.md).

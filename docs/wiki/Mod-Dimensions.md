@@ -101,7 +101,7 @@ dimensions stay `legacyconnector:dim_<id>`.
 
 ## Modern terrain for mod dimensions
 
-Off by default; `worldgen.modernDimensionTerrain = eligible` turns it on for the dimensions it suits: a 1.7.10 mod dimension whose
+On by default for the dimensions it suits (`worldgen.modernDimensionTerrain = eligible`): a 1.7.10 mod dimension whose
 generator is built on vanilla's height-noise algorithm gets its terrain from the game's modern noise instead of the mod's
 `provideChunk`; map-driven or hand-shaped ones keep their own. `true` applies it to every mod dimension (those lose their own
 shape), `false` to none; `<id>=off`, `<id>=on` and `<id>=force` in `worldgen.modernDimensionTerrain.dimensions` decide one
@@ -302,7 +302,7 @@ terrain moves up or down by a two-octave simplex noise (hills about 100 blocks a
 only the 16 blocks under the surface move, deeper layers and bedrock stay. It runs before the mod's `populate`, so its trees, plants and
 structures stand on the new ground. The dimension's water line is learnt from its first chunk with one (the most common fluid surface),
 and lowered ground under it fills with that fluid, so shores become ponds instead of holes beside walls of water; raised lake beds
-become islands. Off by default; `default` uses the built-in table, `src/main/resources/legacyconnector/dimension-relief.tsv` (a near-flat swamp dimension gets 4
+become islands. `default` (the default) uses the built-in table, `src/main/resources/legacyconnector/dimension-relief.tsv` (a near-flat swamp dimension gets 4
 blocks); a pack replaces it with `<dimension id>=<blocks>` entries ([Configuration](Configuration.md)). Only new chunks change.
 
 ## Parallel terrain for 1.12.2 dimensions (C2ME)

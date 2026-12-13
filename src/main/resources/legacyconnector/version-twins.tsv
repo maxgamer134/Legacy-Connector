@@ -1,0 +1,7 @@
+# Blocks and items a mod renamed between two legacy versions: mod id, the older version's English name, the newer version's.
+# Read by core/VersionTwins; names the two versions share need no row.
+# A newer name of "-" keeps an item of that English name apart: both versions' items stay shown and each is made its own way (an item
+# whose use opens its own version's content, such as a mod's guide book).
+thaumcraft	Thaumonomicon	-
+thaumcraft	Arcane Worktable	Arcane Workbench
+tconstruct	Smeltery Drain	Seared Drain

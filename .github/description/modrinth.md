@@ -206,7 +206,7 @@ Settings are in `config/legacyconnector.properties`. The file is created with co
 | `versions.minecraft125`, `experimental.forge1201` | `true` | Turn 1.2.5 or Forge 1.20.1 support off |
 | `deepLayer.enabled` | `true` | Spreads legacy ores down to the modern world bottom, with the same amount per chunk as the original mod |
 | `legacyBiomeFrequency` | `1.0` | How much overworld land legacy biomes take (`0` = none in new chunks) |
-| `worldgen.modernDimensionTerrain` | `false` | `eligible`: 1.7.10 mod dimensions built on the standard height noise get modern terrain, blended smoothly across biome borders; `true`: every mod dimension (map-driven ones lose their shape); `false`: none |
+| `worldgen.modernDimensionTerrain` | `eligible` | `eligible`: 1.7.10 mod dimensions built on the standard height noise get modern terrain, blended smoothly across biome borders; `true`: every mod dimension (map-driven ones lose their shape); `false`: none |
 | `dimensions.names`, `biomes.names`, `blocks.names` | `default` | Readable names for numbered legacy content: dimensions such as `lotr:middle_earth`, biomes, unreadable block/item ids (`modid:legacy:name` entries); old ids keep working; every start writes the resolved table to `config/legacyconnector/names.txt` |
 | `villages.legacyBuildings` | `true` | Legacy village buildings join the vanilla village pools |
 | `modernizeTextures` | `true` | Swaps old vanilla art inside legacy textures for the modern vanilla textures |

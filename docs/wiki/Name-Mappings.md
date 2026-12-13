@@ -128,6 +128,28 @@ added; the legacy ids stay.
 
 The log line `Modern names: N alias(es) for M legacy mod namespace(s), serving [...]` shows the result.
 
+## One mod in two versions
+
+A pack can run the same mod in two legacy versions (a 1.7.10 jar and a 1.12.2 jar of Electroblob's Wizardry, ids `wizardry` and
+`ebwizardry`). `core/VersionTwins` treats the same item of both as one, right after the modern names:
+
+- Mods are the same when their main class or their mod id is (relocation prefixes and a side-by-side copy's `_l1710` suffix aside).
+  Neither decides alone: unrelated mods share ids (the legacy Enchiridion and the modern one), so the content check below must pass too.
+  Two versions in one registry namespace cannot be told apart and are not paired.
+- Their items are paired by English name, and only when the two versions really hold the same content: at least 5 matching names and at
+  least 30 % of the smaller mod's items. A name two items of one mod share pairs nothing. The log names every pair and every mod pair
+  turned down.
+- The newer version's item is the one shown: the older one is hidden from JEI and EMI, data pack recipes of both versions make the shown
+  item and take either (`RecipeBridge`, `RecipeBridge1122`), and its tooltip names both versions
+  (oldest version first: `Electroblob's Wizardry 1.7.10 & Electroblob's Wizardry 1.12.2`). Both items stay registered, so worlds and each mod's own code
+  (its machines check their own items) keep working; creative tabs still list both.
+- Names a mod changed between versions (TC4's Arcane Worktable is TC6's Arcane Workbench) are listed in
+  `src/main/resources/legacyconnector/version-twins.tsv` (mod id, older name, newer name) and pair like equal names.
+- Paired blocks without a block entity count as each other: each version's code reads the other version's block as its own one
+  (`BlockBridge.legacyBlock`/`legacyMeta`, `StatesBridge1122.legacyBlock`/`toLegacy`), so a structure built of both versions' bricks is
+  whole for either version's controller. The block states come from what the two block items place. Blocks with a block entity keep
+  their own identity: the other version's code would get a tile entity of a class it does not know.
+
 ## Coverage
 
 | Kind | Covered | Notes |

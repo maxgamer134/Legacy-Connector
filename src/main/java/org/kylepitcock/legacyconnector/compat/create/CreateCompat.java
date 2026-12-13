@@ -35,6 +35,8 @@ public final class CreateCompat {
     public static void init() {
         BlockMovementChecks.registerMovementAllowedCheck(CreateCompat::movementAllowed);
         BlockMovementChecks.registerBrittleCheck(CreateCompat::brittle);
+        CreateCrushing.register();
+        CreateAlloying.register();
         LOG.info("Create found: legacy blocks follow their piston rules on contraptions");
     }
 

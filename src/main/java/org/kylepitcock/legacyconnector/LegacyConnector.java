@@ -188,6 +188,7 @@ public final class LegacyConnector {
         STRUCTURE_PIECES.register(modBus);
         TRIGGERS.register(modBus);
         modBus.addListener(org.kylepitcock.legacyconnector.core.worldgen.BiomePlacement::onCommonSetup);
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> org.kylepitcock.legacyconnector.compat.tetra.TetraModelTypes.register());
         modBus.addListener(org.kylepitcock.legacyconnector.v1_7_10.entity.LegacyHosts::onAttributeCreation);
         modBus.addListener(org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge::onModifyDefaultComponents);
         modBus.addListener(org.kylepitcock.legacyconnector.v1_12_2.entity.Hosts1122::onAttributeCreation);
@@ -223,6 +224,8 @@ public final class LegacyConnector {
         modBus.addListener(org.kylepitcock.legacyconnector.v1_7_10.LegacyModPacks::onAddPackFinders);
         modBus.addListener(LegacyNetwork::onRegisterPayloads);
         org.kylepitcock.legacyconnector.core.network.LightRecheck.install();
+        // mods' own client effects asked for by their server code (port fixes)
+        org.kylepitcock.legacyconnector.compat.mods.ports.PortFx.install();
         // per-mod work that hooks the game itself (compat/mods)
         org.kylepitcock.legacyconnector.compat.mods.ModHooks.install();
         org.kylepitcock.legacyconnector.vb1_7_3.PlayerMotionB173.init();
@@ -269,6 +272,10 @@ public final class LegacyConnector {
         GeneratedPack.addRecipeContributor((type, out) -> {
             if (type == net.minecraft.server.packs.PackType.SERVER_DATA) org.kylepitcock.legacyconnector.vb1_7_3.RecipesB173.generate(out);
         });
+        // last of the recipe contributors: the same thing from different mods shares a tag, and the legacy recipes above take any of it
+        org.kylepitcock.legacyconnector.v1_7_10.bridge.SameThings1710.register();
+        org.kylepitcock.legacyconnector.v1_12_2.bridge.SameThings1122.register();
+        GeneratedPack.addRecipeContributor(org.kylepitcock.legacyconnector.core.recipe.SameThings::contribute);
 
         IEventBus game = NeoForge.EVENT_BUS;
         // translated 1.20.1 mods read enchantments in their tags-updated handlers: the registries of that reload are the ones to read from (before the server exists)
@@ -392,6 +399,7 @@ public final class LegacyConnector {
         // after the legacy item capabilities: a mod's own bucket with a legacy fluid capability answers through it
         org.kylepitcock.legacyconnector.v1_12_2.bridge.FluidBridge1122.registerCapabilities(event);
         org.kylepitcock.legacyconnector.v1_12_2.bridge.EnergyBridge1122.registerItems(event);
+        org.kylepitcock.legacyconnector.compat.tetra.EnergizedTools.register(event);
         var type = org.kylepitcock.legacyconnector.v1_7_10.bridge.TileEntityBridge.type();
         if (type == null) return;
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, type, (be, side) ->

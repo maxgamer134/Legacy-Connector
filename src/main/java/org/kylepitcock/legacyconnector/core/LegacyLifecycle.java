@@ -226,6 +226,11 @@ public final class LegacyLifecycle {
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("Modern names failed", e);
         }
+        try {
+            VersionTwins.apply(); // one mod in two legacy versions: its same items shown once
+        } catch (RuntimeException | LinkageError e) {
+            LOG.warn("Version twins failed", e);
+        }
         org.kylepitcock.legacyconnector.v1_7_10.bridge.TwinOreItems1710.register(); // the ore dictionary is complete by now
         org.kylepitcock.legacyconnector.api.internal.AddonHost.enter(org.kylepitcock.legacyconnector.api.LegacyPhase.REGISTERED);
         org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.saveFixedItems();

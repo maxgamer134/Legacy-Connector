@@ -25,6 +25,7 @@ public final class StatesBridge1122 {
 
     /** The legacy block of a modern block (a legacy mod block or a vanilla one), or null. */
     public static Block legacyBlock(BlockState state) {
+        state = org.kylepitcock.legacyconnector.core.VersionTwins.as1122(state); // the same mod's block of another version reads as this version's own one
         if (state.getBlock() instanceof Legacy1122Block b) return b.legacy();
         IBlockState legacy = vanillaToLegacy(state);
         if (legacy != null) return legacy.getBlock();
@@ -35,6 +36,7 @@ public final class StatesBridge1122 {
     }
 
     public static IBlockState toLegacy(BlockState state) {
+        state = org.kylepitcock.legacyconnector.core.VersionTwins.as1122(state);
         if (state.getBlock() instanceof Legacy1122Block b) {
             try {
                 return b.legacy().getStateFromMeta(state.getValue(Legacy1122Block.META));

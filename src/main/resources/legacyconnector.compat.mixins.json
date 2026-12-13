@@ -22,7 +22,11 @@
     "KubeJSBlockEntityTickLegacyViewMixin",
     "KubeJSConsoleExecutorShutdownRaceMixin",
     "UniDictIeIntegrationGuardMixin",
-    "UniversalTweaksDimensionUnloadMixin"
+    "UniversalTweaksDimensionUnloadMixin",
+    "SableRegionCacheLockMixin",
+    "PehkuiEntityBoxCacheMixin",
+    "PehkuiScaleDataCacheMixin",
+    "PehkuiInteractionBoxScaleMixin"
   ],
   "client": [
     "BetterQuestingStencilBootstrapMixin",
@@ -32,7 +36,9 @@
     "KubeJSKeybindLegacyMappingMixin",
     "PalladiumCoreRendererRegistryProbeMixin",
     "SodiumMeshingHeldFluidMixin",
-    "SodiumSliceHeldFluidMixin"
+    "SodiumSliceHeldFluidMixin",
+    "TetraWorkbenchStatsCloakMixin",
+    "TetraMagicCapacityCloakMixin"
   ],
   "injectors": {
     "defaultRequire": 0

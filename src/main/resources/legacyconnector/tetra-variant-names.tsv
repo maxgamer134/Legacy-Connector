@@ -1,0 +1,164 @@
+# Names of parts made of one generated Tetra material (compat/tetra/TetraVariantNames), written as tetra.variant.<module>/<material key>.
+# Used only where Tetra itself would name the part instead of its default "<material> hilt" / "<material> bowstring": Tetra names the
+# hilts of its rods (blaze rod: "Blazing hilt", end rod: "End rod") and every bowstring not made of string (hide: "Hide cord", leather:
+# "Leather cord", phantom membrane: "Twined phantom membrane"), and nothing else of these parts. So: rod hilts, and bowstrings of fibres
+# that are not plain string, fabrics and skins. "material" renames a material whose item id makes a poor name.
+# Two materials shown under one name (three mods' "Obsidian rod", Middle-earth's and Pastel's topaz) are told apart in code: every one
+# but the first (an unqualified key first) gets its mod's name in front ("Redstone Arsenal obsidian rod", "Pastel topaz").
+# Columns (tab separated): key (as in tetra-material-stats.tsv: material name or item id), module keys (comma separated), name.
+#
+# rods
+thermalfoundation:blizz_rod	basic_hilt	Frostbitten hilt
+thermalfoundation:blitz_rod	basic_hilt	Crackling hilt
+thermalfoundation:basalz_rod	basic_hilt	Gritty hilt
+eternalfrost:glace_rod	basic_hilt	Glacial hilt
+hardcoreenderexpansion:obsidian_rod	basic_hilt	Guardian-shard hilt
+redstonearsenal:obsidian_rod	basic_hilt	Obsidian hilt
+redstonearsenal:flux_infused_obsidian_rod	basic_hilt	Humming hilt
+hardcoreenderexpansion:obsidian_rod	material	Obsidian rod
+redstonearsenal:obsidian_rod	material	Obsidian rod
+redstonearsenal:flux_infused_obsidian_rod	material	Flux-infused obsidian rod
+thaumcraft:obsidian_rod	material	Obsidian rod
+rarm:gelid_rod	basic_hilt	Gelid hilt
+thaumcraft:reed_rod	basic_hilt	Whistling reed hilt
+thaumcraft:blazing_rod	basic_hilt	Ignis core hilt
+thaumcraft:obsidian_rod	basic_hilt	Terra core hilt
+thaumcraft:icy_rod	basic_hilt	Aqua core hilt
+thaumcraft:quartz_rod	basic_hilt	Ordo core hilt
+thaumcraft:bone_rod	basic_hilt	Perditio core hilt
+thaumcraft:silverwood_rod	basic_hilt	Silverwood hilt
+# fibres
+artifice:plaited_string	basic_string	Plaited string
+chromaticraft:nature_fiber	basic_string	Flowivy cord
+rarm:flux_string	basic_string	Fluxed string
+mna:infused_thread	basic_string	Mana thread
+# fabrics
+mna:infused_silk	basic_string	Infused silk cord
+mna:runic_silk	basic_string	Runeweave cord
+magichem:chromatic_silk	basic_string	Prismatic cord
+magichem:auroral_silk	basic_string	Auroral cord
+thaumcraft:enchanted_fabric	basic_string	Silken cord
+thaumcraft:fabric	material	Enchanted fabric
+thaumcraft:fabric	basic_string	Silken cord
+botania:manaweave_cloth	basic_string	Manaweave cord
+tconstruct:silky_cloth	basic_string	Silky cord
+abyssalcraft:cloth	material	Washcloth
+abyssalcraft:cloth	basic_string	Twisted rag cord
+abyssalcraft:dreadcloth	basic_string	Dread cord
+taintedmagic:crimson_stained_cloth	basic_string	Cultist cord
+taintedmagic:shadow_imbued_cloth	basic_string	Shade cord
+thaumicbases:bloody_enchanted_fabric	basic_string	Blood-soaked cord
+thaumicbases:void_cloth	basic_string	Void cord
+witchery:woven_cruor	basic_string	Cruor cord
+thaumictinkerer:ichorcloth	basic_string	Ichor-strung cord
+# skins
+natura:imp_leather	basic_string	Imp-hide cord
+eternalfrost:pelt	basic_string	Pelt cord
+eternalfrost:stitched_fur	basic_string	Stitched cord
+abyssalcraft:skin	basic_string	Abyssal sinew
+# more compat (woods, stones, gems, hides): material names
+natura:planks	material	Eucalyptus
+witchery:witchwood	material	Rowan
+abyssalcraft:dltplank	material	Darklands oak
+abyssalcraft:dreadplanks	material	Dreadlands wood
+taintedmagic:blockwarpwoodplanks	material	Warpwood
+forbiddenmagic:taintplank	material	Tainted wood
+thaumicbases:enderplanks	material	Ender wood
+arsmagica2:plankswitchwood	material	Witchwood
+botania:livingwood1	material	Livingwood
+botania:dreamwood1	material	Dreamwood
+alfheim:altplanks	material	Dry wood
+alfheim:golden_planks	material	Golden wood
+alfheim:vivid_planks	material	Vivid wood
+alfheim:scorched_planks	material	Scorched wood
+alfheim:infused_planks	material	Infused wood
+alfheim:mutated_planks	material	Mutated wood
+alfheim:yggdrasil_planks	material	Yggdrasil
+alfheim:dwarfplanks	material	Dwarf wood
+alfheim:netherplanks	material	Infernal wood
+alfheim:lightningplanks	material	Thunderous wood
+alfheim:sealingplanks	material	Sealing wood
+alfheim:calicoplanks	material	Calico wood
+alfheim:circuitplanks	material	Circuitree
+alfheim:barrierplanks	material	Barrier wood
+alfheim:auroraplanks	material	Aurora wood
+mariculture:polished_planks	material	Polished wood
+candycraftmod:marshmallow_planks	material	Marshmallow
+candycraftmod:dark_marshmallow_planks	material	Dark marshmallow
+candycraftmod:light_marshmallow_planks	material	Light marshmallow
+shadowworld:shadowplanks	material	Shadow wood
+thebetweenlands:weedwood_planks	material	Weedwood
+thebetweenlands:rubber_tree_planks	material	Rubber wood
+thebetweenlands:giant_root_planks	material	Giant root
+thebetweenlands:hearthgrove_planks	material	Hearthgrove
+thebetweenlands:nibbletwig_planks	material	Nibbletwig
+thebetweenlands:rotten_planks	material	Rotten wood
+undergarden:smogstem_planks	material	Smogstem
+undergarden:wigglewood_planks	material	Wigglewood
+undergarden:grongle_planks	material	Grongle
+undergarden:ancient_root_planks	material	Ancient root
+lotr:aspen_wood_planks	material	Middle-earth aspen
+lotr:banana_wood_planks	material	Banana wood
+lotr:charred_wood_planks	material	Charred wood
+lotr:cherry_wood_planks	material	Middle-earth cherry
+lotr:green_oak_wood_planks	material	Green oak
+lotr:lemon_wood_planks	material	Lemon wood
+lotr:lime_wood_planks	material	Lime wood
+lotr:mango_wood_planks	material	Mango wood
+lotr:mangrove_wood_planks	material	Middle-earth mangrove
+lotr:maple_wood_planks	material	Middle-earth maple
+lotr:olive_wood_planks	material	Olive wood
+lotr:orange_wood_planks	material	Orange wood
+lotr:pear_wood_planks	material	Pear wood
+lotr:pomegranate_wood_planks	material	Pomegranate wood
+lotr:redwood_wood_planks	material	Middle-earth redwood
+lotr:willow_wood_planks	material	Middle-earth willow
+lotr:mirk_oak_wood_planks	material	Mirk oak
+abyssalcraft:darkstone_cobble	material	Darkstone
+abyssalcraft:abystone	material	Abyssal stone
+abyssalcraft:omotholstone	material	Omothol stone
+lotr:tile.rock	material	Mordor rock
+lotr:gondor_rock	material	Gondor rock
+lotr:rohan_rock	material	Rohan rock
+shadowworld:shadowcobble	material	Shadow stone
+artifice:marble_cobblestone	material	Marble
+candycraftmod:chocolate_cobblestone	material	Chocolate stone
+undergarden:utherium_crystal	material	Utherium
+undergarden:regalium_crystal	material	Regalium
+lotr:item.ruby	material	Ruby
+lotr:item.sapphire	material	Sapphire
+lotr:item.topaz	material	Topaz
+lotr:item.opal	material	Opal
+thaumcraft:amber	material	Amber
+thaumcraft:itemresource_amber	material	Amber
+lotr:item.amber	material	Amber
+botania:mana_diamond	material	Mana diamond
+abyssalcraft:shadowgem	material	Shadow gem
+thebetweenlands:valonite_shard	material	Valonite
+lotr:item.gemsbokhide	material	Gemsbok hide
+lotr:item.lionfur	material	Lion fur
+lotr:item.wargfur	material	Warg fur
+thebetweenlands:anadia_scales	material	Anadia scales
+ganysnether:silverfishscale	material	Silverfish scale
+lotr:item.orcbone	material	Orc bone
+lotr:item.trollbone	material	Troll bone
+lotr:item.wargbone	material	Warg bone
+lotr:item.rhinohorn	material	Rhino horn
+lotr:item.gemsbokhorn	material	Gemsbok horn
+lotr:item.kinearawhorn	material	Kine horn
+botania:mana_string	material	Mana string
+witchery:golden_thread	material	Golden thread
+pastel:topaz_shard	material	Topaz
+pastel:citrine_shard	material	Citrine
+pastel:onyx_shard	material	Onyx
+pastel:moonstone_shard	material	Moonstone
+pastel:pure_malachite	material	Malachite
+pastel:dragonbone_chunk	material	Dragonbone
+botania:mana_string	basic_string	Mana cord
+farmersdelight:straw	basic_string	Straw cord
+farmersdelight:canvas	basic_string	Canvas cord
+witchery:golden_thread	basic_string	Golden cord
+lotr:item.gemsbokhide	basic_string	Gemsbok cord
+lotr:item.lionfur	basic_string	Lion-hide cord
+lotr:item.wargfur	basic_string	Warg-hide cord
+thebetweenlands:lurker_skin	basic_string	Lurker cord

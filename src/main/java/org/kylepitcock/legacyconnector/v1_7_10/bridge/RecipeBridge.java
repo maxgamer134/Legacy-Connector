@@ -676,6 +676,7 @@ public final class RecipeBridge {
             }
             ids.remove("minecraft:air");
             org.kylepitcock.legacyconnector.v1_6_4.bridge.VanillaReplacements.widen(ids);
+            org.kylepitcock.legacyconnector.core.VersionTwins.widen(ids);
             // a mod ore's deepslate variant is that ore: recipes take it
             for (String id : new ArrayList<>(ids)) {
                 var ore = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
@@ -717,6 +718,7 @@ public final class RecipeBridge {
         net.minecraft.world.item.ItemStack modern = output.mcc$modern().copy();
         if (modern.isEmpty()) throw new IllegalArgumentException("empty result");
         modern = org.kylepitcock.legacyconnector.v1_6_4.bridge.VanillaReplacements.result(modern);
+        modern = org.kylepitcock.legacyconnector.core.VersionTwins.result(modern);
         // 1.7.10 allowed a recipe to make several of an item that does not stack; the modern recipe loader rejects the whole recipe then.
         if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
         var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));

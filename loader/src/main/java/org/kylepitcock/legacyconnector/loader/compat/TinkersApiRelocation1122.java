@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
  * 1.12.2 Tinkers' Construct next to a modern one (Modern Foundry, or Neo Tinkers' which keeps the id {@code tconstruct}). The original mod is not run: its jar is taken out of the list of
  * mods to translate and moved into {@code mods/1.12.2/api/}, where it serves add-ons as an API-only library (see the wiki, "Original 1.12.2
  * APIs alongside a native replacement"). Next to Tinkers' Construct 1.7.10 both run side by side (the 1.12.2 copy keeps the id, the newer
- * version wins). Labelled, isolated and easy to remove; keyed by mod id.
+ * version wins), and core/VersionTwins makes their same blocks count as one. Labelled, isolated and easy to remove; keyed by mod id.
  */
 public final class TinkersApiRelocation1122 {
     private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");

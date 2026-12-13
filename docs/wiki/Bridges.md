@@ -344,6 +344,65 @@ above); *engine bridges* map a legacy system onto the 1.21 one it corresponds to
 | Forestry 4 internals addons extend (`IApiary`, `IApiaryInventory`, `ApiaryBeeListener`, `BeeGenome.getSpecies`, `ItemInventory`, `ContainerItemInventory`, `GuiForestry`) | exact-class re-implementations in the shim (Magic Bees' magic apiary and effect ring); item inventories keep Forestry 4's NBT layout, `GuiForestry` draws only the background (no ledgers) |
 
 Trees, butterflies, circuits and farms are not bridged (their managers stay null, as on a Forestry 4 install without those plugins).
+## One mod in two versions: the newer block, both mechanics
+
+When a pack runs a mod in two legacy versions, the newer version's block is the one kept (core/VersionTwins hides the older item and
+makes recipes give the newer one; see Name-Mappings, "One mod in two versions"). What the older version did there is added to it:
+mechanics that did not change are merged into the newer one, and mechanics that changed are added beside it.
+
+- **Tinkers' Construct 1.7.10 and 1.12.2** both run (the 1.12.2 copy keeps the `tconstruct` id). The smeltery works the same way in both,
+  so `compat/tinkers/TinkersSmelteryMerge` merges 1.7.10's melting, table and basin casting, alloys and fuels into the 1.12.2 smeltery
+  after postInit. A recipe 1.12.2 already has for the same input, cast or alloy result stays 1.12.2's. 1.7.10 items that have a 1.12.2
+  twin become the 1.12.2 item, and 1.7.10 molten fluids become the 1.12.2 fluid of the same name (`iron.molten` becomes `iron`). Mixed
+  smelteries built from both versions' bricks work because paired blocks count as each other.
+- **Ender IO 1.7.10 and 1.12.2** both run (the 1.12.2 copy keeps the `enderio` id). The machine recipes work the same way in both
+  (inputs with slots and multipliers, outputs with chances and experience, an energy cost, the SAG Mill bonus type), so
+  `compat/enderio/EnderIOMachineMerge` merges every 1.7.10 SAG Mill, Alloy Smelter, Slice'n'Splice and Vat recipe into the 1.12.2
+  machine after postInit. This covers 1.7.10's XML configs and what other mods sent it. The recipes are open to every machine tier
+  (`RecipeLevel.IGNORE`); 1.12.2's own recipe for the same input wins; an ore dictionary input becomes one recipe per item (SAG Mill) or
+  its first item (multi-input machines); fluids map by name. Grinding balls, conduits and capacitors are paired items
+  (core/VersionTwins).
+  - The Enchanter takes 1.7.10's recipes for enchantments the 1.12.2 Enchanter has no recipe for (enchantments match by translation
+    key). The Soul Binder takes 1.7.10's plain recipes (an item and a soul make an item; what other mods add) whose output 1.12.2
+    does not make; 1.7.10 entity names become 1.12.2 ids. Ender IO's special soul binder recipes exist in 1.12.2 already.
+  - Both versions' SAG Mills and Alloy Smelters also join the pack's shared crushers and alloy makers (see "Crushing and alloying shared
+    between machines" below; `compat/enderio/EnderIOHubMachines`).
+- **Thaumcraft 4 and 6**: the arcane tables work differently, so TC6's Arcane Workbench also makes TC4's arcane recipes, each paid its own
+  mod's way (loader `transform/compat/ArcaneTableMerge`, runtime `compat/thaumcraft/Tc4ArcaneInTc6`).
+  - A grid TC6 has no recipe for is matched by TC4 itself, including TC4's research check.
+  - The craft's aspect vis (with TC4's discounts) comes out of a TC4 wand in the player's inventory. The result shows only while a wand
+    can pay. TC6's aura and crystals are not touched.
+- **Thaumcraft crucible and infusion** (loader `transform/compat/CrucibleInfusionMerge`, runtime `compat/thaumcraft/Tc4CrucibleInTc6`):
+  - The crucible works the same way in both versions, so TC6's crucible also makes TC4's crucible recipes. When TC6 has no recipe,
+    TC4 matches the catalyst and the crucible's aspects itself (with its research check); aspects match by name.
+  - Infusion changed (TC6's stabilizers and instability rules), so TC6's matrix runs TC4's infusion recipes TC6's way: TC4's result,
+    essentia and instability, TC6's process. TC4 recipes whose result is an NBT change, and TC4's infusion enchanting, stay TC4's.
+  - A TC4 recipe asking for an aspect TC6 removed cannot be made in TC6's crucible or matrix.
+- **Thaumcraft warp** works the same way in both versions, so it is one pool, TC6's (loader `transform/compat/WarpPoolMerge`, runtime
+  `compat/thaumcraft/Tc4WarpInTc6`). TC4's warp getters and setters use TC6's warp of the player: permanent is `PERMANENT`, sticky is
+  `NORMAL`, temporary is `TEMPORARY`. Both versions' warp events share TC6's counter, so together they fire no more often than one
+  version alone. A player's earlier TC4 warp is added to TC6's on first use. Without TC6, TC4 keeps its own.
+- **Thaumcraft flux** changed: TC4 leaves flux gas and goo blocks, TC6 keeps a flux value in each chunk's aura. The two are linked through
+  TC6 (`compat/thaumcraft/Tc4FluxInTc6`):
+  - Flux gas TC4 places adds its level to TC6's aura flux instead of standing in the world.
+  - Flux goo TC4 places is TC6's flux goo (`VersionTwins.onPlacedBy1710`).
+  - TC4's Flux Scrubber also drains TC6's aura flux, one point per cleaning, for the power and charge a cleaned block gives
+    (`transform/compat/FluxScrubberLink`).
+- **Thaumcraft research** changed (TC4: aspect research notes on the Research Table; TC6: knowledge and theorycraft), so each
+  Thaumonomicon keeps its own mechanic and both show everything (`compat/thaumcraft/Tc4Tc6Research`, loader
+  `transform/compat/ResearchSyncHooks`):
+  - Every entry of one version (add-ons' included) that the other lacks is mirrored into the other book. It goes in the matching
+    category (TC4 Thaumaturgy is TC6 Auromancy, TC6 Infusion is TC4 Artifice; then same key, then same name), or a category added for
+    it, placed right of the category's own entries, with its parents, icon and text.
+  - The cost is scaled into the other book's research. A mirrored TC6 entry is a TC4 note: theory counts double, observation and each
+    required item or craft count once; up to 3 is complexity 1, up to 8 complexity 2, more is 3. Its aspects are the 3 main aspects
+    of the TC6 category. A mirrored TC4 entry asks TC6 theory equal to TC4's complexity and observation of its aspect total / 5
+    (1 to 3), in the matching TC6 category (Basics for a category TC6 lacks).
+  - Research finished in either version is finished in the other, and on login for earlier progress. The copy skips the other
+    version's completion code, so warp is granted once, by the entry the player researched; a mirror carries its original's warp.
+  - Mirrored entries show text only; their recipes are in JEI/EMI and in their own book.
+- **Placing the newer block** (generic, `VersionTwins.placedBy1710`, from 1.7.10's `World.setBlock`): when 1.7.10 code places a paired
+  block without a block entity, the newer version's block is placed. Reading it back, 1.7.10 code sees its own block.
 
 ## Legacy pack scripts as data
 
@@ -939,6 +998,87 @@ because it asks for catalysts before recipes), and `onRuntimeAvailable`.
 
 Example: Techguns registers 11 categories (ammo press, metal press, chemistry lab, fabricator, camo bench, charging station,
 reaction chamber, ore drill, blast furnace, grinder, upgrade bench), each with its machine as catalyst and its GUI's click areas.
+
+## Tetra materials for other mods' metals
+
+When Tetra is loaded, `compat/tetra/TetraMaterials` adds a Tetra material for every metal and gem another mod brings: legacy ore
+dictionary names `ingotX`/`gemX` of every hosted mod, modern items named `x_ingot`, `ingot_x`, `x_gem`, `gem_x`, and every Tinkers' Construct
+1.7.10 tool material (its own and add-ons', such as ChromatiCraft's Chromastone: `TConstructRegistry.toolMaterials`, items from `PatternBuilder`,
+Tinkers' durability, mining speed / 100, attack, harvest level and `primaryColor`; these win over an ingot of the same name). One material per name
+matches every mod's item of that name (`data/tetra/materials/metal/<name>.json` or `gem/<name>.json`: Tetra's modules take materials by folder, so every part that takes metals or gems offers them). Stats come from the metal's own tool tier: a 1.7.10
+`ToolMaterial` repaired with the ingot or named after it, else the tier of a modern `<metal>_pickaxe`/`_sword`/`_axe`/`_shovel`, else Tetra's
+copper (metals) or a mid gem. They follow Tetra's own scale: attack = tier damage + 3, durability = uses, magic capacity = enchantability x 6,
+tool level and efficiency from the tier, the forging hammer one tier lower. Materials with a row in `legacyconnector/tetra-material-stats.tsv` take that row's
+hand-tuned stats instead (tier by the cheapest way to get the item across the pack; method and every row's reasoning in
+[Tetra material tuning](Tetra-Material-Tuning.md)); the server log names the generated materials without a row once. The tint is the ingot's texture's average colour: its icon, its item model's layer0, or (on either side, without icons) a texture
+file of the usual names (`ingotTin.png`, `tin_ingot.png`, `gemRuby.png`) found in an index of every mod file's item textures; a grey from
+the name only when none exists. Names Tetra or an add-on already defines, and minecraft items, are
+skipped; names come from a generated lang file (`tetra.material.<name>`).
+
+Only tool-worthy metals become materials (`MetalCatalog.toolWorthy`, also used for Tinkers below): an ingot or gem (by its ore
+dictionary names, its id or its legacy name; wood, slime and other non-metal Tinkers materials stay out) with real tool stats (a legacy
+tool material, a modern tier or a Tinkers material, never the defaults guessed for a plain ingot) and at least iron's 250 uses. Gems get
+Tetra's gem category. Tinkers material items are its Part Builder entries worth one ingot (value 2), so shards, rods and blocks are not
+material items.
+
+Hides, scales, fibres, bones and rods (Tetra's skin, scale, fibre, bone and rod categories: straps, grips, bindings, bone heads, handles)
+come only from a hand-reviewed list, `legacyconnector/tetra-extra-materials.tsv` (item id, category, method, source), not from item
+names: names took Tinkers' parts made of bone (`pickaxehead_bone`), tools (dowsing rods), fuel cells and machine parts. A listed item absent
+from the game is skipped. Stats are Tetra's own leather, turtle scute, string, bone or blaze rod, raised by a tier of 0 to 4: the method
+(a drop or a crafting table recipe +0, a mod machine +1, a ritual, infusion or alchemy +2) plus how hard the ingredients or the source are
+(0 overworld and common .. 3 late game), or the item's rarity if that is higher. Each tier step adds attack, speed, durability (x1.75 ..
+x7.5), integrity and tool level, and lowers magic capacity.
+
+## Tinkers' Construct 1.7.10 materials for other mods' metals
+
+When Tinkers' Construct 1.7.10 runs, `compat/tinkers/TinkersMetals1710` gives it a tool material for every metal and gem of the pack it has
+none for, through Tinkers' own IMC API, as a 1.7.10 add-on does. The metals come from `compat/MetalCatalog` (shared with the Tetra
+materials: ore dictionary `ingotX`/`gemX`, modern `x_ingot`/`x_gem`, stats from the metal's own tool tier, colour from its texture). A hook
+(`v1_7_10/bridge/ImcHooks`) queues the messages right before Tinkers' IMC is delivered, after every mod's init:
+- `addMaterial`: durability, mining speed x 100, attack, harvest level, handle modifier (metals 1.2, gems 1.0), reinforced above iron, and
+  the colour, which Tinkers uses to tint its default part textures (no art needed);
+- `addPartBuilderMaterial` for each of the metal's items (one ingot or gem = one material unit);
+- with a molten fluid of the metal (`tin.molten`, `molten_tin`...): `addPartCastingMaterial`, and `addSmelteryMelting` for the ingot (144 mB,
+  shown as the metal's storage block) when nothing melts it yet.
+Material ids are a hash of the name in 1000-9999 (probing past taken ids and other add-ons' pending `addMaterial` messages), so tools keep
+their material when mods are added. Materials Tinkers or an add-on already has, and items already in its Part Builder, are skipped.
+Each material also gets `localizationString` `material.<name>` with its English name registered through `LanguageRegistry` (Tinkers
+names parts "<material> Pickaxe Head" from it), and on the client its colour is read again from the ingot's own icon once the legacy icons
+are registered (`primaryColor`). Part items list their new materials' subtypes only after Tinkers' IMC: the layer registers subtypes an
+item lists once every mod has loaded (`ItemBridge.findDroppedSubtypes`), so those parts are items of their own like the native ones.
+Off by default: Tinkers keeps its own materials and those its add-ons send; `compat.tconstruct1710metals = true` in the config turns it on.
+
+## Crushing and alloying shared between machines; ore processing stays each mod's own
+
+Machines learn each other's recipes, but ore processing is never shared: an input that is an ore or an ore-processing intermediate (an
+ore dictionary name `ore<X>`, `cluster<X>`, `crushed<X>`, `dirtyGravel<X>`, `purified<X>`, `reduced<X>`, `clump<X>`, `shard<X>`,
+`crystal<X>`; `OwnItems.isOre`) is processed by each mod's own rules only.
+
+`compat/machines/Crushing` collects every crusher's recipes through adapters in each mod's compat package: Thermal Expansion 1.7.10's
+Pulverizer (`PulverizerManager`, `compat/thermalexpansion`), RotaryCraft's Grinder (`RecipesGrinder`, `compat/rotarycraft`) and Ender IO's
+SAG Mills of both versions (`compat/enderio/EnderIOHubMachines`; the 1.12.2 machine's stacks go through the modern item both versions
+share). Alloy makers, `compat/machines/Alloying`: Thermal Expansion's Induction Smelter, the Tinkers smeltery and Ender IO's Alloy Smelters of
+both versions. Once every
+legacy mod has finished postInit (`ImcHooks.afterLoad`), `all()` holds them (one per input, first registered machine wins) plus the ore
+dictionary rules (`oreX` -> 2 `dustX`, `ingotX`/`gemX` -> `dustX`), and each machine (`Machine.learns()`, true by default) gets the
+non-ore recipes for inputs it does not take yet. A shared recipe makes the receiving machine's own mod's items (`compat/machines/OwnItems`):
+each output is swapped for that mod's item under the same ore dictionary name, where the mod has one. Ores, per mod:
+
+- RotaryCraft's Grinder: base RotaryCraft rules (every ore RotaryCraft knows -> 3 of its flakes).
+- Thermal Expansion: its own ore/dust rules (Pulverizer: ore -> 2 dust; Induction Smelter: ore + sand -> ingots) over every ore dictionary
+  name, run again by `compat/thermalexpansion/OwnOreRules1710` once every mod has loaded, so ores registered after TE's own pass get them.
+- Create (`compat/create/CreateCrushing`): a legacy ore Create has a crushed ore of (`ore<Metal>` -> `create:crushed_raw_<metal>`) crushes
+  like Create's own ores (crushed ore, 75 % another, 75 % an experience nugget); other ores get no Create recipe. Non-ore inputs no
+  shipped crushing or milling recipe takes become `create:crushing` recipes giving the input's own mod's items.
+
+Switch: `bridges.crushing.enabled`.
+
+`compat/machines/Alloying` does the same for alloy makers (one alloy per output and input set, first registered machine wins): Thermal
+Expansion 1.7.10's Induction Smelter (`SmelterManager`; recipes with a flux input, i.e. ore smelting with sand, stay its own; two inputs
+only), Tinkers' Construct 1.7.10's smeltery (`Smeltery.getAlloyList`: a fluid mix counts as an item alloy when every fluid casts into an
+ingot at 144 mB, reduced to whole ingots; item alloys are added with `addAlloyMixing` when every ingot melts). With Create, alloys whose
+output no shipped mixing recipe makes become heated `create:mixing` recipes, with ingot/dust inputs as common tags
+(`compat/create/CreateAlloying`). Switch: `bridges.alloying.enabled`.
 
 ## Add-ons of one version on a mod of another
 

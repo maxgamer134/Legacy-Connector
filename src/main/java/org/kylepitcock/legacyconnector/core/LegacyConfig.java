@@ -70,6 +70,7 @@ public final class LegacyConfig {
             # leaves, log, planks, food or seed and another mod's (or vanilla's) with the same English name share a tag
             # (legacyconnector:same/<kind>/<name>), and legacy recipes take any of them. Tools, armor, machines, ores and materials are never
             # joined (no progression changes). false: each mod's item stays its own.
+            oreDictionary.sameThings = true
 
             # Texture style. modern: legacy mods' copies of old vanilla art become the modern textures (modernizeTextures, oreBackgrounds,
             # textures.modernLeaves). legacy: the reverse, legacy textures keep their old art and modern mods' ores get Programmer Art's
@@ -118,19 +119,19 @@ public final class LegacyConfig {
             # Modern terrain for legacy mod dimensions: the terrain is built from the game's modern noise, driven by each legacy biome's
             # heights and surface blocks, with heights blended smoothly across biome borders and chunks generated in parallel. The
             # mod's biome layout, decoration, structures and world generators stay as they are. Existing chunks keep their old terrain.
-            # false (default): every dimension keeps its mod's own terrain. eligible: dimensions whose generator follows the standard
+            # false: every dimension keeps its mod's own terrain. eligible (default): dimensions whose generator follows the standard
             # height-noise algorithm (checked at startup); map-driven or hand-shaped ones keep their own terrain. true: every mod
             # dimension, also map-driven or hand-shaped ones, which then lose their own shape. The log line "modern terrain" gives each
             # dimension's verdict.
-            worldgen.modernDimensionTerrain = false
+            worldgen.modernDimensionTerrain = eligible
             # Per-dimension overrides, comma separated legacy dimension ids: "7=off" keeps that dimension's own terrain, "7" or "7=on"
             # turns it on when the dimension's generator qualifies, "7=force" also when not.
             worldgen.modernDimensionTerrain.dimensions =
             # Extra relief for legacy mod dimensions that keep their own terrain: the mod's terrain rises and falls by up to N blocks over
             # smooth hills, before its decoration runs (water fills back to the water line). default: the built-in table
             # (legacyconnector/dimension-relief.tsv); otherwise comma separated "<dimension id>=<blocks>" entries that replace it,
-            # 0 turns one off; empty (the default): no extra relief. New chunks only.
-            worldgen.dimensionRelief =
+            # 0 turns one off, an empty value turns all off. New chunks only.
+            worldgen.dimensionRelief = default
 
             # Library bridges replace an outdated legacy library by its modern equivalent when that mod is installed.
             # Set one to false to load the legacy library itself instead (read by the loader at startup).
@@ -488,14 +489,14 @@ public final class LegacyConfig {
     }
 
     /**
-     * {@code worldgen.modernDimensionTerrain}: false (default), eligible or true. For {@code ModernTerrain1710} false is "off", true
+     * {@code worldgen.modernDimensionTerrain}: false, eligible (default) or true. For {@code ModernTerrain1710} false is "off", true
      * is "all" (every mod dimension); "off" and "all" are read as such. Anything unrecognised is the default.
      */
     public static String modernDimensionTerrain() {
-        String v = string("worldgen.modernDimensionTerrain", "off").trim().toLowerCase(Locale.ROOT);
+        String v = string("worldgen.modernDimensionTerrain", "eligible").trim().toLowerCase(Locale.ROOT);
         if (v.equals("true") || v.equals("on") || v.equals("yes") || v.equals("all")) return "all";
         if (v.equals("false") || v.equals("off") || v.equals("no")) return "off";
-        return v.equals("eligible") ? "eligible" : "off";
+        return "eligible";
     }
 
     private static volatile java.util.Map<String, Integer> relief;
@@ -505,7 +506,7 @@ public final class LegacyConfig {
         java.util.Map<String, Integer> table = relief;
         if (table == null) {
             table = new java.util.HashMap<>();
-            String v = string("worldgen.dimensionRelief", "").trim();
+            String v = string("worldgen.dimensionRelief", "default").trim();
             if (v.equalsIgnoreCase("default")) {
                 try (var in = LegacyConfig.class.getResourceAsStream("/legacyconnector/dimension-relief.tsv")) {
                     if (in != null) {
@@ -561,6 +562,14 @@ public final class LegacyConfig {
     /** {@code oreDictionary.rawOresAsOres} (on): raw iron, gold and copper are in the 1.12.2 ore dictionary as oreIron, oreGold, oreCopper (VanillaOres). */
     public static boolean rawOresAsOres() {
         return bool("oreDictionary.rawOresAsOres", true);
+    }
+
+    /**
+     * {@code oreDictionary.sameThings} (on): a legacy mod's plant, sapling, leaves, log, planks, food or seed and another mod's (or vanilla's) with the
+     * same name share a tag, and legacy recipes take any of them (core/recipe/SameThings).
+     */
+    public static boolean sameThings() {
+        return bool("oreDictionary.sameThings", true);
     }
 
     /** {@code dimensions.ownWeather} (on): legacy mod dimensions keep weather of their own (core/DimensionWeather). */
@@ -793,7 +802,7 @@ public final class LegacyConfig {
      * deals 1 less, pickaxes 1.2, shovels and axes 1.0). Off: they keep the bare-hand speed (no cooldown), as before.
      */
     public static boolean modernWeaponCombat() {
-        return bool("items.modernCombat", false);
+        return bool("items.modernCombat", true);
     }
 
     /**

@@ -1,0 +1,222 @@
+# Hand-reviewed Tetra materials of other mods' hides, scales, fibres, fabrics, bones and rods (compat/tetra/TetraExtraMaterials).
+# Only the items listed here become materials; an item that is absent from the game is skipped. Reviewed one by one: tool parts made
+# of a material (Tinkers' pickaxehead_bone ...), tools (dowsing rods), fuel cells, machine parts and powders are not materials.
+#
+# Two columns rank the stats; their sum is the tier (0 .. 4, capped), and the item's rarity can raise it, never lower it:
+#   method: how it is made or obtained
+#     drop     a mob drop or a harvest                                      +0
+#     craft    a crafting table recipe                                      +0
+#     machine  a mod machine (pulverizer, transposer, casting table, ...)   +1
+#     ritual   a magic process (infusion altar, alchemy, a ritual)          +2
+#   source: how hard its ingredients (or the mob/place it drops from) are to get
+#     0 overworld, common   1 the Nether, a mod dimension or a rarer mob   2 mid-game materials   3 late-game materials
+# Tier 0 matches Tetra's own material of the category (leather, turtle scute, string, wool, bone, blaze rod).
+# Rods go in Tetra's rod/ folder with category misc, as Tetra's own stick and blaze rod ("Rod (Misc)").
+#
+# Woods (Tetra's oak as the base) and stones, and gems/metals whose item is not named x_gem/x_ingot (category gem, stone, metal: these
+# need a row in tetra-material-stats.tsv), are listed the same way. The item column may hold several ids, ',' separated: one material for
+# the same substance from several mods or versions (the first one present names it). A material whose item a progress mod still cloaks (Databank:
+# Pastel) shows in Tetra with its names and preview stats as gibberish until the player has the revealing advancement (TetraCloaks).
+#
+# item id(s)	category	method	source	note
+# skins
+natura:imp_leather	skin	drop	1	Natura imps, Nether only
+eternalfrost:pelt	skin	drop	1	Eternal Frost dimension mobs
+eternalfrost:stitched_fur	skin	craft	2	pelts + rough wool + string, all from the Eternal Frost dimension
+abyssalcraft:skin	skin	craft	3	8 coralium-plagued flesh + essence of the Abyssal Wasteland (its dimension's boss-area drops)
+# scales
+candycraftmod:cranfish_scale	scale	drop	1	CandyCraft dimension fish
+# fibres
+artifice:plaited_string	fibre	craft	1	3 string braided (three times the material)
+chromaticraft:nature_fiber	fibre	machine	1	ChromatiCraft casting table, plant matter
+rarm:flux_string	fibre	machine	2	string filled with destabilized redstone in a fluid transposer
+mna:infused_thread	fibre	ritual	0	Mana and Artifice: string infused with mana
+# fabrics (woven cloth: Tetra's wool category)
+mna:infused_silk	fabric	ritual	1	woven from infused thread
+mna:runic_silk	fabric	ritual	2	infused silk inscribed with runes
+magichem:chromatic_silk	fabric	ritual	0	Magichem: silk dyed through alchemy
+magichem:auroral_silk	fabric	ritual	2	Magichem: high alchemy silk
+thaumcraft:enchanted_fabric	fabric	ritual	0	Thaumcraft 4: spider silk and wool infused with primal vis (arcane worktable, research ENCHFABRIC)
+thaumcraft:fabric	fabric	ritual	0	Thaumcraft 6 enchanted fabric: arcane workbench, string and wool with vis
+botania:manaweave_cloth	fabric	ritual	0	Botania: string turned into manaweave thread in a mana pool, woven into cloth
+tconstruct:silky_cloth	fabric	craft	0	Tinkers' Construct: 8 string around a gold nugget (or a lava crystal)
+abyssalcraft:cloth	fabric	craft	0	AbyssalCraft washcloth: wool and cobweb
+abyssalcraft:dreadcloth	fabric	craft	2	AbyssalCraft: dread fragments (Dreadlands mobs) + string + leather
+taintedmagic:crimson_stained_cloth	fabric	ritual	1	Tainted Magic: enchanted fabric stained with crimson blood (Crimson Cult)
+taintedmagic:shadow_imbued_cloth	fabric	ritual	1	Tainted Magic: enchanted fabric combined with shadow metal
+thaumicbases:bloody_enchanted_fabric	fabric	ritual	1	Thaumic Bases: enchanted fabric soaked in blood
+thaumicbases:void_cloth	fabric	ritual	2	Thaumic Bases: enchanted fabric woven with void
+witchery:woven_cruor	fabric	ritual	1	Witchery: blood-woven cloth (spinning wheel)
+thaumictinkerer:ichorcloth	fabric	ritual	3	Thaumic Tinkerer: enchanted fabric soaked in ichor (Kami, endgame)
+# bones
+tconstruct:necrotic_bone	bone	drop	2	wither skeletons (Nether fortresses), a rare drop
+eternalfrost:mammoth_tusk	bone	drop	2	mammoths, a large Eternal Frost mob
+# rods
+thermalfoundation:blizz_rod	rod	drop	0	blizzes (cold biomes), as a blaze rod from blazes
+thermalfoundation:blitz_rod	rod	drop	0	blitzes (deserts)
+thermalfoundation:basalz_rod	rod	drop	0	basalzes (mountains)
+eternalfrost:glace_rod	rod	drop	1	glaces, Eternal Frost dimension
+hardcoreenderexpansion:obsidian_rod	rod	craft	1	obsidian fragments (Hardcore Ender Expansion End drops)
+redstonearsenal:obsidian_rod	rod	craft	1	pulverized obsidian (a pulverizer) + blaze powder
+redstonearsenal:flux_infused_obsidian_rod	rod	craft	3	obsidian rod + flux crystals (destabilized redstone crystallized in a transposer)
+rarm:gelid_rod	rod	machine	3	flux-infused obsidian rod + gelid gems (cryotheum, late Thermal)
+thaumcraft:reed_rod	rod	ritual	1	Thaumcraft wand core: infusion altar
+thaumcraft:blazing_rod	rod	ritual	1	wand core: infusion with blaze rods
+thaumcraft:obsidian_rod	rod	ritual	1	wand core: infusion with obsidian
+thaumcraft:icy_rod	rod	ritual	1	wand core: infusion with ice
+thaumcraft:quartz_rod	rod	ritual	1	wand core: infusion with nether quartz
+thaumcraft:bone_rod	rod	ritual	1	wand core: infusion with bone
+thaumcraft:silverwood_rod	rod	ritual	2	wand core: infusion from silverwood (rare magical tree), the best wand core
+# woods (planks; Tetra's wood category, its oak as the base)
+natura:planks	wood	drop	0	Natura eucalyptus, overworld plains
+natura:sakura_planks	wood	drop	0	Natura sakura, forests
+natura:hopseed_planks	wood	drop	0	Natura hopseed bushes
+natura:redwood_planks	wood	drop	0	Natura redwood, giant trees
+natura:maple_planks	wood	drop	0	Natura maple
+natura:silverbell_planks	wood	drop	0	Natura silverbell
+natura:amaranth_planks	wood	drop	0	Natura amaranth (purpleheart)
+natura:tigerwood_planks	wood	drop	0	Natura tigerwood
+natura:willow_planks	wood	drop	0	Natura willow, swamps
+natura:ghostwood_planks	wood	drop	1	Natura ghostwood, Nether
+natura:bloodwood_planks	wood	drop	1	Natura bloodwood, Nether ceiling
+natura:darkwood_planks	wood	drop	1	Natura darkwood, Nether
+natura:fusewood_planks	wood	drop	1	Natura fusewood, Nether
+witchery:witchwood	wood	drop	0	Witchery rowan planks
+witchery:alder_planks	wood	ritual	0	Witchery alder (sapling mutated with Mutandis)
+witchery:hawthorn_planks	wood	ritual	0	Witchery hawthorn (Mutandis)
+abyssalcraft:dltplank	wood	drop	0	AbyssalCraft Darklands oak, overworld Darklands biomes
+abyssalcraft:dreadplanks	wood	drop	2	AbyssalCraft Dreadlands wood
+thaumcraft:greatwood_planks,thaumcraft:plank_greatwood	wood	drop	0	Thaumcraft greatwood (4 and 6)
+thaumcraft:silverwood_planks,thaumcraft:plank_silverwood	wood	drop	1	Thaumcraft silverwood (4 and 6), rare magical tree
+taintedmagic:blockwarpwoodplanks	wood	ritual	2	Tainted Magic warpwood (silverwood sapling + warped fertilizer)
+forbiddenmagic:taintplank	wood	drop	1	Forbidden Magic tainted planks (taint trees)
+thaumicbases:enderplanks	wood	ritual	1	Thaumic Bases ender wood (ender tree)
+arsmagica2:plankswitchwood	wood	drop	0	Ars Magica 2 witchwood
+botania:livingwood1	wood	machine	0	Botania livingwood planks (Pure Daisy)
+botania:dreamwood1	wood	ritual	2	Botania dreamwood planks (elven gateway)
+alfheim:altplanks	wood	drop	2	Alfheim dry planks
+alfheim:golden_planks	wood	drop	2	Alfheim golden planks
+alfheim:vivid_planks	wood	drop	2	Alfheim vivid planks
+alfheim:scorched_planks	wood	drop	2	Alfheim scorched planks
+alfheim:infused_planks	wood	drop	2	Alfheim infused planks
+alfheim:mutated_planks	wood	drop	2	Alfheim mutated planks
+alfheim:yggdrasil_planks	wood	drop	3	Alfheim Yggdrasil planks (the world tree)
+alfheim:dwarfplanks	wood	craft	2	Alfheim dwarf planks
+alfheim:netherplanks	wood	drop	2	Alfheim infernal oak (fireproof)
+alfheim:lightningplanks	wood	drop	2	Alfheim thunderous planks
+alfheim:sealingplanks	wood	drop	2	Alfheim sealing oak (quiets sound)
+alfheim:calicoplanks	wood	drop	2	Alfheim calico planks
+alfheim:circuitplanks	wood	drop	2	Alfheim circuitree planks
+alfheim:barrierplanks	wood	drop	2	Alfheim barrier planks
+alfheim:auroraplanks	wood	drop	2	Alfheim aurora planks
+mariculture:polished_planks	wood	machine	0	Mariculture polished planks (fish oil)
+candycraftmod:marshmallow_planks	wood	drop	1	CandyCraft marshmallow
+candycraftmod:dark_marshmallow_planks	wood	drop	1	CandyCraft dark marshmallow
+candycraftmod:light_marshmallow_planks	wood	drop	1	CandyCraft light marshmallow
+shadowworld:shadowplanks	wood	drop	1	Shadow World shadow planks
+thebetweenlands:weedwood_planks	wood	drop	1	Betweenlands weedwood
+thebetweenlands:rubber_tree_planks	wood	drop	1	Betweenlands rubber tree
+thebetweenlands:giant_root_planks	wood	drop	1	Betweenlands giant root
+thebetweenlands:hearthgrove_planks	wood	drop	1	Betweenlands hearthgrove
+thebetweenlands:nibbletwig_planks	wood	drop	1	Betweenlands nibbletwig
+thebetweenlands:rotten_planks	wood	drop	1	Betweenlands rotten wood
+undergarden:smogstem_planks	wood	drop	1	Undergarden smogstem
+undergarden:wigglewood_planks	wood	drop	1	Undergarden wigglewood
+undergarden:grongle_planks	wood	drop	1	Undergarden grongle
+undergarden:ancient_root_planks	wood	drop	2	Undergarden ancient root
+lotr:almond_wood_planks	wood	drop	1	LOTR almond, Middle-earth
+lotr:apple_wood_planks	wood	drop	1	LOTR apple, Middle-earth
+lotr:aspen_wood_planks	wood	drop	1	LOTR aspen, Middle-earth
+lotr:banana_wood_planks	wood	drop	1	LOTR banana, Middle-earth
+lotr:baobab_wood_planks	wood	drop	1	LOTR baobab, Middle-earth
+lotr:beech_wood_planks	wood	drop	1	LOTR beech, Middle-earth
+lotr:cedar_wood_planks	wood	drop	1	LOTR cedar, Middle-earth
+lotr:charred_wood_planks	wood	drop	1	LOTR charred, Middle-earth
+lotr:cherry_wood_planks	wood	drop	1	LOTR cherry, Middle-earth
+lotr:cypress_wood_planks	wood	drop	1	LOTR cypress, Middle-earth
+lotr:date_palm_wood_planks	wood	drop	1	LOTR date palm, Middle-earth
+lotr:fir_wood_planks	wood	drop	1	LOTR fir, Middle-earth
+lotr:green_oak_wood_planks	wood	drop	1	LOTR green oak, Middle-earth
+lotr:holly_wood_planks	wood	drop	1	LOTR holly, Middle-earth
+lotr:kanuka_wood_planks	wood	drop	1	LOTR kanuka, Middle-earth
+lotr:larch_wood_planks	wood	drop	1	LOTR larch, Middle-earth
+lotr:lemon_wood_planks	wood	drop	1	LOTR lemon, Middle-earth
+lotr:lime_wood_planks	wood	drop	1	LOTR lime, Middle-earth
+lotr:mahogany_wood_planks	wood	drop	1	LOTR mahogany, Middle-earth
+lotr:mango_wood_planks	wood	drop	1	LOTR mango, Middle-earth
+lotr:mangrove_wood_planks	wood	drop	1	LOTR mangrove, Middle-earth
+lotr:maple_wood_planks	wood	drop	1	LOTR maple, Middle-earth
+lotr:olive_wood_planks	wood	drop	1	LOTR olive, Middle-earth
+lotr:orange_wood_planks	wood	drop	1	LOTR orange, Middle-earth
+lotr:palm_wood_planks	wood	drop	1	LOTR palm, Middle-earth
+lotr:pear_wood_planks	wood	drop	1	LOTR pear, Middle-earth
+lotr:pine_wood_planks	wood	drop	1	LOTR pine, Middle-earth
+lotr:pomegranate_wood_planks	wood	drop	1	LOTR pomegranate, Middle-earth
+lotr:redwood_wood_planks	wood	drop	1	LOTR redwood, Middle-earth
+lotr:willow_wood_planks	wood	drop	1	LOTR willow, Middle-earth
+lotr:dragonblood_wood_planks	wood	drop	1	LOTR dragonblood
+lotr:laireloss_wood_planks	wood	drop	1	LOTR laireloss
+lotr:lebethron_wood_planks	wood	drop	1	LOTR lebethron
+lotr:mallorn_wood_planks	wood	drop	1	LOTR mallorn
+lotr:mirk_oak_wood_planks	wood	drop	1	LOTR mirk oak
+# stones (Tetra's stone category)
+botania:livingrock	stone	machine	0	Botania livingrock (Pure Daisy on stone)
+abyssalcraft:darkstone_cobble	stone	drop	0	AbyssalCraft darkstone cobblestone (overworld Darklands)
+abyssalcraft:abystone	stone	drop	1	AbyssalCraft abyssal stone (Abyssal Wasteland)
+abyssalcraft:dreadstone	stone	drop	2	AbyssalCraft dreadstone (Dreadlands)
+abyssalcraft:omotholstone	stone	drop	3	AbyssalCraft Omothol stone (final dimension)
+thebetweenlands:betweenstone	stone	drop	1	Betweenlands betweenstone
+thebetweenlands:cragrock	stone	drop	1	Betweenlands cragrock
+thebetweenlands:pitstone	stone	drop	1	Betweenlands pitstone (deep layer)
+thebetweenlands:limestone	stone	drop	1	Betweenlands limestone
+lotr:tile.rock	stone	drop	1	LOTR Mordor rock
+lotr:gondor_rock	stone	drop	1	LOTR Gondor rock
+lotr:rohan_rock	stone	drop	1	LOTR Rohan rock
+undergarden:depthrock	stone	drop	1	Undergarden depthrock
+undergarden:shiverstone	stone	drop	1	Undergarden shiverstone (frosty biomes)
+undergarden:tremblecrust	stone	drop	1	Undergarden tremblecrust (deep layer)
+undergarden:dreadrock	stone	drop	1	Undergarden dreadrock
+shadowworld:shadowcobble	stone	drop	1	Shadow World cobblestone
+artifice:marble_cobblestone	stone	drop	0	Artifice marble
+candycraftmod:chocolate_cobblestone	stone	drop	1	CandyCraft chocolate stone
+# gems whose item is not named x_gem (crystals, shards, LOTR item.x)
+undergarden:utherium_crystal	gem	drop	1	Undergarden utherium
+undergarden:regalium_crystal	gem	drop	1	Undergarden regalium
+lotr:item.ruby	gem	drop	1	LOTR ruby
+lotr:item.sapphire	gem	drop	1	LOTR sapphire
+lotr:item.topaz	gem	drop	1	LOTR topaz
+lotr:item.opal	gem	drop	1	LOTR opal
+thaumcraft:amber,thaumcraft:itemresource_amber,lotr:item.amber	gem	drop	0	amber (Thaumcraft 6 and 4, LOTR)
+arsmagica2:blue_topaz	gem	drop	0	Ars Magica 2 blue topaz
+arsmagica2:moonstone	gem	drop	1	Ars Magica 2 moonstone (meteors)
+botania:mana_diamond	gem	machine	1	Botania mana diamond (diamond in a mana pool)
+botania:dragonstone	gem	ritual	2	Botania dragonstone (elven trade)
+abyssalcraft:shadowgem	gem	craft	1	AbyssalCraft shadow gem (shadow fragments)
+thebetweenlands:valonite_shard	gem	drop	2	Betweenlands valonite
+# more hides, scales, bones, fibres and fabrics
+lotr:item.gemsbokhide	skin	drop	1	LOTR gemsbok (Harad)
+lotr:item.lionfur	skin	drop	1	LOTR lions
+lotr:item.wargfur	skin	drop	1	LOTR wargs
+thebetweenlands:lurker_skin	skin	drop	1	Betweenlands lurkers
+thebetweenlands:anadia_scales	scale	drop	1	Betweenlands anadia fish
+ganysnether:silverfishscale	scale	drop	0	Gany's Nether silverfish scale
+undergarden:brute_tusk	bone	drop	1	Undergarden brutes
+thebetweenlands:slimy_bone	bone	drop	1	Betweenlands slimy bone (bone ore)
+thebetweenlands:angler_tooth	bone	drop	1	Betweenlands anglers
+lotr:item.orcbone	bone	drop	1	LOTR orcs
+lotr:item.trollbone	bone	drop	1	LOTR trolls
+lotr:item.wargbone	bone	drop	1	LOTR wargs
+lotr:item.rhinohorn	bone	drop	1	LOTR rhinos
+lotr:item.gemsbokhorn	bone	drop	1	LOTR gemsbok
+lotr:item.kinearawhorn	bone	drop	1	LOTR kine of Araw
+botania:mana_string	fibre	ritual	0	Botania mana string (string in a mana pool)
+farmersdelight:straw	fibre	drop	0	Farmer's Delight straw (grass cut with a knife)
+farmersdelight:canvas	fabric	craft	0	Farmer's Delight canvas (woven straw)
+witchery:golden_thread	fibre	ritual	1	Witchery golden thread (spinning wheel)
+# Pastel: cloaked by Pastel (Databank) until an advancement; Tetra names and stats read as gibberish until then (TetraCloaks)
+pastel:topaz_shard	gem	drop	0	Pastel topaz (overworld geodes)
+pastel:citrine_shard	gem	drop	0	Pastel citrine (overworld geodes)
+pastel:onyx_shard	gem	drop	1	Pastel onyx (deep geodes)
+pastel:moonstone_shard	gem	drop	2	Pastel moonstone (Deeper Down)
+pastel:pure_malachite	gem	ritual	2	Pastel pure malachite
+pastel:dragonbone_chunk	bone	drop	3	Pastel dragonbone

@@ -996,6 +996,9 @@ public class World implements IBlockAccess {
     public boolean setBlock(int x, int y, int z, Block block, int meta, int flags) {
         BlockState state = BlockBridge.toModern(block, meta);
         BlockPos p = pos(x, y, z);
+        // the same mod's newer version keeps this block (or its mechanic): placed as that (core/VersionTwins); null placed nothing
+        state = org.kylepitcock.legacyconnector.core.VersionTwins.placedBy1710(lvl(), p, state);
+        if (state == null) return false;
         if (outsideRegion(p)) {
             // the deep pass drops what lies above its band (the normal pass built it); a generator asking for the tile entity of
             // the block it just placed there gets a stand-in, as for the deep pass's other refused writes

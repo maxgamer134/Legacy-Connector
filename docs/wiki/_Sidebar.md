@@ -11,6 +11,8 @@
 - [Rendering](Rendering.md)
 - [Create and Sable](Create-and-Sable.md)
 - [Recipes](Recipes.md)
+- [Tetra material tuning](Tetra-Material-Tuning.md)
+- [Port fixes](Port-Fixes.md)
 - [Configuration](Configuration.md)
 - [Diagnostic switches](Diagnostic-Switches.md)
 - [Performance](Performance.md)

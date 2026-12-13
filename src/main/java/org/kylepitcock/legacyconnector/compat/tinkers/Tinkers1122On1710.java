@@ -65,7 +65,7 @@ public final class Tinkers1122On1710 {
         if (ModList.get() != null && ModList.get().isLoaded("modernfoundry")) return false;
         // the original 1.12.2 Tinkers runs as a mod (beside 1.7.10): its own registry and fluids serve the add-ons
         for (var m : org.kylepitcock.legacyconnector.core.LegacyMods.all()) {
-            if ("1.12.2".equals(m.version) && "tconstruct".equals(m.modernId.toLowerCase(java.util.Locale.ROOT).replaceFirst("_l[0-9]+$", ""))) return false;
+            if ("1.12.2".equals(m.version) && "tconstruct".equals(org.kylepitcock.legacyconnector.core.VersionTwins.baseId(m.modernId))) return false;
         }
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
         try {
@@ -431,7 +431,7 @@ public final class Tinkers1122On1710 {
         return f.get(null);
     }
 
-    /** A stable id for a material name: hashed into 1000-9999, probing past taken ids. */
+    /** A stable id for a material name: hashed into 1000-9999 (as TinkersMetals1710), probing past taken ids. */
     private static int id(String name, Set<Integer> used) {
         CRC32 crc = new CRC32();
         crc.update(("1122:" + name).getBytes(java.nio.charset.StandardCharsets.UTF_8));

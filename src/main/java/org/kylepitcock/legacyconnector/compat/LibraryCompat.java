@@ -20,6 +20,10 @@ public final class LibraryCompat {
         // Forestry 4.x API on Forestry CE: species, genera, lang, fuels and backpack models; mutations and machine recipes in the recipe pack.
         // Its classes link against Forestry CE's API, so they are only touched when Forestry CE is installed (NoClassDefFoundError otherwise).
         if (forestryInstalled()) Forestry.init(modBus);
+        // Tetra materials for other mods' metals and gems (the contributor checks itself whether Tetra is loaded)
+        GeneratedPack.addLateContributor(new org.kylepitcock.legacyconnector.compat.tetra.TetraMaterials());
+        // their names read as gibberish while a progress mod (Databank) still cloaks the material's item
+        if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.compat.tetra.TetraCloaks.Client.register();
     }
 
     private static boolean forestryInstalled() {
