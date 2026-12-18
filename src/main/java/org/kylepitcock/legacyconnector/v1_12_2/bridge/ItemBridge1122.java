@@ -167,6 +167,79 @@ public final class ItemBridge1122 {
         registerNow(item);
     }
 
+    /**
+     * After a block registry override ({@link BlockBridge1122#adoptOverride}): the original block's item becomes the replacement's, as Forge's
+     * BlockCallbacks.onAdd did ({@code blockToItem.forcePut(newBlock, oldItem)}), and ItemBlocks waiting for the replacement are registered.
+     */
+    static synchronized void adoptBlock(Block original, Block replacement) {
+        Item item = BLOCK_ITEMS.remove(original);
+        if (item != null && !BLOCK_ITEMS.containsKey(replacement)) BLOCK_ITEMS.put(replacement, item);
+        var map = legacyconnector.v1_12_2.net.minecraftforge.registries.GameData.getBlockItemMap();
+        synchronized (map) {
+            Item known = map.get(original);
+            if (known != null && !map.containsKey(replacement)) map.forcePut(replacement, known);
+        }
+        blockRegistered(replacement);
+    }
+
+    /**
+     * An item registry override (Forge 1.12's ForgeRegistry on a registry that allows overrides): {@code replacement} was registered under the
+     * name of {@code original}. As in 1.12 the replacement becomes the item of that name: the modern items made for the original (ids,
+     * subtypes, saved stacks) now run the replacement's code; the original's block loses its item and the replacement's block gets it
+     * (Forge's ItemCallbacks.onAdd). Stacks of the original object still convert to the same modern items.
+     */
+    static synchronized void adoptOverride(Item original, Item replacement) {
+        String by = legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId();
+        Map<Integer, net.minecraft.world.item.Item> v = VARIANTS.get(original);
+        if (v == null) {
+            // the original never became a modern item (an ItemBlock still waiting for its block): the replacement registers as a new item
+            for (var waiting : PENDING_BLOCK_ITEMS.values()) waiting.removeIf(i -> i == original);
+            LOG.info("Registry override: {} of {} replaces {} under {}; the first had no modern item, so it is registered as a new one",
+                    replacement.getClass().getName(), by, original.getClass().getName(), replacement.getRegistryName());
+            register(replacement);
+            return;
+        }
+        for (var modern : v.values()) {
+            if (modern instanceof Legacy1122Item li) li.mcc$rebind(replacement);
+            else if (modern instanceof Legacy1122BlockItem bi) bi.mcc$rebind(replacement);
+        }
+        VARIANTS.put(replacement, v); // the original's entry stays: stacks of the original object convert to the same modern items
+        for (int i = 0; i < MOD_ITEMS.size(); i++) if (MOD_ITEMS.get(i) == original) MOD_ITEMS.set(i, replacement);
+        replacement.mcc$modern = original.mcc$modern;
+        var map = legacyconnector.v1_12_2.net.minecraftforge.registries.GameData.getBlockItemMap();
+        if (original instanceof ItemBlock ob && ob.getBlock() != null) {
+            if (BLOCK_ITEMS.get(ob.getBlock()) == original) BLOCK_ITEMS.remove(ob.getBlock());
+            synchronized (map) {
+                if (map.get(ob.getBlock()) == original) map.remove(ob.getBlock());
+            }
+        }
+        if (replacement instanceof ItemBlock rb && rb.getBlock() != null) {
+            BLOCK_ITEMS.put(rb.getBlock(), replacement);
+            synchronized (map) {
+                map.forcePut(rb.getBlock(), replacement);
+            }
+        }
+        Dispensers1122.onItemRegistered(replacement);
+        var first = v.values().iterator().next();
+        LOG.info("Registry override: {} now runs {} in place of {} (by {}; {} modern item(s))", BuiltInRegistries.ITEM.getKey(first),
+                replacement.getClass().getName(), original.getClass().getName(), by, v.size());
+        String limits = itemLimits(first, replacement);
+        if (limits != null) LOG.warn("Registry override of {}: the modern item was made for {}, so {}", BuiltInRegistries.ITEM.getKey(first),
+                original.getClass().getName(), limits);
+    }
+
+    /** What a modern item made for another legacy item cannot do for {@code replacement}: null when nothing. */
+    static String itemLimits(net.minecraft.world.item.Item modern, Item replacement) {
+        boolean placesBlock = modern instanceof net.minecraft.world.item.BlockItem;
+        if (replacement instanceof ItemBlock rb && rb.getBlock() != null) {
+            if (!placesBlock) return "it places no block (the first item was no block item)";
+            var block = BlockBridge1122.modern(rb.getBlock());
+            if (block != null && block != ((net.minecraft.world.item.BlockItem) modern).getBlock()) return "it places the first item's block";
+            return null;
+        }
+        return placesBlock ? "it stays a block item of the first item's block" : null;
+    }
+
     /** Registers the ItemBlocks that waited for this block. */
     static synchronized void blockRegistered(Object block) {
         var items = PENDING_BLOCK_ITEMS.remove(block);

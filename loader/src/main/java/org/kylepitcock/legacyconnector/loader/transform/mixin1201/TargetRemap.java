@@ -331,20 +331,22 @@ public final class TargetRemap {
     /**
      * A {@code @ModifyVariable} at the head of a method whose parameter it reads 1.21.1 removed (an {@code M} row rebuilds it): a method
      * {@code (new parameters..., CallbackInfo)V} added to the mixin class that calls the mod's handler with the old parameter {@code p} rebuilt by the
-     * row's argmap and discards what it answers (there is no such variable left to replace). Null when the argmap entry cannot give the handler's type.
+     * row's argmap and discards what it answers (there is no such variable left to replace). A static handler of a target 1.21.1 made an instance method
+     * gets an instance wrapper (Mixin wants one). Null when the argmap entry cannot give the handler's type.
      */
     public static MethodNode headCaptureWrapper(ClassNode node, MethodNode handler, Entry e, int p) {
         if (p >= e.argMap().size()) return null;
         Type want = Type.getReturnType(handler.desc);
         Type[] newArgs = Type.getArgumentTypes(e.newDesc());
         boolean isStatic = (handler.access & Opcodes.ACC_STATIC) != 0;
+        boolean wrapperStatic = isStatic && !e.instance();
         List<Type> wrapperArgs = new ArrayList<>(List.of(newArgs));
         wrapperArgs.add(Type.getObjectType(CALLBACK_INFO));
         String desc = Type.getMethodDescriptor(Type.VOID_TYPE, wrapperArgs.toArray(new Type[0]));
         String name = handler.name + "$mcc1201head";
         for (MethodNode m : node.methods) if (m.name.equals(name)) return null;
         int[] slots = new int[newArgs.length];
-        int slot = isStatic ? 0 : 1;
+        int slot = wrapperStatic ? 0 : 1;
         for (int i = 0; i < newArgs.length; i++) {
             slots[i] = slot;
             slot += newArgs[i].getSize();
@@ -355,7 +357,7 @@ public final class TargetRemap {
         int at = tok.indexOf('@');
         if (at < 0) {
             int i = Integer.parseInt(tok);
-            if (!newArgs[i].equals(want)) return null;
+            if (i < 0 || i >= newArgs.length || !newArgs[i].equals(want)) return null;
             il.add(new VarInsnNode(newArgs[i].getOpcode(Opcodes.ILOAD), slots[i]));
         } else {
             String helper = tok.substring(0, at);
@@ -368,6 +370,7 @@ public final class TargetRemap {
                 hd = "()" + want.getDescriptor();
             } else {
                 int i = Integer.parseInt(arg);
+                if (i < 0 || i >= newArgs.length) return null;
                 il.add(new VarInsnNode(newArgs[i].getOpcode(Opcodes.ILOAD), slots[i]));
                 hd = "(" + newArgs[i].getDescriptor() + ")" + want.getDescriptor();
             }
@@ -377,7 +380,7 @@ public final class TargetRemap {
         il.add(new MethodInsnNode(isStatic ? Opcodes.INVOKESTATIC : Opcodes.INVOKESPECIAL, node.name, handler.name, handler.desc, itf));
         il.add(new InsnNode(want.getSize() == 2 ? Opcodes.POP2 : Opcodes.POP));
         il.add(new InsnNode(Opcodes.RETURN));
-        MethodNode w = new MethodNode(Opcodes.ACC_PRIVATE | (isStatic ? Opcodes.ACC_STATIC : 0) | Opcodes.ACC_SYNTHETIC, name, desc, null, null);
+        MethodNode w = new MethodNode(Opcodes.ACC_PRIVATE | (wrapperStatic ? Opcodes.ACC_STATIC : 0) | Opcodes.ACC_SYNTHETIC, name, desc, null, null);
         w.instructions = il;
         w.maxLocals = slot + 1;
         w.maxStack = 4;
@@ -500,76 +503,6 @@ public final class TargetRemap {
         w.maxStack = 8 + ha.length * 2;
         if (!moveAnnotation(handler, w, annotation)) return false;
         if (atBreak) moveToCall(annotation, e.breakAt());
-        node.methods.add(w);
-        return true;
-    }
-
-    /**
-     * A {@code @ModifyVariable} at HEAD of a parameter that the new target no longer has (its M row rebuilds the old value from the new parameters, as for an
-     * {@code @Inject} wrapper): it becomes an {@code @Inject} at HEAD of the new target whose wrapper {@code (new parameters..., CallbackInfo)} rebuilds the old
-     * value and hands it to the original handler. The handler's answer has no parameter to go into (1.21.1 builds that value inside the method), so it is
-     * dropped: what such handlers do is mostly to remember the value (a pose stack, the partial tick) for later hooks. {@code e.argMap()} holds the one token
-     * of the captured parameter.
-     */
-    public static boolean wrapVariable(ClassNode node, MethodNode handler, AnnotationNode annotation, Entry e) {
-        Type[] ha = Type.getArgumentTypes(handler.desc);
-        if (ha.length != 1 || e.argMap().size() != 1) return false;
-        Type[] newArgs = Type.getArgumentTypes(e.newDesc());
-        boolean isStatic = (handler.access & Opcodes.ACC_STATIC) != 0;
-        List<Type> wrapperArgs = new ArrayList<>(List.of(newArgs));
-        wrapperArgs.add(Type.getObjectType(CALLBACK_INFO));
-        String desc = Type.getMethodDescriptor(Type.VOID_TYPE, wrapperArgs.toArray(new Type[0]));
-        String name = handler.name + "$mcc1165";
-        for (MethodNode m : node.methods) if (m.name.equals(name) && m.desc.equals(desc)) return false;
-        int[] slots = new int[newArgs.length];
-        int slot = isStatic ? 0 : 1;
-        for (int i = 0; i < newArgs.length; i++) {
-            slots[i] = slot;
-            slot += newArgs[i].getSize();
-        }
-        InsnList il = new InsnList();
-        if (!isStatic) il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        String tok = e.argMap().get(0).trim();
-        int at = tok.indexOf('@');
-        if (at < 0) return false;
-        String helper = tok.substring(0, at);
-        String arg = tok.substring(at + 1);
-        int dot = helper.lastIndexOf('.');
-        String cls = helper.substring(0, dot);
-        if (!cls.contains("/")) cls = HELPER_PACKAGE + cls;
-        String hd;
-        if (arg.isEmpty()) {
-            hd = "()" + ha[0].getDescriptor();
-        } else {
-            int i = Integer.parseInt(arg);
-            if (i < 0 || i >= newArgs.length) return false;
-            il.add(new VarInsnNode(newArgs[i].getOpcode(Opcodes.ILOAD), slots[i]));
-            hd = "(" + newArgs[i].getDescriptor() + ")" + ha[0].getDescriptor();
-        }
-        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cls, helper.substring(dot + 1), hd, false));
-        boolean itf = (node.access & Opcodes.ACC_INTERFACE) != 0;
-        il.add(new MethodInsnNode(isStatic ? Opcodes.INVOKESTATIC : Opcodes.INVOKESPECIAL, node.name, handler.name, handler.desc, itf));
-        il.add(new InsnNode(ha[0].getSize() == 2 ? Opcodes.POP2 : Opcodes.POP));
-        il.add(new InsnNode(Opcodes.RETURN));
-        MethodNode w = new MethodNode(handler.access, name, desc, null, null);
-        w.instructions = il;
-        w.maxLocals = slot + 1;
-        w.maxStack = 4 + ha[0].getSize() + 2;
-        // the injector: @Inject(method = <the selectors>, at = @At("HEAD")); the original annotation leaves the handler
-        AnnotationNode inject = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/Inject;");
-        Object methods = null;
-        for (int i = 0; annotation.values != null && i + 1 < annotation.values.size(); i += 2) if ("method".equals(annotation.values.get(i))) methods = annotation.values.get(i + 1);
-        if (methods == null) return false;
-        inject.values = new ArrayList<>(List.of("method", methods));
-        AnnotationNode head = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
-        head.values = new ArrayList<>(List.of("value", "HEAD"));
-        inject.values.add("at");
-        inject.values.add(new ArrayList<>(List.of(head)));
-        boolean removed = handler.invisibleAnnotations != null && handler.invisibleAnnotations.remove(annotation)
-                || handler.visibleAnnotations != null && handler.visibleAnnotations.remove(annotation);
-        if (!removed) return false;
-        if (w.invisibleAnnotations == null) w.invisibleAnnotations = new ArrayList<>();
-        w.invisibleAnnotations.add(inject);
         node.methods.add(w);
         return true;
     }

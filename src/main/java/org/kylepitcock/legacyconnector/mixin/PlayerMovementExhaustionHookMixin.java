@@ -50,4 +50,14 @@ public abstract class PlayerMovementExhaustionHookMixin {
     private float legacyconnector$exhaust(org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites.Site site, float amount) {
         return site.listed() ? CoremodSites1122.exhaustion(site, (ServerPlayer) (Object) this, amount) : amount;
     }
+
+    /** Coremod hook site (generic, {@code CoremodSitesGame1122.FLOWN}): the airborne branch's 25 cm test; the hooks see the move first. */
+    @org.spongepowered.asm.mixin.injection.ModifyConstant(method = "checkMovementStatistics",
+            constant = @org.spongepowered.asm.mixin.injection.Constant(intValue = 25), require = 0)
+    private int legacyconnector$coremodFlown(int threshold, double dx, double dy, double dz) {
+        if (org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.FLOWN.listed()) {
+            org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.flown((ServerPlayer) (Object) this, dx, dy, dz);
+        }
+        return threshold;
+    }
 }

@@ -113,6 +113,61 @@ class JsCoremodGuardTest {
         assertEquals(before, m.instructions.size(), "the half-applied patch (the load it added before failing) must not reach the real method");
     }
 
+    /** Apotheosis 1.16.5's hook in AttributeModifier.load: a UUID hook inserted before the first ASTORE, which keeps the UUID read from the tag. */
+    private static final String STORED_VALUE = """
+            var Opcodes = Java.type('org.objectweb.asm.Opcodes');
+            var MethodInsnNode = Java.type('org.objectweb.asm.tree.MethodInsnNode');
+            function initializeCoreMod() {
+              return {
+                'uuid': {
+                  'target': { 'type': 'METHOD', 'class': 'net.minecraft.world.entity.ai.attributes.AttributeModifier', 'methodName': 'load', 'methodDesc': 'x' },
+                  'transformer': function (m) {
+                    var n = null;
+                    var list = m.instructions.toArray();
+                    for (var i = 0; i < list.length && n === null; i++) if (list[i].getOpcode() === Opcodes.ASTORE) n = list[i];
+                    m.instructions.insertBefore(n, new MethodInsnNode(Opcodes.INVOKESTATIC, 'mod/Hooks', 'real', '(Ljava/util/UUID;)Ljava/util/UUID;', false));
+                    return m;
+                  }
+                }
+              };
+            }
+            """;
+
+    /** load(CompoundTag): slot 1 is stored from a call returning {@code stored}. */
+    private static MethodNode load(String stored) {
+        MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "load", "(Lnet/minecraft/nbt/CompoundTag;)Ljava/lang/Object;", null, null);
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "x/Reader", "read", "(Lnet/minecraft/nbt/CompoundTag;)L" + stored + ";", false));
+        m.instructions.add(new VarInsnNode(Opcodes.ASTORE, 1));
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        m.instructions.add(new InsnNode(Opcodes.ARETURN));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void transformUuid(MethodNode m) throws Exception {
+        ScriptEngine engine = new NashornScriptEngineFactory().getScriptEngine("--language=es6");
+        engine.eval(JsCoremods1201.guarded(STORED_VALUE));
+        Map<String, Object> map = (Map<String, Object>) ((Invocable) engine).invokeFunction("initializeCoreMod");
+        ((org.openjdk.nashorn.api.scripting.ScriptObjectMirror) ((Map<String, Object>) map.get("uuid")).get("transformer")).call(null, m);
+    }
+
+    @Test
+    void hookOnAValueOfAnotherTypeIsSkipped() throws Exception {
+        MethodNode m = load("com/mojang/serialization/DataResult");
+        int before = m.instructions.size();
+        transformUuid(m);
+        assertEquals(before, m.instructions.size(), "the UUID hook would receive a DataResult");
+    }
+
+    @Test
+    void hookOnTheValueItWantsRuns() throws Exception {
+        MethodNode m = load("java/util/UUID");
+        int before = m.instructions.size();
+        transformUuid(m);
+        assertEquals(before + 1, m.instructions.size());
+    }
+
     @Test
     void scriptWithoutInitializerIsUntouched() throws Exception {
         ScriptEngine engine = new NashornScriptEngineFactory().getScriptEngine("--language=es6");

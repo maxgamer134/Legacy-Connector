@@ -33,6 +33,14 @@ public class RegistryBuilder<T extends IForgeRegistryEntry<T>> {
         return this;
     }
 
+    private boolean mcc$overrides = true;
+
+    /** Forge: a later registration under a taken name is refused instead of replacing the entry. */
+    public RegistryBuilder<T> disableOverrides() {
+        mcc$overrides = false;
+        return this;
+    }
+
     public RegistryBuilder<T> allowModification() {
         return this;
     }
@@ -82,6 +90,7 @@ public class RegistryBuilder<T extends IForgeRegistryEntry<T>> {
 
     public IForgeRegistry<T> create() {
         var reg = Registries1122.custom(registryName, registryType, dummyFactory);
+        if (!mcc$overrides) reg.mcc$disableOverrides();
         for (var c : addCallbacks) reg.mcc$addCallback(c);
         for (var c : createCallbacks) c.onCreate(reg, RegistryManager.ACTIVE);
         return reg;

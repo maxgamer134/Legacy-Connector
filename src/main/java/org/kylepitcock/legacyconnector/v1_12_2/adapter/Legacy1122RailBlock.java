@@ -51,8 +51,8 @@ import net.minecraft.world.level.BlockGetter;
  * shared logic of {@link Legacy1122BlockCore}.
  */
 public class Legacy1122RailBlock extends BaseRailBlock implements Legacy1122Block {
-    private final legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase rail;
-    private final Legacy1122BlockCore core;
+    private volatile legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase rail;
+    private volatile Legacy1122BlockCore core;
 
     public Legacy1122RailBlock(Block legacy, BlockBehaviour.Properties properties) {
         super(Legacy1122Rails.straight(legacy), properties);
@@ -63,6 +63,12 @@ public class Legacy1122RailBlock extends BaseRailBlock implements Legacy1122Bloc
     @Override
     public Legacy1122BlockCore mcc$core() {
         return core;
+    }
+
+    @Override
+    public void mcc$setCore(Legacy1122BlockCore core) {
+        if (core.legacy() instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase r) this.rail = r;
+        this.core = core;
     }
 
     @Override

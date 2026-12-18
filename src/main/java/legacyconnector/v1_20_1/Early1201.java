@@ -333,6 +333,39 @@ public final class Early1201 {
         return true;
     }
 
+    /**
+     * {@code ModFile.getLocator()} (Forge 36 to 1.18) and {@code getProvider()} (1.19, 1.20): FML 4 has no mod locator objects; the stand-in answers from
+     * the mod file itself (mods read their own resources through it).
+     */
+    public static legacyconnector.v1_20_1.net.minecraftforge.forgespi.locating.IModLocator modFileLocator(net.neoforged.fml.loading.moddiscovery.ModFile file) {
+        return legacyconnector.v1_20_1.net.minecraftforge.forgespi.locating.IModLocator.FILES;
+    }
+
+    /** {@code IModFile.getLocator()}, the same. */
+    public static legacyconnector.v1_20_1.net.minecraftforge.forgespi.locating.IModLocator modFileLocator(net.neoforged.neoforgespi.locating.IModFile file) {
+        return legacyconnector.v1_20_1.net.minecraftforge.forgespi.locating.IModLocator.FILES;
+    }
+
+    /** {@code ModFile.getProvider()} (1.19, 1.20), the same stand-in as its parent type. */
+    public static legacyconnector.v1_20_1.net.minecraftforge.forgespi.locating.IModProvider modFileProvider(net.neoforged.fml.loading.moddiscovery.ModFile file) {
+        return legacyconnector.v1_20_1.net.minecraftforge.forgespi.locating.IModLocator.FILES;
+    }
+
+    /** {@code IModFile.getProvider()}, the same. */
+    public static legacyconnector.v1_20_1.net.minecraftforge.forgespi.locating.IModProvider modFileProvider(net.neoforged.neoforgespi.locating.IModFile file) {
+        return legacyconnector.v1_20_1.net.minecraftforge.forgespi.locating.IModLocator.FILES;
+    }
+
+    /**
+     * {@code FMLLoader.getNameFunction(naming)} (Forge 36 to 47; FML 4 has no naming services): the function that maps an SRG name to the running game's
+     * name. The layer translates every name of a legacy jar before it runs, so for "srg" (the naming a release jar asks for) the function answers the
+     * name it is given; any other naming has no function, as in Forge when no service provided it.
+     */
+    public static java.util.Optional<java.util.function.BiFunction<legacyconnector.v1_20_1.cpw.mods.modlauncher.api.INameMappingService.Domain, String, String>> nameFunction(
+            String naming) {
+        return "srg".equals(naming) ? java.util.Optional.of((domain, name) -> name) : java.util.Optional.empty();
+    }
+
     /** {@code LoadingModList.getErrors()}: FML 4 keeps issues of every severity. */
     public static java.util.List<net.neoforged.fml.ModLoadingIssue> loadingErrors(net.neoforged.fml.loading.LoadingModList list) {
         return list.getModLoadingIssues().stream().filter(i -> i.severity() == net.neoforged.fml.ModLoadingIssue.Severity.ERROR).toList();

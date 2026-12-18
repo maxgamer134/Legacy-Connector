@@ -384,4 +384,27 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
     public static void mcc$set$displayListEntitiesDirty(RenderGlobal r, boolean v) {
         if (v) r.setDisplayListEntitiesDirty();
     }
+
+    /** 1.12's GL state for drawing block-breaking cracks over blocks (mods draw their own cracks between these two). */
+    public void preRenderDamagedBlocks() {
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.SRC_COLOR, GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO);
+        GlStateManager.enableBlend();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 0.5F);
+        GlStateManager.doPolygonOffset(-3.0F, -3.0F);
+        GlStateManager.enablePolygonOffset();
+        GlStateManager.alphaFunc(516, 0.1F);
+        GlStateManager.enableAlpha();
+        GlStateManager.pushMatrix();
+    }
+
+    /** Undoes {@link #preRenderDamagedBlocks}, as 1.12 did. */
+    public void postRenderDamagedBlocks() {
+        GlStateManager.disableAlpha();
+        GlStateManager.doPolygonOffset(0.0F, 0.0F);
+        GlStateManager.disablePolygonOffset();
+        GlStateManager.enableAlpha();
+        GlStateManager.depthMask(true);
+        GlStateManager.popMatrix();
+    }
 }

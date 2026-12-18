@@ -1,0 +1,18 @@
+# 1.12.2 Just Enough Resources through the JEI bridge: its plugin registers (GameData.getWrapper of the professions), its categories have
+# entries, and the world generation graph and villager tabs draw
+mods: 1.12.2 JustEnoughResources-1.12.2-0.9.2.60
+mods: 1.12.2 jei_1.12.2-4.16.1.301
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+wait 240
+logabsent VillagersHelper
+expect JER [1-9] :: (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime();var cats=rt.getRecipeManager().createRecipeCategoryLookup().get().toList();var o=[];for(var i=0;i<cats.size();i++){var c=cats.get(i);if(String(c.getRecipeType().getUid()).indexOf("jeresources")<0)continue;var n=rt.getRecipeManager().createRecipeLookup(c.getRecipeType()).get().count();o.push(String(c.getRecipeType().getUid())+"="+n);}log.info("JERCATS "+o.join(" | "));return "JER "+o.length;})()
+expect ok :: (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime();var cats=rt.getRecipeManager().createRecipeCategoryLookup().get().toList();for(var i=0;i<cats.size();i++){var u=String(cats.get(i).getRecipeType().getUid());if(u.indexOf("jeresources")>=0&&u.indexOf("villager")>=0&&rt.getRecipeManager().createRecipeLookup(cats.get(i).getRecipeType()).get().count()>0)return "ok";}return "no villager entries";})()
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "inv"
+wait 20
+js var rt = Java.type("mezz.jei.common.Internal").getJeiRuntime(); var cats = rt.getRecipeManager().createRecipeCategoryLookup().get().toList(); var pick = null; for (var i = 0; i < cats.size(); i++) { var u = String(cats.get(i).getRecipeType().getUid()); if (u.indexOf("jeresources") >= 0 && u.indexOf("worldgen") >= 0) pick = cats.get(i); } log.info("JERPICK " + (pick == null ? "none" : pick.getRecipeType().getUid())); if (pick != null) rt.getRecipesGui().showTypes(java.util.List.of(pick.getRecipeType())); "ok"
+wait 40
+shot jer-worldgen
+js var rt = Java.type("mezz.jei.common.Internal").getJeiRuntime(); var cats = rt.getRecipeManager().createRecipeCategoryLookup().get().toList(); var pick = null; for (var i = 0; i < cats.size(); i++) { var u = String(cats.get(i).getRecipeType().getUid()); if (u.indexOf("jeresources") >= 0 && u.indexOf("villager") >= 0) pick = cats.get(i); } log.info("JERPICK " + (pick == null ? "none" : pick.getRecipeType().getUid())); if (pick != null) rt.getRecipesGui().showTypes(java.util.List.of(pick.getRecipeType())); "ok"
+wait 40
+shot jer-villager

@@ -149,10 +149,10 @@ answers 20 for 7 jars, `delayBeforeCanPickup` 0). These are the next candidates.
 
 Upstream's versions kept at the merge, against this branch's:
 - `World.updateEntity` / `updateEntityWithOptionalForce` (core `EntityUpdates`): an entity of the level gets a second tick through the
-  level's own `tickNonPassenger` (1.12 did tick it again; this branch skipped it). Passengers are skipped (1.12 ran `updateRidden`), a legacy
-  entity without a modern entity is not ticked (this branch ran its `onUpdate`), and without `force` only the entity's own chunk must be
-  loaded (this branch asked for 32 blocks around, as 1.12). Client levels are ticked on the render thread too. A mod would notice: an extra
-  tick for a level entity (as on 1.12), and a ridden preview entity not moving.
+  level's own `tickNonPassenger` (1.12 did tick it again; this branch skipped it). A passenger gets `rideTick` (1.12's `updateRidden`) and each
+  passenger still riding the entity is updated after it, as 1.12 did; a legacy entity without a modern entity is not ticked (this branch ran
+  its `onUpdate`), and without `force` only the entity's own chunk must be loaded (this branch asked for 32 blocks around, as 1.12). Client
+  levels are ticked on the render thread too.
 - `World.checkLight` / `checkLightFor`: also run on a generation region's light engine and also tell clients to recheck the position two
   ticks later (`LightRecheck`), so a lamp whose emission changed without a state change updates on the client; this branch only checked
   the live level, server-side. Upstream is the better version.
@@ -331,6 +331,269 @@ No losses left from the seventh round. Seen in passing: MetalChests 6.1.0 fails 
 - Left: `Item.getFontRenderer` (6 jars): a mod's own legacy font for tooltips would need a modern `Font` that draws through the legacy
   renderer; not done.
 
+### Twelfth round: legacy fonts, placement side, selector commands, explosions, seeds, stubs (2026-12-18)
+
+- `Item.getFontRenderer` (6 jars): a stack whose item answers a legacy `FontRenderer` gets a modern `Font` (`client/LegacyFont1122`,
+  through `IClientItemExtensions.getFont`) that draws tooltip lines and the stack count through that renderer. The shim's `FontRenderer`
+  now runs 1.12's per-character path (`renderString` / `renderStringAtPos` / `renderChar` / `setColor` / `doDraw`) when a subclass
+  overrides one of them, so a mod renderer that reads its own colour markers works. Checked in a client with Tinkers' Construct: a
+  Steeleaf Pickaxe tooltip shows its trait lines in the trait colours from Tinkers' markers, no box glyphs, no font warnings; Electroblob's
+  Wizardry items answer null and keep the game font. Unit test `LegacyFont1122Test`.
+- Audit rows that were the liveness model, not gaps: `IRenderFactory.createRenderFor` (the shim's `RenderingRegistry` calls it),
+  `Item.getArmorTexture` / `getArmorModel` (called through `ForgeHooksClient` from the armour layer), `IBlockAccess.getBiome`
+  (`BiomeColorHelper` asks the access it is given), the JEI transfer registry (implemented in `Jei1122Transfer`).
+- `Block.getSelectedBoundingBox` (done in 20fa7e947): checked in a client against picking with Chisels & Bits 14.33. A stone block
+  chiseled through C&B's own bit API (top half carved) draws the half-height outline `[0,0,0]-[1,0.5,1]` that C&B's override answers,
+  and the client's pick hits the carved top face at y 0.49999, so outline and picking agree.
+- `ItemBlock.canPlaceBlockOnSide` (13 jars): asked before a legacy block item places (`Legacy1122BlockItem.useOn`; false fails the use,
+  as 1.12's `onItemUse` did). Checked in a client with Tinkers' Construct (Mantle's slab item): a slab placed on stone, a second one on
+  top merged into the double block.
+- `ICommand.isUsernameIndex` (8 jars): the command bridge follows 1.12's `CommandHandler`: a selector at the username index matching
+  several entities runs the command once per entity (with that entity's UUID in place), no match is "selector not found", and the count
+  of runs is the result. Checked in a client: Cosmetic Armor Reworked's `/clearcosarmor @a` cleared the player's cosmetic slots. Unit
+  test `CommandUsernameIndex1122Test`.
+- JEI `IRecipeWrapper.handleClick`: a mouse click in a legacy recipe reaches the wrapper (`IRecipeCategory.handleInput`). Unit test; not
+  clicked in a game.
+- 1.12's interpolation targets (`interpTargetX/Y/Z/Yaw/Pitch`, `newPosRotationIncrements`) follow the server position the client lerps
+  to, for mobs that read them in their own update. Unit test; not checked in a game.
+- `canExplosionDestroyBlock` / `getExplosionResistance` of an exploding legacy entity: the hosts forward the modern `shouldBlockExplode`
+  and `getBlockExplosionResistance`, passing the legacy view of the real modern explosion. `isImmuneToExplosions` and
+  `canBeHitWithPotion` were already forwarded (`ignoreExplosion`, `isAffectedByPotions`); the notes' Medium row was stale. Not checked in
+  a game.
+- `EntityPlayer.flyToggleTimer`: a virtual field on the modern player's `jumpTriggerTime` (accessor mixin `PlayerJumpTriggerAccess`;
+  the field is on the common player, so a dedicated server has it too). Not checked in a game.
+- `ForgeHooks.seedList` starts with wheat seeds at weight 10 as in Forge 1.12 (mods that list grass drops read it by reflection), and
+  `getGrassSeed` picks from the weighted list again. Checked in a client: the list holds `minecraft:wheat_seeds` at weight 10.
+- Synthesized stubs referenced by 2+ mods: `RealmsBridge` (3 jars: a menu's Realms button opens the modern Realms screen; the
+  notification screen answers null), `MovementInputFromOptions` (2: reads the movement keys like 1.12's), `GameSettings.chatLinks` (2:
+  the modern option). Not checked in a game. Left: `RenderGlobal.lastViewEntityYaw` / `viewFrustum` (render internals with no modern
+  counterpart), the Baubles network internals (Curios syncs itself), `FMLConfigGuiFactory` (FML's own config screen factory; not
+  looked into).
+- Corrections from an independent audit of these notes' loss claims (coordinator, 2026-12-18), all fixed here:
+  - `RenderGlobal.preRenderDamagedBlocks` / `postRenderDamagedBlocks` are vanilla 1.12 (private, reached by reflection or access
+    transformers for mods' own breaking cracks), not OptiFine-only: both exist now with 1.12's GL state. Not checked in a game.
+  - `EntityXPOrb.delayBeforeCanPickup` (5 jars): a per-orb delay on the modern orb (mixin `ExperienceOrbPickupDelay1122Mixin`),
+    counted down each tick; a player does not take the orb while it is above 0. Checked in a client: an orb with 40 left was not taken.
+  - `EntityPlayerMP.invulnerableDimensionChange` (6 jars): the setter sets the modern changing-dimension flag, which the movement checks
+    and fall damage read with 1.12's meaning. Checked in a client (set and cleared).
+  - `maxHurtResistantTime` (about 12 jars): the modern hurt compared the window with half of 20 and the old fix reset the window on the
+    partial-damage branch too. Now the second-hit test is past half of the entity's own value (mixin `LivingEntityHurtWindow1122Mixin`)
+    and the window is set only by a full hit (NeoForge's post-attack invulnerability ticks). Checked in a client with a zombie whose
+    window is 10: a hit at 8 ticks dealt only its excess, as in 1.12 (the modern rule would have dealt it in full).
+  - `Item.getFontRenderer`, finished: a renderer built on a font sheet of its own now draws that sheet's glyphs (1.12's quad, through
+    the modern text render type) and measures them as 1.12's `readFontTexture` did, and `Minecraft.standardGalacticFontRenderer` is
+    such a renderer on the game's own Standard Galactic sheet (it was the game font). Checked in a client: an undiscovered Electroblob's
+    Wizardry spell book shows its spell name in Standard Galactic glyphs in the spell colour.
+  - `EntityLiving.registerFixesMob` registers 1.12's walker (`ItemStackDataLists` over `ArmorItems` / `HandItems`) on the shim data
+    fixer. `registerFixesThrowable` stays empty, as in 1.12.
+  - `canExplosionDestroyBlock` / `getExplosionResistance` in the other direction: the shim's TNT cart (no resistance and no breaking
+    on or under a rail while lit) and wither skull (a dangerous skull caps breakable blocks at 0.8) have 1.12's overrides, and a game
+    entity's default asks its modern `shouldBlockExplode` / `getBlockExplosionResistance`. Not checked in a game.
+  - Note corrections: `EntityItem.skipPhysicRenderer` is ItemPhysic's field, not OptiFine's; `IBauble.willAutoSync` is unverified
+    (whether in-place NBT edits reach the modern stack before Curios compares was not checked).
+
+### Thirteenth round: coremod places from the 1.12.2 loss audit, pass 2 (2026-12-18)
+
+Hook places a 1.12.2 coremod patches into Minecraft, replayed at the 1.21 code that does the same job (`CoremodSites` keys, listing in
+`.legacyconnector/cache/coremod-hooks-1.12.2.txt`). Each is generic: the place fires every mod's hook there.
+
+- Mods' own `foodStats`, `inventoryContainer` and `caughtEntity` (51546a466): a mod that sets them on its player or hook gets them used
+  (unit test `LegacyFoodData1122Test`); lever and tripwire hook placement follow the legacy block's side check.
+- Slot overlay after the durability bar (`GuiGraphics.renderItemDecorations`, 063a34d42). Checked in a client with EnderCore: the
+  overlay icon is drawn in the hotbar slot, gone with the place's hooks emptied, back when restored.
+- `EntityRenderer.orientCamera` tail (camera's last turn, before nausea) and `GuiSleepMP` leave-bed (063a34d42). Not seen in a client.
+- `EntityPlayer.eyeHeight` reads the stored height, not `getEyeHeight()` (a player subclass that overrides `getEyeHeight` from the field
+  recursed). `EnumHelper.addEnum` behind a client guard keeps its checkcast for the linker (`ExtensibleEnumLinkTest`).
+  `VillageCollection.tickCounter` exists, saved as "Tick" (05116bd49).
+- Flying pose (`isElytraFlying` checks), flown distance, `Entity.turn`, body turn, camera eye height, the empty hand in first person
+  (df2d5d8a7). Checked in a client with Wings + LLibrary: all hooks placed; both arms drawn with empty hands; the flight state switches the
+  pose to FALL_FLYING (eye 0.4, height 0.6) and back. Real flight, the camera height in flight and the body turn were not looked at.
+  The armor-slot check of `replaceItemInInventory` is native (NeoForge `getEquipmentSlot`).
+- Advancements (9cd61a578): criterion about to be granted (`CriterionTrigger.Listener.run`, a hook may refuse it), criterion granted
+  (`PlayerAdvancements.award`), visibility (`AdvancementVisibilityEvaluator`, per node, for the player whose tree is updated), the built
+  list (`ServerAdvancementManager.apply`), function reload (`ServerFunctionManager.replaceLibrary`); `Advancement.getChildren` from the
+  server's tree. Checked in a client with Triumph + BNBGamingCore/Lib: all five places active, grant/revoke commands ran with no hook
+  failure, the visibility hook answers per advancement on its own. Not placed: adding `Advancement.Builder`s before the list is built,
+  rewriting advancement JSON before parsing, reading extended display info from the network (no bridge from the legacy builder to a
+  modern advancement). The advancement screen itself was not looked at.
+- `NBTTagCompound.equals` (c952ee9af) was wrongly listed as native: 1.12 stacked items by tag, and a hook there let two player heads of one
+  owner stack whatever their texture property. Now the shim `equals` asks the hooks, and `ItemStack.isSameItemSameComponents` asks them for
+  two stacks of one item that differ only in their profile component (as 1.12 tags with SkullOwner). Not shown working: the corpus mod that
+  hooks it is on `engine-mods.tsv`, so it is never constructed and its hook never binds.
+- Galacticraft-shaped rows (this round's last commit): rain particles test (`after:fcmpl`, `LevelRenderer.tickRain`; a hook answering 0
+  skips the tick's rain particles and sounds), lit particles (`ParticleManager.renderLitParticles` head, before 1.21's particles, in the
+  same world frame as the entities-drawn place), screen overlays (`ItemRenderer.renderOverlays`, `ScreenEffectRenderer`), the lightmap's
+  per-channel factors (`after:fstore 14`, `@2`, `@3`: each finished texel times the hooks' factors), and the mods' world generators of a
+  chunk (`Chunk.populate` in place of `GameRegistry.generateWorld`, replayed in mod dimensions, where the layer runs every generator of a
+  chunk at once; in the game's own dimensions each generator runs from its own placed feature, with no single call to stand in for).
+  `RenderGlobal.setupTerrain`'s camera height (a camera above the build limit) is native: 1.21's occlusion graph starts from the edge
+  sections. Checked in a client with Galacticraft: every new place listed and active, overworld rain unchanged, no hook failure. The
+  planets were not in the test world, so the planet tint, planet rain, footprints and the liquid overlay were not seen.
+  Left without a place: `RegionRenderCacheBuilder.getWorldRendererByLayerId` and `RenderChunk.rebuildChunk` (1.21 meshes sections in
+  its own compiler; a mod's block drawn into the chunk buffer needs a section-compiler hook).
+- Quirk fixed, not a loss: rail `CLOCKWISE_180` rotation (6cf577042). 1.12's `Template` rotation fell through for that case; the layer
+  rotates rails correctly. Maintainer's rule: a 1.12 bug the layer fixes is a win.
+
+Follow-ups found on the way: EnderCore's own class patcher (its "SimpleMixin" `InternalPoweredItemMixin`) is not replayed, so Ender IO's
+powered items have no energy capability or bar; two stray `.orig` files are tracked under `v1_12_2/adapter` (from 4ae253964).
+## Fourteenth round: registry overrides (blocks and items)
+
+Forge 1.12.2's `ForgeRegistry.add` (read from the 14.23.5.2860 universal jar): a different object under a taken name on a registry that
+allows overrides replaces the entry. It takes the first entry's numeric id; `names`/`ids` answer it; the first entry's delegate is
+pointed at it (`changeReference`); and the add callbacks run with the old entry. `GameData.BlockCallbacks.onAdd` moves the old block's
+item to the new block (`blockToItem.forcePut(newBlock, oldItem)`). `ItemCallbacks.onAdd` takes the old ItemBlock's block off the map
+and puts the new ItemBlock's block on it. `RegistryBuilder` allows overrides by default; `GameData.init` disables them only on the
+villager-profession registry. The same object again is a warning and a no-op. Before this round the layer kept the first object and
+warned "registered twice".
+
+Now (`Registries1122.Reg.register`, blocks and items):
+- The later object takes the name and the first one's numeric id. `getValue(name)`, `getValue(id)`, `getKey` and
+  `GameRegistry.findRegistry` answer it, and object holders follow, because they read the registry by name at each injection. The first
+  object's delegate answers the replacement (`IForgeRegistryEntry.Impl.mcc$replacedBy`).
+- Blocks (`BlockBridge1122.adoptOverride`):
+  - No second modern block is registered. The modern block made for the first object (its id, states and saved chunks) runs the
+    replacement.
+  - The hosts' core is published again: `Legacy1122BlockCore.rebindAll` builds a new core from the replacement, so the override flags
+    are read again from its class. `BY_LEGACY` holds the hosts per legacy block, including subtype siblings.
+  - `refreshSwapped` writes the replacement's sound, hardness, resistance, slipperiness and light into the block and its states, and
+    rebuilds the state caches once the registry is frozen.
+  - The first block's item moves to the replacement.
+  - `hostLimits` warns when the host's kind cannot follow: tile entities, rail, liquid, material properties.
+  - One info line is logged per override.
+  - The hosts are generated: `tools/dev/gen_block_hosts.py` gives the 1.12.2 hosts a volatile core with `mcc$setCore`. The 1.7.10
+    output is unchanged.
+- Items (`ItemBridge1122.adoptOverride`):
+  - The modern items of every subtype run the replacement (`Legacy1122Item`/`Legacy1122BlockItem.mcc$rebind`, which drops the cached
+    callbacks).
+  - The block-to-item maps follow Forge's ItemCallbacks.
+  - `itemLimits` warns when a block item and a plain item swap kinds, or when the item places another block.
+- Stacks and states of the first object (a static field filled before the override) still convert to the same modern block and item,
+  which now run the replacement.
+- Not changed:
+  - A mod's block under a vanilla name keeps the alias rule; the game's own blocks are never replaced.
+  - Other registries still keep the first object and warn, although Forge allowed overrides there too. A real case from the client log:
+    Galacticraft registers its full oxygen-tank recipes twice under one name.
+- Lock order: the item bridge lock is never taken inside `BlockBridge1122.MODERN`.
+- 1.11.2 inherits all of this: its jars are hosted on the 1.12.2 shim.
+
+Tests: `RegistryOverride1122Test` (6 tests: the block override with name, id, delegate, findRegistry, one modern block, hardness and
+light; the same object again; the block's item moving over; the item override; the ItemBlock replacement; host limits).
+
+Corpus (189 jars, offline constant-pool scan for classes that call `setRegistryName` and name another jar's mod id): 3 jars name
+`othermod:path` strings and 18 use the two-argument form. Every hit read so far is a recipe, a compat lookup or an `isModLoaded` check,
+not a registration under another mod's name, so no corpus mod is known to override. Server check: Twilight Forest, Embers, Soot, Mystical Mechanics, Mystical Gears, Chest Transporter, Quark, Chisel, CTM and
+ArchitectureCraft (the scan's candidates) start and run the block self test (2126 placed, 2104 still there, 6 with problems), with no
+override among them. Quark's slime under `minecraft:slime` still falls under the vanilla-name rule. The only failure was Twilight Delight,
+whose dependency (Farmer's Delight) was left out of the group. Not tested in a game client.
+## Fifteenth round: overrides on the other registries
+
+Forge 1.12.2's GameData built only the villager-profession registry with `disableOverrides()`. Every other registry, mods' own included,
+let a later registration under a taken name replace the entry. Round fourteen did blocks and items; now the rule is generic in
+`Registries1122.Reg`:
+- Both objects must be of the registry's type. A `minecraft:` name keeps the vanilla rule. The professions refuse an override as before,
+  with the "registered twice" warning. So does a mod's registry built with `RegistryBuilder.disableOverrides()`, which the shim lacked.
+- **Recipes**, biomes, enchantments, sounds, data serializers, potion types and mods' own registries: the replacement is registered as
+  usual, and the first object is no longer in the registry. Recipe generation already skips recipes the registry no longer holds, so only
+  the replacement becomes a data pack recipe. One info line per override.
+- **Potions** (`Effects1122.adoptOverride`): the modern effect made for the first potion runs the replacement (`LegacyEffect.rebind`,
+  which also re-reads whether it handles its own attributes). No second effect is registered. Category, colour and attribute modifiers
+  stay the first potion's, with a warning when they differ.
+- **Entities** (`Hosts1122.adoptOverride`): the modern entity type made for the first entry now creates the replacement's class, when both
+  have the same host kind (entity, mob, monster, projectile). Otherwise the type keeps creating the first class and a warning says so;
+  the registry and legacy lookups still answer the replacement.
+
+Tests: `RegistryOverride1122Test` now has 10 tests (recipe, potion, entity with matching and mismatched kinds, a mod's own registry with
+and without `disableOverrides`).
+
+Server check: Galacticraft, Embers, Soot, Mystical Mechanics and Mystical Gears. The four duplicate recipe names that used to keep the
+first recipe now take the later one, as in 1.12: Galacticraft's three full oxygen tanks and Mystical Gears' aluminium gear. The block
+self test ran (718 placed, 701 still there, 20 with problems). The run had no block, item, potion or entity overrides. Not tested in a
+game client.
+## Sixteenth round: mods' objects under vanilla names (vanilla swap)
+
+In Forge 1.12.2 a mod could register its block, item or potion under a vanilla name (`minecraft:slime`, `minecraft:portal`,
+`minecraft:saturation`). That replaced the entry, so the block or effect the world held under the name ran the mod's code everywhere:
+world generation, saved worlds and other mods. The layer kept the vanilla object and gave the mod's block an alias in its own namespace.
+Now `VanillaSwap1122` does what Forge did, on the modern side:
+- **Blocks.** The vanilla modern block stays registered, with its states, loot, tags and recipes. A mixin field on `Block` holds the swap:
+  the mod's block and the hooks its own classes declare. The game's call sites forward those hooks to the mod's block:
+  - `BlockStateBase`: `entityInside`, `tick`, `randomTick`, `handleNeighborChanged`, `onPlace` and `onRemove`.
+  - `Entity`: `stepOn`, `updateEntityAfterFallOn` (onLanded) and `fallOn`.
+  - `ClientLevel.doAnimateTick`: `randomDisplayTick` particles.
+  - Hooks the mod does not declare stay vanilla's. A block's override that calls `super` into the shim base class runs the vanilla call
+    once (`superToVanilla`), so the mod's extra code and vanilla's behaviour both run.
+  - The legacy name, its numeric id, the delegate and the `Blocks` constant answer the mod's block. The world's block reads back as it
+    (`StatesBridge1122.toLegacy`/`legacyBlock`: the mod's state of the same metadata). The mod's states place the vanilla block.
+  - No second entry is made. Every other block pays one field read per hook call.
+- **Fallback.** The alias in the mod's namespace is kept only where the vanilla block cannot hold the mod's: its metadata has no state of the
+  vanilla block, or it has tile entities and the vanilla block has none. That case is logged as a loss.
+- **Potions.** The vanilla modern effect runs the mod's potion: `performEffect` and `isReady`, through a `LegacyEffect` that is never
+  registered, wrapped in `MobEffectInstance.tick`. The name and `MobEffects` constant answer the mod's potion.
+- **Items.** Legacy lookups and `Items` constants answer the mod's item, and its stacks are the vanilla item's. The vanilla modern item keeps
+  its own behaviour, logged as a loss.
+- A registration under a `minecraft:` name now loads the vanilla constants first (`Blocks`, `Items`, `MobEffects`). Before, a mod that
+  registered before anything read them took a name nothing ran: a potion under `minecraft:saturation` had no effect at all.
+- The 1.7.10 `BlockBridge.adoptVanilla` is legacy-side only: it repoints lookups and does not run the mod's code in the modern vanilla block.
+  1.12.2 now goes further.
+
+Tests: `VanillaSwap1122Test`, 5 tests:
+- a slime block under `minecraft:slime` (name, id, delegate, constant, state reads, forwarded hooks);
+- a `super` call runs the vanilla call once, and an override without one leaves it out;
+- a tile-entity block is not swapped into a vanilla block without one;
+- a potion under `minecraft:saturation` (constant, tick schedule);
+- an item under `minecraft:stick`.
+
+The ten override tests still pass. Mixins do not run in unit tests, so the swap falls back to a map there; in game every block and effect
+has the mixin field.
+
+Server check (Quark + AutoRegLib, PotionCore, RandomPortals; flat world, block self test):
+- `Registry override: minecraft:slime (minecraft:slime_block) now runs vazkii.quark.tweaks.block.BlockSpringySlime`. Quark had set
+  `Blocks.SLIME_BLOCK` to its block itself.
+- `Registry override: minecraft:saturation now runs com.tmtravlr.potioncore.PotionCoreEffects$1`, with `MobEffects.SATURATION` repointed.
+- Quark's flower pot has tile entities, so it falls back to `autoreglib:flower_pot` and is logged as a loss.
+- RandomPortals fails in preInit: it needs RandomPatches, which is on the engine-mods skip list. Its portal and end portal could not be
+  tested.
+- Content: 350 blocks, 382 items, 722 recipes. BLOCK SELF TEST: 888 placed, 886 still there, 0 with problems. No mixin errors.
+
+**Not tested in a game client:** bouncing on Quark's slime, Quark's collision code, particles, and PotionCore's saturation ticking on a
+player. The server check proves the swap is installed and the mixins apply, not the in-game behaviour.
+## Seventeenth round: GameData.getWrapper and the registry views
+
+`GameData.getWrapper(Class)` was missing from the shim, so a synthesized stub answered null. Just Enough Resources reads the villager
+professions through it (`VillagersHelper.initRegistry`), threw a NullPointerException, and added no JEI categories.
+- **`getWrapper` / `getWrapperDefaulted`** (`Registries1122.wrapper`): the registry of the type as a legacy numbered registry, Forge's
+  NamespacedWrapper.
+  - Vanilla registries answer the view their class already holds: `Block.REGISTRY`, `Item.REGISTRY`, `Potion.REGISTRY`,
+    `Enchantment.REGISTRY`, `SoundEvent.REGISTRY`, `Biome.REGISTRY`, `CraftingManager.REGISTRY` and `PotionType.REGISTRY`.
+  - Every other registry gets one live view: professions, entities, data serializers, mods' own registries.
+  - The profession wrapper registers the vanilla professions first, so a walk sees them.
+- **Defaults.** Every view used to fall back to a default entry for an unknown name. That is right for Forge's defaulted registries only:
+  blocks and items (`air`) and potion types (`empty`). Potions, enchantments, sounds, biomes and recipes now answer null, as Forge's
+  wrapper did. The layer's own callers already expected null: an unknown sound used to come back as the item pickup sound, and an unknown
+  enchantment in an advancement predicate as Protection.
+- **Also missing from `GameData`, now there:**
+  - `getEntityClassMap` and `getSerializerMap`, built from the entity and data serializer registries;
+  - Forge's lifecycle calls (`init`, `vanillaSnapshot`, `freezeData`, `revertToFrozen`, `fire*RegistryEvents`), as no-ops: the platform
+    runs that lifecycle itself.
+- **Still stubbed:** `revert`, `injectSnapshot` and `registerEntity` (Forge's internal save and network sync, which mods do not call).
+
+Tests: `GameDataWrapper1122Test`, 4 tests:
+- the vanilla views are the ones their classes hold;
+- only blocks, items and potion types have a default;
+- the profession wrapper walks vanilla and mod professions, with names and ids;
+- the serializer map follows its registry.
+
+All 268 1.12.2 unit tests pass.
+
+Client check (`tools/dev/verify-client.sh jer1122`, new scenario; JER 0.9.2.60 and JEI 1.12.2 4.16.1.301 through the bridge, with
+JEI 19.76.1.484 and MezzConfig 0.7.5 for NeoForge 1.21.1; no performance mods): PASS.
+- The bridge logs `1.12.2 JEI categories: [jeresources.plant (5), jeresources.worldgen (9), jeresources.mob (61), jeresources.enchantment
+  (71), jeresources.dungeon (12), jeresources.villager (13)]`.
+- The world generation tab draws its height graphs (emerald, coal; 5 pages).
+- The villager tab shows the Farmer with an empty trade list. The shim's vanilla careers carry no 1.12 trades, because vanilla villagers
+  trade natively, so JER finds nothing to list. Follow-up: give the vanilla careers 1.12's trade lists as `ITradeList`s.
+- Not checked: the world generation graph under shaders, which the shaders lane is to look at.
+
 ## Template and PlacementSettings
 
 Compared line by line with vanilla 1.12.2 (`Template`, `PlacementSettings` decompiled from the client jar). Position maths matches vanilla
@@ -372,30 +635,21 @@ mods mean by it.
 
 ### High (many mods, wrong answer in play)
 
-- Overrides the modern game never asks (`override-shim-only` / `override-never-called`): `IRenderFactory.createRenderFor` (18 jars),
-  `Item.getArmorTexture` (14), `ItemBlock.canPlaceBlockOnSide` (13), `Block.getSelectedBoundingBox` (11), `IBlockAccess.getBiome` (9),
-  `ICommand.isUsernameIndex` (8). The shim's own code calls several of them (the render registry, the armour layer, the command tree),
-  so part of this may be the audit's liveness model; the rest are hooks. `getSelectedBoundingBox` was left alone on purpose: feeding it
-  into the modern outline shape would also change block picking (the modern game picks with the outline shape, 1.12 with the collision
-  ray trace), which needs a client check.
+- None left from the audit's override rows: `createRenderFor`, `getArmorTexture`, `getBiome` were the audit's liveness model;
+  `getSelectedBoundingBox`, `canPlaceBlockOnSide` and `isUsernameIndex` are wired (twelfth round).
 
 ### Medium
 
-- `EntityLiving.registerFixesMob` (3), `EntityThrowable.registerFixesThrowable` (2): data fixers have no modern counterpart; the empty
-  bodies are correct in effect.
-- `Entity.canExplosionDestroyBlock` returns true: the modern `shouldBlockExplode` needs the modern explosion, which the legacy
-  `Explosion` passed in does not always have.
-- A legacy entity that overrides `isImmuneToExplosions` or `canBeHitWithPotion` is not asked by the modern game (no host forwards these).
-- Reflection that still lands on the dummy field: `EntityPlayer.flyToggleTimer` (client double-jump timer, no modern field with a known
-  name), `RenderGlobal.pre/postRenderDamagedBlocks`, `BufferBuilder.quadSprites` and `EntityItem.skipPhysicRenderer` (OptiFine-only,
-  correct to miss), `ForgeHooks.seed` (the shim has `ForgeHooks.SeedEntry.seed`; the lookup's owner needs checking against the jar),
-  `BlockStateBase.getBlockId` and `GuiButton.selected` (not 1.12.2 vanilla members); one mod each.
+- Reflection that still lands on the dummy field: `BufferBuilder.quadSprites` (OptiFine's), `EntityItem.skipPhysicRenderer`
+  (ItemPhysic's), `BlockStateBase.getBlockId` and `GuiButton.selected` (not 1.12.2 vanilla members); one mod each.
+  `RenderGlobal.pre/postRenderDamagedBlocks` (vanilla), `flyToggleTimer` and the seed list are done (twelfth round).
+- `IBauble.willAutoSync`: unverified whether in-place NBT edits reach the modern stack before Curios compares.
 
 ### Low
 
 - 318 synthesized stubs referenced by the corpus (list below); 308 of them by one mod each (render-chunk internals, advancement
-  predicates, Realms, FML config GUI factory, network handler internals). `RealmsBridge` (3) is a menu button; `MovementInputFromOptions`
-  (2) is client input.
+  predicates, Realms, FML config GUI factory, network handler internals). Of the ten used by 2+ mods, `RealmsBridge`,
+  `MovementInputFromOptions` and `GameSettings.chatLinks` are hand-written now (twelfth round).
 - Notch-named references in one coremod-style client mod are not shim gaps.
 
 ## Audit tables (corpus run, before this branch)

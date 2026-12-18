@@ -505,6 +505,8 @@ public final class Round11Compat {
     }
 
     public static com.google.gson.JsonElement intsToJson(net.minecraft.advancements.critereon.MinMaxBounds.Ints bounds) {
+        // 1.20.1 wrote an unbounded range as JSON null
+        if (bounds == null || bounds.isAny()) return com.google.gson.JsonNull.INSTANCE;
         return net.minecraft.advancements.critereon.MinMaxBounds.Ints.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, bounds).result()
                 .orElse(com.google.gson.JsonNull.INSTANCE);
     }
@@ -545,9 +547,18 @@ public final class Round11Compat {
         net.minecraft.sounds.SoundEvent.DIRECT_STREAM_CODEC.encode(buffer, event);
     }
 
-    /** {@code EnchantRandomlyFunction.randomApplicableEnchantment()}: needs the registries in 1.21.1. */
+    /**
+     * {@code EnchantRandomlyFunction.randomApplicableEnchantment()}: needs the registries in 1.21.1. Before a world exists (a mod building loot entries
+     * in common setup: Placebo 1.16's ChestBuilder) there is no enchantment registry: the builder without options picks among every enchantment
+     * compatible with the item when the loot is rolled, as 1.16's empty list did (1.16 left out the treasure-only ones, which the tag 1.21.1 uses also
+     * leaves out; without a registry the tag cannot be named, so those may roll).
+     */
     public static net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction.Builder randomApplicableEnchantment() {
-        return net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction.randomApplicableEnchantment(MigrateContext.provider());
+        var provider = MigrateContext.provider();
+        if (provider == null || provider.lookup(net.minecraft.core.registries.Registries.ENCHANTMENT).isEmpty()) {
+            return net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction.randomEnchantment();
+        }
+        return net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction.randomApplicableEnchantment(provider);
     }
 
     /** {@code predicate.checkState(definition, onInvalid)}: 1.21.1 answers the problem as an optional string. */

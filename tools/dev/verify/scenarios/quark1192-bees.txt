@@ -1,0 +1,11 @@
+# 1.19.2 put-back BeehiveBlockEntity.removeIgnoredBeeTags (9e09dd047): a legacy redirect on the hive's tag cleanup applies (Quark keeps a bee's UUID through the hive)
+mods: 1.19.2 Quark-3.4
+mods: 1.19.2 AutoRegLib
+world: minecraft:flat
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+wait 40
+cmd /setblock 2 149 0 minecraft:beehive[facing=south]
+wait 5
+expect ^same$ :: var out = "?"; server.executeBlocking(function() { var L = server.overworld(); var BP = Java.type("net.minecraft.core.BlockPos"); var ET = Java.type("net.minecraft.world.entity.EntityType"); var RS = Java.type("net.minecraft.world.level.block.entity.BeehiveBlockEntity$BeeReleaseStatus"); var pos = new BP(2, 149, 0); var be = L.getBlockEntity(pos); var bee = ET.BEE.create(L); bee.moveTo(2.5, 150.5, 1.5, 0, 0); L.addFreshEntity(bee); var id = bee.getUUID(); be.addOccupant(bee); be.emptyAllLivingFromHive(null, L.getBlockState(pos), RS.EMERGENCY); out = L.getEntity(id) != null ? "same" : "new uuid"; }); out
+logabsent (Exception|Error)[^\n]*removeIgnoredBeeTags|removeIgnoredBeeTags[^\n]*(Exception|Error)

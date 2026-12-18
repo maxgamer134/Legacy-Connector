@@ -1,0 +1,26 @@
+# 1.16.5 mod file locator and naming function (FML 4 has neither): a 1.16 resource pack over the mod's own jar asked ModFile.getLocator().findPath(...)
+# (Twilight Forest's legacy pack: the start crashed with NoSuchMethodError ModFile.getLocator()), and CodeChickenLib's ObfMapping asked
+# FMLLoader.getNameFunction("srg") (Draconic Evolution's client event handler failed at the first particle drawn). The layer's IModLocator stand-in
+# answers from the mod file; the naming function answers the name it is given. Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=H:/legacyconnector-test-mods/<worktree>/test-mods-1165/atm6 VERIFY_CLIENT_DIR=H:/legacyconnector-temp/<worktree>/verify-client \
+#     tools/dev/verify-client.sh modlocator1165
+mods: 1.16.5 twilightforest-1.16.5
+mods: 1.16.5 CodeChickenLib-1.16.5
+mods: 1.16.5 BrandonsCore-1.16.5
+mods: 1.16.5 Draconic-Evolution-1.16.5
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+wait 20
+expect ^true$ :: String(java.nio.file.Files.exists(Java.type('legacyconnector.v1_20_1.net.minecraftforge.forgespi.locating.IModLocator').FILES.findPath(Java.type('net.neoforged.fml.ModList').get().getModFileById('twilightforest').getFile(), 'pack.mcmeta')))
+expect ^m_1_$ :: String(Java.type('legacyconnector.v1_20_1.Early1201').nameFunction('srg').get().apply(null, 'm_1_'))
+# particles around the player: the first particle frame runs Draconic's client handlers (CodeChickenLib's ObfMapping class init)
+cmd /particle minecraft:flame 0.5 150 0.5 1 1 1 0.01 200 force
+wait 60
+cmd /particle minecraft:end_rod 0.5 150 0.5 1 1 1 0.01 200 force
+wait 60
+expect Player :: mc.player == null ? "none" : "Player"
+shot modlocator1165
+logabsent NoSuchMethodError
+logabsent getNameFunction
+logabsent getLocator
+logabsent ExceptionInInitializerError

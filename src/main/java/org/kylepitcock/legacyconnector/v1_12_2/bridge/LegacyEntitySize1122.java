@@ -75,6 +75,14 @@ public final class LegacyEntitySize1122 {
         applyOrClear(entity, ov, had);
     }
 
+    /** The eye height a legacy write set on this entity, or NaN when none did. */
+    public static float storedEyeHeight(Entity entity) {
+        synchronized (OVERRIDES) {
+            Override ov = OVERRIDES.get(entity);
+            return ov != null && ov.eyeHeight > 0.0f ? ov.eyeHeight : Float.NaN;
+        }
+    }
+
     private static boolean hasOverride(Entity entity) {
         synchronized (OVERRIDES) {
             return OVERRIDES.containsKey(entity);

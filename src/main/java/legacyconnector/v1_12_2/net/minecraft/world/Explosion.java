@@ -74,6 +74,11 @@ public class Explosion {
         return modern;
     }
 
+    /** The modern explosion carrying this one out (null without a live level); not a 1.12 method. */
+    public net.minecraft.world.level.Explosion mcc$modern() {
+        return modern();
+    }
+
     /** Finds the blocks to destroy and hurts and pushes the entities in range. */
     public void doExplosionA() {
         var m = modern();

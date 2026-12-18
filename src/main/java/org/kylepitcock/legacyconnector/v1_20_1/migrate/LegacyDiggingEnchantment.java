@@ -13,16 +13,19 @@ public class LegacyDiggingEnchantment extends LegacyEnchantment {
 
     @Override
     public int getMinCost(int level) {
+        if (mcc$isView()) return super.getMinCost(level);
         return 1 + 10 * (level - 1);
     }
 
     @Override
     public int getMaxCost(int level) {
+        if (mcc$isView()) return super.getMaxCost(level);
         return (1 + level * 10) + 50;
     }
 
     @Override
     public int getMaxLevel() {
+        if (mcc$isView()) return super.getMaxLevel();
         return 5;
     }
 }

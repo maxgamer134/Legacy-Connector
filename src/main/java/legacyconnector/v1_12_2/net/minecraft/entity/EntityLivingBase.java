@@ -515,13 +515,16 @@ public abstract class EntityLivingBase extends Entity {
         else MAX_HURT_RESISTANT.put(l, Math.max(0, v));
     }
 
-    /**
-     * After a hit was dealt: an entity whose maxHurtResistantTime a mod changed gets that window instead of the modern 20 ticks (the modern
-     * check of a second hit inside the window stays at half of 20).
-     */
-    public static void mcc$applyHurtResistance(LivingEntity l) {
+    /** The window a full hit starts: a mod's maxHurtResistantTime, else {@code ticks} (the modern 20). */
+    public static int mcc$hurtWindow(LivingEntity l, int ticks) {
         Integer v = MAX_HURT_RESISTANT.isEmpty() ? null : MAX_HURT_RESISTANT.get(l);
-        if (v != null) l.invulnerableTime = v;
+        return v != null ? v : ticks;
+    }
+
+    /** 1.12: a second hit inside the window only deals its excess while the window is past half of maxHurtResistantTime. */
+    public static float mcc$hurtWindowHalf(LivingEntity l, float half) {
+        Integer v = MAX_HURT_RESISTANT.isEmpty() ? null : MAX_HURT_RESISTANT.get(l);
+        return v != null ? v / 2.0F : half;
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer mcc$get$attackingPlayer(EntityLivingBase e) {

@@ -123,3 +123,5 @@ net/minecraft/world/level/newbiome/layer/AddEdgeLayer$CoolWarm	org/kylepitcock/l
 net/minecraft/world/level/newbiome/layer/AddEdgeLayer$HeatIce	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddEdgeLayer$HeatIce	hand
 net/minecraft/world/level/newbiome/layer/AddEdgeLayer$IntroduceSpecial	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddEdgeLayer$IntroduceSpecial	hand
 net/minecraft/world/level/newbiome/layer/Layers$Category	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/Layers$Category	hand
+# wide rows round 5 (2026-12-18): 1.16's Gson adapter of the loot value range (RandomValueBounds is UniformGenerator; mods register the adapter in their own Gson)
+net/minecraft/world/level/storage/loot/RandomValueBounds$Serializer	org/kylepitcock/legacyconnector/v1_16_5/migrate/RandomValueBoundsSerializer1165	hand

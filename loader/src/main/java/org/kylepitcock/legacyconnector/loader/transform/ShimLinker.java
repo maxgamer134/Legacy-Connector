@@ -163,6 +163,8 @@ public final class ShimLinker {
         return redirected;
     }
 
+    private static final String SIDE_GUARD = "org/kylepitcock/legacyconnector/compat/jdk/SideGuard";
+
     // Forge's generic helper erases to Enum. An extensible tier represented by a shim class
     // cannot pass that return cast, even though its constructor maintains values() and ordinal().
     private static void adaptExtensibleEnum(MethodInsnNode call, Hierarchy hierarchy) {
@@ -170,7 +172,9 @@ public final class ShimLinker {
                 || !call.owner.equals("legacyconnector/v1_12_2/net/minecraftforge/common/util/EnumHelper")
                 || !call.desc.endsWith(")Ljava/lang/Enum;")) return;
         AbstractInsnNode next = call.getNext();
-        while (next != null && next.getOpcode() < 0) next = next.getNext();
+        // the client-only guard (ClientOnlyMethodGuard) may stand between the call and its cast when the tier is a client class
+        while (next != null && (next.getOpcode() < 0 || next instanceof MethodInsnNode g && g.getOpcode() == Opcodes.INVOKESTATIC
+                && g.owner.equals(SIDE_GUARD) && g.desc.equals("()V"))) next = next.getNext();
         if (!(next instanceof TypeInsnNode cast) || cast.getOpcode() != Opcodes.CHECKCAST || !hierarchy.isShim(cast.desc)) return;
         var type = hierarchy.find(cast.desc);
         if (type == null || !"java/lang/Object".equals(type.superName)

@@ -69,6 +69,7 @@ public class EntityFishHook extends Entity {
     }
 
     public static void mcc$set$caughtEntity(EntityFishHook e, Entity v) {
+        if (e.mcc$hook() instanceof org.kylepitcock.legacyconnector.mixin.FishingHookHookedAccess h) h.legacyconnector$setHookedEntity(v == null ? null : v.mcc$modern());
     }
 
     public static boolean mcc$get$inGround(EntityFishHook e) {

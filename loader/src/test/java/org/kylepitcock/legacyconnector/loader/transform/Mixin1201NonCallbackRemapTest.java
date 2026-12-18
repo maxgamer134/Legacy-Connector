@@ -136,10 +136,9 @@ class Mixin1201NonCallbackRemapTest implements Opcodes {
         Mixin1201.Stats st = run(n);
         assertEquals(0, st.repair.dropped);
         for (String name : new String[] {"rememberPose", "rememberPartialTick"}) {
-            MethodNode w = null;
-            // the stage D head-capture pass (headCaptures, $mcc1201head) and the moved-variable remap ($mcc1165) build the same HEAD injection; either may take it
-            for (MethodNode m : n.methods) if (m.name.equals(name + "$mcc1165") || m.name.equals(name + "$mcc1201head")) w = m;
+            MethodNode w = method(n, name + "$mcc1201head");
             assertNotNull(w, name + " has its HEAD wrapper");
+            assertEquals(1, n.methods.stream().filter(m -> m.name.startsWith(name + "$")).count(), "one wrapper, one path");
             AnnotationNode a = w.invisibleAnnotations.get(0);
             assertEquals(INJECT, a.desc);
             assertEquals(NEW_RENDER_LEVEL, selector(a));
@@ -152,5 +151,138 @@ class Mixin1201NonCallbackRemapTest implements Opcodes {
             if (!m.name.startsWith("remember") || m.name.contains("$")) continue;
             assertTrue(m.invisibleAnnotations == null || m.invisibleAnnotations.stream().noneMatch(x -> x.desc.equals(MODIFY_VARIABLE)), "the old injector left " + m.name);
         }
+    }
+
+    @Test
+    void anOrdinalSelectsTheRebuiltParameter() {
+        ClassNode n = mixin("m/OrdinalTickMixin", LEVEL_RENDERER);
+        handler(n, "firstFloat", "(F)F", MODIFY_VARIABLE, OLD_RENDER_LEVEL, at("HEAD", null), "ordinal", 0);
+        Mixin1201.Stats st = run(n);
+        assertEquals(0, st.repair.dropped, String.valueOf(st.repair.notes));
+        MethodNode w = method(n, "firstFloat$mcc1201head");
+        assertNotNull(w, String.valueOf(st.repair.notes));
+        assertEquals(NEW_RENDER_LEVEL, selector(w.invisibleAnnotations.get(0)));
+        boolean tick = false;
+        for (AbstractInsnNode i : w.instructions) tick |= i instanceof MethodInsnNode mi && mi.name.equals("partialTick");
+        assertTrue(tick, "the float is rebuilt from the DeltaTracker");
+    }
+
+    @Test
+    void anOrdinalOfAKeptParameterFollowsItsNewPlace() {
+        // renderClouds(PoseStack, Matrix4f, float, double x3) -> (PoseStack, Matrix4f, Matrix4f, float, double x3): the second double is still the second double
+        ClassNode n = mixin("m/CloudsMixin", LEVEL_RENDERER);
+        String old = "renderClouds(" + POSE + "Lorg/joml/Matrix4f;FDDD)V";
+        MethodNode h = handler(n, "cloudY", "(D)D", MODIFY_VARIABLE, old, at("HEAD", null), "ordinal", 1);
+        Mixin1201.Stats st = run(n);
+        assertEquals(0, st.repair.dropped, String.valueOf(st.repair.notes));
+        assertEquals(MODIFY_VARIABLE, h.invisibleAnnotations.get(0).desc, "still a @ModifyVariable");
+        assertEquals("renderClouds(" + POSE + "Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;FDDD)V", selector(h.invisibleAnnotations.get(0)));
+        assertTrue(n.methods.stream().noneMatch(m -> m.name.contains("$")), "no wrapper");
+    }
+
+    @Test
+    void aKeptParameterKeepsTheModifyVariable() {
+        // renderLevel's Camera is parameter 4 before and 2 after; the handler still replaces it
+        ClassNode n = mixin("m/CameraMixin", LEVEL_RENDERER);
+        MethodNode h = handler(n, "camera", "(Lnet/minecraft/client/Camera;)Lnet/minecraft/client/Camera;", MODIFY_VARIABLE, OLD_RENDER_LEVEL, at("HEAD", null));
+        Mixin1201.Stats st = run(n);
+        assertEquals(0, st.repair.dropped, String.valueOf(st.repair.notes));
+        assertEquals(MODIFY_VARIABLE, h.invisibleAnnotations.get(0).desc);
+        assertEquals(NEW_RENDER_LEVEL, selector(h.invisibleAnnotations.get(0)));
+        assertTrue(n.methods.stream().noneMatch(m -> m.name.contains("$")), "no wrapper");
+    }
+
+    @Test
+    void aKeptParameterWhoseTypeTheNewMethodRepeatsIsNotGuessed() {
+        // renderClouds gained a second Matrix4f: an implicit selection of the Matrix4f would be ambiguous, so the injector is not moved
+        ClassNode n = mixin("m/CloudsMatrixMixin", LEVEL_RENDERER);
+        String old = "renderClouds(" + POSE + "Lorg/joml/Matrix4f;FDDD)V";
+        handler(n, "matrix", "(Lorg/joml/Matrix4f;)Lorg/joml/Matrix4f;", MODIFY_VARIABLE, old, at("HEAD", null));
+        Mixin1201.Stats st = run(n);
+        assertEquals(1, st.repair.dropped, String.valueOf(st.repair.notes));
+        assertTrue(n.methods.stream().noneMatch(m -> m.name.contains("$")), "no wrapper");
+    }
+
+    @Test
+    void theHeadInjectionKeepsRequireAndVisibility() {
+        ClassNode n = mixin("m/RequiredPoseMixin", LEVEL_RENDERER);
+        MethodNode h = handler(n, "pose", "(" + POSE + ")" + POSE, MODIFY_VARIABLE, OLD_RENDER_LEVEL, at("HEAD", null), "require", 1);
+        // compiled with a runtime-visible copy of the annotation
+        h.visibleAnnotations = h.invisibleAnnotations;
+        h.invisibleAnnotations = null;
+        Mixin1201.Stats st = run(n);
+        assertEquals(0, st.repair.dropped, String.valueOf(st.repair.notes));
+        MethodNode w = method(n, "pose$mcc1201head");
+        assertNotNull(w, String.valueOf(st.repair.notes));
+        assertTrue(w.invisibleAnnotations == null || w.invisibleAnnotations.isEmpty());
+        AnnotationNode a = w.visibleAnnotations.get(0);
+        assertEquals(INJECT, a.desc);
+        // the require moved with the injection; like every require of a translated mixin it is then relaxed to 0
+        assertTrue(a.values.contains("require"), String.valueOf(a.values));
+        assertEquals(0, a.values.get(a.values.indexOf("require") + 1));
+        assertTrue(h.visibleAnnotations.isEmpty(), "the @ModifyVariable left the handler");
+    }
+
+    @Test
+    void twoHandlersOnOneMethodGetTheirOwnWrappersAndTheValuesComeFromTheRow() {
+        ClassNode n = mixin("m/TwoCapturesMixin", LEVEL_RENDERER);
+        handler(n, "pose", "(" + POSE + ")" + POSE, MODIFY_VARIABLE, OLD_RENDER_LEVEL, at("HEAD", null));
+        handler(n, "tick", "(F)F", MODIFY_VARIABLE, OLD_RENDER_LEVEL, at("HEAD", null));
+        Mixin1201.Stats st = run(n);
+        assertEquals(0, st.repair.dropped, String.valueOf(st.repair.notes));
+        MethodNode wp = method(n, "pose$mcc1201head");
+        MethodNode wt = method(n, "tick$mcc1201head");
+        assertTrue(wp != null && wt != null && wp != wt, String.valueOf(st.repair.notes));
+        assertEquals(2, st.repair.notes.stream().filter(s -> s.contains("its answer replaces nothing")).count(), "the report notes each injection");
+        // helper without an argument (freshPoseStack@) and helper of a new parameter (partialTick@0: the DeltaTracker in slot 1)
+        MethodInsnNode poseSource = firstStaticCall(wp);
+        assertEquals("freshPoseStack", poseSource.name);
+        assertEquals("()" + POSE, poseSource.desc);
+        MethodInsnNode tickSource = firstStaticCall(wt);
+        assertEquals("partialTick", tickSource.name);
+        assertEquals("(Lnet/minecraft/client/DeltaTracker;)F", tickSource.desc);
+        assertTrue(tickSource.getPrevious() instanceof VarInsnNode v && v.getOpcode() == ALOAD && v.var == 1, "the DeltaTracker is handed to the helper");
+        // the answer is discarded
+        boolean pop = false;
+        for (AbstractInsnNode i : wt.instructions) pop |= i.getOpcode() == POP;
+        assertTrue(pop);
+    }
+
+    @Test
+    void aStaticHandlerGetsAStaticWrapper() {
+        ClassNode n = mixin("m/StaticTickMixin", LEVEL_RENDERER);
+        MethodNode h = handler(n, "tick", "(F)F", MODIFY_VARIABLE, OLD_RENDER_LEVEL, at("HEAD", null));
+        h.access |= ACC_STATIC;
+        h.instructions.clear();
+        h.instructions.add(new VarInsnNode(FLOAD, 0));
+        h.instructions.add(new InsnNode(FRETURN));
+        Mixin1201.Stats st = run(n);
+        MethodNode w = method(n, "tick$mcc1201head");
+        assertNotNull(w, String.valueOf(st.repair.notes));
+        assertTrue((w.access & ACC_STATIC) != 0, "static wrapper");
+        MethodInsnNode tickSource = firstStaticCall(w);
+        assertTrue(tickSource.getPrevious() instanceof VarInsnNode v && v.var == 0, "the DeltaTracker is slot 0 of a static wrapper");
+        boolean callsStatic = false;
+        for (AbstractInsnNode i : w.instructions) callsStatic |= i instanceof MethodInsnNode mi && mi.name.equals("tick") && mi.getOpcode() == INVOKESTATIC;
+        assertTrue(callsStatic);
+    }
+
+    @Test
+    void aSelectionByIndexOrNameIsLeftAlone() {
+        ClassNode n = mixin("m/IndexedMixin", LEVEL_RENDERER);
+        handler(n, "byIndex", "(F)F", MODIFY_VARIABLE, OLD_RENDER_LEVEL, at("HEAD", null), "index", 2);
+        handler(n, "byName", "(F)F", MODIFY_VARIABLE, OLD_RENDER_LEVEL, at("HEAD", null), "name", new ArrayList<Object>(List.of("partialTicks")));
+        run(n);
+        assertTrue(n.methods.stream().noneMatch(m -> m.name.contains("$")), "no wrapper");
+    }
+
+    private static MethodInsnNode firstStaticCall(MethodNode m) {
+        for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode mi && mi.getOpcode() == INVOKESTATIC) return mi;
+        return null;
+    }
+
+    private static MethodNode method(ClassNode n, String name) {
+        for (MethodNode m : n.methods) if (m.name.equals(name)) return m;
+        return null;
     }
 }

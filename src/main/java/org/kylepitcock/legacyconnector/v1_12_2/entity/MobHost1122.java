@@ -315,6 +315,8 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     @Override
     public void mcc$superAiStep() {
         super.aiStep();
+        // 1.12 counted the interpolation steps down in onLivingUpdate; the modern entity counts its own
+        if (legacy instanceof EntityLiving l && !HookState1122.customLerp(legacy)) l.newPosRotationIncrements = lerpSteps;
     }
 
     @Override
@@ -660,7 +662,10 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     @Override
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
         if (legacy != null && HookState1122.customLerp(legacy)) legacy.setPositionAndRotationDirect(x, y, z, yaw, pitch, steps, false);
-        else super.lerpTo(x, y, z, yaw, pitch, steps);
+        else {
+            if (legacy instanceof EntityLiving l) l.mcc$interpolateTo(x, y, z, yaw, pitch, steps);
+            super.lerpTo(x, y, z, yaw, pitch, steps);
+        }
     }
 
     @Override
@@ -1169,6 +1174,20 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     public void onRemovedFromLevel() {
         super.onRemovedFromLevel();
         HostForwards1122.removed(legacy);
+    }
+
+    @Override
+    public boolean shouldBlockExplode(net.minecraft.world.level.Explosion explosion, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state, float power) {
+        Boolean own = HostForwards1122.explosionDestroys(legacy, explosion, pos, state, power);
+        return own != null ? own : super.shouldBlockExplode(explosion, level, pos, state, power);
+    }
+
+    @Override
+    public float getBlockExplosionResistance(net.minecraft.world.level.Explosion explosion, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.material.FluidState fluid, float resistance) {
+        Float own = HostForwards1122.explosionResistance(legacy, explosion, pos, state);
+        return own != null ? own : super.getBlockExplosionResistance(explosion, level, pos, state, fluid, resistance);
     }
 
     @Override

@@ -33,6 +33,8 @@ public final class CoremodSitesR8A1122 {
     private static final Class<?> SPRITE = legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureAtlasSprite.class;
     private static final Class<?> FLUID_RENDERER = legacyconnector.v1_12_2.net.minecraft.client.renderer.BlockFluidRenderer.class;
     private static final Class<?> ENTITY_RENDERER = legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.class;
+    private static final Class<?> ENTITY = legacyconnector.v1_12_2.net.minecraft.entity.Entity.class;
+    private static final Class<?> ITEM_STACK = legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class;
 
     // ------------------------------------------------------------------ item glint colour
 
@@ -77,6 +79,11 @@ public final class CoremodSitesR8A1122 {
     public static final Site NAUSEA = CoremodSites.site("world pass camera transform (1.12.2)", new Class<?>[] {ENTITY_RENDERER, float.class},
             ER + "func_175068_a(IFJ)V#after:aload 0");
     /**
+     * EntityRenderer.orientCamera, last thing: the hooks turn the finished camera with GL calls (a view rolled with the player's own gravity). Applied
+     * to the same 1.21 view matrix as {@link #NAUSEA}, before it. Values: the partial tick.
+     */
+    public static final Site CAMERA_END = CoremodSites.site("camera orientation (end, 1.12.2)", new Class<?>[] {float.class}, ER + "func_78467_g(F)V#tail");
+    /**
      * EntityRenderer.getMouseOver, the end of the entity pick ray (Vec3d.addVector): the hook answers the ray's start and end (a Map.Entry) for the
      * entity search. Values: the reach.
      */
@@ -88,6 +95,57 @@ public final class CoremodSitesR8A1122 {
      */
     public static final Site CAMERA_TRANSLATE = CoremodSites.site("third person camera offset (1.12.2)",
             new Class<?>[] {float.class, float.class, float.class, float.class, float.class}, ER + "func_78467_g(F)V#replace:func_179109_b(FFF)V").plain();
+
+    /**
+     * EntityRenderer.orientCamera, the eye height the camera stands at (entity.getEyeHeight()): the hooks answer it. 1.21's Camera.tick moves its eye
+     * height toward the entity's, which is where the answer goes. Values: the entity, the eye height.
+     */
+    public static final Site CAMERA_EYE_HEIGHT = CoremodSites.site("camera eye height (1.12.2)", new Class<?>[] {ENTITY, float.class},
+            ER + "func_78467_g(F)V#replace:func_70047_e()F").returns(float.class).plain();
+
+    /** {@link #CAMERA_EYE_HEIGHT}: the hooks' answer, or the entity's eye height. */
+    public static float cameraEyeHeight(net.minecraft.world.entity.Entity entity, float height) {
+        if (!CAMERA_EYE_HEIGHT.active()) return height;
+        try {
+            Object legacy = org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(entity);
+            return legacy != null && CAMERA_EYE_HEIGHT.modify(1, legacy, height) instanceof Float f && Float.isFinite(f) ? f : height;
+        } catch (RuntimeException | LinkageError e) {
+            failed("camera eye height", e);
+            return height;
+        }
+    }
+
+    /**
+     * ItemRenderer.renderItemInFirstPerson, the empty hand test (1.12 drew an empty hand only for the main hand): the hooks answer whether the arm is
+     * drawn. 1.21: ItemInHandRenderer.renderArmWithItem, the same test. Values: whether it is the main hand, the main hand's stack.
+     */
+    public static final Site EMPTY_HAND = CoremodSites.site("first person empty hand drawn (1.12.2)", new Class<?>[] {boolean.class, ITEM_STACK},
+            MC + "client/renderer/ItemRenderer.func_187457_a(Lnet/minecraft/client/entity/AbstractClientPlayer;FFLnet/minecraft/util/EnumHand;FLnet/minecraft/item/ItemStack;F)V"
+                    + "#after:iload 8").returns(boolean.class);
+
+    /** {@link #EMPTY_HAND}: the hooks' answer, or vanilla's (main hand only). */
+    public static boolean emptyHandDrawn(boolean mainHand, net.minecraft.world.item.ItemStack mainStack) {
+        if (!EMPTY_HAND.active()) return mainHand;
+        try {
+            return EMPTY_HAND.modify(0, mainHand, org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.view(mainStack)) instanceof Boolean b ? b : mainHand;
+        } catch (RuntimeException | LinkageError e) {
+            failed("first person empty hand", e);
+            return mainHand;
+        }
+    }
+
+    /** GuiSleepMP.wakeFromSleep, last thing (the leave-bed request was sent): the hooks run. No values. */
+    public static final Site SLEEP_CANCELLED = CoremodSites.site("leave bed button (1.12.2)", new Class<?>[0], MC + "client/gui/GuiSleepMP.func_146418_g()V#tail");
+
+    /** InBedChatScreen.sendWakeUp, after the request: the leave-bed hooks. */
+    public static void sleepCancelled() {
+        if (!SLEEP_CANCELLED.active()) return;
+        try {
+            SLEEP_CANCELLED.fire();
+        } catch (RuntimeException | LinkageError e) {
+            failed("leave bed button", e);
+        }
+    }
 
     /** Loads the class, so its sites are registered. */
     public static void touch() {
@@ -169,7 +227,7 @@ public final class CoremodSitesR8A1122 {
      * or null when no hook ran.
      */
     public static Matrix4f worldPassTransform(Matrix4fc view, float partialTicks, int ticks) {
-        if (!NAUSEA.active()) return null;
+        if (!NAUSEA.active() && !CAMERA_END.active()) return null;
         try {
             var renderer = legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.mcc$instance();
             renderer.rendererUpdateCount = ticks;
@@ -178,7 +236,8 @@ public final class CoremodSitesR8A1122 {
             RenderContext.beginWorld(pose, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), LightTexture.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY);
             try {
-                NAUSEA.fire(renderer, partialTicks);
+                if (CAMERA_END.active()) CAMERA_END.fire(partialTicks);
+                if (NAUSEA.active()) NAUSEA.fire(renderer, partialTicks);
             } finally {
                 RenderContext.end();
             }
@@ -243,6 +302,32 @@ public final class CoremodSitesR8A1122 {
         } catch (RuntimeException | LinkageError e) {
             failed("third person camera offset", e);
             return null;
+        }
+    }
+
+    /**
+     * ItemRenderer.renderOverlays, before the water overlay: hooks draw their own screen overlays (a liquid the player is in). 1.21:
+     * ScreenEffectRenderer.renderScreenEffect, in its frame (the hand projection, the overlay quad at z -0.5 as in 1.12.2). Value: partial tick.
+     */
+    public static final Site SCREEN_OVERLAYS = CoremodSites.site("screen overlays (1.12.2)", new Class<?>[] {float.class},
+            MC + "client/renderer/ItemRenderer.func_78447_b(F)V#after:fload 1").returns(void.class);
+
+    private static int overlayFailures;
+
+    /** {@link #SCREEN_OVERLAYS}. */
+    public static void screenOverlays(com.mojang.blaze3d.vertex.PoseStack pose) {
+        if (!SCREEN_OVERLAYS.active() || overlayFailures > 5) return;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        var buffers = mc.renderBuffers().bufferSource();
+        org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        try {
+            SCREEN_OVERLAYS.fire(mc.getTimer().getGameTimeDeltaPartialTick(false));
+        } catch (RuntimeException | LinkageError e) {
+            if (overlayFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (screen overlays)", e);
+        } finally {
+            org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext.end();
+            buffers.endBatch();
         }
     }
 }

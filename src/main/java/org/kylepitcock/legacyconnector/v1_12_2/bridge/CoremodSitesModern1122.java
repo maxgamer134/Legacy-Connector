@@ -199,6 +199,24 @@ public final class CoremodSitesModern1122 {
         public static final Site RAIN_DRAWN_AT = CoremodSites.site("rain and snow drawn at a position", new Class<?>[] {WORLD, BLOCK_POS},
                 ER + "func_78474_d(F)V#after:astore 28").returns(boolean.class);
 
+        /**
+         * EntityRenderer.addRainParticles, the test whether it rains at all ({@code rainStrength != 0}, as fcmpl's result): the hooks answer it, 0 for
+         * no rain particles or sounds this tick (a hook that makes its own). Values: the test, the renderer's tick count, the rain strength.
+         */
+        public static final Site RAIN_STRENGTH_TEST = CoremodSites.site("rain particles test", new Class<?>[] {int.class, int.class, float.class},
+                ER + "func_78484_h()V#after:fcmpl").returns(int.class).plain();
+
+        /** {@link #RAIN_STRENGTH_TEST}: true when the hooks answered no rain this tick where vanilla would have rained. */
+        public static boolean rainTestCancelled(int ticks) {
+            if (!RAIN_STRENGTH_TEST.active()) return false;
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.level == null) return false;
+            float strength = mc.level.getRainLevel(1.0F) / (net.minecraft.client.Minecraft.useFancyGraphics() ? 1.0F : 2.0F);
+            int test = Float.compare(strength, 0.0F) == 0 ? 0 : strength > 0.0F ? 1 : -1;
+            if (test == 0) return false;
+            return RAIN_STRENGTH_TEST.modify(0, test, ticks, strength) instanceof Integer v && v == 0;
+        }
+
         public static boolean rainTickCancelled() {
             return RAIN_TICK_CANCEL.listed() && RAIN_TICK_CANCEL.active() && RAIN_TICK_CANCEL.cancels();
         }
@@ -334,6 +352,30 @@ public final class CoremodSitesModern1122 {
          */
         public static void entitiesDrawn(net.minecraft.client.Camera camera, org.joml.Matrix4f modelView, float partial) {
             if (!ENTITIES_DRAWN.listed() || !ENTITIES_DRAWN.active()) return;
+            inWorldFrame(camera, modelView, partial, () -> {
+                var frustum = new legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.Frustum();
+                frustum.setPosition(legacyconnector.v1_12_2.net.minecraft.client.particle.Particle.interpPosX,
+                        legacyconnector.v1_12_2.net.minecraft.client.particle.Particle.interpPosY, legacyconnector.v1_12_2.net.minecraft.client.particle.Particle.interpPosZ);
+                ENTITIES_DRAWN.fire(frustum, partial, 0);
+            });
+        }
+
+        /**
+         * ParticleManager.renderLitParticles, first thing: the hooks draw in the world (1.12.2 drew the lit particles after the entities). 1.21: before
+         * its particles. Values: the view entity, the partial tick.
+         */
+        public static final Site LIT_PARTICLES = CoremodSites.site("lit particles drawn", new Class<?>[] {ENTITY, float.class},
+                MC + "client/particle/ParticleManager.func_78874_a(Lnet/minecraft/entity/Entity;F)V#head").returns(void.class);
+
+        /** {@link #LIT_PARTICLES}, in the frame of {@link #entitiesDrawn}. */
+        public static void particlesDrawn(net.minecraft.client.Camera camera, org.joml.Matrix4f modelView, float partial) {
+            if (!LIT_PARTICLES.listed() || !LIT_PARTICLES.active() || camera.getEntity() == null) return;
+            Object viewer = EntityBridge1122.wrap(camera.getEntity());
+            if (viewer != null) inWorldFrame(camera, modelView, partial, () -> LIT_PARTICLES.fire(viewer, partial));
+        }
+
+        /** Runs {@code draw} in 1.12.2's frame for world drawing (see {@link #entitiesDrawn}). */
+        private static void inWorldFrame(net.minecraft.client.Camera camera, org.joml.Matrix4f modelView, float partial, Runnable draw) {
             var mc = net.minecraft.client.Minecraft.getInstance();
             var cam = camera.getPosition();
             var origin = cam;
@@ -347,15 +389,12 @@ public final class CoremodSitesModern1122 {
                     legacyconnector.v1_12_2.net.minecraft.client.particle.Particle.interpPosY, legacyconnector.v1_12_2.net.minecraft.client.particle.Particle.interpPosZ};
             setRenderPosition(manager, origin);
             var buffers = mc.renderBuffers().bufferSource();
-            // mid-frame (destroyProgress): RenderSystem's model-view already holds the camera rotation
             var pose = org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext.stagePose(modelView);
             pose.translate(origin.x - cam.x, origin.y - cam.y, origin.z - cam.z);
-            var frustum = new legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.Frustum();
-            frustum.setPosition(origin.x, origin.y, origin.z);
             org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                     net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
             try {
-                ENTITIES_DRAWN.fire(frustum, partial, 0);
+                draw.run();
             } finally {
                 org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext.end();
                 buffers.endBatch();

@@ -92,27 +92,7 @@ public final class BlockBridge1122 {
         }
         var spawn = creatureSpawnHook(block);
         if (spawn != null) p.isValidSpawn((state, level, pos, type) -> canCreatureSpawn(block, spawn, state, level, pos, type));
-        boolean entity = false;
-        try {
-            entity = block.hasTileEntity(block.getDefaultState());
-        } catch (RuntimeException | LinkageError e) {
-            // a block that cannot answer before it has a world has no tile entity
-        }
-        if (!entity) {
-            // hasTileEntity(state) may depend on the state (a spring that has one only as oil, a tap only when attached): the block is an
-            // entity block when ANY of its metadata states has one (newBlockEntity then answers per state)
-            for (int meta = 1; meta < 16 && !entity; meta++) {
-                try {
-                    entity = block.hasTileEntity(block.getStateFromMeta(meta));
-                } catch (RuntimeException | LinkageError e) {
-                    break;
-                }
-            }
-        }
-        // a block that learns its tile entity after registration (a library's block registered first and handed its tile class in a setup
-        // call afterwards) answers false here: when its own class decides hasTileEntity or creates tile entities itself it is an entity block
-        // all the same (newBlockEntity still asks it per state, so states without a tile entity get no host)
-        if (!entity) entity = decidesTileEntity(block);
+        boolean entity = hasTileEntity(block);
         // a fluid block (Forge's BlockFluidBase or a mod's BlockLiquid): a liquid the modern fluid of its Forge fluid is bound to later (FluidBridge1122)
         boolean fluid = !entity && (block instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.BlockFluidBase
                 || block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid);
@@ -147,6 +127,87 @@ public final class BlockBridge1122 {
             MODERN.put(block, modern);
         }
         ItemBridge1122.blockRegistered(block);
+    }
+
+    /**
+     * A registry override (Forge 1.12's ForgeRegistry on a registry that allows overrides): {@code replacement} was registered under the name
+     * of {@code original}. As in 1.12 the replacement becomes the block of that name: the modern block made for the original (its id, states
+     * and saved worlds) now runs the replacement's code; the original's item becomes the replacement's (Forge's BlockCallbacks.onAdd).
+     * The original object keeps answering its modern block, so legacy code that captured it before the override places the replacement.
+     */
+    static void adoptOverride(Block original, Block replacement) {
+        var log = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Blocks");
+        String by = legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId();
+        net.minecraft.world.level.block.Block modern;
+        synchronized (MODERN) {
+            modern = MODERN.get(original);
+        }
+        if (!(modern instanceof org.kylepitcock.legacyconnector.v1_12_2.adapter.Legacy1122Block host)) {
+            // the original never became a modern block of the layer's (a failed registration): the replacement registers as a new block
+            log.info("Registry override: {} of {} replaces {} under {}; the first had no modern block, so it is registered as a new one",
+                    replacement.getClass().getName(), by, original.getClass().getName(), replacement.getRegistryName());
+            register(replacement);
+            return;
+        }
+        // lock order: the item bridge's lock is never taken inside MODERN's (ItemBridge1122 asks modern() while it holds its own)
+        var hosts = org.kylepitcock.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.rebindAll(original, replacement);
+        synchronized (MODERN) {
+            MODERN.remove(original);
+            MODERN.put(replacement, modern);
+        }
+        replacement.mcc$modern = modern;
+        ItemBridge1122.adoptBlock(original, replacement);
+        org.kylepitcock.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.refreshSwapped(hosts);
+        log.info("Registry override: {} now runs {} in place of {} (by {}; {} modern block(s))", BuiltInRegistries.BLOCK.getKey(modern),
+                replacement.getClass().getName(), original.getClass().getName(), by, hosts.size());
+        String limits = hostLimits(modern, original, replacement);
+        if (limits != null) log.warn("Registry override of {}: the modern block was made for {}, so {}", BuiltInRegistries.BLOCK.getKey(modern),
+                original.getClass().getName(), limits);
+    }
+
+    /**
+     * What a modern block made for {@code original} cannot do for {@code replacement} (its kind was chosen at registration): null when
+     * nothing.
+     */
+    static String hostLimits(net.minecraft.world.level.block.Block host, Block original, Block replacement) {
+        java.util.List<String> lost = new java.util.ArrayList<>();
+        boolean te = hasTileEntity(replacement);
+        if (te && !(host instanceof org.kylepitcock.legacyconnector.v1_12_2.adapter.Legacy1122EntityHost)) lost.add("its tile entities are not created (the first block had none)");
+        boolean rail = replacement instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase;
+        if (rail != host instanceof net.minecraft.world.level.block.BaseRailBlock) lost.add(rail ? "it is no modern rail" : "it stays a modern rail");
+        boolean fluid = replacement instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.BlockFluidBase
+                || replacement instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid;
+        if (fluid != host instanceof org.kylepitcock.legacyconnector.v1_12_2.adapter.Legacy1122FluidBlock) lost.add(fluid ? "it is no modern liquid" : "it stays a modern liquid");
+        if (original.getMaterialLegacy() != replacement.getMaterialLegacy()) {
+            lost.add("its material properties (occlusion, collision, replaceable, push reaction, required tool) stay the first block's");
+        }
+        return lost.isEmpty() ? null : String.join("; ", lost);
+    }
+
+    /** Whether the legacy block has tile entities (in any of its metadata states, or decided by its own class). */
+    private static boolean hasTileEntity(Block block) {
+        boolean entity = false;
+        try {
+            entity = block.hasTileEntity(block.getDefaultState());
+        } catch (RuntimeException | LinkageError e) {
+            // a block that cannot answer before it has a world has no tile entity
+        }
+        if (!entity) {
+            // hasTileEntity(state) may depend on the state (a spring that has one only as oil, a tap only when attached): the block is an
+            // entity block when ANY of its metadata states has one (newBlockEntity then answers per state)
+            for (int meta = 1; meta < 16 && !entity; meta++) {
+                try {
+                    entity = block.hasTileEntity(block.getStateFromMeta(meta));
+                } catch (RuntimeException | LinkageError e) {
+                    break;
+                }
+            }
+        }
+        // a block that learns its tile entity after registration (a library's block registered first and handed its tile class in a setup
+        // call afterwards) answers false here: when its own class decides hasTileEntity or creates tile entities itself it is an entity block
+        // all the same (newBlockEntity still asks it per state, so states without a tile entity get no host)
+        if (!entity) entity = decidesTileEntity(block);
+        return entity;
     }
 
     /** A Forge fluid block of a fluid whose own block is another block: it holds the fluid instead of being it. */

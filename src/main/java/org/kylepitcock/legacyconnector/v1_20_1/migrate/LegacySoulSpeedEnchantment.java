@@ -13,31 +13,37 @@ public class LegacySoulSpeedEnchantment extends LegacyEnchantment {
 
     @Override
     public int getMinCost(int level) {
+        if (mcc$isView()) return super.getMinCost(level);
         return level * 10;
     }
 
     @Override
     public int getMaxCost(int level) {
+        if (mcc$isView()) return super.getMaxCost(level);
         return getMinCost(level) + 15;
     }
 
     @Override
     public int getMaxLevel() {
+        if (mcc$isView()) return super.getMaxLevel();
         return 3;
     }
 
     @Override
     public boolean isTreasureOnly() {
+        if (mcc$isView()) return super.isTreasureOnly();
         return true;
     }
 
     @Override
     public boolean isTradeable() {
+        if (mcc$isView()) return super.isTradeable();
         return false;
     }
 
     @Override
     public boolean isDiscoverable() {
+        if (mcc$isView()) return super.isDiscoverable();
         return false;
     }
 }

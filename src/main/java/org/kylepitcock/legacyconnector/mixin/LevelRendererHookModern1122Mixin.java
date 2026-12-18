@@ -21,14 +21,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Coremod hook sites (generic, {@code CoremodSitesModern1122.Client}): 1.12.2 coremods leave a tick's rain particles out
  * ({@code EntityRenderer.addRainParticles}, 1.21's {@code tickRain}), keep rain particles and drawn rain off single positions (there and in
  * {@code renderRainSnow}, 1.21's {@code renderSnowAndRain}), and draw after the entities and tile entities of {@code RenderGlobal.renderEntities}
- * (1.21's {@code renderLevel}, before the block breaking overlays). A no-op without such a hook.
+ * (1.21's {@code renderLevel}, before the block breaking overlays); rain particles follow a hook's own rain test ({@code after:fcmpl}), and the lit
+ * particles' place ({@code ParticleManager.renderLitParticles}) is before 1.21's particles. A no-op without such a hook.
  */
 @CoremodHook
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererHookModern1122Mixin {
+    @org.spongepowered.asm.mixin.Shadow
+    private int ticks;
+
     @Inject(method = "tickRain", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$coremodModernRainTick(Camera camera, CallbackInfo ci) {
         if (CoremodSitesModern1122.Client.RAIN_TICK_CANCEL.listed() && CoremodSitesModern1122.Client.rainTickCancelled()) ci.cancel();
+        else if (CoremodSitesModern1122.Client.RAIN_STRENGTH_TEST.listed() && CoremodSitesModern1122.Client.rainTestCancelled(ticks)) ci.cancel();
+    }
+
+    @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleEngine;render"), require = 0)
+    private void legacyconnector$coremodModernLitParticles(DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer,
+            LightTexture lightTexture, Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
+        if (CoremodSitesModern1122.Client.LIT_PARTICLES.listed())
+            CoremodSitesModern1122.Client.particlesDrawn(camera, frustumMatrix, deltaTracker.getGameTimeDeltaPartialTick(false));
     }
 
     @WrapOperation(method = "tickRain", at = @At(value = "INVOKE",

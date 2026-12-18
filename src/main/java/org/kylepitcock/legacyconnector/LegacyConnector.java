@@ -231,10 +231,10 @@ public final class LegacyConnector {
         modBus.addListener(org.kylepitcock.legacyconnector.core.LegacyChunkLoading::register);
         org.kylepitcock.legacyconnector.core.LegacyChunkLoading.init();
         // Optional: Create's contraption movement checks follow the legacy piston rules (also used by Create Aeronautics).
-        if (org.kylepitcock.legacyconnector.core.NativeMods.isLoaded("create")) org.kylepitcock.legacyconnector.compat.create.CreateCompat.init();
+        org.kylepitcock.legacyconnector.core.NativeMods.startOptional("create", () -> org.kylepitcock.legacyconnector.compat.create.CreateCompat.init());
         // Optional: the chunks of Sable / Create Aeronautics ships join the legacy lists of loaded chunks and tile entities.
-        if (org.kylepitcock.legacyconnector.core.NativeMods.isLoaded("sable")) org.kylepitcock.legacyconnector.compat.sable.SableCompat.init();
-        if (org.kylepitcock.legacyconnector.core.NativeMods.isLoaded("biolith")) org.kylepitcock.legacyconnector.compat.biolith.BiolithEnd.init();
+        org.kylepitcock.legacyconnector.core.NativeMods.startOptional("sable", () -> org.kylepitcock.legacyconnector.compat.sable.SableCompat.init());
+        org.kylepitcock.legacyconnector.core.NativeMods.startOptional("biolith", () -> org.kylepitcock.legacyconnector.compat.biolith.BiolithEnd.init());
         if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.core.client.StitchedAtlases.register(modBus);
         if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.core.client.FrameStallLog.register();
         if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.v1_7_10.client.Client1710.register(modBus);
@@ -242,6 +242,8 @@ public final class LegacyConnector {
         if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.vb1_7_3.client.ClientB173.register(modBus);
         if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.client.LegacyConnectorClient.register(container);
         if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.core.pack.ModernizedTextures.register();
+        // the old GUI icon sheet (textures/gui/icons.png, split into sprites in 1.20.2) that legacy mods still bind
+        if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.core.client.LegacyGuiIcons.register();
         // LOWEST: legacy loading runs after every modern mod registered its own entries for that registry.
         modBus.addListener(EventPriority.LOWEST, LegacyLifecycle::onRegister);
         modBus.addListener(LegacyLifecycle::onCommonSetup);

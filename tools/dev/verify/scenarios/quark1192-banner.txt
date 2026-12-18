@@ -1,0 +1,11 @@
+# 1.19.2 BannerDuplicateRecipe.matches/assemble(CraftingContainer) -> (CraftingInput) (9e09dd047): a legacy @ModifyConstant on the layer limit applies; copying a banner works
+mods: 1.19.2 Quark-3.4
+mods: 1.19.2 AutoRegLib
+world: minecraft:flat
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+wait 40
+cmd /give @s minecraft:white_banner[banner_patterns=[{pattern:"minecraft:stripe_top",color:"red"},{pattern:"minecraft:stripe_bottom",color:"blue"}]]
+wait 10
+expect banner_duplicate :: var out = "?"; server.executeBlocking(function() { var p = server.getPlayerList().getPlayers().get(0); var IS = Java.type("net.minecraft.world.item.ItemStack"); var Items = Java.type("net.minecraft.world.item.Items"); var CI = Java.type("net.minecraft.world.item.crafting.CraftingInput"); var RT = Java.type("net.minecraft.world.item.crafting.RecipeType"); var input = CI.of(2, 1, Java.to([p.getInventory().getItem(0), new IS(Items.WHITE_BANNER)], "java.util.List")); var r = server.getRecipeManager().getRecipeFor(RT.CRAFTING, input, server.overworld()); out = r.isPresent() ? r.get().id() + " -> " + r.get().value().assemble(input, server.registryAccess()) : "no recipe"; }); out
+logabsent (Exception|Error)[^\n]*BannerDuplicateRecipe|BannerDuplicateRecipe[^\n]*(Exception|Error)

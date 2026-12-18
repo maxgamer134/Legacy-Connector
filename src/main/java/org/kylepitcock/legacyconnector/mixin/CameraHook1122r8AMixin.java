@@ -30,4 +30,10 @@ public abstract class CameraHook1122r8AMixin {
         }
         original.call(camera, zoom, dy, dx);
     }
+
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getEyeHeight()F"), require = 0)
+    private float legacyconnector$coremodCameraEyeHeight(Entity entity, Operation<Float> original) {
+        float height = original.call(entity);
+        return CoremodSitesR8A1122.CAMERA_EYE_HEIGHT.listed() ? CoremodSitesR8A1122.cameraEyeHeight(entity, height) : height;
+    }
 }

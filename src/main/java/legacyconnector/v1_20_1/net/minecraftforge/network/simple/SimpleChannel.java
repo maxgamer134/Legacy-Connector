@@ -182,15 +182,27 @@ public class SimpleChannel {
         /** A message the mod encoded itself ({@code buildPacket}): index and bytes are written as they are. */
         final byte[] raw;
         final int rawIndex;
+        /**
+         * The message as {@code send} encoded it (without the index), or null: Forge 1.20.1 encoded a message once when it was sent and the receiver
+         * always decoded its own copy, even in single player. A message that writes a buffer it holds ({@code writeBytes} drains the source) gave the
+         * second encoder of the same message an empty buffer, and a message handed across a memory connection unencoded reached the client with the
+         * buffer the encoder had drained (a machine screen whose open packet carries the machine's position did not open).
+         */
+        final byte[] sent;
 
         /** The packet buffer kept alive for the handler, or null. */
         volatile io.netty.buffer.ByteBuf heldBuffer;
 
         Payload(IndexedMessageCodec.MessageHandler<?> handler, Object message) {
+            this(handler, message, null);
+        }
+
+        Payload(IndexedMessageCodec.MessageHandler<?> handler, Object message, byte[] sent) {
             this.handler = handler;
             this.message = message;
             this.raw = null;
             this.rawIndex = 0;
+            this.sent = sent;
         }
 
         Payload(int index, byte[] raw) {
@@ -198,6 +210,7 @@ public class SimpleChannel {
             this.message = null;
             this.raw = raw;
             this.rawIndex = index;
+            this.sent = null;
         }
 
         @Override
@@ -215,7 +228,8 @@ public class SimpleChannel {
                     buf.writeBytes(raw);
                 } else {
                     buf.writeByte(handler.index);
-                    handler.encode(message, buf);
+                    if (sent != null) buf.writeBytes(sent);
+                    else handler.encode(message, buf);
                 }
                 byte[] out = new byte[buf.readableBytes()];
                 buf.readBytes(out);
@@ -277,7 +291,8 @@ public class SimpleChannel {
             return;
         }
         buf.writeByte(payload.handler.index);
-        payload.handler.encode(payload.message, buf);
+        if (payload.sent != null) buf.writeBytes(payload.sent);
+        else payload.handler.encode(payload.message, buf);
     }
 
     Payload decode(FriendlyByteBuf buf) {
@@ -311,6 +326,10 @@ public class SimpleChannel {
         if (payload.handler == null && payload.raw != null) {
             handleShared(payload, ctx);
             return;
+        }
+        if (payload.sent != null) {
+            // the sender's own payload, not decoded (a memory connection): the receiver decodes its copy, as from the network
+            payload = received(payload);
         }
         String direction = ctx.flow().isServerbound() ? "serverbound" : "clientbound";
         logFlightTrace("payload-received", payload.message, direction);
@@ -376,10 +395,27 @@ public class SimpleChannel {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Payload wrap(Object msg) {
+    Payload wrap(Object msg) {
         IndexedMessageCodec.MessageHandler<?> h = byClass.get(msg.getClass());
         if (h == null) throw new IllegalArgumentException("Message " + msg.getClass().getName() + " is not registered on channel " + name);
-        return new Payload(h, msg);
+        // encoded once, now, as Forge's send did (see Payload.sent)
+        FriendlyByteBuf buf = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        try {
+            h.encode(msg, buf);
+            byte[] bytes = new byte[buf.readableBytes()];
+            buf.readBytes(bytes);
+            return new Payload(h, msg, bytes);
+        } finally {
+            buf.release();
+        }
+    }
+
+    /** The message a receiver decodes from what {@link #wrap} encoded. */
+    Payload received(Payload sent) {
+        FriendlyByteBuf buf = new FriendlyByteBuf(io.netty.buffer.Unpooled.wrappedBuffer(sent.sent));
+        Object message = sent.handler.decode(buf);
+        PacketBufferLifetime.reportLeftover(buf, String.valueOf(name), message);
+        return new Payload(sent.handler, message);
     }
 
     /** {@code channel.encodeMessage(msg, buffer)}: writes the message the way {@code send} would and returns its index (for {@code NetworkDirection.buildPacket}). */

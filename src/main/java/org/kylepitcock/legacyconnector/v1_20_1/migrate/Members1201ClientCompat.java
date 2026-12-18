@@ -28,4 +28,16 @@ public final class Members1201ClientCompat {
                 ? new BelowOrAboveWidgetTooltipPositioner(widget.getRectangle())
                 : new MenuTooltipPositioner(widget.getRectangle());
     }
+    /**
+     * 1.20.1's own {@code AbstractWidget.updateTooltip()} (a mod override's {@code super.updateTooltip()}): hands the widget's tooltip to the screen while
+     * it is hovered, or focused by keyboard. 1.21.1's {@code render} already did that for this frame; setting the same tooltip again shows it once. The
+     * widget's tooltip delay is not applied on this path (1.21.1 keeps it private in the holder; the default is none).
+     */
+    public static void updateTooltip(AbstractWidget widget) {
+        Tooltip tooltip = widget.getTooltip();
+        if (tooltip == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        boolean shown = widget.isHovered() || widget.isFocused() && mc.getLastInputType().isKeyboard();
+        if (shown && mc.screen != null) mc.screen.setTooltipForNextRenderPass(tooltip, createTooltipPositioner(widget), widget.isFocused());
+    }
 }

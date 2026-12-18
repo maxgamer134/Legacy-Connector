@@ -135,3 +135,5 @@ org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/CastleTransformer	
 org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/BishopTransformer	java/lang/Object
 org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/C0Transformer	java/lang/Object
 org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/C1Transformer	java/lang/Object
+# wide rows round 5 (2026-12-18)
+org/kylepitcock/legacyconnector/v1_16_5/migrate/RandomValueBoundsSerializer1165	java/lang/Object

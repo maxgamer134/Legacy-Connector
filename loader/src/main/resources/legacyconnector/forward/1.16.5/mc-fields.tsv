@@ -133,3 +133,22 @@ net/minecraft/world/entity/LivingEntity	DATA_EFFECT_COLOR_ID	Lnet/minecraft/netw
 net/minecraft/world/level/levelgen/NoiseGeneratorSettings	CODEC	Lcom/mojang/serialization/Codec;	-	none	org/kylepitcock/legacyconnector/v1_16_5/world/RegistrySuppliers1165.noiseSettingsCodec
 net/minecraft/world/level/dimension/DimensionType	CODEC	Lcom/mojang/serialization/Codec;	-	none	org/kylepitcock/legacyconnector/v1_16_5/world/RegistrySuppliers1165.dimensionTypeCodec
 net/minecraft/world/level/biome/Biome	CODEC	Lcom/mojang/serialization/Codec;	-	none	org/kylepitcock/legacyconnector/v1_16_5/world/RegistrySuppliers1165.biomeCodec
+# Forge 36's STATIC ForgeIngameGui members (left_height/right_height, renamed to leftHeight/rightHeight by the 1.18.2 rows, and the render* flags): a 1.16
+# static read goes to IngameGui1165 (the game's bar heights, the vanilla elements' enabled state); 1.18.2's instance fields stay as they are. Writes: $put$ rows in mc-calls.tsv
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	leftHeight	I	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.leftHeight
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	rightHeight	I	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.rightHeight
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderVignette	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderVignette
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderHelmet	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderHelmet
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderPortal	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderPortal
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderSpectatorTooltip	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderSpectatorTooltip
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderHotbar	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderHotbar
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderCrosshairs	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderCrosshairs
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderBossHealth	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderBossHealth
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderHealth	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderHealth
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderArmor	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderArmor
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderFood	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderFood
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderHealthMount	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderHealthMount
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderAir	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderAir
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderExperiance	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderExperiance
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderJumpBar	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderJumpBar
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderObjective	Z	-	none	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165.renderObjective

@@ -119,6 +119,44 @@ public final class DataConverter1201 {
      */
     static volatile java.util.function.Predicate<String> nativeBuild = DataConverter1201::nativeBuildInstalled;
 
+    /**
+     * The legacy mods being loaded, by modern id, to the Minecraft version of their hosted build ({@code "1.16.5"}), or {@code "-"}: for the
+     * Patchouli book layout. Recorded for the per-jar translation cache ({@code hosted-version}). Tests replace it.
+     */
+    static volatile java.util.function.Function<String, String> hostedVersion = DataConverter1201::hostedVersionAnswer;
+
+    private static String hostedVersionAnswer(String modId) {
+        String v = org.kylepitcock.legacyconnector.loader.meta.ModMetadataGenerator.hostedVersionAnswer(modId);
+        if (org.kylepitcock.legacyconnector.loader.transform.TranslationDeps.active()) {
+            org.kylepitcock.legacyconnector.loader.transform.TranslationDeps.record("hosted-version", modId, () -> v);
+        }
+        return v;
+    }
+
+    /** Which book layout the Patchouli that will read this jar's books loads. */
+    enum PatchouliReader {
+        /** No Patchouli: nothing reads the books, they are left as they are. */
+        NONE,
+        /** Patchouli 1.16: contents only from {@code data/} in the mod's jar. */
+        DATA_ONLY,
+        /** Patchouli 1.17 to 1.19.2: {@code data/} in the jar, or {@code assets/} with {@code use_resource_pack}. */
+        BOTH,
+        /** Patchouli 1.20 and later (the native 1.21.1 build, a hosted 1.20.1 one): contents only from {@code assets/}. */
+        ASSETS_ONLY
+    }
+
+    /** The native Patchouli when it is installed (it is the one that loads), else the hosted legacy build's era. */
+    static PatchouliReader patchouliReader() {
+        if (nativeBuild.test("patchouli")) return PatchouliReader.ASSETS_ONLY;
+        String v = hostedVersion.apply("patchouli");
+        if (v == null || v.equals("-")) return PatchouliReader.NONE;
+        return switch (v) {
+            case "1.16.5" -> PatchouliReader.DATA_ONLY;
+            case "1.20.1" -> PatchouliReader.ASSETS_ONLY;
+            default -> PatchouliReader.BOTH;
+        };
+    }
+
     private static boolean nativeBuildInstalled(String modId) {
         boolean has = org.kylepitcock.legacyconnector.loader.LibraryBridges.installedModernIds().contains(modId);
         if (org.kylepitcock.legacyconnector.loader.transform.TranslationDeps.active()) {
@@ -472,9 +510,14 @@ public final class DataConverter1201 {
     /** Converts a whole set of entries (a jar's resources);{@code pack.mcmeta} is brought to the 1.21.1 formats, using what the set contains. */
     public static Map<String, byte[]> convertAll(Map<String, byte[]> entries, Stats stats) {
         entries = applyOverlays(entries, stats);
-        // Patchouli books in the pre-1.20 layout (contents in data/, extension books): Patchouli 1.20+ throws on them (PatchouliBooks1201). Only for
-        // the native Patchouli: a hosted legacy Patchouli (no native build installed) reads its own era's layout, a 1.16 one only data/ in the jar
-        if (nativeBuild.test("patchouli")) entries = PatchouliBooks1201.apply(entries, stats);
+        // Patchouli books go where the Patchouli that will read them looks (patchouliReader): the native one and a hosted 1.20.1 one read contents
+        // only from assets/ and throw on the pre-1.20 forms (PatchouliBooks1201.apply); a hosted 1.17 to 1.19.2 one reads both layouts; a hosted
+        // 1.16 one reads only data/ in the jar (PatchouliBooks1201.toDataLayout)
+        switch (patchouliReader()) {
+            case ASSETS_ONLY -> entries = PatchouliBooks1201.apply(entries, stats);
+            case DATA_ONLY -> entries = PatchouliBooks1201.toDataLayout(entries, stats);
+            default -> { }
+        }
         // 1.16 noise settings with the biomes of the dimensions that use them (an approximation: NoiseSettings1165)
         entries = NoiseSettings1165.applyAll(entries, stats);
         // 1.16 configured features (decorated chains) as configured + placed features, biomes listing placed ones

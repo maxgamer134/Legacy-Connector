@@ -90,4 +90,18 @@ public class BlockLever extends Block {
             for (EnumOrientation o : values()) META_LOOKUP[o.getMetadata()] = o;
         }
     }
+
+    /** 1.12: the clicked face if the lever can hang there, else another side it can, else the floor; turned to the placer. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState getStateForPlacement(legacyconnector.v1_12_2.net.minecraft.world.World world,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta,
+            legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase placer) {
+        var state = getDefaultState().withProperty(POWERED, false);
+        EnumFacing looking = placer == null ? EnumFacing.NORTH : placer.getHorizontalFacing();
+        if (BlockButton.canPlaceBlock(world, pos, facing)) return state.withProperty(FACING, EnumOrientation.forFacings(facing, looking));
+        for (EnumFacing side : new EnumFacing[] {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST}) {
+            if (side != facing && BlockButton.canPlaceBlock(world, pos, side)) return state.withProperty(FACING, EnumOrientation.forFacings(side, looking));
+        }
+        return world.getBlockState(pos.down()).isTopSolid() ? state.withProperty(FACING, EnumOrientation.forFacings(EnumFacing.UP, looking)) : state;
+    }
 }

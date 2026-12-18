@@ -55,13 +55,7 @@ public class LegacyImageButton extends ImageButton {
      * tooltip delay is not applied on this path (1.21.1 keeps it private in the holder; the default is none).
      */
     public void updateTooltip() {
-        net.minecraft.client.gui.components.Tooltip tooltip = getTooltip();
-        if (tooltip == null) return;
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        boolean shown = this.isHovered() || this.isFocused() && mc.getLastInputType().isKeyboard();
-        if (shown && mc.screen != null) {
-            mc.screen.setTooltipForNextRenderPass(tooltip, Members1201ClientCompat.createTooltipPositioner(this), this.isFocused());
-        }
+        Members1201ClientCompat.updateTooltip(this);
     }
 
     public void setPosition(int x, int y) {

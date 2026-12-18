@@ -168,8 +168,16 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
     advancements. `LegacyMod.file()` (addon API) answers the installed jar for such a mod. Known limit: Guava `ClassPath.from` over the
     legacy jars (`GuavaCompat`) lists the classes and changed files of other mods' class-only jars, not their unchanged resources (they
     still load by name); the scanning jar itself is kept whole.
+  - Legacy code that opens ANOTHER mod's file by path (`ModFile`/`IModFile.getFilePath`, `SecureJar.getPrimaryPath`, a code source: Patchouli 1.16
+    walking every mod's `data/<id>/patchouli_books`, KubeJS 1.16 reading every mod's `kubejs.plugins.txt`) sees that mod whole:
+    `FileSystems.newFileSystem` (path and `jar:` URI forms), `new ZipFile` and `new JarFile` in legacy jars go to `compat/jdk/ModJarFiles`
+    (`JavaCompatRedirects` for 1.12.2 and older, `java/` rows of `forward/1.20.1/mc-calls.tsv` for 1.16.5 to 1.20.1). For a class-only
+    translation it answers the same union the game reads (`OverlayJars.fileSystem`, listing absolute folders as absolute paths like the
+    JDK's zip filesystem), `TranslatedJars.open`/`openJar`; any other file opens as before. Not covered: a raw byte stream of the jar
+    (`JarInputStream` over `Files.newInputStream`); none of the ATM 6 jars reads another mod's file that way.
   - Tests: `ClassOnlyTranslationTest` (loader: a texture from the original, a class from the translation, through the real union
-    filesystem), `SplitPackageResolverTest`, `TranslatedJarsTest` (runtime).
+    filesystem), `SplitPackageResolverTest`, `TranslatedJarsTest` (runtime), `ModJarFilesTest` (runtime: a library opening another mod's
+    class-only file by path finds its unchanged data files), `ModJarFileRows1201Test` (loader).
   - Measured 2026-12-18 (compressed bytes in the cache; "overlay" is what the class-only cache keeps):
 
     | Set | translated jars | unchanged resources | changed or generated resources | classes | overlay | saved |

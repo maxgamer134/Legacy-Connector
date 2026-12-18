@@ -363,10 +363,15 @@ public final class RoundCompat {
         return variant.height() * 16;
     }
 
-    /** {@code new BannerPattern(hashname)}: the asset id is the hash name in the layer's namespace. */
+    /**
+     * {@code new BannerPattern(hashname)}: 1.20.1 found the texture and the tooltip through the pattern's registry id, which the constructor does not
+     * know; until the entry is written as data under that id ({@link DataDrivenEntries1201#adapt}) the asset id is the hash name in the layer's
+     * namespace. A hash name that is no valid path (mods use their full id, {@code supplementaries:dragon}) keeps only its valid characters.
+     */
     public static net.minecraft.world.level.block.entity.BannerPattern newBannerPattern(String hashName) {
-        return new net.minecraft.world.level.block.entity.BannerPattern(ResourceLocation.fromNamespaceAndPath("legacyconnector", hashName),
-                "block.legacyconnector.banner." + hashName);
+        String path = hashName == null ? "pattern" : hashName.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
+        return new net.minecraft.world.level.block.entity.BannerPattern(ResourceLocation.fromNamespaceAndPath("legacyconnector", path),
+                "block.legacyconnector.banner." + path);
     }
 
     /** The 1.20.1 names of the rarities declared to NeoForge's enum extender (their constant names there are {@code <MODID>_<NAME>}). */

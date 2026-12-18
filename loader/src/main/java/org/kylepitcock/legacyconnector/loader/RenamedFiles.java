@@ -55,14 +55,19 @@ public final class RenamedFiles extends FileSystem {
     private final Provider provider = new Provider();
     private final Path original;
     private final Map<String, String> files; // new name -> name in the user's jar
+    /** The translated jar whose manifest this view serves, or null (see {@link #root(Path, Map, Path)}). */
+    private final Path manifestOf;
     private final Map<String, Set<String>> dirs = new HashMap<>(); // folder ("" = root) -> child names
     private final RPath root = new RPath(this, true, new String[0]);
     private volatile ZipFile zip;
     private volatile boolean open = true;
 
-    private RenamedFiles(Path original, Map<String, String> files) {
+    private RenamedFiles(Path original, Map<String, String> files, Path manifestOf) {
         this.original = original;
-        this.files = Map.copyOf(files);
+        this.manifestOf = manifestOf;
+        Map<String, String> all = new HashMap<>(files);
+        if (manifestOf != null) all.put(MANIFEST, MANIFEST);
+        this.files = Map.copyOf(all);
         dirs.put("", new TreeSet<>());
         for (String name : this.files.keySet()) {
             String parent = "";
@@ -77,10 +82,33 @@ public final class RenamedFiles extends FileSystem {
 
     /** The root folder of a view of {@code original} that shows each of {@code files}' values under its key. */
     public static Path root(Path original, Map<String, String> files) {
-        RenamedFiles fs = new RenamedFiles(original, files);
+        return root(original, files, null);
+    }
+
+    // --- ATM8 client gaps
+    private static final String MANIFEST = "META-INF/MANIFEST.MF";
+
+    /**
+     * As {@link #root(Path, Map)}, also showing {@code manifestOf}'s manifest. Securejarhandler takes a union's manifest from its LAST base
+     * path that has one, and this view is the last: without it the user's jar answered, so a translated mod read as an untranslated one
+     * ({@code LegacyConnector-Legacy-Version} missing; a hosted 1.19.2 Create was taken for the modern Create, pack client run 33).
+     */
+    public static Path root(Path original, Map<String, String> files, Path manifestOf) {
+        RenamedFiles fs = new RenamedFiles(original, files, manifestOf);
         OPEN.add(fs);
         return fs.root;
     }
+
+    private byte[] manifestBytes() throws IOException {
+        try (ZipFile z = new ZipFile(manifestOf.toFile())) {
+            ZipEntry entry = z.getEntry(MANIFEST);
+            if (entry == null) return new byte[0];
+            try (InputStream in = z.getInputStream(entry)) {
+                return in.readAllBytes();
+            }
+        }
+    }
+    // --- END ATM8 client gaps
 
     /** Closes every view (tests: the user's jar must not stay open). */
     public static void closeAll() {
@@ -109,6 +137,7 @@ public final class RenamedFiles extends FileSystem {
     private byte[] read(String name) throws IOException {
         String source = files.get(name);
         if (source == null) throw new NoSuchFileException(name);
+        if (manifestOf != null && MANIFEST.equals(name)) return manifestBytes();
         ZipFile z = zip();
         ZipEntry entry = z.getEntry(source);
         if (entry == null) throw new NoSuchFileException(original + "!/" + source);
@@ -121,6 +150,7 @@ public final class RenamedFiles extends FileSystem {
         if (dirs.containsKey(name)) return new Attributes(true, 0);
         String source = files.get(name);
         if (source == null) return null;
+        if (manifestOf != null && MANIFEST.equals(name)) return new Attributes(false, manifestBytes().length);
         ZipEntry entry = zip().getEntry(source);
         return new Attributes(false, entry == null ? 0 : entry.getSize());
     }

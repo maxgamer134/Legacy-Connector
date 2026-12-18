@@ -1,0 +1,23 @@
+# 1.16.5 client smoke test (CodeChickenLib + BrandonsCore + Draconic Evolution from ATM 6): the world loads with Draconic Evolution's blocks, and a
+# BrandonsCore sound packet (a CodeChickenLib PacketCustom: the mod's own readRegistryId, not FriendlyByteBuf's) reaches the client handler without
+# the ClassCastException every packet threw. Run quiet and off the system drive, e.g.
+#   NOPERF=1 SEARCH_EXTRA=H:/legacyconnector-test-mods/<worktree>/test-mods-1165-client VERIFY_CLIENT_DIR=H:/legacyconnector-temp/<worktree>/verify-client \
+#     VERIFY_WORLD_TIMEOUT=1200 tools/dev/verify-client.sh draconic1165
+mods: 1.16.5 CodeChickenLib-1.16.5
+mods: 1.16.5 BrandonsCore-1.16.5
+mods: 1.16.5 Draconic-Evolution-1.16.5
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+cmd /gamemode creative @s
+wait 40
+logabsent VerifyError
+expect [1-9][0-9]+ :: String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.keySet().stream().filter(function(k){return k.getNamespace()=='draconicevolution';}).count())
+cmd /setblock 2 149 0 draconicevolution:draconium_block
+cmd /setblock 2 149 2 draconicevolution:generator
+expect (?i)draconium :: String(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(2,149,0)).getBlock())
+expect sent :: (function(){ var N=Java.type('com.brandon3055.brandonscore.network.BCoreNetwork'); var p=server.getPlayerList().getPlayers().get(0); N.sendSound(p.level(), p.blockPosition(), Java.type('net.minecraft.sounds.SoundEvents').NOTE_BLOCK_PLING.value(), Java.type('net.minecraft.sounds.SoundSource').BLOCKS, 1.0, 1.0, false); return 'sent'; })()
+wait 40
+logabsent cannot be cast to class net.minecraft.network.FriendlyByteBuf
+logabsent handlePlaySound
+look 90 30
+shot draconic1165-blocks

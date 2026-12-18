@@ -2,10 +2,12 @@ package org.kylepitcock.legacyconnector.loader;
 
 import cpw.mods.jarhandling.JarContents;
 import cpw.mods.jarhandling.JarContentsBuilder;
+import cpw.mods.niofs.union.UnionFileSystemProvider;
 import cpw.mods.niofs.union.UnionPathFilter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -303,9 +305,92 @@ public final class OverlayJars {
             else renamed.put(name, l.source());
         });
         JarContentsBuilder builder = new JarContentsBuilder().pathFilter(new Filter(original, inPlace));
-        if (renamed.isEmpty()) builder.paths(translated, original);
-        else builder.paths(translated, original, RenamedFiles.root(original, renamed));
+        // always last: the view also serves the translation's manifest, which securejarhandler reads from the last base path (RenamedFiles.root)
+        builder.paths(translated, original, RenamedFiles.root(original, renamed, translated));
         return builder.build();
+    }
+
+    /**
+     * The files of {@link #contents} as a new filesystem of their own, for legacy code that opens a hosted mod's file by path
+     * ({@code FileSystems.newFileSystem(modFile.getFilePath())}: Patchouli 1.16 reading every mod's books; runtime {@code ModJarFiles}). The
+     * translated jar comes first, so its manifest answers; the caller may close it, which closes only this view.
+     */
+    public static FileSystem fileSystem(Path translated, Path original) throws IOException {
+        Map<String, Listed> served = served(translated);
+        if (served == null) throw new IOException(translated + " is not a class-only translation");
+        Set<String> inPlace = new HashSet<>();
+        Map<String, String> renamed = new HashMap<>();
+        served.forEach((name, l) -> {
+            if (l.source().equals(name)) inPlace.add(name);
+            else renamed.put(name, l.source());
+        });
+        Path[] paths = renamed.isEmpty() ? new Path[] {translated, original}
+                : new Path[] {translated, original, RenamedFiles.root(original, renamed)};
+        return unionProvider().newFileSystem(new Filter(original, inPlace), paths);
+    }
+
+    private static volatile UnionFileSystemProvider union;
+
+    /** The provider of {@link #fileSystem} views ({@link ZipLikeUnion}). */
+    private static UnionFileSystemProvider unionProvider() {
+        UnionFileSystemProvider p = union;
+        if (p == null) union = p = new ZipLikeUnion();
+        return p;
+    }
+
+    /**
+     * The union filesystem as legacy code expects a jar's filesystem to behave (the JDK's zip filesystem): listing an absolute folder gives
+     * absolute paths. The union lists the children of {@code /data} as {@code data/x} where the zip filesystem gives {@code /data/x}, and
+     * code that takes {@code path.toString().indexOf("/data")} (Patchouli 1.16's book scan) then fails. Only these views use it; the game's
+     * own unions are left as they are.
+     */
+    static final class ZipLikeUnion extends UnionFileSystemProvider {
+        @Override
+        public java.nio.file.DirectoryStream<Path> newDirectoryStream(Path dir, java.nio.file.DirectoryStream.Filter<? super Path> filter)
+                throws IOException {
+            if (!dir.isAbsolute()) return super.newDirectoryStream(dir, filter);
+            java.nio.file.DirectoryStream<Path> in = super.newDirectoryStream(dir, p -> true);
+            return new java.nio.file.DirectoryStream<>() {
+                @Override
+                public java.util.Iterator<Path> iterator() {
+                    java.util.Iterator<Path> it = in.iterator();
+                    return new java.util.Iterator<>() {
+                        private Path next = advance();
+
+                        private Path advance() {
+                            while (it.hasNext()) {
+                                Path p = it.next();
+                                Path child = p.isAbsolute() || p.getFileName() == null ? p : dir.resolve(p.getFileName().toString());
+                                try {
+                                    if (filter.accept(child)) return child;
+                                } catch (IOException e) {
+                                    throw new java.io.UncheckedIOException(e);
+                                }
+                            }
+                            return null;
+                        }
+
+                        @Override
+                        public boolean hasNext() {
+                            return next != null;
+                        }
+
+                        @Override
+                        public Path next() {
+                            if (next == null) throw new java.util.NoSuchElementException();
+                            Path out = next;
+                            next = advance();
+                            return out;
+                        }
+                    };
+                }
+
+                @Override
+                public void close() throws IOException {
+                    in.close();
+                }
+            };
+        }
     }
 
     /** Hides every entry of the original that the translated jar's index does not list; the translated jar passes unfiltered. */

@@ -84,4 +84,12 @@ public class BlockTripWireHook extends Block {
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return BlockFaceShape.UNDEFINED;
     }
+
+    /** 1.12: faces the clicked side when that side is horizontal; unpowered and unattached. */
+    @Override
+    public IBlockState getStateForPlacement(legacyconnector.v1_12_2.net.minecraft.world.World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
+            float hitZ, int meta, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase placer) {
+        IBlockState state = getDefaultState().withProperty(POWERED, false).withProperty(ATTACHED, false);
+        return facing.getAxis().isHorizontal() ? state.withProperty(FACING, facing) : state;
+    }
 }

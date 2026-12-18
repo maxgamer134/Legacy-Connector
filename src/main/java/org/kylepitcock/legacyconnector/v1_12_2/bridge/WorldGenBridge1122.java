@@ -224,6 +224,8 @@ public final class WorldGenBridge1122 {
             Random fmlRandom = new Random(worldSeed);
             long chunkSeed = chunkSeed(worldSeed, chunkX, chunkZ);
             var provider = world.getChunkProvider();
+            // a coremod hook in place of GameRegistry.generateWorld (where 1.12 ran every generator of a chunk at once)
+            if (modDimension && CoremodSitesGame1122b.generatorsStoodIn(chunkX, chunkZ, world, GeneratorProviders1122.forWorld(world, DUMMY), provider)) return;
             for (IWorldGenerator g : gens) {
                 fmlRandom.setSeed(chunkSeed);
                 runOne(world, chunkX, chunkZ, g, fmlRandom, provider);

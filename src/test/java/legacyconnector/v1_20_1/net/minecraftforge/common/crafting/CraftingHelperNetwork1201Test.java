@@ -146,6 +146,23 @@ class CraftingHelperNetwork1201Test {
         assertEquals(null, CraftingHelper.toLegacyJson(new OwnSerializer()));
     }
 
+    /**
+     * Forge 1.20.1 read one item value per stack sent, an empty stack included (an ingredient of an item the pack lacks): a mod taking {@code values[0]}
+     * of what it sent found one (Alchemistry's IngredientStack in the recipe sync; dropping the empty stack disconnected the client).
+     */
+    @Test
+    void anEmptyStackSentReadsBackAsOneItemValue() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeVarInt(1);
+        buf.writeBoolean(false);   // MiscCompat.writeItem of an empty stack
+        Ingredient read = MiscCompat.ingredientFromNetwork(buf);
+        assertEquals(1, read.getValues().length);
+        assertEquals(true, read.getValues()[0] instanceof Ingredient.ItemValue v && v.item().isEmpty());
+        FriendlyByteBuf none = new FriendlyByteBuf(Unpooled.buffer());
+        none.writeVarInt(0);
+        assertSame(Ingredient.EMPTY, MiscCompat.ingredientFromNetwork(none));
+    }
+
     @Test
     void anUnknownTypeIsRefused() {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());

@@ -38,6 +38,12 @@ public abstract class GuiGraphicsRender1122Mixin {
         if (CoremodSitesRender1122.SLOT_OVERLAY.listed()) CoremodSitesRender1122.slotOverlay((GuiGraphics) (Object) this, stack, x, y, text);
     }
 
+    @Inject(method = DECORATIONS, at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;player:Lnet/minecraft/client/player/LocalPlayer;",
+            opcode = org.objectweb.asm.Opcodes.GETFIELD), require = 0)
+    private void legacyconnector$coremodRender1122AfterBar(Font font, ItemStack stack, int x, int y, String text, CallbackInfo ci) {
+        if (CoremodSitesRender1122.SLOT_AFTER_BAR.listed()) CoremodSitesRender1122.slotAfterBar((GuiGraphics) (Object) this, stack, x, y);
+    }
+
     @WrapOperation(method = DECORATIONS, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I"), require = 0)
     private int legacyconnector$coremodRender1122CountText(GuiGraphics gui, Font font, String text, int x, int y, int color, boolean shadow,

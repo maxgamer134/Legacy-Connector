@@ -21,8 +21,9 @@ public class FoodStats {
     @Deprecated
     public int prevFoodLevel;
 
+    /** A mod's own food stats: its modern food data passes eating and the tick to the mod's overrides. */
     public FoodStats() {
-        this(new net.minecraft.world.food.FoodData());
+        this.modern = new org.kylepitcock.legacyconnector.v1_12_2.entity.LegacyFoodData1122(this);
     }
 
     protected FoodStats(net.minecraft.world.food.FoodData modern) {
@@ -31,6 +32,7 @@ public class FoodStats {
 
     /** The legacy view of a modern player's food data. */
     public static FoodStats mcc$of(net.minecraft.world.food.FoodData modern) {
+        if (modern instanceof org.kylepitcock.legacyconnector.v1_12_2.entity.LegacyFoodData1122 own) return own.owner();
         return new FoodStats(modern);
     }
 

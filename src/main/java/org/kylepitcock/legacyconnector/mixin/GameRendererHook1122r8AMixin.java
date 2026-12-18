@@ -38,7 +38,7 @@ public abstract class GameRendererHook1122r8AMixin {
             require = 0)
     private Matrix4f legacyconnector$coremodWorldPassCamera(Matrix4f projection, Matrix4fc view, Operation<Matrix4f> original,
             @Local(argsOnly = true) DeltaTracker deltaTracker) {
-        if (CoremodSitesR8A1122.NAUSEA.listed()) {
+        if (CoremodSitesR8A1122.NAUSEA.listed() || CoremodSitesR8A1122.CAMERA_END.listed()) {
             Matrix4f changed = CoremodSitesR8A1122.worldPassTransform(view, deltaTracker.getGameTimeDeltaPartialTick(true), confusionAnimationTick);
             if (changed != null) return original.call(projection, changed);
         }

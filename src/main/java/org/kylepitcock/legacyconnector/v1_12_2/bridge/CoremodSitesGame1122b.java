@@ -536,4 +536,157 @@ public final class CoremodSitesGame1122b {
         var key = holder.unwrapKey().orElse(null);
         return key == null ? null : legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByLocation(key.location().toString());
     }
+
+    // ---- advancements and functions
+
+    private static final String ADV = MC + "advancements/";
+
+    /** The legacy view of a modern player's advancements, or null for a player without a legacy view. */
+    private static legacyconnector.v1_12_2.net.minecraft.advancements.PlayerAdvancements advancementsOf(net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.server.PlayerAdvancements modern) {
+        return player != null && EntityBridge1122.wrap(player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP legacy
+                ? new legacyconnector.v1_12_2.net.minecraft.advancements.PlayerAdvancements(legacy, modern) : null;
+    }
+
+    /**
+     * ICriterionTrigger.Listener.grantCriterion, before the criterion is granted: true from a hook keeps it from being granted. 1.21:
+     * CriterionTrigger.Listener.run. Values: the player's advancements, the advancement, the criterion.
+     */
+    public static final Site CRITERION_GRANT = CoremodSites.site("advancement criterion about to be granted",
+            new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.advancements.PlayerAdvancements.class,
+                    legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.class, String.class},
+            ADV + "ICriterionTrigger$Listener.func_192159_a(Lnet/minecraft/advancements/PlayerAdvancements;)V#cancel-after:getfield "
+                    + "net/minecraft/advancements/ICriterionTrigger$Listener.field_192162_c Ljava/lang/String;");
+
+    /** {@link #CRITERION_GRANT}: true when a hook keeps the criterion from being granted. */
+    public static boolean criterionGrantCancelled(net.minecraft.server.PlayerAdvancements advancements, net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.advancements.AdvancementHolder advancement, String criterion) {
+        if (!CRITERION_GRANT.active()) return false;
+        var legacy = advancementsOf(player, advancements);
+        return legacy != null && CRITERION_GRANT.cancels(legacy, legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.mcc$of(advancement), criterion);
+    }
+
+    /** PlayerAdvancements.grantCriterion, last thing: the hooks see the player, the advancement and its progress. 1.21: PlayerAdvancements.award. */
+    public static final Site CRITERION_AWARDED = CoremodSites.site("advancement criterion granted",
+            new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP.class,
+                    legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.class, legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementProgress.class},
+            ADV + "PlayerAdvancements.func_192750_a(Lnet/minecraft/advancements/Advancement;Ljava/lang/String;)Z#after:iload 3");
+
+    /** {@link #CRITERION_AWARDED}. */
+    public static void criterionAwarded(net.minecraft.server.level.ServerPlayer player, net.minecraft.advancements.AdvancementHolder advancement,
+            net.minecraft.advancements.AdvancementProgress progress) {
+        if (!CRITERION_AWARDED.active() || player == null) return;
+        if (EntityBridge1122.wrap(player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP legacy) {
+            CRITERION_AWARDED.fire(legacy, legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.mcc$of(advancement),
+                    new legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementProgress(progress));
+        }
+    }
+
+    /**
+     * PlayerAdvancements.shouldBeVisible, in place of its rule: the hooks answer whether the advancement is shown to the player. 1.21 decides every
+     * node in AdvancementVisibilityEvaluator, for the player whose tree PlayerAdvancements.updateTreeVisibility is updating. Values: the advancement,
+     * the player's advancements.
+     */
+    public static final Site VISIBILITY = CoremodSites.site("advancement visible",
+            new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.class, legacyconnector.v1_12_2.net.minecraft.advancements.PlayerAdvancements.class},
+            ADV + "PlayerAdvancements.func_192738_c(Lnet/minecraft/advancements/Advancement;)Z#replace:func_192746_d(Lnet/minecraft/advancements/Advancement;)Z")
+            .returns(boolean.class);
+
+    /** The legacy view of the player advancements whose visibility is being evaluated on this thread. */
+    private static final ThreadLocal<legacyconnector.v1_12_2.net.minecraft.advancements.PlayerAdvancements> EVALUATING = new ThreadLocal<>();
+
+    /** PlayerAdvancements.updateTreeVisibility: whose tree the evaluation is for (null clears). */
+    public static void evaluatingFor(net.minecraft.server.PlayerAdvancements advancements, net.minecraft.server.level.ServerPlayer player) {
+        if (advancements == null) EVALUATING.remove();
+        else if (VISIBILITY.active()) EVALUATING.set(advancementsOf(player, advancements));
+    }
+
+    /** {@link #VISIBILITY}: the hooks' answer for this node, or vanilla's. */
+    public static boolean visible(net.minecraft.advancements.AdvancementNode node, boolean vanilla) {
+        var owner = EVALUATING.get();
+        if (owner == null || node == null) return vanilla;
+        Object[] a = VISIBILITY.answer(legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.mcc$of(node.holder()), owner);
+        return a != null && a[0] instanceof Boolean b ? b : vanilla;
+    }
+
+    /** AdvancementManager.reload, once the advancement list is built: the hooks see it. 1.21: ServerAdvancementManager.apply, last thing. */
+    public static final Site ADVANCEMENTS_BUILT = CoremodSites.site("advancements built",
+            new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementList.class},
+            ADV + "AdvancementManager.func_192779_a()V#after:getstatic net/minecraft/advancements/AdvancementManager.field_192784_c "
+                    + "Lnet/minecraft/advancements/AdvancementList;");
+
+    /** {@link #ADVANCEMENTS_BUILT}. */
+    public static void advancementsBuilt(net.minecraft.advancements.AdvancementTree tree) {
+        if (ADVANCEMENTS_BUILT.active() && tree != null) ADVANCEMENTS_BUILT.fire(new legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementList(tree));
+    }
+
+    /** FunctionManager.loadFunctions, after the functions are loaded: the hooks see the manager. 1.21: ServerFunctionManager.replaceLibrary, last thing. */
+    public static final Site FUNCTIONS_RELOADED = CoremodSites.site("functions reloaded",
+            new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.advancements.FunctionManager.class}, ADV + "FunctionManager.func_193059_f()V#after:aload 0");
+
+    /** {@link #FUNCTIONS_RELOADED}. */
+    public static void functionsReloaded() {
+        if (FUNCTIONS_RELOADED.active()) FUNCTIONS_RELOADED.fire(new legacyconnector.v1_12_2.net.minecraft.advancements.FunctionManager(null, null));
+    }
+
+    // ---- tag comparison (stacking)
+
+    /**
+     * NBTTagCompound.equals, in place of comparing the two tag maps: the hooks answer whether they are equal. 1.12.2 compared item stacks by their
+     * tags, so this decided which stacks stack (a player head's SkullOwner, for one); 1.21 compares stacks by their components
+     * (ItemStack.isSameItemSameComponents), where a head's owner is the profile component. Values: the two tag maps.
+     */
+    public static final Site TAG_MAPS_EQUAL = CoremodSites.site("compound tags equal", new Class<?>[] {java.util.Map.class, java.util.Map.class},
+            MC + "nbt/NBTTagCompound.equals(Ljava/lang/Object;)Z#replace:entrySet()Ljava/util/Set;").returns(boolean.class);
+
+    /** {@link #TAG_MAPS_EQUAL} for two legacy tag maps: the hooks' answer, or null when none answered. */
+    public static Boolean tagMapsEqual(java.util.Map<?, ?> a, java.util.Map<?, ?> b) {
+        if (!TAG_MAPS_EQUAL.active()) return null;
+        Object[] r = TAG_MAPS_EQUAL.answer(a, b);
+        return r != null && r[0] instanceof Boolean v ? v : null;
+    }
+
+    /**
+     * {@link #TAG_MAPS_EQUAL} for two stacks 1.21 found unequal: when they are the same item and differ only in their profile component, the hooks
+     * compare their 1.12 tags (the owner as SkullOwner). True when the hooks call them equal.
+     */
+    public static boolean sameButProfile(net.minecraft.world.item.ItemStack a, net.minecraft.world.item.ItemStack b) {
+        if (!TAG_MAPS_EQUAL.active() || a.isEmpty() || b.isEmpty() || !a.is(b.getItem())) return false;
+        var pa = a.get(net.minecraft.core.component.DataComponents.PROFILE);
+        var pb = b.get(net.minecraft.core.component.DataComponents.PROFILE);
+        if (pa == null || pb == null) return false;
+        var ca = a.getComponentsPatch().forget(t -> t == net.minecraft.core.component.DataComponents.PROFILE);
+        var cb = b.getComponentsPatch().forget(t -> t == net.minecraft.core.component.DataComponents.PROFILE);
+        if (!ca.equals(cb)) return false;
+        Boolean r = tagMapsEqual(skullTag(pa), skullTag(pb));
+        return r != null && r;
+    }
+
+    /** A head's 1.12 tag map: its owner as SkullOwner. */
+    private static java.util.Map<String, legacyconnector.v1_12_2.net.minecraft.nbt.NBTBase> skullTag(net.minecraft.world.item.component.ResolvableProfile profile) {
+        var owner = legacyconnector.v1_12_2.net.minecraft.nbt.NBTUtil.writeGameProfile(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(),
+                profile.gameProfile());
+        var tag = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+        tag.setTag("SkullOwner", owner);
+        return legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound.mcc$get$tagMap(tag);
+    }
+
+    // ---- the mods' world generators of a chunk
+
+    /**
+     * Chunk.populate, in place of GameRegistry.generateWorld (the mods' IWorldGenerators): a hook that runs stands in for the call (and calls it itself
+     * when it wants them). Replayed where the layer runs every generator of a chunk, the chunks of mod dimensions; in the game's own dimensions each
+     * generator runs from a placed feature of its own, with no single call to stand in for. Values: chunk x, z, world, chunk generator, chunk provider.
+     */
+    public static final Site GENERATORS = CoremodSites.site("mods' world generators of a chunk",
+            new Class<?>[] {int.class, int.class, WORLD, legacyconnector.v1_12_2.net.minecraft.world.gen.IChunkGenerator.class,
+                    legacyconnector.v1_12_2.net.minecraft.world.chunk.IChunkProvider.class},
+            MC + "world/chunk/Chunk.func_186034_a(Lnet/minecraft/world/gen/IChunkGenerator;)V#replace:generateWorld(IILnet/minecraft/world/World;"
+                    + "Lnet/minecraft/world/gen/IChunkGenerator;Lnet/minecraft/world/chunk/IChunkProvider;)V").returns(void.class);
+
+    /** {@link #GENERATORS}: true when a hook stood in for the generators of this chunk. */
+    public static boolean generatorsStoodIn(int chunkX, int chunkZ, legacyconnector.v1_12_2.net.minecraft.world.World world,
+            legacyconnector.v1_12_2.net.minecraft.world.gen.IChunkGenerator generator, legacyconnector.v1_12_2.net.minecraft.world.chunk.IChunkProvider provider) {
+        return GENERATORS.listed() && GENERATORS.active() && GENERATORS.stands(chunkX, chunkZ, world, generator, provider);
+    }
 }

@@ -54,12 +54,25 @@ public final class DataDrivenEntries1201 {
             if (codec == null) continue;
             String path = "data/" + r.id().getNamespace() + "/" + Registries.elementsDirPath(r.registry()) + "/" + r.id().getPath() + ".json";
             try {
-                byte[] json = encode(codec, r.value().get(), ops).toString().getBytes(StandardCharsets.UTF_8);
+                byte[] json = encode(codec, adapt(r.registry(), r.id(), r.value().get()), ops).toString().getBytes(StandardCharsets.UTF_8);
                 out.putIfAbsent(path, () -> json);
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("{} entry {} of a translated mod could not be written as data: {}", r.registry().location(), r.id(), e.toString());
             }
         }
+    }
+
+    /**
+     * The value as 1.20.1 used it under its registry id. A banner pattern made by the legacy constructor ({@code new BannerPattern(hashname)}) only
+     * knew its hash name; 1.20.1 drew {@code <ns>:textures/entity/banner/<path>.png} and named it {@code block.minecraft.banner.<ns>.<path>.<color>}
+     * from the registry id, which 1.21.1 keeps in the pattern as its asset id and translation key.
+     */
+    static Object adapt(ResourceKey<? extends Registry<?>> registry, ResourceLocation id, Object value) {
+        if (value instanceof net.minecraft.world.level.block.entity.BannerPattern pattern && Registries.BANNER_PATTERN.equals(registry)
+                && "legacyconnector".equals(pattern.assetId().getNamespace())) {
+            return new net.minecraft.world.level.block.entity.BannerPattern(id, "block.minecraft.banner." + id.toShortLanguageKey());
+        }
+        return value;
     }
 
     @SuppressWarnings("unchecked")

@@ -13,21 +13,25 @@ public class LegacyTridentRiptideEnchantment extends LegacyEnchantment {
 
     @Override
     public int getMinCost(int level) {
+        if (mcc$isView()) return super.getMinCost(level);
         return 10 + level * 7;
     }
 
     @Override
     public int getMaxCost(int level) {
+        if (mcc$isView()) return super.getMaxCost(level);
         return 50;
     }
 
     @Override
     public int getMaxLevel() {
+        if (mcc$isView()) return super.getMaxLevel();
         return 3;
     }
 
     @Override
     protected boolean checkCompatibility(LegacyEnchantment other) {
+        if (mcc$isView()) return super.checkCompatibility(other);
         return super.checkCompatibility(other) && !LegacyVanillaEnchantments.is(other, "loyalty") && !LegacyVanillaEnchantments.is(other, "channeling");
     }
 }

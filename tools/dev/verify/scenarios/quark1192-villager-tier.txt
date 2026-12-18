@@ -1,0 +1,12 @@
+# 1.19.2 put-back MerchantOffer(CompoundTag) / createTag (9e09dd047): data a legacy mixin keeps in an offer's tag (Quark's quark:tier) survives a save and reload
+mods: 1.19.2 Quark-3.4
+mods: 1.19.2 AutoRegLib
+world: minecraft:flat
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+wait 40
+js var out = "?"; server.executeBlocking(function() { var L = server.overworld(); var ET = Java.type("net.minecraft.world.entity.EntityType"); var VP = Java.type("net.minecraft.world.entity.npc.VillagerProfession"); var v = ET.VILLAGER.create(L); v.setVillagerData(v.getVillagerData().setProfession(VP.FARMER).setLevel(2)); v.moveTo(3.5, 149, 0.5, 0, 0); v.setPersistenceRequired(); L.addFreshEntity(v); var o = v.getOffers().get(0); o.quark$setTier(3); java.lang.System.setProperty("lc.villager", v.getUUID().toString()); out = "tier " + o.quark$getTier(); }); out
+reload
+wait 40
+expect ^3$ :: var out = "?"; server.executeBlocking(function() { var v = server.overworld().getEntity(java.util.UUID.fromString(java.lang.System.getProperty("lc.villager"))); out = v == null ? "no villager" : "" + v.getOffers().get(0).quark$getTier(); }); out
+logabsent (Exception|Error)[^\n]*MerchantOffer|MerchantOffer[^\n]*(Exception|Error)

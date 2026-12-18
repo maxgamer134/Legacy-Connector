@@ -287,3 +287,9 @@ net/minecraft/client/renderer/blockentity/BlockEntityRenderers.register(Lnet/min
 # vanilla's static entity renderer registration: guarded like the event's, a renderer that cannot be built draws nothing
 net/minecraft/client/renderer/entity/EntityRenderers.register(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/client/renderer/entity/EntityRendererProvider;)V	legacyconnector/v1_20_1/ForgeApiTailClient1201.registerEntityRendererStatic
 # --- END ATM8 client gaps
+# mc1165-render: a mod file's locator (Forge 36-1.18 getLocator, 1.19-1.20 getProvider) and FML's naming function (names are translated before mods run)
+net/neoforged/fml/loading/moddiscovery/ModFile.getLocator()Llegacyconnector/v1_20_1/net/minecraftforge/forgespi/locating/IModLocator;	Early.modFileLocator
+net/neoforged/neoforgespi/locating/IModFile.getLocator()Llegacyconnector/v1_20_1/net/minecraftforge/forgespi/locating/IModLocator;	Early.modFileLocator
+net/neoforged/fml/loading/moddiscovery/ModFile.getProvider()Llegacyconnector/v1_20_1/net/minecraftforge/forgespi/locating/IModProvider;	Early.modFileProvider
+net/neoforged/neoforgespi/locating/IModFile.getProvider()Llegacyconnector/v1_20_1/net/minecraftforge/forgespi/locating/IModProvider;	Early.modFileProvider
+net/neoforged/fml/loading/FMLLoader.getNameFunction(Ljava/lang/String;)Ljava/util/Optional;	Early.nameFunction

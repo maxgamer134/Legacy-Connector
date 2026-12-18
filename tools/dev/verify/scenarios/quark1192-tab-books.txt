@@ -1,0 +1,9 @@
+# 1.19.2 put-back EnchantedBookItem.fillItemCategory (9e09dd047): when a creative tab is built, its enchanted books go through the put-back and stay listed
+mods: 1.19.2 Quark-3.4
+mods: 1.19.2 AutoRegLib
+world: minecraft:flat
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+wait 40
+expect ^[1-9][0-9]+$ :: var T = Java.type("net.minecraft.world.item.CreativeModeTabs"); var R = Java.type("net.minecraft.core.registries.BuiltInRegistries"); var I = Java.type("net.minecraft.world.item.Items"); T.tryRebuildTabContents(mc.player.connection.enabledFeatures(), true, mc.level.registryAccess()); var n = 0; var it = R.CREATIVE_MODE_TAB.getOrThrow(T.INGREDIENTS).getDisplayItems().iterator(); while (it.hasNext()) { if (it.next().is(I.ENCHANTED_BOOK)) n++; } "" + n
+logabsent (Exception|Error)[^\n]*fillItemCategory|fillItemCategory[^\n]*(Exception|Error)

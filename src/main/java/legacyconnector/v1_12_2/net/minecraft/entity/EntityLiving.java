@@ -547,6 +547,23 @@ public abstract class EntityLiving extends EntityLivingBase {
     public double interpTargetZ;
     public double interpTargetYaw;
     public double interpTargetPitch;
+
+    /** 1.12's EntityLivingBase: the server's position and rotation become the interpolation targets, reached over {@code increments} ticks. */
+    @Override
+    public void setPositionAndRotationDirect(double x, double y, double z, float yaw, float pitch, int increments, boolean teleport) {
+        mcc$interpolateTo(x, y, z, yaw, pitch, increments);
+        super.setPositionAndRotationDirect(x, y, z, yaw, pitch, increments, teleport);
+    }
+
+    /** Sets the interpolation targets mods read in their own movement code (the modern entity interpolates itself). */
+    public final void mcc$interpolateTo(double x, double y, double z, float yaw, float pitch, int increments) {
+        interpTargetX = x;
+        interpTargetY = y;
+        interpTargetZ = z;
+        interpTargetYaw = yaw;
+        interpTargetPitch = pitch;
+        newPosRotationIncrements = increments;
+    }
     public float randomYawVelocity;
     public float movedDistance;
     public float prevMovedDistance;
@@ -640,7 +657,10 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     /** The legacy data fixers of a mob's NBT; the modern game keeps no legacy fixers. */
+    /** 1.12: the mob's armour and hand items are item stacks the fixer walks. */
     public static void registerFixesMob(legacyconnector.v1_12_2.net.minecraft.util.datafix.DataFixer fixer, Class<?> cls) {
+        if (fixer != null) fixer.registerWalker(legacyconnector.v1_12_2.net.minecraft.util.datafix.FixTypes.ENTITY,
+                new legacyconnector.v1_12_2.net.minecraft.util.datafix.walkers.ItemStackDataLists(cls, "ArmorItems", "HandItems"));
     }
 
     protected void doWaterSplashEffect() {

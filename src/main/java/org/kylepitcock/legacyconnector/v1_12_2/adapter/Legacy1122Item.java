@@ -6,7 +6,8 @@ import net.minecraft.world.item.ItemStack;
 
 /** The modern item for one metadata variant of a 1.12.2 item. */
 public class Legacy1122Item extends net.minecraft.world.item.Item {
-    private final Item legacy;
+    /** Volatile: a registry override rebinds it ({@link #mcc$rebind}). */
+    private volatile Item legacy;
     private final int meta;
 
     public Legacy1122Item(Item legacy, int meta, Properties properties) {
@@ -17,6 +18,12 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
 
     public Item legacy() {
         return legacy;
+    }
+
+    /** A registry override (1.12's ForgeRegistry) put another legacy item where this one's was: this modern item now runs it. */
+    public void mcc$rebind(Item replacement) {
+        this.legacy = replacement;
+        this.callbacks = null;
     }
 
     public int meta() {
@@ -46,7 +53,7 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
 
     // ------------------------------------------------------------------ hooks the legacy item overrides (see ItemCallbacks1122)
 
-    private ItemCallbacks1122 callbacks;
+    private volatile ItemCallbacks1122 callbacks;
 
     private ItemCallbacks1122 cb() {
         var c = callbacks;
@@ -345,6 +352,11 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
     @Override
     public net.minecraft.network.chat.Component getHighlightTip(ItemStack stack, net.minecraft.network.chat.Component displayName) {
         return cb().highlightTip ? cb().highlightTip(stack, displayName) : super.getHighlightTip(stack, displayName);
+    }
+
+    /** The legacy item's own font for this stack (Forge's getFontRenderer), or null for the game's. */
+    public legacyconnector.v1_12_2.net.minecraft.client.gui.FontRenderer mcc$fontRenderer(ItemStack stack) {
+        return cb().fontRenderer ? cb().fontRenderer(stack) : null;
     }
 
     @Override

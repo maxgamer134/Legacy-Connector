@@ -46,7 +46,11 @@ class LateRootRegistry1192Test {
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void anyOtherFrozenRegistryStillThrows() {
-        ResourceKey key = ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("lcroottest", "late_item"));
-        assertThrows(IllegalStateException.class, () -> Common1192.register((WritableRegistry) BuiltInRegistries.ITEM, key, new Object(), Lifecycle.stable()));
+        // a registry of its own, frozen here: the built-in ones may be left open by other test classes of this JVM (the swap tests)
+        ResourceKey<? extends net.minecraft.core.Registry<String>> regKey = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lcroottest", "frozen"));
+        MappedRegistry<String> frozen = new MappedRegistry<>(regKey, Lifecycle.stable());
+        frozen.freeze();
+        ResourceKey key = ResourceKey.create(regKey, ResourceLocation.fromNamespaceAndPath("lcroottest", "late_entry"));
+        assertThrows(IllegalStateException.class, () -> Common1192.register((WritableRegistry) frozen, key, "late", Lifecycle.stable()));
     }
 }

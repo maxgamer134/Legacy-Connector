@@ -34,7 +34,7 @@ layer's own tables.
 | `@Cancelable` in Forge but not cancellable in NeoForge (concrete events) | 0 | 0 | 0 |
 
 The 2 open classes: `TextureStitchEvent` (the base class; being mapped on branch `worktree-agent-a715b2d3204d130d2`, not touched here) and `RegisterTextureAtlasSpriteLoadersEvent`
-(removed in 1.21, see below). The 4 "facade" lines are `RegisterGuiOverlaysEvent`, `RenderGuiOverlayEvent` and its `Pre`/`Post`.
+(removed in 1.21; a shim stand-in since 2026-12-18, see below). The 4 "facade" lines are `RegisterGuiOverlaysEvent`, `RenderGuiOverlayEvent` and its `Pre`/`Post`.
 
 Added by this audit (22 call rewrite rows and their helpers in `ForgeApiTailClient1201`, checked by `ClientEventRewriteHelpersTest`):
 
@@ -56,9 +56,15 @@ Added by this audit (22 call rewrite rows and their helpers in `ForgeApiTailClie
    model-view minus what RenderSystem's model-view already holds: between LevelRenderer's push and pop of the frustum matrix, AFTER_ENTITIES to the block layers, the
    rotation is in RenderSystem already, and `getModelViewMatrix()` alone turned drawings twice), never the shared stack (vanilla keeps using that one after the event). Not implemented: only a client with a mod that renders in a stage can show
    whether the extra matrix is right (the projection matrix also changed place: it is a separate argument of the event in both versions). `Stage` itself has every 1.20.1 constant.
-2. **`RegisterTextureAtlasSpriteLoadersEvent`** (custom `ITextureAtlasSpriteLoader`s for atlas entries) has no 1.21.1 class: texture loading moved to data-driven `SpriteSource`s. Proposal: a
-   facade event and `ITextureAtlasSpriteLoader` interface in the shim so the mod loads, registrations recorded and logged once, atlas sprites that name such a loader loaded as plain sprites; only
-   mods that ship animated or multi-part sprites through a custom loader lose anything.
+2. **`RegisterTextureAtlasSpriteLoadersEvent`** (custom `ITextureAtlasSpriteLoader`s for atlas entries) has no 1.21.1 class: NeoForge has no `.mcmeta` loader
+   section (a custom sprite comes from a `SpriteSource` with a `SpriteContentsConstructor`). Done (2026-12-18): the event, `ITextureAtlasSpriteLoader`,
+   `ForgeTextureMetadata` and `TextureAtlasSpriteLoaderManager` are shim stand-ins; the event is posted to each legacy mod on its own bus when NeoForge
+   registers sprite source types (early client start, where Forge posted it). While an atlas loads (`SpriteLoaderForgeLoader1201Mixin`,
+   `ForgeSpriteLoaders1201`), a texture whose `.mcmeta` names a registered loader (`"forge": {"loader": "mod:name"}`) gets its contents from
+   `loadContents`, and the stitched sprite of those contents from `makeSprite`. Forge's 5-argument `SpriteContents` constructor (a loader's own
+   contents class calls it) takes the animation as resource metadata. Approximation: `makeSprite` is asked of the loader that made the contents (Forge
+   asked the loader in the contents' metadata, the same one when the mod passes it on). A loader nobody registered leaves a plain sprite (Forge failed
+   the texture). Forge 1.19.2's older loader shape (`load(TextureAtlas, ResourceManager, Info, ...)`, XyCraft 0.5) is not bridged.
 3. **Constructors.** Mods that post these events themselves (rare: `RenderGuiEvent`, `RenderLevelStageEvent`, `ScreenEvent.MouseScrolled`, `InputEvent.MouseScrollingEvent`,
    `ViewportEvent.ComputeCameraAngles`, `ModelEvent.ModifyBakingResult`, `CustomizeGuiOverlayEvent`, `RenderHighlightEvent`) construct them with 1.20.1 argument lists; 1.21.1 takes a `DeltaTracker` instead
    of a float, two scroll axes, ... Proposal: `<init>` rewrite rows to static factories, only when a mod needs one.
@@ -131,7 +137,7 @@ Bus is the 1.20.1 bus; "same members" means the public methods (name, parameter 
 | RegisterPresetEditorsEvent | RegisterPresetEditorsEvent | mod bus | package move | same members |
 | RegisterRecipeBookCategoriesEvent | RegisterRecipeBookCategoriesEvent | mod bus | package move | same members |
 | RegisterShadersEvent | RegisterShadersEvent | mod bus | package move | same members |
-| RegisterTextureAtlasSpriteLoadersEvent | - | mod bus | removed in 1.21 (sprite loaders became `SpriteSourceType`s in data); see Open items |  |
+| RegisterTextureAtlasSpriteLoadersEvent | shim stand-in | mod bus | removed in 1.21; posted by the layer, loaders consulted while atlases load (see Open items, 2) |  |
 | RenderArmEvent | RenderArmEvent | game bus | package move | same members |
 | RenderBlockScreenEffectEvent | RenderBlockScreenEffectEvent | game bus | package move | same members |
 | RenderGuiEvent | RenderGuiEvent | game bus | package move | members: `getWindow()Window` gone; `getPartialTick()F` changed (return) -> call rewrite row |

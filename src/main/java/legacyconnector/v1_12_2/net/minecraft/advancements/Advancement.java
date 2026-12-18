@@ -65,6 +65,16 @@ public class Advancement {
         return parent == null || server == null ? null : mcc$of(server.getAdvancements().get(parent));
     }
 
+    /** The advancements whose parent this is: 1.12 kept them on the advancement, 1.21 on the server's advancement tree. */
+    public Iterable<Advancement> getChildren() {
+        java.util.List<Advancement> out = new java.util.ArrayList<>();
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (holder == null || server == null) return out;
+        var node = server.getAdvancements().tree().get(holder);
+        if (node != null) for (var child : node.children()) out.add(mcc$of(child.holder()));
+        return out;
+    }
+
     /** The criteria by name (each names its modern trigger). */
     public java.util.Map<String, Criterion> getCriteria() {
         if (holder == null) return criteria;

@@ -67,4 +67,13 @@ public class EntityWitherSkull extends EntityFireball {
         mcc$entity.level().explode(mcc$entity, mcc$x(), mcc$y(), mcc$z(), 1.0F, false, net.minecraft.world.level.Level.ExplosionInteraction.MOB);
         setDead();
     }
+
+    /** 1.12: a blue (dangerous) skull caps the resistance of blocks the wither may break at 0.8. */
+    @Override
+    public float getExplosionResistance(legacyconnector.v1_12_2.net.minecraft.world.Explosion explosion, legacyconnector.v1_12_2.net.minecraft.world.World world,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        float f = super.getExplosionResistance(explosion, world, pos, state);
+        if (state != null && isInvulnerable() && legacyconnector.v1_12_2.net.minecraft.entity.boss.EntityWither.canDestroyBlock(state.getBlock())) f = Math.min(0.8F, f);
+        return f;
+    }
 }

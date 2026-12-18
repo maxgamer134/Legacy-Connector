@@ -136,13 +136,14 @@ public final class Round4Compat {
     /** The condition array of a 1.20.1 loot entry constructor as the list 1.21.1 takes. */
     public static java.util.List<net.minecraft.world.level.storage.loot.predicates.LootItemCondition> conditionList(
             net.minecraft.world.level.storage.loot.predicates.LootItemCondition[] conditions) {
-        return conditions == null ? java.util.List.of() : java.util.List.of(conditions);
+        // a view of the mod's array, as the 1.20.1 entry kept the array itself (List.of would copy it and refuse a null element)
+        return conditions == null ? java.util.List.of() : java.util.Arrays.asList(conditions);
     }
 
     /** The function array of a 1.20.1 loot entry constructor as the list 1.21.1 takes. */
     public static java.util.List<net.minecraft.world.level.storage.loot.functions.LootItemFunction> functionList(
             net.minecraft.world.level.storage.loot.functions.LootItemFunction[] functions) {
-        return functions == null ? java.util.List.of() : java.util.List.of(functions);
+        return functions == null ? java.util.List.of() : java.util.Arrays.asList(functions);
     }
 
     // ------------------------------------------------------------------ tooltip hide flags

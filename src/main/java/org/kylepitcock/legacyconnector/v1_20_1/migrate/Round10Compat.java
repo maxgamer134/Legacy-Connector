@@ -196,6 +196,8 @@ public final class Round10Compat {
 
     /** {@code MapDecoration.getType()}: the legacy enum constant standing for the decoration's type (null for a type the 1.20.1 enum does not know). */
     public static LegacyMapDecorationType decorationType(net.minecraft.world.level.saveddata.maps.MapDecoration decoration) {
+        LegacyMapDecorationType own = MapDecorations1201.legacyType(decoration.type());
+        if (own != null) return own;
         for (LegacyMapDecorationType type : LegacyMapDecorationType.values()) {
             try {
                 if (type.holder().equals(decoration.type())) return type;
@@ -220,6 +222,14 @@ public final class Round10Compat {
     }
 
     // ---- stem grown blocks --------------------------------------------------------------------------------------------------------------------
+
+    /**
+     * {@code block instanceof StemGrownBlock}: a mod fruit (the stand-in) or vanilla's melon and pumpkin, which were {@code StemGrownBlock}s in 1.20.1 and
+     * are plain blocks in 1.21.1.
+     */
+    public static boolean isStemGrown(Object block) {
+        return block instanceof LegacyStemGrownBlock || block == net.minecraft.world.level.block.Blocks.MELON || block == net.minecraft.world.level.block.Blocks.PUMPKIN;
+    }
 
     /** {@code StemGrownBlock.getStem()} (the class is {@code Block} now): a mod fruit's own answer, the stem of the vanilla melon and pumpkin, null for another block. */
     public static net.minecraft.world.level.block.StemBlock stemOf(net.minecraft.world.level.block.Block block) {

@@ -243,9 +243,9 @@ public final class JadeCompat {
     }
 
     /**
-     * Jade 11's {@code new SimpleToolHandler(name, blockTag, tools...)}: Jade 15 builds it with {@code create(uid, tools)} and tells the effective
-     * tool from the tools themselves ({@code isCorrectToolForDrops}). The uid is the name in the registering mod's namespace (a name with a namespace
-     * keeps it). LOSS: the block tag, which Jade 11 tested first, is not consulted.
+     * Jade 11's {@code new SimpleToolHandler(name, blockTag, tools...)}, as a Jade 15 handler that answers as Jade 11's did: only a block in the tag
+     * (or one Jade adds to the handler) gets a tool, the first of the tools that is correct for its drops. The uid is the name in the registering mod's
+     * namespace (a name with a namespace keeps it).
      */
     public static snownee.jade.addon.harvest.SimpleToolHandler newSimpleToolHandler(String name,
             net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> blocks, net.minecraft.world.item.Item... tools) {
@@ -257,7 +257,37 @@ public final class JadeCompat {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Jade").warn("Jade tool handler {} has no tools in this game; it names no tool", uid);
             return new NoTools(uid);
         }
-        return snownee.jade.addon.harvest.SimpleToolHandler.create(uid, java.util.List.of(tools));
+        java.util.List<net.minecraft.world.item.ItemStack> stacks = new java.util.ArrayList<>(tools.length);
+        for (net.minecraft.world.item.Item tool : tools) stacks.add(tool.getDefaultInstance());
+        return new TagGated(uid, blocks, stacks);
+    }
+
+    /** Jade 11's tool handler: the block tag decides whether the handler applies, the tools' own rules which tool it shows. */
+    static final class TagGated extends snownee.jade.addon.harvest.SimpleToolHandler {
+        private final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tag;
+
+        TagGated(net.minecraft.resources.ResourceLocation uid, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tag,
+                java.util.List<net.minecraft.world.item.ItemStack> tools) {
+            super(uid, tools, false);
+            this.tag = tag;
+        }
+
+        boolean matchesBlock(net.minecraft.world.level.block.state.BlockState state) {
+            return (tag != null && state.is(tag)) || extraBlocks.contains(state.getBlock());
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack test(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level,
+                net.minecraft.core.BlockPos pos) {
+            return test(state);
+        }
+
+        @Override
+        protected net.minecraft.world.item.ItemStack test(net.minecraft.world.level.block.state.BlockState state) {
+            if (!matchesBlock(state)) return net.minecraft.world.item.ItemStack.EMPTY;
+            for (net.minecraft.world.item.ItemStack tool : tools) if (tool.isCorrectToolForDrops(state)) return tool;
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
     }
 
     /** A Jade tool handler with no tools: matches no block, shows no tool. */

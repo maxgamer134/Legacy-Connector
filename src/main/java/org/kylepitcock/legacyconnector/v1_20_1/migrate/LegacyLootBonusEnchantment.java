@@ -13,21 +13,25 @@ public class LegacyLootBonusEnchantment extends LegacyEnchantment {
 
     @Override
     public int getMinCost(int level) {
+        if (mcc$isView()) return super.getMinCost(level);
         return 15 + (level - 1) * 9;
     }
 
     @Override
     public int getMaxCost(int level) {
+        if (mcc$isView()) return super.getMaxCost(level);
         return (1 + level * 10) + 50;
     }
 
     @Override
     public int getMaxLevel() {
+        if (mcc$isView()) return super.getMaxLevel();
         return 3;
     }
 
     @Override
     protected boolean checkCompatibility(LegacyEnchantment other) {
+        if (mcc$isView()) return super.checkCompatibility(other);
         return super.checkCompatibility(other) && !LegacyVanillaEnchantments.is(other, "silk_touch");
     }
 }

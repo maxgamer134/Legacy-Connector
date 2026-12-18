@@ -100,13 +100,15 @@ class ReflectionTargets1122Test {
         assertEquals(20, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$get$maxHurtResistantTime(e));
         legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$set$maxHurtResistantTime(e, 0);
         assertEquals(0, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$get$maxHurtResistantTime(e));
-        living.invulnerableTime = 20;
-        legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$applyHurtResistance(living);
-        assertEquals(0, living.invulnerableTime);
+        // a full hit starts the mod's window; a second hit counts as inside it past half of that window (1.12)
+        assertEquals(0, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$hurtWindow(living, 20));
+        assertEquals(0.0F, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$hurtWindowHalf(living, 10.0F));
+        legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$set$maxHurtResistantTime(e, 30);
+        assertEquals(30, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$hurtWindow(living, 20));
+        assertEquals(15.0F, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$hurtWindowHalf(living, 10.0F));
         legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$set$maxHurtResistantTime(e, 20);
-        living.invulnerableTime = 20;
-        legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$applyHurtResistance(living);
-        assertEquals(20, living.invulnerableTime);
+        assertEquals(20, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$hurtWindow(living, 20));
+        assertEquals(10.0F, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$hurtWindowHalf(living, 10.0F));
     }
 
     @Test

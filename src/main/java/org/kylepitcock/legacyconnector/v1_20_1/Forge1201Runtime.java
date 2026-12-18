@@ -87,6 +87,8 @@ public final class Forge1201Runtime {
         modBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, (net.neoforged.neoforge.registries.RegisterEvent e) ->
                 org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyEnchantments.onRegister(e, modIds()));
         org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyComponents.COMPONENTS.register(modBus);
+        // map decorations of legacy subclasses (1.20.1's MapDecoration was open, 1.21.1's is a record): one type per class and legacy type
+        modBus.addListener(org.kylepitcock.legacyconnector.v1_20_1.migrate.MapDecorations1201::register);
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> {
             if (e.getRegistryKey().equals(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.CONDITION_CODECS)) {
                 e.register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.CONDITION_CODECS,

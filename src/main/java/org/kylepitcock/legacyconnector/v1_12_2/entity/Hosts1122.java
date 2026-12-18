@@ -150,6 +150,37 @@ public final class Hosts1122 {
         return info;
     }
 
+    /**
+     * A registry override (Forge 1.12's ForgeRegistry): {@code replacement} was registered under the name of {@code original}. The modern
+     * entity type made for the original now creates the replacement's class, when both are hosted by the same kind of modern entity;
+     * otherwise the type keeps creating the original's class (the registry and legacy lookups still answer the replacement).
+     */
+    public static synchronized void adoptOverride(EntityEntry original, EntityEntry replacement) {
+        Class<?> oc = original.getEntityClass(), rc = replacement.getEntityClass();
+        Info info = oc == null ? null : BY_CLASS.get(oc);
+        if (info == null) {
+            LOG.info("Registry override: entity {} replaces {} under {}; the first had no modern type, so it is registered as a new one",
+                    rc == null ? "?" : rc.getName(), oc == null ? "?" : oc.getName(), replacement.getRegistryName());
+            register(replacement);
+            return;
+        }
+        if (rc == null || !Entity.class.isAssignableFrom(rc) || EntityPlayer.class.isAssignableFrom(rc)) {
+            LOG.warn("Registry override of entity {}: {} is no 1.12.2 entity class; the modern type keeps creating {}", replacement.getRegistryName(),
+                    rc == null ? "null" : rc.getName(), oc.getName());
+            return;
+        }
+        Kind kind = kindOf(rc);
+        if (kind != info.kind()) {
+            LOG.warn("Registry override of entity {}: the modern type {} was made for a {} entity and {} is a {} one, so it keeps creating {}",
+                    replacement.getRegistryName(), info.id(), info.kind(), rc.getName(), kind, oc.getName());
+            return;
+        }
+        Info next = new Info(rc, info.id(), info.type(), kind, info.translationKey(), info.fallbackName(), replacement.mcc$factory);
+        BY_TYPE.put(info.type(), next);
+        BY_CLASS.putIfAbsent(rc, next);
+        LOG.info("Registry override: {} now creates {} in place of {}", info.id(), rc.getName(), oc.getName());
+    }
+
     /** Registered entries by their legacy registry name: {id, type, kind}, for eggs a mod adds to {@code EntityList.ENTITY_EGGS} after registering the entity. */
     private static final Map<String, Object[]> EGG_TARGETS = new ConcurrentHashMap<>();
 

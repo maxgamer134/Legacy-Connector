@@ -160,6 +160,33 @@ public final class HostForwards1122 {
         return declares(legacy, "isImmuneToExplosions") ? (Boolean) guarded(legacy, "isImmuneToExplosions", legacy::isImmuneToExplosions) : null;
     }
 
+    /**
+     * {@code canExplosionDestroyBlock}: the exploding entity may spare a block (the modern {@code shouldBlockExplode}); the mod gets the
+     * legacy view of the modern explosion.
+     */
+    public static Boolean explosionDestroys(Entity legacy, net.minecraft.world.level.Explosion explosion, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state, float power) {
+        if (!declares(legacy, "canExplosionDestroyBlock", legacyconnector.v1_12_2.net.minecraft.world.Explosion.class, legacyconnector.v1_12_2.net.minecraft.world.World.class,
+                legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class, float.class)) return null;
+        var old = org.kylepitcock.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(state);
+        if (old == null) return null;
+        var view = legacyconnector.v1_12_2.net.minecraft.world.Explosion.mcc$of(legacy.getEntityWorld(), legacy, explosion);
+        return (Boolean) guarded(legacy, "canExplosionDestroyBlock",
+                () -> legacy.canExplosionDestroyBlock(view, legacy.getEntityWorld(), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos), old, power));
+    }
+
+    /** {@code getExplosionResistance}: the exploding entity's resistance of a block (the modern {@code getBlockExplosionResistance}; same units). */
+    public static Float explosionResistance(Entity legacy, net.minecraft.world.level.Explosion explosion, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state) {
+        if (!declares(legacy, "getExplosionResistance", legacyconnector.v1_12_2.net.minecraft.world.Explosion.class, legacyconnector.v1_12_2.net.minecraft.world.World.class,
+                legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class)) return null;
+        var old = org.kylepitcock.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(state);
+        if (old == null) return null;
+        var view = legacyconnector.v1_12_2.net.minecraft.world.Explosion.mcc$of(legacy.getEntityWorld(), legacy, explosion);
+        return (Float) guarded(legacy, "getExplosionResistance",
+                () -> legacy.getExplosionResistance(view, legacy.getEntityWorld(), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos), old));
+    }
+
     /** {@code canPassengerSteer}: this side moves the entity (its rider steers it here); the modern {@code isControlledByLocalInstance}. */
     public static Boolean steeredHere(Entity legacy) {
         return declares(legacy, "canPassengerSteer") ? (Boolean) guarded(legacy, "canPassengerSteer", legacy::canPassengerSteer) : null;

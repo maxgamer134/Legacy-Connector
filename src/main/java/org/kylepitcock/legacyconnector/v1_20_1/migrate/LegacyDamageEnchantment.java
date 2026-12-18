@@ -17,17 +17,27 @@ public class LegacyDamageEnchantment extends LegacyEnchantment {
 
     @Override
     public int getMinCost(int level) {
+        if (mcc$isView()) return super.getMinCost(level);
         return MIN_COST[type] + (level - 1) * LEVEL_COST[type];
     }
 
     @Override
     public int getMaxCost(int level) {
+        if (mcc$isView()) return super.getMaxCost(level);
         return getMinCost(level) + LEVEL_COST_SPAN[type];
     }
 
     @Override
     public int getMaxLevel() {
+        if (mcc$isView()) return super.getMaxLevel();
         return 5;
+    }
+
+    /** 1.20.1: axes take every damage enchantment too. */
+    @Override
+    public boolean canEnchant(net.minecraft.world.item.ItemStack stack) {
+        if (mcc$isView()) return super.canEnchant(stack);
+        return stack.getItem() instanceof net.minecraft.world.item.AxeItem || super.canEnchant(stack);
     }
 
     @Override
@@ -39,6 +49,7 @@ public class LegacyDamageEnchantment extends LegacyEnchantment {
 
     @Override
     protected boolean checkCompatibility(LegacyEnchantment other) {
+        if (mcc$isView()) return super.checkCompatibility(other);
         return !(other instanceof LegacyDamageEnchantment) && super.checkCompatibility(other);
     }
 }

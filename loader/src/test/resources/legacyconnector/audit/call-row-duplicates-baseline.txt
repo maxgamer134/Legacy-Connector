@@ -1,22 +1,3 @@
 # Call keys (stage TAB table TAB owner name desc) that two rows of one table send to different helpers, frozen on 2026-12-18 (Mc1201TablesAuditTest).
 # The loader keeps the LAST row of a key (mc-calls.tsv, lib-calls.tsv, forge-call-rewrites.tsv), so the earlier row is dead. This list may only
 # shrink: delete the dead row (or merge the two helpers) and remove its line here; a new duplicate fails the test.
-1.20.1	lib-calls.tsv	com/teamabnormals/blueprint/core/util/registry/BlockSubRegistryHelper createTrappedChestBlock (Ljava/lang/String;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/neoforged/neoforge/registries/DeferredHolder;
-1.20.1	mc-calls.tsv	net/minecraft/client/gui/screens/Screen renderDirtBackground (Lnet/minecraft/client/gui/GuiGraphics;)V
-1.20.1	mc-calls.tsv	com/mojang/util/UUIDTypeAdapter fromString (Ljava/lang/String;)Ljava/util/UUID;
-1.20.1	mc-calls.tsv	net/minecraft/world/damagesource/CombatRules getDamageAfterAbsorb (FFF)F
-1.20.1	mc-calls.tsv	net/minecraft/world/item/enchantment/EnchantmentHelper getDamageProtection (Ljava/lang/Iterable;Lnet/minecraft/world/damagesource/DamageSource;)I
-1.20.1	mc-calls.tsv	com/mojang/blaze3d/vertex/VertexFormat getElementAttributeNames ()Lcom/google/common/collect/ImmutableList;
-1.20.1	mc-calls.tsv	com/mojang/blaze3d/vertex/VertexFormatElement <init> (ILcom/mojang/blaze3d/vertex/VertexFormatElement$Type;Lcom/mojang/blaze3d/vertex/VertexFormatElement$Usage;I)V
-1.20.1	mc-calls.tsv	net/minecraft/client/renderer/texture/SpriteContents <init> (Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/resources/metadata/animation/FrameSize;Lcom/mojang/blaze3d/platform/NativeImage;Lnet/minecraft/client/resources/metadata/animation/AnimationMetadataSection;)V
-1.20.1	mc-calls.tsv	net/minecraft/world/level/storage/loot/entries/LootPoolSingletonContainer <init> (II[Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;[Lnet/minecraft/world/level/storage/loot/functions/LootItemFunction;)V
-1.20.1	mc-calls.tsv	net/minecraft/advancements/critereon/MinMaxBounds$Ints serializeToJson ()Lcom/google/gson/JsonElement;
-1.20.1	mc-calls.tsv	net/minecraft/world/entity/npc/VillagerTrades$EmeraldForItems $get$item ()Lnet/minecraft/world/item/Item;
-1.20.1	mc-calls.tsv	net/minecraft/world/entity/npc/VillagerTrades$EmeraldForItems $get$cost ()I
-1.20.1	mc-calls.tsv	net/minecraft/world/entity/npc/VillagerTrades$ItemsForEmeralds $get$numberOfItems ()I
-1.20.1	mc-calls.tsv	net/minecraft/world/entity/npc/VillagerTrades$ItemsAndEmeraldsToItems $get$fromItem ()Lnet/minecraft/world/item/ItemStack;
-1.20.1	mc-calls.tsv	net/minecraft/world/entity/npc/VillagerTrades$ItemsAndEmeraldsToItems $get$fromCount ()I
-1.20.1	mc-calls.tsv	net/minecraft/world/entity/npc/VillagerTrades$ItemsAndEmeraldsToItems $get$toCount ()I
-1.20.1	mc-calls.tsv	net/minecraft/world/entity/npc/VillagerTrades$SuspiciousStewForEmerald $get$effect ()Lnet/minecraft/world/effect/MobEffect;
-1.20.1	mc-calls.tsv	net/minecraft/world/entity/npc/VillagerTrades$SuspiciousStewForEmerald $get$duration ()I
-1.20.1	mc-calls.tsv	net/minecraft/world/level/storage/loot/parameters/LootContextParamSets getKey (Lnet/minecraft/world/level/storage/loot/parameters/LootContextParamSet;)Lnet/minecraft/resources/ResourceLocation;

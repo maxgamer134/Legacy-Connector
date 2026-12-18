@@ -49,4 +49,10 @@ public abstract class PlayerGame1122Mixin {
         if (value || !CoremodSitesGame1122.SWEEPS.listed()) return value;
         return CoremodSitesGame1122.sweeps((Player) (Object) this, stack);
     }
+
+    @WrapOperation(method = "updatePlayerPose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isFallFlying()Z"), require = 0)
+    private boolean legacyconnector$coremodFlightPose(Player player, Operation<Boolean> original) {
+        boolean flying = original.call(player);
+        return CoremodSitesGame1122.FLIGHT_CHECK.listed() ? CoremodSitesGame1122.flying(player, flying) : flying;
+    }
 }

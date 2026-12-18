@@ -35,16 +35,19 @@ public class LegacyProtectionEnchantment extends LegacyEnchantment {
 
     @Override
     public int getMinCost(int level) {
+        if (mcc$isView()) return super.getMinCost(level);
         return type.getMinCost() + (level - 1) * type.getLevelCost();
     }
 
     @Override
     public int getMaxCost(int level) {
+        if (mcc$isView()) return super.getMaxCost(level);
         return getMinCost(level) + type.getLevelCost();
     }
 
     @Override
     public int getMaxLevel() {
+        if (mcc$isView()) return super.getMaxLevel();
         return 4;
     }
 
@@ -62,6 +65,7 @@ public class LegacyProtectionEnchantment extends LegacyEnchantment {
 
     @Override
     protected boolean checkCompatibility(LegacyEnchantment other) {
+        if (mcc$isView()) return super.checkCompatibility(other);
         if (other instanceof LegacyProtectionEnchantment p) {
             return type != p.type && (type == Type.FALL || p.type == Type.FALL);
         }

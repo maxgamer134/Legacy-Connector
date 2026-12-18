@@ -340,6 +340,39 @@ public class CompatBufferBuilder implements VertexConsumer {
                 nx, ny, nz);
     }
 
+    // ---- what library mixins into 1.20.1's BufferBuilder added (compat/stand-in-mixins.tsv forwards their methods here) ----------------------
+
+    /** The vertices written since {@link #begin} (1.20.1's private {@code vertices} counter). */
+    public int writtenVertices() {
+        return vertexCount;
+    }
+
+    /** Whole vertices in the builder's format appended at once (a mixin's raw copy into 1.20.1's buffer). */
+    public void appendVertices(java.nio.ByteBuffer data) {
+        if (real == null) throw new IllegalStateException("BufferBuilder not started");
+        int size = format.getVertexSize();
+        if (data.remaining() % size != 0) throw new IllegalArgumentException("Cannot append buffer with non-whole number of vertices");
+        putBulkData(data);
+    }
+
+    /** A builder that holds ready vertex data for one draw: quads of the format, as if written (a mixin that set 1.20.1's buffer fields directly). */
+    public void beginWith(java.nio.ByteBuffer data, VertexFormat format, int vertices) {
+        if (real != null) discard();
+        begin(VertexFormat.Mode.QUADS, format);
+        java.nio.ByteBuffer slice = data.duplicate();
+        slice.limit(Math.min(slice.limit(), slice.position() + vertices * format.getVertexSize()));
+        putBulkData(slice);
+    }
+
+    /** The builder's own memory given back (1.20.1's buffer freed by a mixin); the builder is not used afterwards. */
+    public void freeMemory() {
+        real = null;
+        if (own != null) {
+            own.close();
+            own = null;
+        }
+    }
+
     public void discard() {
         real = null;
         if (own != null) own.discard();

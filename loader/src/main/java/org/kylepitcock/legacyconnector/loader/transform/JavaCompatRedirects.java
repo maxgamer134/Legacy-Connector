@@ -25,7 +25,25 @@ public final class JavaCompatRedirects {
     /** Key: {@code owner.name+desc} as it appears after relocation. */
     private static final Map<String, MethodInsnNode> INVOKES = new HashMap<>();
 
+    /** JDK constructors whose call goes to a factory in {@code ModJarFiles}: owner + descriptor -> factory name. */
+    private static final Map<String, String> CONSTRUCTOR_REDIRECTS = new HashMap<>();
+
     static {
+        // A hosted mod's file opened by path (getFilePath(), getPrimaryPath()) is the class-only translation: opened with the files its
+        // original serves, as the game reads the mod (ModJarFiles; Patchouli 1.16 walking every mod's books)
+        for (String desc : new String[] {"(Ljava/nio/file/Path;)", "(Ljava/nio/file/Path;Ljava/lang/ClassLoader;)", "(Ljava/nio/file/Path;Ljava/util/Map;)",
+                "(Ljava/nio/file/Path;Ljava/util/Map;Ljava/lang/ClassLoader;)", "(Ljava/net/URI;Ljava/util/Map;)",
+                "(Ljava/net/URI;Ljava/util/Map;Ljava/lang/ClassLoader;)"}) {
+            staticToStatic("java/nio/file/FileSystems", "newFileSystem", desc + "Ljava/nio/file/FileSystem;", COMPAT + "ModJarFiles", "newFileSystem");
+        }
+        for (String desc : new String[] {"(Ljava/lang/String;)V", "(Ljava/io/File;)V", "(Ljava/io/File;I)V", "(Ljava/lang/String;Ljava/nio/charset/Charset;)V",
+                "(Ljava/io/File;Ljava/nio/charset/Charset;)V", "(Ljava/io/File;ILjava/nio/charset/Charset;)V"}) {
+            CONSTRUCTOR_REDIRECTS.put("java/util/zip/ZipFile" + desc, "zipFile");
+        }
+        for (String desc : new String[] {"(Ljava/lang/String;)V", "(Ljava/lang/String;Z)V", "(Ljava/io/File;)V", "(Ljava/io/File;Z)V", "(Ljava/io/File;ZI)V",
+                "(Ljava/io/File;ZILjava/lang/Runtime$Version;)V"}) {
+            CONSTRUCTOR_REDIRECTS.put("java/util/jar/JarFile" + desc, "jarFile");
+        }
         // Java 8 accepted oversized UUID components that Java 21 rejects.
         staticToStatic("java/util/UUID", "fromString", "(Ljava/lang/String;)Ljava/util/UUID;", COMPAT + "UuidCompat", "fromString");
         // Java 15 removed the JDK Nashorn provider; use the host engine when the requested provider is absent.
@@ -542,6 +560,14 @@ public final class JavaCompatRedirects {
                         insns.remove(call);
                         insn = prev == null ? insns.getFirst() : prev;
                         count++;
+                    } else if (call.getOpcode() == Opcodes.INVOKESPECIAL && call.name.equals("<init>")
+                            && CONSTRUCTOR_REDIRECTS.containsKey(call.owner + call.desc)) {
+                        // new ZipFile(file) / new JarFile(file) -> ModJarFiles (a subclass's super(..) call has no NEW and stays)
+                        AbstractInsnNode replaced = rewriteConstructor(insns, call, CONSTRUCTOR_REDIRECTS.get(call.owner + call.desc), COMPAT + "ModJarFiles");
+                        if (replaced != null) {
+                            insn = replaced;
+                            count++;
+                        }
                     } else if (call.getOpcode() == Opcodes.INVOKESPECIAL && call.name.equals("<init>")
                             && CONSTRUCTOR_FACTORIES.containsKey(call.owner) && !node.name.equals(call.owner)) {
                         // new Stopwatch(...) -> Stopwatch.createUnstarted(...), new AttributeKey(n) -> AttributeKey.valueOf(n)

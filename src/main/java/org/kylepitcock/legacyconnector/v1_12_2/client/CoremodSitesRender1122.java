@@ -123,6 +123,13 @@ public final class CoremodSitesRender1122 {
     /** RenderItem.renderItemOverlayIntoGUI, start. Values: font, stack, x, y, count text. */
     public static final Site SLOT_OVERLAY = CoremodSites.site("slot overlay (start, 1.12.2)", new Class<?>[] {FONT, ITEM_STACK, int.class, int.class, String.class},
             RI + "func_180453_a(Lnet/minecraft/client/gui/FontRenderer;Lnet/minecraft/item/ItemStack;IILjava/lang/String;)V#after:aload 2");
+    /**
+     * RenderItem.renderItemOverlayIntoGUI, after the durability bar (its closing GlStateManager.enableDepth; the cooldown shade follows): hooks draw
+     * more bars over the slot. Values: font, stack, x, y.
+     */
+    public static final Site SLOT_AFTER_BAR = CoremodSites.site("slot overlay after the durability bar (1.12.2)", new Class<?>[] {FONT, ITEM_STACK, int.class, int.class},
+            RI + "func_180453_a(Lnet/minecraft/client/gui/FontRenderer;Lnet/minecraft/item/ItemStack;IILjava/lang/String;)V#after:invokestatic "
+                    + "net/minecraft/client/renderer/GlStateManager.func_179126_j()V");
     /** RenderItem.renderItemOverlayIntoGUI, the stack count text: a hook draws it instead. Values: font, text, x, y, colour. */
     public static final Site SLOT_COUNT_TEXT = CoremodSites.site("slot count text (1.12.2)", new Class<?>[] {FONT, String.class, float.class, float.class, int.class},
             RI + "func_180453_a(Lnet/minecraft/client/gui/FontRenderer;Lnet/minecraft/item/ItemStack;IILjava/lang/String;)V#replace:func_175063_a(Ljava/lang/String;FFI)I")
@@ -658,6 +665,19 @@ public final class CoremodSitesRender1122 {
             SLOT_OVERLAY.fire(legacyFont(), Stacks1122.view(stack), x, y, text);
         } catch (RuntimeException | LinkageError e) {
             failed("slot overlay", e);
+        } finally {
+            RenderContext.end();
+        }
+    }
+
+    /** GuiGraphics.renderItemDecorations, after the durability bar and before the cooldown shade: the hooks draw their own bars. */
+    public static void slotAfterBar(net.minecraft.client.gui.GuiGraphics gui, net.minecraft.world.item.ItemStack stack, int x, int y) {
+        if (!SLOT_AFTER_BAR.active() || stack.isEmpty()) return;
+        RenderContext.beginGui(gui);
+        try {
+            SLOT_AFTER_BAR.fire(legacyFont(), Stacks1122.view(stack), x, y);
+        } catch (RuntimeException | LinkageError e) {
+            failed("slot overlay after the durability bar", e);
         } finally {
             RenderContext.end();
         }

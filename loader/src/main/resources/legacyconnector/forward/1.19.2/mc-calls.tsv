@@ -1304,3 +1304,7 @@ java/lang/StackTraceElement	getClassName	()Ljava/lang/String;	org/kylepitcock/le
 net/minecraft/client/gui/components/toasts/ToastComponent	render	(Lcom/mojang/blaze3d/vertex/PoseStack;)V	=args	org/kylepitcock/legacyconnector/v1_19_2/migrate/Gui1192.graphics@0	(Lnet/minecraft/client/gui/GuiGraphics;)V
 net/minecraft/client/gui/screens/advancements/AdvancementsScreen	renderWindow	(Lcom/mojang/blaze3d/vertex/PoseStack;II)V	=args	org/kylepitcock/legacyconnector/v1_19_2/migrate/Gui1192.graphics@0,1,2	(Lnet/minecraft/client/gui/GuiGraphics;II)V
 net/minecraft/client/gui/components/PlayerTabOverlay	renderPingIcon	(Lcom/mojang/blaze3d/vertex/PoseStack;IIILnet/minecraft/client/multiplayer/PlayerInfo;)V	=args	org/kylepitcock/legacyconnector/v1_19_2/migrate/Gui1192.graphics@0,1,2,3,4	(Lnet/minecraft/client/gui/GuiGraphics;IIILnet/minecraft/client/multiplayer/PlayerInfo;)V
+# --- ATM8 client gaps: 1.19.2 isValidInRegistry(Registry) became canSerializeIn(HolderOwner) in 1.19.3 (calls; mods' own overrides are bridged in mc-bridges.tsv)
+net/minecraft/core/HolderSet	isValidInRegistry	(Lnet/minecraft/core/Registry;)Z	org/kylepitcock/legacyconnector/v1_19_2/migrate/HolderSets1192	isValidInRegistry	-
+net/minecraft/core/Holder	isValidInRegistry	(Lnet/minecraft/core/Registry;)Z	org/kylepitcock/legacyconnector/v1_19_2/migrate/HolderSets1192	isValidInRegistry	-
+# --- END ATM8 client gaps

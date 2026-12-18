@@ -640,7 +640,10 @@ public final class MiscCompat {
         if (n == -1) return legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(buf.readResourceLocation(), buf);
         List<ItemStack> stacks = new ArrayList<>(n);
         for (int i = 0; i < n; i++) stacks.add(readItem(buf));
-        return Ingredient.of(stacks.stream().filter(s -> !s.isEmpty()).map(ItemStack::getItem).toArray(net.minecraft.world.level.ItemLike[]::new));
+        // one item value per stack read, an empty one included, as Forge 1.20.1's fromNetwork built it: a mod reading values[0] of what it sent (Alchemistry's
+        // IngredientStack) found one there. Dropping the empty stacks gave Ingredient.EMPTY, its values[0] failed in the recipe sync and the client was
+        // disconnected (ATM9 pack run)
+        return Ingredient.fromValues(stacks.stream().map(Ingredient.ItemValue::new));
     }
 
     // ------------------------------------------------------------------ small signature changes (milestone 2)

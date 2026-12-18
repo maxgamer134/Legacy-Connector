@@ -1,6 +1,7 @@
 package org.kylepitcock.legacyconnector.compat.jei;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -172,5 +173,35 @@ class Jei1122ApiTest {
         var area = new legacyconnector.v1_12_2.mezz.jei.gui.recipes.RecipeClickableArea(10, 20, 30, 50, "a", "b");
         assertTrue(area.checkHover(35, 15));
         assertEquals(List.of("a", "b"), area.getRecipeCategoryUids());
+    }
+
+    /** JEI 4 told the wrapper of a click in its recipe; the modern category's input hook passes mouse clicks on and ignores keys. */
+    @Test
+    void clicksInARecipeReachTheWrapper() {
+        java.util.List<String> clicks = new java.util.ArrayList<>();
+        IRecipeWrapper wrapper = new IRecipeWrapper() {
+            @Override
+            public void getIngredients(legacyconnector.v1_12_2.mezz.jei.api.ingredients.IIngredients ingredients) {
+            }
+
+            @Override
+            public boolean handleClick(legacyconnector.v1_12_2.net.minecraft.client.Minecraft minecraft, int mouseX, int mouseY, int mouseButton) {
+                clicks.add(mouseX + "," + mouseY + ":" + mouseButton);
+                return true;
+            }
+        };
+        legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeCategory<IRecipeWrapper> legacy = new legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeCategory<>() {
+            @Override public String getUid() { return "mod.gizmo"; }
+            @Override public String getTitle() { return "Gizmos"; }
+            @Override public String getModName() { return "mod"; }
+            @Override public legacyconnector.v1_12_2.mezz.jei.api.gui.IDrawable getBackground() { return null; }
+            @Override public void setRecipe(legacyconnector.v1_12_2.mezz.jei.api.gui.IRecipeLayout layout, IRecipeWrapper w,
+                    legacyconnector.v1_12_2.mezz.jei.api.ingredients.IIngredients ingredients) { }
+        };
+        var category = new Jei1122Bridge.Category(legacy, mezz.jei.api.recipe.RecipeType.create("mod", "gizmo", Jei1122Bridge.Recipe.class), "mod.gizmo");
+        var recipe = new Jei1122Bridge.Recipe(wrapper, category);
+        assertTrue(category.handleInput(recipe, 12.7, 30.2, com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(1)));
+        assertFalse(category.handleInput(recipe, 1, 1, com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(65)));
+        assertEquals(java.util.List.of("12,30:1"), clicks);
     }
 }

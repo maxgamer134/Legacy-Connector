@@ -144,8 +144,12 @@ public final class ObjectHolders1201 {
     }
 
     private static boolean enchantment(Holder h) {
-        if (!h.field.getType().isAssignableFrom(org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyEnchantment.class)) return false;
-        if (h.registry.isEmpty()) return h.field.getType() == org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyEnchantment.class;
+        Class<?> t = h.field.getType();
+        // a field typed with the mod's own enchantment class (Apotheosis 1.16.5's HELL_INFUSION is a HellInfusionEnchantment) is an enchantment
+        // holder too: Forge 36 picked the registry by the field type's supertypes
+        boolean own = org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyEnchantment.class.isAssignableFrom(t);
+        if (!own && !t.isAssignableFrom(org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyEnchantment.class)) return false;
+        if (h.registry.isEmpty()) return own;
         ResourceLocation name = ResourceLocation.tryParse(h.registry);
         return name != null && name.equals(net.minecraft.core.registries.Registries.ENCHANTMENT.location());
     }

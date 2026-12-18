@@ -2600,12 +2600,35 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     /** How much this entity, as the exploder, lets a block resist (the block's own resistance). */
     public float getExplosionResistance(legacyconnector.v1_12_2.net.minecraft.world.Explosion explosion, World world, BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        return state == null ? 0.0F : state.getBlock().getExplosionResistance(this);
+        float own = state == null ? 0.0F : state.getBlock().getExplosionResistance(this);
+        // a game entity (a TNT cart, a wither skull) answers with its own modern rule
+        var modern = mcc$explosionAsk(explosion, state);
+        if (modern == null) return own;
+        var p = new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ());
+        return mcc$entity.getBlockExplosionResistance(modern.explosion, mcc$entity.level(), p, modern.state, modern.state.getFluidState(), own);
     }
 
     public boolean canExplosionDestroyBlock(legacyconnector.v1_12_2.net.minecraft.world.Explosion explosion, World world, BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, float power) {
-        return true;
+        var modern = mcc$explosionAsk(explosion, state);
+        return modern == null || mcc$entity.shouldBlockExplode(modern.explosion, mcc$entity.level(), new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()),
+                modern.state, power);
+    }
+
+    private record ExplosionAsk(net.minecraft.world.level.Explosion explosion, net.minecraft.world.level.block.state.BlockState state) {
+    }
+
+    /** The modern explosion and state to ask a game entity (not a legacy mod's, whose answer this is) about; null when there is none. */
+    private ExplosionAsk mcc$explosionAsk(legacyconnector.v1_12_2.net.minecraft.world.Explosion explosion,
+            legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        if (mcc$entity == null || mcc$hosted() || explosion == null || state == null) return null;
+        try {
+            var modern = explosion.mcc$modern();
+            var block = org.kylepitcock.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state);
+            return modern == null || block == null ? null : new ExplosionAsk(modern, block);
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
     }
 
     /** Forge: whether this entity counts as the creature type (spawn caps skip persistent mobs when {@code forSpawnCount}). */

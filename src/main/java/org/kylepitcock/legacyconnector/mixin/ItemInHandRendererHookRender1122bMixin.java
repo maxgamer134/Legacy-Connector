@@ -21,4 +21,14 @@ public abstract class ItemInHandRendererHookRender1122bMixin {
         float value = original.call(player, partialTick);
         return CoremodSitesRender1122b.HAND_ATTACK_STRENGTH.listed() ? CoremodSitesRender1122b.floatValue(CoremodSitesRender1122b.HAND_ATTACK_STRENGTH, value) : value;
     }
+
+    @org.spongepowered.asm.mixin.Shadow
+    private net.minecraft.world.item.ItemStack mainHandItem;
+
+    /** Coremod hook site (generic, {@code CoremodSitesR8A1122.EMPTY_HAND}): the empty hand test, the second read of "is the main hand". */
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderArmWithItem", at = @At(value = "LOAD", ordinal = 1), ordinal = 0, require = 0)
+    private boolean legacyconnector$coremodEmptyHand(boolean mainHand) {
+        return org.kylepitcock.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.EMPTY_HAND.listed()
+                ? org.kylepitcock.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.emptyHandDrawn(mainHand, mainHandItem) : mainHand;
+    }
 }

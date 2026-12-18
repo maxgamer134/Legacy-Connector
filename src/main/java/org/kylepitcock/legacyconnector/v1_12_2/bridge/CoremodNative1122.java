@@ -20,10 +20,15 @@ public final class CoremodNative1122 {
             Map.entry(MC + "world/WorldServer.<init>(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/world/storage/ISaveHandler;Lnet/minecraft/world/storage/WorldInfo;"
                     + "ILnet/minecraft/profiler/Profiler;)V#replace:newHashSet()Ljava/util/HashSet;",
                     "1.21 keeps scheduled block ticks in its own per-chunk containers (LevelTicks), not in the 1.12.2 hash set this replaced"),
-            Map.entry(MC + "nbt/NBTTagCompound.equals(Ljava/lang/Object;)Z#replace:entrySet()Ljava/util/Set;",
-                    "1.21's CompoundTag.equals compares its maps directly"),
+            Map.entry(MC + "entity/player/EntityPlayer.func_174820_d(ILnet/minecraft/item/ItemStack;)Z#before:ifne",
+                    "1.21 lets an item into an armor slot by its own equipment slot (NeoForge IItemExtension.getEquipmentSlot, which legacy items answer with theirs), "
+                            + "the test this hook added to replaceItemInInventory"),
             Map.entry(MC + "server/management/PlayerInteractionManager.func_180784_a(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;)V#after:aload 0",
                     "1.21 acknowledges every block action with a prediction sequence and resends the real block, so mispredicted (ghost) blocks are corrected"),
+            Map.entry(MC + "client/renderer/RenderGlobal.func_174970_a(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V"
+                    + "#replace:func_70047_e()F",
+                    "1.21's section occlusion graph starts from the sections at the edge of the world when the camera is above or below it, which this hook "
+                            + "did for a camera above the build limit"),
             Map.entry(MC + "item/ItemPotion.func_77636_d(Lnet/minecraft/item/ItemStack;)Z#replace:isEmpty()Z",
                     "1.21 potions draw no enchantment glint, with or without effects"),
             Map.entry(MC + "entity/item/EntityXPOrb.func_70071_h_()V#tail",

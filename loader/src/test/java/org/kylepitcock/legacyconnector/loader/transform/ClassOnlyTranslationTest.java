@@ -97,6 +97,28 @@ class ClassOnlyTranslationTest {
     }
 
     @Test
+    void theModReadsTheTranslationsManifestNotTheOriginals(@TempDir Path dir) throws Exception {
+        Path original = original(dir.resolve("mods/example-1.19.2.jar"));
+        Path translated = dir.resolve(".legacyconnector/cache/example.jar");
+        Manifest manifest = new Manifest();
+        manifest.getMainAttributes().put(java.util.jar.Attributes.Name.MANIFEST_VERSION, "1.0");
+        manifest.getMainAttributes().putValue("LegacyConnector-Legacy-Version", "1.20.1");
+        Map<String, byte[]> resources = new LinkedHashMap<>();
+        resources.put(TEXTURE_NAME, TEXTURE); // served by the original, so the view is an overlay
+        LegacyJarTransformer.write(translated, manifest, Map.of("examplemod/ExampleMod.class", clazz("examplemod/ExampleMod", "x")), resources, original);
+        assertTrue(OverlayJars.isOverlay(translated));
+        try (JarContents contents = OverlayJars.contents(translated, original)) {
+            assertEquals("1.20.1", contents.getManifest().getMainAttributes().getValue("LegacyConnector-Legacy-Version"),
+                    "the union's manifest is the translation's (a translated mod must not read as an untranslated one)");
+            SecureJar jar = SecureJar.from(contents);
+            assertEquals("1.20.1", jar.moduleDataProvider().getManifest().getMainAttributes().getValue("LegacyConnector-Legacy-Version"));
+            assertArrayEquals(TEXTURE, read(contents, TEXTURE_NAME), "files of the original are still served");
+        } finally {
+            org.kylepitcock.legacyconnector.loader.RenamedFiles.closeAll();
+        }
+    }
+
+    @Test
     void aFileTheTranslationOnlyRenamedIsReadFromTheOriginalUnderItsNewName(@TempDir Path dir) throws Exception {
         String oldName = "assets/ExampleMod/textures/items/Gem.png";
         String newName = "assets/examplemod/textures/items/gem.png";

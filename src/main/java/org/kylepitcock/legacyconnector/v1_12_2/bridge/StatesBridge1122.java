@@ -26,6 +26,9 @@ public final class StatesBridge1122 {
     /** The legacy block of a modern block (a legacy mod block or a vanilla one), or null. */
     public static Block legacyBlock(BlockState state) {
         state = org.kylepitcock.legacyconnector.api.internal.BlockReadAs.as1122(state); // an addon's read-as pairing (LegacyBlocks.readAs)
+        // a vanilla block a mod replaced in the registry (VanillaSwap1122) reads as the mod's block
+        var swap = VanillaSwap1122.swapOf(state.getBlock());
+        if (swap != null) return swap.replacement();
         if (state.getBlock() instanceof Legacy1122Block b) return b.legacy();
         IBlockState legacy = vanillaToLegacy(state);
         if (legacy != null) return legacy.getBlock();
@@ -37,6 +40,12 @@ public final class StatesBridge1122 {
 
     public static IBlockState toLegacy(BlockState state) {
         state = org.kylepitcock.legacyconnector.api.internal.BlockReadAs.as1122(state); // an addon's read-as pairing (LegacyBlocks.readAs)
+        // a vanilla block a mod replaced in the registry (VanillaSwap1122): the mod's block's state of the same metadata
+        var swap = VanillaSwap1122.swapOf(state.getBlock());
+        return swap != null ? VanillaSwap1122.read(swap, toLegacyRead(state)) : toLegacyRead(state);
+    }
+
+    private static IBlockState toLegacyRead(BlockState state) {
         if (state.getBlock() instanceof Legacy1122Block b) {
             try {
                 return b.legacy().getStateFromMeta(state.getValue(Legacy1122Block.META));

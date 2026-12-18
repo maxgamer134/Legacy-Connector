@@ -29,6 +29,13 @@ public interface IForgeRegistryEntry<V> {
         /** Forge's handle to the entry that stays valid when the registry is rebuilt. */
         public IRegistryDelegate<V> delegate = newDelegate();
         private ResourceLocation registryName;
+        /** The entry that replaced this one under its name (a registry override): its delegate answers that one, as Forge's changeReference. */
+        private volatile V mcc$replacedBy;
+
+        /** A registry override put {@code replacement} under this entry's name: the delegate follows it. */
+        public final void mcc$replacedBy(V replacement) {
+            this.mcc$replacedBy = replacement;
+        }
 
         /** For objects made without running constructors (placeholders): gives them their delegate. */
         public final void mcc$initDelegate() {
@@ -40,7 +47,8 @@ public interface IForgeRegistryEntry<V> {
             @SuppressWarnings("unchecked")
             @Override
             public V get() {
-                return (V) Impl.this;
+                V replaced = mcc$replacedBy;
+                return replaced != null ? replaced : (V) Impl.this;
             }
 
             @Override

@@ -22,7 +22,8 @@ import java.util.regex.Pattern;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Gson instances legacy 1.20.1 code builds ({@code new GsonBuilder()...create()}, {@code new Gson()}; mc-calls.tsv redirects both here).
+ * The Gson instances legacy 1.20.1 code builds ({@code new GsonBuilder()...create()}, {@code new Gson()}; mc-calls.tsv redirects both here). They also
+ * read the vanilla enum constants 1.21.1 renamed by their old names ({@link LegacyGson1201#RENAMED_ENUMS}).
  *
  * <p>A Forge 1.20.1 game ran on SRG names, so a mod whose own Gson wrote a game object reflectively (a {@code ResourceLocation} in a config POJO)
  * wrote its fields as {@code {"f_135804_": "mod", "f_135805_": "name"}}; such files ship in packs. 1.21.1 runs on Mojang names and Gson's
@@ -47,12 +48,12 @@ public final class LegacyGson {
 
     /** {@code builder.create()} in legacy code. */
     public static Gson create(GsonBuilder builder) {
-        return builder.registerTypeAdapterFactory(FACTORY).create();
+        return builder.registerTypeAdapterFactory(FACTORY).registerTypeAdapterFactory(LegacyGson1201.RENAMED_ENUMS).create();
     }
 
     /** {@code new Gson()} in legacy code (the same defaults as an empty builder). */
     public static Gson newGson() {
-        return new GsonBuilder().registerTypeAdapterFactory(FACTORY).create();
+        return new GsonBuilder().registerTypeAdapterFactory(FACTORY).registerTypeAdapterFactory(LegacyGson1201.RENAMED_ENUMS).create();
     }
 
     /** The Mojang name of SRG field id {@code key}, or null. */

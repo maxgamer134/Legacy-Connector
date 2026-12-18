@@ -52,6 +52,35 @@ public final class Effects1122 {
         }
     }
 
+    /**
+     * A registry override (Forge 1.12's ForgeRegistry): {@code replacement} was registered under the name of {@code original}. The modern
+     * effect made for the original now runs the replacement; potions holding the original object still answer the same effect.
+     */
+    public static void adoptOverride(Potion original, Potion replacement) {
+        var log = LoggerFactory.getLogger("LegacyConnector/Potions");
+        Holder<MobEffect> holder = EFFECTS.get(original);
+        if (holder == null || !(holder.value() instanceof LegacyEffect effect)) {
+            log.info("Registry override: potion {} replaces {} under {}; the first had no modern effect, so it is registered as a new one",
+                    replacement.getClass().getName(), original.getClass().getName(), replacement.getRegistryName());
+            register(replacement);
+            return;
+        }
+        effect.rebind(replacement);
+        EFFECTS.put(replacement, holder);
+        log.info("Registry override: {} now runs {} in place of {}", holder.unwrapKey().map(k -> k.location().toString()).orElse("?"),
+                replacement.getClass().getName(), original.getClass().getName());
+        if (original.isBadEffect() != replacement.isBadEffect() || original.isBeneficial() != replacement.isBeneficial()
+                || original.getLiquidColor() != replacement.getLiquidColor() || !original.getAttributeModifierMap().equals(replacement.getAttributeModifierMap())) {
+            log.warn("Registry override of potion {}: the modern effect was made for {}, so its category, colour and attribute modifiers stay the first's",
+                    replacement.getRegistryName(), original.getClass().getName());
+        }
+    }
+
+    /** A modern effect object (never registered) that runs {@code potion}: a swapped vanilla effect forwards its ticks to it. */
+    public static MobEffect runner(Potion potion) {
+        return new LegacyEffect(potion);
+    }
+
     /** The modern effect of a mod potion, or null. */
     public static Holder<MobEffect> holder(Potion potion) {
         return potion == null ? null : EFFECTS.get(potion);
@@ -101,10 +130,18 @@ public final class Effects1122 {
 
     /** A modern effect that runs a legacy potion. */
     public static final class LegacyEffect extends MobEffect {
-        final Potion potion;
+        /** Volatile: a registry override rebinds it ({@link #rebind}). */
+        volatile Potion potion;
 
         /** The potion applies or removes its attribute changes itself (overrides 1.12's methods for them). */
-        final boolean ownAttributes;
+        volatile boolean ownAttributes;
+
+        /** A registry override put another potion under this effect's name: this effect now runs it. */
+        void rebind(Potion replacement) {
+            this.ownAttributes = ownsAttributes(replacement.getClass());
+            this.potion = replacement;
+            if (ownAttributes) listen();
+        }
 
         LegacyEffect(Potion potion) {
             super(potion.isBadEffect() ? MobEffectCategory.HARMFUL : potion.isBeneficial() ? MobEffectCategory.BENEFICIAL : MobEffectCategory.NEUTRAL,

@@ -21,5 +21,7 @@ public abstract class ScreenEffectOverlayHookMixin {
     @Inject(method = "renderScreenEffect", at = @At("HEAD"), require = 0)
     private static void legacyconnector$coremodScreenOverlays(Minecraft mc, PoseStack pose, CallbackInfo ci) {
         if (CoremodSites.Client.SCREEN_OVERLAYS.listed()) CoremodClientSites.screenOverlays(pose);
+        if (org.kylepitcock.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.SCREEN_OVERLAYS.listed())
+            org.kylepitcock.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.screenOverlays(pose);
     }
 }

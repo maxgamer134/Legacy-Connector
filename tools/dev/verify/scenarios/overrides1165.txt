@@ -1,0 +1,22 @@
+# Registry overrides on the client (1.16.5): CoFH Core replaces minecraft:shield and the horse armours (switched on by Ensorcellation), as Forge 36
+# let it. In the joined world
+# the registry entry, the Items constant and the item in the hand are CoFH's, under the vanilla name and id. Run quiet and off the system drive, e.g.
+#   NOPERF=1 SEARCH_EXTRA=H:/legacyconnector-test-mods/<worktree>/test-mods-1165/atm6 VERIFY_CLIENT_DIR=H:/legacyconnector-temp/<worktree>/verify-client \
+#     tools/dev/verify-client.sh overrides1165
+mods: 1.16.5 cofh_core-1.16.5
+mods: 1.16.5 ensorcellation-1.16.5
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+cmd /gamemode creative @s
+wait 40
+logabsent VerifyError
+expect (?i)cofh :: String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:shield')).getClass().getName())
+expect ^same minecraft:shield$ :: (function(){ var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM; var I=Java.type('net.minecraft.world.item.Items'); var it=R.get(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:shield')); return (it === I.SHIELD ? 'same ' : 'differs ') + R.getKey(it); })()
+expect (?i)cofh :: String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:diamond_horse_armor')).getClass().getName())
+cmd /give @s minecraft:shield
+slot 0
+wait 20
+expect (?i)cofh :: String(mc.player.getMainHandItem().getItem().getClass().getName())
+expect ^minecraft:shield$ :: String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem()))
+look 270 30
+shot overrides1165-shield

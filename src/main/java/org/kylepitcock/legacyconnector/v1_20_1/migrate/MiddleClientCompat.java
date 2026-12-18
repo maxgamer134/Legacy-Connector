@@ -219,25 +219,6 @@ public final class MiddleClientCompat {
         return builder.build();
     }
 
-    /** 1.21.1 reads animation through the sprite's resource metadata. */
-    public static net.minecraft.client.renderer.texture.SpriteContents newSpriteContents(ResourceLocation name,
-            net.minecraft.client.resources.metadata.animation.FrameSize size, com.mojang.blaze3d.platform.NativeImage image,
-            net.minecraft.client.resources.metadata.animation.AnimationMetadataSection animation) {
-        var metadata = new net.minecraft.server.packs.resources.ResourceMetadata.Builder()
-                .put(net.minecraft.client.resources.metadata.animation.AnimationMetadataSection.SERIALIZER, animation).build();
-        return new net.minecraft.client.renderer.texture.SpriteContents(name, size, image, metadata);
-    }
-
-    /**
-     * Forge's {@code SpriteContents(name, size, image, animation, ForgeTextureMetadata)}: the last argument named a custom texture loader, a Forge
-     * feature NeoForge 1.21.1 dropped; mods pass null (the plain contents), which is what this builds. LOSS: a non-null loader is not consulted.
-     */
-    public static net.minecraft.client.renderer.texture.SpriteContents newSpriteContents(ResourceLocation name,
-            net.minecraft.client.resources.metadata.animation.FrameSize size, com.mojang.blaze3d.platform.NativeImage image,
-            net.minecraft.client.resources.metadata.animation.AnimationMetadataSection animation, Object forgeMetadata) {
-        return newSpriteContents(name, size, image, animation);
-    }
-
     /** {@code consumer.putBulkData(pose, quad, r, g, b, light, overlay)}: fully opaque. */
     public static void putBulkData(com.mojang.blaze3d.vertex.VertexConsumer consumer, com.mojang.blaze3d.vertex.PoseStack.Pose pose,
             net.minecraft.client.renderer.block.model.BakedQuad quad, float r, float g, float b, int light, int overlay) {
@@ -342,8 +323,14 @@ public final class MiddleClientCompat {
         return location.id().getPath();
     }
 
+    /**
+     * {@code Gui.GUI_ICONS_LOCATION}: the sheet 1.20.2 split into HUD sprites. A mod drawing its own hearts, armor or attack indicator from it found
+     * no texture ("Failed to load texture: minecraft:textures/gui/icons.png", ATM9 pack run); the sheet is composed from the 1.21.1 sprites at the
+     * old positions the first time the field is read on the render thread (as for the 1.7.10 and 1.12.2 mods).
+     */
     public static ResourceLocation guiIcons() {
-        return ResourceLocation.withDefaultNamespace("textures/gui/icons.png");
+        org.kylepitcock.legacyconnector.v1_7_10.client.LegacyIcons.ensure();
+        return org.kylepitcock.legacyconnector.v1_7_10.client.LegacyIcons.LOCATION;
     }
 
     // ------------------------------------------------------------------ widgets and render types

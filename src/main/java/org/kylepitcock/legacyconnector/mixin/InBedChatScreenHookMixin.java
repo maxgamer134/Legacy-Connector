@@ -10,7 +10,8 @@ import org.kylepitcock.legacyconnector.mixinplugin.CoremodHook;
 
 /**
  * Coremod hook site (generic, {@code CoremodSites.Client.SLEEP_CANCELLED}): 1.7.10 coremods put a hook last in {@code GuiSleepMP.wakeFromSleep}, the
- * "Leave Bed" button (sleeping places of their own that the server does not know as a bed). A no-op without such a hook.
+ * "Leave Bed" button (sleeping places of their own that the server does not know as a bed); 1.12.2 coremods too ({@code CoremodSitesR8A1122.SLEEP_CANCELLED}).
+ * A no-op without such a hook.
  */
 @CoremodHook
 @Mixin(InBedChatScreen.class)
@@ -18,5 +19,6 @@ public abstract class InBedChatScreenHookMixin {
     @Inject(method = "sendWakeUp", at = @At("TAIL"), require = 0)
     private void legacyconnector$coremodLeaveBed(CallbackInfo ci) {
         if (CoremodSites.Client.SLEEP_CANCELLED.listed() && CoremodSites.Client.SLEEP_CANCELLED.active()) CoremodSites.Client.SLEEP_CANCELLED.fire();
+        if (org.kylepitcock.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.SLEEP_CANCELLED.listed()) org.kylepitcock.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.sleepCancelled();
     }
 }

@@ -32,4 +32,12 @@ public abstract class LivingEntityHookGame1122bMixin {
         Vec3 moved = CoremodSitesGame1122b.travel((LivingEntity) (Object) this, input);
         if (moved != null) original.call(moved);
     }
+
+    @Inject(method = "tickHeadTurn", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$coremodBodyTurn(float yRot, float animStep, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Float> cir) {
+        if (org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.BODY_TURN.listed()) {
+            Float step = org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.bodyTurned((LivingEntity) (Object) this, yRot, animStep);
+            if (step != null) cir.setReturnValue(step);
+        }
+    }
 }

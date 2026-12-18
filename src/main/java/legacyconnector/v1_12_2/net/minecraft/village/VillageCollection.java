@@ -11,6 +11,8 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
  */
 public class VillageCollection {
     private World world;
+    /** 1.12's village clock: counted by tick() and saved as "Tick" (mods read it by reflection for villages of their own worlds). */
+    private int tickCounter;
 
     public VillageCollection(String name) {
     }
@@ -32,6 +34,7 @@ public class VillageCollection {
     }
 
     public void tick() {
+        ++tickCounter;
     }
 
     public List<Village> getVillageList() {
@@ -59,9 +62,11 @@ public class VillageCollection {
     }
 
     public void readFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
+        tickCounter = tag.getInteger("Tick");
     }
 
     public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound writeToNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
+        tag.setInteger("Tick", tickCounter);
         return tag;
     }
 

@@ -47,4 +47,20 @@ public class EntityMinecartTNT extends EntityMinecart {
         if (mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartTNT t && !mcc$hosted()) return t.isPrimed();
         return mcc$fuse > -1;
     }
+
+    /** 1.12: a lit cart does not resist on or under a rail. */
+    @Override
+    public float getExplosionResistance(legacyconnector.v1_12_2.net.minecraft.world.Explosion explosion, legacyconnector.v1_12_2.net.minecraft.world.World world,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        return !isIgnited() || !legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase.isRailBlock(state)
+                && !legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase.isRailBlock(world, pos.up()) ? super.getExplosionResistance(explosion, world, pos, state) : 0.0F;
+    }
+
+    /** 1.12: a lit cart leaves rails (and the block under one) standing. */
+    @Override
+    public boolean canExplosionDestroyBlock(legacyconnector.v1_12_2.net.minecraft.world.Explosion explosion, legacyconnector.v1_12_2.net.minecraft.world.World world,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, float power) {
+        return !isIgnited() || !legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase.isRailBlock(state)
+                && !legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase.isRailBlock(world, pos.up()) ? super.canExplosionDestroyBlock(explosion, world, pos, state, power) : false;
+    }
 }

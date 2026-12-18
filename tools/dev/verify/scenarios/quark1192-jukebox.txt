@@ -1,0 +1,20 @@
+# 1.19.2 put-back LevelRenderer.playStreamingMusic (9e09dd047): a vanilla disc still plays through the put-back; a legacy cancel there (Quark's ambient discs) stops 1.21.1's playing
+mods: 1.19.2 Quark-3.4
+mods: 1.19.2 AutoRegLib
+world: minecraft:flat
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+wait 40
+cmd /setblock 2 149 0 minecraft:jukebox
+wait 5
+js var out = "?"; server.executeBlocking(function() { var BP = Java.type("net.minecraft.core.BlockPos"); var IS = Java.type("net.minecraft.world.item.ItemStack"); var Items = Java.type("net.minecraft.world.item.Items"); server.overworld().getBlockEntity(new BP(2, 149, 0)).setTheItem(new IS(Items.MUSIC_DISC_CAT)); out = "inserted"; }); out
+wait 20
+expect ^1$ :: var f = mc.levelRenderer.getClass().getDeclaredField("playingJukeboxSongs"); f.setAccessible(true); "" + f.get(mc.levelRenderer).size()
+shot quark1192-jukebox-vanilla
+cmd /setblock 2 149 0 minecraft:air
+cmd /setblock -2 149 0 minecraft:jukebox
+wait 5
+js var out = "?"; server.executeBlocking(function() { var BP = Java.type("net.minecraft.core.BlockPos"); var IS = Java.type("net.minecraft.world.item.ItemStack"); var R = Java.type("net.minecraft.core.registries.BuiltInRegistries"); var RL = Java.type("net.minecraft.resources.ResourceLocation"); var item = R.ITEM.get(RL.parse("quark:music_disc_drips")); if (item == Java.type("net.minecraft.world.item.Items").AIR) { out = "no ambient disc"; return; } server.overworld().getBlockEntity(new BP(-2, 149, 0)).setTheItem(new IS(item)); out = "inserted"; }); out
+wait 20
+expect ^0$ :: var f = mc.levelRenderer.getClass().getDeclaredField("playingJukeboxSongs"); f.setAccessible(true); "" + f.get(mc.levelRenderer).size()
+logabsent (Exception|Error)[^\n]*playStreamingMusic|playStreamingMusic[^\n]*(Exception|Error)

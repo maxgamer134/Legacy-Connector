@@ -394,4 +394,37 @@ class LegacyItemStackNbt1201Test {
         assertNull(ItemStackNbt.getTag(new ItemStack(Items.STONE)));
         assertFalse(ItemStackNbt.hasTag(new ItemStack(Items.STONE)));
     }
+
+    @Test
+    void theTagsOfStacksWithDifferentDamageDiffer() {
+        ItemStack a = new ItemStack(Items.IRON_SWORD);
+        ItemStack b = new ItemStack(Items.IRON_SWORD);
+        ItemStackNbt.getOrCreateTag(a).putString("owner", "x");
+        ItemStackNbt.getOrCreateTag(b).putString("owner", "x");
+        a.set(DataComponents.DAMAGE, 5);
+        CompoundTag tagA = ItemStackNbt.getTag(a);
+        CompoundTag tagB = ItemStackNbt.getTag(b);
+
+        assertFalse(tagA.equals(tagB));
+        assertEquals(tagA, tagA.copy());
+        assertEquals(tagA.copy(), ItemStackNbt.getTag(a).copy());
+        b.set(DataComponents.DAMAGE, 5);
+        assertEquals(tagA, ItemStackNbt.getTag(b));
+        assertEquals(tagA.hashCode(), ItemStackNbt.getTag(b).hashCode());
+    }
+
+    @Test
+    void aWrittenOrPrintedTagKeepsItsDamage() throws Exception {
+        ItemStack stack = new ItemStack(Items.IRON_SWORD);
+        ItemStackNbt.getOrCreateTag(stack).putString("owner", "x");
+        stack.set(DataComponents.DAMAGE, 7);
+        CompoundTag tag = ItemStackNbt.getTag(stack);
+
+        assertTrue(tag.toString().contains("Damage"), tag.toString());
+        var bytes = new java.io.ByteArrayOutputStream();
+        net.minecraft.nbt.NbtIo.write(tag, new java.io.DataOutputStream(bytes));
+        CompoundTag read = net.minecraft.nbt.NbtIo.read(new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray())));
+        assertEquals(7, read.getInt("Damage"));
+        assertEquals("x", read.getString("owner"));
+    }
 }

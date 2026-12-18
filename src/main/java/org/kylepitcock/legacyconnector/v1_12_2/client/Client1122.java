@@ -122,6 +122,12 @@ public final class Client1122 {
                     if (renderer == null) renderer = new LegacyItemStackRenderer1122();
                     return renderer;
                 }
+
+                // Forge's Item.getFontRenderer: the tooltip and stack count in the item's own font
+                @Override
+                public net.minecraft.client.gui.Font getFont(net.minecraft.world.item.ItemStack stack, FontContext context) {
+                    return LegacyFont1122.forItem(stack);
+                }
             };
             for (var item : org.kylepitcock.legacyconnector.v1_12_2.bridge.ItemBridge1122.modItems()) {
                 // a name another hosted version registered first stays that version's item (LegacyRegistrar keeps the first): not ours to draw

@@ -410,17 +410,48 @@ final class LiveItemTag extends CompoundTag {
         return getAllKeys().isEmpty();
     }
 
-    /** Written (a packet, a file) and printed with the keys it shows, as the 1.20.1 tag was. */
+    /** True when the 1.20.1 tag held more than the shared map: a shown compound key or a number key that lives in a component. */
+    private boolean holdsMore() {
+        if (shown != null && !shown.isEmpty()) return true;
+        for (String key : new String[] {DAMAGE, REPAIR_COST, UNBREAKABLE, CUSTOM_MODEL_DATA}) {
+            if (routes(key) && super.get(key) == null && read(key) != null) return true;
+        }
+        return false;
+    }
+
+    /** Written (a packet, a file) and printed ({@code toString} visits) with every key the 1.20.1 tag had, {@code Damage} included. */
     @Override
     public void write(java.io.DataOutput output) throws java.io.IOException {
-        if (shown == null) super.write(output);
-        else copy().write(output);
+        if (holdsMore()) copy().write(output);
+        else super.write(output);
     }
 
     @Override
     public void accept(net.minecraft.nbt.TagVisitor visitor) {
-        if (shown == null) super.accept(visitor);
-        else copy().accept(visitor);
+        if (holdsMore()) copy().accept(visitor);
+        else super.accept(visitor);
+    }
+
+    @Override
+    public net.minecraft.nbt.StreamTagVisitor.ValueResult accept(net.minecraft.nbt.StreamTagVisitor visitor) {
+        return holdsMore() ? copy().accept(visitor) : super.accept(visitor);
+    }
+
+    /**
+     * Compared as the 1.20.1 tag: with its number keys. Two swords that differ only in damage have different tags, and the tag equals its own copy
+     * (mods merge or match stacks by comparing tags).
+     */
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof CompoundTag tag)) return false;
+        CompoundTag theirs = tag instanceof LiveItemTag live ? live.copy() : tag;
+        return copy().equals(theirs);
+    }
+
+    @Override
+    public int hashCode() {
+        return copy().hashCode();
     }
 
     /** A plain copy with the number keys in it, as a copy of the 1.20.1 tag had them. */

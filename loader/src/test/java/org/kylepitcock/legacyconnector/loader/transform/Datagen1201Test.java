@@ -738,4 +738,39 @@ class Datagen1201Test implements Opcodes {
         assertTrue(build.instructions.size() > 2, "build() keeps its code");
         assertEquals(3, save.instructions.size(), "a method that only touches the advancement builder keeps its code: the builder is run-time API too (network form)");
     }
+
+    /**
+     * A run-time method that uses a data generation value only after a null check (a mod's template lookup: the file helper when set, else the
+     * server's resources) keeps its body; one that uses it unguarded is still emptied (pack client run 37).
+     */
+    @Test
+    void aNullGuardedDataGenerationBranchKeepsTheMethod() {
+        String helper = "net/neoforged/neoforge/common/data/ExistingFileHelper";
+        ClassNode mgr = cls("m/TemplateManager", "java/lang/Object");
+        mgr.fields.add(new FieldNode(ACC_STATIC, "HELPER", "L" + helper + ";", null, null));
+        MethodNode guarded = new MethodNode(ACC_STATIC, "find", "()Ljava/lang/Object;", null, null);
+        org.objectweb.asm.tree.LabelNode server = new org.objectweb.asm.tree.LabelNode();
+        guarded.instructions.add(new org.objectweb.asm.tree.FieldInsnNode(GETSTATIC, "m/TemplateManager", "HELPER", "L" + helper + ";"));
+        guarded.instructions.add(new org.objectweb.asm.tree.JumpInsnNode(IFNULL, server));
+        guarded.instructions.add(new org.objectweb.asm.tree.FieldInsnNode(GETSTATIC, "m/TemplateManager", "HELPER", "L" + helper + ";"));
+        guarded.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, helper, "getResource", "()Ljava/lang/Object;", false));
+        guarded.instructions.add(new InsnNode(ARETURN));
+        guarded.instructions.add(server);
+        guarded.instructions.add(new MethodInsnNode(INVOKESTATIC, "m/Server", "resources", "()Ljava/lang/Object;", false));
+        guarded.instructions.add(new InsnNode(ARETURN));
+        mgr.methods.add(guarded);
+        MethodNode unguarded = new MethodNode(ACC_STATIC, "gen", "()Ljava/lang/Object;", null, null);
+        unguarded.instructions.add(new org.objectweb.asm.tree.FieldInsnNode(GETSTATIC, "m/TemplateManager", "HELPER", "L" + helper + ";"));
+        unguarded.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, helper, "getResource", "()Ljava/lang/Object;", false));
+        unguarded.instructions.add(new InsnNode(ARETURN));
+        mgr.methods.add(unguarded);
+
+        Datagen1201.Stats stats = Datagen1201.apply(List.of(mgr));
+
+        assertFalse(stats.emptied.contains("m/TemplateManager.find()Ljava/lang/Object;"), "the guarded run-time lookup stays");
+        boolean serverKept = false;
+        for (var in : guarded.instructions) if (in instanceof MethodInsnNode c && c.owner.equals("m/Server")) serverKept = true;
+        assertTrue(serverKept);
+        assertTrue(stats.emptied.contains("m/TemplateManager.gen()Ljava/lang/Object;"), "an unguarded use is still data generation");
+    }
 }

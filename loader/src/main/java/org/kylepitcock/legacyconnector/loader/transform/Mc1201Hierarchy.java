@@ -385,6 +385,21 @@ public final class Mc1201Hierarchy {
 
     private static volatile Map<String, String> standInSupers;
 
+    /**
+     * Whether {@code name} is a stand-in event of a forward stage (stand-in-supers.tsv): its super chain reaches NeoForge's {@code Event} or one of NeoForge's
+     * event classes. Forge's Event had setCanceled/isCanceled/isCancelable itself; NeoForge's has not, and a stand-in that extends it directly
+     * (RenderLevelLast1182) has no such method either.
+     */
+    public static boolean standInEvent(String name) {
+        Map<String, String> supers = standInSupers();
+        String s = supers.get(name);
+        for (int i = 0; s != null && i < 16; i++) {
+            if (s.equals("net/neoforged/bus/api/Event") || s.startsWith("net/neoforged/") && s.contains("/event/")) return true;
+            s = supers.get(s);
+        }
+        return false;
+    }
+
     /** {@code stand-in-supers.tsv} of every forward stage: the super class of each stand-in class of the stages' helper packages, as its source declares it. */
     static Map<String, String> standInSupers() {
         Map<String, String> m = standInSupers;

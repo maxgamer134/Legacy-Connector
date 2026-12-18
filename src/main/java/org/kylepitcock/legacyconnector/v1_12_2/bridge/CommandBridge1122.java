@@ -174,8 +174,33 @@ public final class CommandBridge1122 {
                 if (event.getException() instanceof Exception thrown) throw thrown;
                 return 1;
             }
-            command.execute(MinecraftServer.mcc$instance(), sender, event.getParameters());
-            return 1;
+            String[] params = event.getParameters();
+            int target = usernameIndex(command, params);
+            if (target < 0) {
+                command.execute(MinecraftServer.mcc$instance(), sender, params);
+                return 1;
+            }
+            // 1.12's CommandHandler: a selector for several entities where the command takes a name runs the command once per entity
+            String selector = params[target];
+            var entities = legacyconnector.v1_12_2.net.minecraft.command.EntitySelector.matchEntities(sender, selector,
+                    legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
+            if (entities.isEmpty()) throw new legacyconnector.v1_12_2.net.minecraft.command.PlayerNotFoundException("commands.generic.selector.notFound", selector);
+            int done = 0;
+            try {
+                for (var entity : entities) {
+                    params[target] = entity.getCachedUniqueIdString();
+                    try {
+                        command.execute(MinecraftServer.mcc$instance(), sender, params);
+                        done++;
+                    } catch (Exception | LinkageError e) {
+                        if (e instanceof RuntimeException || e instanceof LinkageError) LOG.error("Legacy command /{} failed", ctx.getInput(), e);
+                        ctx.getSource().sendFailure(errorText(e).mcc$modern());
+                    }
+                }
+            } finally {
+                params[target] = selector;
+            }
+            return done;
         } catch (Exception | LinkageError e) {
             if (e instanceof RuntimeException || e instanceof LinkageError) {
                 LOG.error("Legacy command /{} failed", ctx.getInput(), e);
@@ -185,6 +210,20 @@ public final class CommandBridge1122 {
         } finally {
             lock.unlock();
         }
+    }
+
+    /** 1.12's CommandHandler.getUsernameIndex: the first argument the command takes a name at that holds a selector for several entities, or -1. */
+    static int usernameIndex(ICommand command, String[] args) {
+        for (int i = 0; i < args.length; i++) {
+            boolean name;
+            try {
+                name = command.isUsernameIndex(args, i);
+            } catch (RuntimeException | LinkageError e) {
+                name = false;
+            }
+            if (name && legacyconnector.v1_12_2.net.minecraft.command.EntitySelector.matchesMultiplePlayers(args[i])) return i;
+        }
+        return -1;
     }
 
     /** What 1.12's command handler told the sender about a failed command (the usage, the command's error, or a generic error). */

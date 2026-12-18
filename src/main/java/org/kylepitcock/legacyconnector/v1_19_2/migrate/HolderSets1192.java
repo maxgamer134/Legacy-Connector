@@ -69,4 +69,19 @@ public final class HolderSets1192 {
         }
         return null;
     }
+
+    // --- ATM8 client gaps
+    /**
+     * A call of 1.19.2's {@code HolderSet.isValidInRegistry(registry)} (Spirit's recipe codec, while the recipe packet is written: the player
+     * could not join, pack client run 34): 1.19.3's {@code canSerializeIn(registry.holderOwner())}. A null registry answers false.
+     */
+    public static <T> boolean isValidInRegistry(net.minecraft.core.HolderSet<T> set, Registry<T> registry) {
+        return registry != null && set.canSerializeIn(registry.holderOwner());
+    }
+
+    /** As above for one holder: {@code Holder.isValidInRegistry(registry)}. */
+    public static <T> boolean isValidInRegistry(Holder<T> holder, Registry<T> registry) {
+        return registry != null && holder.canSerializeIn(registry.holderOwner());
+    }
+    // --- END ATM8 client gaps
 }

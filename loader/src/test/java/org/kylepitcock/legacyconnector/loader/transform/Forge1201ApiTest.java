@@ -358,6 +358,46 @@ class Forge1201ApiTest {
     }
 
     @Test
+    void readRegistryIdOfAModDataInterfaceIsLeftAlone() {
+        // CodeChickenLib's PacketCustom: a mod class (no FriendlyByteBuf) whose interface MCDataInput declares readRegistryId() as a default method
+        String desc = "()Ljava/lang/Object;";
+        ClassNode input = new ClassNode();
+        input.name = "my/DataInput";
+        input.superName = "java/lang/Object";
+        input.access = Opcodes.ACC_PUBLIC | Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT;
+        input.methods.add(new MethodNode(Opcodes.ACC_PUBLIC, "readRegistryId", desc, null, null));
+        ClassNode packet = new ClassNode();
+        packet.name = "my/Packet";
+        packet.superName = "java/lang/Object";
+        packet.interfaces.add("my/DataInput");
+        ClassNode node = with(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "my/Packet", "readRegistryId", desc, false));
+        assertEquals(0, ForgeApiRewrites1201.apply(node, java.util.Set.<String>of()::contains, (o, d) -> false,
+                new Mc1201Hierarchy().add(input).add(packet).add(node)));
+        assertEquals("my/Packet", firstCall(node).owner);
+    }
+
+    @Test
+    void readRegistryIdOfAPeerJarClassThatIsNoBufferIsLeftAlone() {
+        // the class comes from another jar of the set (not in this hierarchy's mod classes): its own descriptor may still name Forge types
+        ClassNode node = with(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "other/Packet", "readRegistryId", "()Ljava/lang/Object;", false));
+        assertEquals(0, ForgeApiRewrites1201.apply(node, java.util.Set.<String>of()::contains, (o, d) -> false, new Mc1201Hierarchy().add(node)));
+        assertEquals("other/Packet", firstCall(node).owner);
+    }
+
+    @Test
+    void readRegistryIdOfAFriendlyByteBufGoesToTheHelper() {
+        String desc = "()Ljava/lang/Object;";
+        ClassNode buf = new ClassNode();
+        buf.name = "my/Buf";
+        buf.superName = "net/minecraft/network/FriendlyByteBuf";
+        ClassNode node = with(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "my/Buf", "readRegistryId", desc, false));
+        assertEquals(1, ForgeApiRewrites1201.apply(node, java.util.Set.<String>of()::contains, (o, d) -> false, new Mc1201Hierarchy().add(buf).add(node)));
+        MethodInsnNode call = firstCall(node);
+        assertEquals("readRegistryIdAny", call.name);
+        assertEquals("(Ljava/lang/Object;)Ljava/lang/Object;", call.desc);
+    }
+
+    @Test
     void getCapabilityOfAModClassThatDeclaresItWithOneArgumentIsLeftAlone() {
         // Thermal Dynamics' Grid answers getCapability(cap) itself and is no provider: NeoForge's lookup knows nothing of it (the duct had no energy capability)
         String desc = "(" + CAP + ")" + LAZY;

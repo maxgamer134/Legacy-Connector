@@ -48,7 +48,9 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     public legacyconnector.v1_12_2.net.minecraft.entity.Entity pointedEntity;
 
     public FontRenderer fontRenderer = CLIENT ? FontRenderer.mcc$INSTANCE : null;
-    public FontRenderer standardGalacticFontRenderer = CLIENT ? FontRenderer.mcc$INSTANCE : null;
+    /** 1.12's enchanting-table alphabet: a renderer on the game's own Standard Galactic sheet (mods write hidden names with it). */
+    public FontRenderer standardGalacticFontRenderer = CLIENT
+            ? new FontRenderer(null, new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("textures/font/ascii_sga.png"), null, false) : null;
     /** The mods' particles (ticked and drawn by the layer). */
     public final legacyconnector.v1_12_2.net.minecraft.client.particle.ParticleManager effectRenderer = CLIENT ? new legacyconnector.v1_12_2.net.minecraft.client.particle.ParticleManager() : null;
     public legacyconnector.v1_12_2.net.minecraft.client.multiplayer.PlayerControllerMP playerController =

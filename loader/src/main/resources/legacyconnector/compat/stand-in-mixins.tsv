@@ -1,0 +1,9 @@
+# Library mixins into a 1.20.1 class whose 1.21.1 counterpart is one of the layer's stand-ins (mc-classes.tsv). Such a mixin reaches into fields the
+# stand-in does not have, so it cannot apply as written; its methods are forwarded to the stand-in's own equivalents (Mixin1201 / StandInMixins1201).
+# A mixin is adapted only when every method it declares (besides the constructor and its @Shadow members) has a row; otherwise it stays dropped.
+# stand-in	mixin method	descriptor	stand-in method	descriptor
+# Flywheel 0.6 (Create 0.5): BufferBuilderExtension on BufferBuilder (model building, batched drawing)
+org/kylepitcock/legacyconnector/v1_20_1/migrate/CompatBufferBuilder	flywheel$getVertices	()I	writtenVertices	()I
+org/kylepitcock/legacyconnector/v1_20_1/migrate/CompatBufferBuilder	flywheel$freeBuffer	()V	freeMemory	()V
+org/kylepitcock/legacyconnector/v1_20_1/migrate/CompatBufferBuilder	flywheel$injectForRender	(Ljava/nio/ByteBuffer;Lcom/mojang/blaze3d/vertex/VertexFormat;I)V	beginWith	(Ljava/nio/ByteBuffer;Lcom/mojang/blaze3d/vertex/VertexFormat;I)V
+org/kylepitcock/legacyconnector/v1_20_1/migrate/CompatBufferBuilder	flywheel$appendBufferUnsafe	(Ljava/nio/ByteBuffer;)V	appendVertices	(Ljava/nio/ByteBuffer;)V

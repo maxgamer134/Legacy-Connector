@@ -1287,3 +1287,29 @@ org/lwjgl/opengl/GL32	glDrawArraysInstanced	(IIII)V	org/kylepitcock/legacyconnec
 org/lwjgl/opengl/GL32	glDrawElementsInstanced	(IIIJI)V	org/kylepitcock/legacyconnector/v1_16_5/client/RawPrograms1165	glDrawElementsInstanced	-
 org/lwjgl/opengl/GL33	glDrawArraysInstanced	(IIII)V	org/kylepitcock/legacyconnector/v1_16_5/client/RawPrograms1165	glDrawArraysInstanced	-
 org/lwjgl/opengl/GL33	glDrawElementsInstanced	(IIIJI)V	org/kylepitcock/legacyconnector/v1_16_5/client/RawPrograms1165	glDrawElementsInstanced	-
+# Forge 36's STATIC ForgeIngameGui members written by 1.16 mods (PUTSTATIC; reads: mc-fields.tsv): IngameGui1165
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$leftHeight	(I)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setLeftHeight	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$rightHeight	(I)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRightHeight	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderVignette	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderVignette	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderHelmet	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderHelmet	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderPortal	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderPortal	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderSpectatorTooltip	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderSpectatorTooltip	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderHotbar	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderHotbar	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderCrosshairs	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderCrosshairs	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderBossHealth	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderBossHealth	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderHealth	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderHealth	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderArmor	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderArmor	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderFood	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderFood	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderHealthMount	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderHealthMount	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderAir	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderAir	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderExperiance	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderExperiance	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderJumpBar	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderJumpBar	-
+org/kylepitcock/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	$put$renderObjective	(Z)V	org/kylepitcock/legacyconnector/v1_16_5/client/gui/IngameGui1165	setRenderObjective	-
+# wide rows round 5 (2026-12-18): 1.16 Registry statics that 1.21.1 dropped (Psi's ModItems: createRegistryKey)
+net/minecraft/core/Registry	createRegistryKey	(Ljava/lang/String;)Lnet/minecraft/resources/ResourceKey;	org/kylepitcock/legacyconnector/v1_16_5/migrate/RegistryStatics1165	createRegistryKey	(Ljava/lang/String;)Lnet/minecraft/resources/ResourceKey;
+net/minecraft/core/Registry	registerMapping	(Lnet/minecraft/core/Registry;ILjava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;	org/kylepitcock/legacyconnector/v1_16_5/migrate/RegistryStatics1165	registerMapping	(Lnet/minecraft/core/Registry;ILjava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+net/minecraft/core/Registry	registerSimple	(Lnet/minecraft/resources/ResourceKey;Ljava/util/function/Supplier;)Lnet/minecraft/core/Registry;	org/kylepitcock/legacyconnector/v1_16_5/migrate/RegistryStatics1165	registerSimple	(Lnet/minecraft/resources/ResourceKey;Ljava/util/function/Supplier;)Lnet/minecraft/core/Registry;
+net/minecraft/core/Registry	registerSimple	(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Lifecycle;Ljava/util/function/Supplier;)Lnet/minecraft/core/Registry;	org/kylepitcock/legacyconnector/v1_16_5/migrate/RegistryStatics1165	registerSimple	(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Lifecycle;Ljava/util/function/Supplier;)Lnet/minecraft/core/Registry;
+net/minecraft/core/Registry	registerDefaulted	(Lnet/minecraft/resources/ResourceKey;Ljava/lang/String;Ljava/util/function/Supplier;)Lnet/minecraft/core/DefaultedRegistry;	org/kylepitcock/legacyconnector/v1_16_5/migrate/RegistryStatics1165	registerDefaulted	(Lnet/minecraft/resources/ResourceKey;Ljava/lang/String;Ljava/util/function/Supplier;)Lnet/minecraft/core/DefaultedRegistry;
+net/minecraft/core/Registry	registerDefaulted	(Lnet/minecraft/resources/ResourceKey;Ljava/lang/String;Lcom/mojang/serialization/Lifecycle;Ljava/util/function/Supplier;)Lnet/minecraft/core/DefaultedRegistry;	org/kylepitcock/legacyconnector/v1_16_5/migrate/RegistryStatics1165	registerDefaulted	(Lnet/minecraft/resources/ResourceKey;Ljava/lang/String;Lcom/mojang/serialization/Lifecycle;Ljava/util/function/Supplier;)Lnet/minecraft/core/DefaultedRegistry;
+# --- END wide rows round 5

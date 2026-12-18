@@ -481,6 +481,22 @@ public class GameSettings {
         // follows the modern option; mods cannot change it here
     }
 
+    /** Phantom: whether web links in chat (and in mods' books) are clickable, the modern option. */
+    @Deprecated
+    public boolean chatLinks;
+
+    public static boolean mcc$get$chatLinks(GameSettings s) {
+        try {
+            return mc().options.chatLinks().get();
+        } catch (RuntimeException | LinkageError e) {
+            return true;
+        }
+    }
+
+    public static void mcc$set$chatLinks(GameSettings s, boolean v) {
+        // follows the modern option; mods cannot change it here
+    }
+
     public static boolean mcc$get$reducedDebugInfo(GameSettings s) {
         try {
             var o = mc().options;

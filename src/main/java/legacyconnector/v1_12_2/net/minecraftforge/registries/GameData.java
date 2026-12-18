@@ -77,6 +77,61 @@ public class GameData {
     public static final legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation PROFESSIONS = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("minecraft:villagerprofessions");
     public static final legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation SERIALIZERS = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("minecraft:dataserializers");
 
+    /**
+     * The registry of {@code type} as a legacy numbered registry (Forge's NamespacedWrapper): the same view as Block.REGISTRY, Item.REGISTRY,
+     * Potion.REGISTRY... for vanilla registries, one live view for every other one (professions, entities, data serializers, mods' own).
+     * Null only for a type without a registry.
+     */
+    @SuppressWarnings("unchecked")
+    public static <V extends IForgeRegistryEntry<V>> legacyconnector.v1_12_2.net.minecraft.util.registry.RegistryNamespaced<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, V> getWrapper(Class<V> type) {
+        return getWrapperDefaulted(type);
+    }
+
+    /** {@link #getWrapper} typed as the defaulted registry (blocks and items default to air, potion types to empty; the others have no default). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static <V extends IForgeRegistryEntry<V>> legacyconnector.v1_12_2.net.minecraft.util.registry.RegistryNamespacedDefaultedByKey<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, V> getWrapperDefaulted(Class<V> type) {
+        var registry = type == null ? null : legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.GameRegistry.findRegistry((Class) type);
+        if (!(registry instanceof org.kylepitcock.legacyconnector.v1_12_2.bridge.Registries1122.Reg<?> reg)) return null;
+        return org.kylepitcock.legacyconnector.v1_12_2.bridge.Registries1122.wrapper(reg);
+    }
+
+    /** Entity classes to their registry entries (Forge kept this as the entity registry's slave map). */
+    public static java.util.Map<Class<? extends legacyconnector.v1_12_2.net.minecraft.entity.Entity>, legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry> getEntityClassMap() {
+        java.util.Map<Class<? extends legacyconnector.v1_12_2.net.minecraft.entity.Entity>, legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry> map = new java.util.LinkedHashMap<>();
+        for (var entry : org.kylepitcock.legacyconnector.v1_12_2.bridge.Registries1122.ENTITIES.getValues()) {
+            if (entry.getEntityClass() != null) map.putIfAbsent(entry.getEntityClass(), entry);
+        }
+        return map;
+    }
+
+    /** Data serializers to their registry entries (the data serializer registry's slave map). */
+    public static java.util.Map<legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializer<?>, DataSerializerEntry> getSerializerMap() {
+        java.util.Map<legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializer<?>, DataSerializerEntry> map = new java.util.IdentityHashMap<>();
+        for (var entry : org.kylepitcock.legacyconnector.v1_12_2.bridge.Registries1122.DATA_SERIALIZERS.getValues()) {
+            if (entry.getSerializer() != null) map.putIfAbsent(entry.getSerializer(), entry);
+        }
+        return map;
+    }
+
+    // Forge's own lifecycle (init, snapshots, freezing, firing the registry events): the platform runs that itself, so these do nothing.
+    public static void init() {
+    }
+
+    public static void vanillaSnapshot() {
+    }
+
+    public static void freezeData() {
+    }
+
+    public static void revertToFrozen() {
+    }
+
+    public static void fireCreateRegistryEvents() {
+    }
+
+    public static void fireRegistryEvents() {
+    }
+
     /** The entity registry (the numeric ids of entity types are its registration order). */
     @SuppressWarnings("unchecked")
     public static ForgeRegistry<legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry> getEntityRegistry() {

@@ -1154,7 +1154,14 @@ public final class Mc1201Migration {
      * was expected", which failed the first resource reload and made NeoForge run every mod's setup twice).
      */
     static boolean isClassNow(String owner, Mc1201Hierarchy h) {
-        return CLASSES_THAT_WERE_INTERFACES.contains(owner) && !Boolean.TRUE.equals(h.isInterface(owner));
+        if (Boolean.TRUE.equals(h.isInterface(owner))) return false;
+        if (CLASSES_THAT_WERE_INTERFACES.contains(owner)) return true;
+        // any other library interface whose installed 1.21.1 build declares a class under that name (a library-table rename onto a class: Jade 11's
+        // IProgressStyle is Jade 15's abstract class ProgressStyle): an interface call there fails when it runs ("Found class ..., but interface was
+        // expected"; GTCEu's Jade provider crashed the client when a machine was looked at), and linking alone never notices
+        if (owner.startsWith("java/") || owner.startsWith("net/minecraft/") || owner.startsWith("com/mojang/")) return false;
+        NativeClasses1201.Info info = NativeClasses1201.info(owner);
+        return info != null && !info.isInterface();
     }
 
     /**
@@ -1357,14 +1364,14 @@ public final class Mc1201Migration {
                         && h.declaredIn(hd.getOwner(), hd.getName(), hd.getDesc()) == Origin.MOD)) {
                     // the renamed method also changed its descriptor (FriendlyByteBuf::writeNbt takes a Tag now): the reference goes through a generated method
                     // with the old shape, whose call the rule rewrites like a direct call (not for super::m: a static method cannot make that super call)
-                    d.bsmArgs[i] = trampoline(c, hd, tag);
+                    d.bsmArgs[i] = trampoline(c, hd, tag, trampolineReceiver(d, i, hd, tag, c.current, h));
                     c.calls++;
                 }
                 continue;
             }
             if (rule.helper().startsWith("=")) {
                 if (c.current != null && !(tag != Opcodes.H_INVOKESTATIC && !ctor && h.declaredIn(hd.getOwner(), hd.getName(), hd.getDesc()) == Origin.MOD)) {
-                    d.bsmArgs[i] = trampoline(c, hd, tag);
+                    d.bsmArgs[i] = trampoline(c, hd, tag, trampolineReceiver(d, i, hd, tag, c.current, h));
                     c.calls++;
                 }
                 continue;
@@ -1413,17 +1420,44 @@ public final class Mc1201Migration {
     }
 
     /**
+     * The receiver type of a trampoline for an instance handle, or null for the handle's owner. A method reference to a protected method a class
+     * inherits from another package ({@code this::addButton} in a {@code Screen} subclass) was legal because its receiver is that class: the static
+     * trampoline that now makes the call must take the receiver as that class too, or the verifier refuses the protected call on a receiver of the
+     * owner's type ("Bad access to protected data in invokevirtual"). The call site says which receiver the lambda holds: the bound receiver (first
+     * captured value) or, for an unbound reference, the first parameter of the instantiated method type. When that is the calling class or a subclass of
+     * it, the trampoline takes the calling class, whatever the method's access (a public method accepts that receiver as well).
+     */
+    static String trampolineReceiver(org.objectweb.asm.tree.InvokeDynamicInsnNode d, int i, org.objectweb.asm.Handle hd, int tag, ClassNode node,
+            Mc1201Hierarchy h) {
+        if (node == null || (tag != Opcodes.H_INVOKEVIRTUAL && tag != Opcodes.H_INVOKESPECIAL) || hd.getOwner().equals(node.name)) return null;
+        if (packageOf(hd.getOwner()).equals(packageOf(node.name)) || !h.isSubclassOf(node.name, hd.getOwner())) return null;
+        if (i != 1 || !d.bsm.getOwner().equals("java/lang/invoke/LambdaMetafactory") || d.bsmArgs.length < 3) return null;
+        Type[] captured = Type.getArgumentTypes(d.desc);
+        Type receiver = null;
+        if (captured.length > 0) receiver = captured[0];
+        else if (d.bsmArgs[2] instanceof Type inst && inst.getSort() == Type.METHOD && inst.getArgumentTypes().length > 0) receiver = inst.getArgumentTypes()[0];
+        if (receiver == null || receiver.getSort() != Type.OBJECT) return null;
+        String r = receiver.getInternalName();
+        return r.equals(node.name) || h.isSubclassOf(r, node.name) ? node.name : null;
+    }
+
+    private static String packageOf(String internalName) {
+        int slash = internalName.lastIndexOf('/');
+        return slash < 0 ? "" : internalName.substring(0, slash);
+    }
+
+    /**
      * A handle whose call the tables rewrite in place (a {@code =args} constructor row: {@code BucketItem::new}) cannot name a helper: the handle goes to a
      * generated static method of the class that makes the call the handle stood for, and the normal rewrite then changes that call.
      */
-    private static org.objectweb.asm.Handle trampoline(Counts c, org.objectweb.asm.Handle hd, int tag) {
+    static org.objectweb.asm.Handle trampoline(Counts c, org.objectweb.asm.Handle hd, int tag, String receiver) {
         ClassNode node = c.current;
         Type[] args = Type.getArgumentTypes(hd.getDesc());
         Type ret = Type.getReturnType(hd.getDesc());
         boolean ctor = tag == Opcodes.H_NEWINVOKESPECIAL;
         boolean isStatic = tag == Opcodes.H_INVOKESTATIC;
         StringBuilder desc = new StringBuilder("(");
-        if (!ctor && !isStatic) desc.append('L').append(hd.getOwner()).append(';');
+        if (!ctor && !isStatic) desc.append('L').append(receiver != null ? receiver : hd.getOwner()).append(';');
         for (Type a : args) desc.append(a.getDescriptor());
         desc.append(')').append(ctor ? "L" + hd.getOwner() + ";" : ret.getDescriptor());
         String name = "lambda$mcc1201$" + (node.methods.size() + c.trampolines.size());
@@ -2043,6 +2077,9 @@ public final class Mc1201Migration {
             }
             MethodNode old = declared(node, b.oldName(), b.oldDesc());
             if (old == null || (old.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) != 0) continue;
+            // a private method overrides nothing: 1.20.1 never called it in place of the vanilla one (an override of a private vanilla method, such as
+            // AbstractWidget.updateTooltip, was widened by the mod's access transformer)
+            if ((old.access & Opcodes.ACC_PRIVATE) != 0) continue;
             if (isInterface && (old.access & Opcodes.ACC_PUBLIC) == 0) continue;
             if (b.ret() != null && (b.ret().startsWith("mark:") || b.ret().startsWith("self:"))) {
                 if (!h.mayInherit(node.name, b.owner())) continue;

@@ -164,25 +164,44 @@ public final class Round16Compat {
     }
 
     private static int damageProtection0(Iterable<net.minecraft.world.item.ItemStack> stacks, net.minecraft.world.damagesource.DamageSource source) {
+        if (stacks == null) return 0;
         net.minecraft.server.level.ServerLevel level = null;
         Entity attacker = source == null ? null : source.getEntity();
         if (attacker != null && attacker.level() instanceof net.minecraft.server.level.ServerLevel sl) level = sl;
-        if (attacker != null && attacker.level().isClientSide) return 0;
-        if (level == null) {
+        if (level == null && (attacker == null || !attacker.level().isClientSide)) {
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) level = server.overworld();
         }
-        if (level == null || stacks == null) return 0;
-        Entity victim = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        Entity victim = level == null ? null : net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
         org.apache.commons.lang3.mutable.MutableFloat total = new org.apache.commons.lang3.mutable.MutableFloat();
+        int legacyAndFallback = 0;
         for (net.minecraft.world.item.ItemStack stack : stacks) {
             if (stack == null || stack.isEmpty()) continue;
             for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> e
                     : stack.getEnchantments().entrySet()) {
-                e.getKey().value().modifyDamageProtection(level, e.getIntValue(), stack, victim, source, total);
+                var key = e.getKey().unwrapKey().orElse(null);
+                // a 1.20.1 mod's enchantment answers with its own getDamageProtection, as in 1.20.1
+                var legacy = key == null ? null : LegacyEnchantments.REGISTRY.get(key.location());
+                if (legacy != null) legacyAndFallback += legacy.getDamageProtection(e.getIntValue(), source);
+                else if (victim != null) e.getKey().value().modifyDamageProtection(level, e.getIntValue(), stack, victim, source, total);
+                else if (key != null) legacyAndFallback += vanillaProtection(key, e.getIntValue(), source);
             }
         }
-        return (int) total.floatValue();
+        return legacyAndFallback + (int) total.floatValue();
+    }
+
+    /** No level to evaluate enchantment data with (a client-side query): the vanilla protection enchantments by their 1.20.1 rules. */
+    private static int vanillaProtection(net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key, int level,
+            net.minecraft.world.damagesource.DamageSource source) {
+        if (source == null || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return 0;
+        if (key.equals(net.minecraft.world.item.enchantment.Enchantments.PROTECTION)) return level;
+        if (key.equals(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION) && source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)
+                || key.equals(net.minecraft.world.item.enchantment.Enchantments.BLAST_PROTECTION) && source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)
+                || key.equals(net.minecraft.world.item.enchantment.Enchantments.PROJECTILE_PROTECTION) && source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) {
+            return 2 * level;
+        }
+        if (key.equals(net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING) && source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) return 3 * level;
+        return 0;
     }
 
     /**

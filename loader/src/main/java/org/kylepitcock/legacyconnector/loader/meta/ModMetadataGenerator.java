@@ -43,6 +43,20 @@ public final class ModMetadataGenerator {
         return l == null || l.contains(target);
     }
 
+    private static volatile java.util.Map<String, String> hostedVersions;
+
+    /** The Minecraft version (source version, {@code LegacyVersion.id()}) of each legacy mod being loaded, by its modern id. */
+    public static void setHostedVersions(java.util.Map<String, String> versionsByModernId) {
+        hostedVersions = java.util.Map.copyOf(versionsByModernId);
+    }
+
+    /** The Minecraft version of the legacy build of {@code modernId} being loaded ({@code "1.16.5"}, ...), or {@code "-"} when none is (or nothing is known). */
+    public static String hostedVersionAnswer(String modernId) {
+        java.util.Map<String, String> h = hostedVersions;
+        String v = h == null ? null : h.get(modernId);
+        return v == null ? "-" : v;
+    }
+
     public static String entrypointName(LegacyModDecl decl) {
         return "legacyconnector/generated/" + decl.fmlId() + "/LegacyModEntrypoint";
     }

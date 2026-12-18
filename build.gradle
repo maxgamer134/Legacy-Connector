@@ -399,6 +399,8 @@ sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
 tasks.withType(Test).configureEach { useJUnitPlatform() }
 tasks.named('test', Test) {
     useJUnitPlatform { excludeTags 'actual-mod' }
+    // ModJarFilesTest opens a class-only translation through the union filesystem, which takes the JDK's private lookup as it does in the game
+    jvmArgs '--add-opens', 'java.base/java.lang.invoke=ALL-UNNAMED'
     // ShimClientTypesTest: ./gradlew test --tests '*ShimClientTypesTest' -Dshim.client.update=true rewrites tools/dev/shim-client-baseline.txt (shrinking only)
     if (System.getProperty('shim.client.update') != null) systemProperty 'shim.client.update', System.getProperty('shim.client.update')
     // GlslDriverTest.compilesWithTheDriver: ./gradlew test --tests '*GlslDriverTest' -PglslDir=<folder of name.vert/name.frag pairs> (hidden GL 3.2 core window)

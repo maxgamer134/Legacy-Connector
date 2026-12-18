@@ -74,6 +74,39 @@ public final class PatchouliBooks1201 {
         return out;
     }
 
+    /**
+     * The other way, for a Patchouli that reads a book's contents only from the mod's {@code data/} (Patchouli 1.16: {@code BookContents.findFiles}
+     * walks {@code data/<ns>/patchouli_books/<book>/<lang>/...} in the jar and has no resource-pack mode): a book of a newer jar that keeps its
+     * contents in {@code assets/} ({@code "use_resource_pack": true}) gets a copy of them in {@code data/} (a data file of the same path wins) and the
+     * flag cleared. The assets copies stay (other readers). Extension books ({@code "extend"}) are left alone.
+     */
+    public static Map<String, byte[]> toDataLayout(Map<String, byte[]> entries, DataConverter1201.Stats stats) {
+        Map<String, byte[]> out = null;
+        for (var e : entries.entrySet()) {
+            Matcher m = BOOK_JSON.matcher(e.getKey());
+            if (!m.matches()) continue;
+            JsonObject book = parse(e.getValue());
+            if (book == null || book.has("extend")) continue;
+            JsonElement flag = book.get("use_resource_pack");
+            if (flag == null || !flag.isJsonPrimitive() || !flag.getAsJsonPrimitive().isBoolean() || !flag.getAsBoolean()) continue;
+            if (out == null) out = new LinkedHashMap<>(entries);
+            String ns = m.group(1), name = m.group(2);
+            String assetPrefix = "assets/" + ns + "/patchouli_books/" + name + "/";
+            String dataPrefix = "data/" + ns + "/patchouli_books/" + name + "/";
+            int copied = 0;
+            for (String path : new ArrayList<>(out.keySet())) {
+                if (!path.startsWith(assetPrefix) || path.endsWith("/")) continue;
+                if (!CONTENT.matcher(path.substring(assetPrefix.length())).matches()) continue;
+                if (out.putIfAbsent(dataPrefix + path.substring(assetPrefix.length()), out.get(path)) == null) copied++;
+            }
+            book.remove("use_resource_pack");
+            out.put(e.getKey(), GSON.toJson(book).getBytes(StandardCharsets.UTF_8));
+            stats.add("patchouli_contents_to_data");
+            if (copied == 0) stats.add("patchouli_contents_none_in_assets");
+        }
+        return out == null ? entries : out;
+    }
+
     /** {@code use_resource_pack} set, the contents of {@code data/} moved to {@code assets/} (an assets file of the same path wins). */
     private static void resourcePack(Map<String, byte[]> out, String bookPath, String ns, String name, JsonObject book, DataConverter1201.Stats stats) {
         JsonElement flag = book.get("use_resource_pack");

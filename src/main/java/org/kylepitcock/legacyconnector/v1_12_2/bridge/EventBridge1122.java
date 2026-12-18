@@ -282,9 +282,9 @@ public final class EventBridge1122 {
             if (post(event)) e.setNewDamage(0);
             else e.setNewDamage(event.getAmount());
         });
-        // a mod's maxHurtResistantTime: the window after the hit (the modern hurt set it to 20 before this event)
-        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) ->
-                legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$applyHurtResistance(e.getEntity()));
+        // a mod's maxHurtResistantTime: the window a full hit starts (the modern hurt reads it only on that branch, as 1.12 set it)
+        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) -> e.getContainer().setPostAttackInvulnerabilityTicks(
+                legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$hurtWindow(e.getEntity(), e.getContainer().getPostAttackInvulnerabilityTicks())));
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDeathEvent.class)) return;
             var entity = living(e.getEntity());

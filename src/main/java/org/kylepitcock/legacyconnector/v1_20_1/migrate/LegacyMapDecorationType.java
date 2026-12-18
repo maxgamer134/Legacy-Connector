@@ -38,6 +38,8 @@ public enum LegacyMapDecorationType {
     /** The constant for a decoration holder (null for null; a data pack type without a legacy constant answers {@link #RED_X}). */
     public static LegacyMapDecorationType of(Holder<MapDecorationType> holder) {
         if (holder == null) return null;
+        LegacyMapDecorationType registered = MapDecorations1201.legacyType(holder);
+        if (registered != null) return registered;
         for (LegacyMapDecorationType t : values()) {
             try {
                 Holder<MapDecorationType> own = t.holder();
@@ -59,5 +61,15 @@ public enum LegacyMapDecorationType {
 
     public boolean hasMapColor() {
         return holder().value().mapColor() >= 0;
+    }
+
+    /** The map item's tint for this decoration (1.20.1: {@code getMapColor()}, -1 without one). */
+    public int getMapColor() {
+        return holder().value().mapColor();
+    }
+
+    /** Whether the map counts decorations of this type (1.20.1: {@code shouldTrackCount()}; 1.21.1: {@code MapDecorationType.trackCount}). */
+    public boolean shouldTrackCount() {
+        return holder().value().trackCount();
     }
 }

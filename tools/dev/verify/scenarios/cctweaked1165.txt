@@ -1,0 +1,20 @@
+# 1.16.5 client smoke test (CC: Tweaked from ATM 6): the mod loads (its screens' method references to Screen's protected addButton go through stage-D
+# trampolines that take the screen class as the receiver; they failed verification before), a computer places and its screen opens. Run quiet and off
+# the system drive, e.g.
+#   NOPERF=1 SEARCH_EXTRA=H:/legacyconnector-test-mods/<worktree>/test-mods-1165-client VERIFY_CLIENT_DIR=H:/legacyconnector-temp/<worktree>/verify-client \
+#     VERIFY_WORLD_TIMEOUT=1200 tools/dev/verify-client.sh cctweaked1165
+mods: 1.16.5 cc-tweaked-1.16.5
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+cmd /gamemode creative @s
+wait 40
+logabsent VerifyError
+logabsent Bad access to protected data
+expect [1-9][0-9]* :: String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.keySet().stream().filter(function(k){return k.getNamespace()=='computercraft';}).count())
+cmd /setblock -2 149 0 computercraft:computer_normal
+expect (?i)computer :: String(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(-2,149,0)).getBlock())
+useat -2 149 0
+wait 40
+expect (?i)computer :: mc.screen == null ? 'none' : String(mc.screen.getClass().getName())
+shot cctweaked1165-computer
+js mc.setScreen(null); "closed"

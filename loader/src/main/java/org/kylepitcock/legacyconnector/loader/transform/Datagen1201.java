@@ -961,6 +961,7 @@ final class Datagen1201 {
         if (cause == null) {
             cause = usesDatagenOnly(m, jar, datagenClasses);
             if (cause != null && buildsRunTimeObject(m, jar, datagenClasses)) cause = null;
+            if (cause != null && nullGuardedDatagen(m)) cause = null;
         }
         if (cause == null && datagenClasses.contains(owner.name)) cause = providerRecipeHelper(m);
         if (cause == null && datagenClasses.contains(owner.name)) cause = callsRemovedShellMember(owner, m, byName);
@@ -1001,6 +1002,24 @@ final class Datagen1201 {
         m.maxStack = 2;
         return cause;
     }
+
+    // --- ATM8 client gaps
+    /**
+     * A method that tests a data generation value for null before using it ({@code if (EXISTING_HELPER != null) ... else server resources}) is run-time
+     * code with an optional data generation branch: Immersive Engineering's multiblock template lookup reads the server's resources when no file helper
+     * is set. Emptied, it answered null and every player's login failed (pack client run 37).
+     */
+    static boolean nullGuardedDatagen(MethodNode m) {
+        for (AbstractInsnNode in : m.instructions) {
+            if (!(in instanceof FieldInsnNode f) || (f.getOpcode() != Opcodes.GETSTATIC && f.getOpcode() != Opcodes.GETFIELD)) continue;
+            if (!datagenType(Type.getType(f.desc))) continue;
+            AbstractInsnNode next = f.getNext();
+            while (next != null && next.getOpcode() < 0) next = next.getNext(); // labels, line numbers, frames
+            if (next != null && (next.getOpcode() == Opcodes.IFNULL || next.getOpcode() == Opcodes.IFNONNULL)) return true;
+        }
+        return false;
+    }
+    // --- END ATM8 client gaps
 
     /**
      * A method that makes and returns an object of a run-time class of the jar (a factory, a builder's {@code build()}) is run-time code, even when it

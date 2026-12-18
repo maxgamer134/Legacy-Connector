@@ -1,0 +1,28 @@
+# 1.16.5 HUD overlay (AppleSkin): Forge 36's ForgeIngameGui.left_height/right_height and render* flags were STATIC fields, Forge 40's are instance
+# fields of the gui; a 1.16 static access goes to IngameGui1165 (the game's bar heights, the vanilla layers' enabled state). Before, AppleSkin's food
+# overlay threw IncompatibleClassChangeError "Expected static field ForgeIngameGui1182.rightHeight" every frame. Survival, half a hunger bar, bread in
+# the hand: AppleSkin draws its saturation outline and the hunger the bread would restore over the vanilla food bar (the restored shanks come from
+# the old textures/gui/icons.png, which the layer puts back together from the 1.20.2+ HUD sprites: LegacyGuiIcons). Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=H:/legacyconnector-test-mods/<worktree>/test-mods-1165-client VERIFY_CLIENT_DIR=H:/legacyconnector-temp/<worktree>/verify-client \
+#     tools/dev/verify-client.sh appleskin1165
+mods: 1.16.5 appleskin-forge-mc1.16
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+cmd /difficulty easy
+cmd /gamerule naturalRegeneration false
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /give @s minecraft:bread 16
+slot 0
+wait 20
+js (function(){ var p=server.getPlayerList().getPlayers().get(0); p.getFoodData().setFoodLevel(9); p.getFoodData().setSaturation(4.0); return 'food set'; })()
+look 0 10
+wait 60
+expect ^appleskin$ :: String(Java.type('net.neoforged.fml.ModList').get().getModContainerById('appleskin').map(function(c){ return c.getModId(); }).orElse('missing'))
+expect ^food [5-9] heights [1-9][0-9]* [1-9][0-9]*$ :: 'food ' + mc.player.getFoodData().getFoodLevel() + ' heights ' + Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.gui.IngameGui1165').leftHeight() + ' ' + Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.gui.IngameGui1165').rightHeight()
+expect ^true$ :: String(Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.gui.IngameGui1165').renderFood())
+shot appleskin1165-hud
+logabsent Expected static field
+logabsent IncompatibleClassChangeError
+logabsent Failed to load texture: minecraft:textures/gui/icons.png
+logabsent An exception was thrown in the code of legacy 1.16.5 mod 'appleskin'

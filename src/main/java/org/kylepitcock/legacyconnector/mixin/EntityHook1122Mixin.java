@@ -40,4 +40,11 @@ public abstract class EntityHook1122Mixin {
         original.call(state, level, pos, entity);
         if (CoremodSitesMore1122.INSIDE_BLOCK.listed()) CoremodSitesMore1122.insideBlock(entity, pos);
     }
+
+    @Inject(method = "turn", at = @At("TAIL"), require = 0)
+    private void legacyconnector$coremodTurned(double yRot, double xRot, CallbackInfo ci) {
+        if (org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.TURN.listed()) {
+            org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.turned((Entity) (Object) this, yRot);
+        }
+    }
 }

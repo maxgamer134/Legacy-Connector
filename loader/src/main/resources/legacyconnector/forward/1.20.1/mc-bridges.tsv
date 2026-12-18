@@ -205,3 +205,4 @@ net/neoforged/fml/config/IConfigSpec	isCorrect	(Lcom/electronwill/nightconfig/co
 net/neoforged/fml/config/IConfigSpec	correct	(Lcom/electronwill/nightconfig/core/CommentedConfig;)I	correct	(Lcom/electronwill/nightconfig/core/CommentedConfig;)V	-	-	-
 # --- ATM 9 helper batch 3: Block.getBeaconColorMultiplier answers an ARGB Integer now (1.20.1: red, green, blue floats)
 net/minecraft/world/level/block/Block	getBeaconColorMultiplier	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)[F	getBeaconColorMultiplier	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Ljava/lang/Integer;	-	RemovedCalls1201.beaconColorInt	-
+net/minecraft/client/gui/components/AbstractWidget	updateTooltip	()V	updateTooltip	()V	-	mark:LegacyTooltipUpdater	-

@@ -122,6 +122,62 @@ class CallRewrites1201Test {
     }
 
     @Test
+    void aStemGrownTypeTestAsksTheHelper() {
+        String grown = "org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyStemGrownBlock";
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "isFruit", "(Ljava/lang/Object;)Z", null, null);
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        method.instructions.add(new TypeInsnNode(Opcodes.INSTANCEOF, grown));
+        method.instructions.add(new InsnNode(Opcodes.IRETURN));
+
+        assertEquals(1, CallRewrites1201.apply(node("example/Fruit", method)));
+
+        MethodInsnNode test = (MethodInsnNode) method.instructions.get(1);
+        assertEquals(Opcodes.INVOKESTATIC, test.getOpcode());
+        assertEquals("org/kylepitcock/legacyconnector/v1_20_1/migrate/Round10Compat", test.owner);
+        assertEquals("isStemGrown", test.name);
+        assertEquals("(Ljava/lang/Object;)Z", test.desc);
+    }
+
+    @Test
+    void aStemGrownFieldHoldsABlock() {
+        String block = "net/minecraft/world/level/block/Block";
+        String grown = "org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyStemGrownBlock";
+        String stem = "net/minecraft/world/level/block/StemBlock";
+        String owner = "example/StemRender";
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "(L" + block + ";)V", null, null);
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        TypeInsnNode cast = new TypeInsnNode(Opcodes.CHECKCAST, grown);
+        method.instructions.add(cast);
+        FieldInsnNode put = new FieldInsnNode(Opcodes.PUTFIELD, owner, "crop", "L" + grown + ";");
+        method.instructions.add(put);
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        FieldInsnNode get = new FieldInsnNode(Opcodes.GETFIELD, owner, "crop", "L" + grown + ";");
+        method.instructions.add(get);
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, grown, "getStem", "()L" + stem + ";", false));
+        method.instructions.add(new InsnNode(Opcodes.POP));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        method.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, owner, "crop", "L" + grown + ";"));
+        MethodInsnNode inherited = new MethodInsnNode(Opcodes.INVOKEVIRTUAL, grown, "defaultBlockState",
+                "()Lnet/minecraft/world/level/block/state/BlockState;", false);
+        method.instructions.add(inherited);
+        method.instructions.add(new InsnNode(Opcodes.POP));
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        ClassNode node = node(owner, method);
+        node.fields.add(new org.objectweb.asm.tree.FieldNode(Opcodes.ACC_PRIVATE, "crop", "L" + grown + ";", null, null));
+
+        assertTrue(CallRewrites1201.apply(node) > 0);
+
+        assertEquals("L" + block + ";", node.fields.get(0).desc);
+        assertEquals(block, cast.desc);
+        assertEquals("L" + block + ";", put.desc);
+        assertEquals("L" + block + ";", get.desc);
+        MethodInsnNode lookup = (MethodInsnNode) get.getNext();
+        assertEquals("stemOf", lookup.name);
+        assertEquals(block, inherited.owner);
+    }
+
+    @Test
     void amethystClusterIntegerDimensionsAreWidenedToFloat() {
         String properties = "net/minecraft/world/level/block/state/BlockBehaviour$Properties";
         MethodNode method = new MethodNode(

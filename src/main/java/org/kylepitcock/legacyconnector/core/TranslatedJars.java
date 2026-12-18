@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -57,7 +59,7 @@ public final class TranslatedJars {
     }
 
     /** Reads {@link Flags#OVERLAY_ORIGINALS} again (tests). */
-    static void forget() {
+    public static void forget() {
         originals = null;
         SERVED.clear();
     }
@@ -126,6 +128,145 @@ public final class TranslatedJars {
             else if (f.length == 4) names.put(f[2], f[3]);
         }
         return Map.copyOf(names);
+    }
+
+    /** As {@link #open(Path)}, as a {@link JarFile} ({@code new JarFile(file)} of legacy code). */
+    public static JarFile openJar(Path jar, boolean verify) throws IOException {
+        Path original = originalOf(jar);
+        return original == null ? new JarFile(jar.toFile(), verify) : new JoinedJar(jar, original, served(jar), verify);
+    }
+
+    private static volatile java.lang.reflect.Method unionViewMethod;
+
+    /**
+     * {@code jar} as a new filesystem: for a class-only translation the union the game reads the mod from (translated jar, then the files its
+     * original serves, renamed ones under their new names; the loader's {@code OverlayJars.fileSystem}), null for any other file. The caller
+     * owns it and may close it.
+     */
+    public static FileSystem unionView(Path jar) throws IOException {
+        Path original = originalOf(jar);
+        if (original == null) return null;
+        try {
+            java.lang.reflect.Method m = unionViewMethod;
+            if (m == null) {
+                m = Class.forName("org.kylepitcock.legacyconnector.loader.OverlayJars").getMethod("fileSystem", Path.class, Path.class);
+                unionViewMethod = m;
+            }
+            return (FileSystem) m.invoke(null, jar.toAbsolutePath().normalize(), original);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            if (e.getCause() instanceof IOException io) throw io;
+            throw new IOException("cannot open " + jar + " with the files of " + original, e.getCause());
+        } catch (ReflectiveOperationException | LinkageError e) {
+            throw new IOException("cannot open " + jar + " with the files of " + original, e);
+        }
+    }
+
+    /** The files of the original that the translated jar does not hold itself, read for {@link Joined} and {@link JoinedJar}. */
+    private static final class Served {
+        final ZipFile original;
+        final Map<String, String> names;
+
+        Served(Path original, Map<String, String> names) throws IOException {
+            this.original = new ZipFile(original.toFile());
+            this.names = names;
+        }
+
+        /** The original's entry for {@code name}, under that name (a renamed file gets a copy of the entry with the new name). */
+        ZipEntry entry(String name, boolean asJarEntry) {
+            String source = names.get(name);
+            ZipEntry there = source == null ? null : original.getEntry(source);
+            if (there == null) return null;
+            if (source.equals(name)) return asJarEntry ? new JarEntry(there) : there;
+            ZipEntry renamed = asJarEntry ? new JarEntry(name) : new ZipEntry(name);
+            renamed.setTime(there.getTime());
+            if (there.getSize() >= 0) renamed.setSize(there.getSize());
+            if (there.getCrc() >= 0) renamed.setCrc(there.getCrc());
+            return renamed;
+        }
+
+        InputStream stream(String name) throws IOException {
+            ZipEntry there = original.getEntry(names.get(name));
+            return there == null ? null : original.getInputStream(there);
+        }
+
+        /** {@code own}'s entries, then those of the original not shadowed by one of them. */
+        List<ZipEntry> all(Enumeration<? extends ZipEntry> own, java.util.function.Predicate<String> owned, boolean asJarEntry) {
+            List<ZipEntry> out = new ArrayList<>();
+            while (own.hasMoreElements()) out.add(own.nextElement());
+            for (String name : new java.util.TreeSet<>(names.keySet())) {
+                if (owned.test(name)) continue;
+                ZipEntry entry = entry(name, asJarEntry);
+                if (entry != null) out.add(entry);
+            }
+            return out;
+        }
+    }
+
+    /** {@link Joined} as a {@link JarFile}: entries of the original are {@link JarEntry}s, so {@code getJarEntry} works on them too. */
+    private static final class JoinedJar extends JarFile {
+        private final Served served;
+
+        JoinedJar(Path translated, Path original, Map<String, String> names, boolean verify) throws IOException {
+            super(translated.toFile(), verify);
+            try {
+                this.served = new Served(original, names);
+            } catch (IOException | RuntimeException e) {
+                super.close();
+                throw e;
+            }
+        }
+
+        private boolean own(String name) {
+            return super.getEntry(name) != null;
+        }
+
+        @Override
+        public ZipEntry getEntry(String name) {
+            ZipEntry own = super.getEntry(name);
+            if (own != null || !served.names.containsKey(name)) return own;
+            return served.entry(name, true);
+        }
+
+        @Override
+        public JarEntry getJarEntry(String name) {
+            return (JarEntry) getEntry(name);
+        }
+
+        @Override
+        public synchronized InputStream getInputStream(ZipEntry entry) throws IOException {
+            if (own(entry.getName()) || !served.names.containsKey(entry.getName())) return super.getInputStream(entry);
+            return served.stream(entry.getName());
+        }
+
+        private List<ZipEntry> all() {
+            return served.all(super.entries(), this::own, true);
+        }
+
+        @Override
+        public Enumeration<JarEntry> entries() {
+            List<JarEntry> out = new ArrayList<>();
+            for (ZipEntry e : all()) out.add(e instanceof JarEntry j ? j : new JarEntry(e));
+            return Collections.enumeration(out);
+        }
+
+        @Override
+        public Stream<JarEntry> stream() {
+            return Collections.list(entries()).stream();
+        }
+
+        @Override
+        public int size() {
+            return all().size();
+        }
+
+        @Override
+        public void close() throws IOException {
+            try {
+                super.close();
+            } finally {
+                served.original.close();
+            }
+        }
     }
 
     /** The translated jar with the listed files of its original, as one {@link ZipFile}: the translated jar's entries first. */

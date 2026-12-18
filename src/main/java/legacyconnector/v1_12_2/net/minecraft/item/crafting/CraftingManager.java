@@ -9,7 +9,7 @@ import org.kylepitcock.legacyconnector.v1_12_2.bridge.Registries1122;
 
 /** The recipe registry as 1.12 mods read it. */
 public class CraftingManager {
-    public static final RegistryNamespaced<ResourceLocation, IRecipe> REGISTRY = Registries1122.view(Registries1122.RECIPES, "air");
+    public static final RegistryNamespaced<ResourceLocation, IRecipe> REGISTRY = Registries1122.view(Registries1122.RECIPES, null);
 
     public static IRecipe getRecipe(ResourceLocation name) {
         return REGISTRY.getObject(name);

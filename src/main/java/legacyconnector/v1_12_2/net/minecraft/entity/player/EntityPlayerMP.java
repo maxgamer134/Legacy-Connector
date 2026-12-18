@@ -97,8 +97,9 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
         return player != null && player.isChangingDimension();
     }
 
+    /** 1.12's meaning: movement checks and fall damage leave a player alone while it is set (a mod's own teleports set it). */
     public static void mcc$set$invulnerableDimensionChange(EntityPlayerMP p, boolean v) {
-        // the modern flag is managed by the teleport itself
+        if (p.mcc$serverPlayer() instanceof org.kylepitcock.legacyconnector.mixin.ServerPlayerDimensionChangeAccess a) a.legacyconnector$setChangingDimension(v);
     }
 
     public static int mcc$get$ping(EntityPlayerMP p) {

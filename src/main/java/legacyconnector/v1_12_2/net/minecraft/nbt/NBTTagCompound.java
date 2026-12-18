@@ -51,6 +51,20 @@ public class NBTTagCompound extends NBTBase {
     public Map<String, NBTBase> tagMap;
 
     /** A live view of the compound as 1.12's key-to-tag map: reads and writes go to the tag. */
+    /** 1.12's equals compared the tag maps, a place coremods replaced (CoremodSitesGame1122b.TAG_MAPS_EQUAL). */
+    @Override
+    public boolean equals(Object o) {
+        if (super.equals(o)) return true;
+        if (!(o instanceof NBTTagCompound other) || !org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122b.TAG_MAPS_EQUAL.listed()) return false;
+        Boolean hooked = org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122b.tagMapsEqual(mcc$get$tagMap(this), mcc$get$tagMap(other));
+        return hooked != null && hooked;
+    }
+
+    @Override
+    public int hashCode() {
+        return super.hashCode();
+    }
+
     public static Map<String, NBTBase> mcc$get$tagMap(NBTTagCompound c) {
         return new java.util.AbstractMap<String, NBTBase>() {
             @Override

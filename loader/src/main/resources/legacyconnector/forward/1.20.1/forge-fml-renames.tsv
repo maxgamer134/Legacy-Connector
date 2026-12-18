@@ -22,3 +22,4 @@ net/minecraftforge/fml/event/lifecycle/InterModEnqueueEvent	net/neoforged/fml/ev
 net/minecraftforge/fml/event/lifecycle/InterModProcessEvent	net/neoforged/fml/event/lifecycle/InterModProcessEvent
 net/minecraftforge/fml/event/lifecycle/ModLifecycleEvent	net/neoforged/fml/event/lifecycle/ModLifecycleEvent
 net/minecraftforge/fml/event/lifecycle/ParallelDispatchEvent	net/neoforged/fml/event/lifecycle/ParallelDispatchEvent
+net/minecraftforge/fml/LoadingFailedException	net/neoforged/fml/ModLoadingException

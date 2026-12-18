@@ -151,6 +151,11 @@ public final class Legacy1122BlockCore {
     private static final ThreadLocal<boolean[]> IN_LEGACY_HARDNESS = ThreadLocal.withInitial(() -> new boolean[1]);
 
     Legacy1122BlockCore(Legacy1122Block host, Block legacy) {
+        this(host, legacy, true);
+    }
+
+    /** @param initial false for a core published again by {@link #rebindAll} (the host's states are registered already) */
+    private Legacy1122BlockCore(Legacy1122Block host, Block legacy, boolean initial) {
         this.host = host;
         this.block = (net.minecraft.world.level.block.Block) host;
         this.legacy = legacy;
@@ -234,7 +239,85 @@ public final class Legacy1122BlockCore {
         this.entityDestroy = overrides(legacy, "canEntityDestroy", S, A, P, E);
         this.pathNode = overrides(legacy, "getAiPathNodeType", S, A, P) || overrides(legacy, "getAiPathNodeType", S, A, P, legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving.class)
                 || legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockDoor || legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockFenceGate;
+        if (!initial) return;
         host.mcc$registerDefaultState(host.mcc$synced(block.getStateDefinition().any().setValue(META, 0)));
+        synchronized (BY_LEGACY) {
+            BY_LEGACY.computeIfAbsent(legacy, k -> new java.util.ArrayList<>(1)).add(host);
+        }
+    }
+
+    // ------------------------------------------------------------------ registry overrides
+
+    /** The hosts running each legacy block (a base block and its siblings): a registry override rebinds them all at once. */
+    private static final java.util.Map<Block, java.util.List<Legacy1122Block>> BY_LEGACY = new java.util.IdentityHashMap<>();
+
+    /**
+     * A registry override (1.12's ForgeRegistry: a later registration under a taken name replaces the entry) put {@code replacement} where
+     * {@code original} was: every host running the original publishes a core of the replacement (its overrides read again from its class).
+     * The modern blocks, their states and ids stay as they are. Answers the hosts, empty when no host runs the original.
+     */
+    public static java.util.List<Legacy1122Block> rebindAll(Block original, Block replacement) {
+        java.util.List<Legacy1122Block> hosts;
+        synchronized (BY_LEGACY) {
+            if (original == replacement) return java.util.List.of();
+            hosts = BY_LEGACY.remove(original);
+            if (hosts == null) return java.util.List.of();
+            BY_LEGACY.computeIfAbsent(replacement, k -> new java.util.ArrayList<>(hosts.size())).addAll(hosts);
+        }
+        for (Legacy1122Block host : hosts) host.mcc$setCore(new Legacy1122BlockCore(host, replacement, false));
+        return hosts;
+    }
+
+    /** The hosts running {@code legacy}; empty for a block no host runs. */
+    public static java.util.List<Legacy1122Block> hostsOf(Block legacy) {
+        synchronized (BY_LEGACY) {
+            var hosts = BY_LEGACY.get(legacy);
+            return hosts == null ? java.util.List.of() : new java.util.ArrayList<>(hosts);
+        }
+    }
+
+    /**
+     * After {@link #rebindAll}: writes what the replacement's constructor set (sound, hardness, resistance, slipperiness, light) into the modern
+     * blocks and their states, and once the registries are frozen builds the states' caches again from the replacement's answers.
+     */
+    public static void refreshSwapped(java.util.List<Legacy1122Block> hosts) {
+        boolean cachesBuilt = ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK).frozen;
+        for (Legacy1122Block host : hosts) {
+            Legacy1122BlockCore core = host.mcc$core();
+            try {
+                core.refreshProperties();
+                if (cachesBuilt) for (BlockState state : core.block.getStateDefinition().getPossibleStates()) state.initCache();
+            } catch (RuntimeException | LinkageError e) {
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Blocks").warn("Registry override of {}: its properties could not be read",
+                        core.legacy.getClass().getName(), e);
+            }
+        }
+    }
+
+    /** The properties the registration read from the legacy block (BlockBridge1122.register), read again from the one now behind the host. */
+    private void refreshProperties() {
+        var properties = block.properties();
+        var legacySound = legacy.getSoundType();
+        if (legacySound != null) {
+            var sound = legacySound.mcc$toModern();
+            block.soundType = sound;
+            properties.soundType = sound;
+        }
+        float hardness = legacy.mcc$hardness();
+        float destroy = hardness < 0 ? -1.0F : hardness;
+        // 1.12 kept three times the setResistance value and divided by five when an explosion asked (as at registration)
+        float resistance = hardness < 0 ? 3600000.0F : legacy.mcc$resistance() / 5.0F;
+        block.explosionResistance = resistance;
+        properties.explosionResistance = resistance;
+        block.friction = legacy.slipperiness;
+        properties.friction = legacy.slipperiness;
+        properties.destroyTime = destroy;
+        int light = Math.min(15, Math.max(0, legacy.mcc$light()));
+        properties.lightEmission = s -> light;
+        for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+            state.destroySpeed = destroy;
+            state.lightEmission = light;
+        }
     }
 
     /**

@@ -951,6 +951,14 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             org.kylepitcock.legacyconnector.loader.meta.ModMetadataGenerator.setLoadedMods(legacy.stream()
                     .filter(j -> skipReason(j) == null && LibraryBridges.replacing(j, bridges) == null && LibraryBridges.obsoleteReason(j) == null)
                     .flatMap(j -> j.mods.stream()).map(LegacyModDecl::fmlId).toList());
+            // which era's build of a library is hosted (a Patchouli book goes where the Patchouli that reads it looks: DataConverter1201)
+            Map<String, String> hostedVersions = new java.util.HashMap<>();
+            for (LegacyJar j : legacy) {
+                if (skipReason(j) != null || LibraryBridges.replacing(j, bridges) != null || LibraryBridges.obsoleteReason(j) != null) continue;
+                String v = (j.sourceVersion != null ? j.sourceVersion : j.version).id();
+                for (LegacyModDecl d : j.mods) hostedVersions.putIfAbsent(d.modernId(), v);
+            }
+            org.kylepitcock.legacyconnector.loader.meta.ModMetadataGenerator.setHostedVersions(hostedVersions);
             Map<LegacyJar, String> outcomes = new LinkedHashMap<>();
             // the translation-time audits run beside the translations (a big pack's audits took seconds of this thread, one jar after the
             // other); their text joins each jar's outcome once every jar is translated, in the same place of the report as before
@@ -1025,6 +1033,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 case "peer" -> peerAnswers.answer(q);
                 case "native-info", "native-presence", "native-libpkg" -> org.kylepitcock.legacyconnector.loader.transform.NativeClasses1201.answer(kind, q);
                 case "loaded-mod" -> String.valueOf(org.kylepitcock.legacyconnector.loader.meta.ModMetadataGenerator.loadedAnswer(q));
+                case "hosted-version" -> org.kylepitcock.legacyconnector.loader.meta.ModMetadataGenerator.hostedVersionAnswer(q);
                 case "native-assets" -> LibraryBridges.nativeAssetsAnswer(q);
                 case "runtime-provider" -> org.kylepitcock.legacyconnector.loader.transform.RuntimeProviders1201.answer(q);
                 default -> null;

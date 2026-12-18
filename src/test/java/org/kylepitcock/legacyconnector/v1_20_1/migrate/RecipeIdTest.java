@@ -45,6 +45,24 @@ class RecipeIdTest {
         org.junit.jupiter.api.Assertions.assertTrue(other == null || other.equals(RecipeCompat.UNKNOWN_ID), String.valueOf(other));
     }
 
+    /** The manager's id of a recipe, by identity, from an index that follows the manager's recipes when they are replaced (a reload). */
+    @Test
+    void theIndexedIdFollowsTheManagersRecipes() {
+        ShapelessRecipe first = recipe();
+        ShapelessRecipe second = recipe();
+        ResourceLocation a = ResourceLocation.fromNamespaceAndPath("somemod", "a");
+        ResourceLocation b = ResourceLocation.fromNamespaceAndPath("somemod", "b");
+        RecipeManager manager = new RecipeManager(net.minecraft.data.registries.VanillaRegistries.createLookup());
+        manager.replaceRecipes(java.util.List.of(new net.minecraft.world.item.crafting.RecipeHolder<>(a, first)));
+        assertEquals(a, RecipeCompat.indexedId(manager, first));
+        assertNull(RecipeCompat.indexedId(manager, second), "identity, not equal contents");
+        manager.replaceRecipes(java.util.List.of(new net.minecraft.world.item.crafting.RecipeHolder<>(b, second),
+                new net.minecraft.world.item.crafting.RecipeHolder<>(a, first)));
+        assertEquals(b, RecipeCompat.indexedId(manager, second), "a reload is seen");
+        assertEquals(a, RecipeCompat.indexedId(manager, first));
+        assertNull(RecipeCompat.indexedId(null, first));
+    }
+
     @Test
     void aNullKeyInTheRecipeMapTakesTheRecipesOwnIdOrIsLeftOut() {
         ShapelessRecipe named = recipe();

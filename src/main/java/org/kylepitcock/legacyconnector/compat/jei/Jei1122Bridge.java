@@ -940,6 +940,25 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
             }
             return out;
         }
+
+        /** JEI 4 told a recipe's wrapper of a mouse click in the recipe (its {@code handleClick}, with the recipe-relative position and button). */
+        @Override
+        @SuppressWarnings({"deprecation", "removal"})
+        public boolean handleInput(Recipe recipe, double mouseX, double mouseY, com.mojang.blaze3d.platform.InputConstants.Key input) {
+            if (input.getType() != com.mojang.blaze3d.platform.InputConstants.Type.MOUSE) return false;
+            legacyconnector.v1_12_2.net.minecraft.client.Minecraft mc;
+            try {
+                mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+            } catch (RuntimeException | LinkageError e) {
+                mc = null; // no game client (tests): the wrapper still hears the click
+            }
+            try {
+                return recipe.wrapper().handleClick(mc, (int) mouseX, (int) mouseY, input.getValue());
+            } catch (RuntimeException | LinkageError e) {
+                if (FAILED.add(recipe.wrapper().getClass())) LOG.debug("1.12.2 JEI click in {} failed: {}", uid, e.toString());
+                return false;
+            }
+        }
     }
 
     // ------------------------------------------------------------------ ingredients and slots

@@ -1947,8 +1947,11 @@ public final class Forge1201Transformer {
         if (jarJarMeta != null && !droppedNested.isEmpty()) {   // nested jars dropped for their installed native build leave the metadata too
             outResources.put("META-INF/jarjar/metadata.json", jarJarMetadata(new String(jarJarMeta, StandardCharsets.UTF_8), droppedNested).getBytes(StandardCharsets.UTF_8));
         }
-        if (org.kylepitcock.legacyconnector.loader.transform.compat.WthitPlugins1201.dropManifests(outResources))
-            result.notes.add("WTHIT plugin manifest left out: the native 1.21.1 WTHIT is installed and the plugin is written against the 1.20.1 WTHIT API");
+        var wthit = org.kylepitcock.legacyconnector.loader.transform.compat.WthitPlugins1201.dropFailingPlugins(outResources, outClasses);
+        if (wthit.changed()) {
+            result.notes.add("WTHIT plugin(s) left out, they use 1.20.1 WTHIT API the installed native WTHIT lacks (" + wthit.kept() + " kept): "
+                    + String.join(", ", wthit.dropped()));
+        }
         if (coremodsConverted > 0) result.notes.add("JavaScript coremods: " + coremodsConverted + " script(s) use NeoForge's ASMAPI, NeoForge class names and Mojang member names");
         if (!plan.isEmpty()) {
             outResources = new LinkedHashMap<>(plan.rewriteResources(sbsVersion(), outResources));
@@ -2028,6 +2031,9 @@ public final class Forge1201Transformer {
             byte[] registryTypes = RegistryTypes1182.scan(outClasses.values());
             if (registryTypes != null) outResources.put(RegistryTypes1182.RESOURCE, registryTypes);
         }
+        // subclasses of 1.20.1's MapDecoration (now the layer's LegacyMapDecoration): the runtime registers a map decoration type for each
+        byte[] mapDecorations = MapDecorations1201.scan(outClasses.values());
+        if (mapDecorations != null) outResources.put(MapDecorations1201.RESOURCE, mapDecorations);
         // a 1.19.2 jar (forward stage C; per jar, sourceOf/useSourceOf): its data and resource formats to 1.20.1's first (Data1192), then the 1.20.1 conversion below
         if (ForwardStage.chainFrom(source).contains(ForwardStage.C_1192)) {
             DataConverter1201.Stats stats1192 = new DataConverter1201.Stats();

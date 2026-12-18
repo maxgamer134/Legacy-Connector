@@ -13,6 +13,7 @@ public class EntityXPOrb extends Entity {
     @Deprecated
     public int xpOrbAge;
     private int mcc$localValue;
+    private int mcc$localDelay;
 
     public EntityXPOrb(World world, double x, double y, double z, int expValue) {
         super(world);
@@ -65,10 +66,12 @@ public class EntityXPOrb extends Entity {
     }
 
     public static int mcc$get$delayBeforeCanPickup(EntityXPOrb e) {
-        return 0;
+        return e.mcc$orb() instanceof org.kylepitcock.legacyconnector.v1_12_2.entity.XpOrbDelay1122 d ? d.legacyconnector$pickupDelay() : e.mcc$localDelay;
     }
 
     public static void mcc$set$delayBeforeCanPickup(EntityXPOrb e, int v) {
+        if (e.mcc$orb() instanceof org.kylepitcock.legacyconnector.v1_12_2.entity.XpOrbDelay1122 d) d.legacyconnector$setPickupDelay(v);
+        else e.mcc$localDelay = v;
     }
 
     public static int mcc$get$xpOrbAge(EntityXPOrb e) {

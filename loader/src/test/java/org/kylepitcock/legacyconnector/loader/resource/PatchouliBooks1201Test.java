@@ -118,37 +118,97 @@ class PatchouliBooks1201Test {
         assertEquals(1, stats.counts.get("patchouli_extension_dropped"));
     }
 
-    @Test
-    void theWholeDataConversionRunsItForTheNativePatchouli() {
-        var before = DataConverter1201.nativeBuild;
-        DataConverter1201.nativeBuild = "patchouli"::equals;
+    // ---- which layout, by the Patchouli that will read the book (DataConverter1201.patchouliReader) ----
+
+    private static final String BOOK = "data/mymod/patchouli_books/manual/book.json";
+    private static final String DATA_ENTRY = "data/mymod/patchouli_books/manual/en_us/entries/start.json";
+    private static final String ASSET_ENTRY = "assets/mymod/patchouli_books/manual/en_us/entries/start.json";
+
+    /** A book in the pre-1.20 layout (contents in data/), as 1.16 to 1.19.2 jars ship it. */
+    private static Map<String, byte[]> dataBook() {
+        Map<String, byte[]> jar = new LinkedHashMap<>();
+        jar.put(BOOK, b("{\"name\":\"Manual\"}"));
+        jar.put(DATA_ENTRY, b("{\"category\":\"mymod:basics\",\"pages\":[]}"));
+        return jar;
+    }
+
+    /** A book in the 1.20 layout (use_resource_pack, contents in assets/), as 1.20.1 jars ship it. */
+    private static Map<String, byte[]> assetsBook() {
+        Map<String, byte[]> jar = new LinkedHashMap<>();
+        jar.put(BOOK, b("{\"name\":\"Manual\",\"use_resource_pack\":true}"));
+        jar.put(ASSET_ENTRY, b("{\"category\":\"mymod:basics\",\"pages\":[]}"));
+        return jar;
+    }
+
+    /** Converts with the native Patchouli installed or not and a hosted Patchouli of {@code hosted} ("-": none). */
+    private static Map<String, byte[]> convert(Map<String, byte[]> jar, boolean nativeInstalled, String hosted) {
+        var beforeNative = DataConverter1201.nativeBuild;
+        var beforeHosted = DataConverter1201.hostedVersion;
+        DataConverter1201.nativeBuild = id -> nativeInstalled && id.equals("patchouli");
+        DataConverter1201.hostedVersion = id -> id.equals("patchouli") ? hosted : "-";
         try {
-            Map<String, byte[]> jar = new LinkedHashMap<>();
-            jar.put("data/mymod/patchouli_books/manual/book.json", b("{\"name\":\"Manual\"}"));
-            jar.put("data/mymod/patchouli_books/manual/en_us/entries/start.json", b("{\"category\":\"mymod:basics\",\"pages\":[]}"));
-            Map<String, byte[]> out = DataConverter1201.convertAll(jar, new DataConverter1201.Stats());
-            assertTrue(json(out, "data/mymod/patchouli_books/manual/book.json").get("use_resource_pack").getAsBoolean());
-            assertTrue(out.containsKey("assets/mymod/patchouli_books/manual/en_us/entries/start.json"));
-            assertFalse(out.containsKey("data/mymod/patchouli_books/manual/en_us/entries/start.json"));
+            return DataConverter1201.convertAll(jar, new DataConverter1201.Stats());
         } finally {
-            DataConverter1201.nativeBuild = before;
+            DataConverter1201.nativeBuild = beforeNative;
+            DataConverter1201.hostedVersion = beforeHosted;
         }
     }
 
+    private static void assertAssetsLayout(Map<String, byte[]> out) {
+        assertTrue(json(out, BOOK).get("use_resource_pack").getAsBoolean());
+        assertTrue(out.containsKey(ASSET_ENTRY));
+        assertFalse(out.containsKey(DATA_ENTRY));
+    }
+
+    private static void assertDataLayout(Map<String, byte[]> out) {
+        assertFalse(json(out, BOOK).has("use_resource_pack"));
+        assertTrue(out.containsKey(DATA_ENTRY));
+    }
+
     @Test
-    void aHostedLegacyPatchouliKeepsTheBookWhereItReadsIt() {
-        var before = DataConverter1201.nativeBuild;
-        DataConverter1201.nativeBuild = id -> false;
-        try {
-            Map<String, byte[]> jar = new LinkedHashMap<>();
-            jar.put("data/mymod/patchouli_books/manual/book.json", b("{\"name\":\"Manual\"}"));
-            jar.put("data/mymod/patchouli_books/manual/en_us/entries/start.json", b("{\"category\":\"mymod:basics\",\"pages\":[]}"));
-            Map<String, byte[]> out = DataConverter1201.convertAll(jar, new DataConverter1201.Stats());
-            assertFalse(json(out, "data/mymod/patchouli_books/manual/book.json").has("use_resource_pack"));
-            assertTrue(out.containsKey("data/mymod/patchouli_books/manual/en_us/entries/start.json"));
-            assertFalse(out.containsKey("assets/mymod/patchouli_books/manual/en_us/entries/start.json"));
-        } finally {
-            DataConverter1201.nativeBuild = before;
-        }
+    void theNativePatchouliGetsTheAssetsLayout() {
+        // native wins over a hosted build of any era (it is the one that loads)
+        assertAssetsLayout(convert(dataBook(), true, "-"));
+        assertAssetsLayout(convert(dataBook(), true, "1.16.5"));
+    }
+
+    @Test
+    void aHostedPatchouliOfTheBooksOwnEraReadsItAsItIs() {
+        // a 1.16 book read by the hosted 1.16 Patchouli (data/ in the jar)
+        Map<String, byte[]> out = convert(dataBook(), false, "1.16.5");
+        assertDataLayout(out);
+        assertFalse(out.containsKey(ASSET_ENTRY));
+        // a 1.20.1 book read by the hosted 1.20.1 Patchouli (assets/)
+        assertAssetsLayout(convert(assetsBook(), false, "1.20.1"));
+    }
+
+    @Test
+    void aNewerHostedPatchouliGetsTheLayoutItReads() {
+        // a 1.18.2 jar's data/ book read by a hosted 1.20.1 Patchouli: moved to assets/ (1.20 reads nothing else)
+        assertAssetsLayout(convert(dataBook(), false, "1.20.1"));
+        // a 1.16 jar's data/ book read by a hosted 1.18.2 Patchouli: 1.17 to 1.19.2 still read data/ in the jar, the book is left as it is
+        Map<String, byte[]> out = convert(dataBook(), false, "1.18.2");
+        assertDataLayout(out);
+        assertFalse(out.containsKey(ASSET_ENTRY));
+    }
+
+    @Test
+    void anOlderHostedPatchouliGetsTheContentsBackInData() {
+        // a 1.20.1 jar's assets/ book read by a hosted 1.16 Patchouli (data/ only): the contents are copied to data/ and the flag goes
+        Map<String, byte[]> out = convert(assetsBook(), false, "1.16.5");
+        assertDataLayout(out);
+        assertTrue(out.containsKey(ASSET_ENTRY), "the assets copy stays");
+        // read by a hosted 1.18.2 Patchouli: it reads assets/ with the flag, nothing changes
+        Map<String, byte[]> both = assetsBook();
+        Map<String, byte[]> kept = convert(both, false, "1.18.2");
+        assertTrue(json(kept, BOOK).get("use_resource_pack").getAsBoolean());
+        assertFalse(kept.containsKey(DATA_ENTRY));
+    }
+
+    @Test
+    void withoutAnyPatchouliTheBookIsLeftAlone() {
+        Map<String, byte[]> out = convert(dataBook(), false, "-");
+        assertDataLayout(out);
+        assertFalse(out.containsKey(ASSET_ENTRY));
     }
 }

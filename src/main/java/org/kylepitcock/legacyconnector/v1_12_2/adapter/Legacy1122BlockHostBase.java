@@ -48,6 +48,9 @@ public interface Legacy1122BlockHostBase {
     /** The logic of this block; null only while the block is being constructed. */
     Legacy1122BlockCore mcc$core();
 
+    /** Publishes another logic for this block (a registry override put another legacy block behind it). */
+    void mcc$setCore(Legacy1122BlockCore core);
+
     /** {@code Block.registerDefaultState}. */
     void mcc$registerDefaultState(BlockState state);
 
