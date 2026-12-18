@@ -10,9 +10,11 @@ public final class RenderShift1122 {
     /**
      * Mods whose world-last drawing uses positions their own shifted deep-layer generation pass recorded (legacy y, floor at 0). The
      * layer cannot tell those from world positions (both are plain numbers), and almost every mod draws world positions there (entities,
-     * tile entities, particles, the camera), so none by default; a compatibility patch may name one.
+     * tile entities, particles, the camera), so none by default; a compatibility patch may name one
+     * (mod-specific: {@code compat/mods/customoregen}).
      */
-    public static volatile java.util.function.Predicate<String> generationSpaceDrawing = modId -> false;
+    public static volatile java.util.function.Predicate<String> generationSpaceDrawing =
+            org.kylepitcock.legacyconnector.compat.mods.customoregen.GenerationSpaceDrawing::drawsGenerationCoordinates;
 
     private RenderShift1122() {}
 

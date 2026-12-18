@@ -1,6 +1,7 @@
 package org.kylepitcock.legacyconnector.v1_12_2.client;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -16,5 +17,11 @@ class RenderShift1122Test {
     void modWithoutShiftedGeneratorIsNeverMoved() {
         assertFalse(RenderShift1122.shiftsWorldLast("embers", false));
         assertFalse(RenderShift1122.shiftsWorldLast(null, true));
+    }
+
+    @Test
+    void customOreGenWireframesMoveDown() {
+        assertTrue(RenderShift1122.shiftsWorldLast("CustomOreGen", true));
+        assertFalse(RenderShift1122.shiftsWorldLast("CustomOreGen", false));
     }
 }
