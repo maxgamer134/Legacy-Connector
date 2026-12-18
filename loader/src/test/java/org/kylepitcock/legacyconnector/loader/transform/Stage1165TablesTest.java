@@ -59,6 +59,119 @@ class Stage1165TablesTest {
         });
     }
 
+    /** A hand-curated class row wins over the generated row for the same 1.16 class, even when the generated one stands below it. */
+    @Test
+    void handClassRowsWinOverGeneratedOnes() {
+        Mc1201Tables t = Mc1201Tables.load(ForwardStage.A1_1165);
+        assertEquals("org/kylepitcock/legacyconnector/v1_16_5/migrate/AlphaStateShard1165", t.classes.get("net/minecraft/client/renderer/RenderStateShard$AlphaStateShard"));
+        assertEquals("org/kylepitcock/legacyconnector/v1_16_5/migrate/TickableBlockEntity1165", t.classes.get("net/minecraft/world/level/block/entity/TickableBlockEntity"));
+    }
+
+    /** The wide rows of 2026-12-17: option fields, level and AI reshapes, the scheduled tick stand-ins and the dimension type keys, over the whole chain. */
+    @Test
+    void wideRowsCompose() {
+        Mc1201Tables t = Mc1201Tables.forSource("1.16.5");
+        String options = "org/kylepitcock/legacyconnector/v1_16_5/client/Options1165";
+        assertEquals(options, t.calls.get("net/minecraft/client/Options.$get$renderDistance()I").helper());
+        assertEquals("setFov", t.calls.get("net/minecraft/client/Options.$set$fov(D)V").helperName());
+        assertEquals("withUnderlined", t.calls.get("net/minecraft/network/chat/Style.setUnderlined(Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Style;").helperName());
+        assertEquals("=args", t.calls.get("net/minecraft/world/entity/ai/goal/TemptGoal.<init>(Lnet/minecraft/world/entity/PathfinderMob;DZLnet/minecraft/world/item/crafting/Ingredient;)V").helper());
+        assertEquals("net/minecraft/server/packs/resources/ReloadableResourceManager", t.classes.get("net/minecraft/server/packs/resources/SimpleReloadableResourceManager"));
+        assertEquals("org/kylepitcock/legacyconnector/v1_16_5/client/NarratorChatListener1165", t.classes.get("net/minecraft/client/gui/chat/NarratorChatListener"));
+        String ticks = "org/kylepitcock/legacyconnector/v1_17_1/migrate/ServerTickList1171";
+        assertEquals(ticks, t.classes.get("net/minecraft/world/level/ServerTickList"));
+        assertEquals("serverBlockTicks", t.calls.get("net/minecraft/server/level/ServerLevel.getBlockTicks()L" + ticks + ";").helperName());
+        assertEquals("net/minecraft/world/level/dimension/BuiltinDimensionTypes.OVERWORLD",
+                t.fields.get("net/minecraft/world/level/dimension/DimensionType.OVERWORLD_LOCATION:Lnet/minecraft/resources/ResourceKey;").newName());
+        assertEquals("NO_CREATIVE_OR_SPECTATOR", t.fields.get("net/minecraft/world/entity/EntitySelector.ATTACK_ALLOWED:Ljava/util/function/Predicate;").newName());
+    }
+
+    @Test
+    void blockAndItemMembersCompose() {
+        Mc1201Tables t = Mc1201Tables.forSource("1.16.5");
+        String state = "net/minecraft/world/level/block/state/BlockState";
+        String blocks = "org/kylepitcock/legacyconnector/v1_16_5/migrate/Blocks1165";
+        assertEquals(blocks, t.calls.get(state + ".getExpDrop(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;II)I").helper());
+        assertEquals("canBeReplacedByLeaves", t.calls.get(state + ".canBeReplacedByLeaves(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z").helperName());
+        assertEquals("onCaughtFire", t.calls.get(state + ".catchFire(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;"
+                + "Lnet/minecraft/world/entity/LivingEntity;)V").helperName());
+        String block = "net/minecraft/world/level/block/Block";
+        String expDrop = block + ".getExpDrop(L" + state + ";Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;II)I";
+        assertEquals("expDrop", t.calls.get(expDrop).helperName());
+        assertEquals("expDropDefault", t.calls.get(expDrop + "@special").helperName());
+        assertEquals("=args", t.calls.get(block + ".spawnAfterBreak(L" + state + ";Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;"
+                + "Lnet/minecraft/world/item/ItemStack;)V@special").helper());
+        assertEquals("org/kylepitcock/legacyconnector/v1_16_5/migrate/Items1165",
+                t.calls.get("net/minecraft/world/item/ItemStack.isShield(Lnet/minecraft/world/entity/LivingEntity;)Z").helper());
+        assertEquals("level", t.calls.get("net/minecraft/world/level/BaseSpawner.getLevel()Lnet/minecraft/world/level/Level;").helperName());
+        assertTrue(t.bridges.stream().anyMatch(b -> b.owner().equals(block) && b.oldName().equals("catchFire") && b.newName().equals("onCaughtFire")));
+        assertEquals("org/kylepitcock/legacyconnector/v1_16_5/migrate/Items1165.random",
+                t.fields.get("net/minecraft/world/item/Item.random:Ljava/util/Random;").post());
+    }
+
+    @Test
+    void otherMinecraftMembersCompose() {
+        Mc1201Tables t = Mc1201Tables.forSource("1.16.5");
+        String menu = "net/minecraft/world/inventory/AbstractContainerMenu";
+        assertEquals("=args", t.calls.get(menu + ".setItem(ILnet/minecraft/world/item/ItemStack;)V").helper());
+        assertTrue(t.bridges.stream().anyMatch(b -> b.owner().equals(menu) && b.oldName().equals("setItem") && b.newDesc().equals("(IILnet/minecraft/world/item/ItemStack;)V")
+                && b.args().equals(List.of("org/kylepitcock/legacyconnector/v1_16_5/migrate/Menus1165.slotWithState@this+0+1", "2"))));
+        String bucket = "net/minecraft/world/item/BucketItem";
+        assertEquals("=args", t.calls.get(bucket + ".checkExtraContent(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/BlockPos;)V").helper());
+        assertTrue(t.bridges.stream().anyMatch(b -> b.owner().equals(bucket) && b.oldName().equals("checkExtraContent") && b.args().equals(List.of("1", "2", "3"))));
+        assertEquals("org/kylepitcock/legacyconnector/v1_16_5/migrate/FishBucketItem1165", t.classes.get("net/minecraft/world/item/FishBucketItem"));
+        assertEquals("changedDurability", t.calls.get("net/minecraft/advancements/critereon/ItemDurabilityTrigger$TriggerInstance.changedDurability("
+                + "Lnet/minecraft/advancements/critereon/ContextAwarePredicate;Lnet/minecraft/advancements/critereon/ItemPredicate;"
+                + "Lnet/minecraft/advancements/critereon/MinMaxBounds$Ints;)Lnet/minecraft/advancements/critereon/ItemDurabilityTrigger$TriggerInstance;").helperName());
+        assertEquals("rotLerp", t.calls.get("net/minecraft/util/Mth.rotlerp(FFF)F").helperName());
+        assertEquals("predicateOf", t.calls.get("net/minecraft/advancements/critereon/ItemPredicate$Builder.of(Lnet/minecraft/world/level/ItemLike;)"
+                + "Lnet/minecraft/advancements/critereon/ItemPredicate$Builder;").helperName());
+        assertEquals("=args", t.calls.get("net/minecraft/world/item/BannerPatternItem.<init>(Lnet/minecraft/world/level/block/entity/BannerPattern;"
+                + "Lnet/minecraft/world/item/Item$Properties;)V").helper());
+        assertEquals("org/kylepitcock/legacyconnector/v1_16_5/world/WorldgenData1165.processorList", t.fields.get("net/minecraft/data/worldgen/ProcessorLists.ZOMBIE_PLAINS:"
+                + "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureProcessorList;").post());
+        Mc1201Tables a2 = Mc1201Tables.forSource("1.17.1");
+        assertEquals("tagValue", a2.calls.get("net/minecraft/world/item/crafting/Ingredient$TagValue.<init>("
+                + "Lorg/kylepitcock/legacyconnector/v1_17_1/migrate/Tag1171;)V").helperName());
+    }
+
+    @Test
+    void roundFourWideRowsCompose() {
+        Mc1201Tables t = Mc1201Tables.forSource("1.16.5");
+        String hooks = "org/kylepitcock/legacyconnector/v1_16_5/migrate/Hooks1165";
+        // overrides NeoForge never calls are marked for the layer; their super calls get Forge 36's default
+        assertTrue(t.bridges.stream().anyMatch(b -> b.owner().equals("net/minecraft/world/item/Item") && b.oldName().equals("isShield")
+                && ("mark:" + hooks + "$Shield").equals(b.ret())));
+        assertTrue(t.bridges.stream().anyMatch(b -> b.owner().equals("net/minecraft/world/effect/MobEffect") && b.oldName().equals("shouldRenderInvText")
+                && ("mark:" + hooks + "$EffectText").equals(b.ret())));
+        assertTrue(t.bridges.stream().anyMatch(b -> b.oldName().equals("onUsingTick") && b.newName().equals("onUseTick") && b.args().equals(List.of("2", "1", "3"))));
+        assertEquals("isShieldDefault", t.calls.get("net/minecraft/world/item/Item.isShield(Lnet/minecraft/world/item/ItemStack;"
+                + "Lnet/minecraft/world/entity/LivingEntity;)Z@special").helperName());
+        // removed or retyped members, which mods' mixin accessors also reach through these rows
+        String spawner = "net/minecraft/world/level/BaseSpawner";
+        assertEquals("isNearPlayer", t.calls.get(spawner + ".isNearPlayer()Z").helperName());
+        assertEquals("setSpawnPotentials", t.calls.get(spawner + ".$set$spawnPotentials(Ljava/util/List;)V").helperName());
+        assertTrue(t.bridges.stream().anyMatch(b -> b.owner().equals(spawner) && b.oldName().equals("broadcastEvent") && b.args().equals(List.of("2"))));
+        assertEquals("setMobLootTable", t.calls.get("net/minecraft/world/entity/Mob.$set$lootTable(Lnet/minecraft/resources/ResourceLocation;)V").helperName());
+        assertEquals("setFlyingSpeed", t.calls.get("net/minecraft/world/entity/LivingEntity.$set$flyingSpeed(F)V").helperName());
+        // killed (void) is killedEntity (boolean): the call drops the answer, an override answers true
+        var killed = t.calls.get("net/minecraft/world/entity/Entity.killed(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;)V");
+        assertEquals("=ret", killed.helper());
+        assertEquals("killedEntity", killed.helperName());
+        assertTrue(t.bridges.stream().anyMatch(b -> b.oldName().equals("killed") && "const:true".equals(b.ret())));
+        // banner patterns made in code and the hero gift map become data of the generated pack
+        String banner = "net/minecraft/world/level/block/entity/BannerPattern";
+        assertEquals("byHash", t.calls.get(banner + ".byHash(Ljava/lang/String;)L" + banner + ";").helperName());
+        assertEquals("org/kylepitcock/legacyconnector/v1_16_5/migrate/BannerData1165", t.calls.get(banner + ".getHashname()Ljava/lang/String;").helper());
+        assertEquals("org/kylepitcock/legacyconnector/v1_16_5/migrate/DataMaps1165.gifts",
+                t.fields.get("net/minecraft/world/entity/ai/behavior/GiveGiftToHero.gifts:Ljava/util/Map;").post());
+        // a custom stat made after 1.21.1 froze the stat registry: every Forge source version reaches the one helper that registers late
+        String stat = "net/minecraft/stats/Stats.makeCustomStat(Ljava/lang/String;Lnet/minecraft/stats/StatFormatter;)Lnet/minecraft/resources/ResourceLocation;";
+        for (String source : List.of("1.16.5", "1.18.2", "1.19.2", "1.20.1")) assertEquals("Tail.makeCustomStat", ForgeApiRewrites1201.table(source).get(stat), source);
+        Mc1201Tables a2 = Mc1201Tables.forSource("1.17.1");
+        assertEquals("itemWrappers", a2.calls.get("net/minecraft/tags/ItemTags.getWrappers()Ljava/util/List;").helperName());
+    }
+
     @Test
     void tablesParse() throws IOException {
         assertTrue(rows("mc-calls.tsv").stream().allMatch(r -> r.length >= 5), "mc-calls.tsv rows need five columns");

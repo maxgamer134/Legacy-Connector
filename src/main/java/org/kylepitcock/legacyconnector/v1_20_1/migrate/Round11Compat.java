@@ -151,6 +151,19 @@ public final class Round11Compat {
         return table.pools.toArray(new LootPool[0]);
     }
 
+    /** {@code LootTable.functions} (field read, accessor included) was an array. */
+    public static net.minecraft.world.level.storage.loot.functions.LootItemFunction[] tableFunctions(LootTable table) {
+        return table.functions.toArray(new net.minecraft.world.level.storage.loot.functions.LootItemFunction[0]);
+    }
+
+    /**
+     * {@code LootTable.functions = array} (field write, a mutable accessor included). The table's composite function is not recomputed: 1.19.2
+     * kept both fields, and mods that change the functions set the composite function themselves.
+     */
+    public static void setTableFunctions(LootTable table, net.minecraft.world.level.storage.loot.functions.LootItemFunction[] functions) {
+        table.functions = java.util.List.of(functions);
+    }
+
     /** {@code LootPool.conditions} was an array. */
     public static LootItemCondition[] poolConditions(LootPool pool) {
         return pool.conditions.toArray(new LootItemCondition[0]);
@@ -518,7 +531,8 @@ public final class Round11Compat {
 
     /** {@code ReloadableServerResources.getLootData()}: the loot data of the running server. */
     public static LegacyLootData reloadableLootData(net.minecraft.server.ReloadableServerResources resources) {
-        return new LegacyLootData(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer());
+        // the loot data of these resources: a hook at the end of a data load reads them before any server exists
+        return new LegacyLootData(resources.fullRegistries());
     }
 
     /** {@code SoundEvent.readFromNetwork(buffer)} (Forge's extension, static in 1.20.1): the direct stream codec of the event. */

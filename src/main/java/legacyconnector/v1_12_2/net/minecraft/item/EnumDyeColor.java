@@ -91,6 +91,11 @@ public enum EnumDyeColor implements IStringSerializable {
         return name;
     }
 
+    /** 1.11.2 (1.12 moved it to {@code MapColor.getBlockColor}). */
+    public legacyconnector.v1_12_2.net.minecraft.block.material.MapColor getMapColor() {
+        return legacyconnector.v1_12_2.net.minecraft.block.material.MapColor.getBlockColor(this);
+    }
+
     public int getColorValue() {
         return color;
     }

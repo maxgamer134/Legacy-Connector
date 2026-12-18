@@ -28,19 +28,43 @@ public final class LegacyApiLibraries1122 {
     }
 
     /** As above; the jars of {@code donorSources} only lend classes to a provider ({@link LegacyApiDonors}) and are left alone. */
+    /** Jars outside {@code mods/1.12.2/api/} that serve as API libraries where they are (a pack's files are never moved). */
+    private static final Set<Path> IN_PLACE = new java.util.concurrent.ConcurrentSkipListSet<>();
+
+    /** Serves a 1.12.2 mod jar that is not run (a native mod replaces it) as an API library from where it is. */
+    public static void addInPlace(Path jar) {
+        if (jar != null) IN_PLACE.add(jar.toAbsolutePath().normalize());
+    }
+
+    /** Whether a jar of that file name part is an API library (in the api folder or in place). */
+    public static boolean holdsInPlace(String namePart) {
+        String part = namePart.toLowerCase(java.util.Locale.ROOT);
+        return IN_PLACE.stream().anyMatch(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).contains(part));
+    }
+
+    /** Forgets the in-place libraries of an earlier discovery (the locator runs once per launch; tests run it several times). */
+    public static void clearInPlace() {
+        IN_PLACE.clear();
+    }
+
     public static List<SideBySide.Unit> discover(Path modsDir, Path workDir, Set<String> modern, List<LegacyJar> jars, Set<Path> donorSources) throws IOException {
         Path dir = modsDir.resolve("1.12.2/api");
-        if (!Files.isDirectory(dir)) return List.of();
+        List<Path> candidates = new ArrayList<>();
+        if (Files.isDirectory(dir)) {
+            try (var paths = Files.list(dir)) {
+                candidates.addAll(paths.filter(p -> p.getFileName().toString().endsWith(".jar")).sorted().toList());
+            }
+        }
+        candidates.addAll(IN_PLACE);
+        if (candidates.isEmpty()) return List.of();
         Files.createDirectories(workDir);
         List<SideBySide.Unit> units = new ArrayList<>();
-        try (var paths = Files.list(dir)) {
-            for (Path path : paths.filter(p -> p.getFileName().toString().endsWith(".jar")).sorted().toList()) {
-                if (donorSources.contains(path.toAbsolutePath().normalize())) continue;
-                try {
-                    add(path, workDir, modern, jars, units);
-                } catch (IOException | RuntimeException e) {
-                    LOG.warn("Legacy Connector: skipping API library {}: {}", path, e.toString());
-                }
+        for (Path path : candidates) {
+            if (donorSources.contains(path.toAbsolutePath().normalize())) continue;
+            try {
+                add(path, workDir, modern, jars, units);
+            } catch (IOException | RuntimeException e) {
+                LOG.warn("Legacy Connector: skipping API library {}: {}", path, e.toString());
             }
         }
         return units;
@@ -195,7 +219,8 @@ public final class LegacyApiLibraries1122 {
             }
         }, 0);
         org.kylepitcock.legacyconnector.loader.transform.compat.TinkersApiBootstrap1122.isolate(nativeId, node);
-        org.kylepitcock.legacyconnector.loader.transform.compat.TwilightForestApi1122.isolate(nativeId, node);
+        // a mod-specific adapter that answers the old API with a native mod: native bridging (experimental.nativeApiLibraries, on by default)
+        if (NativeSuccessorApis1122.enabled()) org.kylepitcock.legacyconnector.loader.transform.compat.TwilightForestApi1122.isolate(nativeId, node);
         node.accept(writer);
         return writer.toByteArray();
     }

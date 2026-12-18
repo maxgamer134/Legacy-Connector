@@ -74,7 +74,7 @@ public class Items {
     public static final legacyconnector.v1_12_2.net.minecraft.item.Item EGG = Vanilla1122.item("EGG");
     public static final legacyconnector.v1_12_2.net.minecraft.item.Item ELYTRA = Vanilla1122.item("ELYTRA");
     public static final legacyconnector.v1_12_2.net.minecraft.item.Item EMERALD = Vanilla1122.item("EMERALD");
-    public static final legacyconnector.v1_12_2.net.minecraft.item.Item ENCHANTED_BOOK = Vanilla1122.item("ENCHANTED_BOOK");
+    public static final legacyconnector.v1_12_2.net.minecraft.item.Item ENCHANTED_BOOK = VanillaBlocks1122.item("ENCHANTED_BOOK", null, new legacyconnector.v1_12_2.net.minecraft.item.ItemEnchantedBook());
     public static final legacyconnector.v1_12_2.net.minecraft.item.Item ENDER_EYE = Vanilla1122.item("ENDER_EYE");
     public static final legacyconnector.v1_12_2.net.minecraft.item.Item ENDER_PEARL = Vanilla1122.item("ENDER_PEARL");
     public static final legacyconnector.v1_12_2.net.minecraft.item.Item END_CRYSTAL = Vanilla1122.item("END_CRYSTAL");

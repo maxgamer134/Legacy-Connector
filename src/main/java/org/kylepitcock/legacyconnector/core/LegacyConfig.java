@@ -214,6 +214,10 @@ public final class LegacyConfig {
             # unit (own mod id, relocated packages) instead of being skipped. experimental.forge1201.sideBySideLibraries is an alias.
             # Per-library overrides: experimental.sideBySideLibraries.include / .exclude = comma separated mod ids (read by the loader at startup).
             experimental.sideBySideLibraries = true
+            # A 1.12.2 mod whose mod id a native 1.21.1 mod of the pack also holds (the same mod, ported) is not run and serves its 1.12.2 add-ons
+            # as the native mod's API library from where it is, answered with the native mod's content (native bridging; Twilight Forest has an
+            # adapter). false runs both copies and only reports the clash. The jar is not moved (read by the loader at startup).
+            experimental.nativeApiLibraries = true
 
             # Pack maker switches, read by the loader at startup.
             # Legacy mods to leave out entirely (their legacy ids, comma separated; the whole jar is skipped when all its mods are listed).
@@ -291,6 +295,9 @@ public final class LegacyConfig {
             permissions.native.enabled = true
             # Better Combat data for legacy swords, axes and pickaxes (weapon_attributes files naming Better Combat's presets; inert without it).
             compat.betterCombatWeapons = true
+            # Automatically quarantine translated 1.16.5-1.20.1 mods that fail during loading into .legacyconnector/quarantine.tsv so the next launch skips them.
+            # Off by default; set to true to skip broken mods automatically on subsequent launches.
+            quarantine.enabled = false
             """;
     private static Properties values;
     private static volatile long modAliasRevision;
@@ -640,6 +647,22 @@ public final class LegacyConfig {
         return bool("oreDictionary.sameThings", false);
     }
 
+    /**
+     * {@code registry.overrides} (on): a legacy mod that registers its own object under a name vanilla holds (Forge 36-47 registry overrides, on by
+     * default there) takes that name and id, as on Forge (RegistryOverrides1201). Off: the vanilla entry stays and the mod's object is left out.
+     */
+    public static boolean registryOverrides() {
+        return bool("registry.overrides", true);
+    }
+
+    /**
+     * {@code registry.overrideStatics} (on): with an accepted block or item override, the {@code Blocks}/{@code Items} field that held the vanilla object
+     * holds the replacement, as Forge 43/47's vanilla object holders did. Off: the fields keep the vanilla object (it still answers its name and id).
+     */
+    public static boolean registryOverrideStatics() {
+        return bool("registry.overrideStatics", true);
+    }
+
     /** {@code combat.legacyArmor} (on): worn 1.7.10 armor pieces reduce damage by Forge 1.7.10's rule (see LegacyArmor1710). */
     public static boolean legacyArmor() {
         return bool("combat.legacyArmor", true);
@@ -902,5 +925,13 @@ public final class LegacyConfig {
      */
     public static boolean perfAsyncBiomeSample() {
         return bool("perf.asyncBiomeSample", true);
+    }
+
+    /**
+     * {@code quarantine.enabled}: when true, translated 1.16.5-1.20.1 mods that fail during loading are written to
+     * {@code .legacyconnector/quarantine.tsv} and skipped on the next launch. Off by default.
+     */
+    public static boolean quarantineEnabled() {
+        return bool("quarantine.enabled", false);
     }
 }

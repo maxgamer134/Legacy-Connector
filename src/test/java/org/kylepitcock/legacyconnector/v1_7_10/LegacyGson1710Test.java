@@ -33,10 +33,7 @@ class LegacyGson1710Test {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
         // the legacy-meta component is registered by the mod at load; a unit test binds a stand-in so stacks can read their damage
-        var holder = org.kylepitcock.legacyconnector.core.data.CompatComponents.LEGACY_META;
-        var field = net.neoforged.neoforge.registries.DeferredHolder.class.getDeclaredField("holder");
-        field.setAccessible(true);
-        field.set(holder, net.minecraft.core.Holder.direct(net.minecraft.core.component.DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.INT).build()));
+        org.kylepitcock.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
     /** What a mod's data class looks like: an Object field that holds a stack. */

@@ -29,6 +29,11 @@ public class StructureStrongholdPieces {
         public Stronghold() {
         }
 
+        /** The doorway kinds of a stronghold piece (Forge's {@code EnumHelper.addDoor} extends it). */
+        public static enum Door {
+            OPENING, WOOD_DOOR, GRATES, IRON_DOOR
+        }
+
         @Override
         protected void writeStructureToNBT(NBTTagCompound tag) {
         }

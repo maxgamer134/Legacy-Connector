@@ -24,6 +24,20 @@ public final class Render1192 {
      * fixed-function texture switch; the shader decides whether it samples a texture, so there is nothing to do. */
     public static void noTextureSwitch() {}
 
+    /**
+     * {@code RenderSystem.setProjectionMatrix(matrix)}: 1.19.4 added how translucent geometry is sorted under it. Vanilla passes
+     * {@code ORTHOGRAPHIC_Z} with its orthographic projections (screens, maps, item icons) and {@code DISTANCE_TO_ORIGIN} with the perspective one of the
+     * world; the matrix tells which it is (an orthographic projection keeps w = 1: its last row is 0 0 0 1).
+     */
+    public static void setProjectionMatrix(org.joml.Matrix4f matrix) {
+        com.mojang.blaze3d.systems.RenderSystem.setProjectionMatrix(matrix, sortingFor(matrix));
+    }
+
+    static com.mojang.blaze3d.vertex.VertexSorting sortingFor(org.joml.Matrix4f m) {
+        boolean orthographic = m.m03() == 0.0F && m.m13() == 0.0F && m.m23() == 0.0F && m.m33() == 1.0F;
+        return orthographic ? com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z : com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN;
+    }
+
     // ------------------------------------------------------------------ TextureAtlasSprite (1.19.3 moved the image data to SpriteContents)
 
     public static ResourceLocation getName(TextureAtlasSprite sprite) {
@@ -92,8 +106,27 @@ public final class Render1192 {
         return Minecraft.getInstance().getModelManager();
     }
 
-    /** {@code new BoatModel(root, hasChest)}: 1.19.3 made the chest boat its own model class. */
+    /** {@code =args} token of {@code TextureAtlasHolder(TextureManager, ResourceLocation, String)} (1.19.2): 1.19.3 replaced the String prefix with atlasInfoLocation. */
+    public static ResourceLocation atlasInfoLocation(ResourceLocation textureLocation, String prefix) {
+        if (prefix != null && prefix.indexOf(':') >= 0) {
+            ResourceLocation parsed = ResourceLocation.tryParse(prefix);
+            if (parsed != null) return parsed;
+        }
+        String ns = textureLocation != null ? textureLocation.getNamespace() : ResourceLocation.DEFAULT_NAMESPACE;
+        String path = (prefix == null || prefix.isEmpty()) ? "blocks" : prefix;
+        ResourceLocation built = ResourceLocation.tryBuild(ns, path);
+        return built != null ? built : ResourceLocation.withDefaultNamespace("blocks");
+    }
+
+    /**
+     * {@code new BoatModel(root, hasChest)}: 1.19.3 made the chest boat its own model class. A root without the boat's parts (a mod looping over every
+     * {@code Boat.Type} bakes the raft layer of the bamboo type 1.20 added) gets a boat built from vanilla's boat layer, so it still renders, with that
+     * type's texture; before, its renderer failed and the whole client resource reload with it (pack client run 25).
+     */
     public static BoatModel boatModel(ModelPart root, boolean chest) {
+        // --- ATM8 client gaps
+        if (root == null || !root.hasChild("water_patch")) root = boatBodyModel(chest).bakeRoot();
+        // --- END ATM8 client gaps
         return chest ? new ChestBoatModel(root) : new BoatModel(root);
     }
 

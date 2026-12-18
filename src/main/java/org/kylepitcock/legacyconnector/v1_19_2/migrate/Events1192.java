@@ -16,6 +16,12 @@ public final class Events1192 {
     private Events1192() {
     }
 
+    /** {@code PlayLevelSoundEvent.getSound()}: the sound itself; 1.20.5 hands its holder (null stays null: a cancelled or emptied sound). */
+    public static net.minecraft.sounds.SoundEvent sound(net.neoforged.neoforge.event.PlayLevelSoundEvent event) {
+        var holder = event.getSound();
+        return holder == null ? null : holder.value();
+    }
+
     /** {@code CheckSpawn.isSpawner()}: the spawn comes from a spawner block or minecart. */
     public static boolean isSpawner(MobSpawnEvent.PositionCheck event) {
         return event.getSpawner() != null;
@@ -29,5 +35,20 @@ public final class Events1192 {
         ServerLevelAccessor server = level instanceof ServerLevelAccessor s ? s : mob.level() instanceof ServerLevelAccessor s2 ? s2 : null;
         if (server == null) throw new IllegalArgumentException("a spawn check needs a server level, got " + level);
         return new MobSpawnEvent.PositionCheck(mob, server, reason, spawner);
+    }
+
+    /**
+     * {@code ForgeEventFactory.doSpecialSpawn(mob, level, x, y, z, spawner, reason)}: Forge 1.19.2 posted {@code SpecialSpawn} (now
+     * {@code FinalizeSpawnEvent}) and answered whether it was cancelled; the caller finalized the mob itself when it was not. Only the event is posted
+     * here too (NeoForge finalizes in {@code EventHooks.finalizeMobSpawn}, which this does not call), so nothing is finalized twice. A level that is
+     * no server level posts nothing, as the spawn event needs one.
+     */
+    public static boolean doSpecialSpawn(Mob mob, LevelAccessor level, float x, float y, float z, BaseSpawner spawner, MobSpawnType reason) {
+        if (!(level instanceof ServerLevelAccessor server)) return false;
+        net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event = new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(mob, server, x, y, z,
+                server.getCurrentDifficultyAt(mob.blockPosition()), reason, null,
+                spawner instanceof net.neoforged.neoforge.common.extensions.IOwnedSpawner owned ? owned.getOwner() : null);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+        return event.isCanceled();
     }
 }

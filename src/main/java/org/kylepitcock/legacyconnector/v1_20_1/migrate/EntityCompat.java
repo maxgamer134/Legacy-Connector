@@ -46,6 +46,11 @@ public final class EntityCompat {
 
     // ------------------------------------------------------------------ entities
 
+    /** {@code entity.maxUpStep} (field read): the step height, an attribute since 1.20.5. */
+    public static float maxUpStep(Entity entity) {
+        return entity.maxUpStep();
+    }
+
     /** {@code Entity.setMaxUpStep(float)}: the step height is an attribute of living entities now. */
     public static void setMaxUpStep(Entity entity, float height) {
         if (entity instanceof LivingEntity living) {
@@ -348,4 +353,65 @@ public final class EntityCompat {
             throw new UnsupportedOperationException(method.getName());
         });
     }
+
+    /**
+     * 1.20.1 {@code LivingEntity.getEquipmentSlotForItem(stack)}, a static method then (1.20.5 made it an instance method of the entity, which a static
+     * call failed to link to: IncompatibleClassChangeError). Forge 1.20.1's order: the stack's own slot, then the item's {@code Equipable} slot, else
+     * the main hand.
+     */
+    public static net.minecraft.world.entity.EquipmentSlot equipmentSlotForItem(net.minecraft.world.item.ItemStack stack) {
+        net.minecraft.world.entity.EquipmentSlot slot = stack.getEquipmentSlot();
+        if (slot != null) return slot;
+        net.minecraft.world.item.Equipable equipable = net.minecraft.world.item.Equipable.get(stack);
+        return equipable != null ? equipable.getEquipmentSlot() : net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+    }
+
+    /**
+     * 1.20.1 {@code BiomeSource.codec()} / {@code ChunkGenerator.codec()} answered a {@code Codec}; 1.20.5 made them {@code MapCodec}. A mod calling the old
+     * form (a mixin's {@code @Invoker}, which then stands in for it) gets the map codec as a codec. The methods are protected and overridden as protected,
+     * so they are reached by reflection (an access transformer would break the subclasses).
+     */
+    public static com.mojang.serialization.Codec<?> biomeSourceCodec(net.minecraft.world.level.biome.BiomeSource source) {
+        return codecOf(mapCodecOf(BIOME_SOURCE_CODEC, source));
+    }
+
+    public static com.mojang.serialization.Codec<?> chunkGeneratorCodec(net.minecraft.world.level.chunk.ChunkGenerator generator) {
+        return codecOf(mapCodecOf(CHUNK_GENERATOR_CODEC, generator));
+    }
+
+    /**
+     * One codec per map codec, remembered both ways: a mod looks the codec up in the registry that held codecs in 1.20.1 ({@code BIOME_SOURCE},
+     * {@code CHUNK_GENERATOR}; map codecs in 1.21.1) and gets the map codec's key (MappedRegistryCodecKeyMixin).
+     */
+    private static final java.util.Map<com.mojang.serialization.MapCodec<?>, com.mojang.serialization.Codec<?>> CODECS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<com.mojang.serialization.Codec<?>, com.mojang.serialization.MapCodec<?>> MAP_CODECS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static com.mojang.serialization.Codec<?> codecOf(com.mojang.serialization.MapCodec<?> mapCodec) {
+        return CODECS.computeIfAbsent(mapCodec, m -> {
+            com.mojang.serialization.Codec<?> codec = m.codec();
+            MAP_CODECS.put(codec, m);
+            return codec;
+        });
+    }
+
+    /** The map codec a codec of {@link #biomeSourceCodec} / {@link #chunkGeneratorCodec} stands for, or null. */
+    public static Object mapCodecFor(Object codec) {
+        return codec instanceof com.mojang.serialization.Codec<?> c ? MAP_CODECS.get(c) : null;
+    }
+
+    private static com.mojang.serialization.MapCodec<?> mapCodecOf(java.lang.reflect.Method codec, Object on) {
+        try {
+            return (com.mojang.serialization.MapCodec<?>) codec.invoke(on);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            if (e.getCause() instanceof RuntimeException r) throw r;
+            throw new IllegalStateException(e.getCause());
+        }
+    }
+
+    private static final java.lang.reflect.Method BIOME_SOURCE_CODEC = net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(
+            net.minecraft.world.level.biome.BiomeSource.class, "codec");
+    private static final java.lang.reflect.Method CHUNK_GENERATOR_CODEC = net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(
+            net.minecraft.world.level.chunk.ChunkGenerator.class, "codec");
 }

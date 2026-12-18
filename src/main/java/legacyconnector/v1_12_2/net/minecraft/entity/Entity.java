@@ -201,8 +201,19 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public boolean ignoreFrustumCheck;
     /** True until the first tick ran. */
     protected boolean firstUpdate = true;
-    /** Blocks are not placed into this entity's box (boats, carts, living entities). */
+    /** Phantom: blocks are not placed into this entity's box (boats, carts, living entities); the modern entity's {@code blocksBuilding}. */
+    @Deprecated
     public boolean preventEntitySpawning;
+    private boolean mcc$preventSpawning;
+
+    public static boolean mcc$get$preventEntitySpawning(Entity e) {
+        return e.mcc$entity != null ? e.mcc$entity.blocksBuilding : e.mcc$preventSpawning;
+    }
+
+    public static void mcc$set$preventEntitySpawning(Entity e, boolean value) {
+        e.mcc$preventSpawning = value;
+        if (e.mcc$entity != null) e.mcc$entity.blocksBuilding = value;
+    }
     /** Spawns even outside the players' loaded area. */
     public boolean forceSpawn;
     public float entityCollisionReduction;
@@ -363,37 +374,74 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         else e.mcc$local_posZ = v;
     }
 
+    /*
+     * 1.12 set prevPos inside the base onEntityUpdate, so an override that reads it before calling super saw the position of the
+     * previous tick's update (0 on an entity's first tick after setPosition). The modern level sets xo = x before every tick, so a
+     * hosted entity remembers the 1.12 value here and answers it until the base update runs (projectiles that remove themselves
+     * when |pos - prevPos| is tiny would otherwise die on their first tick).
+     */
+    private double mcc$tickPrevX, mcc$tickPrevY, mcc$tickPrevZ;
+    private boolean mcc$beforeBase;
+
+    /** The host calls this before the legacy onUpdate: prevPos reads the remembered 1.12 value until the base update runs. */
+    public final void mcc$beginTick() {
+        mcc$beforeBase = true;
+    }
+
+    /** The host calls this after the legacy onUpdate: the start position of this tick is the next tick's 1.12 prevPos. */
+    public final void mcc$endTick() {
+        mcc$beforeBase = false;
+        var m = mcc$entity;
+        if (m != null) {
+            mcc$tickPrevX = m.xo;
+            mcc$tickPrevY = m.yo;
+            mcc$tickPrevZ = m.zo;
+        }
+    }
+
+    private void mcc$rememberPrev(double x, double y, double z) {
+        mcc$tickPrevX = x;
+        mcc$tickPrevY = y;
+        mcc$tickPrevZ = z;
+    }
+
     public static double mcc$get$prevPosX(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? m.xo : e.mcc$local_prevPosX;
+        return m != null ? (e.mcc$beforeBase ? e.mcc$tickPrevX : m.xo) : e.mcc$local_prevPosX;
     }
 
     public static void mcc$set$prevPosX(Entity e, double v) {
         var m = e.mcc$entity;
-        if (m != null) m.xo = v;
-        else e.mcc$local_prevPosX = v;
+        if (m != null) {
+            m.xo = v;
+            e.mcc$tickPrevX = v;
+        } else e.mcc$local_prevPosX = v;
     }
 
     public static double mcc$get$prevPosY(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? m.yo : e.mcc$local_prevPosY;
+        return m != null ? (e.mcc$beforeBase ? e.mcc$tickPrevY : m.yo) : e.mcc$local_prevPosY;
     }
 
     public static void mcc$set$prevPosY(Entity e, double v) {
         var m = e.mcc$entity;
-        if (m != null) m.yo = v;
-        else e.mcc$local_prevPosY = v;
+        if (m != null) {
+            m.yo = v;
+            e.mcc$tickPrevY = v;
+        } else e.mcc$local_prevPosY = v;
     }
 
     public static double mcc$get$prevPosZ(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? m.zo : e.mcc$local_prevPosZ;
+        return m != null ? (e.mcc$beforeBase ? e.mcc$tickPrevZ : m.zo) : e.mcc$local_prevPosZ;
     }
 
     public static void mcc$set$prevPosZ(Entity e, double v) {
         var m = e.mcc$entity;
-        if (m != null) m.zo = v;
-        else e.mcc$local_prevPosZ = v;
+        if (m != null) {
+            m.zo = v;
+            e.mcc$tickPrevZ = v;
+        } else e.mcc$local_prevPosZ = v;
     }
 
     public static double mcc$get$lastTickPosX(Entity e) {
@@ -567,10 +615,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return m != null ? m.getBbWidth() : e.mcc$local_width;
     }
 
-    /** Writes resize the host (a mod setting {@code width} directly, as some 1.12 code did instead of setSize). */
+    /** Writes resize the host (or a modern entity through NeoForge's EntityEvent.Size). */
     public static void mcc$set$width(Entity e, float v) {
         e.mcc$local_width = v;
-        if (e.mcc$host() != null) e.mcc$host().mcc$setSize(v, mcc$get$height(e));
+        var host = e.mcc$host();
+        if (host != null) host.mcc$setSize(v, mcc$get$height(e));
+        else if (e.mcc$entity != null) org.kylepitcock.legacyconnector.v1_12_2.bridge.LegacyEntitySize1122.setWidth(e.mcc$entity, v);
     }
 
     public static float mcc$get$height(Entity e) {
@@ -580,7 +630,9 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static void mcc$set$height(Entity e, float v) {
         e.mcc$local_height = v;
-        if (e.mcc$host() != null) e.mcc$host().mcc$setSize(mcc$get$width(e), v);
+        var host = e.mcc$host();
+        if (host != null) host.mcc$setSize(mcc$get$width(e), v);
+        else if (e.mcc$entity != null) org.kylepitcock.legacyconnector.v1_12_2.bridge.LegacyEntitySize1122.setHeight(e.mcc$entity, v);
     }
 
     /** The chunk the entity stands in, from its position (1.12 updated these fields as the entity moved; mods read them, Erebus' spawner). */
@@ -722,8 +774,16 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return mcc$get$collidedHorizontally(e) || mcc$get$collidedVertically(e);
     }
 
+    /** 1.12 recomputed the flag on every move from the two collision flags; a write lasts until the next move, as there. */
     public static void mcc$set$collided(Entity e, boolean v) {
-        // derived from the two collision flags on the modern entity
+        var m = e.mcc$entity;
+        if (m == null) return;
+        if (!v) {
+            m.horizontalCollision = false;
+            m.verticalCollision = false;
+        } else if (!m.horizontalCollision && !m.verticalCollision) {
+            m.horizontalCollision = true;
+        }
     }
 
     /** Set after changing a player's motion so the server sends it (the modern hurtMarked). */
@@ -1233,7 +1293,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (mcc$caps != null) return;
         mcc$caps = new java.util.LinkedHashMap<>();
         var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-        if (!bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.class)) return;
+        if (!bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.Entity.class)) return;
         if (mcc$entity != null && mcc$entity.level() != null) {
             var actualSide = legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLCommonHandler.instance().getEffectiveSide();
             var reported = mcc$entity instanceof net.minecraft.world.entity.player.Player ? MCC_PLAYER_CAP_SIDE_REPORTED : MCC_CAP_SIDE_REPORTED;
@@ -1249,7 +1309,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
                 : legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side.SERVER;
         var previousSide = legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLCommonHandler.mcc$enterEffectiveSide(side);
         try {
-            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent<>(Entity.class, this);
+            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.Entity(this);
             bus.post(event);
             mcc$caps.putAll(event.getCapabilities());
         } catch (RuntimeException | LinkageError e) {
@@ -1334,6 +1394,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public void onEntityUpdate() {
+        mcc$beforeBase = false;
         var host = mcc$host();
         if (host != null) host.mcc$superBaseTick();
     }
@@ -1412,6 +1473,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         var m = mcc$entity;
         if (m != null) {
             m.moveTo(x, y, z, yaw, pitch);
+            mcc$rememberPrev(x, y, z);
         } else {
             mcc$local_posX = mcc$local_prevPosX = mcc$local_lastTickPosX = x;
             mcc$local_posY = mcc$local_prevPosY = mcc$local_lastTickPosY = y;
@@ -1427,8 +1489,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public void setPositionAndRotation(double x, double y, double z, float yaw, float pitch) {
         var m = mcc$entity;
-        if (m != null) m.absMoveTo(x, y, z, yaw, pitch);
-        else setLocationAndAngles(x, y, z, yaw, pitch);
+        if (m != null) {
+            m.absMoveTo(x, y, z, yaw, pitch);
+            mcc$rememberPrev(x, y, z);
+        } else setLocationAndAngles(x, y, z, yaw, pitch);
     }
 
     /** Client: the position and rotation from the server, reached over {@code increments} ticks (the modern lerpTo). */
@@ -1477,6 +1541,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         mcc$local_height = height;
         var host = mcc$host();
         if (host != null) host.mcc$setSize(width, height);
+        else if (mcc$entity != null) org.kylepitcock.legacyconnector.v1_12_2.bridge.LegacyEntitySize1122.setSize(mcc$entity, width, height);
     }
 
     public AxisAlignedBB getEntityBoundingBox() {
@@ -1805,8 +1870,15 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return mcc$get$isImmuneToFire(this);
     }
 
+    /** The modern entity's own answer (armour stands in marker mode, ...); a legacy entity overrides this. */
     public boolean isImmuneToExplosions() {
-        return false;
+        var m = mcc$modern();
+        if (m == null) return false;
+        try {
+            return m.ignoreExplosion(null);
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     public boolean isSneaking() {
@@ -2390,8 +2462,15 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public void setItemStackToSlot(legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot slot, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
     }
 
+    /**
+     * Puts a stack into slot {@code slot} in the numbering of {@code /replaceitem} (0-35 inventory, 98-99 hands, 100-103 armour, 200+ ender
+     * chest, 300+ villager, 400+ horse chest); false when the entity has no such slot. The modern game uses the same numbering for its slots.
+     */
     public boolean replaceItemInInventory(int slot, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
-        return false;
+        var m = mcc$entity;
+        if (m == null) return false;
+        return m.getSlot(slot).set(org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(
+                stack == null ? legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY : stack));
     }
 
     /** Forge: the stack picking this entity gives (middle click), or empty. */
@@ -2589,6 +2668,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     /** For the hosts (HostForwards1122): the protected methods a mod may override. */
+    public final boolean mcc$canBeRidden(Entity vehicle) {
+        return canBeRidden(vehicle);
+    }
+
     public final boolean mcc$canFitPassenger(Entity passenger) {
         return canFitPassenger(passenger);
     }

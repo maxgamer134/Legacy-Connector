@@ -104,7 +104,7 @@ public final class CheckJar {
         }
         String jsonPath = LoaderFlags.CHECK_JSON.get();
         JsonArray records = new JsonArray();
-        Path out = Files.createTempDirectory("legacyconnector-check");
+        Path out = ToolTemp.createDirectory("legacyconnector-check");
         LegacyJarTransformer transformer = new LegacyJarTransformer(index, CheckJar.class.getClassLoader());
         // the liveness index (what the layer does with the shim) sits next to the shim index; without it the translation audit is skipped
         ShimLiveness liveness = ShimLiveness.empty();
@@ -122,7 +122,7 @@ public final class CheckJar {
             else jarArgs.add(args[i]);
         }
         // an archive that only wraps mod archives (Smart Moving, MineFactory Reloaded) or holds several install roots (an SMP and an SSP folder) is several mods, as the game would load it / a user would install it
-        Path expanded = Files.createTempDirectory("legacyconnector-check-expanded");
+        Path expanded = ToolTemp.createDirectory("legacyconnector-check-expanded");
         List<String> flat = new ArrayList<>();
         for (String jarArg : jarArgs) {
             for (Path p : expand(Path.of(jarArg), expanded)) flat.add(p.toString());
@@ -248,7 +248,7 @@ public final class CheckJar {
         String coremodFlag = LoaderFlags.CHECK_COREMODS.get();
         if (coremodFlag != null && !coremodFlag.equalsIgnoreCase("false") && !coremodFlag.equals("unset") && !coremodFlag.isBlank()) {
             // "true": an empty game directory; a path: that game directory (its config/ files decide what an opt-in coremod patches)
-            Path coremodDir = coremodFlag.equalsIgnoreCase("true") ? Files.createTempDirectory("legacyconnector-check-coremods") : Path.of(coremodFlag).toAbsolutePath();
+            Path coremodDir = coremodFlag.equalsIgnoreCase("true") ? ToolTemp.createDirectory("legacyconnector-check-coremods") : Path.of(coremodFlag).toAbsolutePath();
             // the shim's FML Loader (which a transformer asks whether a mod is loaded) reads the game directory
             try {
                 net.neoforged.fml.loading.FMLPaths.loadAbsolutePaths(coremodDir);
@@ -282,11 +282,39 @@ public final class CheckJar {
         }
         Map<LegacyVersion, Map<String, ClassInfo>> peers = new EnumMap<>(LegacyVersion.class);
         peerSets.forEach((v, set) -> peers.put(v, set.classes()));
+        // the mod set's data generation classes built at run time, as a launch computes them (RuntimeProviders1201)
+        List<List<String>> runtimeFacts = new ArrayList<>();
+        for (LegacyJar jar : jars) {
+            if (jar.version != LegacyVersion.V1_20_1 || LibraryBridges.obsoleteReason(jar) != null) continue;
+            try {
+                runtimeFacts.add(transformer.runtimeProviderFacts1201(jar));
+            } catch (IOException | RuntimeException e) {
+                System.out.println(jar.fileName() + ": run-time data generation facts unreadable: " + e);
+            }
+        }
+        if (!runtimeFacts.isEmpty()) {
+            var runtimeIndex = new org.kylepitcock.legacyconnector.loader.transform.RuntimeProviders1201.Index(
+                    org.kylepitcock.legacyconnector.loader.transform.RuntimeProviders1201.closure(runtimeFacts),
+                    org.kylepitcock.legacyconnector.loader.transform.RuntimeProviders1201.candidates(runtimeFacts));
+            org.kylepitcock.legacyconnector.loader.transform.RuntimeProviders1201.setIndex(() -> runtimeIndex);
+        }
         Map<LegacyVersion, SynthDemand> demand = new EnumMap<>(LegacyVersion.class);
         Map<Path, JsonObject> recordsByOutJar = new java.util.LinkedHashMap<>();
         List<Path> originals = new ArrayList<>();
         for (LegacyJar j : jars) ALL_ORIGINALS.add(j.existing());
+        // the jars translate in parallel, as in the game (LegacyModLocator's TranslationPool: a jar whose worker translation fails is translated again
+        // here); the checks below and the report keep the jars' order. -Dlegacyconnector.translationThreads=N sets the threads (1 = one at a time).
+        Map<LegacyJar, Path> outJars = new java.util.IdentityHashMap<>();
         int n = 0;
+        for (LegacyJar jar : jars) {
+            if (LibraryBridges.obsoleteReason(jar) == null) outJars.put(jar, out.resolve("out-" + (n++) + ".jar"));
+        }
+        int threads = org.kylepitcock.legacyconnector.loader.TranslationPool.defaultThreads(outJars.size());
+        System.out.println("translating " + outJars.size() + " jar(s) on " + threads + " thread(s)");
+        try (var pool = new org.kylepitcock.legacyconnector.loader.TranslationPool(transformer, threads)) {
+        for (LegacyJar jar : jars) {
+            if (outJars.containsKey(jar)) pool.submit(jar, outJars.get(jar), peers.get(jar.version));
+        }
         for (LegacyJar jar : jars) {
             String obsolete = LibraryBridges.obsoleteReason(jar);
             if (obsolete != null) {
@@ -294,8 +322,8 @@ public final class CheckJar {
                 System.out.println(jar.fileName() + ": obsolete on 1.21.1 (" + obsolete + ")");
                 continue;
             }
-            Path outJar = out.resolve("out-" + (n++) + ".jar");
-            var result = transformer.transform(jar, outJar, peers.get(jar.version));
+            Path outJar = outJars.get(jar);
+            var result = pool.take(jar, outJar, peers.get(jar.version));
             JsonObject rec = record(jar, result.links.errorCount() == 0 ? "links" : "unresolved", null, result.links, result.classes);
             if (missingDeps.containsKey(jar)) {
                 // not a defect of the layer: the pack lacks a library the mod declares as required
@@ -329,6 +357,7 @@ public final class CheckJar {
             if (!result.links.missingClassAssign.isEmpty()) { JsonArray wl = new JsonArray(); result.links.missingClassAssign.forEach(wl::add); rec.add("missingClassAssign", wl); }
             if (!"-q".equals(LoaderFlags.CHECK_QUIET.get(""))) System.out.print(result.links.render());
         }
+        }
         checkAssets(recordsByOutJar, originals);
         if (!"false".equalsIgnoreCase(LoaderFlags.CHECK_VERIFY.get())) {
             System.out.println("verify: " + VERIFY_TOTALS[0] + " classes, " + VERIFY_TOTALS[1] + " methods, " + VERIFY_TOTALS[2] + " findings in " + VERIFY_TOTALS[3] + " groups (all jars)");
@@ -356,6 +385,7 @@ public final class CheckJar {
             Map<String, byte[]> classes = new SynthJarBuilder(e.getKey(), index, CheckJar.class.getClassLoader(), e.getValue()).build();
             System.out.println("Synthesized " + classes.size() + " " + e.getKey().id() + " classes (" + e.getValue().helperCount() + " helpers)");
             verify(classes);
+            keepSynthesized(e.getKey(), classes);
         }
         // -Dlegacyconnector.check.verify.fail=true: a non-zero exit code when the bytecode verification found anything (CI use)
         if ("true".equalsIgnoreCase(LoaderFlags.CHECK_VERIFY_FAIL.get()) && VERIFY_TOTALS[2].get() > 0) System.exit(1);
@@ -579,6 +609,27 @@ public final class CheckJar {
     }
 
     /** Defines and links every generated class; VerifyError / IncompatibleClassChangeError mean a generator bug. */
+    /**
+     * With {@code -Dlegacyconnector.check.keep=<dir>}: writes the synthesized API of one legacy version to {@code <dir>/synth/synth-<version>.jar}, the
+     * classes the game generates for the set at launch, so a class path audit of the kept jars ({@code tools/dev/LinkAudit.java}) can put them on its
+     * platform list. The subfolder keeps it out of the folder of mod jars.
+     */
+    static void keepSynthesized(LegacyVersion version, Map<String, byte[]> classes) throws IOException {
+        String keep = LoaderFlags.CHECK_KEEP.get();
+        if (keep == null || keep.isBlank() || classes.isEmpty()) return;
+        Path dir = Path.of(keep).resolve("synth");
+        Files.createDirectories(dir);
+        Path jar = dir.resolve("synth-" + version.id() + ".jar");
+        try (var zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(jar))) {
+            for (var c : new java.util.TreeMap<>(classes).entrySet()) {
+                zip.putNextEntry(new java.util.zip.ZipEntry(c.getKey().replace('.', '/') + ".class"));
+                zip.write(c.getValue());
+                zip.closeEntry();
+            }
+        }
+        System.out.println("Kept the synthesized " + version.id() + " API in " + jar);
+    }
+
     private static void verify(Map<String, byte[]> classes) {
         ClassLoader loader = new URLClassLoader(new URL[0], CheckJar.class.getClassLoader()) {
             @Override

@@ -104,6 +104,33 @@ final class LegacyFixedFunction {
         }
     }
 
+    /**
+     * The enabled user clip planes (glClipPlane, GL_CLIP_PLANE0..5) in eye space, as the columns of two matrices (planes 0-3, 4-5); a disabled
+     * plane is (0, 0, 0, 1), which keeps everything. GL dropped the geometry on a plane's negative side; the programs discard it per fragment.
+     */
+    static final class Clip {
+        final float[] m = new float[32];
+        private final int hash;
+
+        Clip(float[][] planes, int mask) {
+            for (int i = 0; i < 8; i++) {
+                boolean on = i < planes.length && (mask & (1 << i)) != 0;
+                for (int k = 0; k < 4; k++) m[i * 4 + k] = on ? planes[i][k] : (k == 3 ? 1.0F : 0.0F);
+            }
+            hash = java.util.Arrays.hashCode(m);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Clip c && c.hash == hash && java.util.Arrays.equals(c.m, m);
+        }
+
+        @Override
+        public int hashCode() {
+            return hash;
+        }
+    }
+
     /** Whether projective texture coordinates are divided per fragment here (else RenderContext divides them per vertex). */
     static boolean projectiveAvailable(boolean world) {
         return ENABLED && SHADERS[0] != null && SHADERS[1] != null && !(world && IrisState.compatPack());
@@ -113,7 +140,7 @@ final class LegacyFixedFunction {
      * The wrapper's state: the alpha test (GL function, GL_ALWAYS for none; reference in 1/1024), the fog (mode, own parameters or null) and
      * projective texture coordinates (or null).
      */
-    private record Ff(Kind kind, int alphaFunc, int alphaRef, int fogMode, LegacyFog.WorldFog own, TexProj tex) {}
+    private record Ff(Kind kind, int alphaFunc, int alphaRef, int fogMode, LegacyFog.WorldFog own, TexProj tex, Clip clip) {}
 
     private record Key(RenderType base, Ff ff) {}
 
@@ -129,7 +156,11 @@ final class LegacyFixedFunction {
      * differently. {@code world}: outside a screen (legacy fog applies there only).
      */
     static RenderType apply(RenderType type, Kind kind, boolean world, boolean alphaTest, int alphaFunc, float alphaRef, boolean fog) {
-        return apply(type, kind, world, alphaTest, alphaFunc, alphaRef, fog, null);
+        return apply(type, kind, world, alphaTest, alphaFunc, alphaRef, fog, null, null);
+    }
+
+    static RenderType apply(RenderType type, Kind kind, boolean world, boolean alphaTest, int alphaFunc, float alphaRef, boolean fog, Clip clip) {
+        return apply(type, kind, world, alphaTest, alphaFunc, alphaRef, fog, null, clip);
     }
 
     /**
@@ -137,6 +168,11 @@ final class LegacyFixedFunction {
      * only passed when {@link #projectiveAvailable} said so, for a textured kind).
      */
     static RenderType apply(RenderType type, Kind kind, boolean world, boolean alphaTest, int alphaFunc, float alphaRef, boolean fog, TexProj tex) {
+        return apply(type, kind, world, alphaTest, alphaFunc, alphaRef, fog, tex, null);
+    }
+
+    /** ... and the legacy user clip planes {@code clip} (null: none enabled). */
+    static RenderType apply(RenderType type, Kind kind, boolean world, boolean alphaTest, int alphaFunc, float alphaRef, boolean fog, TexProj tex, Clip clip) {
         if (!kind.textured) tex = null;
         if (!ENABLED || SHADERS[kind.program] == null || world && IrisState.compatPack()) return type;
         int func = alphaTest && alphaFunc >= 512 && alphaFunc <= 519 ? alphaFunc : 519;
@@ -165,13 +201,13 @@ final class LegacyFixedFunction {
             fogMode = kind.nativeFog == FOG_NONE ? FOG_FRAME : kind.nativeFog;
             fogSame = kind.nativeFog != FOG_NONE;
         }
-        if (alphaSame && fogSame && tex == null) return type;
+        if (alphaSame && fogSame && tex == null && clip == null) return type;
         if (alphaSame) {
             // the shader's own cutoff stays: drawn by the fixed-function program it is the legacy GL_GREATER 0.1 / no test it stands for
             func = kind.cutoff ? 516 : 519;
             ref = kind.cutoff ? 0.1F : 0.0F;
         }
-        Key key = new Key(type, new Ff(kind, func, Math.round(ref * 1024.0F), fogMode, own, tex));
+        Key key = new Key(type, new Ff(kind, func, Math.round(ref * 1024.0F), fogMode, own, tex, clip));
         RenderType known = TYPES.get(key);
         if (known != null) return known;
         RenderType made = wrap(key);
@@ -186,13 +222,17 @@ final class LegacyFixedFunction {
      * legacy alpha test and that fog (none otherwise, as the sky's textured types).
      */
     static RenderType applySky(RenderType type, boolean alphaTest, int alphaFunc, float alphaRef, boolean fog, TexProj tex) {
+        return applySky(type, alphaTest, alphaFunc, alphaRef, fog, tex, null);
+    }
+
+    static RenderType applySky(RenderType type, boolean alphaTest, int alphaFunc, float alphaRef, boolean fog, TexProj tex, Clip clip) {
         if (!ENABLED || SHADERS[Kind.TEX.program] == null || IrisState.compatPack()) return type;
         LegacyFog.WorldFog own = fog ? LegacyFog.worldFog() : null;
         if (own != null && Float.isNaN(own.start()) && Float.isNaN(own.end()) && Float.isNaN(own.density())) own = null;
-        if (own == null && tex == null) return type;
+        if (own == null && tex == null && clip == null) return type;
         int func = alphaTest && alphaFunc >= 512 && alphaFunc <= 519 ? alphaFunc : 519;
         float ref = Math.max(0.0F, Math.min(1.0F, alphaRef));
-        Key key = new Key(type, new Ff(Kind.TEX, func, Math.round(ref * 1024.0F), own == null ? FOG_NONE : own.mode(), own, tex));
+        Key key = new Key(type, new Ff(Kind.TEX, func, Math.round(ref * 1024.0F), own == null ? FOG_NONE : own.mode(), own, tex, clip));
         RenderType known = TYPES.get(key);
         if (known != null) return known;
         RenderType made = wrap(key);
@@ -203,7 +243,8 @@ final class LegacyFixedFunction {
     private static RenderType wrap(Key key) {
         RenderType base = key.base();
         Ff ff = key.ff();
-        String name = base + "/legacy_ff_" + ff.alphaFunc() + "_" + ff.alphaRef() + "_fog" + ff.fogMode() + (ff.tex() == null ? "" : "_proj" + Integer.toHexString(ff.tex().hashCode()));
+        String name = base + "/legacy_ff_" + ff.alphaFunc() + "_" + ff.alphaRef() + "_fog" + ff.fogMode() + (ff.tex() == null ? "" : "_proj" + Integer.toHexString(ff.tex().hashCode()))
+                + (ff.clip() == null ? "" : "_clip" + Integer.toHexString(ff.clip().hashCode()));
         RenderType wrapper = new RenderType(name, base.format(), base.mode(),
                 base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(), () -> {
                     base.setupRenderState();
@@ -217,6 +258,8 @@ final class LegacyFixedFunction {
     }
 
     private static final org.joml.Matrix4f IDENTITY = new org.joml.Matrix4f(), ZERO = new org.joml.Matrix4f().zero();
+    /** Every column (0, 0, 0, 1): no clip plane. */
+    private static final org.joml.Matrix4f NO_CLIP = new org.joml.Matrix4f().zero().m03(1.0F).m13(1.0F).m23(1.0F).m33(1.0F);
 
     private static void configure(ShaderInstance shader, Ff ff) {
         Kind kind = ff.kind();
@@ -228,6 +271,9 @@ final class LegacyFixedFunction {
             shader.safeGetUniform("LegacyTexA").set(IDENTITY);
             shader.safeGetUniform("LegacyTexB").set(ZERO);
         }
+        Clip clip = ff.clip();
+        shader.safeGetUniform("LegacyClipA").set(clip == null ? NO_CLIP : new org.joml.Matrix4f().set(clip.m, 0));
+        shader.safeGetUniform("LegacyClipB").set(clip == null ? NO_CLIP : new org.joml.Matrix4f().set(clip.m, 16));
         shader.safeGetUniform("LegacyAlpha").set(ff.alphaFunc() - 512.0F, ff.alphaRef() / 1024.0F, kind.textured ? 1.0F : 0.0F, 0.0F);
         float start = RenderSystem.getShaderFogStart(), end = RenderSystem.getShaderFogEnd(), density = 0.0F;
         float[] frame = RenderSystem.getShaderFogColor();

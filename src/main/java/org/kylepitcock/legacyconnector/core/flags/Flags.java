@@ -163,6 +163,7 @@ public enum Flags implements Switch {
     /** 1.20.1 soft link: "strict" makes the no-op and default stand-ins throw (our tests); anything else degrades quietly and counts. */
     SOFTLINK("legacyconnector.softlink", Type.STRING, "degrade", Category.DEBUG, "1.20.1 soft link: strict makes the no-op and default stand-ins of missing 1.21.1 members throw (our tests); anything else degrades quietly and counts."),
     /** Every 10 s heap and direct memory, every 30 s a per-level entity and chunk census in the log. */
+    NET_TRACE("legacyconnector.netTrace", Type.STRING, "unset", Category.DEBUG, "Comma-separated 1.20.1 channel namespaces (or *): logs each send, receipt and handling of their messages with the thread."),
     MEMORY_LOG("legacyconnector.memoryLog", Type.FLAG, "false", Category.DEBUG, "Every 10 s heap and direct memory, every 30 s a per-level entity and chunk census in the log."),
     /** Client: a frame that takes longer than this many milliseconds in a world is logged with the render and server thread stacks seen while it waited (0 = off). */
     FRAME_STALL_MS("legacyconnector.frameStallMs", Type.INT, "1000", Category.DEBUG, "Client: a frame that takes longer than this many milliseconds in a world is logged with the render and server thread stacks seen while it waited (0 = off)."),
@@ -235,6 +236,7 @@ public enum Flags implements Switch {
     FORGE1201_MODS("legacyconnector.forge1201.mods", Type.STRING, "", Category.INTERNAL, "Set by the loader: ids of the 1.20.1 mods translated in place."),
     /** Set by the loader: id=version of the translated mods of an older version hosted through the 1.20.1 pipeline (1.16.5 to 1.19.2). */
     FORGE1201_SOURCES("legacyconnector.forge1201.sources", Type.STRING, "", Category.INTERNAL, "Set by the loader: id=version of the translated mods of an older version hosted through the 1.20.1 pipeline (1.16.5 to 1.19.2)."),
+    OVERLAY_ORIGINALS("legacyconnector.overlayOriginals", Type.STRING, "", Category.INTERNAL, "Set by the loader: one line per class-only translated jar, the translated jar and the user's jar it reads its unchanged files from, tab separated."),
     NATIVE_CALLED("legacyconnector.nativeCalled", Type.STRING, "", Category.INTERNAL, "Set by the loader: the legacy ids of hosted mods whose classes native 1.21.1 mods call; their postInit and loadComplete run after the native mods' common setup."),
     /** Set by the loader: mods with missing dependencies (shown in the load report). */
     MISSING_DEPENDENCIES("legacyconnector.missingDependencies", Type.STRING, "", Category.INTERNAL, "Set by the loader: mods with missing dependencies (shown in the load report)."),

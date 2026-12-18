@@ -129,6 +129,12 @@ public final class BridgeMethods {
                 stack += 2;
                 continue;
             }
+            if (src == NONE) {
+                // a parameter the new method no longer has (1.11's partial ticks of getBrightness): the default value
+                il.add(new InsnNode(CtorChooser.defaultConst(oldArgs[i])));
+                stack += oldArgs[i].getSize();
+                continue;
+            }
             if (src < 0 || src >= newArgs.length) return null;
             il.add(new VarInsnNode(newArgs[src].getOpcode(Opcodes.ILOAD), slots[src]));
             if (!convert(il, newArgs[src], oldArgs[i], h)) return null;
@@ -275,12 +281,13 @@ public final class BridgeMethods {
     private static AbstractInsnNode rewriteCall(MethodNode method, MethodInsnNode m, Rule rule, Hierarchy h) {
         Type[] oldArgs = Type.getArgumentTypes(m.desc);
         Type[] newArgs = Type.getArgumentTypes(rule.newDesc());
-        if (newArgs.length < oldArgs.length) return null;
+        // fewer new parameters only with an explicit mapping (the old ones mapped to none are dropped)
+        if (newArgs.length < oldArgs.length && rule.from() == null) return null;
         Type oldRet = Type.getReturnType(m.desc);
         Type newRet = Type.getReturnType(rule.newDesc());
 
         boolean needsConversion = newArgs.length != oldArgs.length || rule.from() != null;
-        for (int i = 0; i < oldArgs.length; i++) {
+        for (int i = 0; i < Math.min(oldArgs.length, newArgs.length); i++) {
             needsConversion |= oldArgs[i].getSort() == Type.INT && (newArgs[i].getSort() == Type.OBJECT || newArgs[i].getSort() == Type.FLOAT);
             needsConversion |= oldArgs[i].getSort() == Type.FLOAT && newArgs[i].getSort() == Type.DOUBLE;
         }
@@ -299,7 +306,12 @@ public final class BridgeMethods {
                 int i = rule.target(j, oldArgs.length);
                 if (i >= 0) {
                     pre.add(new VarInsnNode(oldArgs[i].getOpcode(Opcodes.ILOAD), slots[i]));
-                    if (oldArgs[i].getSort() == Type.INT && newArgs[j].getSort() == Type.OBJECT) {
+                    if (oldArgs[i].getSort() == Type.BOOLEAN && newArgs[j].getSort() == Type.OBJECT
+                            && newArgs[j].getInternalName().equals(h.relocate("net/minecraft/client/util/ITooltipFlag"))) {
+                        // 1.11's "advanced" tooltip flag became 1.12's ITooltipFlag
+                        pre.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPERS, "tooltipFlag", "(Z)Ljava/lang/Object;", false));
+                        pre.add(new TypeInsnNode(Opcodes.CHECKCAST, newArgs[j].getInternalName()));
+                    } else if (oldArgs[i].getSort() == Type.INT && newArgs[j].getSort() == Type.OBJECT) {
                         MethodInsnNode conv = fromId(h, newArgs[j].getInternalName());
                         if (conv == null) return null;
                         pre.add(conv);
@@ -351,14 +363,18 @@ public final class BridgeMethods {
         return out;
     }
 
-    /** Sixth-column tokens besides parameter indexes: the old parameter is {@code this}, the item of {@code this} block, or the client player. */
-    static final int THIS = -1, BLOCK_ITEM = -2, PLAYER = -3;
+    /**
+     * Sixth-column tokens besides parameter indexes: the old parameter is {@code this}, the item of {@code this} block, the client player, or
+     * {@code none} (the new method dropped it: a bridge passes the default value, a rewritten call drops the argument).
+     */
+    static final int THIS = -1, BLOCK_ITEM = -2, PLAYER = -3, NONE = -4;
 
     private static int sourceToken(String t) {
         return switch (t) {
             case "this" -> THIS;
             case "blockItem" -> BLOCK_ITEM;
             case "player" -> PLAYER;
+            case "none" -> NONE;
             default -> Integer.parseInt(t);
         };
     }

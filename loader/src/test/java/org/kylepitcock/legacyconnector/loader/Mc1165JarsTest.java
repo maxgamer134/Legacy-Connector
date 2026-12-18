@@ -138,6 +138,16 @@ class Mc1165JarsTest {
         assertEquals("net/minecraft/world/level/", Mc1165Jars.mojangIn("net/minecraft/world/level/ColorResolver\nnet/minecraft/world/level/Level\n"));
     }
 
+    @Test
+    void aModsOwnExtensionPackageNamedAfterVanillaIsNoMojangName() {
+        // Manifold-style extension classes of a 1.16 mod: mod/extensions/net/minecraft/<vanilla class>/<Ext>
+        assertEquals(null, Mc1165Jars.mojangIn("moe/mod/extensions/net/minecraft/network/chat/Component/TranslatableExt\n"
+                + "(Lmoe/mod/extensions/net/minecraft/world/entity/Entity/PropertyExt;)V\n"));
+        assertEquals("net/minecraft/world/entity/", Mc1165Jars.mojangIn("(Lnet/minecraft/world/entity/Entity;)V\n"));
+        assertEquals("net/minecraft/world/entity/", Mc1165Jars.mojangIn("[Lnet/minecraft/world/entity/Entity;\n"));
+        assertEquals("net/minecraft/world/item/", Mc1165Jars.mojangIn("net/minecraft/world/item/Item\n"));
+    }
+
     private static LegacyVersion sourceOf(LegacyJar jar) {
         return jar == null ? null : jar.sourceVersion;
     }

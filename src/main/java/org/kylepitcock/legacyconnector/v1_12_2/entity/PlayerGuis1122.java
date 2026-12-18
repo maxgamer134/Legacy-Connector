@@ -35,6 +35,17 @@ public final class PlayerGuis1122 {
         return player != null && player.mcc$entity instanceof ServerPlayer sp ? sp : null;
     }
 
+    /** The inventory's display name as a modern title (its name, translated unless custom, when it gives none). */
+    static Component displayName(IInventory inventory) {
+        try {
+            var shown = inventory.getDisplayName();
+            if (shown != null) return shown.mcc$modern();
+        } catch (RuntimeException | LinkageError e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").debug("getDisplayName of {} failed: {}", inventory.getClass().getName(), e.toString());
+        }
+        return title(inventory.getName(), inventory.hasCustomName());
+    }
+
     private static Component title(String name, boolean custom) {
         if (name == null) return Component.empty();
         return custom ? Component.literal(name) : Component.translatable(name);
@@ -50,7 +61,8 @@ public final class PlayerGuis1122 {
         }
         net.minecraft.world.Container modern = modernContainer(inventory);
         int size = modern.getContainerSize();
-        Component title = title(inventory.getName(), inventory.hasCustomName());
+        // 1.12's displayGUIChest sent the inventory's getDisplayName (which a tile entity or a mod's inventory may override)
+        Component title = displayName(inventory);
         sp.openMenu(new SimpleMenuProvider((id, inv, p) -> {
             if (size == 5) return new net.minecraft.world.inventory.HopperMenu(id, inv, modern);
             if (size == 9 && "container.dispenser".equals(inventory.getName())) return new net.minecraft.world.inventory.DispenserMenu(id, inv, modern);

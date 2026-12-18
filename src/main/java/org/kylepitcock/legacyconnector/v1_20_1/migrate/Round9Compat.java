@@ -98,6 +98,11 @@ public final class Round9Compat {
             Map.entry("gra", "gradient"), Map.entry("gru", "gradient_up"), Map.entry("bri", "bricks"), Map.entry("glb", "globe"), Map.entry("cre", "creeper"),
             Map.entry("sku", "skull"), Map.entry("flo", "flower"), Map.entry("moj", "mojang"), Map.entry("pig", "piglin"));
 
+    /** The pattern id path of a pre-1.20.5 short code ({@code "bs"} -> {@code stripe_bottom}), or null for a code the old list never had. */
+    public static String patternPath(String code) {
+        return PATTERN_CODES.get(code);
+    }
+
     private static Holder<BannerPattern> pattern(String code) {
         String path = PATTERN_CODES.getOrDefault(code, code);
         ResourceLocation id = path.contains(":") ? ResourceLocation.parse(path) : ResourceLocation.withDefaultNamespace(path);
@@ -115,6 +120,12 @@ public final class Round9Compat {
         String path = pattern.assetId().getPath();
         for (Map.Entry<String, String> e : PATTERN_CODES.entrySet()) if (e.getValue().equals(path)) return e.getKey();
         return path;
+    }
+
+    /** {@code BannerPattern.location(key, banner)} (removed in 1.20.5): {@code entity/banner/<path>} or {@code entity/shield/<path>}. */
+    public static ResourceLocation bannerPatternLocation(ResourceKey<?> pattern, boolean banner) {
+        String prefix = banner ? "entity/banner/" : "entity/shield/";
+        return pattern.location().withPrefix(prefix);
     }
 
     /** {@code BannerBlockEntity.createPatterns(base, listTag)}: the layers of the old {@code [{Pattern, Color}]} list, the base colour first. */

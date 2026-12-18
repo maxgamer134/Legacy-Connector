@@ -18,6 +18,7 @@ class RecipeMetadataB173Test {
         var dist=net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");dist.setAccessible(true);dist.set(null,net.neoforged.api.distmarker.Dist.CLIENT);
         net.neoforged.fml.loading.LoadingModList.of(List.of(),List.of(),List.of(),List.of(),Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();net.minecraft.server.Bootstrap.bootStrap();
+        VanillaB173.init(); // the vanilla id table the runtime fills before the first mod runs
     }
     private static ItemStack subtype(int metadata){
         var stack=new ItemStack(Items.PAPER);var tag=new CompoundTag();tag.putInt("b173_meta",metadata);

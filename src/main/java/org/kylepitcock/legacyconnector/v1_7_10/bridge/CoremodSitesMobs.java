@@ -120,6 +120,66 @@ public final class CoremodSitesMobs {
     public static final Site PANE_CONNECTS = CoremodSites.site("pane connects to a block", new Class<?>[] {BLOCK, BLOCK},
             "net/minecraft/block/BlockPane.func_150098_a(Lnet/minecraft/block/Block;)Z#const:1").returns(boolean.class);
 
+    /**
+     * PotionAttackDamage.func_111183_a (the attack damage amount of Strength and Weakness at an amplifier), taken over by the hook. Place: the attack
+     * damage template of 1.21's Strength and Weakness, which gets the hook as its amount curve and the operation of the potion's 1.7.10 modifier
+     * (Strength multiplies the total, Weakness adds). Values: the legacy potion, amplifier, its 1.7.10 modifier; returns the amount.
+     */
+    public static final Site ATTACK_DAMAGE_AMOUNT = CoremodSites.site("strength and weakness attack damage amount",
+            new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.potion.Potion.class, int.class,
+                    legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.AttributeModifier.class},
+            "net/minecraft/potion/PotionAttackDamage.func_111183_a(ILnet/minecraft/entity/ai/attributes/AttributeModifier;)D#const:1").returns(double.class);
+
+    /**
+     * EntityList's static initialiser, last thing: the hook adds to the entity tables (eggs for vanilla mobs, name mappings). Run once when every mod
+     * is constructed (the tables are the shim's, filled at its own class initialisation); an egg put there for a vanilla mob 1.21 has no egg for
+     * becomes one ({@code EntityList.mcc$egg}). Value: none (a static initialiser has no instance).
+     */
+    public static final Site ENTITY_TABLES = CoremodSites.site("entity tables set up",
+            new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.entity.EntityList.class}, "net/minecraft/entity/EntityList.<clinit>()V#tail");
+
+    private static boolean entityTablesDone;
+    private static boolean damageCurvesDone;
+
+    /** After the mods' postInit, registries still open: the places that change what 1.21 registered. Each runs once, both sides. */
+    public static synchronized void afterPostInit() {
+        if (!entityTablesDone && ENTITY_TABLES.listed() && ENTITY_TABLES.active()) {
+            entityTablesDone = true;
+            ENTITY_TABLES.fire((Object) null);
+        }
+        damageCurves();
+    }
+
+    /** Strength and Weakness get the hook's amounts (also asked at server start: the hooks may not have been callable after postInit). */
+    public static synchronized void damageCurves() {
+        if (!damageCurvesDone && ATTACK_DAMAGE_AMOUNT.listed() && ATTACK_DAMAGE_AMOUNT.active()) {
+            damageCurvesDone = true;
+            damageCurve(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, legacyconnector.v1_7_10.net.minecraft.potion.Potion.damageBoost);
+            damageCurve(net.minecraft.world.effect.MobEffects.WEAKNESS, legacyconnector.v1_7_10.net.minecraft.potion.Potion.weakness);
+        }
+    }
+
+    private static void damageCurve(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, legacyconnector.v1_7_10.net.minecraft.potion.Potion potion) {
+        var attackDamage = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+        legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.AttributeModifier legacy = null;
+        for (var m : potion.func_111186_k().values()) legacy = m;
+        net.minecraft.resources.ResourceLocation[] id = new net.minecraft.resources.ResourceLocation[1];
+        effect.value().createModifiers(0, (attribute, modifier) -> {
+            if (attribute.value() == attackDamage.value()) id[0] = modifier.id();
+        });
+        if (legacy == null || id[0] == null) return;
+        var operation = switch (legacy.getOperation()) {
+            case 1 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+            case 2 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+            default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
+        };
+        var modifier = legacy;
+        effect.value().addAttributeModifier(attackDamage, id[0], operation, amplifier -> {
+            Object[] a = ATTACK_DAMAGE_AMOUNT.answer(potion, amplifier, modifier);
+            return a != null && a[0] instanceof Number n ? n.doubleValue() : potion.func_111183_a(amplifier, modifier);
+        });
+    }
+
     /** Initialises the class (the start report counts these places). */
     public static void touch() {}
 

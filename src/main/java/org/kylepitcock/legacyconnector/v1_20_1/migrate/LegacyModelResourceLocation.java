@@ -30,6 +30,11 @@ public class LegacyModelResourceLocation extends ResourceLocation {
         this(decompose(location));
     }
 
+    /** Up to 1.18.2: {@code new ModelResourceLocation("namespace:path", variant)} (a location without a namespace is in minecraft's). */
+    public LegacyModelResourceLocation(String location, String variant) {
+        this(ResourceLocation.parse(location), variant);
+    }
+
     private LegacyModelResourceLocation(String[] parts) {
         this(parts[0], parts[1], parts[2]);
     }

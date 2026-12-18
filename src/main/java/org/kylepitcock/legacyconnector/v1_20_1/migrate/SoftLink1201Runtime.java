@@ -106,11 +106,11 @@ public final class SoftLink1201Runtime {
         if (strict()) throw new SoftLinkException(s.owner, s.symbol.replace('/', '.'), message(s.owner, s.symbol) + " (strict soft-link mode)");
     }
 
-    /** The mod whose translated code called the runtime (first frame outside this class), else "?". */
+    /** The mod whose translated code called the runtime (first mod frame, a mixin handler merged into a game class included), else "?". */
     private static String callerMod() {
         try {
             return StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(frames -> frames
-                    .map(f -> ModOwners1201.of(f.getDeclaringClass())).filter(m -> m != null).findFirst().orElse("?"));
+                    .map(f -> ModOwners1201.of(f.getDeclaringClass(), f.getMethodName())).filter(m -> m != null).findFirst().orElse("?"));
         } catch (RuntimeException | LinkageError e) {
             return "?";
         }

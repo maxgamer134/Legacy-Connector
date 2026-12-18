@@ -114,7 +114,8 @@ public final class LegacyGuiTextures {
             Graphics2D g = sheet.createGraphics();
             draw(g, "textures/gui/sprites/toast/advancement.png", 0, 0);
             draw(g, "textures/gui/sprites/toast/recipe.png", 0, 32);
-            draw(g, "textures/gui/sprites/toast/system.png", 0, 64);
+            // the system row is the advancement frame too: every legacy toast shows as the modern advancement toast
+            draw(g, "textures/gui/sprites/toast/advancement.png", 0, 64);
             draw(g, "textures/gui/sprites/toast/tutorial.png", 0, 96);
             draw(g, "textures/gui/sprites/toast/movement_keys.png", 176, 0);
             draw(g, "textures/gui/sprites/toast/mouse.png", 196, 0);

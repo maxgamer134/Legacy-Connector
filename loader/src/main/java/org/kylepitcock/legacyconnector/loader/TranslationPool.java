@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
  * on the calling thread, so a thread-safety problem costs time, never a mod. While the caller waits, it keeps the early loading window
  * alive (FML's window only handles events when the main thread ticks it).
  */
-final class TranslationPool implements AutoCloseable {
+public final class TranslationPool implements AutoCloseable {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector");
     private static final AtomicInteger THREAD_IDS = new AtomicInteger();
 
@@ -32,7 +32,7 @@ final class TranslationPool implements AutoCloseable {
     private final Map<LegacyJar, Future<LegacyJarTransformer.Result>> futures = new IdentityHashMap<>();
 
     /** @param threads how many jars to translate at once; 1 or less translates on the calling thread only */
-    TranslationPool(LegacyJarTransformer transformer, int threads) {
+    public TranslationPool(LegacyJarTransformer transformer, int threads) {
         this.transformer = transformer;
         this.executor = threads <= 1 ? null : Executors.newFixedThreadPool(threads, r -> {
             Thread t = new Thread(r, "legacyconnector-translate-" + THREAD_IDS.incrementAndGet());
@@ -41,7 +41,7 @@ final class TranslationPool implements AutoCloseable {
         });
     }
 
-    static int defaultThreads(int jars) {
+    public static int defaultThreads(int jars) {
         int configured = LoaderFlags.TRANSLATION_THREADS.getInt(0);
         // automatic: the cores but two, one thread per 768 MB of heap (each holds a jar's classes while it translates), at most 10
         long heapThreads = Runtime.getRuntime().maxMemory() / (768L << 20);
@@ -51,7 +51,7 @@ final class TranslationPool implements AutoCloseable {
     }
 
     /** Starts translating the jar in the background; {@link #take} returns the result. */
-    void submit(LegacyJar jar, Path out, Map<String, ClassInfo> peers) {
+    public void submit(LegacyJar jar, Path out, Map<String, ClassInfo> peers) {
         submit(jar, out, peers, null);
     }
 
@@ -74,7 +74,7 @@ final class TranslationPool implements AutoCloseable {
     }
 
     /** The translation of the jar: waits for the background one, or translates now if there is none or it failed. */
-    LegacyJarTransformer.Result take(LegacyJar jar, Path out, Map<String, ClassInfo> peers) throws IOException {
+    public LegacyJarTransformer.Result take(LegacyJar jar, Path out, Map<String, ClassInfo> peers) throws IOException {
         return take(jar, out, peers, null);
     }
 

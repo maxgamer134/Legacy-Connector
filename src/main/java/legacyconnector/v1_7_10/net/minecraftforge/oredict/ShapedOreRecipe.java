@@ -89,6 +89,25 @@ public class ShapedOreRecipe implements IRecipe {
         return out;
     }
 
+    private Object[] mcc$resolved;
+    private long mcc$resolvedAt = -1;
+
+    /**
+     * {@link #getInput()} for matching, kept while the ore dictionary is unchanged. Resolving every ore name of a recipe builds its list of
+     * stacks; a crafting table that matches its grid against every recipe on each change (several times while its window opens) spent
+     * seconds doing that. Matching only reads the result.
+     */
+    private Object[] mcc$resolved() {
+        long stamp = OreDictionary.mcc$stamp();
+        Object[] grid = mcc$resolved;
+        if (grid == null || mcc$resolvedAt != stamp) {
+            grid = getInput();
+            mcc$resolved = grid;
+            mcc$resolvedAt = stamp;
+        }
+        return grid;
+    }
+
     /** The grid width and height Forge kept in private fields (NEI read them by reflection to lay a shaped ore recipe out). */
     public int mcc$width() {
         return width;
@@ -128,7 +147,7 @@ public class ShapedOreRecipe implements IRecipe {
      */
     @Override
     public boolean matches(InventoryCrafting inv, World world) {
-        Object[] grid = getInput(); // once per match, not once per offset and mirror (each resolves every ore name)
+        Object[] grid = mcc$resolved();
         for (int x = 0; x <= 3 - width; x++) {
             for (int y = 0; y <= 3 - height; y++) {
                 if (checkMatch(inv, grid, x, y, false)) return true;

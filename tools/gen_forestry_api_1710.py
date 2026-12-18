@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
 Generates the 1.7.10 Forestry API (forestry.api.*) of the Forestry bridge from a Forestry 4.x jar's own API classes: every interface and
-plain enum as a Java declaration under src/main/java/legacyconnector/v1_7_10/forestry/api (signatures only, no bodies). Classes with
-behaviour (managers, fuel records, events, enums with logic) are hand-written in that folder and listed in HAND; the generator never
-touches them and reports any it would need.
+plain enum as a Java declaration under src/main/java/legacyconnector/v1_7_10/forestry/api (signatures; a default method of the API keeps
+its body when that only returns a constant, so implementers built against an older API do not fail with AbstractMethodError). Classes with
+behaviour (managers, fuel records, events, enums with logic, interfaces whose default methods do more) are hand-written in that folder and
+listed in HAND; the generator never touches them and reports any it would need.
 
     py -3 tools/gen_forestry_api_1710.py <Forestry-4.x.jar> [--check]
 
@@ -35,6 +36,8 @@ HAND = {
     "forestry/api/storage/BackpackEvent", "forestry/api/storage/BackpackManager", "forestry/api/storage/BackpackResupplyEvent",
     "forestry/api/storage/BackpackStowEvent", "forestry/api/storage/StorageManager", "forestry/api/world/WorldGenManager",
     "forestry/api/farming/FarmDirection",
+    # interfaces whose default methods have behaviour (the generator writes only constant-return defaults)
+    "forestry/api/farming/IFarmableBasic",
     # enums with state (hand-written files of their own)
     "forestry/api/apiculture/EnumBeeChromosome", "forestry/api/apiculture/EnumBeeType", "forestry/api/arboriculture/EnumFruitFamily",
     "forestry/api/arboriculture/EnumGermlingType", "forestry/api/arboriculture/EnumTreeChromosome", "forestry/api/arboriculture/EnumWoodType",
@@ -118,6 +121,10 @@ def parse(data):
                 if utf.get(an) == "ConstantValue":
                     kind, v = consts[struct.unpack(">H", data[i + 6:i + 8])[0]]
                     const = (kind, utf[v] if kind == "S" else v)
+                elif utf.get(an) == "Code":
+                    # a method body (default methods of interfaces): its bytecode, to tell a constant return from real behaviour
+                    code_len = struct.unpack(">I", data[i + 10:i + 14])[0]
+                    const = ("code", data[i + 14:i + 14 + code_len])
                 i += 6 + ln
             out.append((acc, utf[nm], utf[ds], const))
         return i, out
@@ -182,6 +189,36 @@ def literal(kind, v):
     return str(v)
 
 
+# bodies the generator writes itself: a default method that only returns a constant. bytecode -> {return type: Java statement};
+# the key "*" stands for any reference type.
+CONSTANT_BODIES = {
+    bytes([0xB1]): {"void": ""},                                                                   # return
+    bytes([0x03, 0xAC]): {"boolean": "return false;", "int": "return 0;", "short": "return 0;",    # iconst_0 ireturn
+                          "byte": "return 0;", "char": "return 0;"},
+    bytes([0x04, 0xAC]): {"boolean": "return true;", "int": "return 1;", "short": "return 1;",     # iconst_1 ireturn
+                          "byte": "return 1;", "char": "return 1;"},
+    bytes([0x0B, 0xAE]): {"float": "return 0F;"},                                                  # fconst_0 freturn
+    bytes([0x0C, 0xAE]): {"float": "return 1F;"},                                                  # fconst_1 freturn
+    bytes([0x09, 0xAD]): {"long": "return 0L;"},                                                   # lconst_0 lreturn
+    bytes([0x0E, 0xAF]): {"double": "return 0D;"},                                                 # dconst_0 dreturn
+    bytes([0x01, 0xB0]): {"*": "return null;"},                                                    # aconst_null areturn
+}
+PRIMITIVES = {"void", "boolean", "int", "short", "byte", "char", "float", "long", "double"}
+
+
+def default_body(where, code, ret):
+    """The Java body of a non-abstract interface method of the API; only constant returns are generated, anything else must be hand-written."""
+    if not code or code[0] != "code":
+        raise ValueError(f"{where}: non-abstract interface method without a body")
+    by_type = CONSTANT_BODIES.get(code[1])
+    if by_type is None:
+        raise ValueError(f"{where}: default method with behaviour ({code[1].hex()}); hand-write the interface")
+    stmt = by_type.get(ret, by_type.get("*") if ret not in PRIMITIVES else None)
+    if stmt is None:
+        raise ValueError(f"{where}: constant body {code[1].hex()} does not fit the return type {ret}")
+    return stmt
+
+
 def render(c, classes, nested, indent=""):
     acc = c["inner"].get(c["name"], c["access"]) if "$" in c["name"] else c["access"]
     simple = c["name"].rsplit("/", 1)[1].rsplit("$", 1)[-1]
@@ -195,12 +232,18 @@ def render(c, classes, nested, indent=""):
             if const is None:
                 raise ValueError(f"{c['name']}.{n}: interface field without a constant value")
             lines.append(f"{indent}    {t} {n} = {literal(*const)};")
-        for a, n, d, _ in c["methods"]:
+        for a, n, d, code in c["methods"]:
             if n == "<clinit>" or a & (ACC_SYNTH | ACC_BRIDGE):
                 continue
             args, ret = method_sig(d)
             params = ", ".join(f"{t} p{k}" for k, t in enumerate(args))
-            lines.append(f"{indent}    {ret} {n}({params});")
+            if a & ACC_ABSTRACT:
+                lines.append(f"{indent}    {ret} {n}({params});")
+            else:
+                # a default (or static) method of the API: kept as one, or every implementer built against an older API version that lacks the
+                # method fails with AbstractMethodError when it is called
+                stmt = default_body(c['name'] + '.' + n + d, code, ret)
+                lines.append(f"{indent}    {'static' if a & ACC_STATIC else 'default'} {ret} {n}({params}) {{{' ' + stmt + ' ' if stmt else ' '}}}")
     elif is_enum:
         consts = [n for a, n, d, _ in c["fields"] if a & ACC_ENUM]
         others = [n for a, n, d, _ in c["fields"] if not a & ACC_ENUM and not a & ACC_SYNTH]

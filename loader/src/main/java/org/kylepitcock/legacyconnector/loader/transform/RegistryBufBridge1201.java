@@ -38,7 +38,8 @@ final class RegistryBufBridge1201 {
     /** @return the number of bridge methods and lambda bridges added */
     static int apply(ClassNode node, Mc1201Hierarchy hierarchy) {
         int n = lambdas(node, hierarchy);
-        if (hierarchy != null && hierarchy.reachesUnknown(node.name)) n += methods(node);
+        boolean factory = node.interfaces.contains("net/neoforged/neoforge/network/IContainerFactory");
+        n += methods(node, factory, hierarchy != null && hierarchy.reachesUnknown(node.name));
         return n;
     }
 
@@ -50,11 +51,16 @@ final class RegistryBufBridge1201 {
         return params.replace(BUF, REGISTRY_BUF) + desc.substring(end);
     }
 
-    private static int methods(ClassNode node) {
+    private static int methods(ClassNode node, boolean factory, boolean unknown) {
+        if (!factory && !unknown) return 0;
         boolean itf = (node.access & Opcodes.ACC_INTERFACE) != 0;
         List<MethodNode> added = new ArrayList<>();
         for (MethodNode m : node.methods) {
-            if (m.name.startsWith("<") || (m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNTHETIC | Opcodes.ACC_BRIDGE)) != 0) continue;
+            if (m.name.startsWith("<") || (m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) != 0) continue;
+            // A covariant create() has the erased interface return type only on javac's synthetic bridge.
+            boolean create = factory && m.name.equals("create") && m.desc.equals(
+                    "(ILnet/minecraft/world/entity/player/Inventory;" + BUF + ")Lnet/minecraft/world/inventory/AbstractContainerMenu;");
+            if (!create && (!unknown || (m.access & (Opcodes.ACC_SYNTHETIC | Opcodes.ACC_BRIDGE)) != 0)) continue;
             String desc = widened(m.desc);
             if (desc == null || has(node, m.name, desc) || has(added, m.name, desc)) continue;
             int access = (m.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_SYNTHETIC | Opcodes.ACC_BRIDGE;

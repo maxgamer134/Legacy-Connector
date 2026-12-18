@@ -186,11 +186,11 @@ public class ModelLoaderRegistry {
 
     /** Plain model locations mods asked for, to be baked by the game as standalone models. */
     public static Set<ResourceLocation> mcc$requested() {
-        return Set.copyOf(REQUESTED);
+        return java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(REQUESTED)); // not Set.copyOf: see ModelLoader.mcc$itemVariants
     }
 
     public static Set<ModelResourceLocation> mcc$requestedVariants() {
-        return Set.copyOf(REQUESTED_VARIANTS);
+        return java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(REQUESTED_VARIANTS)); // not Set.copyOf: see ModelLoader.mcc$itemVariants
     }
 
     /** The game's missing model, as a legacy baked model. */

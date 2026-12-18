@@ -9,12 +9,17 @@ The client log shows `io.netty.handler.codec.CorruptedFrameException: length wid
    large packet has been sent yet, so it is not a size problem. Mods that replace Minecraft's network pipeline are the first suspect,
    for example KryptonFNP (libdeflate compression, OpenSSL encryption, replaced frame decoder/prepender) or other
    packet-compression / Netty optimisers, particularly when the server and client run different NeoForge versions. Remove them
-   from the server (and client) to confirm. Legacy Connector adds no packet handling of its own to the pipeline.
-2. **A single frame over 2,097,151 bytes (after compression).** The recipe and tag sync packets grow with the number of mods.
-   At server start Legacy Connector measures them and logs an error naming the packet if one is over the limit (a warning above 75 %),
-   e.g. `the recipe sync packet is N KiB compressed, over the 2047 KiB network frame limit`. If you see it, disabling
-   `blocks.flattenSubtypes` in the Legacy Connector config reduces item, block, tag and recipe counts (it changes which legacy content
-   exists, so it is not a drop-in). A mod that lifts the packet limit would have to be installed on both sides; none was tested here.
+   from the server (and client) to confirm.
+2. **One side without Legacy Connector (or an old version).** Legacy content makes the join-time packets large, so the layer lifts
+   vanilla's two packet limits on both sides: a frame's length prefix may take 5 bytes instead of 3 (vanilla stops at 2,097,151 bytes
+   after compression, which is where "length wider than 21-bit" comes from), and a packet may be 64 MiB before compression instead of
+   8 MiB ("Badly compressed packet" / "Attempted to send packet over maximum protocol size"). A client or server without the layer, or with
+   a version before these limits were lifted, still enforces the vanilla ones. Run the same Legacy Connector version on both sides.
+
+At server start Legacy Connector measures the recipe and tag sync packets and logs an error naming the packet if one is over the 64 MiB
+limit (a warning above 75 %), e.g. `the recipe sync packet is N KiB before compression (M KiB compressed), over the 65536 KiB packet limit`.
+If you see it, disabling `blocks.flattenSubtypes` in the Legacy Connector config reduces item, block, tag and recipe counts (it changes
+which legacy content exists, so it is not a drop-in).
 
 ## "N translated mod(s) may not work fully" at startup
 

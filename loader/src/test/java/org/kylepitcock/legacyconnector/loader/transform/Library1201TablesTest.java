@@ -185,6 +185,26 @@ class Library1201TablesTest implements Opcodes {
     }
 
     @Test
+    void aRecipeOfAFallbackCreateKeepsItsOwnBase() {
+        String base = "com/simibubi/create/content/processing/recipe/ProcessingRecipe";
+        try {
+            Mc1201Tables.setFallbackRoots(Set.of("com/simibubi/create/"));
+            ClassNode own = new ClassNode();
+            own.name = "com/example/MyRecipe";
+            own.superName = base;
+            Mc1201Migration.apply(own, new Mc1201Hierarchy());
+            assertEquals(base, own.superName, "the 1.20.1 Create jar has the old base; the stand-in is built on Create 6");
+        } finally {
+            Mc1201Tables.setFallbackRoots(Set.of());
+        }
+        ClassNode onNative = new ClassNode();
+        onNative.name = "com/example/MyRecipe";
+        onNative.superName = base;
+        Mc1201Migration.apply(onNative, new Mc1201Hierarchy());
+        assertEquals("org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyProcessingRecipe", onNative.superName);
+    }
+
+    @Test
     void fallbackLibraryRowsAreOff() {
         try {
             Mc1201Tables.setFallbackRoots(Set.of("software/bernie/geckolib/"));

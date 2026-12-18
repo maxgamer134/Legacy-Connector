@@ -738,7 +738,7 @@ public class World implements IBlockAccess {
      * past the chunks being decorated).
      */
     private boolean unloaded(int x, int z) {
-        if (lvl() instanceof net.minecraft.server.level.WorldGenRegion region) return !region.hasChunk(x >> 4, z >> 4);
+        if (lvl() instanceof net.minecraft.server.level.WorldGenRegion region) return !org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4);
         if (!(lvl() instanceof net.minecraft.server.level.ServerLevel sl) || mcc$chunkReady(sl, x >> 4, z >> 4)) return false;
         if (MCC_LOAD_ON_READ.get() == Boolean.TRUE && sl.getServer().isSameThread()) {
             // inside a teleporter's placeInPortal: 1.7.10 loaded (and generated) the chunk a block read touched, which is how a portal search
@@ -1321,7 +1321,7 @@ public class World implements IBlockAccess {
     private int modernSurface(int x, int z, Heightmap.Types type) {
         LevelAccessor level = lvl();
         if (level instanceof net.minecraft.server.level.WorldGenRegion region) {
-            if (!region.hasChunk(x >> 4, z >> 4)) return region.getSeaLevel();
+            if (!org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)) return region.getSeaLevel();
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             boolean floor = type == Heightmap.Types.OCEAN_FLOOR;
             boolean noLeaves = floor || type == Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
@@ -2108,7 +2108,7 @@ public class World implements IBlockAccess {
         // a generation region only hands out the chunks of its own radius at their generation status: report exactly those, so that
         // chunkExists/provideChunk agree (Mystcraft asks the provider for each chunk that exists and dereferences it)
         if (lvl() instanceof net.minecraft.server.level.WorldGenRegion region) {
-            return region.hasChunk(cx, cz) && region.getChunk(cx, cz, net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY, false) != null;
+            return org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, cx, cz) && region.getChunk(cx, cz, net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY, false) != null;
         }
         return lvl() instanceof ServerLevel sl ? mcc$chunkReady(sl, cx, cz) : lvl().hasChunk(cx, cz);
     }
@@ -2635,7 +2635,6 @@ public class World implements IBlockAccess {
         return f;
     }
 
-    /** How many levels the sky light is darkened by the time of day and weather (0 at noon .. 11 at night). */
     /** Phantom: how much darker than full daylight the sky is (0 by day, 11 at night). */
     @Deprecated
     public int skylightSubtracted;
@@ -2644,8 +2643,9 @@ public class World implements IBlockAccess {
         return w.lvl().getSkyDarken();
     }
 
-    /** Not kept: the level works it out again every tick, as 1.7.10's did. */
+    /** Kept until the level works it out again next tick, as 1.7.10's did. */
     public static void mcc$set$skylightSubtracted(World w, int v) {
+        org.kylepitcock.legacyconnector.core.SkyDarken.set(w.mcc$liveLevel(), v);
     }
 
     public int calculateSkylightSubtracted(float partial) {
@@ -2830,12 +2830,9 @@ public class World implements IBlockAccess {
         scheduleBlockUpdate(x, y, z, block, delay);
     }
 
-    /** Runs one tick of the entity now (the modern level's own entity tick, on the server thread). */
+    /** Runs one tick of the entity now (1.7.10: updateEntityWithOptionalForce(entity, true)). */
     public void updateEntity(Entity entity) {
-        if (entity == null || entity.mcc$entity == null || entity.mcc$entity.isRemoved()) return;
-        if (!(mcc$liveLevel() instanceof ServerLevel level) || entity.mcc$entity.level() != level || !level.getServer().isSameThread()) return;
-        if (entity.mcc$entity.isPassenger()) return; // ridden entities tick with their vehicle
-        level.guardEntityTick(level::tickNonPassenger, entity.mcc$entity);
+        updateEntityWithOptionalForce(entity, true);
     }
 
     /** Tile entities added in bulk (a chunk's, after a move): each joins the world at its position. */
@@ -3177,7 +3174,9 @@ public class World implements IBlockAccess {
         return level.addFreshEntity(bolt);
     }
 
+    /** The legacy entity update; see {@link org.kylepitcock.legacyconnector.core.EntityUpdates}. */
     public void updateEntityWithOptionalForce(Entity entity, boolean force) {
+        if (entity != null) org.kylepitcock.legacyconnector.core.EntityUpdates.tick(entity.mcc$entity, force);
     }
 
     public void updateAllPlayersSleepingFlag() {
@@ -3276,7 +3275,30 @@ public class World implements IBlockAccess {
         return inside;
     }
 
+    /**
+     * The view distance in chunks (1.7.10's func_152379_p, abstract there): the server's view distance on a server world, the client's
+     * render distance on a client world. Mods call it by reflection to size work done around players.
+     */
+    protected int getRenderDistanceChunks() {
+        if (mcc$liveLevel() instanceof ServerLevel s) return s.getServer().getPlayerList().getViewDistance();
+        if (isRemote) return legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings.mcc$get$renderDistanceChunks(null);
+        return 8;
+    }
+
+    /**
+     * 1.7.10 put the tile entity on the world's ticking list. A mod that moves a block with its tile entity sets the block at the new place
+     * (which makes a fresh tile entity there), gives its own tile entity the new coordinates and adds it here, so the moved one, with its
+     * state, kept ticking. The layer ticks a tile entity through the block entity at its position: the moved one replaces an empty slot or
+     * a tile entity of its own class there (a fresh copy), and so is also the one saved. A tile entity of another class there is kept.
+     */
     public void addTileEntity(legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity tile) {
+        if (tile == null || tile.isInvalid()) return;
+        BlockPos p = pos(tile.xCoord, tile.yCoord, tile.zCoord);
+        if (outsideRegion(p) || lvl().isOutsideBuildHeight(p)) return;
+        if (tile.worldObj == null) tile.worldObj = this;
+        legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity there = TileEntityBridge.legacyAt(this, p);
+        if (there == tile) return;
+        if (there == null || there.getClass() == tile.getClass()) TileEntityBridge.setAt(this, p, tile);
     }
 
     public int getBlockLightOpacity(int x, int y, int z) {

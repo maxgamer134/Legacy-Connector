@@ -318,7 +318,7 @@ public abstract class EntityLiving extends EntityLivingBase {
                 for (int y = net.minecraft.util.Mth.floor(box.minY); y <= net.minecraft.util.Mth.floor(box.maxY); y++) {
                     for (int z = net.minecraft.util.Mth.floor(box.minZ); z <= net.minecraft.util.Mth.floor(box.maxZ); z++) {
                         pos.set(x, y, z);
-                        if (!region.hasChunk(x >> 4, z >> 4)) continue;
+                        if (!org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)) continue;
                         var state = region.getBlockState(pos);
                         if (!state.getCollisionShape(region, pos).isEmpty() || !state.getFluidState().isEmpty()) return false;
                     }

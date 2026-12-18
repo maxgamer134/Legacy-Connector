@@ -97,6 +97,9 @@ public final class Data1182 {
     private static void settings(JsonObject in, JsonObject out) {
         out.add("biomes", in.has("biomes") ? in.get("biomes") : new JsonArray());
         out.add("spawn_overrides", in.has("spawn_overrides") ? in.get("spawn_overrides") : new JsonObject());
+        // 1.19 made the decoration step part of the structure (1.18 took it from the structure feature type); vanilla's jigsaws and most
+        // structures generate in surface_structures
+        out.add("step", in.has("step") ? in.get("step") : new com.google.gson.JsonPrimitive("surface_structures"));
         boolean adapt = in.has("adapt_noise") && in.get("adapt_noise").getAsBoolean();
         out.addProperty("terrain_adaptation", adapt ? "beard_thin" : "none");
     }

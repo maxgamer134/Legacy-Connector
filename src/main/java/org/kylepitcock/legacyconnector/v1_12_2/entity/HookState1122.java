@@ -149,7 +149,9 @@ final class HookState1122 {
                 legacyconnector.v1_12_2.net.minecraft.block.Block.class);
     }
 
+    /** The mod answers the middle click: its own getPickedResult, or (Forge's minecarts pick their cart item) its own getCartItem. */
     static boolean customPick(Entity legacy) {
-        return Hosts1122.overrides(legacy.getClass(), "getPickedResult", legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.class);
+        return Hosts1122.overrides(legacy.getClass(), "getPickedResult", legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.class)
+                || legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart && Hosts1122.overrides(legacy.getClass(), "getCartItem");
     }
 }

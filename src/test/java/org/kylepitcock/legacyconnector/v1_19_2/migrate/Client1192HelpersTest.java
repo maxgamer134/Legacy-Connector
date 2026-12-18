@@ -47,7 +47,9 @@ class Client1192HelpersTest {
                     int at = tokens[j].indexOf('@');
                     if (at < 0) continue;
                     StringBuilder d = new StringBuilder("(");
-                    for (String a : tokens[j].substring(at + 1).split("\\+")) d.append(old[Integer.parseInt(a)].getDescriptor());
+                    // "Class.method@" with nothing after the @: a helper without arguments (as Mc1201Migration reads =args)
+                    String from = tokens[j].substring(at + 1);
+                    for (String a : from.isEmpty() ? new String[0] : from.split("\\+")) d.append(old[Integer.parseInt(a)].getDescriptor());
                     d.append(')').append(now[j].getDescriptor());
                     check(tokens[j].substring(0, at), d.toString(), f);
                     checked++;
@@ -94,10 +96,33 @@ class Client1192HelpersTest {
         assertTrue(checked > 40, "helpers checked: " + checked);
     }
 
+    /** Every {@code none} row of the whole field table (any stage): its helper exists with the field's type as return type. */
+    @Test
+    void everyFieldRowHelperOfTheTableExists() throws Exception {
+        int checked = 0;
+        for (String l : Files.readAllLines(TABLES.resolve("mc-fields.tsv"))) {
+            if (l.isBlank() || l.startsWith("#")) continue;
+            String[] f = l.split("\t", -1);
+            if (f.length < 6 || !f[4].equals("none")) continue;
+            // a helper without a package is a stage D helper (Mc1201Tables.HELPER_PACKAGE)
+            String helper = f[5].contains("/") ? f[5] : "org/kylepitcock/legacyconnector/v1_20_1/migrate/" + f[5];
+            check(helper, "()" + f[2], f, false);
+            checked++;
+        }
+        assertTrue(checked > 40, "helpers checked: " + checked);
+    }
+
     private static void check(String helper, String desc, String[] row) throws Exception {
+        check(helper, desc, row, true);
+    }
+
+    private static void check(String helper, String desc, String[] row, boolean stageCPackage) throws Exception {
         int dot = helper.lastIndexOf('.');
-        assertTrue(helper.startsWith(MIG), "full helper class name: " + helper);
-        Class<?> owner = Class.forName(helper.substring(0, dot).replace('/', '.'));
+        assertTrue(!stageCPackage || helper.startsWith(MIG), "full helper class name: " + helper);
+        assertTrue(helper.startsWith("org/kylepitcock/legacyconnector/"), "full helper class name: " + helper);
+        // loaded, not initialized: a helper class whose static fields need the game bootstrapped (the creative tab stand-in) would fail the
+        // registries of every later test in this JVM
+        Class<?> owner = Class.forName(helper.substring(0, dot).replace('/', '.'), false, Client1192HelpersTest.class.getClassLoader());
         String name = helper.substring(dot + 1);
         for (var m : owner.getDeclaredMethods()) {
             if (m.getName().equals(name) && Type.getMethodDescriptor(m).equals(desc)) {

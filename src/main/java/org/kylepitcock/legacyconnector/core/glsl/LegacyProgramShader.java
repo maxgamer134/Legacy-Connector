@@ -89,6 +89,15 @@ public final class LegacyProgramShader extends ShaderInstance {
         alphaRef = ref;
     }
 
+    /**
+     * Overrides the method Iris (1.8, optional) adds to {@code ShaderInstance}: while a shader pack renders the level Iris drops every draw of a
+     * shader that is not one of its own, so a mod's program vanished under a pack. A legacy mod's program drew into the pack's buffers under
+     * OptiFine, as it does here; never into the shadow map. Without Iris nothing calls this.
+     */
+    public boolean iris$shouldSkipThis() {
+        return org.kylepitcock.legacyconnector.compat.IrisState.compatShadowPass();
+    }
+
     @Override
     public void apply() {
         super.apply();

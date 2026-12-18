@@ -102,6 +102,11 @@ public class ItemTool extends Item {
         return toolMaterial;
     }
 
+    /** 1.11.2 (1.12 kept only the name). */
+    public ToolMaterial getToolMaterial() {
+        return toolMaterial;
+    }
+
     public String getToolMaterialName() {
         return toolMaterial.toString();
     }

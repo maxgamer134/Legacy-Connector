@@ -12,9 +12,7 @@ net/minecraft/client/gui/screens/achievement/StatsScreen$ItemStatisticsList$Item
 net/minecraft/client/gui/screens/worldselection/EditGameRulesScreen$BooleanRuleEntry$1	net/minecraft/client/gui/screens/worldselection/EditGameRulesScreen$CategoryRuleEntry$1	gen
 net/minecraft/client/multiplayer/ServerAddress	net/minecraft/client/multiplayer/resolver/ServerAddress	gen
 net/minecraft/client/particle/DustParticle$1	net/minecraft/client/particle/DustParticleBase	gen
-net/minecraft/client/renderer/RenderStateShard$AlphaStateShard	net/minecraft/client/renderer/RenderStateShard$ShaderStateShard	gen
 net/minecraft/server/network/TextFilterClient$1	net/minecraft/server/network/TextFilter$1	gen
-net/minecraft/util/IntRange	net/minecraft/world/level/storage/loot/IntRange	gen
 net/minecraft/util/UniformInt	net/minecraft/util/valueproviders/UniformInt	gen
 net/minecraft/util/datafix/fixes/SwimStatsRenameFix	net/minecraft/util/datafix/fixes/StatsRenameFix	gen
 net/minecraft/world/entity/AgableMob	net/minecraft/world/entity/AgeableMob	gen
@@ -25,7 +23,103 @@ net/minecraft/world/level/block/TwistingVines	net/minecraft/world/level/block/Tw
 net/minecraft/world/level/block/TwistingVinesPlant	net/minecraft/world/level/block/TwistingVinesPlantBlock	gen
 net/minecraft/world/level/block/WeepingVines	net/minecraft/world/level/block/WeepingVinesBlock	gen
 net/minecraft/world/level/block/WeepingVinesPlant	net/minecraft/world/level/block/WeepingVinesPlantBlock	gen
-net/minecraft/world/level/block/entity/TickableBlockEntity	net/minecraft/world/level/block/entity/TickingBlockEntity	gen
 net/minecraft/world/level/storage/loot/BinomialDistributionGenerator	net/minecraft/world/level/storage/loot/providers/number/BinomialDistributionGenerator	gen
 net/minecraft/world/level/storage/loot/BinomialDistributionGenerator$Serializer	net/minecraft/world/level/storage/loot/providers/number/BinomialDistributionGenerator$Serializer	gen
 net/minecraft/world/level/storage/loot/GsonAdapterFactory$DefaultSerializer	net/minecraft/world/level/storage/loot/GsonAdapterFactory$InlineSerializer	gen
+# 1.17 made loot numbers providers (NumberProvider): the 1.16 range types are their constant, uniform and binomial kinds (Misc1165 draws them)
+net/minecraft/world/level/storage/loot/RandomIntGenerator	net/minecraft/world/level/storage/loot/providers/number/NumberProvider	hand
+net/minecraft/world/level/storage/loot/RandomValueBounds	net/minecraft/world/level/storage/loot/providers/number/UniformGenerator	hand
+net/minecraft/world/level/storage/loot/ConstantIntValue	net/minecraft/world/level/storage/loot/providers/number/ConstantValue	hand
+net/minecraft/world/level/storage/loot/RandomIntGenerators	net/minecraft/world/level/storage/loot/providers/number/NumberProviders	hand
+# batch 8: 1.16 weighted picks (1.17: WeightedRandom with Optional results); classes 1.17 renamed
+net/minecraft/util/WeighedRandom	org/kylepitcock/legacyconnector/v1_16_5/migrate/WeighedRandom1165	hand
+net/minecraft/util/WeighedRandom$WeighedRandomItem	org/kylepitcock/legacyconnector/v1_16_5/migrate/WeighedRandom1165$WeighedRandomItem	hand
+net/minecraft/advancements/critereon/PlacedBlockTrigger	net/minecraft/advancements/critereon/ItemUsedOnLocationTrigger	hand
+net/minecraft/world/level/block/Lantern	net/minecraft/world/level/block/LanternBlock	hand
+net/minecraft/world/level/block/GrassPathBlock	net/minecraft/world/level/block/DirtPathBlock	hand
+# 1.16 ServerResources (Forge: DataPackRegistries), the server's reloadable data
+net/minecraft/server/ServerResources	org/kylepitcock/legacyconnector/v1_16_5/migrate/ServerResources1165	hand
+# batch 11: 1.16 DEPTH_AVERAGE's configuration (Mojang's spelling), placed as a triangle by FeatureDecorator1171
+net/minecraft/world/level/levelgen/placement/DepthAverageConfigation	org/kylepitcock/legacyconnector/v1_16_5/migrate/DepthAverageConfiguration1165	hand
+# 1.16 surface builders (1.18 made the surface a rule of the dimension): ConfiguredSurfaceBuilder1165
+net/minecraft/world/level/levelgen/surfacebuilders/ConfiguredSurfaceBuilder	org/kylepitcock/legacyconnector/v1_16_5/migrate/ConfiguredSurfaceBuilder1165	hand
+net/minecraft/world/level/levelgen/surfacebuilders/SurfaceBuilder	org/kylepitcock/legacyconnector/v1_16_5/migrate/SurfaceBuilder1165	hand
+net/minecraft/world/level/levelgen/surfacebuilders/DefaultSurfaceBuilder	org/kylepitcock/legacyconnector/v1_16_5/migrate/SurfaceBuilder1165	hand
+net/minecraft/world/level/levelgen/surfacebuilders/SurfaceBuilderBaseConfiguration	org/kylepitcock/legacyconnector/v1_16_5/migrate/SurfaceBuilderConfig1165	hand
+net/minecraft/world/level/levelgen/surfacebuilders/SurfaceBuilderConfiguration	org/kylepitcock/legacyconnector/v1_16_5/migrate/SurfaceBuilderConfiguration1165	hand
+# batch wide-rows: 1.19 dropped the Option family (OptionInstance), the narrator listener (GameNarrator) and 1.16 WeightedList (1.17 ShufflingList, no getOne);
+# SimpleReloadableResourceManager is the class 1.18 made ReloadableResourceManager
+net/minecraft/client/Option	org/kylepitcock/legacyconnector/v1_16_5/client/Option1165	hand
+net/minecraft/client/ProgressOption	org/kylepitcock/legacyconnector/v1_16_5/client/ProgressOption1165	hand
+net/minecraft/client/BooleanOption	org/kylepitcock/legacyconnector/v1_16_5/client/BooleanOption1165	hand
+net/minecraft/client/CycleOption	org/kylepitcock/legacyconnector/v1_16_5/client/CycleOption1165	hand
+net/minecraft/client/gui/chat/NarratorChatListener	org/kylepitcock/legacyconnector/v1_16_5/client/NarratorChatListener1165	hand
+net/minecraft/world/entity/ai/behavior/WeightedList	org/kylepitcock/legacyconnector/v1_16_5/migrate/WeightedList1165	hand
+net/minecraft/world/entity/ai/behavior/WeightedList$WeightedEntry	org/kylepitcock/legacyconnector/v1_16_5/migrate/WeightedList1165$WeightedEntry	hand
+net/minecraft/server/packs/resources/SimpleReloadableResourceManager	net/minecraft/server/packs/resources/ReloadableResourceManager	hand
+# rendering leftovers (session mc1165-render): 1.16 classes 1.21.1 has not (the fog equation enum, the direct buffer allocator)
+com/mojang/blaze3d/platform/GlStateManager$FogMode	org/kylepitcock/legacyconnector/v1_16_5/client/FogMode1165	hand
+com/mojang/blaze3d/platform/MemoryTracker	org/kylepitcock/legacyconnector/v1_16_5/migrate/MemoryTracker1165	hand
+# worldgen gaps of 2026-12-17: 1.16 template pieces (an int constructor, the 1.16 save and placement methods) and bearded starts
+net/minecraft/world/level/levelgen/structure/TemplateStructurePiece	org/kylepitcock/legacyconnector/v1_16_5/world/TemplateStructurePiece1165	hand
+net/minecraft/world/level/levelgen/structure/BeardedStructureStart	org/kylepitcock/legacyconnector/v1_17_1/world/structure/NoiseAffectingStructureStart1171	hand
+# worldgen gaps of 2026-12-17, second pass: the registry holder of 1.16/1.17 (RegistryAccess.builtin()) is a registry access (stage A2's generated row would name 1.21's unrelated RegistryEntry record)
+net/minecraft/core/RegistryAccess$RegistryHolder	net/minecraft/core/RegistryAccess	hand
+# worldgen gaps of 2026-12-17, server run 2: the nether surface builder base mods extend
+net/minecraft/world/level/levelgen/surfacebuilders/NetherCappedSurfaceBuilder	org/kylepitcock/legacyconnector/v1_16_5/migrate/NetherCappedSurfaceBuilder1165	hand
+# worldgen round 2 (2026-12-17): a mod carver extending the 1.16 cave carver (ProbabilityFeatureConfiguration codec, 1.16 hooks) gets 1.16's cave carver
+net/minecraft/world/level/levelgen/carver/CaveWorldCarver	org/kylepitcock/legacyconnector/v1_16_5/world/CaveWorldCarver1165	hand
+# batch other-mc-members (2026-12-17, round 3): Forge 36's FishBucketItem (1.17's MobBucketItem, with suppliers and no sound): a stand-in over LegacyMobBucketItem
+net/minecraft/world/item/FishBucketItem	org/kylepitcock/legacyconnector/v1_16_5/migrate/FishBucketItem1165	hand
+# level, chunk and server round 3 (2026-12-17): renamed blocks; 1.16's CopyNbtFunction.Source (NBT providers since 1.17)
+net/minecraft/world/level/block/Seagrass	net/minecraft/world/level/block/SeagrassBlock	hand
+net/minecraft/world/level/storage/loot/functions/CopyNbtFunction$DataSource	org/kylepitcock/legacyconnector/v1_16_5/migrate/CopyNbtSource1165	hand
+# world generation data round 3 (2026-12-17): 1.16's biome data class (numeric ids, PLAINS, THE_VOID)
+net/minecraft/data/worldgen/biome/Biomes	org/kylepitcock/legacyconnector/v1_16_5/world/DataBiomes1165	hand
+# level, chunk and server round 3 (2026-12-17): 1.16's net.minecraft.util.IntRange (anger and mob timers) is 1.17's UniformInt, not the loot IntRange (wins over the gen row)
+net/minecraft/util/IntRange	net/minecraft/util/valueproviders/UniformInt	hand
+# level, chunk and server round 3 (2026-12-17): 1.16's resource pack file-not-found exception (removed in 1.19.3)
+net/minecraft/server/packs/ResourcePackFileNotFoundException	org/kylepitcock/legacyconnector/v1_16_5/migrate/ResourcePackFileNotFound1165	hand
+# level, chunk and server round 4 (2026-12-17): 1.16's folder pack resources (1.19.3 made it PathPackResources with another constructor), built and extended by mods
+net/minecraft/server/packs/FolderPackResources	org/kylepitcock/legacyconnector/v1_16_5/migrate/FolderPackResources1165	hand
+# level, chunk and server round 4 (2026-12-17): 1.16's chunk biome container (biomes moved into the sections in 1.18)
+net/minecraft/world/level/chunk/ChunkBiomeContainer	org/kylepitcock/legacyconnector/v1_16_5/world/ChunkBiomeContainer1165	hand
+# world generation round 5 (2026-12-18): 1.16's biome layer API (mods' own layer stacks), stand-ins with 1.16's algorithms
+net/minecraft/world/level/newbiome/area/Area	org/kylepitcock/legacyconnector/v1_16_5/newbiome/area/Area	hand
+net/minecraft/world/level/newbiome/area/AreaFactory	org/kylepitcock/legacyconnector/v1_16_5/newbiome/area/AreaFactory	hand
+net/minecraft/world/level/newbiome/area/LazyArea	org/kylepitcock/legacyconnector/v1_16_5/newbiome/area/LazyArea	hand
+net/minecraft/world/level/newbiome/context/Context	org/kylepitcock/legacyconnector/v1_16_5/newbiome/context/Context	hand
+net/minecraft/world/level/newbiome/context/BigContext	org/kylepitcock/legacyconnector/v1_16_5/newbiome/context/BigContext	hand
+net/minecraft/world/level/newbiome/context/LazyAreaContext	org/kylepitcock/legacyconnector/v1_16_5/newbiome/context/LazyAreaContext	hand
+net/minecraft/world/level/newbiome/layer/Layer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/Layer	hand
+net/minecraft/world/level/newbiome/layer/Layers	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/Layers	hand
+net/minecraft/world/level/newbiome/layer/AddEdgeLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddEdgeLayer	hand
+net/minecraft/world/level/newbiome/layer/ZoomLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/ZoomLayer	hand
+net/minecraft/world/level/newbiome/layer/IslandLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/IslandLayer	hand
+net/minecraft/world/level/newbiome/layer/OceanLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/OceanLayer	hand
+net/minecraft/world/level/newbiome/layer/SmoothLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/SmoothLayer	hand
+net/minecraft/world/level/newbiome/layer/AddIslandLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddIslandLayer	hand
+net/minecraft/world/level/newbiome/layer/AddMushroomIslandLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddMushroomIslandLayer	hand
+net/minecraft/world/level/newbiome/layer/AddDeepOceanLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddDeepOceanLayer	hand
+net/minecraft/world/level/newbiome/layer/RemoveTooMuchOceanLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RemoveTooMuchOceanLayer	hand
+net/minecraft/world/level/newbiome/layer/RiverInitLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RiverInitLayer	hand
+net/minecraft/world/level/newbiome/layer/RiverLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RiverLayer	hand
+net/minecraft/world/level/newbiome/layer/RiverMixerLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RiverMixerLayer	hand
+net/minecraft/world/level/newbiome/layer/RareBiomeSpotLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RareBiomeSpotLayer	hand
+net/minecraft/world/level/newbiome/layer/RareBiomeLargeLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RareBiomeLargeLayer	hand
+net/minecraft/world/level/newbiome/layer/AddSnowLayer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddSnowLayer	hand
+net/minecraft/world/level/newbiome/layer/traits/PixelTransformer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/PixelTransformer	hand
+net/minecraft/world/level/newbiome/layer/traits/DimensionTransformer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/DimensionTransformer	hand
+net/minecraft/world/level/newbiome/layer/traits/DimensionOffset0Transformer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/DimensionOffset0Transformer	hand
+net/minecraft/world/level/newbiome/layer/traits/DimensionOffset1Transformer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/DimensionOffset1Transformer	hand
+net/minecraft/world/level/newbiome/layer/traits/AreaTransformer0	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/AreaTransformer0	hand
+net/minecraft/world/level/newbiome/layer/traits/AreaTransformer1	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/AreaTransformer1	hand
+net/minecraft/world/level/newbiome/layer/traits/AreaTransformer2	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/AreaTransformer2	hand
+net/minecraft/world/level/newbiome/layer/traits/CastleTransformer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/CastleTransformer	hand
+net/minecraft/world/level/newbiome/layer/traits/BishopTransformer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/BishopTransformer	hand
+net/minecraft/world/level/newbiome/layer/traits/C0Transformer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/C0Transformer	hand
+net/minecraft/world/level/newbiome/layer/traits/C1Transformer	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/C1Transformer	hand
+net/minecraft/world/level/newbiome/layer/AddEdgeLayer$CoolWarm	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddEdgeLayer$CoolWarm	hand
+net/minecraft/world/level/newbiome/layer/AddEdgeLayer$HeatIce	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddEdgeLayer$HeatIce	hand
+net/minecraft/world/level/newbiome/layer/AddEdgeLayer$IntroduceSpecial	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddEdgeLayer$IntroduceSpecial	hand
+net/minecraft/world/level/newbiome/layer/Layers$Category	org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/Layers$Category	hand

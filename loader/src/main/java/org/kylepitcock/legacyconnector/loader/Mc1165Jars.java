@@ -120,16 +120,28 @@ public final class Mc1165Jars {
     /** MCP classes that sit in a package that also exists under Mojang's names: no evidence of a 1.17+ jar. */
     private static final java.util.Set<String> MCP_IN_MOJANG_PACKAGES = java.util.Set.of("net/minecraft/world/level/ColorResolver");
 
-    /** The first Mojang-named (1.17+) package of a class's references ({@link ClassRefs}), or null. */
+    /**
+     * The first Mojang-named (1.17+) package of a class's references ({@link ClassRefs}), or null. Only a name that starts there counts: a mod's own
+     * extension classes named after vanilla ones ({@code mod/extensions/net/minecraft/world/entity/Entity/Ext}, Manifold style) are no 1.17 reference.
+     */
     static String mojangIn(String refs) {
         for (String p : MOJANG_PACKAGES) {
             for (int at = refs.indexOf(p); at >= 0; at = refs.indexOf(p, at + 1)) {
+                if (!nameStart(refs, at)) continue;
                 int end = at + p.length();
                 while (end < refs.length() && (Character.isJavaIdentifierPart(refs.charAt(end)) || refs.charAt(end) == '/')) end++;
                 if (!MCP_IN_MOJANG_PACKAGES.contains(refs.substring(at, end))) return p;
             }
         }
         return null;
+    }
+
+    /** True when a class name starts at {@code at} of a reference list: a line start, or the {@code L} of a descriptor that follows no name part. */
+    static boolean nameStart(String refs, int at) {
+        if (at == 0) return true;
+        char c = refs.charAt(at - 1);
+        if (c == 'L') return at == 1 || !(Character.isJavaIdentifierPart(refs.charAt(at - 2)) || refs.charAt(at - 2) == '/');
+        return !(Character.isJavaIdentifierPart(c) || c == '/');
     }
 
     /** MCP-only packages (1.13 to 1.16 Forge names; Mojang's names put these classes elsewhere). */

@@ -5,7 +5,7 @@ public interface IAlleleBeeSpeciesCustom extends legacyconnector.v1_7_10.forestr
     legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpeciesCustom addProduct(legacyconnector.v1_7_10.net.minecraft.item.ItemStack p0, java.lang.Float p1);
     legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpeciesCustom addSpecialty(legacyconnector.v1_7_10.net.minecraft.item.ItemStack p0, java.lang.Float p1);
     legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpeciesCustom setJubilanceProvider(legacyconnector.v1_7_10.forestry.api.apiculture.IJubilanceProvider p0);
-    legacyconnector.v1_7_10.forestry.api.apiculture.IJubilanceProvider getJubilanceProvider();
+    default legacyconnector.v1_7_10.forestry.api.apiculture.IJubilanceProvider getJubilanceProvider() { return null; }
     legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpeciesCustom setNocturnal();
     legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpeciesCustom setCustomBeeIconProvider(legacyconnector.v1_7_10.forestry.api.apiculture.IBeeIconProvider p0);
     legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpeciesCustom setCustomBeeIconColourProvider(legacyconnector.v1_7_10.forestry.api.apiculture.IBeeIconColourProvider p0);

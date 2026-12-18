@@ -49,7 +49,8 @@ public final class Worldgen1192 {
 
     /** {@code FeatureUtils.register(name, feature)}: a feature without configuration. */
     public static Holder<ConfiguredFeature<?, ?>> registerConfigured(String name, Feature<net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration> feature) {
-        return WorldgenData1192.configured(name, new ConfiguredFeature<>(feature, net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE));
+        return codeRegistered(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE, name,
+                new ConfiguredFeature<>(feature, net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE));
     }
 
     // ---- biome generation settings (1.19.3: the builder resolves keys through lookups; the plain builder takes holders) ---------------
@@ -113,7 +114,11 @@ public final class Worldgen1192 {
 
     /** {@code Builder.build()} (now inherited from the plain builder). */
     public static BiomeGenerationSettings build(BiomeGenerationSettings.Builder builder) {
-        return builder.build();
+        // features and carvers 1.16/1.17 code added as objects get ids, so the biome can be written as data (DirectHolders1192)
+        BiomeGenerationSettings settings = DirectHolders1192.named(builder.build());
+        // a 1.16 biome's surface builder goes with its settings (BiomeTerrain1165)
+        org.kylepitcock.legacyconnector.v1_16_5.world.BiomeTerrain1165.settingsBuilt(builder, settings);
+        return settings;
     }
 
     /**
@@ -122,19 +127,19 @@ public final class Worldgen1192 {
      */
     public static BiomeGenerationSettings.Builder addFeature(BiomeGenerationSettings.PlainBuilder target, GenerationStep.Decoration step, Holder<PlacedFeature> feature) {
         target.addFeature(step, feature);
-        return new Forwarding(target);
+        return target instanceof BiomeGenerationSettings.Builder b ? b : new Forwarding(target);
     }
 
     /** As {@link #addFeature(BiomeGenerationSettings.PlainBuilder, GenerationStep.Decoration, Holder)}, by step index. */
     public static BiomeGenerationSettings.Builder addFeature(BiomeGenerationSettings.PlainBuilder target, int step, Holder<PlacedFeature> feature) {
         target.addFeature(step, feature);
-        return new Forwarding(target);
+        return target instanceof BiomeGenerationSettings.Builder b ? b : new Forwarding(target);
     }
 
     /** As {@link #addFeature(BiomeGenerationSettings.PlainBuilder, GenerationStep.Decoration, Holder)}, for a carver. */
     public static BiomeGenerationSettings.Builder addCarver(BiomeGenerationSettings.PlainBuilder target, GenerationStep.Carving step, Holder<ConfiguredWorldCarver<?>> carver) {
         target.addCarver(step, carver);
-        return new Forwarding(target);
+        return target instanceof BiomeGenerationSettings.Builder b ? b : new Forwarding(target);
     }
 
     /** A {@code Builder} whose additions go to another builder (chained calls on what {@code addFeature} answered keep adding to the biome's builder). */
@@ -178,17 +183,29 @@ public final class Worldgen1192 {
      * code keeps a holder of the same object.
      */
     public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<ConfiguredFeature<?, ?>> registerConfigured(String name, F feature, FC config) {
-        return WorldgenData1192.configured(name, new ConfiguredFeature<>(feature, config));
+        return codeRegistered(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE, name, new ConfiguredFeature<>(feature, config));
+    }
+
+    /**
+     * 1.19.2's {@code FeatureUtils.register}/{@code PlacementUtils.register} called {@code BuiltinRegistries.register}: the holder is a reference of the
+     * built-in registry's stand-in, bound to the object ({@link BuiltinRegistries1192#register}, which also writes the data pack file). Data written
+     * from such holders (a biome's feature list) names them by id, as 1.19.2's data did; a direct holder there, beside the references to vanilla's
+     * features, made a list 1.21.1 refuses ("Mixed type list") and the biome was left out.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T> Holder<T> codeRegistered(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registry, String name, T value) {
+        return BuiltinRegistries1192.register((net.minecraft.core.Registry<T>) BuiltinRegistries1192.standIn(registry),
+                net.minecraft.resources.ResourceKey.create(registry, WorldgenData1192.id(name)), value);
     }
 
     /** {@code PlacementUtils.register(name, feature, modifiers...)}: the placed feature, likewise a data pack file under {@code name}. */
     public static Holder<PlacedFeature> registerPlaced(String name, Holder<ConfiguredFeature<?, ?>> feature, PlacementModifier[] modifiers) {
-        return WorldgenData1192.placed(name, new PlacedFeature(feature, List.of(modifiers)));
+        return codeRegistered(net.minecraft.core.registries.Registries.PLACED_FEATURE, name, new PlacedFeature(feature, List.of(modifiers)));
     }
 
     /** {@code PlacementUtils.register(name, feature, modifierList)}. */
     public static Holder<PlacedFeature> registerPlaced(String name, Holder<ConfiguredFeature<?, ?>> feature, List<PlacementModifier> modifiers) {
-        return WorldgenData1192.placed(name, new PlacedFeature(feature, List.copyOf(modifiers)));
+        return codeRegistered(net.minecraft.core.registries.Registries.PLACED_FEATURE, name, new PlacedFeature(feature, List.copyOf(modifiers)));
     }
 
     // ---- ore targets (1.19.2 static fields of OreFeatures; 1.19.3 made them locals of the data bootstrap) ------------------------------
@@ -224,5 +241,41 @@ public final class Worldgen1192 {
             net.minecraft.world.level.levelgen.GenerationStep.Decoration step, net.minecraft.world.level.levelgen.structure.TerrainAdjustment terrain) {
         return new net.minecraft.world.level.levelgen.structure.Structure.StructureSettings(
                 BuiltinRegistries1192.tag(net.minecraft.core.registries.Registries.BIOME, biomes), spawns, step, terrain);
+    }
+
+    /** {@code Biome.ClimateSettings.precipitation} (1.19.3 and older): none, or rain/snow as the temperature decides (snow below 0.15, vanilla's freezing line). */
+    public static Biome.Precipitation climatePrecipitation(Biome.ClimateSettings climate) {
+        if (!climate.hasPrecipitation()) return Biome.Precipitation.NONE;
+        return climate.temperature() < 0.15F ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
+    }
+
+    public static float climateTemperature(Biome.ClimateSettings climate) {
+        return climate.temperature();
+    }
+
+    public static Biome.TemperatureModifier climateTemperatureModifier(Biome.ClimateSettings climate) {
+        return climate.temperatureModifier();
+    }
+
+    public static float climateDownfall(Biome.ClimateSettings climate) {
+        return climate.downfall();
+    }
+
+    /** {@code new Biome.ClimateSettings(precipitation, temperature, modifier, downfall)}: rain and snow both mean "has precipitation". */
+    public static Biome.ClimateSettings climateSettings(Biome.Precipitation precipitation, float temperature, Biome.TemperatureModifier modifier, float downfall) {
+        return new Biome.ClimateSettings(precipitation != Biome.Precipitation.NONE, temperature, modifier, downfall);
+    }
+
+    /**
+     * {@code new DiskConfiguration(state, radius, halfHeight, targets)} (until 1.19.2): 1.19.3 takes a rule based state provider and a target predicate,
+     * as Mojang converted its own disks: the state everywhere, on blocks whose block is one of the targets'.
+     */
+    public static net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration diskConfiguration(net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.util.valueproviders.IntProvider radius, int halfHeight, java.util.List<net.minecraft.world.level.block.state.BlockState> targets) {
+        java.util.List<net.minecraft.world.level.block.Block> blocks = new java.util.ArrayList<>();
+        for (net.minecraft.world.level.block.state.BlockState t : targets) if (!blocks.contains(t.getBlock())) blocks.add(t.getBlock());
+        return new net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration(
+                net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedBlockStateProvider.simple(net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider.simple(state)),
+                net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate.matchesBlocks(blocks), radius, halfHeight);
     }
 }

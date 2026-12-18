@@ -92,6 +92,68 @@ class EnumExtensions1201Test implements Opcodes {
         assertFalse(constants.contains("ENCHANTED_FOREST"));
     }
 
+    /**
+     * The shape of a mod that creates its grass colour modifiers through its own static method: {@code make(name, modifier)} computes the namespaced name
+     * ({@code prefix(name).toString()}) and passes it as both names; the constants are string constants only at the callers of {@code make}.
+     */
+    private static byte[] wrapperClass() {
+        ClassNode n = new ClassNode();
+        n.version = V17;
+        n.access = ACC_PUBLIC;
+        n.name = "mod/Grass";
+        n.superName = "java/lang/Object";
+        String makeDesc = "(Ljava/lang/String;L" + GRASS + "$ColorModifier;)L" + GRASS + ";";
+        MethodNode make = new MethodNode(ACC_PRIVATE | ACC_STATIC, "make", makeDesc, null, null);
+        make.visitVarInsn(ALOAD, 0);
+        make.visitMethodInsn(INVOKESTATIC, "mod/Mod", "prefix", "(Ljava/lang/String;)Ljava/lang/String;", false);
+        make.visitVarInsn(ASTORE, 0);
+        make.visitVarInsn(ALOAD, 0);
+        make.visitVarInsn(ALOAD, 0);
+        make.visitVarInsn(ALOAD, 1);
+        make.visitMethodInsn(INVOKESTATIC, ROUND, "createGrassColorModifier", GRASS_DESC, false);
+        make.visitInsn(ARETURN);
+        make.visitMaxs(3, 2);
+        n.methods.add(make);
+        MethodNode clinit = new MethodNode(ACC_STATIC, "<clinit>", "()V", null, null);
+        for (String name : new String[] {"enchanted_forest", "swamp"}) {
+            clinit.visitLdcInsn(name);
+            clinit.visitInsn(ACONST_NULL);
+            clinit.visitMethodInsn(INVOKESTATIC, "mod/Grass", "make", makeDesc, false);
+            clinit.visitInsn(POP);
+        }
+        clinit.visitInsn(RETURN);
+        clinit.visitMaxs(2, 0);
+        n.methods.add(clinit);
+        ClassWriter w = new ClassWriter(0);
+        n.accept(w);
+        return w.toByteArray();
+    }
+
+    @Test
+    void createCallsThroughTheModsOwnWrapperAreDeclaredFromTheWrappersCallers() {
+        byte[] original = wrapperClass();
+        Map<String, byte[]> classes = new LinkedHashMap<>(Map.of("mod/Grass.class", original));
+        EnumExtensions1201.Result r = EnumExtensions1201.apply(classes, "twilightforest");
+        assertTrue(r.unresolved.isEmpty(), r.unresolved.toString());
+        assertEquals(2, r.entries.size());
+        assertEquals("TWILIGHTFOREST_enchanted_forest", r.entries.get(0).field(), "the name EnumBind derives from 'twilightforest:enchanted_forest'");
+        assertEquals("\"twilightforest:enchanted_forest\"", r.entries.get(0).params().get(0), "the serialized name biome files use, known from the start");
+        assertEquals("TWILIGHTFOREST_swamp", r.entries.get(1).field());
+        assertEquals(original, classes.get("mod/Grass.class"), "the wrapper's code is left as it is");
+    }
+
+    @Test
+    void armPoseUsesFmlParameterProviderInsteadOfANullTransformer() {
+        EnumExtensions1201.Spec spec = EnumExtensions1201.SPECS.stream()
+                .filter(s -> s.name().equals("createArmPose")).findFirst().orElseThrow();
+        String json = EnumExtensions1201.json(List.of(new EnumExtensions1201.Entry(
+                spec.enumName(), "MYMOD_POSE", spec.ctor(), spec.params())));
+        JsonObject entry = JsonParser.parseString(json).getAsJsonObject().getAsJsonArray("entries").get(0).getAsJsonObject();
+        JsonObject parameters = entry.getAsJsonObject("parameters");
+        assertEquals("org/kylepitcock/legacyconnector/v1_20_1/migrate/ClientArmPoseParameters1201", parameters.get("class").getAsString());
+        assertEquals("parameter", parameters.get("method").getAsString());
+    }
+
     @Test
     void fieldNamesFollowNeoForgesPrefixRule() {
         assertEquals("TWILIGHTFOREST_ENCHANTED", EnumExtensions1201.fieldName("twilightforest", "ENCHANTED"));
@@ -104,5 +166,16 @@ class EnumExtensions1201Test implements Opcodes {
         Map<String, byte[]> resources = new LinkedHashMap<>(Map.of("META-INF/neoforge.mods.toml", "[[mods]]\nmodId=\"a\"\n".getBytes(StandardCharsets.UTF_8)));
         assertTrue(EnumExtensions1201.apply(new LinkedHashMap<>(), resources).entries.isEmpty());
         assertFalse(resources.containsKey(EnumExtensions1201.RESOURCE));
+    }
+
+    /** NeoForge's ArmPose constructor refuses null: its declaration takes the arguments from the layer's placeholder method instead of constants. */
+    @Test
+    void anArmPoseIsDeclaredWithAPlaceholderMethod() {
+        EnumExtensions1201.Spec spec = EnumExtensions1201.SPECS.stream().filter(s -> s.name().equals("createArmPose")).findFirst().orElseThrow();
+        String json = EnumExtensions1201.json(java.util.List.of(new EnumExtensions1201.Entry(spec.enumName(), "A_POSE", spec.ctor(), spec.params())));
+        assertTrue(json.contains("\"parameters\": {\"class\": \"org/kylepitcock/legacyconnector/v1_20_1/migrate/ClientArmPoseParameters1201\", \"method\": \"parameter\"}"), json);
+        com.google.gson.JsonParser.parseString(json);
+        // constants stay an array
+        assertTrue(EnumExtensions1201.parameters(java.util.List.of("-1", "null")).equals("[-1, null]"));
     }
 }

@@ -35,6 +35,15 @@ class Jei1122IngredientsTest {
         net.minecraft.server.Bootstrap.bootStrap();
     }
 
+    @Test
+    void optionalFluidOutputCanBeReadBySlot() {
+        var ingredients = new Jei1122Bridge.Ingredients();
+        var fluid = legacyconnector.v1_12_2.mezz.jei.api.ingredients.VanillaTypes.FLUID;
+        assertTrue(ingredients.getOutputs(fluid).isEmpty());
+        ingredients.setOutput(fluid, null);
+        assertNull(ingredients.getOutputs(fluid).get(0).get(0));
+    }
+
     /** A mod's ingredient: a gas. */
     record Gas(String name) {}
 

@@ -37,9 +37,9 @@ public final class SrgMojangTable {
     private static final Pattern CLASS = Pattern.compile("^(\\S+) -> (\\S+):$");
     private static final Pattern METHOD = Pattern.compile("^\\s+(?:\\d+:\\d+:)?(\\S+) (\\S+)\\((.*?)\\)(?::\\d+:\\d+)? -> (\\S+)$");
     private static final Pattern FIELD = Pattern.compile("^\\s+(\\S+) (\\S+) -> (\\S+)$");
-    // func_/field_ ids: EXPERIMENTAL 1.16.5 scoping (opt-in, tsrg1 joined file)
-    private static final Pattern SRG_METHOD = Pattern.compile("^(m_\\d+_|func_\\d+_[A-Za-z]+_?)$");
-    private static final Pattern SRG_FIELD = Pattern.compile("^(f_\\d+_|field_\\d+_[A-Za-z]+_?)$");
+    // func_/field_ ids: EXPERIMENTAL 1.16.5 scoping (opt-in, tsrg1 joined file); an obfuscated name may end in "_" (as_ -> func_231175_as__)
+    private static final Pattern SRG_METHOD = Pattern.compile("^(m_\\d+_|func_\\d+_[A-Za-z]+_*)$");
+    private static final Pattern SRG_FIELD = Pattern.compile("^(f_\\d+_|field_\\d+_[A-Za-z]+_*)$");
 
     private static final Pattern SRG_NUMBER = Pattern.compile("[0-9]+");
     private static long srgNumber(String id) {

@@ -12,4 +12,11 @@ public abstract class NoiseAffectingStructureStart1171<C extends FeatureConfigur
         super(feature, chunkPos, references, seed);
         Structures1171.adaptsTerrain(feature);
     }
+
+    /** 1.16's {@code BeardedStructureStart(feature, chunkX, chunkZ, box, references, seed)}. */
+    public NoiseAffectingStructureStart1171(StructureFeature1171<C> feature, int chunkX, int chunkZ,
+            net.minecraft.world.level.levelgen.structure.BoundingBox box, int references, long seed) {
+        super(feature, chunkX, chunkZ, box, references, seed);
+        Structures1171.adaptsTerrain(feature);
+    }
 }

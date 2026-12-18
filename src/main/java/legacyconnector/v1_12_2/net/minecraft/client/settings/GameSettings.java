@@ -333,7 +333,11 @@ public class GameSettings {
     }
 
     public static void mcc$set$renderDistanceChunks(GameSettings s, int v) {
-        // follows the modern option; mods cannot change it here
+        try {
+            mc().options.renderDistance().set(Math.max(2, Math.min(32, v)));
+        } catch (RuntimeException | LinkageError e) {
+            // no client options (a server)
+        }
     }
 
     public static boolean mcc$get$touchscreen(GameSettings s) {
@@ -358,8 +362,13 @@ public class GameSettings {
         }
     }
 
+    /** The option only, as 1.12's field: the scale applies when the window is next resized (mods set it around their own rendering and restore it). */
     public static void mcc$set$guiScale(GameSettings s, int v) {
-        // follows the modern option; mods cannot change it here
+        try {
+            mc().options.guiScale().set(Math.max(0, v));
+        } catch (RuntimeException | LinkageError e) {
+            // no client options (a server)
+        }
     }
 
     public static boolean mcc$get$forceUnicodeFont(GameSettings s) {
@@ -385,7 +394,11 @@ public class GameSettings {
     }
 
     public static void mcc$set$invertMouse(GameSettings s, boolean v) {
-        // follows the modern option; mods cannot change it here
+        try {
+            mc().options.invertYMouse().set(v);
+        } catch (RuntimeException | LinkageError e) {
+            // no client options (a server)
+        }
     }
 
     public static float mcc$get$mouseSensitivity(GameSettings s) {
@@ -397,8 +410,13 @@ public class GameSettings {
         }
     }
 
+    /** Same range in both versions (0 to 1, 0.5 by default). */
     public static void mcc$set$mouseSensitivity(GameSettings s, float v) {
-        // follows the modern option; mods cannot change it here
+        try {
+            mc().options.sensitivity().set((double) Math.max(0.0F, Math.min(1.0F, v)));
+        } catch (RuntimeException | LinkageError e) {
+            // no client options (a server)
+        }
     }
 
     public static boolean mcc$get$smoothCamera(GameSettings s) {
@@ -428,8 +446,13 @@ public class GameSettings {
         }
     }
 
+    /** 1.12: 0 off, 1 minimum, 2 maximum; the modern option is on or off. */
     public static void mcc$set$ambientOcclusion(GameSettings s, int v) {
-        // follows the modern option; mods cannot change it here
+        try {
+            mc().options.ambientOcclusion().set(v != 0);
+        } catch (RuntimeException | LinkageError e) {
+            // no client options (a server)
+        }
     }
 
     public static int mcc$get$attackIndicator(GameSettings s) {
@@ -708,6 +731,23 @@ public class GameSettings {
         } catch (RuntimeException | LinkageError e) {
             return 1.0F;
         }
+    }
+
+    /** Phantom: the volume per sound category, read from and written to the modern options (a map a mod changes in place is not seen). */
+    @Deprecated
+    private java.util.Map<legacyconnector.v1_12_2.net.minecraft.util.SoundCategory, Float> soundLevels;
+
+    public static java.util.Map<legacyconnector.v1_12_2.net.minecraft.util.SoundCategory, Float> mcc$get$soundLevels(GameSettings g) {
+        var out = new java.util.EnumMap<legacyconnector.v1_12_2.net.minecraft.util.SoundCategory, Float>(legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.class);
+        for (var c : legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.values()) out.put(c, g.getSoundLevel(c));
+        return out;
+    }
+
+    public static void mcc$set$soundLevels(GameSettings g, java.util.Map<legacyconnector.v1_12_2.net.minecraft.util.SoundCategory, Float> levels) {
+        if (levels == null) return;
+        levels.forEach((c, v) -> {
+            if (c != null && v != null) g.setSoundLevel(c, v);
+        });
     }
 
     public void setSoundLevel(legacyconnector.v1_12_2.net.minecraft.util.SoundCategory category, float volume) {

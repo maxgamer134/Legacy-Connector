@@ -63,6 +63,19 @@ final class ClientOnlyMods1201 {
         return true;
     }
 
+    /**
+     * Whether the jar ships data-pack content ({@code data/<namespace>/...} JSON: recipes, loot tables, tags, world generation): server content, so the
+     * jar is not a client-only mod whatever its dependency sides say. Forge 1.20.1 never kept a mod off a server because of a dependency's side (the
+     * side only says where that dependency is checked), and mods with blocks and recipes declare {@code side="CLIENT"} on {@code minecraft} by mistake
+     * (Supplementaries 1.20.1): limiting those to the client left a dedicated server without any of their content, silently.
+     */
+    static boolean shipsServerData(java.util.Collection<String> entries) {
+        for (String e : entries) {
+            if (e.startsWith("data/") && e.endsWith(".json") && e.indexOf('/', "data/".length()) > 0) return true;
+        }
+        return false;
+    }
+
     /** @return the number of annotations that were limited to the client */
     static int apply(List<ClassNode> nodes) {
         int changed = 0;

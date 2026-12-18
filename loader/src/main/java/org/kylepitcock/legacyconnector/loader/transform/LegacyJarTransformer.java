@@ -170,6 +170,20 @@ public final class LegacyJarTransformer {
         return this;
     }
 
+    /** For which translations the user's jar serves the unchanged files (class-only cache, {@link org.kylepitcock.legacyconnector.loader.OverlayJars}); null writes whole jars. */
+    private java.util.function.BiPredicate<LegacyJar, Path> overlays;
+
+    /** Writes class-only translations for the jars and outputs {@code which} accepts (the game launch; offline tools keep whole jars). */
+    public LegacyJarTransformer overlays(java.util.function.BiPredicate<LegacyJar, Path> which) {
+        this.overlays = which;
+        return this;
+    }
+
+    /** The user's jar that serves the unchanged files of {@code output}, or null to write it whole. */
+    Path overlayOriginal(LegacyJar jar, Path output) {
+        return overlays != null && overlays.test(jar, output) ? jar.existing() : null;
+    }
+
     private LegacyAccessTransformers accessTransformers;
 
     /** The set's legacy access transformers (FMLAT), applied to every jar's classes before the coremods, as FML did. */
@@ -527,6 +541,11 @@ public final class LegacyJarTransformer {
         return new Forge1201Transformer(shim).peerNames(jar);
     }
 
+    /** {@link Forge1201Transformer#runtimeProviderFacts}. */
+    public List<String> runtimeProviderFacts1201(LegacyJar jar) throws IOException {
+        return new Forge1201Transformer(shim).runtimeProviderFacts(jar);
+    }
+
     public List<ClassInfo> scan(LegacyJar jar, java.util.Set<String> ownedClasses) throws IOException {
         if (jar.version == LegacyVersion.V1_20_1) return new Forge1201Transformer(shim).scan(jar);
         Contents c = readPatched(jar);
@@ -567,6 +586,20 @@ public final class LegacyJarTransformer {
     /** 1.6.4 jars that name Minecraft by its obfuscated names need the jar's own class hierarchy to find inherited members (see NotchNames). */
     private static void notchLocals(Map<String, byte[]> classes, LegacyRemapper remapper) {
         notchLocals(classes, remapper, Map.of());
+    }
+
+    /**
+     * The report line of the bridge methods. A 1.11.2 jar is translated as 1.12.2, whose {@link LegacyVersion#forward()} is null, and bridges its 1.11.2
+     * signatures (the tables of its source version) to the 1.12.2 shape: naming the version through {@code forward()} alone threw, and the whole translation
+     * of the mod set stopped (every 1.11.2 jar with an old-signature override).
+     */
+    static String bridgeNote(int count, LegacyVersion version, LegacyVersion source) {
+        LegacyVersion from = source == LegacyVersion.V1_11_2 && version == LegacyVersion.V1_12_2 ? LegacyVersion.V1_11_2 : version;
+        return count + " bridge method(s)/call(s) from " + from.id() + " method signatures to their " + forwardId(from) + " shape";
+    }
+
+    private static String forwardId(LegacyVersion version) {
+        return version.forward() != null ? version.forward().id() : version.id();
     }
 
     /**
@@ -646,7 +679,7 @@ public final class LegacyJarTransformer {
 
     /** @param peers classes of the other legacy jars of the same version (see {@link #scan}), by name */
     public Result transform(LegacyJar jar, Path output, Map<String, ClassInfo> peers) throws IOException {
-        if (jar.version == LegacyVersion.V1_20_1) return new Forge1201Transformer(shim).transform(jar, output, peers);
+        if (jar.version == LegacyVersion.V1_20_1) return new Forge1201Transformer(shim).overlayOriginal(overlayOriginal(jar, output)).transform(jar, output, peers);
         Result result = new Result();
         LegacyVersion version = jar.version;
         LegacyRemapper remapper = remapperFor(version, jar.sourceVersion, result.demand);
@@ -877,7 +910,7 @@ public final class LegacyJarTransformer {
                 hierarchy.addLocal(ClassInfo.of(node));
                 bridgeMethods += bridged;
             }
-            forwardCalls += ForwardCalls.apply(node, hierarchy, version);
+            forwardCalls += ForwardCalls.apply(node, hierarchy, tables);
             livingCasts += LivingCasts152.apply(node, hierarchy, version);
             ClassLoaderCasts.apply(node, hierarchy, version);
             intPools += IntArrayPools.apply(node);
@@ -911,8 +944,8 @@ public final class LegacyJarTransformer {
             result.classes++;
         }
 
-        if (bridgeMethods > 0) result.notes.add(bridgeMethods + " bridge method(s)/call(s) from " + version.id() + " method signatures to their " + version.forward().id() + " shape");
-        if (forwardCalls > 0) result.notes.add(forwardCalls + " call(s) of " + version.id() + " API now call their " + version.forward().id() + " equivalent");
+        if (bridgeMethods > 0) result.notes.add(bridgeNote(bridgeMethods, version, jar.sourceVersion));
+        if (forwardCalls > 0) result.notes.add(forwardCalls + " call(s) of " + version.id() + " API now call their " + forwardId(version) + " equivalent");
         if (livingCasts > 0) result.notes.add(livingCasts + " use(s) of members only EntityLiving has (1.5.2 has no EntityLivingBase) now cast to it");
         if (intPools > 0) result.notes.add(intPools + " shared int array pool(s) (copies of IntCache) hand out new arrays, as world generation uses several threads");
         if (dropsMeta > 0) result.notes.add(dropsMeta + " getDrops metadata read(s) of the already removed block use the metadata parameter");
@@ -920,7 +953,8 @@ public final class LegacyJarTransformer {
         if (floorClamps > 0) result.notes.add(floorClamps + " tile entity height clamp(s) to 1.7.10's bedrock floor now count from the world's bottom");
 
         // Resources.
-        LegacyResourceConverter resources = new LegacyResourceConverter().bareSoundsAreVanilla(version == LegacyVersion.V1_12_2 || version == LegacyVersion.V1_20_1);
+        LegacyResourceConverter resources = new LegacyResourceConverter().bareSoundsAreVanilla(version == LegacyVersion.V1_12_2 || version == LegacyVersion.V1_20_1)
+                .squareAnimationFrames(version != LegacyVersion.V1_20_1);
         Map<String, byte[]> outResources = new LinkedHashMap<>();
         for (var e : other.entrySet()) {
             String name = e.getKey();
@@ -964,7 +998,8 @@ public final class LegacyJarTransformer {
         if (LegacyMixinConfigs.handles(version) && jar.hasMods()) {
             jar.mixinConfigResources.clear();
             java.util.Set<String> droppedMixins = new java.util.HashSet<>();
-            result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map));
+            result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map,
+                    id -> presentMods.contains(id.toLowerCase(java.util.Locale.ROOT))));
             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
             result.links.forgetReferencesFrom(droppedMixins);
         }
@@ -1007,7 +1042,7 @@ public final class LegacyJarTransformer {
         org.kylepitcock.legacyconnector.loader.Provenance.addManifest(outManifest.getMainAttributes(), jar, originalSha);
         outResources.put(org.kylepitcock.legacyconnector.loader.Provenance.RESOURCE,
                 org.kylepitcock.legacyconnector.loader.Provenance.json(jar, originalSha, TRANSFORMER_VERSION));
-        write(output, outManifest, outClasses, outResources);
+        write(output, outManifest, outClasses, outResources, overlayOriginal(jar, output));
         return result;
     }
 
@@ -1176,11 +1211,21 @@ public final class LegacyJarTransformer {
     }
 
     static void write(Path output, Manifest manifest, Map<String, byte[]> classes, Map<String, byte[]> resources) throws IOException {
+        write(output, manifest, classes, resources, null);
+    }
+
+    /**
+     * {@code original}: the user's jar, which then serves the resources it holds unchanged ({@link org.kylepitcock.legacyconnector.loader.OverlayJars}):
+     * they are left out of {@code output} and listed in its index; null writes every entry.
+     */
+    static void write(Path output, Manifest manifest, Map<String, byte[]> classes, Map<String, byte[]> resources, Path original) throws IOException {
         // Mixin generates org.spongepowered.asm.synthetic.* itself (module mixin_synthetic); a mod jar that ships a stray Dummy there (Blueprint)
         // exports the same package from a second module and the module layer fails to resolve with any other mod that has synthetic classes.
         classes = withoutMixinSynthetic(classes);
         resources = withoutMixinSynthetic(resources);
         Files.createDirectories(output.getParent());
+        Map<String, org.kylepitcock.legacyconnector.loader.OverlayJars.Served> served = original == null ? Map.of()
+                : org.kylepitcock.legacyconnector.loader.OverlayJars.servedByOriginal(original, classes, resources);
         Path tmp = output.resolveSibling(output.getFileName() + ".tmp");
         try (OutputStream os = Files.newOutputStream(tmp); JarOutputStream jos = new JarOutputStream(os, manifest)) {
             // directory entries too: a mod that mounts a folder of its own jar (ComputerCraft's ROM) looks it up with ZipFile.getEntry("lua/rom")
@@ -1194,8 +1239,9 @@ public final class LegacyJarTransformer {
                 jos.putNextEntry(entry);
                 jos.closeEntry();
             }
-            for (var e : resources.entrySet()) put(jos, e.getKey(), e.getValue());
+            for (var e : resources.entrySet()) if (!served.containsKey(e.getKey())) put(jos, e.getKey(), e.getValue());
             for (var e : classes.entrySet()) put(jos, e.getKey(), e.getValue());
+            if (!served.isEmpty()) put(jos, org.kylepitcock.legacyconnector.loader.OverlayJars.INDEX, org.kylepitcock.legacyconnector.loader.OverlayJars.index(served, resources));
         }
         moveIntoPlace(tmp, output);
     }

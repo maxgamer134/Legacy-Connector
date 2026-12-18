@@ -1,7 +1,10 @@
 package org.kylepitcock.legacyconnector.v1_18_2.client.gui;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,7 +19,10 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Posts Forge 1.18.2's HUD events ({@link RenderGameOverlay1182}) from NeoForge's: the whole HUD ({@code ALL}) around {@code RenderGuiEvent}, the
  * vanilla elements' layer events and {@code PLAYER_LIST}/{@code DEBUG} around the matching GUI layers, {@code TEXT}, {@code CHAT} and
- * {@code BOSSINFO} from the customize events. A cancelled 1.18.2 pre event cancels NeoForge's.
+ * {@code BOSSINFO} from the customize events. A cancelled 1.18.2 pre event cancels NeoForge's. The element types of Forge 36 and 37 (1.16, 1.17:
+ * {@code HOTBAR}, {@code HEALTH}, {@code CROSSHAIRS}, ...) are posted around their GUI layers too: the pre event at the first layer of the element,
+ * the post event after its last; a cancelled pre event cancels all its layers ({@code HELMET}, {@code PORTAL} and {@code VIGNETTE} share the camera
+ * overlays layer, so cancelling one hides the three).
  */
 public final class GuiEvents1182 {
     private GuiEvents1182() {}
@@ -32,11 +38,43 @@ public final class GuiEvents1182 {
         NeoForge.EVENT_BUS.addListener(GuiEvents1182::onBoss);
     }
 
+    /** The 1.16/1.17 element types whose pre event is posted at a layer, whose post event follows it, and that span it. */
+    private static final Map<ResourceLocation, List<RenderGameOverlay1182.ElementType>> FIRST = new HashMap<>();
+    private static final Map<ResourceLocation, List<RenderGameOverlay1182.ElementType>> LAST = new HashMap<>();
+    private static final Map<ResourceLocation, List<RenderGameOverlay1182.ElementType>> SPAN = new HashMap<>();
+    private static final EnumSet<RenderGameOverlay1182.ElementType> CANCELLED = EnumSet.noneOf(RenderGameOverlay1182.ElementType.class);
+
+    private static void element(RenderGameOverlay1182.ElementType type, ResourceLocation... layers) {
+        FIRST.computeIfAbsent(layers[0], k -> new ArrayList<>()).add(type);
+        LAST.computeIfAbsent(layers[layers.length - 1], k -> new ArrayList<>()).add(type);
+        for (ResourceLocation layer : layers) SPAN.computeIfAbsent(layer, k -> new ArrayList<>()).add(type);
+    }
+
+    static {
+        // in the order Forge 36 drew them
+        element(RenderGameOverlay1182.ElementType.VIGNETTE, VanillaGuiLayers.CAMERA_OVERLAYS);
+        element(RenderGameOverlay1182.ElementType.HELMET, VanillaGuiLayers.CAMERA_OVERLAYS);
+        element(RenderGameOverlay1182.ElementType.PORTAL, VanillaGuiLayers.CAMERA_OVERLAYS);
+        element(RenderGameOverlay1182.ElementType.CROSSHAIRS, VanillaGuiLayers.CROSSHAIR);
+        element(RenderGameOverlay1182.ElementType.HOTBAR, VanillaGuiLayers.HOTBAR);
+        element(RenderGameOverlay1182.ElementType.JUMPBAR, VanillaGuiLayers.JUMP_METER);
+        element(RenderGameOverlay1182.ElementType.EXPERIENCE, VanillaGuiLayers.EXPERIENCE_BAR, VanillaGuiLayers.EXPERIENCE_LEVEL);
+        element(RenderGameOverlay1182.ElementType.HEALTH, VanillaGuiLayers.PLAYER_HEALTH);
+        element(RenderGameOverlay1182.ElementType.ARMOR, VanillaGuiLayers.ARMOR_LEVEL);
+        element(RenderGameOverlay1182.ElementType.FOOD, VanillaGuiLayers.FOOD_LEVEL);
+        element(RenderGameOverlay1182.ElementType.HEALTHMOUNT, VanillaGuiLayers.VEHICLE_HEALTH);
+        element(RenderGameOverlay1182.ElementType.AIR, VanillaGuiLayers.AIR_LEVEL);
+        element(RenderGameOverlay1182.ElementType.POTION_ICONS, VanillaGuiLayers.EFFECTS);
+        element(RenderGameOverlay1182.ElementType.BOSSHEALTH, VanillaGuiLayers.BOSS_OVERLAY);
+        element(RenderGameOverlay1182.ElementType.SUBTITLES, VanillaGuiLayers.SUBTITLE_OVERLAY);
+    }
+
     private static float partial(net.minecraft.client.DeltaTracker delta) {
         return delta.getGameTimeDeltaPartialTick(false);
     }
 
     private static void onGuiPre(RenderGuiEvent.Pre e) {
+        CANCELLED.clear();
         var pre = new RenderGameOverlay1182.Pre(e.getGuiGraphics().pose(), partial(e.getPartialTick()), Minecraft.getInstance().getWindow(), RenderGameOverlay1182.ElementType.ALL);
         if (NeoForge.EVENT_BUS.post(pre).isCanceled()) e.setCanceled(true);
     }
@@ -93,13 +131,28 @@ public final class GuiEvents1182 {
             return;
         }
         RenderGameOverlay1182.ElementType type = typeOf(layer);
-        if (type != null && NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Pre(e.getGuiGraphics().pose(), partial, mc.getWindow(), type)).isCanceled()) e.setCanceled(true);
+        if (type != null && NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Pre(e.getGuiGraphics().pose(), partial, mc.getWindow(), type)).isCanceled()) {
+            e.setCanceled(true);
+            return;
+        }
+        for (RenderGameOverlay1182.ElementType legacy : FIRST.getOrDefault(layer, List.of())) {
+            if (NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Pre(e.getGuiGraphics().pose(), partial, mc.getWindow(), legacy)).isCanceled()) CANCELLED.add(legacy);
+        }
+        for (RenderGameOverlay1182.ElementType legacy : SPAN.getOrDefault(layer, List.of())) {
+            if (CANCELLED.contains(legacy)) {
+                e.setCanceled(true);
+                return;
+            }
+        }
     }
 
     private static void onLayerPost(RenderGuiLayerEvent.Post e) {
         ResourceLocation layer = e.getName();
         Minecraft mc = Minecraft.getInstance();
         float partial = partial(e.getPartialTick());
+        for (RenderGameOverlay1182.ElementType legacy : LAST.getOrDefault(layer, List.of())) {
+            NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(e.getGuiGraphics().pose(), partial, mc.getWindow(), legacy));
+        }
         RenderGameOverlay1182.ElementType type = typeOf(layer);
         if (type != null) NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(e.getGuiGraphics().pose(), partial, mc.getWindow(), type));
         IIngameOverlay1182 element = ForgeIngameGui1182.elementOf(layer);

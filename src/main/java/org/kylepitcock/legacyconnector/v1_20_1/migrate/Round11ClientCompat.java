@@ -106,6 +106,25 @@ public final class Round11ClientCompat {
         return connection == null ? null : connection.getAdvancements().getTree().get(holder);
     }
 
+    /**
+     * {@code BookViewScreen.loadPages(tag, consumer)} (1.20.1, removed with the book components): each page string of the tag's {@code pages} list, or its
+     * filtered text from {@code filtered_pages} when the client filters text, in order; as the 1.20.1 method did.
+     */
+    public static void loadBookPages(net.minecraft.nbt.CompoundTag tag, java.util.function.Consumer<String> consumer) {
+        net.minecraft.nbt.ListTag pages = tag.getList("pages", net.minecraft.nbt.Tag.TAG_STRING).copy();
+        java.util.function.IntFunction<String> page;
+        if (Minecraft.getInstance().isTextFilteringEnabled() && tag.contains("filtered_pages", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            net.minecraft.nbt.CompoundTag filtered = tag.getCompound("filtered_pages");
+            page = i -> {
+                String key = String.valueOf(i);
+                return filtered.contains(key) ? filtered.getString(key) : pages.getString(i);
+            };
+        } else {
+            page = pages::getString;
+        }
+        for (int i = 0; i < pages.size(); i++) consumer.accept(page.apply(i));
+    }
+
     /** {@code AdvancementsScreen.getAdvancementWidget(advancement)}: the screen is keyed by tree nodes now; null when the advancement is not in the client tree. */
     public static AdvancementWidget advancementWidget(AdvancementsScreen screen, AdvancementHolder holder) {
         AdvancementNode n = node(holder);

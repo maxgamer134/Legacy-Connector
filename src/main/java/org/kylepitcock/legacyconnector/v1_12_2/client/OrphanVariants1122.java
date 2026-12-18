@@ -97,7 +97,13 @@ public final class OrphanVariants1122 {
                     .loadModel(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(modelNs, "models/" + path));
             obj = apply(obj, variant);
             var bakeGetter = getter != null ? getter : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.defaultTextureGetter();
-            return obj.bake(state != null ? state : obj.getDefaultState(), format, bakeGetter);
+            // the variant's own transform (an OBJ item's hand and GUI transforms, often a tiny scale for a model made in large units) is
+            // the state Forge's variant loader baked it with, on top of the caller's
+            var own = legacyconnector.v1_12_2.net.minecraftforge.client.model.ForgeBlockStateV1.mcc$variantState(variant.get("transform"));
+            var bakeState = state != null ? state : obj.getDefaultState();
+            if (own.isPresent()) bakeState = state != null
+                    ? new legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelStateComposition(state, own.get()) : own.get();
+            return obj.bake(bakeState, format, bakeGetter);
         } catch (Exception | LinkageError e) {
             RenderErrors1122.report("baking the OBJ model of the blockstate variant " + location, e);
             return null;

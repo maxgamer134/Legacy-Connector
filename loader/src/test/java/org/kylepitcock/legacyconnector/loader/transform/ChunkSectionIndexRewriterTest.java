@@ -63,4 +63,28 @@ class ChunkSectionIndexRewriterTest implements Opcodes {
         assertEquals(1, ChunkSectionIndexRewriter.apply(cls(m), LegacyVersion.V1_12_2));
         assertEquals(0, aaloads(m));
     }
+
+    /** Two reads in one method (a mod checking a section, then writing into it): each gets its cast back to the section class. */
+    @Test
+    void everyReadOfAMethodIsCast() {
+        MethodNode m = new MethodNode(ACC_PUBLIC, "m", "(L" + CHUNK + ";I)V", null, null);
+        m.maxStack = 4;
+        m.maxLocals = 4;
+        m.instructions.add(new VarInsnNode(ALOAD, 1));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, CHUNK, "getBlockStorageArray", "()[L" + EBS + ";", false));
+        m.instructions.add(new VarInsnNode(ASTORE, 3));
+        for (int k = 0; k < 2; k++) {
+            m.instructions.add(new VarInsnNode(ALOAD, 3));
+            m.instructions.add(new VarInsnNode(ILOAD, 2));
+            m.instructions.add(new InsnNode(AALOAD));
+            m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, EBS, "isEmpty", "()Z", false));
+            m.instructions.add(new InsnNode(POP));
+        }
+        m.instructions.add(new InsnNode(RETURN));
+        assertEquals(2, ChunkSectionIndexRewriter.apply(cls(m), LegacyVersion.V1_12_2));
+        int casts = 0;
+        for (AbstractInsnNode i = m.instructions.getFirst(); i != null; i = i.getNext())
+            if (i.getOpcode() == CHECKCAST && EBS.equals(((org.objectweb.asm.tree.TypeInsnNode) i).desc)) casts++;
+        assertEquals(2, casts);
+    }
 }

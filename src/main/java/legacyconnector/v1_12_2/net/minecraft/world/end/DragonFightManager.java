@@ -204,6 +204,22 @@ public class DragonFightManager {
         }
     }
 
+    /** Phantom: 1.12.2's boss bar of the fight, a legacy view of the modern fight's bar (mods read it by reflection). */
+    @Deprecated
+    private legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer bossInfo;
+    private legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer mcc$bossInfo;
+
+    public static legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer mcc$get$bossInfo(DragonFightManager fight) {
+        var bar = fight.mcc$bar();
+        if (bar == null) return null;
+        var known = fight.mcc$bossInfo;
+        if (known == null || known.mcc$modern() != bar) fight.mcc$bossInfo = known = legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer.mcc$wrap(bar);
+        return known;
+    }
+
+    public static void mcc$set$bossInfo(DragonFightManager fight, legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer value) {
+    }
+
     private net.minecraft.server.level.ServerBossEvent mcc$bar() {
         if (mcc$modern == null || MCC$BAR == null) return null;
         try {

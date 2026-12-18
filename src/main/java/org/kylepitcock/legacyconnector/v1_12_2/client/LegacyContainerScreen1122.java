@@ -23,12 +23,18 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     private final KeyRouter1122 keys = new KeyRouter1122();
     private boolean failed;
     private GuiGraphics graphics;
+    /** The GUI overrides drawSlot: slots are drawn through it, as 1.12's drawScreen drew them. */
+    private final boolean customSlotDraw;
+    private boolean slotDrawFailed;
+    private GuiGraphics slotGraphics;
+    private net.minecraft.world.inventory.Slot drawingSlot;
 
     public LegacyContainerScreen1122(LegacyMenu1122 menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.legacy = menu.clientGui() instanceof GuiContainer gc ? gc : null;
         this.customKeys = legacy != null && (LegacyMenu1122.overrides(legacy, "keyTyped", char.class, int.class)
                 || LegacyMenu1122.overrides(legacy, "handleKeyboardInput"));
+        this.customSlotDraw = legacy != null && LegacyMenu1122.overrides(legacy, "drawSlot", legacyconnector.v1_12_2.net.minecraft.inventory.Slot.class);
         if (legacy != null) legacy.mcc$attach(this);
     }
 
@@ -120,6 +126,48 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
             guard(() -> legacy.mcc$drawBackground(partialTick, mouseX, mouseY));
         } finally {
             RenderContext.end();
+        }
+    }
+
+    @Override
+    protected void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
+        if (!customSlotDraw || slotDrawFailed || failed || drawingSlot != null || !(slot instanceof LegacySlot1122 ls)) {
+            super.renderSlot(graphics, slot);
+            return;
+        }
+        drawingSlot = slot;
+        slotGraphics = graphics;
+        legacy.mcc$modernSlotDrawer = this::renderModernSlot;
+        RenderContext.beginGui(graphics);
+        try {
+            legacy.mcc$drawSlot(ls.legacy());
+        } catch (RuntimeException | LinkageError e) {
+            slotDrawFailed = true;
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("Slot drawing of the legacy GUI {} failed; drawing slots the modern way", legacy.getClass().getName(), e);
+        } finally {
+            RenderContext.end();
+            legacy.mcc$modernSlotDrawer = null;
+            drawingSlot = null;
+            slotGraphics = null;
+            ls.syncPosition();
+        }
+    }
+
+    /** The base drawSlot, called from a GUI's override: the modern drawing of that slot (or of another slot the GUI passes). */
+    private void renderModernSlot(legacyconnector.v1_12_2.net.minecraft.inventory.Slot legacySlot) {
+        net.minecraft.world.inventory.Slot target = drawingSlot;
+        if (target == null || !(target instanceof LegacySlot1122 ls && ls.legacy() == legacySlot)) {
+            target = null;
+            for (var s : menu.slots) if (s instanceof LegacySlot1122 ls && ls.legacy() == legacySlot) { target = s; break; }
+        }
+        if (target == null || slotGraphics == null) return;
+        var saved = drawingSlot;
+        // a GUI may move the slot for this one draw (drawn scaled about its own corner, at 0,0): draw it where the slot is now
+        if (target instanceof LegacySlot1122 ls) ls.syncPosition();
+        try {
+            super.renderSlot(slotGraphics, target);
+        } finally {
+            drawingSlot = saved;
         }
     }
 

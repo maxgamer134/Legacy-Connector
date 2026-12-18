@@ -39,10 +39,10 @@ class OptionalTagEntries1201Test {
     /** 1.21.1's unbound-values message lists plain ids; the older ResourceKey form is still read. */
     @Test
     void unboundIdsAreReadInBothForms() {
-        assertEquals(List.of("byg:destroyed_red_rock_arch", "byg:stone_arch"), DataContainment1201.unboundIds(
-                "Unbound values in registry ResourceKey[minecraft:root / minecraft:worldgen/structure]: [byg:destroyed_red_rock_arch, byg:stone_arch]"));
-        assertEquals(List.of("tf:tree/a"), DataContainment1201.unboundIds(
-                "Unbound values in registry ResourceKey[minecraft:root / minecraft:worldgen/configured_feature]: [ResourceKey[minecraft:worldgen/configured_feature / tf:tree/a]]"));
-        assertEquals(List.of(), DataContainment1201.unboundIds("Something else: [a:b]"));
+        assertEquals(List.of("byg:destroyed_red_rock_arch", "byg:stone_arch"), List.copyOf(DataContainment1201.unboundIds(
+                "Unbound values in registry ResourceKey[minecraft:root / minecraft:worldgen/structure]: [byg:destroyed_red_rock_arch, byg:stone_arch]")));
+        assertEquals(List.of("tf:tree/a"), List.copyOf(DataContainment1201.unboundIds(
+                "Unbound values in registry ResourceKey[minecraft:root / minecraft:worldgen/configured_feature]: [ResourceKey[minecraft:worldgen/configured_feature / tf:tree/a]]")));
+        assertEquals(List.of(), List.copyOf(DataContainment1201.unboundIds("Something else: [a:b]")));
     }
 }

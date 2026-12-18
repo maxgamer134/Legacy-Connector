@@ -56,17 +56,31 @@ public final class ClassPreloader {
     private static void run(ClassLoader loader, ModuleLayer layer, String ownModule) {
         long t0 = System.nanoTime();
         List<String> names = new ArrayList<>();
+        boolean server = dedicatedServer();
+        // on a dedicated server: each listed class's super class and interfaces, read from its bytes (no class is loaded for it)
+        java.util.Map<String, String[]> headers = server ? new java.util.HashMap<>() : null;
         int modules = 0;
         try {
             for (ResolvedModule module : layer.configuration().modules()) {
                 boolean own = module.name().equals(ownModule);
                 if (!own && !translated(module.reference().location().orElse(null))) continue;
                 modules++;
-                collect(module, own, names);
+                collect(module, own, names, headers);
             }
         } catch (RuntimeException e) {
             LoggerFactory.getLogger("LegacyConnector/Perf").debug("class preload: could not list the legacy modules", e);
             return;
+        }
+        // a dedicated server refuses client classes (RuntimeDistCleaner: one ERROR line and a transform each, 6538 in an ATM8 run): the preload is only
+        // a warm-up, so classes of client packages, and classes whose super classes or interfaces reach a client type (a block entity renderer, a
+        // screen outside a client package), are left to load when the mod asks for them
+        int clientSkipped = 0;
+        if (server) {
+            int before = names.size();
+            names.removeIf(ClassPreloader::clientPackage);
+            ClientTypes client = new ClientTypes(headers);
+            names.removeIf(n -> client.reaches(n.replace('.', '/')));
+            clientSkipped = before - names.size();
         }
         long listed = System.nanoTime();
         awaitBootstrap(loader);
@@ -101,8 +115,8 @@ public final class ClassPreloader {
             }
         }
         LoggerFactory.getLogger("LegacyConnector/Perf").info(
-                "[LegacyConnector/Perf] class preload: {} classes of {} modules in {} ms on {} threads ({} ms listing them, {} ms waiting for the vanilla bootstrap; {} not loadable)",
-                queue.length, modules, (System.nanoTime() - waited) / 1_000_000, threads, (listed - t0) / 1_000_000, (waited - listed) / 1_000_000, failed.get());
+                "[LegacyConnector/Perf] class preload: {} classes of {} modules in {} ms on {} threads ({} ms listing them, {} ms waiting for the vanilla bootstrap; {} not loadable; {} client classes left out on this server)",
+                queue.length, modules, (System.nanoTime() - waited) / 1_000_000, threads, (listed - t0) / 1_000_000, (waited - listed) / 1_000_000, failed.get(), clientSkipped);
     }
 
     /**
@@ -126,6 +140,94 @@ public final class ClassPreloader {
         }
     }
 
+    private static boolean dedicatedServer() {
+        try {
+            return net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer();
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** A class of a {@code client} package ({@code com.mod.client.ClientProxy}, {@code net.minecraft.client.*} stand-ins). */
+    static boolean clientPackage(String name) {
+        return name.contains(".client.");
+    }
+
+    /** A type a dedicated server does not have (internal name): a class of a client package, or of the client renderer. */
+    static boolean clientType(String internalName) {
+        return internalName.equals(CLIENT_ONLY) || internalName.contains("/client/") || internalName.startsWith("com/mojang/blaze3d/");
+    }
+
+    /**
+     * Whether a listed class's super classes or interfaces reach a client type. The headers are the listed classes' own; a type outside them
+     * (vanilla, a library) is judged by its name alone.
+     */
+    static final class ClientTypes {
+        private final java.util.Map<String, String[]> headers;
+        private final java.util.Map<String, Boolean> known = new java.util.HashMap<>();
+
+        ClientTypes(java.util.Map<String, String[]> headers) {
+            this.headers = headers;
+        }
+
+        boolean reaches(String internalName) {
+            return reaches(internalName, 0);
+        }
+
+        private boolean reaches(String type, int depth) {
+            if (type == null) return false;
+            if (clientType(type)) return true;
+            Boolean done = known.get(type);
+            if (done != null) return done;
+            String[] header = headers.get(type);
+            if (header == null || depth > 64) return false;
+            known.put(type, false); // a cycle answers no
+            boolean client = false;
+            for (String parent : header) {
+                if (reaches(parent, depth + 1)) {
+                    client = true;
+                    break;
+                }
+            }
+            known.put(type, client);
+            return client;
+        }
+    }
+
+    /** The parent recorded for a class marked {@code @OnlyIn(Dist.CLIENT)} (the dist cleaner refuses it on a server as it refuses client types). */
+    static final String CLIENT_ONLY = "<client-only>";
+
+    /**
+     * The super class and interfaces of a class file, or null when the bytes are not a class; a class marked {@code @OnlyIn(Dist.CLIENT)} gets
+     * {@link #CLIENT_ONLY} as a parent.
+     */
+    static String[] header(byte[] bytes) {
+        try {
+            org.objectweb.asm.ClassReader reader = new org.objectweb.asm.ClassReader(bytes);
+            String[] interfaces = reader.getInterfaces();
+            boolean[] clientOnly = new boolean[1];
+            reader.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                    if (!desc.equals("Lnet/neoforged/api/distmarker/OnlyIn;") && !desc.equals("Lnet/minecraftforge/api/distmarker/OnlyIn;")) return null;
+                    return new org.objectweb.asm.AnnotationVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                        @Override
+                        public void visitEnum(String name, String enumDesc, String value) {
+                            if ("value".equals(name) && "CLIENT".equals(value)) clientOnly[0] = true;
+                        }
+                    };
+                }
+            }, org.objectweb.asm.ClassReader.SKIP_CODE | org.objectweb.asm.ClassReader.SKIP_DEBUG | org.objectweb.asm.ClassReader.SKIP_FRAMES);
+            String[] out = new String[interfaces.length + (clientOnly[0] ? 2 : 1)];
+            out[0] = reader.getSuperName();
+            System.arraycopy(interfaces, 0, out, 1, interfaces.length);
+            if (clientOnly[0]) out[out.length - 1] = CLIENT_ONLY;
+            return out;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     /** A translated legacy jar ({@code .legacyconnector/cache/<name>.jar}, the synthesized API included). */
     private static boolean translated(URI location) {
         if (location == null) return false;
@@ -138,7 +240,7 @@ public final class ClassPreloader {
      * The module's classes. The game layer's module readers ({@code securemodules}) do not list their contents, so the jar or folder
      * behind the module's {@code union:} location is read directly (its central directory; a development build's class folders).
      */
-    private static void collect(ResolvedModule module, boolean own, List<String> out) {
+    private static void collect(ResolvedModule module, boolean own, List<String> out, java.util.Map<String, String[]> headers) {
         List<Path> roots = roots(module.reference().location().orElse(null));
         if (roots.isEmpty()) return;
         List<String> entries = new ArrayList<>();
@@ -158,9 +260,18 @@ public final class ClassPreloader {
                         Set<String> mixinPackages = own ? Set.of() : mixinPackages(zip);
                         var it = zip.entries();
                         while (it.hasMoreElements()) {
-                            String entry = it.nextElement().getName();
+                            var zipEntry = it.nextElement();
+                            String entry = zipEntry.getName();
                             String name = className(entry, own);
-                            if (name != null && !inAny(name, mixinPackages)) out.add(name);
+                            if (name != null && !inAny(name, mixinPackages)) {
+                                out.add(name);
+                                if (headers != null) {
+                                    try (InputStream in = zip.getInputStream(zipEntry)) {
+                                        String[] h = header(in.readAllBytes());
+                                        if (h != null) headers.put(entry.substring(0, entry.length() - 6), h);
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -172,7 +283,17 @@ public final class ClassPreloader {
             Set<String> mixinPackages = own ? Set.of() : mixinPackages(entries, files);
             for (String entry : entries) {
                 String name = className(entry, own);
-                if (name != null && !inAny(name, mixinPackages)) out.add(name);
+                if (name != null && !inAny(name, mixinPackages)) {
+                    out.add(name);
+                    if (headers != null) {
+                        try {
+                            String[] h = header(Files.readAllBytes(files.get(entry)));
+                            if (h != null) headers.put(entry.substring(0, entry.length() - 6), h);
+                        } catch (IOException | RuntimeException e) {
+                            // not readable: judged by its name alone
+                        }
+                    }
+                }
             }
         }
     }

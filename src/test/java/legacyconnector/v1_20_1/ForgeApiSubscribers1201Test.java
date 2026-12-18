@@ -1,5 +1,6 @@
 package legacyconnector.v1_20_1;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,5 +47,36 @@ class ForgeApiSubscribers1201Test {
         assertTrue(has(methods, "onInstance"));
         assertTrue(has(methods, "inherited"), "a superclass handler counts for an object");
         assertTrue(has(methods, "clientOnly"));
+    }
+
+    public static class Helper {
+        @SubscribeEvent
+        public void register(Ping event) {}
+
+        @SubscribeEvent
+        public void onlyHere(Ping event) {}
+    }
+
+    public static class ModularHelper extends Helper {
+        @Override
+        @SubscribeEvent
+        public void register(Ping event) {}
+
+        @Override
+        public void onlyHere(Ping event) {}
+    }
+
+    /**
+     * Apotheosis's ModularDeferredHelper overrides Placebo's DeferredHelper.register: one listener, not two (the parent's Method invoked on the instance
+     * reaches the override again: every RegisterEvent twice, "Adding duplicate key"). An override without the annotation keeps the parent's annotated one.
+     */
+    @Test
+    void anOverriddenHandlerIsOneCandidate() {
+        List<Method> methods = ForgeApi1201.listenerCandidates(ModularHelper.class, false);
+        assertEquals(1, methods.stream().filter(m -> m.getName().equals("register")).count(), String.valueOf(methods));
+        assertEquals(ModularHelper.class, methods.stream().filter(m -> m.getName().equals("register")).findFirst().orElseThrow().getDeclaringClass());
+        Method onlyHere = methods.stream().filter(m -> m.getName().equals("onlyHere")).findFirst().orElseThrow();
+        assertEquals(1, methods.stream().filter(m -> m.getName().equals("onlyHere")).count());
+        assertTrue(onlyHere.isAnnotationPresent(SubscribeEvent.class), "the parent's annotated declaration is the candidate");
     }
 }

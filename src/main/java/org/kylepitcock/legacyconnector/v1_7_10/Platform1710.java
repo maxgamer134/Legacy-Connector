@@ -428,6 +428,8 @@ public final class Platform1710 implements LegacyPlatform {
     @Override
     public void afterPostInit() {
         org.kylepitcock.legacyconnector.v1_7_10.bridge.PotionBridge.flush();
+        org.kylepitcock.legacyconnector.v1_6_4.bridge.BlockSwaps164.flush(); // numeric-id versions' block replacements, before unregistered blocks register
+        org.kylepitcock.legacyconnector.v1_6_4.bridge.ItemSwaps164.flush(); // and their item replacements (after the blocks: an ItemBlock follows its block)
         BlockBridge.registerImplicit();
         BlockBridge.flushPendingOreTwins();
         BlockBridge.registerNamedTwins(); // the generators have said what their ores replace
@@ -445,6 +447,7 @@ public final class Platform1710 implements LegacyPlatform {
         org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge.register();
         org.kylepitcock.legacyconnector.core.registry.LegacyRegistrar.dumpLegacyKeys();
         TileEntityBridge.registerType(adapters);
+        org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesMobs.afterPostInit(); // coremod hooks that add eggs or change effect amounts
         org.kylepitcock.legacyconnector.v1_7_10.entity.LegacyHosts.registerMapped();
         CreativeTabBridge.registerTabs();
         if (org.kylepitcock.legacyconnector.core.NativeMods.isLoaded("curios")) org.kylepitcock.legacyconnector.compat.curios.CuriosBaubles.registerItems();

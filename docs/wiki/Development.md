@@ -136,8 +136,72 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
   local translation is published there. An entry is a directory `<key>/` with the translated jar, its `.synth.txt`/`.links.txt`/`.risk.txt` and a manifest of
   sizes and SHA-256 hashes; it is built under a `.tmp-` name and renamed into place atomically, never overwritten, verified on every read (a corrupt entry is
   logged and ignored) and restored by hard link when the volume allows it, else copy. Processes of several worktrees can share one directory (no lock is held
-  while translating; the loser of a race discards its copy). The log has one line per hit and publish and a summary line (`shared cache ...: N hit(s), M miss(es), K published`)
+  while translating; the loser of a race discards its copy). Publishing runs on one low-priority background thread, so the game does not wait for the copy (after a loader
+  rebuild every jar of a big pack is published again, which took about a minute in line); a launch that ends first leaves only `.tmp-` folders, which readers ignore.
+  The log has one line per hit and publish and a summary line (`shared cache ...: N hit(s), M miss(es), K published`, plus the count still publishing)
   after the translation. The directory only grows: delete it to reset. To measure the gain: run one suite in worktree A, then the same suite in worktree B (both with the variable set); B logs hits instead of `translated ...` lines.
+- **Class-only cache** (`perf.classOnlyCache`, on by default; `-Dlegacyconnector.classOnlyCache=false` or `-PclassOnlyCache=false` writes whole
+  jars). A translated jar in `.legacyconnector/cache` keeps what the layer wrote: every class (also the few it left unchanged, so the split
+  package resolver, the audits, coremod evidence and donors keep reading one file), every file it generated or changed, and all of `META-INF`.
+  The files it took over byte for byte from the user's jar are left out and listed in `META-INF/legacyconnector/original-files.tsv` (CRC, size,
+  name); `LegacyJarTransformer.write` decides while the bytes are in memory (`OverlayJars.servedByOriginal`). The game reads one mod from
+  both files: `OverlayJars.contents` builds FML's `JarContents` from the translated jar first and the user's jar second, with a union
+  filesystem filter that lets through only the listed files of the user's jar and their folders (two hash-set lookups); the translated jar is
+  the mod file's primary path. So the user's classes, manifest, signature files and anything the layer dropped stay hidden. The user's jar is
+  only read: never modified, moved or copied.
+  - Renamed files: a file the layer only renamed (1.7.10's asset folders and file names written in lower case) is matched by its bytes
+    (a same-named-but-for-case file first) and listed with the original's name (a fourth column in the index). `RenamedFiles`, a small
+    read-only filesystem, shows those files under their new names, read from the user's jar; it is the union's third base path. The old
+    name stays hidden.
+  - Kept whole: a jar whose code asks for its own file (`ModContainer.getSource`, `FMLPreInitializationEvent.getSourceFile`,
+    `ModCandidate.getModContainer`, `ProtectionDomain.getCodeSource`, `IModFile`/`ModFile.getFilePath`, `SecureJar.getPrimaryPath`, Guava
+    `ClassPath.from`): it may open the file as a zip and list it. Also kept whole: donors, jars inside the layer's own folder (unpacked
+    folder mods, nested jars), and a jar that would save under 64 KiB. A file stays in the translated jar when it sits in a folder with
+    classes (data files move with their package), the original holds its name twice, or the zip filesystem would spell the name differently.
+  - Validity: the cache key already holds the jar's content digest. On top of that, each launch checks every listed file's CRC and size in
+    the user's jar's central directory (`OverlayJars.matches`); a missing or changed jar translates again ("files it reads from ... changed").
+    The pairing is taken from the jar found at launch, so a Prism instance copy, another drive or a shared-cache entry (hard links and pruning
+    unchanged) all work with their own copy. Turning the switch off translates the overlays again, whole; split copies are keyed on their
+    inputs' size and time, so they follow.
+  - Runtime code that opens a translated jar as a zip goes through `core/TranslatedJars.open` (a `ZipFile` that joins both, from
+    `legacyconnector.overlayOriginals` set by the loader): texture modernizer, modern leaves, the legacy `FileResourcePack`, 1.12.2 add-on
+    advancements. `LegacyMod.file()` (addon API) answers the installed jar for such a mod. Known limit: Guava `ClassPath.from` over the
+    legacy jars (`GuavaCompat`) lists the classes and changed files of other mods' class-only jars, not their unchanged resources (they
+    still load by name); the scanning jar itself is kept whole.
+  - Tests: `ClassOnlyTranslationTest` (loader: a texture from the original, a class from the translation, through the real union
+    filesystem), `SplitPackageResolverTest`, `TranslatedJarsTest` (runtime).
+  - Measured 2026-12-18 (compressed bytes in the cache; "overlay" is what the class-only cache keeps):
+
+    | Set | translated jars | unchanged resources | changed or generated resources | classes | overlay | saved |
+    |---|---|---|---|---|---|---|
+    | 1.7.10, 39 jars (Modrinth top content mods) | 211.2 MiB | 109.1 MiB | 61.8 MiB | 31.7 MiB | 93.6 MiB | 56 % |
+    | 1.12.2, 189-jar corpus | 530.7 MiB | 382.5 MiB | 24.2 MiB | 89.2 MiB | 116.3 MiB | 78 % |
+    | 1.19.2, ATM8 pack, 356 jars | 761.8 MiB | 495.1 MiB | 46.2 MiB | 125.3 MiB | 177.9 MiB | 77 % |
+    | 1.20.1, ATM9 slice, 132 jars | 357.4 MiB | 256.9 MiB | 13.8 MiB | 46.6 MiB | 64.7 MiB | 82 % |
+
+    Most of 1.7.10's "changed" resources were byte-identical files the layer only renamed (lower-cased asset folders); since the rename map
+    they are read from the user's jar too: the 1.7.10 set (42 jars matched) went from about 212 MiB whole to 66.4 MiB, 69 % saved instead of 56 %; 7148 renamed files, 44.9 MiB compressed, are no longer stored. Jars kept whole for asking for their own file: 18 of 189 in the 1.12.2 corpus, 10 of 43 in the 1.7.10 set.
+
+    Regression suites, whole cache folder after a fresh run, switch off then on (all verified counts equal between the two runs; Quark
+    asks for its own jar, so it stays whole):
+
+    | Suite | before | after | saved |
+    |---|---|---|---|
+    | bloodmagic1122 | 15.9 MiB | 6.3 MiB | 60 % |
+    | botania1122 | 28.4 MiB | 7.3 MiB | 74 % |
+    | cofh1201 | 1.5 MiB | 1.1 MiB | 26 % |
+    | erebus1122 | 23.8 MiB | 5.0 MiB | 79 % |
+    | hos1122-10 | 90.3 MiB | 33.2 MiB | 63 % |
+    | hos1122-14 | 194.1 MiB | 99.0 MiB | 49 % |
+    | mc1165 | 5.4 MiB | 3.0 MiB | 45 % |
+    | quark1122 | 8.0 MiB | 8.0 MiB | 0 % |
+    | smoke-small1201 | 6.3 MiB | 3.6 MiB | 44 % |
+    | tconstruct1122 | 9.9 MiB | 5.5 MiB | 45 % |
+    | thaumcraft1122 | 29.4 MiB | 14.2 MiB | 52 % |
+    | twilight1122 | 55.6 MiB | 6.0 MiB | 89 % |
+    | witherstorm1201 | 45.2 MiB | 4.2 MiB | 91 % |
+    | worldtypes1122-quark | 8.0 MiB | 8.0 MiB | 0 % |
+    | total, 14 suites | 521.9 MiB | 204.3 MiB | 61 % |
 - On a Windows desktop (no Docker) `tools/dev/quick-shots.sh` runs the graphical test directly in about a minute (superflat world, short render
   distance, a dozen blocks and items per mod); mods go in `run-screenshots/mods`.
 - **Pack mode (a whole modpack, one command).** `PACK=<mods folder or instance folder> tools/dev/pack-shots.sh` (Windows desktop, no Docker)
@@ -158,7 +222,8 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
   - Settings: `BLOCKS`/`ITEMS` per mod, `MODS` (only these mod ids), `SKIP` (`shotSkip`), `TOUR`, `RD`, `WORLD`, `SEED`, `SCENARIO`, `WIDTH`/`HEIGHT`, `HEAP`
     (default 10G; the run does not start unless the heap plus 2 GB is free), `NOPERF=1`, `JVM_EXTRA` (for example a JFR recording), `PACE=fixed`.
     The client runs below normal priority and without a sound device (`ALSOFT_DRIVERS=null`; the test also sets every volume to zero for the session);
-    it is stopped (by its logged process id only) on a failure marker, after `STALL` seconds without log output or after `MAXRUN` seconds.
+    it is stopped (by its logged process id only) on a failure marker, after `STALL` seconds (600) without a new log line, or after `MAXRUN` seconds. The layer's timed memory and census lines do not count as
+    progress, so a game that sits on the mod-loading error screen is stopped too; NeoForge's "Crash report saved to" is a failure marker.
   - **Tick-driven waits** (`legacyconnector.shotPace=ready`, the default for every screenshot test): a step waits until the client has every chunk within
     the render distance around the camera and every visible section is compiled (three ticks in a row), a showcase until the client has the placed
     blocks and the camera arrived, an item page until the inventory holds exactly the given items; each with a cap that is logged
@@ -184,7 +249,10 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
   ability checks (damage, beams, web, shield throw, sizes, gravity, healing, recipes, machines, items). A fake client never moves its chunk view by itself: `tp()` tells the chunk map.
   `tools/dev/fisk/probe-client-keys.js` is the client-side counterpart (run with `tools/dev/js.sh -f` in a control session wearing the Mk50 chest piece): it records, per client tick, every change of the worn suit, the nanites data, sprint/sneak state, the ability keys and the key hint list the HUD draws, and `FLK.report()` prints them (the key hint flicker and the dead Iron Man blade/cannon of issue #118).
 - Live probing: start a session with `SCENARIO=control tools/dev/quick-shots.sh`, then `tools/dev/js.sh '<JavaScript>'` evaluates in the running
-  game (bindings `mc`, `server`, `log`; any class via `Java.type(...)`).
+  game (bindings `mc`, `server`, `log`; any class via `Java.type(...)`). Scripts run on the render thread: send commands as the player
+  (`mc.player.connection.sendCommand("...")`) or queue server work with `server.execute(...)`. A server command called directly from a script
+  (`server.getCommands().performPrefixedCommand`) runs on the render thread, and a cross-dimension teleport from there throws C2ME's
+  `ConcurrentModificationException: Async entity unload` (a defect of the script, not of the game).
 - Headless server probing: `./gradlew runServerSubTest -PserverTickScript=<file.js> [-PserverTickScriptFrom=200]` evaluates the file on every server tick
   (bindings `server`, `tick` counted from the first run, `log`; globals persist, so place on one tick and read on the next); output is logged as
   `SERVERSCRIPT:`. Example: count a mod's blocks per height over the loaded overworld chunks.
@@ -227,6 +295,17 @@ the sub-test directory, and `-PcoremodReport` to list the places without equival
   `tools/dev/perfmods_filter.py`, which skips (with a printed line) every jar whose mandatory dependency (`neoforge.mods.toml`, `type="required"`)
   no jar of the set or the game's mods folder provides; Veil, which the jar's toml only lists as optional although its mixins need it, is
   listed in `EXTRA_REQUIRES`. Nothing is deleted from `run-perfmods/`. Unit tests: `python -m unittest test_perfmods_filter` in `tools/dev`.
+- Test runs never touch the desktop. EuphoriaPatcher copies a download link to the system clipboard at start-up whenever the Complementary
+  shaderpack is missing, and has no setting to stop it (its clipboard copy is hard-wired on for NeoForge and Forge). `perfmods_filter.py` therefore
+  copies it only when the game folder's `shaderpacks/` has an entry whose name contains "Complementary" (`NEEDS_SHADERPACK`; the same printed
+  skip line). Both `quick-shots.sh` and `pack-shots.sh` go through the filter.
+- The jars of `run-perfmods/` must match each other: Iris pins one Sodium build (Iris 1.8.14-beta.1 for 1.21.1 is built against Sodium 0.8.13)
+  and every Sodium Extra build requires exactly one Sodium version (0.9.5 -> 0.8.13, 0.9.6 -> 0.8.14, 0.9.7 -> 0.8.15). With Sodium
+  0.8.14-beta.1 beside that Iris and Sodium Extra 0.9.7, Sodium's own `BakedQuadMixin` failed (`@Shadow sodium$getSprite`) and the first resource
+  reload rolled back; Sodium 0.8.13 with Sodium Extra 0.9.5 started cleanly. Check the pins on Modrinth before replacing one of them.
+- `quick-shots.sh` turns on ModernFix's dynamic resources (`mixin.perf.dynamic_resources=true`: models load when first needed, which cuts the
+  longest part of a large pack's start) in the test folder's `config/modernfix-mixins.properties` whenever ModernFix is among the performance mods.
+  `DYNRES=0` leaves the option alone, for example to tell a missing model caused by on-demand loading from one the layer caused.
 
 ## Quiet merge gate
 
@@ -381,6 +460,18 @@ leaves them out; no translation cache, no world), starts `tools/dev/quick-shots.
 (`verify/kill-client.ps1`). Results: `build/devtools/verify-client/<scenario>/` (screenshots, `latest.log`, `gradle.log`, and `report.txt` one level up);
 exit code non-zero when a scenario failed. Shipped: `tc4-book`, `tc4-bow`, `villager-professions`, `fluid-bucket`, `te147-gauge`. The player spawns in
 the air at y=150: scenarios that need ground fill a stone floor at y=148 and `tp @s 0.5 150 0.5` first.
+
+The window stays hidden (`legacyconnector.testWindow`) and the client is silent: `runClientTest` and `runScreenshotTest` start the game with OpenAL Soft's
+null backend (`ALSOFT_DRIVERS=null`) and set `soundCategory_master:0.0`, `narrator:0` and `pauseOnLostFocus:false` in the test game directory's
+`options.txt` (`-PtestSound=true` keeps the sound). To keep jars and game directories off the system drive: `SEARCH_EXTRA` (jar folders searched first)
+and `VERIFY_CLIENT_DIR` (where the game directories go; no spaces in the path); `VERIFY_WORLD_TIMEOUT` (seconds, default 480, the build
+included) gives a slow first start more time. The 1.16.5 smoke test `botania1165` (Botania, Patchouli and Curios from
+ATM 6) places Botania blocks, checks their block entities, opens the lexicon (Patchouli's book) and the inventory:
+
+```
+NOPERF=1 LEGACYCONNECTOR_TMP=H:/legacyconnector-temp/<worktree> SEARCH_EXTRA=H:/legacyconnector-test-mods/<worktree>/test-mods-1165-client \
+  VERIFY_CLIENT_DIR=H:/legacyconnector-temp/<worktree>/verify-client tools/dev/verify-client.sh botania1165
+```
 
 ## Silent-failure checks
 
@@ -629,6 +720,15 @@ python3 tools/compat/probe.py --from-json out.json --mc 1.7.10             # con
     and `tools/compat/engine_mods.py` feeds the site, so the two cannot drift. Client conveniences (Inventory Tweaks, JourneyMap...) are never in it. To add one, add a row
     (check it is engine-only), then `python tools/compat/migrate_engine_status.py` applies it to the existing `docs/data` files. An `engine` entry outranks a probe or startup-test
     result; a maintainer, client or community rating of works/partial (the mod really runs when hosted) outranks it.
+    Finding candidates: `EngineSignature` (loader) flags 1.16.5 to 1.20.1 jars that look like engine mods but are not on the list. Such a jar registers no content
+    (no Forge, FML or Architectury registry calls) and ships no gameplay data (recipes, loot tables, world generation, block/item tags). Many of its classes are mixins,
+    and most of those mixins target the engine (renderer, chunks, lighting, storage, networking, the chat and connection machinery, data fixers), not gameplay classes.
+    A jar needs at least two engine mixins (single-hook jars are too often client conveniences or one gameplay rule). It is only a flag: the jar
+    still loads, since a client convenience can match too (known false positives: a GUI recolour and a light-level overlay, each with two to three
+    render mixins). The game logs "looks like an engine/performance mod"
+    when it translates such a jar. The gap tool writes `<report>.engine.tsv`, and `tools/compat/probe.py` lists the flagged jars as "engine suspects" and records
+    `engineSuspect`. Check each flagged jar by hand before adding a row. `java -cp <loader classes + asm> org.kylepitcock.legacyconnector.loader.EngineSignature <jar or dir>...`
+    surveys a folder.
   - `native` ("Use the native 1.21.1 version", 1.20.1 only for now: `native_lookup.NATIVE_MC`): a NeoForge 1.21.1 build exists on Modrinth (lookup by file hash, then by project slug = mod
     id; `loaders=neoforge`, `game_versions=1.21.1`). Answers are cached in `tools/compat/native-modrinth.tsv` (sha1 or `id:<modid>` to project, slug, yes/no), so a probe
     runs offline with `--no-native` and does not hammer the API (one request at a time, own User-Agent); `--refresh-native` asks again. A mod that has a better-sourced rating keeps
@@ -666,9 +766,61 @@ python3 tools/compat/probe.py --from-json out.json --mc 1.7.10             # con
   refreshed (a run of another mod set once overwrote about 150 entries).
 - **Jar sources.** `tools/compat/fetch_probe_mods.py <mc> <dir> [--limit N]` downloads the most downloaded Forge mods of a version from Modrinth's
   public API (SHA-1 checked). The jars are only for the probe: keep them in a gitignored or temporary folder, never commit or redistribute them.
+  Mods only on CurseForge: `tools/compat/fetch_curseforge.py <slug>[@fileId] ... --mc <version> --out <dir> [--all] [--list]` takes the
+  project's file list from cfwidget and the jar from CurseForge's CDN (no API key; size and zip checked). Same rule for the jars.
 - **CI.** `.github/workflows/probe.yml` runs fetch + probe for every supported version (1.2.5 in a separate, non-failing step: MCArchive jars, mapping download at build time) on every published release, weekly and on demand
   (`workflow_dispatch`, input `limit`), then commits `docs/data/mods.json` and `docs/data/probe.json`. The jars exist only on the runner.
   Local runs against your own corpus (`test-mods2`) work the same way, only the committed results matter.
+
+## Translated gap surveys (1.16.5 to 1.20.1 jars)
+
+The in-place Forge pipeline (1.16.5, 1.17.1, 1.18.2, 1.19.2, 1.20.1 jars) is measured offline with `Gap1201` (`./gradlew gap1165|gap1171|gap1182|gap1192|gap1201`, see the
+version pages). With `-Pgap.translate=true` the jars go through the real `Forge1201Transformer` first, so the report lists what the layer leaves; `-Pgap.translated.dir=<abs dir>`
+keeps the translated jars. Next to the report it writes `<report>.detail.tsv` (jar, kind, symbol). Nothing here starts a game or runs a mod's code.
+
+```
+./gradlew gap1165 -Pgap.translate=true -PgapJars=test-mods-1165/atm6 -PtargetJars=@<targets.txt> -PgapReport=<abs>/atm6.txt -Pgap.translated.dir=<abs>/translated-atm6
+python -I tools/compat/link_rate_1192.py <abs>/atm6.txt.detail.tsv                 # link rate
+python -I tools/compat/gap_survey_rank.py ATM6=<abs>/atm6.txt.detail.tsv Modrinth=<abs>/modrinth.txt.detail.tsv > ranking.md
+./gradlew mixinCheck -PcheckJars=<abs>/translated-atm6 -PcheckReport=<abs>/atm6-mixins.txt   # mixin targets of the translated jars
+python -I tools/compat/mixin_check_summary.py ATM6=<abs>/atm6-mixins.txt
+```
+
+`<targets.txt>`: Minecraft 1.21.1 + NeoForge + the game's libraries, one path per line, from `tools/compat/probe.py` `gap1201_targets()`; keep ONE NeoForge version in it
+(`build/moddev/artifacts` may hold several).
+
+**Temporary folders.** Without `-Pgap.translated.dir` the gap tools translate into a temporary folder (`gap1201-*`), and the offline check (`checkLegacyMod`, `probe.py`)
+into `legacyconnector-check*` folders; a run over a few hundred jars fills gigabytes. The tools (`loader/.../tools/ToolTemp`) delete these folders when they end, after a
+failure or `System.exit` too; `-Dlegacyconnector.tmp.keep=true` keeps them. To keep them off the system drive, give every tool, game run and test one temporary root:
+`-PlcTmp=<dir>` on the Gradle command line, or the environment variable `LEGACYCONNECTOR_TMP` once for the shell (on this project's Windows machines
+`H:\legacyconnector-temp`). It sets `legacyconnector.tmp` (the tools' folders) and `java.io.tmpdir` (everything else the JVM writes to the temp folder) for every
+`JavaExec` and `Test` task of both builds. Test: `ToolTempTest` (the folder is gone after a tool ends normally, with an exception and with `System.exit`).
+The scripts follow the same variable: `tools/compat/probe.py` makes its scratch folders (`probe-links-*`, `gap1165-*`... with the translated jars) under
+`LEGACYCONNECTOR_TMP` and deletes them when it ends (`LEGACYCONNECTOR_TMP_KEEP=1` keeps them); `tools/dev/verify.sh` starts the server from the launch file
+Gradle writes, which carries the two properties. Every local build also deletes the older snapshot jars beside a new one (`build/libs`, `build/dist`,
+`loader/build/libs`; release builds with `-Pmod_version` keep theirs).
+
+```
+$env:LEGACYCONNECTOR_TMP = 'H:\legacyconnector-temp'      # PowerShell, or: export LEGACYCONNECTOR_TMP=/h/legacyconnector-temp
+./gradlew gap1165 -Pgap.translate=true ... -PlcTmp=H:/legacyconnector-temp                    # or per command
+```
+
+- **`tools/compat/link_rate_1192.py`**: a jar links when no Minecraft/Forge symbol is unresolved, "fully" when nothing is. Since 2026-12-17 a missing member of the layer's own
+  stand-ins and facades (`legacyconnector/...`, `org/kylepitcock/...`) blocks linking (it was counted as "other mods"; the line says how many jars that moves), and Fabric
+  intermediary references of multi-loader jars (`net/minecraft/class_NNNN`, `method_`/`field_`/`comp_NNNN`, `net/fabricmc/`) are left out and reported on their own line: that
+  code never runs on Forge. `--legacy` reproduces the old counting, `--json` prints the counts. Test: `python -I tools/compat/test_link_rate.py`.
+- **`tools/compat/gap_survey_rank.py`**: ranking of one or more detail files without a corpus index (`gap1201_rank.py` needs the 1.20.1 corpus index of `corpus1201.py`).
+  One jar column per sample (`LABEL=path`): summary (distinct symbols, jar x symbol, jars blocked, of which the missing symbols sit in 1 / at most 3 / at most 10 owner classes,
+  intermediary left out), areas (rendering and client, world generation, Forge API, level and server, other Minecraft, the layer's stand-ins), top owner classes, top symbols, and
+  the owner classes that alone block jars (fixing that one class makes the jar link). `--exclude <file>` leaves jars out (e.g. the Scorge-based ones), `--json` for scripts.
+  Test: `python -I tools/compat/test_gap_survey_rank.py`.
+- **Mixin target check (`./gradlew mixinCheck`, `Mixin1201Triage`)**: reads the mixin configs of the TRANSLATED jars and checks every injection, accessor, invoker, shadow and
+  `@At` target name against the NeoForge merged jar plus the layer's classes (`-PcheckIndex=<jars and class dirs, comma list or @file>` overrides). The transformer has already
+  renamed the annotation strings and removed the mixins it proved dead; the check adds its drop counts (`META-INF/legacyconnector/mixin-dropped.txt` of each translated jar) and,
+  for every name that does not resolve, whether the jar's refmap maps it to a name that does ("refmap would resolve": 1.16 mods written with MCP names carry those names in the
+  annotations). Names only, not descriptors: a resolved name can still miss its overload. The report ends with `@JAR`/`@MISS` lines that `tools/compat/mixin_check_summary.py`
+  turns into the table on the estimate pages. Tests: `Mixin1201TriageTest`, `python -I tools/compat/test_mixin_check_summary.py`. For untranslated 1.20.1 jars use
+  `mixinSurvey1201` (runs the target proof itself).
 
 ## Migrating item IDs in scripts and quest books
 
@@ -812,6 +964,29 @@ What it cannot see (so a clean run is not "the game works"):
   resolve (unknown types count as assignable; an unresolved class in a control-flow merge skips that method).
 - Methods the analyzer skips because of its limits are counted in `methods skipped`; none were skipped in the sets above.
 
+## Link audit (whole pack against the real class path)
+
+`tools/dev/LinkAudit.java` checks a folder of translated jars (the survey's `-Pgap.translated.dir`) against the class path the game runs on, without the game:
+abstract methods left unimplemented (A), members that resolve to nothing (B), lambdas passed where their interface does not fit (C), mixin classes named from outside
+(D), classes found nowhere (E). Run it from the repository root: `java -cp <asm, asm-tree, asm-analysis> tools/dev/LinkAudit.java <platform list> <jar folder> <out folder>`.
+
+- The platform list has one jar or folder per line, and must include `build/classes/java/widened` (the layer's own classes). Without it, the layer's classes show as
+  missing (E) and classes built on them are never checked (A drops).
+- `./gradlew linkAuditPlatform` writes that list to `build/link-audit-platform.txt` (widened classes, the NeoForge merged jar, the run class path's
+  libraries); `-PauditExtra=a.jar,dir` appends native mods installed beside the set or a kept synthesized API.
+- Jars the loader never loads (every mod id is an engine mod of `engine-mods.tsv` for the jar's Minecraft version, as the loader matches them) are left out and
+  listed with their reason in `<out>/not-loaded.tsv`. The version is `-Daudit.mc=<version,...>` for the whole set, else the `mcversion` of each jar's
+  `mcmod.info`; when neither is known the id alone decides (the 1.7.10 Botania addon `alfheim` is a content mod, the 1.12.2 lighting engine of the same id is
+  not). `-Daudit.engineMods=<tsv>` names another list; `-Daudit.engineMods=none` audits every jar.
+- Shim-hosted versions (1.7.10, 1.12.2 and the versions hosted on them): translate the set with `./gradlew checkLegacyMod -PlegacyJar=@<list>
+  -PkeepDir=<dir>`. Besides the translated jars it writes the synthesized API the game would generate for the set to `<dir>/synth/synth-<version>.jar`;
+  put that jar on the platform list (`-PauditExtra`), or every synthesized class and helper shows as missing (E) and every stubbed member as B.
+  `checkLegacyMod` translates the jars in parallel as the game does (`TranslationPool`: one thread per 768 MB of heap, the cores but two, at most 10);
+  `-PcheckHeap=6g` allows more threads for a large set, `-PtranslationThreads=N` sets them (1 = one at a time); the checks and the report keep the jars' order.
+- A package shipped by several mod jars (shaded copies of an API) resolves as the game resolves it: the jar whose copy of the package declares
+  the most fields and methods wins (`SplitPackageResolver`), not the first jar read. The run prints how many classes were taken from a richer copy;
+  an old API copy inside a library no longer shadows the API's own jar (about 1,600 false B rows in one 280-jar 1.7.10 pack).
+
 ## Resource check (rendering smoke test without the game)
 
 `./gradlew checkLegacyMod` (and so `tools/compat/probe.py`) also runs `loader/.../tools/ResourceCheck` on the converted assets of every jar, against the
@@ -848,6 +1023,8 @@ Besides the offline resource check above, the layer records broken content while
 | `stand_in` | a block, item or mob effect of a translated 1.20.1 mod could not be created on 1.21.1 and is only a plain stand-in under its id (it does nothing in game; the player sees missing content, not an error); the subject is the id, the detail the registry and the reason | `ForgeApi1201.standIn` |
 | `runtime_error` | an exception thrown in a translated mod's code that is not a missing API (FailureAttribution1201, LoadGuard1201): the mod is kept, not quarantined; the cause may also be another mod or the layer | `FailureAttribution1201`, `LoadGuard1201` |
 | `late_registration` | a hosted mod whose classes native 1.21.1 mods call runs its postInit after every mod's common setup (`LegacyLifecycle`); what it registers there comes after the registries are frozen and is left out; the subject is the id and the registry | `LegacyRegistrar` |
+| `workaround` | the layer did something another way than the mod did (it works, but not exactly as before): a registry a 1.19.2 mod made after the registries were frozen was added to the frozen root registry late | `Common1192.register` |
+| `mixin_dropped` | a mixin injection, injection point or mixin class of a translated 1.20.1 mod was dropped at translation because its 1.21.1 target is gone or changed shape (a name-only `@Inject` whose `CallbackInfoReturnable<T>` no longer fits the method's return type counts too); that part of the mod does nothing. The subject is the dropped entry, as listed in the jar's `META-INF/legacyconnector/mixin-dropped.txt`; neutralised members that still answer are not counted |
 
 Only plain vanilla-loader models are scanned for textures; models that draw by code (legacy renderers, wrappers) are not asked. Blocks with more than 64 states are sampled.
 
@@ -856,7 +1033,7 @@ Section format (one `census` line per mod with registry counts, a `problems` lin
 ```
 Runtime problems (written 2026-11-16T12:00:00; ...)
   census examplemod: blocks=12 blocks_with_model=11 block_entities=2 block_entities_with_renderer=1 entities=3 entities_with_renderer=3 items=30 items_with_model=29
-  problems examplemod: missing_texture=1 missing_model=0 no_item_model=1 no_block_model=1 no_lang_name=0 dropped_recipe=2 nbt_failure=0 dropped_data=0 shader_fallback=0 load_failure=0 runtime_error=0 stand_in=0 late_registration=0 total=5
+  problems examplemod: missing_texture=1 missing_model=0 no_item_model=1 no_block_model=1 no_lang_name=0 dropped_recipe=2 nbt_failure=0 dropped_data=0 shader_fallback=0 load_failure=0 runtime_error=0 mixin_dropped=0 stand_in=0 late_registration=0 workaround=0 total=5
     missing_texture examplemod:thing#facing=north: a face uses the missing texture
     dropped_recipe examplemod:gizmo: an ingredient cannot be expressed (missing item or empty ore name)
 total: 5 problem(s) in 1 mod(s)

@@ -53,8 +53,19 @@ public abstract class GuiContainer extends GuiScreen {
         gui.pose().popPose();
     }
 
-    /** Draws a slot's stack (or its empty-slot sprite) at the slot's position relative to the GUI. */
+    /** The hosting screen's own drawing of one slot, while it draws the slots through an overriding GUI's drawSlot. */
+    public java.util.function.Consumer<Slot> mcc$modernSlotDrawer;
+
+    /**
+     * Draws a slot's stack (or its empty-slot sprite) at the slot's position relative to the GUI. Forge made it overridable, and
+     * drawScreen drew every slot through it; the hosting screen does that for a GUI that overrides it, and this base draws the slot the
+     * modern way (drag-split counts included).
+     */
     protected void drawSlot(Slot slotIn) {
+        if (mcc$modernSlotDrawer != null && slotIn != null) {
+            mcc$modernSlotDrawer.accept(slotIn);
+            return;
+        }
         var gui = org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext.gui();
         if (gui == null || slotIn == null) return;
         ItemStack stack = slotIn.getStack();
@@ -257,6 +268,11 @@ public abstract class GuiContainer extends GuiScreen {
                 break;
             }
         }
+    }
+
+    /** The GUI's drawSlot, for the hosting screen. */
+    public final void mcc$drawSlot(Slot slot) {
+        drawSlot(slot);
     }
 
     public void mcc$setDragSplitting(boolean active, Iterable<Slot> slots) {

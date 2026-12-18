@@ -1,1 +1,1 @@
-1.6.4 industrialcraft-2
+1.6.4 industrialcraft-2_2.0.397

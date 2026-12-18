@@ -1,0 +1,4 @@
+# A target parameter that keeps its erased type but holds other values on the host (HandlerArgs): the @Inject handler starts with arg = helper(arg).
+# target class	method	parameter index	parameter descriptor	helper class	helper method (descriptor (parameter)parameter)
+# 1.19.3 ClientLanguage.loadFrom takes the language codes; 1.19.2 took the LanguageInfos
+net/minecraft/client/resources/language/ClientLanguage	loadFrom	1	Ljava/util/List;	org/kylepitcock/legacyconnector/v1_19_2/migrate/ClientMisc1192	languageInfos

@@ -173,6 +173,51 @@ public final class LegacyShaderConverter {
         return call.find() ? call.replaceAll("texture").getBytes(StandardCharsets.UTF_8) : sourceBytes;
     }
 
+    /**
+     * A legacy (1.12 and older) post chain or post program JSON with its resource names lowercased: the program's {@code vertex} and
+     * {@code fragment} stages, a chain's pass {@code name}s and auxiliary texture {@code id}s. 1.7.10-1.12's ResourceLocation lowercased
+     * every path, so {@code "vertex": "bloomVertexBase"} found {@code bloomvertexbase.vsh} (Thaumcraft 6's sunscorned chain); 1.21.1 refuses
+     * the capitals and the whole chain failed. Target names are plain strings and stay as written. Unchanged bytes when nothing changes
+     * or the JSON does not parse.
+     */
+    public static byte[] lowercaseShaderRefs(String path, byte[] json) {
+        boolean program = path.matches("assets/[^/]+/shaders/program/[^/]+\\.json");
+        if (!program && !path.matches("assets/[^/]+/shaders/post/[^/]+\\.json")) return json;
+        com.google.gson.JsonObject root;
+        try {
+            root = com.google.gson.JsonParser.parseString(new String(json, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (RuntimeException e) {
+            return json;
+        }
+        boolean[] changed = {false};
+        if (program) {
+            lower(root, "vertex", changed);
+            lower(root, "fragment", changed);
+        } else if (root.has("passes") && root.get("passes").isJsonArray()) {
+            for (var pass : root.getAsJsonArray("passes")) {
+                if (!pass.isJsonObject()) continue;
+                lower(pass.getAsJsonObject(), "name", changed);
+                var aux = pass.getAsJsonObject().get("auxtargets");
+                if (aux != null && aux.isJsonArray()) {
+                    for (var a : aux.getAsJsonArray()) {
+                        // an auxiliary target names a texture (textures/effect/<id>.png) when it has a size, else one of the chain's targets
+                        if (a.isJsonObject() && a.getAsJsonObject().has("width")) lower(a.getAsJsonObject(), "id", changed);
+                    }
+                }
+            }
+        }
+        return changed[0] ? root.toString().getBytes(StandardCharsets.UTF_8) : json;
+    }
+
+    private static void lower(com.google.gson.JsonObject o, String key, boolean[] changed) {
+        var v = o.get(key);
+        if (v == null || !v.isJsonPrimitive() || !v.getAsJsonPrimitive().isString()) return;
+        String s = v.getAsString(), l = s.toLowerCase(java.util.Locale.ROOT);
+        if (s.equals(l)) return;
+        o.addProperty(key, l);
+        changed[0] = true;
+    }
+
     /** Returns unchanged source when it is outside the supported core-profile subset. */
     public static byte[] toCoreProfile(String path, byte[] sourceBytes) {
         String stage;

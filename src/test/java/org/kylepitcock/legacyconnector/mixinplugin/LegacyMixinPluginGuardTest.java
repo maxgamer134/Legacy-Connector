@@ -29,6 +29,16 @@ class LegacyMixinPluginGuardTest {
     }
 
     @Test
+    void aTranslatedModsMixinOnATranslatedLibraryIsAllowed() {
+        // GTCEu's accessor on Registrate (a jar-in-jar library that declares no mod): Forge 1.20.1 applied it
+        org.junit.jupiter.api.Assertions.assertTrue(LegacyMixinPlugin.libraryMixinAllowed(true, true, false));
+        // a translated mod (declares mods): the declared-dependency rule decides
+        org.junit.jupiter.api.Assertions.assertFalse(LegacyMixinPlugin.libraryMixinAllowed(true, true, true));
+        // a native mod's mixin stays off translated classes
+        org.junit.jupiter.api.Assertions.assertFalse(LegacyMixinPlugin.libraryMixinAllowed(false, true, false));
+    }
+
+    @Test
     void unknownClassIsReportedAsNotLoaded() {
         assertFalse(LegacyMixinPlugin.isLoaded("does.not.Exist"));
     }

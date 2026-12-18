@@ -137,6 +137,12 @@ final class JsCoremods1201 {
               // NeoForge's coremod sandbox has no ClassNode: the class guard keeps a snapshot of what a class transformer may change (method copies,
               // the field and interface lists, the access flags), runs the transformer on the class itself and puts the snapshot back when the patch
               // added a call vanilla code cannot make
+              function lcRestore(classNode, saved) {
+                classNode.access = saved.access;
+                classNode.interfaces.clear(); classNode.interfaces.addAll(saved.interfaces);
+                classNode.fields.clear(); classNode.fields.addAll(saved.fields);
+                classNode.methods.clear(); classNode.methods.addAll(saved.methods);
+              }
               function lcClassGuard(key, target, transformer) {
                 return function (classNode) {
                   var saved;
@@ -154,17 +160,23 @@ final class JsCoremods1201 {
                     return transformer(classNode);
                   }
                   var before = lcMark(classNode.methods);
-                  var out = transformer(classNode);
+                  var out;
+                  try {
+                    out = transformer(classNode);
+                  } catch (e) {
+                    // the patch failed half way on 1.21.1 code (an anchor it looks for is gone): the class goes back to its snapshot, unpatched
+                    lcLog('Legacy Connector: skipped the legacy coremod patch ' + key + ' of ' + classNode.name + ': it fails on the 1.21.1 class (' + e
+                        + '); the code it patches has changed since 1.20.1');
+                    lcRestore(classNode, saved);
+                    return classNode;
+                  }
                   var done = out ? out : classNode;
                   for (var k = 0; k < done.methods.size(); k++) {
                     var why = lcLayerCall(done.methods.get(k), before);
                     if (why !== null) {
                       lcLog('Legacy Connector: skipped the legacy coremod patch ' + key + ' of ' + classNode.name + ': it adds a call to ' + why
                           + ', which this vanilla class cannot pass (its signature names a type the layer migrates in mod code)');
-                      classNode.access = saved.access;
-                      classNode.interfaces.clear(); classNode.interfaces.addAll(saved.interfaces);
-                      classNode.fields.clear(); classNode.fields.addAll(saved.fields);
-                      classNode.methods.clear(); classNode.methods.addAll(saved.methods);
+                      lcRestore(classNode, saved);
                       return classNode;
                     }
                   }
@@ -174,13 +186,28 @@ final class JsCoremods1201 {
               }
               function lcGuard(key, target, transformer) {
                 return function (method) {
+                  var copy, before;
                   try {
-                    var copy = new lcMethodNode(method.access, method.name, method.desc, method.signature, null);
+                    copy = new lcMethodNode(method.access, method.name, method.desc, method.signature, null);
                     method.accept(copy);
-                    var before = new lcIdentity();
+                    before = new lcIdentity();
                     var list = copy.instructions.toArray();
                     for (var i = 0; i < list.length; i++) before.put(list[i], true);
+                  } catch (e) {
+                    // the copy could not be made: the transformer runs as it is
+                    return transformer(method);
+                  }
+                  try {
                     transformer(copy);
+                  } catch (e) {
+                    // the patch fails on the 1.21.1 method, mostly because an instruction it anchors on is gone (a call whose signature changed:
+                    // findFirstMethodCall returns null and insertBefore(null, ...) throws). The real method is untouched: it stays unpatched, and the
+                    // failure is a warning naming the patch instead of a coremod error with a stack trace
+                    lcLog('Legacy Connector: skipped the legacy coremod patch ' + key + ' of ' + target['class'] + '.' + method.name
+                        + ': it fails on the 1.21.1 method (' + e + '); the code it patches has changed since 1.20.1');
+                    return method;
+                  }
+                  try {
                     var why = lcMismatch(copy, before);
                     if (why === null) { var call = lcLayerCall(copy, before); if (call !== null) why = 'it adds a call to ' + call + ', a type vanilla code does not hold'; }
                     if (why !== null) {
@@ -309,11 +336,13 @@ final class JsCoremods1201 {
     private static volatile String guard;
 
     /**
-     * A script that inserts local loads ({@code new VarInsnNode(...)}) gets {@code coremod-guard.js} appended (the slot-type guard; {@link #guarded(String)} adds the patch-snapshot guard on top): it undoes a patch whose loaded local no longer
-     * has the type the patch hands it as (slot numbers are 1.20.1's), checked against the Minecraft class tree for the game types its descriptors name.
+     * A script that inserts local loads ({@code new VarInsnNode(...)}) or calls ({@code new MethodInsnNode(...)}) gets {@code coremod-guard.js} appended (the
+     * slot-type guard; {@link #guarded(String)} adds the patch-snapshot guard on top): it undoes a patch whose loaded local no longer has the type the patch
+     * hands it as (slot numbers are 1.20.1's), checked against the Minecraft class tree for the game types its descriptors name, and fits an inserted call
+     * to a mod's hook to the layer's stand-in for a 1.20.1 game class (or undoes it when the value is the 1.21.1 class).
      */
     static String typeGuarded(String script) {
-        if (!script.contains("VarInsnNode") || !script.contains("initializeCoreMod")) return script;
+        if (!(script.contains("VarInsnNode") || script.contains("MethodInsnNode")) || !script.contains("initializeCoreMod")) return script;
         String g = guard;
         if (g == null) {
             try (java.io.InputStream in = ForwardStage.D_1201.open("coremod-guard.js")) {
@@ -340,6 +369,16 @@ final class JsCoremods1201 {
             table.append(']');
         }
         table.append('}');
-        return script + "\n" + g.replace("__LC_SUBTYPES__", table);
+        // game classes the script names that translated code knows by a stand-in of the layer
+        StringBuilder renames = new StringBuilder("{");
+        Map<String, String> classes = Mc1201Tables.get().classes;
+        for (String t : types) {
+            String to = classes.get(t);
+            if (to == null || !(to.startsWith("org/kylepitcock/") || to.startsWith("legacyconnector/"))) continue;
+            if (renames.length() > 1) renames.append(',');
+            renames.append('"').append(t).append("\":\"").append(to).append('"');
+        }
+        renames.append('}');
+        return script + "\n" + g.replace("__LC_SUBTYPES__", table).replace("__LC_RENAMES__", renames);
     }
 }

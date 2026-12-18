@@ -26,20 +26,17 @@ import net.minecraft.world.item.BlockItem;
  * modern {@link BlockItem#place} logic.
  */
 public class LegacyBlockItemAdapter extends BlockItem implements LegacyItemHolder {
-    private final Item legacy;
+    /** The legacy item and its overrides, replaced whole by {@link #rebind}. */
+    private volatile LegacyItemBinding binding;
     private final int meta;
-    private final boolean customName;
-    private final boolean customRarity;
 
     /** The flattened subtype block this subtype places (see BlockFlattening1710), or null: the legacy block's base block. */
     private volatile LegacyBlockAdapter flattened;
 
     public LegacyBlockItemAdapter(LegacyBlockAdapter block, Item legacy, int meta, Properties properties) {
         super(block.block(), properties);
-        this.legacy = legacy;
+        this.binding = LegacyItemBinding.of(legacy);
         this.meta = meta;
-        this.customName = LegacyBlockAdapter.overrides(legacy, "getItemStackDisplayName", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class);
-        this.customRarity = LegacyBlockAdapter.overrides(legacy, "getRarity", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class);
     }
 
     /**
@@ -60,77 +57,77 @@ public class LegacyBlockItemAdapter extends BlockItem implements LegacyItemHolde
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        return ItemCallbacks.useOn(legacy, context, false);
+        return ItemCallbacks.useOn(binding.legacy(), context, false);
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return ItemCallbacks.use(legacy, level, player, hand);
+        return ItemCallbacks.use(binding.legacy(), level, player, hand);
     }
 
     @Override
     public boolean doesSneakBypassUse(ItemStack stack, net.minecraft.world.level.LevelReader level, BlockPos pos, Player player) {
-        return ItemCallbacks.sneakBypass(legacy, level, pos, player) || super.doesSneakBypassUse(stack, level, pos, player);
+        return ItemCallbacks.sneakBypass(binding.legacy(), level, pos, player) || super.doesSneakBypassUse(stack, level, pos, player);
     }
 
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
-        return ItemCallbacks.useOn(legacy, context, true);
+        return ItemCallbacks.useOn(binding.legacy(), context, true);
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        return ItemCallbacks.finishUsing(legacy, stack, level, entity);
+        return ItemCallbacks.finishUsing(binding.legacy(), stack, level, entity);
     }
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
-        return ItemCallbacks.useDuration(legacy, stack);
+        return ItemCallbacks.useDuration(binding.legacy(), stack);
     }
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
-        return ItemCallbacks.useAnimation(legacy, stack);
+        return ItemCallbacks.useAnimation(binding.legacy(), stack);
     }
 
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
-        ItemCallbacks.useTick(legacy, stack, level, entity, remainingUseDuration);
+        ItemCallbacks.useTick(binding.legacy(), stack, level, entity, remainingUseDuration);
     }
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        ItemCallbacks.releaseUsing(legacy, stack, level, entity, timeLeft);
+        ItemCallbacks.releaseUsing(binding.legacy(), stack, level, entity, timeLeft);
     }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        ItemCallbacks.inventoryTick(legacy, stack, level, entity, slot, selected);
+        ItemCallbacks.inventoryTick(binding.legacy(), stack, level, entity, slot, selected);
     }
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        return ItemCallbacks.hurtEnemy(legacy, stack, target, attacker);
+        return ItemCallbacks.hurtEnemy(binding.legacy(), stack, target, attacker);
     }
 
     @Override
     public float getAttackDamageBonus(net.minecraft.world.entity.Entity target, float damage, net.minecraft.world.damagesource.DamageSource source) {
-        return Math.max(-damage, ItemCallbacks.attackDamageBonus(legacy, target, source)) + super.getAttackDamageBonus(target, damage, source);
+        return Math.max(-damage, ItemCallbacks.attackDamageBonus(binding.legacy(), target, source)) + super.getAttackDamageBonus(target, damage, source);
     }
 
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
-        return ItemCallbacks.mineBlock(legacy, stack, level, state, pos, miner);
+        return ItemCallbacks.mineBlock(binding.legacy(), stack, level, state, pos, miner);
     }
 
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        return ItemCallbacks.interactLiving(legacy, stack, player, target);
+        return ItemCallbacks.interactLiving(binding.legacy(), stack, player, target);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        ItemCallbacks.tooltip(legacy, stack, tooltip, flag);
+        ItemCallbacks.tooltip(binding.legacy(), stack, tooltip, flag);
     }
 
     /** 1.7.10 re-equipped the held item only for another item or damage value; a stack whose NBT changes while held (a charged sword) stays up. */
@@ -141,38 +138,38 @@ public class LegacyBlockItemAdapter extends BlockItem implements LegacyItemHolde
 
     @Override
     public Component getName(ItemStack stack) {
-        return ItemCallbacks.rarityName(legacy, stack, ItemCallbacks.name(legacy, stack, customName), customRarity);
+        return ItemCallbacks.rarityName(binding.legacy(), stack, ItemCallbacks.name(binding.legacy(), stack, binding.customName()), binding.customRarity());
     }
 
     @Override
     public String getDescriptionId() {
-        return legacy.getUnlocalizedName() + ".name";
+        return binding.legacy().getUnlocalizedName() + ".name";
     }
 
     @Override
     public boolean isFoil(ItemStack stack) {
         var view = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack);
-        return view != null && legacy.hasEffect(view, 0); // 1.7.10 RenderItem asked the pass form; its default asks hasEffect(stack)
+        return view != null && binding.legacy().hasEffect(view, 0); // 1.7.10 RenderItem asked the pass form; its default asks hasEffect(stack)
     }
 
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
-        return ItemCallbacks.destroySpeed(legacy, stack, state);
+        return ItemCallbacks.destroySpeed(binding.legacy(), stack, state);
     }
 
     @Override
     public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
-        return ItemCallbacks.correctTool(legacy, stack, state) || super.isCorrectToolForDrops(stack, state);
+        return ItemCallbacks.correctTool(binding.legacy(), stack, state) || super.isCorrectToolForDrops(stack, state);
     }
 
     @Override
     public ItemStack getCraftingRemainingItem(ItemStack stack) {
-        return ItemCallbacks.remainder(legacy, stack);
+        return ItemCallbacks.remainder(binding.legacy(), stack);
     }
 
     @Override
     public boolean hasCraftingRemainingItem(ItemStack stack) {
-        return ItemCallbacks.hasRemainder(legacy, stack);
+        return ItemCallbacks.hasRemainder(binding.legacy(), stack);
     }
 
     @Override
@@ -183,17 +180,33 @@ public class LegacyBlockItemAdapter extends BlockItem implements LegacyItemHolde
 
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
-        return ItemCallbacks.entityItemUpdate(legacy, entity);
+        return ItemCallbacks.entityItemUpdate(binding.legacy(), entity);
     }
 
     @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity target) {
-        return ItemCallbacks.leftClickEntity(legacy, stack, player, target);
+        return ItemCallbacks.leftClickEntity(binding.legacy(), stack, player, target);
+    }
+
+    /** Stack size and durability as the item holds them now (a stack made before a late registry swap keeps older defaults in its own map). */
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.currentDefault(stack, net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 1);
+    }
+
+    @Override
+    public int getMaxDamage(ItemStack stack) {
+        return org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.currentDefault(stack, net.minecraft.core.component.DataComponents.MAX_DAMAGE, 0);
+    }
+
+    /** Runs {@code replacement} from now on (a registry or id-table swap of the legacy item); the modern item and its stacks stay. */
+    public void rebind(Item replacement) {
+        binding = LegacyItemBinding.of(replacement);
     }
 
     @Override
     public Object legacyItem() {
-        return legacy;
+        return binding.legacy();
     }
 
     @Override

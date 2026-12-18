@@ -455,6 +455,7 @@ def free_memory_gb():
 
 
 MIN_FREE_GB = [0.0]
+PACK_FILES = [""]   # --pack-files
 
 
 def wait_for_memory():
@@ -961,6 +962,10 @@ def setup(run_dir, jars, natives, port):
     (run_dir / "server.properties").write_text(
         "server-port=%d\nquery.port=%d\nonline-mode=false\nlevel-seed=1710\nlevel-type=minecraft\\:normal\nview-distance=3\nsimulation-distance=3\n"
         "max-tick-time=-1\nenable-rcon=false\nspawn-protection=0\nenforce-secure-profile=false\n" % (port, port))
+    if PACK_FILES[0]:   # --pack-files: the pack's own config/, defaultconfigs/, kubejs/ ... as a player's instance ships them (copied, never changed at the source)
+        for d in sorted(pathlib.Path(PACK_FILES[0]).iterdir()):
+            if d.is_dir():
+                shutil.copytree(d, run_dir / d.name, dirs_exist_ok=True)
 
 
 # ---------------------------------------------------------------- log parsing
@@ -1013,6 +1018,21 @@ def contained_mods(text):
 HOST_FRAME = {"minecraft", "neoforge", "legacyconnector", "fml_loader", "fml_core", "neoforgespi", "java"}
 
 
+def server_start_mod(lines, known_ids):
+    """{mod id: cause} of the mod in whose code the exception under "Failed to start the minecraft server" (or, for an exception that escapes the
+    server thread while it starts, "Encountered an unexpected exception") runs (first mod frame), else {}."""
+    for i, l in enumerate(lines):
+        if "Failed to start the minecraft server" not in l and "Encountered an unexpected exception" not in l:
+            continue
+        for j in range(i + 1, min(i + 120, len(lines))):
+            m = re.search(r"TRANSFORMER/([a-z0-9_]+)@", lines[j])
+            if m and m.group(1) in known_ids and m.group(1) not in HOST_FRAME:
+                exc = [x.strip() for x in lines[i + 1:i + 40] if re.match(r"\s*(Caused by|[\w.$]+(Exception|Error)\b)", x)]
+                return {m.group(1): ("server start failed: " + " | ".join(e[:200] for e in exc[:3]) + " || frame " + lines[j].strip()[:140])[:900]}
+        return {}
+    return {}
+
+
 def crash_mods(known_ids, *texts):
     """Mods named by a start-killing exception that FML does not list: a mixin that cannot be applied while a class loads, or an exception of a mod's code
     (a soft-linked stand-in executed, a failed world load) that stops the server. {mod id: cause}; the mod is the one named by the mixin message
@@ -1032,6 +1052,10 @@ def crash_mods(known_ids, *texts):
                 if m and m.group(1) in known_ids and m.group(1) not in HOST_FRAME:
                     return {m.group(1): ("datapack load failed: " + " | ".join(e[:200] for e in exc[:3]))[:900]}
             return {}
+        # a server-start exception whose trace runs in a mod's code names that mod alone: the mixin warnings of the log did not stop the start
+        started = server_start_mod(lines, known_ids)
+        if started:
+            return started
         for i, l in enumerate(lines):
             m = re.search(r"from mod (\S+)", l)
             if m and m.group(1) in known_ids and ("Attach error" in l or "Mixin" in l or "mixin" in l):
@@ -1214,14 +1238,19 @@ def main():
     ap.add_argument("--shard", default="", help="i/n: measure only every n-th seed starting at i (0-based), so n runners in n worktrees share one corpus")
     ap.add_argument("--skip-done", action="store_true", help="skip seed mods already in <out>/results.json")
     ap.add_argument("--redo", default="", help="with --skip-done: statuses to measure again (e.g. fails,stuck after a fix); other results are kept")
+    ap.add_argument("--carry-client-only", action="store_true", help="seeds the previous run of this --out folder found client-only (results.json) "
+                    "are recorded as client-only again without a start, so the first start goes straight to registration; leave it off to recheck "
+                    "which mods are client-only (after changes to client-class detection)")
     ap.add_argument("--port", type=int, default=0, help="server port of every start (default: VERIFY_PORT_BASE+1 when set, else a random free one)")
     ap.add_argument("--shared-cache", default=os.environ.get("LEGACYCONNECTOR_SHARED_CACHE") or os.path.join(tempfile.gettempdir(), "legacyconnector-corpus-cache"),
                     help="translation cache shared by all starts and shards (default: legacyconnector-corpus-cache in the temp folder; 'off' disables)")
     ap.add_argument("--gradle-per-start", action="store_true", help="start each server through Gradle (runServerSubTest) instead of one writeServerSubTestLaunch per runner")
+    ap.add_argument("--pack-files", default="", help="a folder whose sub-folders (a pack's config/, defaultconfigs/, kubejs/ ...) every start gets in its game directory, as the pack ships them")
     ap.add_argument("--min-free-gb", type=float, default=float(os.environ.get("CORPUS_MIN_FREE_GB", "0")), help="wait before each start until this much physical memory is free (shared machines)")
     a = ap.parse_args()
     PORT[0] = a.port or (int(os.environ["VERIFY_PORT_BASE"]) + 1 if os.environ.get("VERIFY_PORT_BASE") else 0)
     MIN_FREE_GB[0] = a.min_free_gb
+    PACK_FILES[0] = str(pathlib.Path(a.pack_files).resolve()) if a.pack_files else ""
     SHARED_CACHE[0] = "" if a.shared_cache == "off" else str(pathlib.Path(a.shared_cache).resolve())
     if SHARED_CACHE[0]:
         os.makedirs(SHARED_CACHE[0], exist_ok=True)
@@ -1416,6 +1445,38 @@ def main():
         seeds = rest
     if a.limit:
         seeds = seeds[:a.limit]
+    carried = {}
+    # client-only seeds as each start finds them (jar, mod id, cause): what --carry-client-only reads, also after a run stopped part-way
+    cofile = out / "client-only.tsv"
+
+    def remember_client_only(jar, mod, cause):
+        rows = {}
+        if cofile.exists():
+            for line in cofile.read_text(encoding="utf-8").splitlines():
+                if line and not line.startswith("#"):
+                    rows[line.split("\t")[0]] = line
+        rows[jar] = "\t".join((jar, mod, " ".join(cause.split())))
+        cofile.write_text("# client-only seeds of the runs into this folder (corpus_run_1201.py --carry-client-only)\n" + "".join(r + "\n" for _, r in sorted(rows.items())),
+                          encoding="utf-8")
+
+    if a.carry_client_only:
+        # the previous run's client-only seeds (a dedicated server refuses them while FML constructs them): kept out of this run's starts,
+        # recorded with the previous cause; only this run's output folder holds them, never the pack
+        known = {}
+        if cofile.exists():
+            for line in cofile.read_text(encoding="utf-8").splitlines():
+                parts = line.split("\t")
+                if len(parts) >= 3 and not line.startswith("#"):
+                    known[parts[0]] = {"status": "client-only", "mod": parts[1], "cause": parts[2]}
+        for p in seeds:
+            r = known.get(p.name) or results.get(p.name)
+            if r and r.get("status") == "client-only":
+                cause = r.get("cause", "")
+                if not cause.startswith("carried from the previous run"):
+                    cause = "carried from the previous run (not started): " + cause
+                carried[p] = dict(r, cause=cause)
+                print("  client-only, carried from the previous run (not started on this server): %s (%s)" % (r.get("mod", p.name), cause[:140]), flush=True)
+        seeds = [p for p in seeds if p not in carried]
     print("seeds: %d (of %d jars)" % (len(seeds), len(index)), flush=True)
 
     counter = [0]
@@ -1433,6 +1494,9 @@ def main():
             r["ids"] = sorted(index[s]["ids"])
             results[s.name] = r
         resfile.write_text(json.dumps(results, indent=1))
+
+    if carried:
+        merge(carried)
 
     def measure(batch):
         rec, info = {}, {}
@@ -1600,6 +1664,8 @@ def main():
                     via = jp != s
                     rec[s] = {"status": "client-only" if client_only(rd, mid, cause) else "fails", "phase": ph,
                               "cause": ("dependency %s: " % mid if via else "") + cause, "trace": trace_for(text, mid), "iteration": it + 1, "mod": mid}
+                    if rec[s]["status"] == "client-only":
+                        remember_client_only(s.name, mid, rec[s]["cause"])
                     newdrop.add(s)
             if not newdrop:
                 if len(live) > 1:

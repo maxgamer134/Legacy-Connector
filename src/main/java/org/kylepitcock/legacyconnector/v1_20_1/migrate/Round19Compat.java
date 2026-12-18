@@ -2,14 +2,12 @@ package org.kylepitcock.legacyconnector.v1_20_1.migrate;
 
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -30,7 +28,6 @@ import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -47,12 +44,6 @@ public final class Round19Compat {
     /** {@code ThrownTrident.tridentItem}: the stack the trident was thrown from, kept by AbstractArrow in 1.21.1. */
     public static ItemStack tridentItem(ThrownTrident trident) {
         return trident.getPickupItemStackOrigin();
-    }
-
-    /** The 1.20.1 TestFunction constructor without manual-only and sky-access flags (both off, as 1.20.1 had neither). */
-    public static TestFunction newTestFunction(String batch, String name, String structure, Rotation rotation, int maxTicks, long setupTicks, boolean required,
-            int maxAttempts, int requiredSuccesses, Consumer<GameTestHelper> function) {
-        return new TestFunction(batch, name, structure, rotation, maxTicks, setupTicks, required, false, maxAttempts, requiredSuccesses, false, function);
     }
 
     /** {@code GameTestHelper.makeMockPlayer()}: the 1.20.1 mock player was a creative one. */

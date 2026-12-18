@@ -128,6 +128,7 @@ TYPED_ITEMS = {
     "POTIONITEM": "new %sItemPotion()" % I,
     "SPLASH_POTION": "new %sItemSplashPotion()" % I,
     "LINGERING_POTION": "new %sItemLingeringPotion()" % I,
+    "ENCHANTED_BOOK": "new %sItemEnchantedBook()" % I,  # typed ItemEnchantedBook in 1.11 (forward/1.11.2/member-manual.tsv)
 }
 for tier, (material, index) in ARMOR.items():
     for piece, slot in SLOTS.items():

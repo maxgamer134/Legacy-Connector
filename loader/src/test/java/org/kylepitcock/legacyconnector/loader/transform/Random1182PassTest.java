@@ -92,6 +92,45 @@ class Random1182PassTest {
     }
 
     @Test
+    void injectHandlerIntoMinecraftTakesTheRandomSource() {
+        needIndex();
+        ClassNode n = cls("x/StructureTemplateMixin", "java/lang/Object");
+        org.objectweb.asm.tree.AnnotationNode mixin = new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
+        mixin.values = new ArrayList<>(List.of("value", new ArrayList<>(List.of(org.objectweb.asm.Type.getObjectType(
+                "net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate")))));
+        n.invisibleAnnotations = new ArrayList<>(List.of(mixin));
+        String cir = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;";
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE, "onPlace", "(Lnet/minecraft/core/BlockPos;" + R + "I" + cir + ")V", null, null);
+        org.objectweb.asm.tree.AnnotationNode inject = new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/injection/Inject;");
+        inject.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of("placeInWorld(Lnet/minecraft/core/BlockPos;" + R + "I)Z"))));
+        m.visibleAnnotations = new ArrayList<>(List.of(inject));
+        m.instructions.add(new InsnNode(Opcodes.RETURN));
+        m.maxLocals = 5;
+        n.methods.add(m);
+        assertEquals(1, Random1182Pass.injectHandlers(n, new Mc1201Hierarchy()));
+        assertEquals("(Lnet/minecraft/core/BlockPos;" + S + "I" + cir + ")V", m.desc);
+        assertEquals("placeInWorld(Lnet/minecraft/core/BlockPos;" + S + "I)Z", ((List<?>) inject.values.get(1)).get(0));
+        List<AbstractInsnNode> c = code(m);
+        assertEquals(2, ((VarInsnNode) c.get(0)).var);
+        assertEquals(H, ((MethodInsnNode) c.get(1)).owner);
+        assertEquals(Opcodes.ASTORE, c.get(2).getOpcode());
+    }
+
+    @Test
+    void injectHandlerIntoAModClassKeepsItsSignature() {
+        ClassNode n = cls("x/OtherModMixin", "java/lang/Object");
+        org.objectweb.asm.tree.AnnotationNode mixin = new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
+        mixin.values = new ArrayList<>(List.of("targets", new ArrayList<>(List.of("other.mod.Generator"))));
+        n.invisibleAnnotations = new ArrayList<>(List.of(mixin));
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE, "h", "(" + R + "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", null, null);
+        m.visibleAnnotations = new ArrayList<>(List.of(new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/injection/Inject;")));
+        m.instructions.add(new InsnNode(Opcodes.RETURN));
+        n.methods.add(m);
+        assertEquals(0, Random1182Pass.injectHandlers(n, new Mc1201Hierarchy()));
+        assertTrue(m.desc.contains(R));
+    }
+
+    @Test
     void ownFieldNamedRandomStays() {
         needIndex();
         ClassNode n = cls("x/Mob2", "net/minecraft/world/entity/Entity");

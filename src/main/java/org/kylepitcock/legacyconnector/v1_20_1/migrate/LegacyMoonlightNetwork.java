@@ -51,7 +51,10 @@ public final class LegacyMoonlightNetwork {
 
         Player getSender();
 
-        void disconnect(Component reason);
+        /** 1.19.2 contexts have no {@code disconnect}: they close the sender's connection (a client-bound message has no sender, nothing to close). */
+        default void disconnect(Component reason) {
+            if (getSender() instanceof ServerPlayer player && player.connection != null) player.connection.disconnect(reason);
+        }
     }
 
     private record Context(LegacyMlDirection direction, ServerPlayer sender, IPayloadContext payload) implements LegacyMlContext {

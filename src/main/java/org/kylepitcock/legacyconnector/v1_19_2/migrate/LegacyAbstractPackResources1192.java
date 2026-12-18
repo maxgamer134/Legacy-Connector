@@ -73,10 +73,19 @@ public abstract class LegacyAbstractPackResources1192 extends AbstractPackResour
         return hasResource(path) ? () -> getResource(path) : null;
     }
 
+    /**
+     * A root file ({@code pack.mcmeta}, {@code pack.png}). 1.19.2 read these through {@code getResource(name)} without asking {@code hasResource}: a pack
+     * that serves its metadata from elsewhere (a bundled proxy file) answers false there, so the stream itself is the answer.
+     */
     @Override
     public IoSupplier<InputStream> getRootResource(String... path) {
         String name = String.join("/", path);
-        return hasResource(name) ? () -> getResource(name) : null;
+        if (hasResource(name)) return () -> getResource(name);
+        try (InputStream probe = getResource(name)) {
+            return probe == null ? null : () -> getResource(name);
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
     }
 
     @Override

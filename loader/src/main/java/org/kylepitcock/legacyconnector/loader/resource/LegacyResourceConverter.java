@@ -46,6 +46,17 @@ public final class LegacyResourceConverter {
     /** 1.9 and later: a sounds.json entry without a namespace names a vanilla (minecraft:) sound; before, the mod's own domain. */
     private boolean bareSoundsAreVanilla;
 
+    /** Set for jars before 1.13 ({@link #squareFrames}). */
+    private boolean squareAnimationFrames;
+
+    /**
+     * Jars before 1.13: an animated texture's frames are squares as wide as the image, whatever its .mcmeta says ({@link #squareFrames}).
+     */
+    public LegacyResourceConverter squareAnimationFrames(boolean square) {
+        this.squareAnimationFrames = square;
+        return this;
+    }
+
     /** Set for jars of 1.12.2 and later ({@link #convertSounds}). */
     public LegacyResourceConverter bareSoundsAreVanilla(boolean vanilla) {
         this.bareSoundsAreVanilla = vanilla;
@@ -130,8 +141,12 @@ public final class LegacyResourceConverter {
         } else if (modern.matches("assets/[^/]+/shaders/program/[^/]+\\.(vsh|fsh)")) {
             // GLSL 1.20 post-processing programs in the subset the core profile accepts become #version 150 (else PostShaders1122 skips their chain)
             data = LegacyShaderConverter.toCoreProfile(modern, data);
+        } else if (modern.matches("assets/[^/]+/shaders/(program|post)/[^/]+\\.json")) {
+            // legacy ResourceLocations lowercased their paths: "vertex": "bloomVertexBase" named bloomvertexbase.vsh
+            data = LegacyShaderConverter.lowercaseShaderRefs(modern, data);
         } else if (modern.endsWith(".mcmeta")) {
             data = sanitizeMcmeta(data);
+            if (squareAnimationFrames && modern.endsWith(".png.mcmeta")) data = squareFrames(data);
         } else if (modern.endsWith(".json") && modern.contains("/models/") && !isVanillaShapedModel(data)) {
             // a mod's own data format under models/ (Lycanites Mobs' mob parts: a top-level array): the modern model loader reads every
             // models/**.json as a model and logs an error per file. Staged outside the pack; the legacy resource manager finds it at its original path.
@@ -568,6 +583,26 @@ public final class LegacyResourceConverter {
             reader.setLenient(true);
             JsonElement root = JsonParser.parseReader(reader);
             dropNullElements(root);
+            return GSON.toJson(root).getBytes(StandardCharsets.UTF_8);
+        } catch (RuntimeException e) {
+            return data;
+        }
+    }
+
+    /**
+     * Up to 1.12, an animation's frames were squares as wide as the image: the {@code width} and {@code height} an .mcmeta named were
+     * read but never used. Mods wrote them as frame counts ({@code "width":1,"height":5} for a 16x80 strip of five
+     * frames); 1.21 reads them as the frame size in pixels and cut those strips into 1x5 pixel frames, so layered item icons lost their
+     * animated layers. They are dropped, so 1.21 makes the square frames 1.12 made.
+     */
+    static byte[] squareFrames(byte[] data) {
+        try {
+            if (!(JsonParser.parseString(new String(data, StandardCharsets.UTF_8)) instanceof JsonObject root)
+                    || !(root.get("animation") instanceof JsonObject anim) || !(anim.has("width") || anim.has("height"))) {
+                return data;
+            }
+            anim.remove("width");
+            anim.remove("height");
             return GSON.toJson(root).getBytes(StandardCharsets.UTF_8);
         } catch (RuntimeException e) {
             return data;

@@ -120,6 +120,26 @@ public final class MathFacade1192 {
         v.z = Mth.clamp(v.z, min, max);
     }
 
+    /** {@code setX/setY/setZ(float)} of 1.19.2's vector: JOML has the public fields only. */
+    public static void v3SetX(Vector3f v, float x) {
+        v.x = x;
+    }
+
+    public static void v3SetY(Vector3f v, float y) {
+        v.y = y;
+    }
+
+    public static void v3SetZ(Vector3f v, float z) {
+        v.z = z;
+    }
+
+    /** {@code set(float[])}: the first three values. */
+    public static void v3SetArray(Vector3f v, float[] values) {
+        v.x = values[0];
+        v.y = values[1];
+        v.z = values[2];
+    }
+
     public static void v3Set(Vector3f v, float x, float y, float z) {
         v.x = x;
         v.y = y;
@@ -236,6 +256,31 @@ public final class MathFacade1192 {
         v.x = v.x * o.x();
         v.y = v.y * o.y();
         v.z = v.z * o.z();
+    }
+
+    /** {@code setX/setY/setZ/setW(float)} of 1.19.2's vector: JOML has the public fields only. */
+    public static void v4SetX(Vector4f v, float x) {
+        v.x = x;
+    }
+
+    public static void v4SetY(Vector4f v, float y) {
+        v.y = y;
+    }
+
+    public static void v4SetZ(Vector4f v, float z) {
+        v.z = z;
+    }
+
+    public static void v4SetW(Vector4f v, float w) {
+        v.w = w;
+    }
+
+    /** {@code set(float[])}: the first four values. */
+    public static void v4SetArray(Vector4f v, float[] values) {
+        v.x = values[0];
+        v.y = values[1];
+        v.z = values[2];
+        v.w = values[3];
     }
 
     public static void v4Set(Vector4f v, float x, float y, float z, float w) {

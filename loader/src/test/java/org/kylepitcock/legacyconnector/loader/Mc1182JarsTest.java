@@ -69,6 +69,26 @@ class Mc1182JarsTest {
     }
 
     @Test
+    void preservesExact118SourcePatchWhenDeclared() throws IOException {
+        assertEquals("1.18.1", Mc1182Jars.sourceVersionDetail("[1.18.1,1.18.2)"));
+        assertEquals("1.18.2", Mc1182Jars.sourceVersionDetail("[1.18.2,1.19)"));
+        assertNull(Mc1182Jars.sourceVersionDetail("(1.18.1,1.19)"));
+        assertNull(Mc1182Jars.sourceVersionDetail("[1.18.20,1.19)"));
+        LegacyJar j = inspect(jar("early.jar", toml("[39,)", null, "[1.18.1,1.18.2)"), null));
+        assertEquals("1.18.1", j.sourceVersionDetail);
+        var provenance = com.google.gson.JsonParser.parseString(new String(Provenance.json(j, "test", 1), StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("1.18.1", provenance.get("sourceVersionDetail").getAsString());
+    }
+
+    @Test
+    void dependencyCommentsDoNotHideSourceVersion() throws IOException {
+        String text = toml("[39,)", null, "[1.18,1.18.2)")
+                .replace("modId=\"minecraft\"", "modId=\"minecraft\" # dependency")
+                .replace("versionRange=\"[1.18,1.18.2)\"", "versionRange=\"[1.18,1.18.2)\" # range");
+        assertEquals("1.18.0", inspect(jar("comments.jar", text, null)).sourceVersionDetail);
+    }
+
+    @Test
     void forge40WithoutMinecraftRangeIsA1182Jar() throws IOException {
         LegacyJar j = inspect(jar("d.jar", toml("[40,)", null, null), null));
         assertEquals(LegacyVersion.V1_18_2, j.sourceVersion);

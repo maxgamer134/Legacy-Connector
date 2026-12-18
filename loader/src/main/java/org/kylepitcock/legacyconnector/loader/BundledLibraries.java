@@ -134,16 +134,23 @@ final class BundledLibraries {
             Map<LegacyJar, Set<String>> usage = new LinkedHashMap<>();
             Properties cache = loadUsageCache(cacheDir);
             boolean cacheChanged = false;
+            // the jars not in the usage cache are scanned in parallel first (each reads its own jar)
+            Map<LegacyJar, String> keys = new java.util.HashMap<>();
             for (LegacyJar jar : legacy) {
                 Path p = jar.existing();
-                String key = p.toAbsolutePath() + "|" + safeSize(p) + "|" + safeMtime(p) + "|g" + GROUPS.size();
+                keys.put(jar, p.toAbsolutePath() + "|" + safeSize(p) + "|" + safeMtime(p) + "|g" + GROUPS.size());
+            }
+            Map<LegacyJar, Set<String>> scanned = new java.util.concurrent.ConcurrentHashMap<>();
+            legacy.parallelStream().filter(jar -> cache.getProperty(keys.get(jar)) == null).forEach(jar -> scanned.put(jar, scanUsage(jar.existing())));
+            for (LegacyJar jar : legacy) {
+                String key = keys.get(jar);
                 String cached = cache.getProperty(key);
                 Set<String> used;
                 if (cached != null) {
                     used = new TreeSet<>();
                     for (String s : cached.split(",")) if (!s.isBlank()) used.add(s);
                 } else {
-                    used = scanUsage(p);
+                    used = scanned.getOrDefault(jar, Set.of());
                     cache.setProperty(key, String.join(",", used));
                     cacheChanged = true;
                 }

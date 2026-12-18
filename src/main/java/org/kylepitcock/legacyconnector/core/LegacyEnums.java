@@ -89,14 +89,8 @@ public final class LegacyEnums {
             T[] previous = (T[]) valuesField.get(null);
             for (T existing : previous) if (existing.name().equals(enumName)) return existing;
 
-            Class<?>[] all = new Class<?>[paramTypes.length + 2];
-            all[0] = String.class;
-            all[1] = int.class;
-            System.arraycopy(paramTypes, 0, all, 2, paramTypes.length);
-            MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(enumType, MethodHandles.lookup());
-            // asFixedArity: an enum constructor ending in a varargs parameter must receive its array as given, not be re-collected
-            MethodHandle ctor = lookup.findConstructor(enumType, MethodType.methodType(void.class, all)).asFixedArity();
-            Object[] args = new Object[all.length];
+            MethodHandle ctor = enumConstructor(enumType, paramTypes);
+            Object[] args = new Object[paramTypes.length + 2];
             args[0] = enumName;
             args[1] = previous.length;
             System.arraycopy(paramValues, 0, args, 2, paramValues.length);
@@ -111,6 +105,102 @@ public final class LegacyEnums {
         } catch (Throwable t) {
             LOG.error("Could not add {} to {}", enumName, enumType.getName(), t);
             return null;
+        }
+    }
+
+    /** The constructor {@code (String name, int ordinal, paramTypes...)} of an enum, as a fixed-arity method handle. */
+    private static MethodHandle enumConstructor(Class<?> enumType, Class<?>[] paramTypes) throws ReflectiveOperationException {
+        Class<?>[] all = new Class<?>[paramTypes.length + 2];
+        all[0] = String.class;
+        all[1] = int.class;
+        System.arraycopy(paramTypes, 0, all, 2, paramTypes.length);
+        MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(enumType, MethodHandles.lookup());
+        // asFixedArity: an enum constructor ending in a varargs parameter must receive its array as given, not be re-collected
+        return lookup.findConstructor(enumType, MethodType.methodType(void.class, all)).asFixedArity();
+    }
+
+    /**
+     * Forge's private {@code EnumHelper.makeEnum}: builds a constant with the given name and ordinal and does NOT add it to
+     * {@code values()} (callers that want it there rewrite {@code $VALUES} themselves). Shim stand-ins that are classes register
+     * themselves when constructed, so for those this is {@link #add} (the ordinal is theirs).
+     */
+    public static <T> T make(Class<T> type, String name, int ordinal, Class<?>[] paramTypes, Object[] paramValues) throws Exception {
+        Class<?>[] types = paramTypes == null ? new Class<?>[0] : paramTypes;
+        Object[] values = paramValues == null ? new Object[0] : paramValues;
+        if (types.length != values.length) throw new IllegalArgumentException(types.length + " parameter types for " + values.length + " values");
+        if (!Enum.class.isAssignableFrom(type)) {
+            T made = addPseudo(type, name, types, values);
+            if (made == null) throw new NoSuchMethodException(type.getName() + ".<init>(String, " + java.util.Arrays.toString(types) + ")");
+            return made;
+        }
+        Object[] args = new Object[values.length + 2];
+        args[0] = name;
+        args[1] = ordinal;
+        System.arraycopy(values, 0, args, 2, values.length);
+        try {
+            return type.cast(enumConstructor(type, types).invokeWithArguments(args));
+        } catch (Exception | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new java.lang.reflect.InvocationTargetException(t);
+        }
+    }
+
+    /** Forge's private {@code EnumHelper.getConstructorAccessor}: a {@link ConstructorAccessorStandIn} for {@code (String, int, additional...)}. */
+    public static ConstructorAccessorStandIn constructorAccessor(Class<?> enumType, Class<?>[] additionalParameterTypes) throws ReflectiveOperationException {
+        return new ConstructorAccessorStandIn(enumConstructor(enumType, additionalParameterTypes == null ? new Class<?>[0] : additionalParameterTypes));
+    }
+
+    /**
+     * Stand-ins for the JDK 8 {@code sun.reflect} objects Forge's EnumHelper kept in its private fields ({@code reflectionFactory},
+     * {@code newConstructorAccessor}, {@code newInstance}, {@code newFieldAccessor}, {@code fieldAccessorSet}). Those classes are gone;
+     * these have the same method names and shapes, so code that reads the fields and invokes them still works.
+     */
+    public static final class ReflectionFactoryStandIn {
+        public static final ReflectionFactoryStandIn INSTANCE = new ReflectionFactoryStandIn();
+
+        private ReflectionFactoryStandIn() {}
+
+        public ConstructorAccessorStandIn newConstructorAccessor(Constructor<?> constructor) throws ReflectiveOperationException {
+            MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(constructor.getDeclaringClass(), MethodHandles.lookup());
+            return new ConstructorAccessorStandIn(lookup.findConstructor(constructor.getDeclaringClass(),
+                    MethodType.methodType(void.class, constructor.getParameterTypes())).asFixedArity());
+        }
+
+        public FieldAccessorStandIn newFieldAccessor(Field field, boolean override) {
+            return new FieldAccessorStandIn(field);
+        }
+    }
+
+    /** See {@link ReflectionFactoryStandIn}: {@code newInstance(Object[])} runs the constructor, enums included. */
+    public static final class ConstructorAccessorStandIn {
+        private final MethodHandle constructor;
+
+        ConstructorAccessorStandIn(MethodHandle constructor) {
+            this.constructor = constructor;
+        }
+
+        public Object newInstance(Object[] args) throws InstantiationException, java.lang.reflect.InvocationTargetException {
+            try {
+                return constructor.invokeWithArguments(args == null ? new Object[0] : args);
+            } catch (ClassCastException | java.lang.invoke.WrongMethodTypeException e) {
+                throw new IllegalArgumentException(e);
+            } catch (Throwable t) {
+                throw new java.lang.reflect.InvocationTargetException(t);
+            }
+        }
+    }
+
+    /** See {@link ReflectionFactoryStandIn}: {@code set} writes final fields as {@link #setFailsafeFieldValue} does. */
+    public static final class FieldAccessorStandIn {
+        private final Field field;
+
+        FieldAccessorStandIn(Field field) {
+            this.field = field;
+        }
+
+        public void set(Object target, Object value) throws IllegalAccessException {
+            setFailsafeFieldValue(field, target, value);
         }
     }
 
@@ -155,6 +245,31 @@ public final class LegacyEnums {
             // the Unsafe fallback of ReflectionCompat.set does not need access checks
         }
         ReflectionCompat.set(field, target, value);
+        // a new $VALUES array: values() reads it, but valueOf/EnumMap read Class's cache of the old one
+        Class<?> owner = field.getDeclaringClass();
+        if (target == null && Modifier.isStatic(field.getModifiers()) && owner.isEnum() && field.getType().isArray()
+                && owner.isAssignableFrom(field.getType().getComponentType())) {
+            cleanEnumCache(owner);
+        }
+    }
+
+    /** Forge's private {@code EnumHelper.blankField}: nulls the {@link Class} field whose name contains {@code fieldName}, on {@code type}. */
+    public static void blankClassField(Class<?> type, String fieldName) {
+        for (Field f : Class.class.getDeclaredFields()) {
+            if (!f.getName().contains(fieldName) || Modifier.isStatic(f.getModifiers())) continue;
+            try {
+                ReflectionCompat.set(f, type, null);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                LOG.debug("Could not clear Class.{} of {}", f.getName(), type.getName(), e);
+            }
+            return;
+        }
+    }
+
+    /** Forge's private {@code EnumHelper.cleanEnumCache}: drops the values()/valueOf caches Class keeps for {@code enumType}. */
+    public static void cleanEnumCache(Class<?> enumType) {
+        blankClassField(enumType, "enumConstantDirectory");
+        blankClassField(enumType, "enumConstants");
     }
 
     private static Field valuesField(Class<?> enumType) throws NoSuchFieldException {

@@ -46,19 +46,46 @@ class ForgeApiRegisterTwice1201Test {
     }
 
     @Test
-    void anOverrideOfAVanillaNameKeepsTheVanillaEntryAndLetsTheRegistryFreeze() throws ReflectiveOperationException {
-        // Forge 1.20.1 let a mod replace a vanilla entry; NeoForge has no overrides: the vanilla entry stays, the mod's object (whose construction made an
-        // intrusive holder, as items and blocks do) is left out and its holder dropped, so the registry still freezes
+    void anOverrideOfAVanillaNameTakesItsSlotAndLetsTheRegistryFreeze() throws ReflectiveOperationException {
+        // Forge 36-47 let a mod replace a vanilla entry (overrides on by default): the replacement takes the name and the id, the last registration wins,
+        // and the replacement's intrusive holder is used, so the registry still freezes (RegistryOverrides1201)
         MappedRegistry<Object> registry = new MappedRegistry<>(KEY, Lifecycle.stable(), true);
         RegisterEvent event = event(registry);
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath("minecraft", "thing");
         Object vanilla = new Object();
         Object override = new Object();
-        registry.createIntrusiveHolder(vanilla);
+        Object later = new Object();
+        var vanillaHolder = registry.createIntrusiveHolder(vanilla);
         registry.createIntrusiveHolder(override);
+        registry.createIntrusiveHolder(later);
         ForgeApi1201.registerEventValue(event, KEY, id, () -> vanilla);
+        int vanillaId = registry.getId(vanilla);
         ForgeApi1201.registerEventValue(event, KEY, id, () -> override);
-        assertSame(vanilla, registry.get(id));
+        assertSame(override, registry.get(id));
+        assertEquals(vanillaId, registry.getId(override));
+        ForgeApi1201.registerEventValue(event, KEY, id, () -> later);
+        assertSame(later, registry.get(id));
+        assertEquals(vanillaId, registry.getId(later));
+        assertSame(later, registry.getHolderOrThrow(ResourceKey.create(KEY, id)).value());
+        assertEquals(id, vanillaHolder.key().location());
+        assertEquals(1, registry.size());
+        registry.freeze();
+    }
+
+    @Test
+    void anOverrideInARegistryWithoutIntrusiveHoldersRebindsTheHolder() throws ReflectiveOperationException {
+        // mob effects, POI types: the vanilla holder (a MobEffects constant) answers the replacement
+        MappedRegistry<Object> registry = new MappedRegistry<>(KEY, Lifecycle.stable());
+        RegisterEvent event = event(registry);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("minecraft", "thing");
+        Object vanilla = new Object();
+        Object override = new Object();
+        ForgeApi1201.registerEventValue(event, KEY, id, () -> vanilla);
+        var holder = registry.getHolderOrThrow(ResourceKey.create(KEY, id));
+        ForgeApi1201.registerEventValue(event, KEY, id, () -> override);
+        assertSame(override, holder.value());
+        assertSame(holder, registry.getHolderOrThrow(ResourceKey.create(KEY, id)));
+        assertEquals(0, registry.getId(override));
         assertEquals(1, registry.size());
         registry.freeze();
     }

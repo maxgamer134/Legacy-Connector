@@ -156,4 +156,15 @@ class Worldgen1192Test {
         String state = WorldgenData1192.registryState("Unregistered holder in ResourceKey[minecraft:root / lctest:nothing]: Direct{x}");
         org.junit.jupiter.api.Assertions.assertTrue(state.contains("lctest:nothing: not in the game"), state);
     }
+
+    /** ATM7 run 88: Croptopia's salt disk, built with the 1.18.2 constructor. */
+    @Test
+    void anOldDiskConfigurationPlacesItsStateOnItsTargets() {
+        var disk = Worldgen1192.diskConfiguration(Blocks.SAND.defaultBlockState(), net.minecraft.util.valueproviders.UniformInt.of(2, 3), 1,
+                java.util.List.of(Blocks.DIRT.defaultBlockState(), Blocks.CLAY.defaultBlockState(), Blocks.DIRT.defaultBlockState()));
+        org.junit.jupiter.api.Assertions.assertEquals(1, disk.halfHeight());
+        org.junit.jupiter.api.Assertions.assertEquals(2, disk.radius().getMinValue());
+        org.junit.jupiter.api.Assertions.assertSame(Blocks.SAND.defaultBlockState(),
+                disk.stateProvider().getState(null, net.minecraft.util.RandomSource.create(1), net.minecraft.core.BlockPos.ZERO));
+    }
 }

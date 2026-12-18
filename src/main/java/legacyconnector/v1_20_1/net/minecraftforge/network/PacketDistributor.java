@@ -31,6 +31,11 @@ public class PacketDistributor<T> {
     public static final PacketDistributor<Void> SERVER = new PacketDistributor<>((arg, payload) -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload));
     public static final PacketDistributor<Entity> TRACKING_ENTITY = new PacketDistributor<>((e, payload) -> net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(e, payload));
     public static final PacketDistributor<Entity> TRACKING_ENTITY_AND_SELF = new PacketDistributor<>((e, payload) -> net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, payload));
+    /** Forge 36's {@code NMLIST}: the payload sent to each connection of a list (server to client). */
+    public static final PacketDistributor<java.util.List<net.minecraft.network.Connection>> NMLIST = new PacketDistributor<>((connections, payload) -> {
+        if (connections == null) return;
+        for (net.minecraft.network.Connection c : connections) c.send(new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(payload));
+    });
     public static final PacketDistributor<LevelChunk> TRACKING_CHUNK = new PacketDistributor<>((chunk, payload) -> {
         if (chunk.getLevel() instanceof ServerLevel level) net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingChunk(level, chunk.getPos(), payload);
     });

@@ -147,4 +147,19 @@ public final class Round7ClientCompat {
         com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         graphics.blit(texture, x, y, u, row, width, height, textureWidth, textureHeight);
     }
+
+    // --- ATM8 client gaps
+    private static net.minecraft.client.renderer.RenderStateShard.ShaderStateShard positionColorTex;
+
+    /**
+     * {@code RenderStateShard.POSITION_COLOR_TEX_SHADER} (gone since 1.20.5): the position_tex_color program, which reads the same attributes by name. Read
+     * as null, a mod's render type built with it failed its class initializer on the first frame in a world (pack client run 31).
+     */
+    public static synchronized net.minecraft.client.renderer.RenderStateShard.ShaderStateShard positionColorTexShader() {
+        if (positionColorTex == null) {
+            positionColorTex = new net.minecraft.client.renderer.RenderStateShard.ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader);
+        }
+        return positionColorTex;
+    }
+    // --- END ATM8 client gaps
 }

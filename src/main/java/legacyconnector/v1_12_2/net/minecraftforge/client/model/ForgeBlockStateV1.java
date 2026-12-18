@@ -83,6 +83,38 @@ public class ForgeBlockStateV1 {
     }
 
     /**
+     * The model state of a blockstate variant's {@code "transform"}, as Forge 1.12's variant deserializer built it: a named transform, or an
+     * object whose perspective keys ({@code thirdperson}, {@code thirdperson_righthand}, {@code firstperson_lefthand}, {@code gui}, {@code head},
+     * {@code ground}, {@code fixed}, ...) each become that perspective's transform and whose remaining keys the transform of the whole model,
+     * all moved from the block centre to the corner. Empty when the variant has none or it does not parse.
+     */
+    public static Optional<IModelState> mcc$variantState(com.google.gson.JsonElement transform) {
+        if (transform == null || transform.isJsonNull()) return Optional.empty();
+        try {
+            if (transform.isJsonPrimitive() && transform.getAsJsonPrimitive().isString()) return Transforms.get(transform.getAsString());
+            if (!transform.isJsonObject()) return Optional.of(TRSRTransformation.blockCenterToCorner(TRSRDeserializer.INSTANCE.deserialize(transform, null, null)));
+            com.google.gson.JsonObject obj = transform.getAsJsonObject().deepCopy();
+            java.util.EnumMap<TransformType, TRSRTransformation> map = new java.util.EnumMap<>(TransformType.class);
+            String[][] keys = {
+                {"thirdperson", "THIRD_PERSON_RIGHT_HAND"}, {"thirdperson_righthand", "THIRD_PERSON_RIGHT_HAND"},
+                {"thirdperson_lefthand", "THIRD_PERSON_LEFT_HAND"}, {"firstperson", "FIRST_PERSON_RIGHT_HAND"},
+                {"firstperson_righthand", "FIRST_PERSON_RIGHT_HAND"}, {"firstperson_lefthand", "FIRST_PERSON_LEFT_HAND"},
+                {"head", "HEAD"}, {"gui", "GUI"}, {"ground", "GROUND"}, {"fixed", "FIXED"}};
+            for (String[] k : keys) {
+                if (!obj.has(k[0])) continue;
+                TRSRTransformation t = TRSRDeserializer.INSTANCE.deserialize(obj.remove(k[0]), null, null);
+                map.put(TransformType.valueOf(k[1]), TRSRTransformation.blockCenterToCorner(t));
+            }
+            TRSRTransformation base = TRSRTransformation.identity();
+            if (obj.size() > 0) base = TRSRTransformation.blockCenterToCorner(TRSRDeserializer.INSTANCE.deserialize(obj, null, null));
+            if (map.isEmpty()) return Optional.of(base);
+            return Optional.of(new SimpleModelState(com.google.common.collect.Maps.immutableEnumMap(map), Optional.of(base)));
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
      * Forge's transform json: a named transform ({@link Transforms#get}), a 3x4 matrix, or an object with {@code translation},
      * {@code rotation} (a quaternion, or single-axis degrees such as {@code {"y": 90}} or a list of them), {@code scale} and
      * {@code post-rotation}.

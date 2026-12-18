@@ -10,7 +10,7 @@ public interface IBeeModifier {
     float getGeneticDecay(legacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome p0, float p1);
     boolean isSealed();
     boolean isSelfLighted();
-    boolean isSelfUnlighted();
+    default boolean isSelfUnlighted() { return false; }
     boolean isSunlightSimulated();
     boolean isHellish();
 }

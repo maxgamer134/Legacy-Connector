@@ -36,11 +36,27 @@ public abstract class RecipeManagerContextMixin {
 
     /**
      * The recipe file's id while its JSON is parsed: a 1.20.1 serializer's {@code fromJson(id, json)} gets it (the codec has no way to know it), and a recipe that
-     * asks for its own id during construction finds it.
+     * asks for its own id during construction finds it. A legacy serializer that reaches a missing API ({@code SoftLinkException}) fails only its recipe, as a
+     * malformed one does (the recipe manager logs and skips it), not the whole reload: vanilla would abort the start.
      */
     @WrapOperation(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
             at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/Codec;parse(Lcom/mojang/serialization/DynamicOps;Ljava/lang/Object;)Lcom/mojang/serialization/DataResult;"), require = 0)
     private DataResult<?> legacyconnector$parsingId(Codec<?> codec, DynamicOps<?> ops, Object input, Operation<DataResult<?>> original, @Local ResourceLocation id) {
-        return org.kylepitcock.legacyconnector.v1_20_1.migrate.RecipeCompat.parsingRecipe(id, () -> original.call(codec, ops, input));
+        try {
+            return org.kylepitcock.legacyconnector.v1_20_1.migrate.RecipeCompat.parsingRecipe(id, () -> original.call(codec, ops, input));
+        } catch (org.kylepitcock.legacyconnector.v1_20_1.migrate.SoftLinkException e) {
+            return DataResult.error(e::getMessage);
+        }
+    }
+
+    /**
+     * A 1.20.1 mod that captured the by-name builder of this method (Cucumber's recipe manager event, which injects at {@code ImmutableMap.builder()})
+     * puts plain recipes into it: they are wrapped into holders as the map is stored, and also listed by type, so no reader of the manager meets a raw
+     * recipe and the added recipes are found by type as well.
+     */
+    @WrapOperation(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/world/item/crafting/RecipeManager;byName:Ljava/util/Map;", opcode = org.objectweb.asm.Opcodes.PUTFIELD), require = 0)
+    private void legacyconnector$holdersOnly(RecipeManager manager, Map<?, ?> byName, Operation<Void> original) {
+        org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyRecipeMaps.storeByName(manager, byName, map -> original.call(manager, map));
     }
 }

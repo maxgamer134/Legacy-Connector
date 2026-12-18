@@ -1,0 +1,7 @@
+# 1.19.2 -> 1.20.1 (forward stage C). Same columns as forward/1.20.1/lib-lambdas.tsv:
+# interface TAB sam name TAB old descriptor TAB new descriptor TAB converters (one per parameter: - or Helper.method taking the new parameter, returning the old)
+
+# --- ATM8 client gaps
+# Forge 43 HUD overlays written as lambdas or method references: (gui, poseStack, partialTick, width, height)
+legacyconnector/v1_20_1/net/minecraftforge/client/gui/overlay/IGuiOverlay	render	(Llegacyconnector/v1_20_1/net/minecraftforge/client/gui/overlay/ForgeGui;Lcom/mojang/blaze3d/vertex/PoseStack;FII)V	(Llegacyconnector/v1_20_1/net/minecraftforge/client/gui/overlay/ForgeGui;Lnet/minecraft/client/gui/GuiGraphics;FII)V	-,org/kylepitcock/legacyconnector/v1_19_2/migrate/Gui1192.pose,-,-,-
+# --- END ATM8 client gaps

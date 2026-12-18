@@ -48,11 +48,20 @@ public class CraftingManager {
             }
         }
         java.util.Map<Character, ItemStack> key = new java.util.HashMap<>();
-        for (; i + 1 < params.length; i += 2) {
-            Object v = params[i + 1];
-            ItemStack s = v instanceof Item it ? new ItemStack(it) : v instanceof Block b ? new ItemStack(b, 1, 32767) : v instanceof ItemStack st ? st
-                    : v instanceof String ore ? firstOre(ore) : null;
-            key.put((Character) params[i], s);
+        java.util.Map<?, ?> hooked = org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesServer.shapedKeys(i, params);
+        if (hooked != null) {
+            // a coremod took over reading the key (DragonAPI: registry names "modid:name[:meta]" as ingredients)
+            for (var e : hooked.entrySet()) {
+                Object v = e.getValue() instanceof java.util.List<?> l && !l.isEmpty() ? l.get(0) : e.getValue();
+                if (e.getKey() instanceof Character c) key.put(c, v instanceof ItemStack st ? st : null);
+            }
+        } else {
+            for (; i + 1 < params.length; i += 2) {
+                Object v = params[i + 1];
+                // as 1.7.10: anything else (an ore dictionary name too) leaves the slot empty
+                ItemStack s = v instanceof Item it ? new ItemStack(it) : v instanceof Block b ? new ItemStack(b, 1, 32767) : v instanceof ItemStack st ? st : null;
+                key.put((Character) params[i], s);
+            }
         }
         ItemStack[] items = new ItemStack[width * height];
         for (int k = 0; k < items.length; k++) {
@@ -64,25 +73,19 @@ public class CraftingManager {
         return recipe;
     }
 
-    /** An ore dictionary name given as a shaped recipe's ingredient: its first entry (1.7.10 left the slot empty). */
-    private static ItemStack firstOre(String name) {
-        var ores = legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.getOres(name);
-        return ores == null || ores.isEmpty() ? null : ores.get(0);
-    }
-
     public void addShapelessRecipe(ItemStack output, Object... params) {
         List<ItemStack> items = new ArrayList<>();
         for (Object o : params) {
             if (o instanceof ItemStack s) items.add(s.copy());
             else if (o instanceof Item it) items.add(new ItemStack(it));
             else if (o instanceof Block b) items.add(new ItemStack(b));
-            else if (o instanceof String ore && firstOre(ore) != null) items.add(firstOre(ore).copy());
         }
         register(new ShapelessRecipes(output, items));
     }
 
     public ItemStack findMatchingRecipe(InventoryCrafting inv, World world) {
         for (Object o : recipes) {
+            if (isSwappedView(o)) continue; // vanilla's recipes are looked up in the modern manager below
             IRecipe r = (IRecipe) o;
             RecipeBridge.Replacement replaced = RecipeBridge.replacementOf(r);
             if (replaced != null) {
@@ -197,11 +200,30 @@ public class CraftingManager {
                 withVanilla.sync(vanilla);
                 return withVanilla;
             }
+        } else {
+            syncSwappedViews();
         }
         return recipes;
     }
 
     private WithVanilla withVanilla;
+
+    /**
+     * A list a mod swapped in (see {@link #getRecipeList}: the mod casts the answer to its own class, so it is handed out as it is) holds the vanilla
+     * views as well, first, as 1.7.10's list did: mods that look a grid up by walking the list (crafting tables that list every result a grid
+     * can make) otherwise found no vanilla recipe at all. They are replaced when the views change (a world loads) and left out of matching,
+     * bridging and the bridge's snapshot, as the views of the unswapped list are.
+     */
+    private final org.kylepitcock.legacyconnector.v1_7_10.bridge.SwappedListViews swappedViews = new org.kylepitcock.legacyconnector.v1_7_10.bridge.SwappedListViews();
+
+    private void syncSwappedViews() {
+        swappedViews.sync(recipes, VanillaRecipes1710.views());
+    }
+
+    /** True for a vanilla view put into a swapped list: not a mod's recipe. */
+    private boolean isSwappedView(Object o) {
+        return swappedViews.contains(o);
+    }
 
     /**
      * The list as 1.7.10 showed it once a server runs: vanilla's recipes first (read-only views, see {@link VanillaRecipes1710}), then what
@@ -379,13 +401,15 @@ public class CraftingManager {
     /** A copy of the list (the recipe bridge compares it with what it translated); throws if it is being edited. */
     @SuppressWarnings("unchecked")
     public List<Object> mcc$snapshot() {
-        return new ArrayList<Object>(recipes);
+        ArrayList<Object> copy = new ArrayList<Object>(recipes);
+        if (!swappedViews.isEmpty()) copy.removeIf(this::isSwappedView);
+        return copy;
     }
 
     /** Recipes added straight to a list a mod swapped in are translated once loading is over. */
     public synchronized void mcc$syncSwappedList() {
         if (recipes instanceof RecipeList) return;
-        for (Object o : new ArrayList<>(recipes)) if (o instanceof IRecipe r) bridge(r);
+        for (Object o : new ArrayList<>(recipes)) if (o instanceof IRecipe r && !isSwappedView(o)) bridge(r);
     }
 
     /** Lists a recipe the bridge already translated (GameRegistry paths), without translating it again. */

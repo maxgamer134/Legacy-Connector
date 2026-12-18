@@ -59,6 +59,17 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return legacyconnector.v1_12_2.net.minecraft.client.resources.LanguageManager.mcc$INSTANCE;
     }
 
+    /** Phantom: the toast overlay, as {@link #getToastGui()} gives it. */
+    @Deprecated
+    private legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.GuiToast toastGui;
+
+    public static legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.GuiToast mcc$get$toastGui(Minecraft mc) {
+        return mc.getToastGui();
+    }
+
+    public static void mcc$set$toastGui(Minecraft mc, legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.GuiToast value) {
+    }
+
     public legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.GuiToast getToastGui() {
         return legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.GuiToast.mcc$INSTANCE;
     }
@@ -270,8 +281,12 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return mc().screen == null && mc().mouseHandler.isMouseGrabbed();
     }
 
+    /** The modern game's focus is its mouse grab (no screen open): a write grabs or releases it. */
     public static void mcc$set$inGameHasFocus(Minecraft m, boolean focus) {
-        // the game owns the mouse grab; setIngameFocus/setIngameNotInFocus do the switching
+        var mc = mc();
+        if (mc == null || mc.mouseHandler == null || focus == mc.mouseHandler.isMouseGrabbed()) return;
+        if (!focus) mc.mouseHandler.releaseMouse();
+        else if (mc.screen == null) mc.mouseHandler.grabMouse();
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.entity.Entity mcc$get$pointedEntity(Minecraft m) {

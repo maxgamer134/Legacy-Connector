@@ -6,8 +6,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,28 +27,45 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The achievements mods add (1.7.10 has no advancements), as generated data pack advancements: the modern advancements screen shows them. Each
- * achievement page is a tab (a generated root advancement named after the page); achievements of no page, and those hung off vanilla
- * achievements, go to a tab of their own. Parent chains are kept; the criterion is {@code impossible} and awarded from
+ * The achievements mods add (1.7.10 to 1.11.2 have no advancements), as generated data pack advancements: the modern advancements screen
+ * shows them. Each achievement page is a tab (a generated root advancement named after the page); achievements of no page, and those hung
+ * off vanilla achievements, go to a tab of their own. Parent chains are kept; the criterion is {@code impossible} and awarded from
  * {@code EntityPlayer.addStat} when the legacy code earns the achievement ({@link #award}), so the advancement and the legacy record agree. The
- * advancement shows the vanilla toast and chat announcement in place of 1.7.10's "Achievement get!" box; the tab roots, unlocked on
+ * advancement shows the vanilla toast and chat announcement in place of the old "Achievement get!" box; the tab roots, unlocked on
  * joining, stay silent.
+ *
+ * <p>The generator and the player records work on {@link Entry} and stat ids, so the 1.12.2 shim's achievements (1.11.2 mods,
+ * {@code Achievements1112}) share them: one advancement namespace, one record in the player's data.
  */
 public final class Achievements1710 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Achievements1710");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final String CRITERION = "unlocked";
     private static final ResourceLocation OTHER_ROOT = ResourceLocation.fromNamespaceAndPath("legacyconnector", "achievements/legacy");
+    /** The player's persistent data list of the stat ids of the achievements earned. */
+    public static final String RECORD_TAG = "legacyconnector_achievements";
 
     private Achievements1710() {}
 
+    /**
+     * One mod achievement, version-neutral: its stat id, the translation keys of its title (null: the stat id is shown) and description, its
+     * icon (resolved when the advancements are generated), whether it is a goal, the stat id of its parent (null when it starts its tab: no
+     * parent, or a vanilla one) and the name of its page (null: the shared tab).
+     */
+    public record Entry(String statId, String titleKey, String descKey, Supplier<net.minecraft.world.item.ItemStack> icon, boolean special,
+            String parentStatId, String page) {}
+
     /** The advancement of a mod achievement. */
     public static ResourceLocation idOf(Achievement a) {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "achievements/" + Ids.normalizePath(a.statId));
+        return idOf(a.statId);
     }
 
-    private static ResourceLocation pageRoot(AchievementPage page) {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "achievements/page_" + Ids.normalizePath(page.getName()).replace('/', '_'));
+    public static ResourceLocation idOf(String statId) {
+        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "achievements/" + Ids.normalizePath(statId));
+    }
+
+    private static ResourceLocation pageRoot(String page) {
+        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "achievements/page_" + Ids.normalizePath(page).replace('/', '_'));
     }
 
     private static Set<Achievement> vanilla() {
@@ -71,30 +90,43 @@ public final class Achievements1710 {
         for (AchievementPage page : AchievementPage.getAchievementPages()) {
             for (Achievement a : page.getAchievements()) pageOf.putIfAbsent(a, page);
         }
-        Set<ResourceLocation> roots = new HashSet<>();
-        Map<ResourceLocation, AchievementPage> rootPages = new HashMap<>();
-        int count = 0;
+        List<Entry> entries = new ArrayList<>();
         for (Achievement a : mods) {
             AchievementPage page = pageOf.get(a);
-            ResourceLocation root = page == null ? OTHER_ROOT : pageRoot(page);
-            ResourceLocation parent = a.parentAchievement == null || vanilla.contains(a.parentAchievement) ? root : idOf(a.parentAchievement);
-            if (parent.equals(root)) {
-                roots.add(root);
-                if (page != null) rootPages.put(root, page);
-            }
-            JsonObject json = advancement(a, parent);
-            byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
-            ResourceLocation id = idOf(a);
-            out.put("data/" + id.getNamespace() + "/advancement/" + id.getPath() + ".json", () -> bytes);
-            count++;
+            String parent = a.parentAchievement == null || vanilla.contains(a.parentAchievement) ? null : a.parentAchievement.statId;
+            String key = a.getStatName() instanceof ChatComponentTranslation t ? t.getKey() : null;
+            entries.add(new Entry(a.statId, key, a.mcc$descriptionKey(), () -> iconOf(a), a.getSpecial(), parent, page == null ? null : page.getName()));
         }
-        for (ResourceLocation root : roots) {
-            AchievementPage page = rootPages.get(root);
-            Achievement first = page == null || page.getAchievements().isEmpty() ? mods.get(0) : page.getAchievements().get(0);
+        write(entries, out, "1.7.10");
+    }
+
+    private static net.minecraft.world.item.ItemStack iconOf(Achievement a) {
+        var legacy = a.theItemStack;
+        return legacy == null || legacy.getItem() == null ? net.minecraft.world.item.ItemStack.EMPTY
+                : ItemBridge.toModern(legacy.getItem(), 1, legacy.getItemDamage());
+    }
+
+    /** Writes the advancements of the entries, and the root of each tab they start, into the generated data pack. */
+    public static void write(List<Entry> mods, Map<String, Supplier<byte[]>> out, String label) {
+        if (mods.isEmpty()) return;
+        Map<ResourceLocation, Entry> roots = new LinkedHashMap<>();
+        Map<ResourceLocation, String> rootPages = new HashMap<>();
+        for (Entry a : mods) {
+            ResourceLocation root = a.page() == null ? OTHER_ROOT : pageRoot(a.page());
+            roots.putIfAbsent(root, a);
+            if (a.page() != null) rootPages.put(root, a.page());
+            JsonObject json = advancement(a, a.parentStatId() == null ? root : idOf(a.parentStatId()));
+            byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
+            ResourceLocation id = idOf(a.statId());
+            out.put("data/" + id.getNamespace() + "/advancement/" + id.getPath() + ".json", () -> bytes);
+        }
+        for (var e : roots.entrySet()) {
+            ResourceLocation root = e.getKey();
+            String page = rootPages.get(root);
             JsonObject json = new JsonObject();
-            JsonObject display = display(first, false);
-            display.addProperty("title", page == null ? "Legacy achievements" : page.getName());
-            display.addProperty("description", page == null ? "Achievements of legacy mods" : "Achievements of " + page.getName());
+            JsonObject display = display(e.getValue(), false);
+            display.addProperty("title", page == null ? "Legacy achievements" : page);
+            display.addProperty("description", page == null ? "Achievements of legacy mods" : "Achievements of " + page);
             display.addProperty("background", "minecraft:textures/gui/advancements/backgrounds/stone.png");
             json.add("display", display);
             JsonObject criteria = new JsonObject();
@@ -105,33 +137,35 @@ public final class Achievements1710 {
             byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
             out.put("data/" + root.getNamespace() + "/advancement/" + root.getPath() + ".json", () -> bytes);
         }
-        LOG.info("1.7.10 achievements: {} advancement(s) in {} tab(s) generated", count, roots.size());
+        LOG.info("{} achievements: {} advancement(s) in {} tab(s) generated", label, mods.size(), roots.size());
     }
 
-    private static JsonObject display(Achievement a, boolean announce) {
-        var legacy = a.theItemStack;
-        var stack = legacy == null || legacy.getItem() == null ? net.minecraft.world.item.ItemStack.EMPTY
-                : ItemBridge.toModern(legacy.getItem(), 1, legacy.getItemDamage());
-        String icon = stack.isEmpty() ? "minecraft:barrier" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    private static JsonObject display(Entry a, boolean announce) {
+        net.minecraft.world.item.ItemStack stack;
+        try {
+            stack = a.icon().get();
+        } catch (RuntimeException e) {
+            stack = null;
+        }
+        String icon = stack == null || stack.isEmpty() ? "minecraft:barrier" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         JsonObject iconJson = new JsonObject();
         iconJson.addProperty("id", icon);
         JsonObject d = new JsonObject();
         d.add("icon", iconJson);
-        d.addProperty("frame", a.getSpecial() ? "goal" : "task");
+        d.addProperty("frame", a.special() ? "goal" : "task");
         d.addProperty("show_toast", announce);
         d.addProperty("announce_to_chat", announce);
         return d;
     }
 
-    private static JsonObject advancement(Achievement a, ResourceLocation parent) {
-        // earning it pops the game's advancement toast and chat line, as 1.7.10 showed its achievement banner (the tab roots stay quiet)
+    private static JsonObject advancement(Entry a, ResourceLocation parent) {
+        // earning it pops the game's advancement toast and chat line, as the old versions showed their achievement banner (the tab roots stay quiet)
         JsonObject display = display(a, true);
-        String key = a.getStatName() instanceof ChatComponentTranslation t ? t.getKey() : null;
         JsonObject title = new JsonObject();
-        if (key != null) title.addProperty("translate", key);
-        else title.addProperty("text", a.statId);
+        if (a.titleKey() != null) title.addProperty("translate", a.titleKey());
+        else title.addProperty("text", a.statId());
         JsonObject desc = new JsonObject();
-        desc.addProperty("translate", a.mcc$descriptionKey());
+        desc.addProperty("translate", a.descKey());
         display.add("title", title);
         display.add("description", desc);
         JsonObject json = new JsonObject();
@@ -150,7 +184,6 @@ public final class Achievements1710 {
         return json;
     }
 
-    /** Achievements recorded before the advancements existed (or earned with the advancement removed) are awarded when the player joins. */
     /**
      * Whether a vanilla 1.7.10 achievement counts as earned. The game no longer awards them, so a mod achievement below one (IC2's start
      * under "Getting Wood" and "Acquire Hardware") could never be earned: the modern advancement for the same step decides, and a step
@@ -158,10 +191,15 @@ public final class Achievements1710 {
      */
     public static Boolean vanillaUnlocked(ServerPlayer sp, Achievement a) {
         if (!vanilla().contains(a)) return null;
+        return vanillaUnlocked(sp, a.statId);
+    }
+
+    /** {@link #vanillaUnlocked(ServerPlayer, Achievement)} by the stat id of a vanilla achievement (the ids did not change up to 1.11.2). */
+    public static boolean vanillaUnlocked(ServerPlayer sp, String statId) {
         // 1.7.10 gave "Getting an Upgrade" for any pickaxe better than wood; the modern advancement asks for a stone one, which a player
         // who got a better one another way never held (IC2's "Ore Miner" below it stayed locked)
-        if (a.statId.equals("achievement.buildBetterPickaxe") && (done(sp, "story/iron_tools") || holdsBetterPickaxe(sp))) return true;
-        String modern = switch (a.statId) {
+        if (statId.equals("achievement.buildBetterPickaxe") && (done(sp, "story/iron_tools") || holdsBetterPickaxe(sp))) return true;
+        String modern = switch (statId) {
             case "achievement.buildWorkBench", "achievement.buildPickaxe" -> "story/root";
             case "achievement.buildFurnace" -> "story/mine_stone";
             case "achievement.buildBetterPickaxe" -> "story/upgrade_tools";
@@ -190,23 +228,44 @@ public final class Achievements1710 {
         return advancement == null || sp.getAdvancements().getOrStartProgress(advancement).isDone();
     }
 
+    /** Achievements recorded before the advancements existed (or earned with the advancement removed) are awarded when the player joins. */
     public static void register() {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
             if (!(e.getEntity() instanceof ServerPlayer sp)) return;
             var tag = sp.getPersistentData();
-            if (!tag.contains("legacyconnector_achievements", 9)) return;
-            var earned = new HashSet<String>();
-            for (var t : tag.getList("legacyconnector_achievements", 8)) earned.add(t.getAsString());
-            for (Achievement a : AchievementList.achievementList) if (earned.contains(a.statId)) award(sp, a);
+            if (!tag.contains(RECORD_TAG, 9)) return;
+            // by stat id, whichever legacy version the achievement came from (an id without an advancement is skipped by award)
+            for (var t : tag.getList(RECORD_TAG, 8)) award(sp, t.getAsString());
         });
+    }
+
+    /** Whether the player's data records the achievement as earned. */
+    public static boolean recorded(net.minecraft.world.entity.player.Player player, String statId) {
+        if (player == null) return false;
+        var data = player.getPersistentData();
+        if (!data.contains(RECORD_TAG, 9)) return false;
+        for (var tag : data.getList(RECORD_TAG, 8)) if (tag.getAsString().equals(statId)) return true;
+        return false;
+    }
+
+    /** Records the achievement as earned in the player's data. */
+    public static void record(net.minecraft.world.entity.player.Player player, String statId) {
+        var data = player.getPersistentData();
+        var list = data.getList(RECORD_TAG, 8);
+        list.add(net.minecraft.nbt.StringTag.valueOf(statId));
+        data.put(RECORD_TAG, list);
     }
 
     /** Whether the achievement has an advancement the player has not completed (earned in legacy code before, or revoked since). */
     public static boolean recordedOnly(ServerPlayer sp, Achievement a) {
+        return recordedOnly(sp, a.statId);
+    }
+
+    public static boolean recordedOnly(ServerPlayer sp, String statId) {
         try {
             var server = sp.getServer();
             if (server == null) return false;
-            var holder = server.getAdvancements().get(idOf(a));
+            var holder = server.getAdvancements().get(idOf(statId));
             return holder != null && !sp.getAdvancements().getOrStartProgress(holder).isDone();
         } catch (RuntimeException e) {
             return false;
@@ -218,15 +277,19 @@ public final class Achievements1710 {
      * announcement). False when the achievement has no advancement to award.
      */
     public static boolean award(ServerPlayer sp, Achievement a) {
+        return award(sp, a.statId);
+    }
+
+    public static boolean award(ServerPlayer sp, String statId) {
         try {
             var server = sp.getServer();
             if (server == null) return false;
-            var holder = server.getAdvancements().get(idOf(a));
+            var holder = server.getAdvancements().get(idOf(statId));
             if (holder == null) return false;
             sp.getAdvancements().award(holder, CRITERION);
             return true;
         } catch (RuntimeException e) {
-            LOG.debug("Cannot award the advancement of {}: {}", a.statId, e.toString());
+            LOG.debug("Cannot award the advancement of {}: {}", statId, e.toString());
             return false;
         }
     }

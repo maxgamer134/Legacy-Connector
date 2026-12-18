@@ -1,0 +1,47 @@
+# #553 Lucraft 1.12.2: blindness post shader (grey rectangle), first-person TEISR items (Mjolnir, Chitauri gun), energy blast flight
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2
+mods: 1.12.2 HeroesExpansion-1.12.2
+wait 20
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill 3 149 -3 3 151 3 minecraft:oak_planks
+cmd /tp @s 0.5 149 0.5 -90 0
+wait 20
+shot base
+cmd /give @s heroesexpansion:chitauri_gun
+cmd /give @s heroesexpansion:mjolnir
+cmd /give @s heroesexpansion:ultimate_mjolnir
+cmd /give @s heroesexpansion:stormbreaker
+cmd /summon minecraft:zombie 8 149 0.5 {NoAI:1b}
+slot 0
+wait 20
+shot fp_gun
+useitem
+wait 2
+expect .* :: (function(){var s="";var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getClass().getName().indexOf("Player")<0)s+=e.getClass().getSimpleName()+"@"+e.position()+" t"+e.tickCount+"; ";}return "client "+s;})()
+shot fire1
+wait 6
+expect .* :: (function(){var s="";var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getClass().getName().indexOf("Player")<0)s+=e.getClass().getSimpleName()+"@"+e.position()+" t"+e.tickCount+"; ";}return "client "+s;})()
+shot fire2
+slot 1
+wait 20
+shot fp_mjolnir
+slot 2
+wait 20
+shot fp_ultimate
+slot 3
+wait 20
+shot fp_stormbreaker
+expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);return "ok";})()
+wait 20
+shot tp_stormbreaker
+slot 1
+wait 10
+shot tp_mjolnir
+expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);return "ok";})()
+cmd /superpower @s heroesexpansion:blindness
+wait 100
+shot blind1
+wait 60
+shot blind2
+expect .* :: (function(){var g=mc.gameRenderer.currentEffect();return "effect "+(g==null?"none":g.getName());})()

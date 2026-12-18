@@ -83,6 +83,15 @@ public final class Mc1182Jars {
         return classes;
     }
 
+    /** Minimum supported 1.18 release declared by an inclusive dependency bound (not the jar's build version). */
+    static String sourceVersionDetail(String mc) {
+        if (mc == null) return null;
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^\\s*\\[\\s*(1\\.18(?:\\.[0-2])?)\\s*[,\\]]").matcher(mc);
+        if (!matcher.find()) return null;
+        String version = matcher.group(1);
+        return version.equals("1.18") ? "1.18.0" : version;
+    }
+
     /** True when a Maven range contains 1.18, 1.18.1 or 1.18.2, or a bare version list (no brackets) names one of them. */
     static boolean names118(String mc) {
         for (int[] v : new int[][] {{1, 18, 2}, {1, 18, 1}, {1, 18, 0}}) if (LegacyJarInspector.rangeContains(mc, v)) return true;

@@ -3,5 +3,5 @@ package legacyconnector.v1_7_10.forestry.api.apiculture;
 
 public interface IJubilanceProvider {
     boolean isJubilant(legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpecies p0, legacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome p1, legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing p2);
-    java.lang.String getDescription();
+    default java.lang.String getDescription() { return null; }
 }

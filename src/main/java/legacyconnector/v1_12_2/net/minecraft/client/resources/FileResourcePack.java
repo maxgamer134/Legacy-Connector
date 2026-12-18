@@ -20,7 +20,7 @@ public class FileResourcePack extends AbstractResourcePack implements java.io.Cl
     }
 
     private synchronized ZipFile zip() throws IOException {
-        if (resourcePackZipFile == null) resourcePackZipFile = new ZipFile(resourcePackFile);
+        if (resourcePackZipFile == null) resourcePackZipFile = org.kylepitcock.legacyconnector.core.TranslatedJars.open(resourcePackFile); // a class-only translation reads its unchanged files from the installed jar
         return resourcePackZipFile;
     }
 

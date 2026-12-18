@@ -1421,6 +1421,7 @@ public final class CoremodSites {
     /** One line: how many of the listed hooks have a place here. */
     private static void report() {
         if (!ready()) return;
+        CoremodSitesMobs.damageCurves();
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             Client.RENDER_PRE.listed();
             CoremodSitesClient.touch();

@@ -39,6 +39,10 @@ final class Forge1201Client {
         NeoForge.EVENT_BUS.addListener(Forge1201Client::onClientTickPost);
         modBus.addListener(Forge1201Client::onRegisterLayers);
         modBus.addListener(Forge1201Client::onClientSetup);
+        // Forge 1.20.1 model loader names in models made at runtime (forge:empty, forge:fluid_container...)
+        modBus.addListener(ForgeModelLoaders1201::register);
+        // 1.20.1's position_tex_color_normal core program (GameRenderer.getPositionTexColorNormalShader), with its blending
+        modBus.addListener(org.kylepitcock.legacyconnector.v1_20_1.migrate.PositionTexColorNormalShaderClient1201::register);
         // Forge 1.18.2 client events and registries (forward stage B): key bindings, tooltip factories, model registry, stitch, level-last
         org.kylepitcock.legacyconnector.v1_18_2.client.Client1182.install(modBus, Forge1201Runtime.modIds());
         // Forge 1.16.5 item renderers given with the item properties (forward stage A1)

@@ -196,12 +196,51 @@ public final class GapCompat {
     }
 
     /**
-     * {@code BaseContainerBlockEntity.setCustomName(Component)}: the name is only readable in 1.21.1 ({@code getCustomName}); it is set the way an item stack's
-     * components are applied to the block entity (the {@code custom_name} component).
+     * {@code BaseContainerBlockEntity.setCustomName(Component)}: the name is only readable in 1.21.1 ({@code getCustomName}); it is written to the (private)
+     * field. Applying only a {@code custom_name} component also applied the absent lock and container components: the lock was reset and every item of the
+     * container was cleared. Without the field, {@link #setCustomNameViaComponents} renames through the container's whole component state.
      */
     public static void setCustomName(net.minecraft.world.level.block.entity.BaseContainerBlockEntity container, net.minecraft.network.chat.Component name) {
-        var map = net.minecraft.core.component.DataComponentMap.builder().set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, name).build();
-        container.applyComponents(map, net.minecraft.core.component.DataComponentPatch.EMPTY);
+        if (CONTAINER_NAME != null) {
+            try {
+                CONTAINER_NAME.set(container, name);
+                return;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                // falls through
+            }
+        }
+        setCustomNameViaComponents(container, name);
+    }
+
+    /**
+     * The rename without the field: every component the block entity has now ({@code collectComponents}: its name, lock, contents and the components it
+     * keeps) goes back in with the new name, as the patch, so the lock, the items and the kept components stay as they were.
+     */
+    static void setCustomNameViaComponents(net.minecraft.world.level.block.entity.BaseContainerBlockEntity container, net.minecraft.network.chat.Component name) {
+        var all = new net.minecraft.core.component.PatchedDataComponentMap(net.minecraft.core.component.DataComponentMap.EMPTY);
+        all.setAll(container.collectComponents());
+        all.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, name);
+        container.applyComponents(net.minecraft.core.component.DataComponentMap.EMPTY, all.asPatch());
+    }
+
+    /**
+     * The 1.19.2 {@code setCustomName(Component)} of a mod container that answers its own interface with it (a name-setter API of the mod implemented by
+     * Minecraft's method in 1.19.2): mc-defaults.tsv adds it to concrete subclasses that do not declare it.
+     */
+    public static void containerSetCustomName(Object container, net.minecraft.network.chat.Component name) {
+        setCustomName((net.minecraft.world.level.block.entity.BaseContainerBlockEntity) container, name);
+    }
+
+    private static final java.lang.reflect.Field CONTAINER_NAME = containerNameField();
+
+    private static java.lang.reflect.Field containerNameField() {
+        try {
+            java.lang.reflect.Field f = net.minecraft.world.level.block.entity.BaseContainerBlockEntity.class.getDeclaredField("name");
+            f.setAccessible(true);
+            return f;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     /** {@code AreaEffectCloud.setPotion(Potion)}: the cloud holds potion contents now. */

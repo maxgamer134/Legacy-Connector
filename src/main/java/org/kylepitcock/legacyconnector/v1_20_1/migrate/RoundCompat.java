@@ -184,7 +184,13 @@ public final class RoundCompat {
 
     /** {@code StrictNBTIngredient.of(ItemStack)}: the item and all of its data (the NBT of 1.20.1 is the custom data component here). */
     public static net.minecraft.world.item.crafting.Ingredient strictIngredient(ItemStack stack) {
-        return net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(true, stack);
+        // the stack's own components (what Forge's tag was), not the item's defaults: the ingredient rebuilds its stack from the item plus these, so it
+        // matches the same stacks, and an item default no codec writes (max_damage 0) stays out of the recipe JSON
+        net.minecraft.core.component.DataComponentMap.Builder own = net.minecraft.core.component.DataComponentMap.builder();
+        for (var e : stack.getComponentsPatch().entrySet()) {
+            if (e.getValue().isPresent()) own.set((net.minecraft.core.component.DataComponentType<Object>) e.getKey(), e.getValue().get());
+        }
+        return net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(true, own.build(), stack.getItem());
     }
 
     /** Argument producer for {@code super(stack)} in a subclass of the strict NBT ingredient: the custom part of {@link #strictIngredient}. */
@@ -201,6 +207,17 @@ public final class RoundCompat {
     public static net.minecraft.world.item.crafting.Ingredient partialIngredient(CompoundTag nbt, net.minecraft.world.level.ItemLike... items) {
         return net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.of(nbt), items);
+    }
+
+    /**
+     * Argument producer for a mod subclass's {@code super(items, nbt)} call to Forge's {@code PartialNBTIngredient} (renamed to Ingredient): the
+     * NeoForge custom ingredient 1.21.1's {@code Ingredient(ICustomIngredient)} takes, matching those items whose data contains the tag.
+     */
+    public static net.neoforged.neoforge.common.crafting.ICustomIngredient partialCustom(java.util.Set<net.minecraft.world.item.Item> items, CompoundTag nbt) {
+        net.minecraft.world.level.ItemLike[] like = items.toArray(net.minecraft.world.level.ItemLike[]::new);
+        // no tag (a stack without data): Forge's partial match of an empty tag accepted any of the items
+        if (nbt == null) return net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, net.minecraft.core.component.DataComponentPredicate.EMPTY, like).getCustomIngredient();
+        return partialIngredient(nbt, like).getCustomIngredient();
     }
 
     // ------------------------------------------------------------------ recipe holders (1.21.1 hands out RecipeHolder: id plus recipe)
@@ -317,9 +334,33 @@ public final class RoundCompat {
                 trapdoorClose, trapdoorOpen, plateOff, plateOn, buttonOff, buttonOn);
     }
 
-    /** {@code new PaintingVariant(width, height)}: the texture is named after the variant by 1.21.1; unknown at construction, so the vanilla placeholder. */
+    /**
+     * {@code new PaintingVariant(width, height)}: 1.20.1 drew {@code textures/painting/<id path>.png} of the registered id, which is 1.21.1's asset id. Made by a
+     * deferred register's supplier, the id is that entry's; otherwise unknown, so the vanilla placeholder. The asset id also keeps variants apart: 1.21.1's
+     * variant is a record compared by value, and every same-size placeholder was equal (a map keyed by the mod's variants failed with "Duplicate key").
+     */
     public static net.minecraft.world.entity.decoration.PaintingVariant newPaintingVariant(int width, int height) {
-        return new net.minecraft.world.entity.decoration.PaintingVariant(width, height, ResourceLocation.withDefaultNamespace("kebab"));
+        ResourceLocation id = legacyconnector.v1_20_1.ForgeApi1201.supplyingId(net.minecraft.core.registries.Registries.PAINTING_VARIANT);
+        return new net.minecraft.world.entity.decoration.PaintingVariant(paintingBlocks(width), paintingBlocks(height),
+                id != null ? id : ResourceLocation.withDefaultNamespace("kebab"));
+    }
+
+    /**
+     * Until 1.20.4 a painting's size was in pixels (a 2x1 painting was 32 x 16); 1.21.1 counts blocks (1 to 16, checked when the variant is written as
+     * data, which failed for every mod painting). A size that is no whole number of blocks rounds up.
+     */
+    static int paintingBlocks(int pixels) {
+        return Math.max(1, Math.min(16, (pixels + 15) / 16));
+    }
+
+    /** {@code PaintingVariant.getWidth()}: in pixels, as the legacy renderer and placement code computed with it. */
+    public static int paintingWidth(net.minecraft.world.entity.decoration.PaintingVariant variant) {
+        return variant.width() * 16;
+    }
+
+    /** {@code PaintingVariant.getHeight()}: in pixels. */
+    public static int paintingHeight(net.minecraft.world.entity.decoration.PaintingVariant variant) {
+        return variant.height() * 16;
     }
 
     /** {@code new BannerPattern(hashname)}: the asset id is the hash name in the layer's namespace. */
@@ -327,6 +368,9 @@ public final class RoundCompat {
         return new net.minecraft.world.level.block.entity.BannerPattern(ResourceLocation.fromNamespaceAndPath("legacyconnector", hashName),
                 "block.legacyconnector.banner." + hashName);
     }
+
+    /** The 1.20.1 names of the rarities declared to NeoForge's enum extender (their constant names there are {@code <MODID>_<NAME>}). */
+    private static final java.util.Map<net.minecraft.world.item.Rarity, String> LEGACY_RARITY_NAMES = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * {@code Rarity.create(name, color)}: the constant the jar declared to NeoForge's enum extender (see {@link EnumBind}), given Forge's colour and
@@ -337,9 +381,16 @@ public final class RoundCompat {
         if (declared != null) {
             EnumBind.set(declared, "color", color);
             EnumBind.set(declared, "styleModifier", (java.util.function.UnaryOperator<net.minecraft.network.chat.Style>) style -> style.withColor(color));
+            LEGACY_RARITY_NAMES.put(declared, name);
             return declared;
         }
         return EnumBind.undeclared(net.minecraft.world.item.Rarity.class, name, nearestRarity(color));
+    }
+
+    /** {@code rarity.name()} / {@code toString()}: a declared rarity answers its 1.20.1 name, which mods build registry names from. */
+    public static String rarityName(net.minecraft.world.item.Rarity rarity) {
+        String legacy = LEGACY_RARITY_NAMES.get(rarity);
+        return legacy != null ? legacy : rarity.name();
     }
 
     private static net.minecraft.world.item.Rarity nearestRarity(net.minecraft.ChatFormatting color) {
@@ -400,9 +451,20 @@ public final class RoundCompat {
                 net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
     }
 
-    /** {@code TextColor.parseColor(String)}: a {@code DataResult} now; null for text that is no colour, as before. */
+    /**
+     * {@code TextColor.parseColor(String)}: a {@code DataResult} now; null for text that is no colour, as before. 1.20.1 and older took any hex number
+     * after {@code #} (a mod's data with {@code "#6238757"}, seven digits); 1.21.1 refuses one above {@code 0xFFFFFF}: such a value is taken as before.
+     */
     public static net.minecraft.network.chat.TextColor parseColor(String text) {
-        return net.minecraft.network.chat.TextColor.parseColor(text).result().orElse(null);
+        net.minecraft.network.chat.TextColor color = net.minecraft.network.chat.TextColor.parseColor(text).result().orElse(null);
+        if (color == null && text != null && text.startsWith("#")) {
+            try {
+                color = net.minecraft.network.chat.TextColor.fromRgb(Integer.parseInt(text.substring(1), 16));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return color;
     }
 
     /** {@code EntityType.updateCustomEntityTag(level, player, entity, tag)}: the tag is custom data now. */
@@ -479,6 +541,14 @@ public final class RoundCompat {
     /** {@code new EnchantmentPredicate(enchantment, levels)}: a set of enchantments in 1.21.1. */
     public static net.minecraft.advancements.critereon.EnchantmentPredicate newEnchantmentPredicate(LegacyEnchantment enchantment,
             net.minecraft.advancements.critereon.MinMaxBounds.Ints levels) {
+        // by key, resolved where the predicate is used: a predicate built while no world exists (a static of the mod) held a holder of no live registry
+        net.minecraft.resources.ResourceLocation id = enchantment == null ? null : enchantment.wrappedId();
+        if (id == null && enchantment != null) id = LegacyEnchantments.idOf(enchantment);
+        if (id != null) {
+            return new net.minecraft.advancements.critereon.EnchantmentPredicate(java.util.Optional.of(new LiveKeyHolderSet<>(
+                    net.minecraft.core.registries.Registries.ENCHANTMENT,
+                    java.util.List.of(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id)))), levels);
+        }
         return new net.minecraft.advancements.critereon.EnchantmentPredicate(
                 java.util.Optional.of(net.minecraft.core.HolderSet.direct(HolderCompat.holder(enchantment))), levels);
     }
@@ -686,6 +756,8 @@ public final class RoundCompat {
         if (declared != null) {
             EnumBind.set(declared, "name", id.toString());
             EnumBind.set(declared, "fallback", (java.util.function.Supplier<net.minecraft.world.item.ItemDisplayContext>) () -> parent);
+            // Forge 1.20.1 listed a created context under its id (model transforms and data name it): the legacy registry lists it too
+            legacyconnector.v1_20_1.net.minecraftforge.registries.DisplayContextRegistry1201.created(declared);
             return declared;
         }
         return EnumBind.undeclared(net.minecraft.world.item.ItemDisplayContext.class, name, parent != null ? parent : net.minecraft.world.item.ItemDisplayContext.NONE);
@@ -961,8 +1033,7 @@ public final class RoundCompat {
 
     /** {@code config.save()} (receiver: see {@link #getConfigData}). */
     public static void saveConfig(Object config) {
-        var loaded = loadedConfigOf(config);
-        if (loaded != null) loaded.save();
+        ForgeConfigInternals1201.save(loadedConfigOf(config));
     }
 
     private static net.neoforged.fml.config.IConfigSpec.ILoadedConfig loadedConfigOf(Object config) {
@@ -1047,9 +1118,14 @@ public final class RoundCompat {
         return EnchantmentHelper.getItemEnchantmentLevel(ench(Enchantments.VANISHING_CURSE), stack) > 0;
     }
 
-    /** {@code EnchantmentHelper.getTagEnchantmentLevel(Enchantment, ItemStack)}: the level stored on the stack. */
+    /**
+     * {@code EnchantmentHelper.getTagEnchantmentLevel(Enchantment, ItemStack)}: the level stored on the stack, read from the stack itself as 1.20.1 read its
+     * NBT. Not through {@code ItemStack.getEnchantmentLevel}, which asks the item: an item whose own {@code getEnchantmentLevel} adds the stored level
+     * through this method (Forge's documented pattern) called itself without end.
+     */
     public static int getTagEnchantmentLevel(LegacyEnchantment e, ItemStack stack) {
-        return HolderCompat.stackEnchantmentLevel(stack, e);
+        net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> h = HolderCompat.holderOrNullOf(e);
+        return h == null ? 0 : EnchantmentHelper.getTagEnchantmentLevel(h, stack);
     }
 
     /** {@code EnchantmentInstance.enchantment} (a holder in 1.21.1). */

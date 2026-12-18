@@ -44,19 +44,36 @@ public final class Bakery1192 {
         return baker;
     }
 
+    /** The baker of the bake in progress on this thread, or null outside one. */
+    public static ModelBaker current() {
+        return BAKER.get();
+    }
+
+    // --- ATM8 client gaps
+    /**
+     * The baker of the bake in progress, else (a mod's handler of the baking events, which 1.19.2 handed the bakery: a model built there asks it for its
+     * parts) a baker over that bakery, its sprites from the atlases the reload has stitched by then. Null bakery outside baking: as {@link #baker()}.
+     */
+    public static ModelBaker baker(ModelBakery bakery) {
+        ModelBaker baker = BAKER.get();
+        if (baker != null || bakery == null) return baker != null ? baker : baker();
+        return bakery.new ModelBakerImpl((location, material) -> material.sprite(), ModelBakery.MISSING_MODEL_VARIANT);
+    }
+    // --- END ATM8 client gaps
+
     /** {@code bakery.getModel(location)}. */
-    public static UnbakedModel getModel(ModelBakery ignored, ResourceLocation location) {
-        return baker().getModel(location);
+    public static UnbakedModel getModel(ModelBakery bakery, ResourceLocation location) {
+        return baker(bakery).getModel(location);
     }
 
     /** {@code bakery.bake(location, state, sprites)}. */
-    public static BakedModel bake(ModelBakery ignored, ResourceLocation location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
-        return baker().bake(location, state, sprites);
+    public static BakedModel bake(ModelBakery bakery, ResourceLocation location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+        return baker(bakery).bake(location, state, sprites);
     }
 
     /** {@code bakery.bake(location, state)}. */
-    public static BakedModel bake(ModelBakery ignored, ResourceLocation location, ModelState state) {
-        ModelBaker baker = baker();
+    public static BakedModel bake(ModelBakery bakery, ResourceLocation location, ModelState state) {
+        ModelBaker baker = baker(bakery);
         return baker.bake(location, state, baker.getModelTextureGetter());
     }
 }

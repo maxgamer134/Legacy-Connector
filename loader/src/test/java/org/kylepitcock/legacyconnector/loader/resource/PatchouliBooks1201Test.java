@@ -119,13 +119,36 @@ class PatchouliBooks1201Test {
     }
 
     @Test
-    void theWholeDataConversionRunsIt() {
-        Map<String, byte[]> jar = new LinkedHashMap<>();
-        jar.put("data/mymod/patchouli_books/manual/book.json", b("{\"name\":\"Manual\"}"));
-        jar.put("data/mymod/patchouli_books/manual/en_us/entries/start.json", b("{\"category\":\"mymod:basics\",\"pages\":[]}"));
-        Map<String, byte[]> out = DataConverter1201.convertAll(jar, new DataConverter1201.Stats());
-        assertTrue(json(out, "data/mymod/patchouli_books/manual/book.json").get("use_resource_pack").getAsBoolean());
-        assertTrue(out.containsKey("assets/mymod/patchouli_books/manual/en_us/entries/start.json"));
-        assertFalse(out.containsKey("data/mymod/patchouli_books/manual/en_us/entries/start.json"));
+    void theWholeDataConversionRunsItForTheNativePatchouli() {
+        var before = DataConverter1201.nativeBuild;
+        DataConverter1201.nativeBuild = "patchouli"::equals;
+        try {
+            Map<String, byte[]> jar = new LinkedHashMap<>();
+            jar.put("data/mymod/patchouli_books/manual/book.json", b("{\"name\":\"Manual\"}"));
+            jar.put("data/mymod/patchouli_books/manual/en_us/entries/start.json", b("{\"category\":\"mymod:basics\",\"pages\":[]}"));
+            Map<String, byte[]> out = DataConverter1201.convertAll(jar, new DataConverter1201.Stats());
+            assertTrue(json(out, "data/mymod/patchouli_books/manual/book.json").get("use_resource_pack").getAsBoolean());
+            assertTrue(out.containsKey("assets/mymod/patchouli_books/manual/en_us/entries/start.json"));
+            assertFalse(out.containsKey("data/mymod/patchouli_books/manual/en_us/entries/start.json"));
+        } finally {
+            DataConverter1201.nativeBuild = before;
+        }
+    }
+
+    @Test
+    void aHostedLegacyPatchouliKeepsTheBookWhereItReadsIt() {
+        var before = DataConverter1201.nativeBuild;
+        DataConverter1201.nativeBuild = id -> false;
+        try {
+            Map<String, byte[]> jar = new LinkedHashMap<>();
+            jar.put("data/mymod/patchouli_books/manual/book.json", b("{\"name\":\"Manual\"}"));
+            jar.put("data/mymod/patchouli_books/manual/en_us/entries/start.json", b("{\"category\":\"mymod:basics\",\"pages\":[]}"));
+            Map<String, byte[]> out = DataConverter1201.convertAll(jar, new DataConverter1201.Stats());
+            assertFalse(json(out, "data/mymod/patchouli_books/manual/book.json").has("use_resource_pack"));
+            assertTrue(out.containsKey("data/mymod/patchouli_books/manual/en_us/entries/start.json"));
+            assertFalse(out.containsKey("assets/mymod/patchouli_books/manual/en_us/entries/start.json"));
+        } finally {
+            DataConverter1201.nativeBuild = before;
+        }
     }
 }

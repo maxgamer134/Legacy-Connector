@@ -54,6 +54,55 @@ public final class AdvancementCompat {
         return holder.value().criteria();
     }
 
+    /** {@code Advancement.requirements} (field read, 1.20.1 and older: OR-groups of criterion names, all of which must hold): 1.21.1's lists as arrays. */
+    public static String[][] getRequirements(AdvancementHolder holder) {
+        java.util.List<java.util.List<String>> groups = holder.value().requirements().requirements();
+        String[][] out = new String[groups.size()][];
+        for (int i = 0; i < out.length; i++) out[i] = groups.get(i).toArray(new String[0]);
+        return out;
+    }
+
+    /**
+     * {@code Advancement.criteria = map} (field write, 1.20.1 and older; mods add a criterion to a loaded advancement). The record's criteria are
+     * replaced in place ({@link org.kylepitcock.legacyconnector.mixin.AdvancementFieldsAccess}), so the holder the manager, its tree and the players'
+     * progress share sees them, as the old in-place write was seen. Requirements naming a criterion the map lacks are left for the mod to write next.
+     */
+    @SuppressWarnings("unchecked")
+    public static void setCriteria(AdvancementHolder holder, Map<String, ?> criteria) {
+        Map<String, Criterion<?>> copy = new java.util.LinkedHashMap<>();
+        if (criteria != null) {
+            for (Map.Entry<String, ?> e : criteria.entrySet()) {
+                if (e.getValue() instanceof Criterion<?> c) copy.put(e.getKey(), c);
+                else throw new ClassCastException("advancement criterion " + e.getKey() + " of " + holder.id() + " is "
+                        + (e.getValue() == null ? "null" : e.getValue().getClass().getName()) + ", not a Criterion");
+            }
+        }
+        access(holder).legacyconnector$setCriteria(java.util.Collections.unmodifiableMap(copy));
+    }
+
+    /** {@code Advancement.requirements = arrays} (field write): OR-groups of criterion names, all of which must hold, as 1.21.1's requirement lists. */
+    public static void setRequirements(AdvancementHolder holder, String[][] requirements) {
+        access(holder).legacyconnector$setRequirements(new net.minecraft.advancements.AdvancementRequirements(requirementLists(requirements)));
+    }
+
+    /** The requirement arrays of 1.20.1 as 1.21.1's lists (null groups and null names are dropped, as the old codec never wrote them). */
+    static java.util.List<java.util.List<String>> requirementLists(String[][] requirements) {
+        java.util.List<java.util.List<String>> lists = new java.util.ArrayList<>();
+        if (requirements != null) {
+            for (String[] any : requirements) {
+                if (any == null) continue;
+                java.util.List<String> group = new java.util.ArrayList<>();
+                for (String name : any) if (name != null) group.add(name);
+                lists.add(java.util.List.copyOf(group));
+            }
+        }
+        return java.util.List.copyOf(lists);
+    }
+
+    private static org.kylepitcock.legacyconnector.mixin.AdvancementFieldsAccess access(AdvancementHolder holder) {
+        return (org.kylepitcock.legacyconnector.mixin.AdvancementFieldsAccess) (Object) holder.value();
+    }
+
     public static Component getChatComponent(AdvancementHolder holder) {
         return Advancement.name(holder);
     }
@@ -77,6 +126,66 @@ public final class AdvancementCompat {
             at = parent;
         }
         return at;
+    }
+
+    /** The id an advancement is built with only to read its parts back (the network and JSON forms of a builder carry no id). */
+    private static final ResourceLocation BUILDER_ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "advancement_builder");
+
+    /**
+     * {@code Advancement.deconstruct()} (the holder's, after the class rename): a builder holding the advancement's parent id, display, rewards, criteria,
+     * requirements and telemetry flag, as 1.20.1's did.
+     */
+    public static Advancement.Builder deconstruct(AdvancementHolder holder) {
+        return deconstruct(holder.value());
+    }
+
+    static Advancement.Builder deconstruct(Advancement advancement) {
+        Advancement.Builder builder = Advancement.Builder.recipeAdvancement();
+        advancement.parent().ifPresent(p -> builder.parent(p));
+        advancement.display().ifPresent(builder::display);
+        builder.rewards(advancement.rewards());
+        advancement.criteria().forEach(builder::addCriterion);
+        builder.requirements(advancement.requirements());
+        if (advancement.sendsTelemetryEvent()) builder.sendsTelemetryEvent();
+        return builder;
+    }
+
+    /** {@code Builder.parent(id)}: 1.20.1 took null to clear the parent (a guide book making a stand-alone copy of an advancement); 1.21.1 threw on it. */
+    public static Advancement.Builder builderParent(Advancement.Builder builder, @Nullable ResourceLocation parent) {
+        builder.parent = java.util.Optional.ofNullable(parent);
+        return builder;
+    }
+
+    /**
+     * {@code Builder.getCriteria()}: the criteria added so far, by name (a recipe builder of a library checks that its recipe has an unlock criterion and
+     * copies them). 1.21.1 keeps them in a private map builder (opened by the layer's access transformer); a later one of the same name wins, as it did.
+     */
+    public static Map<String, Criterion<?>> builderCriteria(Advancement.Builder builder) {
+        return new java.util.LinkedHashMap<>(builder.criteria.buildKeepingLast());
+    }
+
+    /** {@code Builder.addCriterion(key, triggerInstance)}: 1.21.1 takes the criterion record, which also names the trigger ({@link Round6Compat#newCriterion}). */
+    public static Advancement.Builder addCriterion(Advancement.Builder builder, String key, net.minecraft.advancements.CriterionTriggerInstance instance) {
+        return builder.addCriterion(key, Round6Compat.newCriterion(instance));
+    }
+
+    /**
+     * {@code Builder.serializeToNetwork(buf)}: the advancement the builder makes, in 1.21.1's network form (parent, display, requirements, telemetry flag;
+     * 1.20.1 sent the criterion names, which the receiving side only used as requirement keys). Read back by {@link #builderFromNetwork}.
+     */
+    public static void builderToNetwork(Advancement.Builder builder, net.minecraft.network.FriendlyByteBuf buf) {
+        Advancement.STREAM_CODEC.encode(MigrateContext.registryBuf(buf), builder.build(BUILDER_ID).value());
+    }
+
+    /** {@code Builder.fromNetwork(buf)}: a builder of what {@link #builderToNetwork} wrote. */
+    public static Advancement.Builder builderFromNetwork(net.minecraft.network.FriendlyByteBuf buf) {
+        return deconstruct(Advancement.STREAM_CODEC.decode(MigrateContext.registryBuf(buf)));
+    }
+
+    /** {@code Builder.serializeToJson()}: the advancement the builder makes, in the data pack form of 1.21.1 (data generation writes it as a file). */
+    public static com.google.gson.JsonObject builderToJson(Advancement.Builder builder) {
+        var ops = net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, MigrateContext.registries());
+        return Advancement.CODEC.encodeStart(ops, builder.build(BUILDER_ID).value()).getOrThrow().getAsJsonObject();
     }
 
     /** Kept apart so the dedicated server never loads the client classes. */

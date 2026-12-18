@@ -160,10 +160,13 @@ com/github/alexthe666/citadel/client/model/basic/BasicModelPart	render	(Lcom/moj
 com/illusivesoulworks/caelus/api/CaelusApi	getFlightAttribute	()Lnet/minecraft/world/entity/ai/attributes/Attribute;	CaelusCompat	flightAttribute	(Ljava/lang/Object;)Lnet/minecraft/world/entity/ai/attributes/Attribute;
 # BEGIN library bridges from the 1.21.1 API diff (Jade 15, JEI 19, Architectury 13; helpers JadeCompat/JeiCompat/ArchitecturyCompat)
 # Jade 15: providers are IComponentProvider<Accessor>; the block/entity provider interfaces are sub-interfaces of it
-snownee/jade/api/IWailaClientRegistration	registerBlockComponent	(Lsnownee/jade/api/IBlockComponentProvider;Ljava/lang/Class;)V	=	-	(Lsnownee/jade/api/IComponentProvider;Ljava/lang/Class;)V
-snownee/jade/api/IWailaClientRegistration	registerBlockIcon	(Lsnownee/jade/api/IBlockComponentProvider;Ljava/lang/Class;)V	=	-	(Lsnownee/jade/api/IComponentProvider;Ljava/lang/Class;)V
-snownee/jade/api/IWailaClientRegistration	registerEntityComponent	(Lsnownee/jade/api/IEntityComponentProvider;Ljava/lang/Class;)V	=	-	(Lsnownee/jade/api/IComponentProvider;Ljava/lang/Class;)V
-snownee/jade/api/IWailaClientRegistration	registerEntityIcon	(Lsnownee/jade/api/IEntityComponentProvider;Ljava/lang/Class;)V	=	-	(Lsnownee/jade/api/IComponentProvider;Ljava/lang/Class;)V
+# Jade 11 ran every provider registered under one uid for a class; Jade 15 refuses duplicates: JadeCompat merges them
+snownee/jade/api/IWailaClientRegistration	registerBlockComponent	(Lsnownee/jade/api/IBlockComponentProvider;Ljava/lang/Class;)V	JadeCompat	registerBlockComponent	-
+snownee/jade/api/IWailaClientRegistration	registerBlockIcon	(Lsnownee/jade/api/IBlockComponentProvider;Ljava/lang/Class;)V	JadeCompat	registerBlockIcon	-
+snownee/jade/api/IWailaClientRegistration	registerEntityComponent	(Lsnownee/jade/api/IEntityComponentProvider;Ljava/lang/Class;)V	JadeCompat	registerEntityComponent	-
+snownee/jade/api/IWailaClientRegistration	registerEntityIcon	(Lsnownee/jade/api/IEntityComponentProvider;Ljava/lang/Class;)V	JadeCompat	registerEntityIcon	-
+snownee/jade/api/IWailaCommonRegistration	registerBlockDataProvider	(Lsnownee/jade/api/IServerDataProvider;Ljava/lang/Class;)V@native	JadeCompat	registerBlockDataProvider	(Lsnownee/jade/api/IWailaCommonRegistration;Lsnownee/jade/api/IServerDataProvider;Ljava/lang/Class;)V
+snownee/jade/api/IWailaCommonRegistration	registerEntityDataProvider	(Lsnownee/jade/api/IServerDataProvider;Ljava/lang/Class;)V@native	JadeCompat	registerEntityDataProvider	(Lsnownee/jade/api/IWailaCommonRegistration;Lsnownee/jade/api/IServerDataProvider;Ljava/lang/Class;)V
 snownee/jade/api/ITooltip	getElementHelper	()Lsnownee/jade/api/ui/IElementHelper;	JadeCompat	elementHelper	-
 snownee/jade/api/ITooltip	remove	(Lnet/minecraft/resources/ResourceLocation;)V	JadeCompat	remove	-
 snownee/jade/api/ui/IElementHelper	text	(Lnet/minecraft/network/chat/Component;)Lsnownee/jade/api/ui/IElement;	=	-	(Lnet/minecraft/network/chat/Component;)Lsnownee/jade/api/ui/ITextElement;
@@ -754,3 +757,38 @@ com/github/alexthe666/citadel/Citadel	sendMSGToAll	(Ljava/lang/Object;)V	Citadel
 com/github/alexthe666/citadel/Citadel	sendMSGToServer	(Ljava/lang/Object;)V	CitadelCompat	sendMSGToServer	-
 com/github/alexthe666/citadel/server/message/PacketBufferUtils	readItemStack	(Lio/netty/buffer/ByteBuf;)Lnet/minecraft/world/item/ItemStack;	CitadelCompat	readItemStack	-
 com/github/alexthe666/citadel/server/message/PacketBufferUtils	writeItemStack	(Lio/netty/buffer/ByteBuf;Lnet/minecraft/world/item/ItemStack;)V	CitadelCompat	writeItemStack	-
+# Kotlin for Forge 4 registerObject / ObjectHolderDelegate (KFF 5 has neither; the layer does not compile against Kotlin, so Function0/KProperty become Object)
+thedarkcolour/kotlinforforge/forge/KDeferredRegisterKt	registerObject	(Lnet/neoforged/neoforge/registries/DeferredRegister;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Lorg/kylepitcock/legacyconnector/v1_20_1/migrate/KotlinForForgeCompat$ObjectHolderDelegate;	KotlinForForgeCompat	registerObject	(Lnet/neoforged/neoforge/registries/DeferredRegister;Ljava/lang/String;Ljava/lang/Object;)Lorg/kylepitcock/legacyconnector/v1_20_1/migrate/KotlinForForgeCompat$ObjectHolderDelegate;
+org/kylepitcock/legacyconnector/v1_20_1/migrate/KotlinForForgeCompat$ObjectHolderDelegate	getValue	(Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;	KotlinForForgeCompat	getValue	(Lorg/kylepitcock/legacyconnector/v1_20_1/migrate/KotlinForForgeCompat$ObjectHolderDelegate;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+# JEI 19: the vanilla recipe types hold RecipeHolders; a 1.20.1 plugin's plain recipes become holders of their ids (JeiCompat.holders).
+# @native: the methods still exist in JEI 19 (same signature), so the rows must apply to calls into the native library
+mezz/jei/api/registration/IRecipeRegistration	addRecipes	(Lmezz/jei/api/recipe/RecipeType;Ljava/util/List;)V@native	JeiCompat	addRecipes	(Lmezz/jei/api/registration/IRecipeRegistration;Lmezz/jei/api/recipe/RecipeType;Ljava/util/List;)V
+mezz/jei/api/recipe/IRecipeManager	addRecipes	(Lmezz/jei/api/recipe/RecipeType;Ljava/util/List;)V@native	JeiCompat	addRecipes	(Lmezz/jei/api/recipe/IRecipeManager;Lmezz/jei/api/recipe/RecipeType;Ljava/util/List;)V
+mezz/jei/api/recipe/IRecipeManager	hideRecipes	(Lmezz/jei/api/recipe/RecipeType;Ljava/util/Collection;)V@native	JeiCompat	hideRecipes	(Lmezz/jei/api/recipe/IRecipeManager;Lmezz/jei/api/recipe/RecipeType;Ljava/util/Collection;)V
+mezz/jei/api/recipe/IRecipeManager	unhideRecipes	(Lmezz/jei/api/recipe/RecipeType;Ljava/util/Collection;)V@native	JeiCompat	unhideRecipes	(Lmezz/jei/api/recipe/IRecipeManager;Lmezz/jei/api/recipe/RecipeType;Ljava/util/Collection;)V
+mezz/jei/api/recipe/IRecipeLookup	get	()Ljava/util/stream/Stream;@native	JeiCompat	lookupStream	(Lmezz/jei/api/recipe/IRecipeLookup;)Ljava/util/stream/Stream;
+# JEI 19: the crafting category takes one extension that gets the recipe holder (addExtension) and is no longer an IExtendableRecipeCategory; a
+# 1.20.1 plugin's per-recipe factory is adapted (JeiCraftingExtensions). @native: the old interface and method still exist in JEI 19
+mezz/jei/api/recipe/category/extensions/IExtendableRecipeCategory	addCategoryExtension	(Ljava/lang/Class;Ljava/util/function/Function;)V@native	JeiCraftingExtensions	addCategoryExtension	(Ljava/lang/Object;Ljava/lang/Class;Ljava/util/function/Function;)V
+mezz/jei/api/recipe/category/extensions/IExtendableRecipeCategory	addCategoryExtension	(Ljava/lang/Class;Ljava/util/function/Predicate;Ljava/util/function/Function;)V@native	JeiCraftingExtensions	addCategoryExtension	(Ljava/lang/Object;Ljava/lang/Class;Ljava/util/function/Predicate;Ljava/util/function/Function;)V
+# JEI 19 asks subtype interpreters about tag members with no data, and drops empty ingredients from focus-linked slots (JeiCompat); @native: the methods still exist
+mezz/jei/api/registration/ISubtypeRegistration	registerSubtypeInterpreter	(Lmezz/jei/api/ingredients/IIngredientTypeWithSubtypes;Ljava/lang/Object;Lmezz/jei/api/ingredients/subtypes/IIngredientSubtypeInterpreter;)V@native	JeiCompat	registerSubtypeInterpreter	(Lmezz/jei/api/registration/ISubtypeRegistration;Lmezz/jei/api/ingredients/IIngredientTypeWithSubtypes;Ljava/lang/Object;Lmezz/jei/api/ingredients/subtypes/IIngredientSubtypeInterpreter;)V
+mezz/jei/api/registration/ISubtypeRegistration	registerSubtypeInterpreter	(Lnet/minecraft/world/item/Item;Lmezz/jei/api/ingredients/subtypes/IIngredientSubtypeInterpreter;)V@native	JeiCompat	registerSubtypeInterpreter	(Lmezz/jei/api/registration/ISubtypeRegistration;Lnet/minecraft/world/item/Item;Lmezz/jei/api/ingredients/subtypes/IIngredientSubtypeInterpreter;)V
+mezz/jei/api/gui/builder/IRecipeLayoutBuilder	createFocusLink	([Lmezz/jei/api/gui/builder/IIngredientAcceptor;)V@native	JeiCompat	createFocusLink	(Lmezz/jei/api/gui/builder/IRecipeLayoutBuilder;[Lmezz/jei/api/gui/builder/IIngredientAcceptor;)V
+# Jade 11 built a tool handler from a name, a block tag and tools (Jade 15: create(uid, tools))
+snownee/jade/addon/harvest/SimpleToolHandler	<init>	(Ljava/lang/String;Lnet/minecraft/tags/TagKey;[Lnet/minecraft/world/item/Item;)V	JadeCompat	newSimpleToolHandler	(Ljava/lang/String;Lnet/minecraft/tags/TagKey;[Lnet/minecraft/world/item/Item;)Lsnownee/jade/addon/harvest/SimpleToolHandler;
+# Jade 11 progress bars and box styles (JadeCompat, JadeBoxStyle1201). Keyed by the names after lib-classes.tsv: IProgressStyle is ProgressStyle,
+# BoxStyle/IBoxStyle the stand-in, ProgressArrowElement IElement (calls are matched after the class renames)
+snownee/jade/api/ui/IElementHelper	progress	(FLnet/minecraft/network/chat/Component;Lsnownee/jade/api/ui/ProgressStyle;Lorg/kylepitcock/legacyconnector/v1_20_1/migrate/JadeBoxStyle1201;Z)Lsnownee/jade/api/ui/IElement;	JadeCompat	progress	-
+snownee/jade/api/ui/IElementHelper	box	(Lsnownee/jade/api/ITooltip;Lorg/kylepitcock/legacyconnector/v1_20_1/migrate/JadeBoxStyle1201;)Lsnownee/jade/api/ui/IBoxElement;	JadeCompat	box	-
+snownee/jade/api/ui/ProgressStyle	vertical	(Z)Lsnownee/jade/api/ui/ProgressStyle;	JadeCompat	vertical	-
+snownee/jade/api/ui/IElement	<init>	(F)V	JadeCompat	newProgressArrow	(F)Lsnownee/jade/api/ui/IElement;
+# Jade 11 storage extensions: the default providers asked by target, the Forge helpers, the dropped group background (JadeCompat)
+snownee/jade/addon/universal/ItemStorageProvider	getGroups	(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/level/ServerLevel;Ljava/lang/Object;Z)Ljava/util/List;	JadeCompat	itemGroups	(Ljava/lang/Object;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/level/ServerLevel;Ljava/lang/Object;Z)Ljava/util/List;
+snownee/jade/addon/universal/FluidStorageProvider	getGroups	(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/level/ServerLevel;Ljava/lang/Object;Z)Ljava/util/List;	JadeCompat	fluidGroups	(Ljava/lang/Object;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/level/ServerLevel;Ljava/lang/Object;Z)Ljava/util/List;
+snownee/jade/addon/universal/ItemStorageProvider	getClientGroups	(Lsnownee/jade/api/Accessor;Ljava/util/List;)Ljava/util/List;	JadeCompat	itemClientGroups	(Ljava/lang/Object;Lsnownee/jade/api/Accessor;Ljava/util/List;)Ljava/util/List;
+snownee/jade/addon/universal/FluidStorageProvider	getClientGroups	(Lsnownee/jade/api/Accessor;Ljava/util/List;)Ljava/util/List;	JadeCompat	fluidClientGroups	(Ljava/lang/Object;Lsnownee/jade/api/Accessor;Ljava/util/List;)Ljava/util/List;
+snownee/jade/util/JadeForgeUtils	fromFluidStack	(Lnet/neoforged/neoforge/fluids/FluidStack;J)Lnet/minecraft/nbt/CompoundTag;	JadeCompat	fluidTag	-
+snownee/jade/util/JadeForgeUtils	fromItemHandler	(Lnet/neoforged/neoforge/items/IItemHandler;II)Lsnownee/jade/api/view/ViewGroup;	JadeCompat	itemGroup	-
+snownee/jade/api/view/ClientViewGroup	$set$bgColor	(I)V	JadeCompat	setGroupBgColor	(Lsnownee/jade/api/view/ClientViewGroup;I)V
+snownee/jade/api/view/ClientViewGroup	$get$bgColor	()I	JadeCompat	groupBgColor	(Lsnownee/jade/api/view/ClientViewGroup;)I

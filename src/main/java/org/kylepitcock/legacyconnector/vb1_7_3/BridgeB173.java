@@ -41,7 +41,7 @@ public final class BridgeB173 {
         ArmorMaterialsB173.install();
         int replaced = 0;
         for (Block block : ContentB173.blocks()) {
-            if (block.mcc$modern != null || !(block.mcc$owner instanceof LegacyModRecord mod) || Block.BLOCKS[block.id] != block) continue;
+            if (!holdsItsId(block) || !(block.mcc$owner instanceof LegacyModRecord mod)) continue;
             if (LegacyLifecycle.isFailed(mod.modernId)) continue;
             if (VanillaB173.isVanillaId(block.id) && VanillaB173.modernBlock(block.id) != null) {
                 // a mod's replacement of a vanilla block (same id): the vanilla block it replaced stays the modern one
@@ -86,6 +86,15 @@ public final class BridgeB173 {
         LOG.info("b1.7.3 content registered:{}{}", sb.length() == 0 ? " none" : sb,
                 replaced > 0 ? "; " + replaced + " replacement(s) of vanilla blocks/items kept as the vanilla ones" : "");
         logFreeIds();
+    }
+
+    /**
+     * Whether a mod's block becomes a modern block: it has none yet and still holds its id. A block another mod replaced (cleared its id and
+     * constructed its own there, or stored a block into {@code Block.BLOCKS}) is left out and the replacement registered in its place; this runs after
+     * {@code ModsLoaded()}, so every replacement made while mods load is in the table by then.
+     */
+    static boolean holdsItsId(Block block) {
+        return block.mcc$modern == null && block.mcc$owner != null && block.id > 0 && block.id < Block.BLOCKS.length && Block.BLOCKS[block.id] == block;
     }
 
     /** Block ids share the item id space: a config editor needs the ids no block or item holds (below 256 for blocks of mods that cap there). */

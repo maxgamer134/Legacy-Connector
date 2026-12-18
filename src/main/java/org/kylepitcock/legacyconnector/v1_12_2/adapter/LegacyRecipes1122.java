@@ -324,9 +324,17 @@ public final class LegacyRecipes1122 {
             }
         }
 
+        /** The recipe's own answer ({@code IRecipe.canFit}): the recipe book shows a 3x3 recipe in the 2x2 grid only when it fits. */
         @Override
         public boolean canCraftInDimensions(int width, int height) {
-            return true;
+            IRecipe r = legacy(name);
+            if (r == null) return true;
+            try {
+                return r.canFit(width, height);
+            } catch (RuntimeException | LinkageError e) {
+                failed(name, e);
+                return true;
+            }
         }
 
         @Override

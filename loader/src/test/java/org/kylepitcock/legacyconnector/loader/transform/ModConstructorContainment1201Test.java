@@ -1,6 +1,7 @@
 package org.kylepitcock.legacyconnector.loader.transform;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -104,6 +105,49 @@ class ModConstructorContainment1201Test {
         new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier()).analyze(e.name, m);
         boolean builds = false;
         for (var in : m.instructions) if (in instanceof TypeInsnNode t && t.getOpcode() == Opcodes.NEW && t.desc.equals("test/MyMod")) builds = true;
+        assertTrue(builds);
+    }
+
+    /** A Kotlin {@code object} mod: the entry reads INSTANCE inside the handler (the object is created once, by its static initializer). */
+    @Test
+    void aKotlinObjectModGetsAnEntryThatReadsItsInstanceInAHandler() throws Exception {
+        ClassNode n = modClass("kmod");
+        n.version = Opcodes.V17;
+        n.access = Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL;
+        n.visibleAnnotations.add(new AnnotationNode("Lkotlin/Metadata;"));
+        n.fields.add(new org.objectweb.asm.tree.FieldNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL, "INSTANCE", "Ltest/MyMod;", null, null));
+        n.methods.add(new MethodNode(Opcodes.ACC_PRIVATE, "<init>", "()V", null, null));
+        List<ClassNode> entries = ModConstructors1201.entryClasses(List.of(n));
+        assertEquals(1, entries.size());
+        MethodNode m = entries.get(0).methods.get(0);
+        assertEquals("()V", m.desc, "the language provider constructs the entry without arguments");
+        assertEquals("java/lang/Throwable", m.tryCatchBlocks.get(0).type);
+        new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier()).analyze(entries.get(0).name, m);
+        boolean reads = false, builds = false;
+        for (var in : m.instructions) {
+            if (in instanceof org.objectweb.asm.tree.FieldInsnNode f && f.getOpcode() == Opcodes.GETSTATIC && f.owner.equals("test/MyMod") && f.name.equals("INSTANCE")) reads = true;
+            if (in instanceof TypeInsnNode t && t.getOpcode() == Opcodes.NEW) builds = true;
+        }
+        assertTrue(reads, "INSTANCE is read inside the handler");
+        assertFalse(builds, "no second instance of the object is made");
+        assertTrue(n.visibleAnnotations.stream().noneMatch(x -> x.desc.equals("Lnet/neoforged/fml/common/Mod;")));
+    }
+
+    /** A Kotlin {@code class} mod (one public constructor) gets the ordinary entry, which constructs it. */
+    @Test
+    void aKotlinClassModGetsTheOrdinaryEntry() {
+        ClassNode n = modClass("kmod");
+        n.version = Opcodes.V17;
+        n.visibleAnnotations.add(new AnnotationNode("Lkotlin/Metadata;"));
+        MethodNode ctor = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        ctor.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        ctor.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false));
+        ctor.instructions.add(new InsnNode(Opcodes.RETURN));
+        n.methods.add(ctor);
+        List<ClassNode> entries = ModConstructors1201.entryClasses(List.of(n));
+        assertEquals(1, entries.size());
+        boolean builds = false;
+        for (var in : entries.get(0).methods.get(0).instructions) if (in instanceof TypeInsnNode t && t.getOpcode() == Opcodes.NEW && t.desc.equals("test/MyMod")) builds = true;
         assertTrue(builds);
     }
 

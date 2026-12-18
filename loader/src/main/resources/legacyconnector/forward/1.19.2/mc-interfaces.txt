@@ -1,7 +1,10 @@
 # Classes that were classes in 1.19.2 and are interfaces in 1.20.1 (1.19.3 registry rework); calls on them get invokeinterface (StageInterfaces).
 # Names are the host's (after all class renames). Stage 1 (tables). An optional second column names the class that took the old class's place.
-net/minecraft/core/Registry
-net/minecraft/core/WritableRegistry
+# a mod class that extended Registry or WritableRegistry (abstract classes until 1.19.2) implemented a whole registry: it extends MappedRegistry, whose
+# own methods answer (implementation: the class's overrides of them are renamed away, StageInterfaces.retireOverrides)
+net/minecraft/core/Registry	net/minecraft/core/MappedRegistry	implementation
+# a mod class that extended WritableRegistry (its own registry) extends a working 1.21.1 registry with the 1.19.2 constructor instead
+net/minecraft/core/WritableRegistry	org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyWritableRegistry1192
 net/minecraft/core/DefaultedRegistry
 # 1.20: CraftingContainer is an interface; TransientCraftingContainer is the class (same constructors), a mod class that extended it extends that one
 net/minecraft/world/inventory/CraftingContainer	net/minecraft/world/inventory/TransientCraftingContainer

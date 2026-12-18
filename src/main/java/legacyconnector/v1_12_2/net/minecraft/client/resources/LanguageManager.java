@@ -28,6 +28,25 @@ public class LanguageManager implements IResourceManagerReloadListener {
         return of(code, m.getLanguage(code));
     }
 
+    /** Phantom: the selected language's code (1.12 kept it as a private string; mods read it by reflection). */
+    @Deprecated
+    private String currentLanguage;
+
+    public static String mcc$get$currentLanguage(LanguageManager m) {
+        Language l = m.getCurrentLanguage();
+        return l == null ? "en_us" : l.getLanguageCode();
+    }
+
+    public static void mcc$set$currentLanguage(LanguageManager m, String code) {
+        if (code == null) return;
+        for (Language l : m.getLanguages()) {
+            if (code.equalsIgnoreCase(l.getLanguageCode())) {
+                m.setCurrentLanguage(l);
+                return;
+            }
+        }
+    }
+
     public void setCurrentLanguage(Language language) {
         var m = modern();
         if (language != null && m != null) m.setSelected(language.getLanguageCode());

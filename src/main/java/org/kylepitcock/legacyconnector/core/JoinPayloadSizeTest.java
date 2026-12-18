@@ -33,12 +33,11 @@ import org.slf4j.LoggerFactory;
 /**
  * Join-size check ({@code -Dlegacyconnector.joinSizeTest=true}, or any run with {@code -Dlegacyconnector.entitySelfTest=true}):
  * builds the payloads a joining client receives (recipes, tags, synced registries, NeoForge registry sync, commands,
- * advancements), measures raw and zlib-compressed size (what the 21-bit frame limit of 2,097,151 bytes applies to) and
+ * advancements), measures raw size (what the packet limit, {@link PacketLimits#MAX_UNCOMPRESSED}, applies to) and zlib-compressed size and
  * logs them largest first. Also used as a startup warning: {@link #warnIfOversized} is not run in normal play.
  */
 public final class JoinPayloadSizeTest {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/JoinSize");
-    static final int FRAME_LIMIT = (1 << 21) - 1;
     private static final int WARN = 1 << 20;
 
     private JoinPayloadSizeTest() {}
@@ -190,13 +189,13 @@ public final class JoinPayloadSizeTest {
         }
 
         rows.sort(Comparator.comparingInt(Row::packed).reversed());
-        StringBuilder sb = new StringBuilder("JOIN SIZE TEST: join-time payloads, largest compressed first (frame limit " + FRAME_LIMIT + ")");
+        StringBuilder sb = new StringBuilder("JOIN SIZE TEST: join-time payloads, largest compressed first (packet limit before compression " + PacketLimits.MAX_UNCOMPRESSED + ")");
         long total = 0;
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
             total += r.packed();
             if (i < 30 || r.packed() > WARN) {
-                sb.append("\n  ").append(r.packed() > FRAME_LIMIT ? "OVER LIMIT " : r.packed() > WARN ? "over 1 MiB " : "").append(r.name())
+                sb.append("\n  ").append(r.raw() > PacketLimits.MAX_UNCOMPRESSED ? "OVER LIMIT " : r.packed() > WARN ? "over 1 MiB " : "").append(r.name())
                         .append(": raw ").append(r.raw()).append(", compressed ").append(r.packed());
             }
         }
@@ -204,7 +203,7 @@ public final class JoinPayloadSizeTest {
         LOG.info(sb.toString());
     }
 
-    /** One-line warning when a single sync payload cannot fit the vanilla frame (clients would fail with "length wider than 21-bit"). */
+    /** One-line warning when a single sync payload is over the packet limit (clients would be disconnected while joining). */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void warnIfOversized(MinecraftServer server) {
         try {
@@ -212,21 +211,23 @@ public final class JoinPayloadSizeTest {
             var buf = rbuf(access);
             Row r = measure("recipe", (StreamCodec) ClientboundUpdateRecipesPacket.STREAM_CODEC, buf,
                     new ClientboundUpdateRecipesPacket(server.getRecipeManager().getRecipes()));
-            report("recipe sync", r.packed());
+            report("recipe sync", r.raw(), r.packed());
             var tags = TagNetworkSerialization.serializeTagsToNetwork(server.registries());
             Row t = measure("tags", (StreamCodec) ClientboundUpdateTagsPacket.STREAM_CODEC, new FriendlyByteBuf(Unpooled.buffer()), new ClientboundUpdateTagsPacket(tags));
-            report("tag sync", t.packed());
+            report("tag sync", t.raw(), t.packed());
         } catch (Throwable ignored) {
             // diagnostics only
         }
     }
 
-    private static void report(String what, int packed) {
-        if (packed > FRAME_LIMIT) {
-            LOG.error("Legacy Connector: the {} packet is {} KiB compressed, over the {} KiB network frame limit; clients will fail to join with"
-                    + " 'length wider than 21-bit' (see the wiki Troubleshooting page)", what, packed / 1024, FRAME_LIMIT / 1024);
-        } else if (packed > FRAME_LIMIT * 3 / 4) {
-            LOG.warn("Legacy Connector: the {} packet is {} KiB compressed, close to the {} KiB network frame limit", what, packed / 1024, FRAME_LIMIT / 1024);
+    private static void report(String what, int raw, int packed) {
+        // the frame prefix is widened (Varint21*Mixin), so only the size before compression is limited (CompressionEncoder/DecoderLimitMixin)
+        int limit = PacketLimits.MAX_UNCOMPRESSED;
+        if (raw > limit) {
+            LOG.error("Legacy Connector: the {} packet is {} KiB before compression ({} KiB compressed), over the {} KiB packet limit; clients will be"
+                    + " disconnected while joining (see the wiki Troubleshooting page)", what, raw / 1024, packed / 1024, limit / 1024);
+        } else if (raw > limit * 3L / 4) {
+            LOG.warn("Legacy Connector: the {} packet is {} KiB before compression, close to the {} KiB packet limit", what, raw / 1024, limit / 1024);
         }
     }
 }

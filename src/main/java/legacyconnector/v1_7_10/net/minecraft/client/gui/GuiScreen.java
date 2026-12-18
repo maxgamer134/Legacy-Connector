@@ -225,6 +225,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         try {
             handleMouseInput();
         } finally {
+            if (!outer && (button >= 0 || wheel != 0)) legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$holdEvent(button, pressed, wheel);
             mcc$dispatching = outer;
             mcc$eventX = ox;
             mcc$eventY = oy;

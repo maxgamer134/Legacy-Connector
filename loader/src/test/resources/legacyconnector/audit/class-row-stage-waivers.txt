@@ -1,0 +1,3 @@
+# Classes that stage A1 (forward/1.16.5) and stage A2 (forward/1.17.1) rename to different targets on purpose, with the reason (Mc1201TablesAuditTest).
+# A1's row only meets 1.16.5 jars and A2's only 1.17.1 jars, so the two can differ when the two Forge versions differ.
+net/minecraftforge/client/model/ModelLoader	Forge 36's ModelLoader is a ModelBakery that mods pass to their own ModelBakery parameters: A1 renames it to the game's ModelBakery and sends its Forge members to Models1165 through A1 call rows keyed on ModelBakery; A2 has no such rows, so 1.17 jars keep the ForgeModelBakery facade (Forge 37 renamed the class; whether 1.17 jars need the A1 treatment too is still open)

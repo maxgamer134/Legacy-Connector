@@ -106,7 +106,9 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
     /** The extra models registered for an item. */
     public static synchronized java.util.Set<ResourceLocation> mcc$itemVariants(Item item) {
         var set = VARIANTS.get(item);
-        return set == null ? java.util.Set.of() : java.util.Set.copyOf(set);
+        // not Set.copyOf: it compares with equals, and a ResourceLocation equals a ModelResourceLocation of the same name while the reverse is false
+        // (as in 1.12.2), so a set holding both threw "duplicate element"
+        return set == null ? java.util.Set.of() : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(set));
     }
 
     /** Every extra item model any item registered (ModelBakery.registerItemVariants), as modern "namespace:item/path" model ids. */

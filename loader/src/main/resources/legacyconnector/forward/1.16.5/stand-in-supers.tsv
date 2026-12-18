@@ -11,3 +11,127 @@ org/kylepitcock/legacyconnector/v1_16_5/migrate/AlphaStateShard1165	net/minecraf
 org/kylepitcock/legacyconnector/v1_16_5/migrate/ShadeModelStateShard1165	net/minecraft/client/renderer/RenderStateShard
 org/kylepitcock/legacyconnector/v1_16_5/migrate/DiffuseLightingStateShard1165	net/minecraft/client/renderer/RenderStateShard
 org/kylepitcock/legacyconnector/v1_16_5/migrate/FogStateShard1165	net/minecraft/client/renderer/RenderStateShard
+org/kylepitcock/legacyconnector/v1_16_5/migrate/NewRegistry1165	net/neoforged/bus/api/Event
+org/kylepitcock/legacyconnector/v1_16_5/migrate/SelectiveReloadListener1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ResourceType1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/VanillaResourceType1165	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ReloadRequirements1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/WeighedRandom1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/IVertexConsumer1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/BakedQuadBuilder1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/LightUtil1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/VertexTransformer1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/TRSRTransformer1165	org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/VertexTransformer1165
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ServerResources1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ForgeTagHandler1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/UseHoeEvent1165	net/neoforged/neoforge/event/entity/player/PlayerEvent
+org/kylepitcock/legacyconnector/v1_16_5/client/TooltipPost1165	net/neoforged/bus/api/Event
+org/kylepitcock/legacyconnector/v1_16_5/client/TooltipPostText1165	org/kylepitcock/legacyconnector/v1_16_5/client/TooltipPost1165
+org/kylepitcock/legacyconnector/v1_16_5/client/TooltipPostBackground1165	org/kylepitcock/legacyconnector/v1_16_5/client/TooltipPost1165
+org/kylepitcock/legacyconnector/v1_16_5/migrate/DepthAverageConfiguration1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ThreeConsumer1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/TagsUpdated1165	net/neoforged/bus/api/Event
+org/kylepitcock/legacyconnector/v1_16_5/migrate/TagsUpdated1165$VanillaTagTypes	org/kylepitcock/legacyconnector/v1_16_5/migrate/TagsUpdated1165
+org/kylepitcock/legacyconnector/v1_16_5/migrate/TagsUpdated1165$CustomTagTypes	org/kylepitcock/legacyconnector/v1_16_5/migrate/TagsUpdated1165
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ForgeWorldType1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ForgeWorldType1165$IBasicChunkGeneratorFactory	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ReverseTagWrapper1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/BiomeManager1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/BiomeManager1165$BiomeType	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/migrate/BiomeManager1165$BiomeEntry	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ConfiguredSurfaceBuilder1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/SurfaceBuilder1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/SurfaceBuilderConfig1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/SurfaceBuilderConfiguration1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/world/WorldCarver1165	net/minecraft/world/level/levelgen/carver/WorldCarver
+# session mc1165-forge-client
+org/kylepitcock/legacyconnector/v1_16_5/client/model/PerspectiveMapWrapper1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/SimpleModelTransform1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/ModelTransformComposition1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/BakedItemModel1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/ItemMultiLayerBakedModel1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/ItemTextureQuadConverter1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/IVertexProducer1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/ISkyRenderHandler1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/ICloudRenderHandler1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/IWeatherRenderHandler1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/IWeatherParticleRenderHandler1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/gui/Slider1165	net/neoforged/neoforge/client/gui/widget/ExtendedButton
+org/kylepitcock/legacyconnector/v1_16_5/client/FogDensity1165	net/neoforged/bus/api/Event
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ProjectileImpact1165	net/neoforged/neoforge/event/entity/EntityEvent
+org/kylepitcock/legacyconnector/v1_16_5/migrate/PlaySoundAtEntity1165	net/neoforged/neoforge/event/entity/EntityEvent
+org/kylepitcock/legacyconnector/v1_16_5/migrate/EnteringChunk1165	net/neoforged/neoforge/event/entity/EntityEvent
+org/kylepitcock/legacyconnector/v1_16_5/migrate/CrashReportExtender1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ICrashCallable1165	java/lang/Object
+# batch wide-rows
+org/kylepitcock/legacyconnector/v1_16_5/client/Option1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/ProgressOption1165	org/kylepitcock/legacyconnector/v1_16_5/client/Option1165
+org/kylepitcock/legacyconnector/v1_16_5/client/BooleanOption1165	org/kylepitcock/legacyconnector/v1_16_5/client/Option1165
+org/kylepitcock/legacyconnector/v1_16_5/client/CycleOption1165	org/kylepitcock/legacyconnector/v1_16_5/client/Option1165
+org/kylepitcock/legacyconnector/v1_16_5/client/NarratorChatListener1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/WeightedList1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/WeightedList1165$WeightedEntry	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/FogMode1165	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/migrate/MemoryTracker1165	java/lang/Object
+# worldgen gaps of 2026-12-17
+org/kylepitcock/legacyconnector/v1_16_5/world/TemplateStructurePiece1165	net/minecraft/world/level/levelgen/structure/StructurePiece
+# worldgen gaps of 2026-12-17, server run 2
+org/kylepitcock/legacyconnector/v1_16_5/migrate/NetherCappedSurfaceBuilder1165	org/kylepitcock/legacyconnector/v1_16_5/migrate/SurfaceBuilder1165
+# worldgen round 2 (2026-12-17)
+org/kylepitcock/legacyconnector/v1_16_5/world/CaveWorldCarver1165	org/kylepitcock/legacyconnector/v1_16_5/world/WorldCarver1165
+# mixin round 3 (2026-12-17)
+org/kylepitcock/legacyconnector/v1_16_5/client/Animation1165	java/lang/Enum
+# batch other-mc-members (2026-12-17, round 3)
+org/kylepitcock/legacyconnector/v1_16_5/migrate/FishBucketItem1165	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyMobBucketItem
+# level, chunk and server / world generation data round 3 (2026-12-17)
+org/kylepitcock/legacyconnector/v1_16_5/migrate/CopyNbtSource1165	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/world/DataBiomes1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/ResourcePackFileNotFound1165	java/io/FileNotFoundException
+# level, chunk and server round 4 (2026-12-17)
+org/kylepitcock/legacyconnector/v1_16_5/world/ChunkBiomeContainer1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/migrate/FolderPackResources1165	org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyAbstractPackResources1192
+# round 4 (session mc1165-forge-client): Forge 36 model loader and element pipeline stand-ins
+org/kylepitcock/legacyconnector/v1_16_5/client/model/BlockModelConfiguration1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/IMultipartModelGeometry1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/ItemLayerModel1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/QuadTransformer1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/obj/OBJLoader1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/model/obj/OBJModel1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/BlockInfo1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/QuadGatheringTransformer1165	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/VertexLighterFlat1165	org/kylepitcock/legacyconnector/v1_16_5/client/pipeline/QuadGatheringTransformer1165
+# world generation round 5 (2026-12-18): 1.16's biome layer API
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/area/Area	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/area/AreaFactory	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/area/LazyArea	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/context/Context	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/context/BigContext	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/context/LazyAreaContext	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/Layer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/Layers	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddEdgeLayer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/ZoomLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/IslandLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/OceanLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/SmoothLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddIslandLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddMushroomIslandLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddDeepOceanLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RemoveTooMuchOceanLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RiverInitLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RiverLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RiverMixerLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RareBiomeSpotLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/RareBiomeLargeLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/AddSnowLayer	java/lang/Enum
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/PixelTransformer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/DimensionTransformer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/DimensionOffset0Transformer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/DimensionOffset1Transformer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/AreaTransformer0	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/AreaTransformer1	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/AreaTransformer2	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/CastleTransformer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/BishopTransformer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/C0Transformer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_16_5/newbiome/layer/traits/C1Transformer	java/lang/Object

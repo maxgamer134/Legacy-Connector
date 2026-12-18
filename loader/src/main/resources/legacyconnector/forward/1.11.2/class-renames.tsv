@@ -1,5 +1,5 @@
 # Forge 1.11.2 -> 1.12.2 class renames (old<TAB>new, internal names); a 1.11.2 jar is translated as a 1.12.2 jar (LegacyVersion.V1_11_2, a source version), so a class 1.12 renamed or moved is mapped here.
-# Targets are checked against legacy/1.12.2/hierarchy.txt by Forward1112Test. Nested classes are listed with their $ name. Classes 1.12 removed (achievements) are not listed: the synthesizer gives them default behaviour.
+# Targets are checked against legacy/1.12.2/hierarchy.txt by Forward1112Test. Nested classes are listed with their $ name. Classes 1.12 removed are not listed: the achievements (Achievement, AchievementList, AchievementPage, IStatStringFormat) live on the 1.12.2 shim for 1.11.2 jars, others are synthesized.
 net/minecraftforge/fml/common/registry/IForgeRegistryEntry	net/minecraftforge/registries/IForgeRegistryEntry
 net/minecraftforge/fml/common/registry/IForgeRegistryEntry$Impl	net/minecraftforge/registries/IForgeRegistryEntry$Impl
 net/minecraftforge/fml/common/registry/IForgeRegistry	net/minecraftforge/registries/IForgeRegistry
@@ -16,3 +16,4 @@ net/minecraft/world/gen/ChunkProviderSettings	net/minecraft/world/gen/ChunkGener
 net/minecraft/world/gen/ChunkProviderSettings$Factory	net/minecraft/world/gen/ChunkGeneratorSettings$Factory
 net/minecraft/world/chunk/IChunkGenerator	net/minecraft/world/gen/IChunkGenerator
 net/minecraft/world/WorldSavedData	net/minecraft/world/storage/WorldSavedData
+net/minecraft/entity/boss/EntityDragonPart	net/minecraft/entity/MultiPartEntityPart

@@ -27,6 +27,76 @@ public class RegistryNamespaced extends RegistrySimple implements Iterable<Objec
         this.idOf = idOf;
         this.all = all;
         this.underlyingIntegerMap = new ObjectIntIdentityMap(byId, idOf);
+        this.underlyingIntegerMap.onSwap = (old, replacement) -> {
+            String name = nameOfEntry(old);
+            if (name != null) recordSwap(name, old, replacement);
+        };
+        this.field_148758_b = new Inverse();
+    }
+
+    /** The numeric id map ({@link #underlyingIntegerMap}), for the layer's own code and tests. */
+    public ObjectIntIdentityMap mcc$ids() {
+        return underlyingIntegerMap;
+    }
+
+    /** The object -> name view of {@code registryObjects} (unnamed field of 1.7.10's registry, a BiMap there): live, writes rename. */
+    public final java.util.Map<Object, Object> field_148758_b;
+
+    private String nameOfEntry(Object object) {
+        String replaced = replacementName(object);
+        return replaced != null ? replaced : object == null ? null : nameOf.apply(object);
+    }
+
+    /** {@code replacement} takes over {@code old}'s name (and through it its id and item), as when a mod overwrote the entry. */
+    private void recordSwap(String name, Object old, Object replacement) {
+        String full = ensureNamespaced(name);
+        Object original = REPLACED_BY.getOrDefault(old, old);
+        if (original == replacement || REPLACED_BY.get(replacement) == original) return;
+        REPLACED_BY.put(replacement, original);
+        REPLACEMENT_NAMES.put(replacement, full);
+        REPLACEMENT_BY_NAME.put(full, replacement);
+        // a vanilla block or item swapped through the registry (LOTR's fence, leaves and cake, set into Blocks by reflection) stands
+        // for the vanilla one: it places the vanilla block, and the world reads back as it; a subclass of a mod's block runs in its place
+        org.kylepitcock.legacyconnector.v1_7_10.bridge.VanillaReplacement.adopt(replacement, original);
+    }
+
+    private final class Inverse extends java.util.AbstractMap<Object, Object> implements com.google.common.collect.BiMap<Object, Object> {
+        @Override
+        public Object get(Object object) {
+            return nameOfEntry(object);
+        }
+
+        @Override
+        public boolean containsKey(Object object) {
+            return get(object) != null;
+        }
+
+        @Override
+        public Object put(Object object, Object name) {
+            Object old = get(object);
+            if (name != null) registryObjects.put(name, object);
+            return old;
+        }
+
+        @Override
+        public Object forcePut(Object object, Object name) {
+            return put(object, name);
+        }
+
+        @Override
+        public java.util.Set<Entry<Object, Object>> entrySet() {
+            return ((com.google.common.collect.BiMap<Object, Object>) registryObjects).inverse().entrySet();
+        }
+
+        @Override
+        public java.util.Set<Object> values() {
+            return new java.util.LinkedHashSet<>(registryObjects.keySet());
+        }
+
+        @Override
+        public com.google.common.collect.BiMap<Object, Object> inverse() {
+            return (com.google.common.collect.BiMap<Object, Object>) registryObjects;
+        }
     }
 
     public Object getObject(String name) {
@@ -90,16 +160,7 @@ public class RegistryNamespaced extends RegistrySimple implements Iterable<Objec
         public Object put(Object key, Object value) {
             Object old = get(key);
             overrides.put(key, value);
-            if (old != null && value != null && old != value && key != null) {
-                String full = ensureNamespaced(String.valueOf(key));
-                Object original = REPLACED_BY.getOrDefault(old, old);
-                REPLACED_BY.put(value, original);
-                REPLACEMENT_NAMES.put(value, full);
-                REPLACEMENT_BY_NAME.put(full, value);
-                // a vanilla block or item swapped through the registry (LOTR's fence, leaves and cake, set into Blocks by reflection) stands
-                // for the vanilla one: it places the vanilla block, and the world reads back as it
-                org.kylepitcock.legacyconnector.v1_7_10.bridge.VanillaReplacement.adopt(value, original);
-            }
+            if (old != null && value != null && old != value && key != null) recordSwap(String.valueOf(key), old, value);
             return old;
         }
 
@@ -171,6 +232,16 @@ public class RegistryNamespaced extends RegistrySimple implements Iterable<Objec
     private static boolean WARNED;
 
     public void addObject(int id, String name, Object obj) {
+        // an object put at a name or id another object holds is a swap (1.7.10's addObject wrote both tables), as through putObject
+        Object held = name == null ? null : getObject(name);
+        if (held == null) held = getObjectById(id);
+        if (obj != null && held != null && held != obj) {
+            String at = name != null ? name : nameOfEntry(held);
+            if (at != null) {
+                recordSwap(at, held, obj);
+                return;
+            }
+        }
         // Mods re-register (often vanilla) entries under their own ids; the modern registries are frozen and are
         // filled through GameRegistry, so the write is dropped.
         if (!WARNED) {

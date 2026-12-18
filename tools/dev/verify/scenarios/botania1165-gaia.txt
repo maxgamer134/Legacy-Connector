@@ -1,0 +1,24 @@
+# 1.16.5 Gaia head (Botania + Patchouli + Curios from ATM 6): a 1.16.5 mod's own skull type is drawn through 1.16's static skull render method, which
+# the layer puts back (SkullRenderLegacy1165Mixin), so Botania's injection there draws the head of the viewer (the player's own skin). Run quiet, e.g.
+#   NOPERF=1 SEARCH_EXTRA=H:/legacyconnector-test-mods/<worktree>/test-mods-1165-client VERIFY_CLIENT_DIR=H:/legacyconnector-temp/<worktree>/verify-client \
+#     tools/dev/verify-client.sh botania1165-gaia
+mods: 1.16.5 Botania-1.16.5
+mods: 1.16.5 Patchouli-1.16
+mods: 1.16.5 curios-forge-1.16.5
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+cmd /gamemode creative @s
+wait 40
+cmd /setblock 2 149 0 botania:gaia_head
+cmd /setblock 2 149 2 minecraft:player_head
+look 270 20
+wait 40
+expect botania:gaia_head :: (function(){ var P=Java.type('net.minecraft.core.BlockPos'); return String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new P(2,149,0)).getBlock())); })()
+shot botania1165-gaia-block
+cmd /give @s botania:gaia_head
+slot 0
+wait 20
+shot botania1165-gaia-hand
+logabsent Mixin apply failed
+logabsent Rendering Block Entity
+logabsent Rendering item

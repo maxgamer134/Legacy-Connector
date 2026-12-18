@@ -295,8 +295,10 @@ public abstract class EntityLiving extends EntityLivingBase {
     protected void updateAITasks() {
     }
 
+    /** The mob's AI step; the modern Mob.serverAiStep runs the goal selectors, navigation, the legacy task lists ({@link #mcc$serverAiStep}) and the controls. */
     @Override
     protected void updateEntityActionState() {
+        super.updateEntityActionState();
     }
 
     public int getVerticalFaceSpeed() {

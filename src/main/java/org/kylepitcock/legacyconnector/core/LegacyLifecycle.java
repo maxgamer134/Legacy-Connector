@@ -106,10 +106,12 @@ public final class LegacyLifecycle {
         if (ran || !event.getRegistryKey().location().equals(last)) return;
         ran = true;
         registrationOpen = true;
+        org.kylepitcock.legacyconnector.core.SafeLog.repairAfter("the registry events before legacy mod loading");
         try {
             runLoading();
         } finally {
             registrationOpen = false;
+            org.kylepitcock.legacyconnector.core.SafeLog.repairAfter("legacy mod loading");
             int orphans = org.kylepitcock.legacyconnector.core.registry.LegacyRegistrar.discardOrphans();
             if (orphans > 0) LOG.warn("Discarded {} legacy registry object(s) that were created but never registered (failed or duplicate registrations)", orphans);
         }
@@ -298,11 +300,13 @@ public final class LegacyLifecycle {
         List<LegacyModRecord> mods = new ArrayList<>(DEFERRED);
         DEFERRED.clear();
         deferredRunning = true;
+        org.kylepitcock.legacyconnector.core.SafeLog.repairAfter("registry handlers before legacy mod loading");
         try {
             phase(mods, "postInit", m -> LegacyMods.platform(m.version).postInit(m));
             phase(mods, "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
         } finally {
             deferredRunning = false;
+            org.kylepitcock.legacyconnector.core.SafeLog.repairAfter("registry handlers before leaving registration");
         }
         LOG.info("Ran the postInit and loadComplete of {} after the native mods' common setup", mods);
     }
@@ -393,10 +397,13 @@ public final class LegacyLifecycle {
             }
             boolean numericIds = mod.version.equals("1.6.4") || mod.version.equals("1.5.2") || mod.version.equals("1.4.7");
             String previousIds = numericIds ? legacyconnector.v1_6_4.net.minecraft.util.Ids.enter(mod.version, mod.mainClass == null ? null : mod.mainClass.getClassLoader(), mod.mainClass) : null;
+            org.kylepitcock.legacyconnector.core.SafeLog.repairAfter("the code before " + mod.legacyId + "'s " + name);
             try {
                 if (mod.mainClass != null) thread.setContextClassLoader(mod.mainClass.getClassLoader());
                 phase.run(mod);
             } catch (Throwable t) {
+                // the failure must be logged: a mod that broke log4j's state on this thread would make that log call throw out of the phase
+                org.kylepitcock.legacyconnector.core.SafeLog.repairAfter(mod.legacyId + " (" + name + ")");
                 String clash = foreignApiMismatch(mod, name, t);
                 if (clash != null) {
                     // The mod's integration code called the API of ANOTHER legacy mod in a shape that mod's loaded version does not have (a 1.6.4 mod
@@ -424,6 +431,7 @@ public final class LegacyLifecycle {
                 org.kylepitcock.legacyconnector.api.internal.AddonHost.modFailed(mod, name);
                 if ("b1.7.3".equals(mod.version)) org.kylepitcock.legacyconnector.vb1_7_3.dimension.DimensionRegistrationsB173.removeOwner(mod);
             } finally {
+                org.kylepitcock.legacyconnector.core.SafeLog.repairAfter(mod.legacyId + " (" + name + ")");
                 if (numericIds) legacyconnector.v1_6_4.net.minecraft.util.Ids.leave(previousIds);
                 thread.setContextClassLoader(previous);
                 long ms = (System.nanoTime() - modStart) / 1_000_000;

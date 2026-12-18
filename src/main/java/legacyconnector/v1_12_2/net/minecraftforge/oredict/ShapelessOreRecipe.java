@@ -62,4 +62,14 @@ public class ShapelessOreRecipe extends ShapelessRecipes {
         copy.addProperty("type", "forge:ore_shapeless");
         return (ShapelessOreRecipe) legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getRecipe(copy, context);
     }
+
+    /** 1.11.2's ingredients: stacks, or an ore's stacks as a list. */
+    public legacyconnector.v1_12_2.net.minecraft.util.NonNullList<Object> getInput() {
+        legacyconnector.v1_12_2.net.minecraft.util.NonNullList<Object> out = legacyconnector.v1_12_2.net.minecraft.util.NonNullList.create();
+        for (var ing : getIngredients()) {
+            Object o = ShapedOreRecipe.mcc$legacyInput(ing);
+            if (o != null) out.add(o);
+        }
+        return out;
+    }
 }

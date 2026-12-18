@@ -171,3 +171,10 @@ net/minecraftforge/event/entity/living/MobSpawnEvent$AllowDespawn	net/neoforged/
 # ModLauncher 10's naming service (modlauncher 11 has neither class): the layer's stand-in, so code that names a domain still links
 cpw/mods/modlauncher/api/INameMappingService	legacyconnector/v1_20_1/cpw/mods/modlauncher/api/INameMappingService
 cpw/mods/modlauncher/api/INameMappingService$Domain	legacyconnector/v1_20_1/cpw/mods/modlauncher/api/INameMappingService$Domain
+# ModLauncher 10's checked-exception lambda helpers (spelled so; modlauncher 11 is gone from NeoForge): the layer's copy
+cpw/mods/modlauncher/api/LamdbaExceptionUtils	legacyconnector/v1_20_1/cpw/mods/modlauncher/api/LamdbaExceptionUtils
+cpw/mods/modlauncher/api/LamdbaExceptionUtils$Consumer_WithExceptions	legacyconnector/v1_20_1/cpw/mods/modlauncher/api/LamdbaExceptionUtils$Consumer_WithExceptions
+cpw/mods/modlauncher/api/LamdbaExceptionUtils$BiConsumer_WithExceptions	legacyconnector/v1_20_1/cpw/mods/modlauncher/api/LamdbaExceptionUtils$BiConsumer_WithExceptions
+cpw/mods/modlauncher/api/LamdbaExceptionUtils$Function_WithExceptions	legacyconnector/v1_20_1/cpw/mods/modlauncher/api/LamdbaExceptionUtils$Function_WithExceptions
+cpw/mods/modlauncher/api/LamdbaExceptionUtils$Supplier_WithExceptions	legacyconnector/v1_20_1/cpw/mods/modlauncher/api/LamdbaExceptionUtils$Supplier_WithExceptions
+cpw/mods/modlauncher/api/LamdbaExceptionUtils$Runnable_WithExceptions	legacyconnector/v1_20_1/cpw/mods/modlauncher/api/LamdbaExceptionUtils$Runnable_WithExceptions

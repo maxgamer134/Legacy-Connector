@@ -190,12 +190,33 @@ public final class LiveStacks1122 {
             if (map.isEmpty()) return;
             for (var slots : map.values()) all.addAll(slots.values());
             map.clear();
-            for (Entry e : all) flush(e);
+            for (Entry e : all) {
+                flush(e);
+                keepLive(e);
+            }
+        }
+    }
+
+    /**
+     * A forgotten stack that legacy code may still hold (a container made when its GUI opened keeps {@code player.getHeldItemMainhand()}
+     * and writes its contents into that stack's tag on every later click, as 1.12's slot held that very object) becomes a live view of the
+     * modern stack its slot still holds: later changes to it reach that stack ({@link Stacks1122#flushViews()}) instead of a detached copy.
+     */
+    private static void keepLive(Entry e) {
+        try {
+            var now = e.slot.get();
+            if (now == e.modern && !now.isEmpty() && e.legacy != ItemStack.EMPTY && e.legacy.mcc$backing() == null
+                    && !e.legacy.isEmpty()) e.legacy.mcc$bind(now);
+        } catch (RuntimeException | LinkageError ex) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Stacks").debug("Keeping a legacy stack live failed: {}", ex.toString());
         }
     }
 
     /** Flushes each side at the end of each of its level ticks. */
     public static void register(net.neoforged.bus.api.IEventBus game) {
-        game.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> flushAll(e.getLevel().isClientSide() ? CLIENT : SERVER));
+        game.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> {
+            flushAll(e.getLevel().isClientSide() ? CLIENT : SERVER);
+            Stacks1122.flushViews();
+        });
     }
 }

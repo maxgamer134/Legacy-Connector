@@ -16,13 +16,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Logs the encoded size of the registry packets a joining client receives in the configuration phase. A frame over 2 MiB (21 bits of
- * length) breaks the client's frame decoder ("CorruptedFrameException: length wider than 21-bit", reported when Connectivity on the
- * server let a larger frame through); legacy content grows the biome registry, which carries every biome's feature list.
+ * Logs the encoded size of the registry packets a joining client receives in the configuration phase, and warns when one nears the packet
+ * limit ({@link PacketLimits#MAX_UNCOMPRESSED}, before compression); legacy content grows the biome registry, which carries every biome's
+ * feature list. Frames are not limited by their 21-bit length prefix any more (Varint21FrameDecoderMixin).
  */
 public final class ConfigPacketSizes {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Network");
-    private static final int FRAME_LIMIT = (1 << 21) - 1;
 
     private ConfigPacketSizes() {}
 
@@ -58,9 +57,9 @@ public final class ConfigPacketSizes {
         for (int i = 0; i < Math.min(4, sizes.size()); i++) top.append(i == 0 ? "" : ", ").append(sizes.get(i).name).append(' ').append(sizes.get(i).bytes >> 10).append(" KiB");
         LOG.info("Configuration registry packets: {} registries, {} KiB uncompressed; largest: {}", sizes.size(), total >> 10, top);
         for (Size s : sizes) {
-            if (s.bytes > FRAME_LIMIT / 2) {
-                LOG.warn("The {} registry packet is {} KiB (a network frame holds at most {} KiB): clients may fail to join with \"length wider than 21-bit\"",
-                        s.name, s.bytes >> 10, FRAME_LIMIT >> 10);
+            if (s.bytes > PacketLimits.MAX_UNCOMPRESSED / 2) {
+                LOG.warn("The {} registry packet is {} KiB (a packet may be at most {} KiB before compression): clients may be disconnected while joining",
+                        s.name, s.bytes >> 10, PacketLimits.MAX_UNCOMPRESSED >> 10);
             }
         }
     }

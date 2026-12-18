@@ -29,6 +29,7 @@ public final class ParticleDraw1122 implements ParticleManager.CustomRenderer {
         var viewer = camera == null ? null : EntityBridge1122.wrap(camera);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
+        boolean noDepthWrite = false;
         try {
             int layer = particle.getFXLayer();
             if (layer == 3) {
@@ -36,10 +37,15 @@ public final class ParticleDraw1122 implements ParticleManager.CustomRenderer {
                 return;
             }
             RenderContext.bindTexture(layer == 1 ? net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS : SHEET);
+            // 1.12 queued a particle that asks shouldDisableDepth apart and drew that queue without writing depth (depthMask false),
+            // so what is drawn behind it later still shows through its transparent parts
+            noDepthWrite = particle.shouldDisableDepth();
+            if (noDepthWrite) com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
             buffer.begin(7, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
             particle.renderParticle(buffer, viewer, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
             tessellator.draw();
         } finally {
+            if (noDepthWrite) com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
             Tessellator.mcc$reset();
         }
     }

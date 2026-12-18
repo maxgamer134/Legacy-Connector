@@ -103,8 +103,10 @@ Pack authors must convert the book, its task and reward definitions, and histori
 When an addon needs original Java classes that a native mod no longer ships, place a personal copy of the original Forge jar in `mods/1.12.2/api/`. If the native mod has a different ID, set `mods.alias.<legacy-id>=<native-id>` in `config/legacyconnector.properties`. The native provider must be installed and side-by-side libraries enabled. Keep the original jar out of the regular mod folders.
 
 A 1.12.2 mod jar whose mod id a native mod of the pack already holds (the same mod, ported: Twilight Forest 1.12.2 beside Twilight Forest
-1.21.1) is moved there by itself (loader `NativeSuccessorApis1122`), since both copies cannot hold one mod id; jars a library bridge
-replaces are left to the bridge, and `mods.nativeApi.exclude = id, id` keeps a jar where it is.
+1.21.1) is not run: it serves its 1.12.2 add-ons as the native mod's API library from where it is (loader `NativeSuccessorApis1122`,
+switch `experimental.nativeApiLibraries`, on by default); the jar is not moved, renamed or written. With the switch `false` both copies are
+left as they are and the log names the clash. Jars a library bridge replaces are left to the bridge, and `mods.nativeApi.exclude = id, id` keeps a jar running as a mod. The 1.12.2 Tinkers' Construct
+and Mantle jars beside Modern Foundry or a modern Mantle also serve in place.
 
 ### Providers that take classes from your own copy (`legacy-classes.txt`)
 
@@ -123,7 +125,8 @@ same name (`v1_12_2/bridge/ApiLibraryHolders1122`, run with every holder pass); 
 `frosted`). A holder typed with the original mod's own class (`BlockTFPortal`) stays null. APIs that rely on the old mod's startup callbacks or register data in an old registry still need an adapter. For example, an original Mantle jar supplies Pulsar classes to Natura beside modern Mantle, while Tinkers material addons are read from the old material registry and written as native data (`FoundryTinkers1122`, see the Tinkers row above).
 
 Twilight Forest 1.12.2 beside Twilight Forest 1.21.1 has such an adapter, for add-ons like Electroblob's Wizardry's Twilight Forest Spell
-Pack (`transform/compat/TwilightForestApi1122`, runtime `compat/twilightforest/TwilightForestNative1122`):
+Pack (`transform/compat/TwilightForestApi1122`, runtime `compat/twilightforest/TwilightForestNative1122`; not with
+`experimental.nativeApiLibraries = false`, where the add-on runs on the original Twilight Forest 1.12.2 jar):
 
 - its proxy is a common proxy whose `spawnParticle` spawns the native particle of the same name on the client;
 - `TFConfig.dimension.dimensionID` is the 1.12 id of the native dimension;
@@ -601,7 +604,7 @@ once started, `1.12.2 advancements loaded by the server: X of N`.
   modern server's.
 - **Not done:** 1.12 `.mcfunction` rewards, `killing_blow` and damage-type conditions, item/entity NBT conditions.
 
-## 1.7.10 achievements
+## 1.7.10 and 1.11.2 achievements
 
 1.7.10 mods' achievements (`new Achievement(...).registerStat()`) and `AchievementPage`s are written to the generated data pack as advancements
 (`Achievements1710`): each page is a tab (a generated root named after the page; achievements of no page, or hung off vanilla ones, are in a
@@ -611,6 +614,10 @@ recorded), so the advancements screen shows what the legacy record says. Earning
 1.7.10's wording: the toast says "Achievement get!" (`AdvancementToastAchievementMixin`) and chat says "%s has just earned the achievement %s"
 (`AdvancementAnnouncementAchievementMixin`, with a fallback text for clients without the layer). The tab roots unlock silently. Vanilla
 achievements earned by legacy code add nothing: the game's own advancements stand for them.
+
+1.11.2 mods (hosted on the 1.12.2 shim, which has the 1.11.2 achievement API: `Achievement`, `AchievementList` with its UPPER_CASE tree,
+`AchievementPage`) go through the same generator and player record (`Achievements1112`, one advancement namespace for both versions); see
+[Legacy 1.11.2](Legacy-1.11.2.md).
 
 ## Possible book bridges
 
@@ -872,6 +879,52 @@ the track (a vanilla rail connecting to it) is written back to the metadata.
 `LegacyEntityRailBlockAdapter` (both `LegacyEntityHost`), forward to it every method the core marks `@HostOverride`. `LegacyBlockAdapter` is the
 interface all of them share (`block()` is the host as a block). The two hosts and `LegacyBlockHostBase` are generated: after changing a
 `@HostOverride` method of the core run `py -3 tools/dev/gen_block_hosts.py` (`LegacyBlockHostsTest` fails until then).
+
+**Registry swaps.** A host is bound to its legacy block, not built into it: 1.7.10 add-ons extended another mod's block by writing their own
+block object (usually an instance of a subclass) into the registry's raw tables, and the game then ran the new object everywhere. Each core
+holds its legacy block and a `LegacyBlockCore.Binding`: what that block's class overrides (harvest, ray trace, bounds, collision, light,
+explosions, ...) and the shapes cached from it, immutable and replaced in one write. `LegacyBlockCore` keeps the cores of each legacy block
+(base, flattened members, deepslate twin). A write that puts another object at a name or id one already holds is a swap: the id map's
+object -> id and id -> object tables (`ObjectIntIdentityMap.field_148749_a`, `field_148748_b`), the registry's object -> name view
+(`RegistryNamespaced.field_148758_b`, `forcePut` included), `putObject` and `addObject` over an existing name. `RegistryNamespaced.recordSwap`
+then calls `BlockBridge.adoptModBlock`, which rebinds every core of the original (a new `Binding` read from the replacement's class, cached
+shapes and answers dropped), points the name, id, modern-block, per-state and lookup-slot tables at the replacement, makes the original's item
+block place it (`ItemBridge.adoptBlock`) and writes what the replacement's constructor set (hardness, sound, light, ...) into the modern block;
+after the registries are frozen (add-ons swap in postInit) it also rebuilds the states' shape caches. The modern block, its states, its id
+and its item stay the same, so worlds are unaffected. A replacement of an unrelated class is adopted the same way; what the modern block's kind
+fixed at registration stays (a tile entity on a host without block entities, a rail, the material's properties) and is logged with the swap.
+A replacement that registered a modern block of its own stays a name/id alias. The log line names the block, both classes and the mod that
+swapped (`RegistrySwapRebindTest`; the fixture add-on `LegacyTestSwap` swaps `LegacyTest:machine` in postInit).
+
+**Swaps of the numeric-id versions (1.2.5 to 1.6.4).** These mods replaced a block through `Block.blocksList`: they cleared the id
+(`blocksList[id] = null`) and constructed their own block on it (Timber's logs, ChiselRetro's carvable stone; an offline scan of the 1.2.5 to 1.6.4
+corpora found only this form in mods), more rarely they stored a block object there. The id table (`Ids`) sees the first at the replacement's id
+claim and the second when it compares `blocksList` with itself (`Ids.reconcileBlocks`, after postInit), and reports both to `BlockSwaps164`. The
+replacement takes the replaced block's place when its mod registers it (`BlockBridge.register` then registers no block of its own) or, if it is
+never registered, after postInit: a vanilla block lends it its name, id and world reads (`adoptVanilla`), another mod's block its hosts
+(`adoptModBlock`, as above). A block constructed on an id that is taken without being cleared is no replacement (1.6.4 threw; here it moves to a
+free id and the conflict is logged) (`NumericIdBlockSwapTest`).
+
+**Item swaps.** Items are swapped the same way in every version. Each modern item of a legacy item (a variant, an item block, a deepslate ore's
+item) forwards through a `LegacyItemBinding`: the legacy item and what its class overrides (name, rarity, book enchanting, record use), replaced in
+one write. A 1.7.10 write of another item object over a mod's item (the same registry tables and calls as for blocks) and, in 1.2.5 to 1.6.4, an
+item constructed on an id its mod cleared in `Item.itemsList` or stored there (BuildCraft 1.4.7 puts its own ItemBlock in place of the one its
+block got; `Ids.reconcileItems`, `ItemSwaps164`) call `ItemBridge.adoptModItem`: every modern item of the original is rebound, the name, id,
+block and lookup tables answer the replacement, and variants found later run it too. The modern items, their ids and every stack stay. The
+replacement's own properties (stack size, durability, attack and armor modifiers from its `getAttributeModifiers`) become the modern items'
+default components: through `ModifyDefaultComponentsEvent` for a swap while mods load (legacy postInit runs before NeoForge builds them), and
+for a later one (loadComplete, a postInit deferred for native callers, in game) by rebuilding the item's defaults as
+`Item.modifyDefaultComponentsFrom` does (access transformer on `Item.components`). Stacks made before a late swap keep the old defaults in their
+own component map, so the adapters answer stack size and durability from the item's current defaults (`getMaxStackSize`/`getMaxDamage` of
+`IItemExtension`) and `ItemBridge.onAttributeModifiers` (`ItemAttributeModifierEvent`) gives them the current modifiers. One thing stays: whether
+such an old stack wears by damage, which `ItemStack.isDamageableItem` reads from the stack's own map (logged with the swap when it differs). A
+vanilla item replaced on its id stays `VanillaReplacements`' case (its recipes make the replacement) (`ItemSwapRebindTest`, `NumericIdItemSwapTest`).
+
+**Beta 1.7.3.** ModLoader mods replace a block the same two ways through `Block.BLOCKS`. Mods load before the bridge registers anything
+(`BridgeB173.registerAll` runs after `ModsLoaded()`), so the block that holds an id then is the one that becomes the modern block and the replaced
+one is left out (`BridgeB173.holdsItsId`, `BlockSwapB173Test`); a replaced vanilla block stays the vanilla modern block, and mods' reads of the id
+answer the replacement. Constructing on a taken id throws, as in Beta. A replacement made after registration (in game) is not followed; no mod
+in the Beta corpus makes one (SinglePlayerCommands only clears ids at run time).
 
 **Not waterlogged.** `BaseRailBlock` is a `SimpleWaterloggedBlock`, whose methods read a `waterlogged` property that legacy tracks do not have
 (water flowing onto a track threw). The rail hosts answer for it instead: flowing water and dispensed fluids wash the track away and drop it, as

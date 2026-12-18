@@ -68,8 +68,8 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         return false;
     }
 
-    /** Copies the modern model's part placement and flags to the legacy one. */
-    private static void pose(ModelPlayer legacy, PlayerModel<AbstractClientPlayer> modern, AbstractClientPlayer player) {
+    /** Copies the modern model's part placement and flags to the legacy one (also before a worn curio's legacy renderer). */
+    public static void pose(ModelPlayer legacy, PlayerModel<AbstractClientPlayer> modern, AbstractClientPlayer player) {
         copy(modern.head, legacy.bipedHead);
         copy(modern.hat, legacy.bipedHeadwear);
         copy(modern.body, legacy.bipedBody);

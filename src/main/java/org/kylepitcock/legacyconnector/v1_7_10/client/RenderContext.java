@@ -112,6 +112,8 @@ public final class RenderContext {
         int lineBufferProgram;
         /** glLineWidth as the mod last set it, 0 if it set none. */
         float lineWidth;
+        /** glPointSize, in window pixels (GL_POINTS draw as squares that wide, see LegacyVertices.Points). */
+        float pointSize = 1.0F;
         final Deque<Frame> frames = new ArrayDeque<>();
         final Deque<GuiMatrices> guiMatrices = new ArrayDeque<>();
         Capture capture;
@@ -197,6 +199,10 @@ public final class RenderContext {
         final float[][] texGenEyePlane = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}};
         int texGenMask;
         boolean texGenSub;
+        /** User clip planes (glClipPlane) in eye space, and which of GL_CLIP_PLANE0..5 are on; {@link #clip} is the render types' view of both. */
+        final float[][] clipPlanes = new float[6][4];
+        int clipMask;
+        LegacyFixedFunction.Clip clip;
         /** The projective texture coordinates of the quads being emitted, while geometryBuffer picks their type (see LegacyFixedFunction.TexProj). */
         LegacyFixedFunction.TexProj texProj;
         /** The legacy projection while legacy code has replaced the modern one; null while it has not. */
@@ -726,6 +732,46 @@ public final class RenderContext {
         return true;
     }
 
+    /**
+     * glClipPlane: the plane (a, b, c, d) in the coordinates of the current model-view, kept in eye space as GL does (multiplied by the inverse
+     * of the model-view at the call), so later matrix changes do not move it. Drawn by the fixed-function programs (LegacyFixedFunction.Clip).
+     */
+    public static void mcc$clipPlane(int index, double a, double b, double c, double d) {
+        if (index < 0 || index >= 6) return;
+        State s = st();
+        PoseStack p = pose();
+        org.joml.Matrix4f m = p == null ? new org.joml.Matrix4f() : new org.joml.Matrix4f(p.last().pose());
+        if (p != null && s.projection == null && RenderSystem.isOnRenderThread()) m.mulLocal(RenderSystem.getModelViewMatrix());
+        org.joml.Vector4f plane = new org.joml.Vector4f((float) a, (float) b, (float) c, (float) d);
+        if (Math.abs(m.determinant()) > 1e-20) m.invert().transformTranspose(plane);
+        float[] dst = s.clipPlanes[index];
+        if (dst[0] == plane.x && dst[1] == plane.y && dst[2] == plane.z && dst[3] == plane.w) return;
+        dst[0] = plane.x;
+        dst[1] = plane.y;
+        dst[2] = plane.z;
+        dst[3] = plane.w;
+        if ((s.clipMask & (1 << index)) != 0) clipChanged(s);
+    }
+
+    /** glEnable / glDisable of GL_CLIP_PLANE0..5. */
+    public static void mcc$clipEnable(int index, boolean on) {
+        State s = st();
+        int mask = on ? s.clipMask | (1 << index) : s.clipMask & ~(1 << index);
+        if (mask == s.clipMask) return;
+        s.clipMask = mask;
+        clipChanged(s);
+    }
+
+    public static boolean mcc$clipEnabled(int index) {
+        return (st().clipMask & (1 << index)) != 0;
+    }
+
+    private static void clipChanged(State s) {
+        s.clip = s.clipMask == 0 ? null : new LegacyFixedFunction.Clip(s.clipPlanes, s.clipMask);
+        s.drawBuffer = null; // the next quads pick their type again: it carries the planes
+        if (gui(s) != null) flushBatch(s);
+    }
+
     public static void readModelView(java.nio.FloatBuffer out) {
         PoseStack p = pose();
         if (p == null) return;
@@ -787,7 +833,9 @@ public final class RenderContext {
     private static MultiBufferSource buffers(State s) {
         Frame f = s.frames.peek();
         if (f != null) return f.buffers;
-        return Minecraft.getInstance().renderBuffers().bufferSource();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.renderBuffers() == null) return null;
+        return mc.renderBuffers().bufferSource();
     }
 
     public static int light() {
@@ -1257,6 +1305,14 @@ public final class RenderContext {
         return blendRgb(st().blendDst);
     }
 
+    public static void setPointSize(float size) {
+        if (size > 0.0F) st().pointSize = size;
+    }
+
+    public static float pointSize() {
+        return st().pointSize;
+    }
+
     public static void setLineWidth(float width) {
         st().lineWidth = width;
         if (RenderSystem.isOnRenderThread()) RenderSystem.lineWidth(width);
@@ -1605,7 +1661,7 @@ public final class RenderContext {
     private static RenderType skyStated(State s, RenderType base) {
         RenderType type = statedState(s, base, true), programmed = programmed(s, type);
         if (programmed != type) return programmed;
-        return LegacyFixedFunction.applySky(type, s.alphaTest, s.alphaFunc, s.alphaRef, s.fog, s.texProj);
+        return LegacyFixedFunction.applySky(type, s.alphaTest, s.alphaFunc, s.alphaRef, s.fog, s.texProj, s.clip);
     }
 
     /**
@@ -1615,7 +1671,7 @@ public final class RenderContext {
     private static RenderType stated(State s, RenderType base, LegacyFixedFunction.Kind kind) {
         RenderType type = statedState(s, base, true), programmed = programmed(s, type);
         if (programmed != type) return programmed;
-        return LegacyFixedFunction.apply(type, kind, gui(s) == null, s.alphaTest, s.alphaFunc, s.alphaRef, s.fog, s.texProj);
+        return LegacyFixedFunction.apply(type, kind, gui(s) == null, s.alphaTest, s.alphaFunc, s.alphaRef, s.fog, s.texProj, s.clip);
     }
 
     /**
@@ -1964,6 +2020,9 @@ public final class RenderContext {
         s.flat = false;
         s.provoking = 3;
         if (RenderSystem.isOnRenderThread()) LegacyFog.resetWorld();
+        s.clipMask = 0;
+        s.clip = null;
+        s.pointSize = 1.0F;
         s.attribs.clear();
     }
 
@@ -1974,10 +2033,10 @@ public final class RenderContext {
     private record Attribs(int mask, boolean texture2d, boolean blend, int blendSrc, int blendDst, boolean legacyDepthTest,
             boolean depthTest, int depthFunc, boolean depthWrite, int colorWrite, boolean lighting, boolean alphaTest, int alphaFunc, float alphaRef, float r, float g, float b, float a,
             int activeUnit, boolean lightmap, ResourceLocation texture, String sheet, boolean fog, boolean cull, int cullFace, int frontFace, boolean flat,
-            boolean scissor, int[] scissorBox, int[] viewport) {}
+            boolean scissor, int[] scissorBox, int[] viewport, int clipMask, float[][] clipPlanes) {}
 
     private static final int GL_CURRENT_BIT = 0x1, GL_POLYGON_BIT = 0x8, GL_FOG_BIT = 0x80, GL_LIGHTING_BIT = 0x40, GL_DEPTH_BUFFER_BIT = 0x100, GL_ENABLE_BIT = 0x2000,
-            GL_COLOR_BUFFER_BIT = 0x4000, GL_TEXTURE_BIT = 0x40000, GL_SCISSOR_BIT = 0x80000, GL_VIEWPORT_BIT = 0x800;
+            GL_COLOR_BUFFER_BIT = 0x4000, GL_TEXTURE_BIT = 0x40000, GL_SCISSOR_BIT = 0x80000, GL_VIEWPORT_BIT = 0x800, GL_TRANSFORM_BIT = 0x1000;
 
     public static void pushAttrib(int mask) {
         State s = st();
@@ -1990,7 +2049,15 @@ public final class RenderContext {
                 // and only on the render thread (the one with a GL context)
                 gl && (mask & (GL_ENABLE_BIT | GL_SCISSOR_BIT)) != 0 && org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST),
                 gl && (mask & GL_SCISSOR_BIT) != 0 ? scissorBox() : null,
-                gl && (mask & GL_VIEWPORT_BIT) != 0 ? viewport() : null));
+                gl && (mask & GL_VIEWPORT_BIT) != 0 ? viewport() : null,
+                // user clip planes: their enables are GL_ENABLE_BIT and GL_TRANSFORM_BIT state, the planes GL_TRANSFORM_BIT state
+                s.clipMask, (mask & GL_TRANSFORM_BIT) != 0 ? copyPlanes(s.clipPlanes) : null));
+    }
+
+    private static float[][] copyPlanes(float[][] planes) {
+        float[][] copy = new float[planes.length][];
+        for (int i = 0; i < planes.length; i++) copy[i] = planes[i].clone();
+        return copy;
     }
 
     private static int[] viewport() {
@@ -2040,6 +2107,17 @@ public final class RenderContext {
             if (s.frontFace() != st.frontFace) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glFrontFace(s.frontFace());
         }
         if ((m & GL_LIGHTING_BIT) != 0) st.flat = s.flat(); // glShadeModel
+        if ((m & (GL_ENABLE_BIT | GL_TRANSFORM_BIT)) != 0) {
+            boolean changed = st.clipMask != s.clipMask();
+            if (s.clipPlanes() != null) {
+                for (int i = 0; i < 6; i++) {
+                    if (!java.util.Arrays.equals(st.clipPlanes[i], s.clipPlanes()[i])) changed = true;
+                    System.arraycopy(s.clipPlanes()[i], 0, st.clipPlanes[i], 0, 4);
+                }
+            }
+            st.clipMask = s.clipMask();
+            if (changed) clipChanged(st);
+        }
         if ((m & (GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT)) != 0) enable(3008, s.alphaTest()); // GL_ALPHA_TEST
         if ((m & GL_COLOR_BUFFER_BIT) != 0) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glAlphaFunc(s.alphaFunc(), s.alphaRef());
         if ((m & GL_COLOR_BUFFER_BIT) != 0) {
@@ -2155,7 +2233,7 @@ public final class RenderContext {
     private static RenderType fixed(State s, RenderType type, LegacyFixedFunction.Kind kind) {
         RenderType programmed = programmed(s, type);
         if (programmed != type) return programmed;
-        return LegacyFixedFunction.apply(type, kind, gui(s) == null, s.alphaTest, s.alphaFunc, s.alphaRef, s.fog);
+        return LegacyFixedFunction.apply(type, kind, gui(s) == null, s.alphaTest, s.alphaFunc, s.alphaRef, s.fog, s.clip);
     }
 
     /**

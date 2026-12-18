@@ -104,6 +104,17 @@ public final class Tabs1192 {
         return item instanceof Category c ? c.legacyconnector$category() : ITEM_TABS.get(item);
     }
 
+    /** {@code item.category = tab} (a 1.16 mod's registry helper wrote the field): the tab the item is listed in, as if its properties had named it. */
+    public static void setItemCategory(Item item, @Nullable LegacyCreativeModeTab1192 tab) {
+        if (tab != null) {
+            anyTab = true;
+            hook();
+        }
+        if (item instanceof Category c) c.legacyconnector$setCategory(tab);
+        else if (tab != null) ITEM_TABS.put(item, tab);
+        else ITEM_TABS.remove(item);
+    }
+
     /** Forge's {@code IForgeItem.getCreativeTabs()} default: the item's category, if it has one. */
     public static Collection<LegacyCreativeModeTab1192> getCreativeTabs(Item item) {
         LegacyCreativeModeTab1192 tab = getItemCategory(item);
@@ -139,21 +150,35 @@ public final class Tabs1192 {
 
     private static final Map<Class<?>, Overrides> OVERRIDES = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Optional<Method>> BLOCK_FILL = new ConcurrentHashMap<>();
+    private static final java.util.Set<Class<?>> UNLISTABLE = ConcurrentHashMap.newKeySet();
 
     private static Overrides overrides(Class<?> c) {
-        return OVERRIDES.computeIfAbsent(c, k -> new Overrides(find(k, "fillItemCategory", 2), find(k, "allowedIn", 1), find(k, "getCreativeTabs", 0)));
+        return OVERRIDES.computeIfAbsent(c, k -> {
+            Method allowed = find(k, "allowedIn", 1);
+            if (allowed == null) allowed = find(k, "allowdedIn", 1);
+            return new Overrides(find(k, "fillItemCategory", 2), allowed, find(k, "getCreativeTabs", 0));
+        });
     }
 
     /** The method a mod class (not Minecraft's) declares with that name and the old tab signature, nearest first. */
     @Nullable
     static Method find(Class<?> c, String name, int params) {
         for (Class<?> k = c; k != null && k != Item.class && k != Block.class && k != Object.class; k = k.getSuperclass()) {
-            for (Method m : k.getDeclaredMethods()) {
+            Method[] declared;
+            try {
+                declared = k.getDeclaredMethods();
+            } catch (RuntimeException | LinkageError e) {
+                // a class with a client-only method (an item colour handler) cannot list its methods on a dedicated server: the dist cleaner refuses
+                // the client class its signature names. That class's own overrides are not found; its superclasses still are.
+                if (UNLISTABLE.add(k)) LOG.debug("1.19.2 creative tabs: cannot list the methods of {}: {}", k.getName(), e.toString());
+                continue;
+            }
+            for (Method m : declared) {
                 if (!m.getName().equals(name) || m.getParameterCount() != params || m.isBridge()) continue;
                 Class<?>[] p = m.getParameterTypes();
                 boolean ok = switch (name) {
                     case "fillItemCategory" -> p[0].getName().equals(TAB) && p[1] == NonNullList.class;
-                    case "allowedIn" -> p[0].getName().equals(TAB) && m.getReturnType() == boolean.class;
+                    case "allowedIn", "allowdedIn" -> p[0].getName().equals(TAB) && m.getReturnType() == boolean.class;
                     default -> Collection.class.isAssignableFrom(m.getReturnType());
                 };
                 if (!ok) continue;
@@ -361,5 +386,56 @@ public final class Tabs1192 {
                 if (!event.getParentEntries().contains(s) && !event.getSearchEntries().contains(s)) event.accept(s);
             }
         }
+        LegacyCreativeModeTab1192 vanilla = null;
+        for (LegacyCreativeModeTab1192 t : sources) if (t instanceof LegacyCreativeModeTab1192.Vanilla) { vanilla = t; break; }
+        if (vanilla != null) putBackFills(event, vanilla);
+    }
+
+    private static final Map<Class<?>, Optional<Method>> PUT_BACK_FILL = new ConcurrentHashMap<>();
+
+    /**
+     * Minecraft item classes whose 1.19.2 {@code fillItemCategory} the layer put back for legacy injections ({@code LegacyEnchantedBookFillMixin}): the
+     * stacks 1.21.1 lists for such an item in this tab go through it, as 1.19.2 built the tab; what the injections remove leaves the tab, what they add
+     * joins it.
+     */
+    static void putBackFills(BuildCreativeModeTabContentsEvent event, LegacyCreativeModeTab1192 tab) {
+        Map<Item, List<ItemStack>> byItem = new java.util.LinkedHashMap<>();
+        java.util.Set<ItemStack> all = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (var entries : List.of(event.getParentEntries(), event.getSearchEntries())) {
+            for (ItemStack s : entries) {
+                if (putBackFill(s.getItem().getClass()) == null || !all.add(s)) continue;
+                byItem.computeIfAbsent(s.getItem(), k -> new ArrayList<>()).add(s);
+            }
+        }
+        for (Map.Entry<Item, List<ItemStack>> e : byItem.entrySet()) {
+            NonNullList<ItemStack> list = NonNullList.create();
+            list.addAll(e.getValue());
+            invoke(putBackFill(e.getKey().getClass()), e.getKey(), tab, list);
+            java.util.Set<ItemStack> kept = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            kept.addAll(list);
+            for (ItemStack s : e.getValue()) if (!kept.contains(s)) event.remove(s, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            for (ItemStack s : list) if (!all.contains(s) && !s.isEmpty() && !event.getParentEntries().contains(s)) event.accept(s);
+        }
+    }
+
+    @Nullable
+    private static Method putBackFill(Class<?> c) {
+        return PUT_BACK_FILL.computeIfAbsent(c, k -> {
+            for (Class<?> x = k; x != null && x != Item.class; x = x.getSuperclass()) {
+                if (!x.getName().startsWith("net.minecraft.")) continue;
+                for (Method m : x.getDeclaredMethods()) {
+                    if (!m.getName().equals("fillItemCategory") || m.getParameterCount() != 2) continue;
+                    Class<?>[] p = m.getParameterTypes();
+                    if (!p[0].getName().equals(TAB) || p[1] != NonNullList.class) continue;
+                    try {
+                        m.setAccessible(true);
+                        return Optional.of(m);
+                    } catch (RuntimeException ex) {
+                        return Optional.empty();
+                    }
+                }
+            }
+            return Optional.empty();
+        }).orElse(null);
     }
 }

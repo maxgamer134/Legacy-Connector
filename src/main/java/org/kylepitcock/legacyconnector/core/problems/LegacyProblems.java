@@ -67,8 +67,10 @@ public final class LegacyProblems {
         SHADER_FALLBACK("shader_fallback", "shader replaced so that the resource reload completes"),
         LOAD_FAILURE("load_failure", "error while loading attributed to the mod (left out on the next launch; remove it or install what it needs)"),
         RUNTIME_ERROR("runtime_error", "exception thrown in the mod's code (the mod is kept; report it if it repeats)"),
+        MIXIN_DROPPED("mixin_dropped", "mixin injection or class dropped at translation (its 1.21.1 target is gone or changed shape; that part of the mod does nothing)"),
         STAND_IN("stand_in", "registry entry kept only as a plain stand-in (its block, item or effect does nothing in game)"),
-        LATE_REGISTRATION("late_registration", "registered after the registries closed (its postInit ran after native mods' common setup) and left out");
+        LATE_REGISTRATION("late_registration", "registered after the registries closed (its postInit ran after native mods' common setup) and left out"),
+        WORKAROUND("workaround", "done another way than the original (works, but not exactly as the mod did it)");
 
         public final String key;
         public final String label;

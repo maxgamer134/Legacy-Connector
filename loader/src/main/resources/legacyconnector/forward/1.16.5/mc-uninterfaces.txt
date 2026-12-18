@@ -1,0 +1,6 @@
+# Interfaces of 1.16.5 that are classes from 1.17 on: calls on them get invokevirtual (StageInterfaces.applyClasses). Host names (stand-ins included).
+# IChunk: an interface until 1.17 made ChunkAccess an abstract class (a chunk load listener calling getPos/getStatus on it)
+net/minecraft/world/level/chunk/ChunkAccess
+net/minecraft/server/packs/resources/ReloadableResourceManager
+# ITagCollectionSupplier (TagContainer) was an interface; 1.17's TagContainer is a class, and so is its stand-in
+org/kylepitcock/legacyconnector/v1_17_1/migrate/TagContainer1171

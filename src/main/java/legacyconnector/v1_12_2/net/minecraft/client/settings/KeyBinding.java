@@ -134,6 +134,15 @@ public class KeyBinding implements Comparable<KeyBinding> {
         return candidate;
     }
 
+    /** 1.12's private release: the binding is up and its pending presses are dropped (mods call it by reflection to swallow a key). */
+    private void unpressKey() {
+        if (!(modern instanceof net.minecraft.client.KeyMapping m)) return;
+        m.setDown(false);
+        for (int i = 0; i < 1000 && m.consumeClick(); i++) {
+            // drain the click count
+        }
+    }
+
     private net.minecraft.client.KeyMapping mapping() {
         return (net.minecraft.client.KeyMapping) modern;
     }

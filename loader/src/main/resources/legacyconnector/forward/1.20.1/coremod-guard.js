@@ -3,6 +3,9 @@
 // A patch that loads a local by its slot number (new VarInsnNode(ALOAD, 2)) and hands it to its own hook was written against the 1.20.1 method; in
 // 1.21.1 the same slot often holds a different type (ItemStack NBT became data components) and the patched game class fails verification, which stops
 // the game before any mod loads. Such a patch is undone here and logged; every other patch runs as written.
+// A patch that inserts a call to a mod's own hook names the hook's 1.20.1 parameter types; where the layer gave a 1.20.1 game class a stand-in in
+// translated code (Enchantment is LegacyEnchantment there), the translated hook takes the stand-in. Handed a stand-in value (the patched class is
+// translated code), the call takes the stand-in too; handed anything else (a 1.21.1 game class), the call cannot link and the patch is undone.
 (function () {
     var LC_Op = Java.type('org.objectweb.asm.Opcodes');
     var LC_Type = Java.type('org.objectweb.asm.Type');
@@ -10,6 +13,7 @@
     var LC_Identity = Java.type('java.util.IdentityHashMap');
     var LC_ArrayList = Java.type('java.util.ArrayList');
     var LC_SUBTYPES = __LC_SUBTYPES__;
+    var LC_RENAMES = __LC_RENAMES__;
 
     function real(i) { while (i != null && i.getOpcode() < 0) i = i.getNext(); return i; }
     function realBack(i) { while (i != null && i.getOpcode() < 0) i = i.getPrevious(); return i; }
@@ -74,6 +78,40 @@
         return null;
     }
 
+    // the 1.20.1 game class with a stand-in that a descriptor names, or null
+    function renamedIn(desc) {
+        for (var r in LC_RENAMES) if (String(desc).indexOf('L' + r + ';') >= 0) return r;
+        return null;
+    }
+
+    // the type the value-producing instruction at or before p leaves on the stack, or null
+    function valueType(m, owner, p, old) {
+        p = realBack(p);
+        if (p == null) return null;
+        if (p.getOpcode() == LC_Op.ALOAD) return slotType(m, owner, p['var'], old);
+        return produced(p);
+    }
+
+    function callMisfit(m, owner, old) {
+        for (var i = m.instructions.getFirst(); i != null; i = i.getNext()) {
+            if (old.containsKey(i) || !isInvoke(i.getOpcode()) || vanilla(i.owner)) continue;
+            var r = renamedIn(i.desc);
+            if (r == null) continue;
+            var stand = LC_RENAMES[r];
+            var args = LC_Type.getArgumentTypes(i.desc);
+            var tag = 'L' + r + ';';
+            var once = String(i.desc).split(tag).length == 2;
+            var have = once && args.length > 0 && String(objectName(args[args.length - 1])) == r ? valueType(m, owner, i.getPrevious(), old) : null;
+            if (have != null && String(have) == stand) {
+                i.desc = String(i.desc).split(tag).join('L' + stand + ';');
+                continue;
+            }
+            return 'it calls ' + i.owner + '.' + i.name + i.desc + ' with the 1.20.1 ' + r + ', which translated code knows as ' + stand
+                    + (have == null ? '' : ' (the value there is a ' + have + ')');
+        }
+        return null;
+    }
+
     function seen(m) {
         var s = new LC_Identity();
         for (var i = m.instructions.getFirst(); i != null; i = i.getNext()) s.put(i, true);
@@ -101,6 +139,7 @@
             var out = fn(m);
             var node = out == null ? m : out;
             var why = misfit(node, owner, old);
+            if (why == null) why = callMisfit(node, owner, old);
             if (why == null) return out;
             warn(name, why);
             return before;
@@ -119,6 +158,7 @@
                 var idx = node.methods.indexOf(methods[k]);
                 if (idx < 0) continue;
                 var why = misfit(methods[k], node.name, olds[k]);
+                if (why == null) why = callMisfit(methods[k], node.name, olds[k]);
                 if (why == null) continue;
                 warn(name, why);
                 node.methods.set(idx, befores[k]);

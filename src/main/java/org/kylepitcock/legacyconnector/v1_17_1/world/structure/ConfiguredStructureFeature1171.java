@@ -20,16 +20,25 @@ import java.util.Map;
  * there ({@link Structures1171}).
  */
 public class ConfiguredStructureFeature1171<C extends FeatureConfiguration> extends ConfiguredStructureFeature1182<C> {
+    /**
+     * 1.16's and 1.17's {@code feature} field, typed as the 1.17 feature (a mod reads {@code configured.feature} as one); it hides
+     * {@link ConfiguredStructureFeature1182#feature}, the same object typed as 1.18.2's feature.
+     */
+    @SuppressWarnings("hiding")
+    public final StructureFeature1171<C> feature;
+
     public ConfiguredStructureFeature1171(StructureFeature1171<C> feature, C config) {
         super(feature, config, HolderSet.direct(), false, Map.of());
+        this.feature = feature;
     }
 
     ConfiguredStructureFeature1171(StructureFeature1171<C> feature, C config, net.minecraft.world.level.levelgen.structure.Structure.StructureSettings settings) {
         super(feature, config, settings);
+        this.feature = feature;
     }
 
     private StructureFeature1171<?> feature1171() {
-        return (StructureFeature1171<?>) feature;
+        return feature;
     }
 
     /** The biomes mods added the structure to while biomes loaded (1.17's {@code BiomeLoadingEvent}), once that ran. */

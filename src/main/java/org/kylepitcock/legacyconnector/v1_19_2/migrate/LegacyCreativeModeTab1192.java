@@ -48,8 +48,9 @@ public abstract class LegacyCreativeModeTab1192 {
     public static final LegacyCreativeModeTab1192 TAB_INVENTORY = new Vanilla(11, "inventory", CreativeModeTabs.INVENTORY, () -> new ItemStack(Items.CHEST))
             .setBackgroundSuffix("inventory.png").hideScroll().hideTitle();
 
-    private final int id;
-    private final String langId;
+    /** Public and not final: legacy access transformers widen vanilla's {@code CreativeModeTab.id} and {@code langId}, and mods read them directly. */
+    public int id;
+    public String langId;
     private final Component displayName;
     private String recipeFolderName;
     private String backgroundSuffix = "items.png";
@@ -100,6 +101,44 @@ public abstract class LegacyCreativeModeTab1192 {
 
     public int getId() {
         return id;
+    }
+
+    /**
+     * {@code CreativeModeInventoryScreen.getSelectedTab()}: 1.19.2 answered the selected tab's id, which mods compare with their own tab's
+     * {@link #getId()}. The id of the legacy tab that is the selected 1.21.1 tab (a mod's registered tab, or the vanilla tab that took a vanilla tab's
+     * content), else -1 (a tab no legacy mod made).
+     */
+    public static int selectedTabId(net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen screen) {
+        return idOf(selectedModernTab());
+    }
+
+    static int idOf(@Nullable CreativeModeTab selected) {
+        if (selected == null) return -1;
+        LegacyCreativeModeTab1192[] tabs = TABS;
+        for (LegacyCreativeModeTab1192 t : tabs) {
+            if (t != null && t.modern == selected) return t.id;
+        }
+        for (LegacyCreativeModeTab1192 t : tabs) {
+            ResourceKey<CreativeModeTab> key = t == null ? null : t.modernKey();
+            if (key != null && net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.get(key) == selected) return t.id;
+        }
+        return -1;
+    }
+
+    private static volatile java.lang.reflect.Field selectedTabField;
+
+    @Nullable
+    private static CreativeModeTab selectedModernTab() {
+        try {
+            if (selectedTabField == null) {
+                java.lang.reflect.Field f = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
+                f.setAccessible(true);
+                selectedTabField = f;
+            }
+            return (CreativeModeTab) selectedTabField.get(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     /** The label the tab was made with ({@code itemGroup.<label>} is its title key). */

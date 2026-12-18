@@ -10,6 +10,7 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Call-site rewrites for Java 8 -> Java 21 behaviour changes that cannot be fixed by renaming a class.
@@ -196,6 +197,11 @@ public final class JavaCompatRedirects {
         staticToStatic("joptsimple/internal/Strings", "join", "(Ljava/util/List;Ljava/lang/String;)Ljava/lang/String;", COMPAT + "LibraryCompat", "joinStrings");
         // Netty 4.1: ChannelPromiseAggregator.add(ChannelPromise...) is inherited from PromiseAggregator.add(Promise...) and returns that type.
         virtualToStatic("io/netty/channel/ChannelPromiseAggregator", "add", "([Lio/netty/channel/ChannelPromise;)Lio/netty/channel/ChannelPromiseAggregator;", COMPAT + "LibraryCompat");
+        // Netty 4.1: ByteBuf.forEachByte/forEachByteDesc take the ByteProcessor that 4.0's ByteBufProcessor now extends (Minecraft 1.7.10 to 1.11 shipped 4.0).
+        for (String name : new String[] {"forEachByte", "forEachByteDesc"}) {
+            virtualToStatic("io/netty/buffer/ByteBuf", name, "(Lio/netty/buffer/ByteBufProcessor;)I", COMPAT + "LibraryCompat");
+            virtualToStatic("io/netty/buffer/ByteBuf", name, "(IILio/netty/buffer/ByteBufProcessor;)I", COMPAT + "LibraryCompat");
+        }
         // LWJGL 2 -> 3: typed-buffer overloads got explicit suffixes (glUniform1(int, FloatBuffer) -> glUniform1fv).
         String gl20 = "org/lwjgl/opengl/GL20";
         staticToStatic(gl20, "glGetShader", "(IILjava/nio/IntBuffer;)V", COMPAT + "GlCompat", "glGetShaderiv");
@@ -640,7 +646,53 @@ public final class JavaCompatRedirects {
      */
     private static int addFilterLifeCycle(ClassNode node) {
         if ((node.access & Opcodes.ACC_INTERFACE) != 0 || node.interfaces == null || !node.interfaces.contains(LOG4J_FILTER)) return 0;
-        for (MethodNode m : node.methods) if (m.name.equals("stop") && m.desc.equals("()V")) return 0;
+        int added = addFilterArities(node);
+        for (MethodNode m : node.methods) if (m.name.equals("stop") && m.desc.equals("()V")) return added;
+        return added + addLifeCycleMethods(node);
+    }
+
+    private static final String FILTER_HEAD = "(Lorg/apache/logging/log4j/core/Logger;Lorg/apache/logging/log4j/Level;Lorg/apache/logging/log4j/Marker;"
+            + "Ljava/lang/String;";
+    private static final String FILTER_RESULT = ")Lorg/apache/logging/log4j/core/Filter$Result;";
+
+    /**
+     * log4j 2.6 added {@code filter(logger, level, marker, message, p0 .. p9)} overloads with one to ten parameters, which a logger calls for a
+     * parameterized message instead of the varargs one; a beta9 filter has only {@code filter(..., String, Object...)} (DragonAPI's log
+     * filters: an AbstractMethodError on the first such log call). A class that implements Filter itself and has the varargs method gets each
+     * missing overload, packing its parameters into an array for the varargs method.
+     */
+    static int addFilterArities(ClassNode node) {
+        String varargs = FILTER_HEAD + "[Ljava/lang/Object;" + FILTER_RESULT;
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (MethodNode m : node.methods) if (m.name.equals("filter")) have.add(m.desc);
+        if (!have.contains(varargs)) return 0;
+        int added = 0;
+        for (int n = 1; n <= 10; n++) {
+            String desc = FILTER_HEAD + "Ljava/lang/Object;".repeat(n) + FILTER_RESULT;
+            if (have.contains(desc)) continue;
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "filter", desc, null, null);
+            InsnList insns = m.instructions;
+            insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            for (int slot = 1; slot <= 4; slot++) insns.add(new VarInsnNode(Opcodes.ALOAD, slot));
+            insns.add(new org.objectweb.asm.tree.IntInsnNode(Opcodes.BIPUSH, n));
+            insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+            for (int i = 0; i < n; i++) {
+                insns.add(new InsnNode(Opcodes.DUP));
+                insns.add(new org.objectweb.asm.tree.IntInsnNode(Opcodes.BIPUSH, i));
+                insns.add(new VarInsnNode(Opcodes.ALOAD, 5 + i));
+                insns.add(new InsnNode(Opcodes.AASTORE));
+            }
+            insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, node.name, "filter", varargs, false));
+            insns.add(new InsnNode(Opcodes.ARETURN));
+            m.maxStack = 9;
+            m.maxLocals = 5 + n;
+            node.methods.add(m);
+            added++;
+        }
+        return added;
+    }
+
+    private static int addLifeCycleMethods(ClassNode node) {
         for (String[] def : new String[][] {{"initialize", "()V"}, {"start", "()V"}, {"stop", "()V"}}) {
             MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, def[0], def[1], null, null);
             m.instructions.add(new InsnNode(Opcodes.RETURN));

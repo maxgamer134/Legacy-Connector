@@ -61,6 +61,14 @@ public final class EffectIcons1122 {
                 return true; // the icon only: names and durations are drawn separately
             }
 
+            /** 1.12's shouldRenderInvText: false leaves the name and duration out of the inventory's effect panel (true here = drawn, nothing more). */
+            @Override
+            public boolean renderInventoryText(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y,
+                    int blitOffset) {
+                Potion potion = Effects1122.legacy(instance.getEffect().value());
+                return potion != null && !safe(() -> potion.shouldRenderInvText(PotionEffect.mcc$fromModern(instance)), true);
+            }
+
             @Override
             public boolean renderGuiIcon(MobEffectInstance instance, net.minecraft.client.gui.Gui gui, GuiGraphics graphics, int x, int y, float z,
                     float alpha) {

@@ -4,6 +4,17 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /** The client's world ({@code Minecraft.world}): a view over the modern client level. */
 public class WorldClient extends World {
+    /** Phantom: 1.12.2's set of the client world's entities, a copy of {@link #loadedEntityList} (changes to it do not reach the level). */
+    @Deprecated
+    private java.util.Set<legacyconnector.v1_12_2.net.minecraft.entity.Entity> entityList;
+
+    public static java.util.Set<legacyconnector.v1_12_2.net.minecraft.entity.Entity> mcc$get$entityList(WorldClient w) {
+        return new java.util.LinkedHashSet<>(World.mcc$get$loadedEntityList(w));
+    }
+
+    public static void mcc$set$entityList(WorldClient w, java.util.Set<legacyconnector.v1_12_2.net.minecraft.entity.Entity> value) {
+    }
+
     private ChunkProviderClient clientChunkProvider;
 
     public WorldClient(net.minecraft.world.level.Level level) {

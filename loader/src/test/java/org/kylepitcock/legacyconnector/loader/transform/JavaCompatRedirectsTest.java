@@ -356,6 +356,67 @@ class JavaCompatRedirectsTest implements Opcodes {
         assertEquals(methods, n.methods.size());
     }
 
+    /** A beta9 filter with only the varargs {@code filter}: log4j 2.6+ calls the fixed-arity overloads, which now pack their parameters. */
+    @Test
+    void beta9FilterAnswersFixedArityOverloads() throws Exception {
+        String result = "org/apache/logging/log4j/core/Filter$Result";
+        String head = "(Lorg/apache/logging/log4j/core/Logger;Lorg/apache/logging/log4j/Level;Lorg/apache/logging/log4j/Marker;Ljava/lang/String;";
+        ClassNode n = node("t/Beta9Filter");
+        n.interfaces.add("org/apache/logging/log4j/core/Filter");
+        MethodNode init = new MethodNode(ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitVarInsn(ALOAD, 0);
+        init.visitMethodInsn(INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        init.visitInsn(RETURN);
+        init.maxStack = 1;
+        init.maxLocals = 1;
+        n.methods.add(init);
+        // filter(..., String msg, Object... params): DENY when it sees three parameters with the last one "x", NEUTRAL otherwise
+        MethodNode varargs = new MethodNode(ACC_PUBLIC | ACC_VARARGS, "filter", head + "[Ljava/lang/Object;)L" + result + ";", null, null);
+        org.objectweb.asm.Label neutral = new org.objectweb.asm.Label();
+        varargs.visitVarInsn(ALOAD, 5);
+        varargs.visitInsn(ARRAYLENGTH);
+        varargs.visitInsn(ICONST_3);
+        varargs.visitJumpInsn(IF_ICMPNE, neutral);
+        varargs.visitLdcInsn("x");
+        varargs.visitVarInsn(ALOAD, 5);
+        varargs.visitInsn(ICONST_2);
+        varargs.visitInsn(AALOAD);
+        varargs.visitMethodInsn(INVOKEVIRTUAL, "java/lang/Object", "equals", "(Ljava/lang/Object;)Z", false);
+        varargs.visitJumpInsn(IFEQ, neutral);
+        varargs.visitFieldInsn(GETSTATIC, result, "DENY", "L" + result + ";");
+        varargs.visitInsn(ARETURN);
+        varargs.visitLabel(neutral);
+        varargs.visitFieldInsn(GETSTATIC, result, "NEUTRAL", "L" + result + ";");
+        varargs.visitInsn(ARETURN);
+        n.methods.add(varargs);
+        // the fixed-arity overloads (10) and the life cycle (6)
+        assertEquals(16, JavaCompatRedirects.apply(n));
+        assertEquals(0, JavaCompatRedirects.apply(n), "nothing is added twice");
+
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_FRAMES);
+        n.accept(w);
+        byte[] bytes = w.toByteArray();
+        Class<?> c = new ClassLoader(getClass().getClassLoader()) {
+            Class<?> define() {
+                return defineClass("t.Beta9Filter", bytes, 0, bytes.length);
+            }
+        }.define();
+        var filter = (org.apache.logging.log4j.core.Filter) c.getConstructor().newInstance();
+        var level = org.apache.logging.log4j.Level.INFO;
+        assertEquals(org.apache.logging.log4j.core.Filter.Result.DENY, filter.filter(null, level, null, "m", "a", "b", "x"));
+        assertEquals(org.apache.logging.log4j.core.Filter.Result.NEUTRAL, filter.filter(null, level, null, "m", "a", "b", "c"));
+        assertEquals(org.apache.logging.log4j.core.Filter.Result.NEUTRAL, filter.filter(null, level, null, "m", "a"));
+        assertEquals(org.apache.logging.log4j.core.Filter.Result.NEUTRAL,
+                filter.filter(null, level, null, "m", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"));
+    }
+
+    @Test
+    void filterWithoutVarargsMethodGetsNoOverloads() {
+        ClassNode n = node("t/ModernFilter");
+        n.interfaces.add("org/apache/logging/log4j/core/Filter");
+        assertEquals(0, JavaCompatRedirects.addFilterArities(n));
+    }
+
     @Test
     void filterInterfaceItselfIsNotExtended() {
         ClassNode n = node("t/FilterIface");

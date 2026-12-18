@@ -2,7 +2,6 @@
 # hand rows win.
 com/mojang/realmsclient/exception/RealmsServiceException	toString	()Ljava/lang/String;	getMessage	gen
 com/mojang/realmsclient/gui/screens/RealmsBackupInfoScreen	TEXT_UNKNOWN	:Lnet/minecraft/network/chat/Component;	UNKNOWN	gen
-net/minecraft/WorldVersion	getWorldVersion	()I	getProtocolVersion	gen
 net/minecraft/client/GuiMessage	headerSignature	()Lnet/minecraft/network/chat/MessageSignature;	signature	gen
 net/minecraft/client/GuiMessage	headerSignature	:Lnet/minecraft/network/chat/MessageSignature;	signature	gen
 net/minecraft/client/GuiMessageTag	chatFiltered	()Lnet/minecraft/client/GuiMessageTag;	systemSinglePlayer	gen
@@ -131,3 +130,8 @@ net/minecraft/server/packs/PackResources	getName	()Ljava/lang/String;	packId	han
 # 1.19.3 folded the owned-registry lookups into registry/registryOrThrow
 net/minecraft/core/RegistryAccess	ownedRegistryOrThrow	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Registry;	registryOrThrow	hand
 net/minecraft/core/RegistryAccess	ownedRegistry	(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;	registry	hand
+net/minecraft/world/level/pathfinder/BlockPathTypes	DAMAGE_CACTUS	:Lnet/minecraft/world/level/pathfinder/BlockPathTypes;	DAMAGE_OTHER	hand
+net/minecraft/world/level/pathfinder/BlockPathTypes	DANGER_CACTUS	:Lnet/minecraft/world/level/pathfinder/BlockPathTypes;	DANGER_OTHER	hand
+net/minecraft/world/entity/item/ItemEntity	getOwner	()Ljava/util/UUID;	getTarget	hand
+# GameVersion.getWorldVersion() answered the world data version (3120 for 1.19.2), not the protocol: kept, Bridge1192.worldVersion answers it (mc-calls.tsv)
+net/minecraft/WorldVersion	getWorldVersion	()I	getWorldVersion	hand

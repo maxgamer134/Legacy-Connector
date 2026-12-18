@@ -28,6 +28,11 @@ public class NetworkEvent extends Event {
         return () -> context;
     }
 
+    /** Forge 36's login transaction index of a login payload: 1.21.1 has no login payloads, so every event is a play event (-1). */
+    public int getLoginIndex() {
+        return -1;
+    }
+
     /** Forge's event for a custom payload SENT BY THE CLIENT (it reaches the server; Forge names these events after the sender): posted to the listeners of an {@code EventNetworkChannel} with the raw bytes. */
     public static class ClientCustomPayloadEvent extends NetworkEvent {
         public ClientCustomPayloadEvent(Context context) {
@@ -50,9 +55,33 @@ public class NetworkEvent extends Event {
         }
     }
 
+    /**
+     * Forge's login-phase form of {@link ServerCustomPayloadEvent}. 1.21.1 has no custom payloads in the login phase (the configuration phase took that
+     * role), so it is never posted; it exists because handlers test {@code event instanceof ServerCustomPayloadLoginEvent} on every payload.
+     */
+    public static class ServerCustomPayloadLoginEvent extends ServerCustomPayloadEvent {
+        public ServerCustomPayloadLoginEvent(net.minecraft.network.FriendlyByteBuf payload, Context context) {
+            super(payload, context);
+        }
+    }
+
+    /** The login-phase form of {@link ClientCustomPayloadEvent}; never posted (see {@link ServerCustomPayloadLoginEvent}). */
+    public static class ClientCustomPayloadLoginEvent extends ClientCustomPayloadEvent {
+        public ClientCustomPayloadLoginEvent(net.minecraft.network.FriendlyByteBuf payload, Context context) {
+            super(payload, context);
+        }
+    }
+
     public static class GatherLoginPayloadsEvent extends NetworkEvent {
         public GatherLoginPayloadsEvent(Context context) {
             super(context);
+        }
+
+        /**
+         * Forge 36's {@code add(payload, channel, context)}: a login payload to send to the connecting client. 1.21.1 has no login payloads (the
+         * configuration phase took their role) and the event is never posted, so nothing is sent.
+         */
+        public void add(net.minecraft.network.FriendlyByteBuf payload, net.minecraft.resources.ResourceLocation channel, String context) {
         }
     }
 
@@ -91,7 +120,13 @@ public class NetworkEvent extends Event {
         }
 
         public CompletableFuture<Void> enqueueWork(Runnable runnable) {
-            return delegate.enqueueWork(runnable);
+            if (!legacyconnector.v1_20_1.net.minecraftforge.network.simple.SimpleChannel.netTraceOn()) return delegate.enqueueWork(runnable);
+            String queuedOn = Thread.currentThread().getName();
+            return delegate.enqueueWork(() -> {
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/NetTrace").info("work queued on {} runs on {}: {}", queuedOn, Thread.currentThread().getName(),
+                        runnable.getClass().getName());
+                runnable.run();
+            });
         }
 
         public <T> CompletableFuture<T> enqueueWork(Supplier<T> supplier) {

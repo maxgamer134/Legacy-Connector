@@ -41,7 +41,14 @@ public final class SpawnData1122 {
             String name = buf.readUtf();
             if (legacy == null && !name.isEmpty()) {
                 Class<?> cls = Hosts1122.loadLegacyClass(name);
-                if (cls != null) legacy = Hosts1122.construct(cls, host, host.mcc$self().level());
+                if (cls != null) {
+                    // The add-entity packet has already placed this host. Legacy constructors normally
+                    // run before placement, so their initial coordinates must not override the packet.
+                    var entity = host.mcc$self();
+                    var position = entity.position();
+                    legacy = Hosts1122.construct(cls, host, entity.level());
+                    if (!position.equals(entity.position())) entity.setPos(position.x, position.y, position.z);
+                }
             }
         }
         var initialData = buf.readNbt();

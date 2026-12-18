@@ -1,0 +1,9 @@
+# Value types a stage widened to an interface the old class implements: old class, interface (host names). WidenedTypes rewrites the mod's code to the
+# interface where it used the class as a value type; the class stays a super class. 1.19.4: brain tasks are BehaviorControl (GateBehavior, RunOne and
+# BehaviorBuilder's tasks are no Behavior any more).
+net/minecraft/world/entity/ai/behavior/Behavior	net/minecraft/world/entity/ai/behavior/BehaviorControl
+# --- ATM8 client gaps
+# 1.19.2 GuiComponent (the stand-in LegacyGuiComponent): the super class of Screen and every widget in 1.19.2, of none in 1.21.1. A mod method that
+# takes a GuiComponent gets a 1.21.1 screen (Create's AllGuiTextures.render, CyclopsCore GuiHelpers): the value type is Object, instance calls go to
+# GuiComponentCalls1192 (third column), mod HUD classes still extend the stand-in.
+org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyGuiComponent	java/lang/Object	org/kylepitcock/legacyconnector/v1_19_2/migrate/GuiComponentCalls1192

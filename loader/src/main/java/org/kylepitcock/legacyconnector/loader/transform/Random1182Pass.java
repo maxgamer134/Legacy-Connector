@@ -44,6 +44,73 @@ final class Random1182Pass {
 
     private Random1182Pass() {}
 
+    private static final String INJECT = "Lorg/spongepowered/asm/mixin/injection/Inject;";
+    private static final String MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;";
+
+    /**
+     * A mixin into Minecraft classes: an {@code @Inject} handler gets the target's arguments, and a target that took a {@code Random} takes a
+     * {@code RandomSource} since 1.19. The handler (and a method selector that spells the descriptor) take the {@code RandomSource}, and the handler
+     * converts it on entry for its own code. Mixins into a mod's classes keep the mod's signatures.
+     */
+    static int injectHandlers(ClassNode node, Mc1201Hierarchy h) {
+        List<String> targets = mixinTargets(node);
+        if (targets.isEmpty()) return 0;
+        for (String t : targets) if (!h.isMinecraft(t)) return 0;
+        int n = 0;
+        for (MethodNode m : node.methods) {
+            if (!m.desc.contains(RANDOM) || !m.desc.contains("Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo")) continue;
+            org.objectweb.asm.tree.AnnotationNode inject = annotation(m, INJECT);
+            if (inject == null) continue;
+            if (inject.values != null) for (int i = 0; i + 1 < inject.values.size(); i += 2) {
+                if ("method".equals(inject.values.get(i)) && inject.values.get(i + 1) instanceof List<?> l) {
+                    @SuppressWarnings("unchecked") List<Object> list = (List<Object>) l;
+                    for (int k = 0; k < list.size(); k++) if (list.get(k) instanceof String sel) list.set(k, sel.replace(RANDOM, SOURCE));
+                }
+            }
+            Type[] args = Type.getArgumentTypes(m.desc);
+            InsnList head = new InsnList();
+            int slot = (m.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1;
+            for (Type a : args) {
+                if (a.getDescriptor().equals(RANDOM)) {
+                    head.add(new VarInsnNode(Opcodes.ALOAD, slot));
+                    head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "random", TO_RANDOM, false));
+                    head.add(new VarInsnNode(Opcodes.ASTORE, slot));
+                }
+                slot += a.getSize();
+            }
+            m.desc = m.desc.replace(RANDOM, SOURCE);
+            m.signature = null;
+            if (m.instructions != null && m.instructions.size() > 0) m.instructions.insert(head);
+            m.maxStack = Math.max(m.maxStack, 1);
+            n++;
+        }
+        return n;
+    }
+
+    private static List<String> mixinTargets(ClassNode node) {
+        org.objectweb.asm.tree.AnnotationNode mixin = null;
+        for (List<org.objectweb.asm.tree.AnnotationNode> list : java.util.Arrays.asList(node.invisibleAnnotations, node.visibleAnnotations)) {
+            if (list != null) for (org.objectweb.asm.tree.AnnotationNode a : list) if (MIXIN.equals(a.desc)) mixin = a;
+        }
+        List<String> out = new ArrayList<>();
+        if (mixin == null || mixin.values == null) return out;
+        for (int i = 0; i + 1 < mixin.values.size(); i += 2) {
+            if (!(mixin.values.get(i + 1) instanceof List<?> l)) continue;
+            for (Object o : l) {
+                if (o instanceof Type t) out.add(t.getInternalName());
+                else if (o instanceof String str) out.add(str.replace('.', '/'));
+            }
+        }
+        return out;
+    }
+
+    private static org.objectweb.asm.tree.AnnotationNode annotation(MethodNode m, String desc) {
+        for (List<org.objectweb.asm.tree.AnnotationNode> list : java.util.Arrays.asList(m.invisibleAnnotations, m.visibleAnnotations)) {
+            if (list != null) for (org.objectweb.asm.tree.AnnotationNode a : list) if (desc.equals(a.desc)) return a;
+        }
+        return null;
+    }
+
     /** Converts one class; returns the number of calls, field accesses and bridges changed or added. */
     static int apply(ClassNode node, Mc1201Hierarchy h) {
         return apply(node, h, java.util.Set.of());
@@ -54,7 +121,7 @@ final class Random1182Pass {
      * again, {@code ItemStack.hurt}): a call converted to that form reaches the row as if the host declared it.
      */
     static int apply(ClassNode node, Mc1201Hierarchy h, java.util.Set<String> rewritten) {
-        int n = 0;
+        int n = injectHandlers(node, h);
         List<MethodNode> added = new ArrayList<>();
         for (MethodNode m : node.methods) {
             if (m.instructions == null || m.instructions.size() == 0) continue;

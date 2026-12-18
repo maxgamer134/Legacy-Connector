@@ -86,4 +86,17 @@ class LegacyMixinPluginTest {
         assertTrue(LegacyMixinPlugin.declaresDependency(
                 Set.of("fisktag"), Set.of("palladium"), dependencies));
     }
+
+    /** Every dropped injection, injection point and class of a translated jar's mixin-dropped.txt is a problem of its mod; neutralised members are not. */
+    @org.junit.jupiter.api.Test
+    void droppedEntriesAreTheLinesAfterTheSummaryExceptNeutralisedMembers() {
+        String text = "2 mixin injection(s), 0 injection point(s) and 1 mixin class(es) were dropped at translation (...)\n"
+                + "m.A.onCreate createPackForMod return type changed\n"
+                + "m.B.onTick tick gone\n"
+                + "class m/C\n"
+                + "neutralised m.D.x answers a default\n"
+                + "3 member(s)/class(es) mention a class that does not exist at run time (...)\n";
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("m.A.onCreate createPackForMod return type changed", "m.B.onTick tick gone", "class m/C"),
+                LegacyMixinPlugin.droppedEntries(text));
+    }
 }

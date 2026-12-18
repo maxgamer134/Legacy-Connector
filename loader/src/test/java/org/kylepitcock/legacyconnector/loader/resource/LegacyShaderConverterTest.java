@@ -13,6 +13,25 @@ class LegacyShaderConverterTest {
     }
 
     @Test
+    void lowercasesResourceNamesInShaderJson() {
+        var converter = new LegacyResourceConverter();
+        converter.accept("assets/minecraft/shaders/program/bloom2.json", bytes("{\"vertex\": \"bloomVertexBase\", \"fragment\": \"bloom2\", \"samplers\": []}"));
+        converter.accept("assets/example/shaders/post/glow.json", bytes("{\"targets\": [\"Swap\"], \"passes\": [{\"name\": \"Example:Glow\", \"intarget\": \"minecraft:main\", \"outtarget\": \"Swap\","
+                + " \"auxtargets\": [{\"name\": \"Dither\", \"id\": \"Dither\", \"width\": 4, \"height\": 4, \"bilinear\": false}, {\"name\": \"Prev\", \"id\": \"Swap\"}]}]}"));
+        converter.accept("assets/example/shaders/post/plain.json", bytes("{\"passes\": [{\"name\": \"blit\", \"intarget\": \"minecraft:main\", \"outtarget\": \"minecraft:main\"}]}"));
+        Map<String, byte[]> output = converter.finish();
+        String program = new String(output.get("assets/minecraft/shaders/program/bloom2.json"), StandardCharsets.UTF_8);
+        assertTrue(program.contains("\"vertex\":\"bloomvertexbase\""), program);
+        String post = new String(output.get("assets/example/shaders/post/glow.json"), StandardCharsets.UTF_8);
+        assertTrue(post.contains("\"name\":\"example:glow\""), post);
+        assertTrue(post.contains("\"id\":\"dither\""), post); // a texture
+        assertTrue(post.contains("\"id\":\"Swap\"") && post.contains("\"outtarget\":\"Swap\""), post); // target names stay
+        // nothing to lower: the bytes as they were
+        assertArrayEquals(bytes("{\"passes\": [{\"name\": \"blit\", \"intarget\": \"minecraft:main\", \"outtarget\": \"minecraft:main\"}]}"),
+                output.get("assets/example/shaders/post/plain.json"));
+    }
+
+    @Test
     void convertsSupportedFragmentAndVertexShadersDuringResourceConversion() {
         var converter = new LegacyResourceConverter();
         converter.accept("assets/example/shaders/program/cold.fsh", bytes("#version 120\nuniform sampler2D DiffuseSampler;\nvarying vec2 texCoord;\nvoid main() { gl_FragColor = texture2D(DiffuseSampler, texCoord); }\n"));

@@ -85,11 +85,15 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
             if (!level().isClientSide()) discard();
             return;
         }
+        var ticking = legacy;
+        ticking.mcc$beginTick();
         try {
             legacy.onUpdate();
             failedTicks = 0;
         } catch (RuntimeException | LinkageError e) {
             if (Hosts1122.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
+        } finally {
+            ticking.mcc$endTick();
         }
         parts.follow();
         syncData();
@@ -392,6 +396,23 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
     }
 
     @Override
+    public boolean isControlledByLocalInstance() {
+        Boolean here = HostForwards1122.steeredHere(legacy);
+        return here != null ? here : super.isControlledByLocalInstance();
+    }
+
+    @Override
+    public boolean is(net.minecraft.world.entity.Entity other) {
+        return super.is(other) || HostForwards1122.sameEntity(legacy, other);
+    }
+
+    @Override
+    protected boolean canRide(net.minecraft.world.entity.Entity vehicle) {
+        Boolean rides = HostForwards1122.canRide(legacy, vehicle);
+        return rides != null ? rides && super.canRide(vehicle) : super.canRide(vehicle);
+    }
+
+    @Override
     protected boolean canAddPassenger(net.minecraft.world.entity.Entity passenger) {
         Boolean fits = HostForwards1122.canFit(legacy, passenger);
         return fits != null ? fits : super.canAddPassenger(passenger);
@@ -422,6 +443,35 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
     @Override
     public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
         return super.isInvulnerableTo(source) || HostForwards1122.invulnerable(legacy, source);
+    }
+
+    @Override
+    public boolean isAttackable() {
+        Boolean answer = HostForwards1122.attackable(legacy);
+        return answer != null ? answer : super.isAttackable();
+    }
+
+    @Override
+    public boolean ignoreExplosion(net.minecraft.world.level.Explosion explosion) {
+        Boolean answer = HostForwards1122.immuneToExplosions(legacy);
+        return answer != null ? answer : super.ignoreExplosion(explosion);
+    }
+
+    @Override
+    public boolean isInvulnerable() {
+        Boolean answer = HostForwards1122.invulnerableFlag(legacy);
+        return answer != null ? answer : super.isInvulnerable();
+    }
+
+    @Override
+    public net.minecraft.world.level.material.PushReaction getPistonPushReaction() {
+        var answer = HostForwards1122.pushReaction(legacy);
+        return answer != null ? answer : super.getPistonPushReaction();
+    }
+
+    @Override
+    public boolean canCollideWith(net.minecraft.world.entity.Entity other) {
+        return super.canCollideWith(other) || !isPassengerOfSameVehicle(other) && HostForwards1122.collidesWith(legacy, other);
     }
 
     // ------------------------------------------------------------------ Entity hooks the modern movement code reaches

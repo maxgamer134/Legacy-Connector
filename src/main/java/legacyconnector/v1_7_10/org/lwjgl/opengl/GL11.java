@@ -257,6 +257,7 @@ public class GL11 extends GL11Guard {
                 return false;
             default:
                 if (cap >= 0x4000 && cap <= 0x4007) return false; // GL_LIGHT0..7
+                if (cap >= 0x3000 && cap <= 0x3005) return RenderContext.mcc$clipEnabled(cap - 0x3000); // GL_CLIP_PLANE0..5
                 GlNotes.realQuery("glIsEnabled", cap);
                 return GL11Guard.glIsEnabled(cap);
         }
@@ -408,9 +409,23 @@ public class GL11 extends GL11Guard {
         mcc$multMatrix(new org.joml.Matrix4f().setFrustum((float) left, (float) right, (float) bottom, (float) top, (float) zNear, (float) zFar));
     }
 
+    /**
+     * Kept as emulated state, not sent to GL: the layer draws GL_POINTS as squares this many window pixels wide (core-profile points
+     * have no fixed-function size path the modern shaders use).
+     */
+    public static void glPointSize(float size) {
+        if (org.kylepitcock.legacyconnector.client.renderoracle.RenderTrace.on) org.kylepitcock.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glPointSize", size);
+        RenderContext.setPointSize(size);
+    }
+
     public static void glClipPlane(int plane, java.nio.DoubleBuffer equation) {
         if (org.kylepitcock.legacyconnector.client.renderoracle.RenderTrace.on) org.kylepitcock.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glClipPlane", plane, equation);
-        GlNotes.unemulated("glClipPlane");
+        if (equation == null || equation.remaining() < 4 || plane < 0x3000 || plane > 0x3005) return;
+        int p = equation.position();
+        double a = equation.get(p), b = equation.get(p + 1), c = equation.get(p + 2), d = equation.get(p + 3);
+        if (!RenderSystem.isOnRenderThread()) return;
+        if (DisplayLists.recording() && DisplayLists.record(() -> RenderContext.mcc$clipPlane(plane - 0x3000, a, b, c, d))) return;
+        RenderContext.mcc$clipPlane(plane - 0x3000, a, b, c, d);
     }
 
     /** Copies the framebuffer into the texture the mod bound (bindings live in the render context, not in GL: see RenderContext.bindCurrentTextureToGl). */
@@ -761,6 +776,7 @@ public class GL11 extends GL11Guard {
             case 2896 -> org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext.setLighting(on); // GL_LIGHTING
             case 2912 -> org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext.setFog(on); // GL_FOG
             case 0x0C60, 0x0C61, 0x0C62, 0x0C63 -> org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext.mcc$texGenEnable(cap - 0x0C60, on); // GL_TEXTURE_GEN_S..Q
+            case 0x3000, 0x3001, 0x3002, 0x3003, 0x3004, 0x3005 -> RenderContext.mcc$clipEnable(cap - 0x3000, on); // GL_CLIP_PLANE0..5
             default -> {
             }
         }

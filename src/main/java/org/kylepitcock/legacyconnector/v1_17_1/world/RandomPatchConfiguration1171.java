@@ -18,10 +18,14 @@ import java.util.Set;
  * is a stand-in of forward stage A2, run by {@link RandomPatchFeature1171}.
  */
 public class RandomPatchConfiguration1171 implements FeatureConfiguration {
+    /** A whitelist entry: a block id (1.17), or a block state as 1.16 wrote it (its block counts). */
+    private static final Codec<Block> WHITELIST_ENTRY = Codec.either(BuiltInRegistries.BLOCK.byNameCodec(), BlockState.CODEC)
+            .xmap(e -> e.map(b -> b, BlockState::getBlock), com.mojang.datafixers.util.Either::left);
+
     public static final Codec<RandomPatchConfiguration1171> CODEC = RecordCodecBuilder.create(i -> i.group(
             BlockStateProvider.CODEC.fieldOf("state_provider").forGetter(c -> c.stateProvider),
             BlockPlacer1171.CODEC.fieldOf("block_placer").forGetter(c -> c.blockPlacer),
-            BuiltInRegistries.BLOCK.byNameCodec().listOf().fieldOf("whitelist").forGetter(c -> new ArrayList<>(c.whitelist)),
+            WHITELIST_ENTRY.listOf().fieldOf("whitelist").forGetter(c -> new ArrayList<>(c.whitelist)),
             BlockState.CODEC.listOf().fieldOf("blacklist").forGetter(c -> new ArrayList<>(c.blacklist)),
             Codec.INT.fieldOf("tries").orElse(128).forGetter(c -> c.tries),
             Codec.INT.fieldOf("xspread").orElse(7).forGetter(c -> c.xspread),

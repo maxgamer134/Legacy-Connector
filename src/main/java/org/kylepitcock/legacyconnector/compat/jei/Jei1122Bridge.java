@@ -985,7 +985,11 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
         @Override public <T> void setInput(Class<? extends T> c, T v) { inputs.put(key(c), singles(java.util.Collections.singletonList(v))); }
         @Override public <T> void setInputs(Class<? extends T> c, List<T> v) { inputs.put(key(c), singles(v)); }
         @Override public <T> void setInputLists(Class<? extends T> c, List<List<T>> v) { inputs.put(key(c), lists(v)); }
-        @Override public <T> void setOutput(Class<? extends T> c, T v) { outputs.put(key(c), singles(java.util.Collections.singletonList(v))); }
+        @Override public <T> void setOutput(Class<? extends T> c, T v) {
+            // An explicit nullable output still has one slot and one value. Legacy categories
+            // read that value by index and pass it to the GUI group, which clears null slots.
+            outputs.put(key(c), lists(List.of(java.util.Collections.singletonList(v))));
+        }
         @Override public <T> void setOutputs(Class<? extends T> c, List<T> v) { outputs.put(key(c), singles(v)); }
         @Override public <T> void setOutputLists(Class<? extends T> c, List<List<T>> v) { outputs.put(key(c), lists(v)); }
 

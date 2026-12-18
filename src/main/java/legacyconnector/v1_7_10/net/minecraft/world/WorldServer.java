@@ -101,7 +101,10 @@ public class WorldServer extends World {
                 && s.players().stream().allMatch(net.minecraft.world.entity.player.Player::isSleepingLongEnough);
     }
 
+    /** Restarts the entity ticking of a world without players (vanilla stops it after 300 ticks empty): mods call it after adding entities there. */
     public void resetUpdateEntityTick() {
+        net.minecraft.server.level.ServerLevel level = (mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel s ? s : null);
+        if (level != null) level.resetEmptyTime();
     }
 
     private Teleporter mcc$defaultTeleporter;

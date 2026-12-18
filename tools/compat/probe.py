@@ -51,6 +51,19 @@ def old_zip_era(mc):
     return mc.startswith("b") or mc.split(".")[:2] in (["1", "2"], ["1", "3"], ["1", "4"], ["1", "5"], ["1", "6"])
 
 
+def scratch_dir(prefix):
+    """A scratch folder for one run (translated jars: gigabytes for a large set) under LEGACYCONNECTOR_TMP when set (the root the Gradle tools use,
+    e.g. H:/legacyconnector-temp), else the system temp folder; deleted when the script ends, also after sys.exit, unless LEGACYCONNECTOR_TMP_KEEP=1."""
+    import atexit, shutil
+    root = os.environ.get("LEGACYCONNECTOR_TMP") or None
+    if root:
+        os.makedirs(root, exist_ok=True)
+    d = pathlib.Path(tempfile.mkdtemp(prefix=prefix, dir=root))
+    if not os.environ.get("LEGACYCONNECTOR_TMP_KEEP"):
+        atexit.register(shutil.rmtree, d, True)
+    return d
+
+
 def run_probe(jar_dir, out, zips=False, mc="", only=""):
     jars = sorted(pathlib.Path(jar_dir).rglob("*.jar"))
     if zips:   # Beta and 1.2.5-1.6.4 mods came as .zip files (ModLoader and early Forge mods)
@@ -60,7 +73,7 @@ def run_probe(jar_dir, out, zips=False, mc="", only=""):
     if not jars:
         sys.exit(f"no jars in {jar_dir}")
     # -PlegacyJar is a comma-separated list: a jar whose name contains a comma is probed through a symlink with a safe name
-    safe = pathlib.Path(tempfile.mkdtemp(prefix="probe-links-"))
+    safe = scratch_dir("probe-links-")
     for i, j in enumerate(jars):
         if "," in str(j):
             link = safe / f"{i}-{j.name.replace(',', '_')}"
@@ -192,7 +205,7 @@ def run_gap1201(jar_dir, out, keep_detail=None, mc="1.20.1"):
     jars = sorted(pathlib.Path(jar_dir).glob("*.jar"))   # as the gradle task does: top level only (a pack's .connector/ holds Sinytra's remapped Fabric jars)
     if not jars:
         sys.exit(f"no jars in {jar_dir}")
-    tmp = pathlib.Path(tempfile.mkdtemp(prefix=f"{task}-"))
+    tmp = scratch_dir(f"{task}-")
     report = tmp / f"{task}.txt"
     listing = tmp / "targets.txt"   # "@file": the target list is longer than the Windows command line
     listing.write_text(gap1201_targets(), encoding="utf-8")
@@ -227,6 +240,15 @@ def records_1201(jars, detail, out, keep_detail=None, translated=None, mc="1.20.
             symbols.setdefault(jar, []).append((k, sym.replace(".", "/") if k == "class" else sym))
     soft_rows = []
     records = []
+    # jars the loader's EngineSignature flags as likely engine/performance mods (written by the gap tool beside the detail file): a flag for the
+    # maintainer, the jar keeps its result; annotate_engine drops it for jars the engine list already names
+    suspects = {}
+    engine_file = detail.with_name(detail.name.replace(".detail.tsv", ".engine.tsv"))
+    if engine_file != detail and engine_file.exists():
+        for line in engine_file.read_text(encoding="utf-8").splitlines():
+            if "\t" in line:
+                jar, why = line.split("\t", 1)
+                suspects[jar] = why
     for j in jars:
         with zipfile.ZipFile(j) as z:
             classes = sum(1 for n in z.namelist() if n.endswith(".class"))
@@ -235,6 +257,8 @@ def records_1201(jars, detail, out, keep_detail=None, translated=None, mc="1.20.
         miss.sort(key=lambda m: (not m.startswith(("net.minecraftforge.", "net.neoforged.", "net.minecraft.", "com.mojang.")), m))
         info = mod_info(j)
         rec = {"jar": j.name, "mc": mc, "mods": info, "classes": classes, "synthesizedMembers": 0, "references": refs.get(j.name, 0)}
+        if j.name in suspects:
+            rec["engineSuspect"] = suspects[j.name]
         lookup = NATIVE["lookup"]
         if lookup and mc in native_lookup.NATIVE_MC:   # is there a native NeoForge 1.21.1 version of this mod? (cached answers, one request at a time otherwise)
             row = lookup(j, info[0]["id"] if info else "")
@@ -307,6 +331,13 @@ def annotate_engine(records):
                 rec["engine"] = row["id"]
                 rec["engineReplacement"] = row["replacement"]
                 rec["engineReason"] = row["reason"]
+        if rec.get("engine"):
+            rec.pop("engineSuspect", None)
+    suspects = [r for r in records if r.get("engineSuspect")]
+    if suspects:   # the maintainer's worklist: add the real engine mods to loader/.../engine-mods.tsv (client conveniences stay off it)
+        print(f"engine suspects (not on engine-mods.tsv; still loaded): {len(suspects)}")
+        for r in suspects:
+            print(f"  {r['jar']}: {r['engineSuspect']}")
 
 
 def kind(rec):

@@ -30,6 +30,23 @@ public final class PostShaders1122 {
         return CACHE.computeIfAbsent(chain.toString(), k -> check(chain));
     }
 
+    /**
+     * Loads a chain as the game's post effect. The game logs a failed chain with its stack trace and goes on; mods that load their shader every
+     * tick would repeat that, so a chain that did not become the current effect is not tried again ({@link #failed}).
+     */
+    public static void load(ResourceLocation chain) {
+        var game = net.minecraft.client.Minecraft.getInstance().gameRenderer;
+        game.loadEffect(chain);
+        var now = game.currentEffect();
+        if (now == null || !now.getName().equals(chain.toString())) failed(chain);
+    }
+
+    /** A chain the game could not load (a missing program, a compile error): not tried again, so it is not loaded and logged every tick. */
+    public static void failed(ResourceLocation chain) {
+        if (chain != null && !Boolean.FALSE.equals(CACHE.put(chain.toString(), Boolean.FALSE)))
+            LOG.warn("The post shader {} could not be loaded and is not tried again this session (the game logged why above)", chain);
+    }
+
     private static boolean check(ResourceLocation chain) {
         if (chain.getNamespace().equals("minecraft")) return true;
         try {

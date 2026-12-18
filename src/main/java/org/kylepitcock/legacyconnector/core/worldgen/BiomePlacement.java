@@ -79,6 +79,15 @@ public final class BiomePlacement {
                 commonSetupDone = true;
             }
             registerTerraBlender();
+            if (org.kylepitcock.legacyconnector.core.NativeMods.isLoaded("terrablender")) {
+                try {
+                    // looked up by name, as the region: 1.16 biomes' own surface builders in the overworld
+                    Class.forName("org.kylepitcock.legacyconnector.compat.terrablender.LegacySurfaceRules", true, BiomePlacement.class.getClassLoader())
+                            .getMethod("register").invoke(null);
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                    LOG.warn("1.16 surface builders could not join the overworld's surface rules: {}", e.toString());
+                }
+            }
         });
     }
 

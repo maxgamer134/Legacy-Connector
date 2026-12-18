@@ -312,6 +312,11 @@ public final class OreDictBridge {
     private static final java.util.concurrent.ConcurrentHashMap<String, ModernItems> MODERN_ITEMS = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile int tagGeneration;
 
+    /** How often the tags were bound again (see {@link #tagsChanged}). */
+    public static int tagGeneration() {
+        return tagGeneration;
+    }
+
     /** Tags were (re)bound: what {@link #modernItemsCached} remembered is out of date. */
     public static void tagsChanged() {
         tagGeneration++;

@@ -5,7 +5,8 @@ import java.util.List;
 
 /**
  * Assembles legacy immediate-mode geometry (Tessellator, glBegin/glEnd) into quads for {@link RenderContext}:
- * quads as they are, triangles/fans/strips as degenerate quads. Lines and points are dropped.
+ * quads as they are, triangles/fans/strips as degenerate quads, points as screen-aligned squares {@code glPointSize} pixels wide
+ * (lines go through the line pipeline, see {@link RenderContext#line}).
  *
  * <p>An instance belongs to one thread (the Tessellator and the glBegin vertices are per thread). The vertex arrays of a draw
  * that is emitted right away are reused by the next draws, so a renderer drawing thousands of vertices a frame allocates none;
@@ -460,8 +461,14 @@ public final class LegacyVertices {
             case GL_LINE_LOOP -> {
                 for (int i = 0; i < n && n > 1; i++) line(st, s, vertices.get(i), vertices.get((i + 1) % n));
             }
+            case GL_POINTS -> {
+                // no point primitive in the modern pipelines: a square glPointSize window pixels wide around each point, facing the
+                // camera, as GL rasterised it (JER's ore distribution graphs plot their curves as points)
+                Points frame = Points.current();
+                if (frame == null) return;
+                for (int i = 0; i < n; i++) frame.emit(st, s, vertices.get(i));
+            }
             default -> {
-                // points have no counterpart in the entity pipelines
             }
         }
     }
@@ -525,6 +532,50 @@ public final class LegacyVertices {
         // filled whatever the polygon mode: in GL_LINE mode the quad's own edges were lines again, recursing until the stack
         // overflowed (CustomOreGen's wireframes crashed the game)
         emitFilled(st, s, v0, v1, v2, v3);
+    }
+
+    /** The legacy camera at one draw, to turn a point into the square GL drew for it. */
+    private static final class Points {
+        private final org.joml.Matrix4f modelView = new org.joml.Matrix4f();
+        private final org.joml.Matrix4f projection = new org.joml.Matrix4f();
+        private final org.joml.Matrix4f inverse = new org.joml.Matrix4f();
+        private final float size;
+        private final int width, height;
+
+        private Points(float size, int width, int height) {
+            this.size = size;
+            this.width = width;
+            this.height = height;
+        }
+
+        static Points current() {
+            var window = net.minecraft.client.Minecraft.getInstance().getWindow();
+            Points p = new Points(RenderContext.pointSize(), Math.max(1, window.getWidth()), Math.max(1, window.getHeight()));
+            if (!RenderContext.legacyViewMatrices(p.modelView, p.projection)) return null;
+            if (Math.abs(p.modelView.determinant()) < 1.0E-20F) return null;
+            p.modelView.invert(p.inverse);
+            return p;
+        }
+
+        void emit(RenderContext.State st, Snapshot s, double[] v) {
+            org.joml.Vector4f eye = modelView.transform(new org.joml.Vector4f((float) v[0], (float) v[1], (float) v[2], 1.0F));
+            // the clip-space w of the point (its distance along the view for a perspective, 1 for an orthographic projection)
+            float w = projection.m03() * eye.x + projection.m13() * eye.y + projection.m23() * eye.z + projection.m33() * eye.w;
+            if (w <= 0.0F || projection.m00() == 0.0F || projection.m11() == 0.0F) return; // behind the eye
+            // half the square in eye units: a window pixel spans 2w / (P00 * width) across and 2w / (P11 * height) up at this depth
+            float hx = size * w / (Math.abs(projection.m00()) * width), hy = size * w / (Math.abs(projection.m11()) * height);
+            org.joml.Vector3f right = inverse.transformDirection(new org.joml.Vector3f(hx, 0.0F, 0.0F));
+            org.joml.Vector3f up = inverse.transformDirection(new org.joml.Vector3f(0.0F, hy, 0.0F));
+            LegacyVertices.emit(st, s, corner(v, right, up, -1, -1), corner(v, right, up, 1, -1), corner(v, right, up, 1, 1), corner(v, right, up, -1, 1));
+        }
+
+        private static double[] corner(double[] v, org.joml.Vector3f right, org.joml.Vector3f up, int sx, int sy) {
+            double[] c = v.clone();
+            c[0] += sx * right.x + sy * up.x;
+            c[1] += sx * right.y + sy * up.y;
+            c[2] += sx * right.z + sy * up.z;
+            return c;
+        }
     }
 
     private static void emit(RenderContext.State st, Snapshot s, double[] a, double[] b, double[] c, double[] d) {

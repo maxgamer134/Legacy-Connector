@@ -249,4 +249,9 @@ public class EntityZombie extends EntityMob {
     public double getYOffset() {
         return isChild() ? 0.0D : -0.45D;
     }
+
+    /** The head a charged creeper's blast drops: the zombie head (skull meta 2; husks and villagers drop it too, as in 1.12.2). */
+    protected legacyconnector.v1_12_2.net.minecraft.item.ItemStack getSkullDrop() {
+        return new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.SKULL, 1, 2);
+    }
 }

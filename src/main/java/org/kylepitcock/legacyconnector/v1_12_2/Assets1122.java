@@ -585,12 +585,15 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
     }
 
+    /** Items whose model translation threw (itemModels): their models fall back, the other items keep theirs. */
+    static int itemModelFailures;
+
     /** Item models registered in code (ModelLoader): each subtype's modern item points at the model file the mod named. */
     private static void itemModels(Map<String, Supplier<byte[]>> out) {
         meshIds = meshItemIds();
         findCollidingItemModels();
         Set<String> shadowed = shadowCollidingModels(out);
-        for (legacyconnector.v1_12_2.net.minecraft.item.Item item : org.kylepitcock.legacyconnector.v1_12_2.bridge.ItemBridge1122.modItems()) {
+        for (legacyconnector.v1_12_2.net.minecraft.item.Item item : org.kylepitcock.legacyconnector.v1_12_2.bridge.ItemBridge1122.modItems()) { try {
             if (item.getRegistryName() == null) continue;
             // an ItemBlock draws its block's model of the same metadata unless the mod registered models for it (blockItemModels): torches, lamps and
             // repeaters of Colored Redstone have the colour as the stack's damage, which is not the block's metadata (a facing)
@@ -669,7 +672,11 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 out.put("assets/" + id.getNamespace() + "/models/item/" + id.getPath() + ".json", () -> bytes);
                 if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.v1_7_10.client.SharedItemModels.note(id, json);
             }
-        }
+        } catch (RuntimeException | LinkageError e) {
+            // one item's broken model registration costs only that item's models, not the whole 1.12.2 asset pack
+            itemModelFailures++;
+            LOG.warn("1.12.2 item models of {} were not translated: {}", item.getRegistryName(), e.toString());
+        } }
     }
 
     /**
@@ -679,6 +686,12 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static JsonObject blockstateItemModel(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mrl, String target,
             Map<String, Supplier<byte[]>> out) {
         return blockstateItemModel(mrl, out, null, false);
+    }
+
+    /** The item model of {@code variant} of the blockstate file {@code file} (for tests). */
+    static JsonObject itemModelOfVariant(JsonObject file, String location, String variant) {
+        return blockstateItemModel(new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation(location, variant),
+                new java.util.HashMap<>(), file, true);
     }
 
     private static JsonObject blockstateItemModel(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mrl,
@@ -700,8 +713,11 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         Acc acc = merge(file, props, keys);
         // the file's "inventory" variant is the item's own: its textures and model on top of the defaults (a block's variants skip it, see merge)
         // (the controller of a smeltery names its front texture only there)
-        if ("inventory".equals(variant) && file.has("variants") && file.get("variants").isJsonObject() && file.getAsJsonObject("variants").has("inventory")) {
-            apply(acc, file.getAsJsonObject("variants").get("inventory"));
+        // a fully named inventory variant ("inventory,type=blast_furnace") is the item's own as well: Forge drew the item from it (its model, textures
+        // and transform: Immersive Engineering's machine items scale a block of three cubes down to one); the property variants under it stay
+        boolean inventoryKey = variant.equals("inventory") || variant.startsWith("inventory,") || variant.contains(",inventory");
+        if (inventoryKey && file.has("variants") && file.get("variants").isJsonObject() && file.getAsJsonObject("variants").has(variant)) {
+            apply(acc, file.getAsJsonObject("variants").get(variant));
         }
         if (acc.alts.isEmpty()) return null;
         JsonObject alt = acc.alts.get(0);
@@ -715,7 +731,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             if (resolved == null || !resolved.has("model")) return null;
             JsonObject item = new JsonObject();
             item.addProperty("parent", resolved.get("model").getAsString());
-            applyItemTransform(item, alt);
+            applyItemTransform(item, alt, out);
             return item;
         }
         if (m.equals("forge:forgebucket") || m.equals("forge:bucket")) {
@@ -728,7 +744,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             textures.addProperty("layer0", t.has("base") && t.get("base").isJsonPrimitive() ? lowerRef(t.get("base").getAsString()) : "minecraft:item/bucket");
             if (t.has("cover") && t.get("cover").isJsonPrimitive()) textures.addProperty("layer1", lowerRef(t.get("cover").getAsString()));
             model.add("textures", textures);
-            applyItemTransform(model, alt);
+            applyItemTransform(model, alt, out);
             return model;
         }
         if (!(alt.has("textures") && alt.get("textures").isJsonObject() && alt.getAsJsonObject("textures").size() > 0)) return null;
@@ -759,7 +775,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             if (t.getValue().isJsonPrimitive()) textures.addProperty(t.getKey().startsWith("#") ? t.getKey().substring(1) : t.getKey(), lowerRef(t.getValue().getAsString()));
         }
         model.add("textures", textures);
-        applyItemTransform(model, alt);
+        applyItemTransform(model, alt, out);
         return model;
     }
 
@@ -825,54 +841,191 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         String objModel = ObjAssets1122.model(mNs, found, textures, ObjAssets1122.custom(alt), "item_" + itemPath, out);
         JsonObject model = new JsonObject();
         model.addProperty("parent", objModel);
-        applyItemTransform(model, alt);
+        applyItemTransform(model, alt, out);
         return model;
     }
 
     /** Applies a Forge blockstate item transform to the generated modern model. */
-    private static void applyItemTransform(JsonObject model, JsonObject alt) {
-        if (!alt.has("transform") && alt.has(ITEM_TRANSFORM)) {
+    private static void applyItemTransform(JsonObject model, JsonObject alt, Map<String, Supplier<byte[]>> out) {
+        // a variant's transform replaces the defaults' one (kept in the copied defaults as "transform"; a variant's is stored under ITEM_TRANSFORM)
+        if (alt.has(ITEM_TRANSFORM)) {
             alt = alt.deepCopy();
             alt.add("transform", alt.get(ITEM_TRANSFORM));
         }
         if (alt.has("transform") && alt.get("transform").isJsonObject()) {
-            JsonObject display = new JsonObject();
-            for (var e : alt.getAsJsonObject("transform").entrySet()) {
-                if (!e.getValue().isJsonObject()) continue;
-                JsonObject t = e.getValue().getAsJsonObject();
-                JsonObject d = new JsonObject();
-                double[] rot = new double[3];
-                if (t.has("rotation") && t.get("rotation").isJsonArray()) {
-                    for (var r : t.getAsJsonArray("rotation")) {
-                        if (!r.isJsonObject()) continue;
-                        for (var axis : r.getAsJsonObject().entrySet()) {
-                            int i = "xyz".indexOf(axis.getKey());
-                            if (i >= 0 && axis.getValue().isJsonPrimitive()) rot[i] = axis.getValue().getAsDouble();
-                        }
-                    }
-                }
-                com.google.gson.JsonArray ra = new com.google.gson.JsonArray();
-                for (double v : rot) ra.add(v);
-                d.add("rotation", ra);
-                if (t.has("translation") && t.get("translation").isJsonArray()) {
-                    com.google.gson.JsonArray ta = new com.google.gson.JsonArray();
-                    for (var v : t.getAsJsonArray("translation")) ta.add(Math.max(-80, Math.min(80, v.getAsDouble() * 16)));
-                    d.add("translation", ta);
-                }
-                if (t.has("scale") && t.get("scale").isJsonPrimitive()) {
-                    double sc = t.get("scale").getAsDouble();
-                    com.google.gson.JsonArray sa = new com.google.gson.JsonArray();
-                    for (int i = 0; i < 3; i++) sa.add(sc);
-                    d.add("scale", sa);
-                }
-                display.add(e.getKey(), d);
-            }
+            // Forge baked the transform's base into the model and kept the model's own views for the views the transform leaves out (Immersive
+            // Engineering's coke oven item: base scale 0.33 on a cube model whose gui view turns it 30/225; with the base alone it showed face on)
+            Map<String, org.joml.Matrix4f> own = model.has("parent") && model.get("parent").isJsonPrimitive()
+                    ? displayViews(model.get("parent").getAsString(), out) : Map.of();
+            JsonObject display = forgeTransformDisplay(alt.getAsJsonObject("transform"), own);
             if (display.size() > 0) model.add("display", display);
         } else if (alt.has("transform") && alt.get("transform").isJsonPrimitive()) {
             // a Forge transform preset by name (Techguns' charging station: "forge:default-block"), the display of the vanilla model it copies
             JsonObject preset = forgeTransformPreset(alt.get("transform").getAsString());
             if (preset != null) model.add("display", preset);
         }
+    }
+
+    private static final String[] PERSPECTIVES = {"thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand",
+            "head", "gui", "ground", "fixed"};
+
+    /**
+     * The display sections of a Forge 1.12 blockstate {@code "transform"} object (ForgeBlockStateV1). Its keys are perspectives
+     * ({@code thirdperson_righthand} ..., and the older {@code thirdperson}/{@code firstperson}, whose left hand is the mirror image) and, at the
+     * top level, a base transform ({@code translation}, {@code rotation}, {@code scale}, {@code post-rotation}). Forge applied the base to the
+     * model itself and each perspective on top of it, and a perspective the file leaves out got the base alone (a large
+     * machine model: base scale 0.125, gui scale 1.5). A scale is a number or an array. Each section is the composed matrix, decomposed again.
+     */
+    static JsonObject forgeTransformDisplay(JsonObject transform) {
+        return forgeTransformDisplay(transform, Map.of());
+    }
+
+    /** As {@link #forgeTransformDisplay(JsonObject)}, a view the transform leaves out taking the model's own view ({@code own}) on top of the base. */
+    static JsonObject forgeTransformDisplay(JsonObject transform, Map<String, org.joml.Matrix4f> own) {
+        java.util.Map<String, org.joml.Matrix4f> views = new java.util.LinkedHashMap<>();
+        JsonObject base = new JsonObject();
+        for (var e : transform.entrySet()) {
+            String k = e.getKey();
+            switch (k) {
+                case "translation", "rotation", "scale", "post-rotation" -> base.add(k, e.getValue());
+                default -> {
+                    if (!e.getValue().isJsonObject()) continue;
+                    org.joml.Matrix4f m = trsr(e.getValue().getAsJsonObject());
+                    if (k.equals("thirdperson") || k.equals("firstperson")) {
+                        views.putIfAbsent(k + "_righthand", m);
+                        views.putIfAbsent(k + "_lefthand", new org.joml.Matrix4f().scaling(-1, 1, 1).mul(m).mul(new org.joml.Matrix4f().scaling(-1, 1, 1)));
+                    } else {
+                        views.put(k, m);
+                    }
+                }
+            }
+        }
+        boolean hasBase = base.size() > 0;
+        org.joml.Matrix4f b = hasBase ? trsr(base) : new org.joml.Matrix4f();
+        JsonObject display = new JsonObject();
+        for (String v : PERSPECTIVES) {
+            org.joml.Matrix4f m = views.get(v);
+            if (m == null && hasBase) m = own.get(v);
+            if (m == null && !hasBase) continue;
+            org.joml.Matrix4f all = new org.joml.Matrix4f(m == null ? new org.joml.Matrix4f() : m).mul(b);
+            display.add(v, displaySection(all));
+        }
+        for (var e : views.entrySet()) {
+            if (!display.has(e.getKey()) && !e.getKey().startsWith("thirdperson") && !e.getKey().startsWith("firstperson")) {
+                display.add(e.getKey(), displaySection(new org.joml.Matrix4f(e.getValue()).mul(b)));
+            }
+        }
+        return display;
+    }
+
+    /**
+     * The display views of a model and its parents (the nearest file that names a view wins), as matrices; empty when none is found. A section
+     * is vanilla's ItemTransform: translation in 1/16 block, rotation in XYZ degrees, scale.
+     */
+    private static Map<String, org.joml.Matrix4f> displayViews(String modelId, Map<String, Supplier<byte[]>> out) {
+        Map<String, org.joml.Matrix4f> views = new java.util.HashMap<>();
+        String id = modelId;
+        for (int depth = 0; id != null && depth < 16; depth++) {
+            JsonObject json = modelJson(id, out);
+            if (json == null) break;
+            if (json.has("display") && json.get("display").isJsonObject()) {
+                for (var e : json.getAsJsonObject("display").entrySet()) {
+                    if (!views.containsKey(e.getKey()) && e.getValue().isJsonObject()) views.put(e.getKey(), displayMatrix(e.getValue().getAsJsonObject()));
+                }
+            }
+            id = json.has("parent") && json.get("parent").isJsonPrimitive() ? json.get("parent").getAsString() : null;
+            if (id != null && id.indexOf(':') < 0) id = "minecraft:" + id;
+        }
+        return views;
+    }
+
+    static org.joml.Matrix4f displayMatrix(JsonObject section) {
+        float[] t = vec(section, "translation", 0), r = vec(section, "rotation", 0), sc = vec(section, "scale", 1);
+        return new org.joml.Matrix4f().translate(t[0] / 16, t[1] / 16, t[2] / 16)
+                .rotate(new org.joml.Quaternionf().rotationXYZ((float) Math.toRadians(r[0]), (float) Math.toRadians(r[1]), (float) Math.toRadians(r[2])))
+                .scale(sc[0], sc[1], sc[2]);
+    }
+
+    private static float[] vec(JsonObject o, String key, float fallback) {
+        float[] v = {fallback, fallback, fallback};
+        if (o.has(key) && o.get(key).isJsonArray() && o.getAsJsonArray(key).size() == 3) {
+            for (int i = 0; i < 3; i++) v[i] = o.getAsJsonArray(key).get(i).getAsFloat();
+        }
+        return v;
+    }
+
+    /**
+     * A Forge TRSR object as a matrix: translation, then rotation, scale and post-rotation (all about the block centre). Also the base of the model
+     * state a loader model of a blockstate variant is baked with (CustomModels1122).
+     */
+    public static org.joml.Matrix4f trsr(JsonObject t) {
+        org.joml.Matrix4f m = new org.joml.Matrix4f();
+        if (t.has("translation") && t.get("translation").isJsonArray() && t.getAsJsonArray("translation").size() == 3) {
+            var a = t.getAsJsonArray("translation");
+            m.translate(a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat());
+        }
+        m.rotate(rotation(t.get("rotation")));
+        if (t.has("scale")) {
+            JsonElement sc = t.get("scale");
+            if (sc.isJsonPrimitive()) {
+                float f = sc.getAsFloat();
+                m.scale(f);
+            } else if (sc.isJsonArray() && sc.getAsJsonArray().size() == 3) {
+                var a = sc.getAsJsonArray();
+                m.scale(a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat());
+            }
+        }
+        m.rotate(rotation(t.get("post-rotation")));
+        return m;
+    }
+
+    /** A Forge rotation: a list of single-axis rotations in degrees, one such object, or a quaternion [x, y, z, w]. */
+    private static org.joml.Quaternionf rotation(JsonElement r) {
+        org.joml.Quaternionf q = new org.joml.Quaternionf();
+        if (r == null || r.isJsonNull()) return q;
+        if (r.isJsonArray() && r.getAsJsonArray().size() == 4 && r.getAsJsonArray().get(0).isJsonPrimitive()) {
+            var a = r.getAsJsonArray();
+            return q.set(a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat(), a.get(3).getAsFloat()).normalize();
+        }
+        List<JsonElement> parts = new ArrayList<>();
+        if (r.isJsonArray()) r.getAsJsonArray().forEach(parts::add);
+        else parts.add(r);
+        for (JsonElement p : parts) {
+            if (!p.isJsonObject()) continue;
+            for (var axis : p.getAsJsonObject().entrySet()) {
+                if (!axis.getValue().isJsonPrimitive()) continue;
+                float rad = (float) Math.toRadians(axis.getValue().getAsDouble());
+                switch (axis.getKey()) {
+                    case "x" -> q.rotateX(rad);
+                    case "y" -> q.rotateY(rad);
+                    case "z" -> q.rotateZ(rad);
+                    default -> { }
+                }
+            }
+        }
+        return q;
+    }
+
+    /** One display section (rotation in XYZ degrees, translation in 1/16 block, scale) of a composed transform. */
+    private static JsonObject displaySection(org.joml.Matrix4f m) {
+        org.joml.Vector3f translation = m.getTranslation(new org.joml.Vector3f());
+        org.joml.Vector3f scale = m.getScale(new org.joml.Vector3f());
+        if (m.determinant() < 0) scale.x = -scale.x; // a mirrored view (the left hand of an older "thirdperson")
+        org.joml.Matrix3f rot = new org.joml.Matrix3f(m.get3x3(new org.joml.Matrix3f())).scale(1 / scale.x, 1 / scale.y, 1 / scale.z);
+        org.joml.Vector3f euler = rot.getNormalizedRotation(new org.joml.Quaternionf()).getEulerAnglesXYZ(new org.joml.Vector3f());
+        JsonObject d = new JsonObject();
+        com.google.gson.JsonArray ra = new com.google.gson.JsonArray(), ta = new com.google.gson.JsonArray(), sa = new com.google.gson.JsonArray();
+        for (float v : new float[] {euler.x, euler.y, euler.z}) ra.add(round(Math.toDegrees(v)));
+        for (float v : new float[] {translation.x, translation.y, translation.z}) ta.add(round(Math.max(-80, Math.min(80, v * 16))));
+        for (float v : new float[] {scale.x, scale.y, scale.z}) sa.add(round(Math.max(-4, Math.min(4, v))));
+        d.add("rotation", ra);
+        d.add("translation", ta);
+        d.add("scale", sa);
+        return d;
+    }
+
+    private static double round(double v) {
+        return Math.round(v * 10000) / 10000.0;
     }
 
     /** Forge 1.12's named item transforms (ForgeBlockStateV1): the display sections of vanilla's block, generated-item and handheld models. */
@@ -939,6 +1092,9 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             byMeta.computeIfAbsent(meta, m -> new ArrayList<>()).add(state);
         }
         if (byMeta.isEmpty()) byMeta.put(0, new ArrayList<>());
+        int[] alias = metaAliases(block, byMeta.keySet());
+        if (alias != null) META_ALIASES.put(id, alias);
+        else META_ALIASES.remove(id);
         Map<IBlockState, legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation> mapped = null;
         var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
         if (mapper != null) {
@@ -1012,7 +1168,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             JsonArray mp = new JsonArray();
             Res first = results.values().iterator().next();
             for (int meta = 0; meta < 16; meta++) {
-                Res r = results.getOrDefault(meta, first);
+                Res r = results.get(alias == null ? meta : alias[meta]);
+                if (r == null) r = first;
                 List<JsonElement> all = new ArrayList<>();
                 if (r.model != null) all.add(r.model);
                 all.addAll(r.parts);
@@ -1032,7 +1189,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             JsonObject variants = new JsonObject();
             Res first = results.containsKey(0) ? results.get(0) : results.values().iterator().next();
             for (int meta = 0; meta < 16; meta++) {
-                Res r = results.getOrDefault(meta, first);
+                Res r = results.get(alias == null ? meta : alias[meta]);
+                if (r == null) r = first;
                 variants.add("meta=" + meta, r.model);
                 String m = modelOf(r.model);
                 if (m != null) itemModels.put(meta, m);
@@ -1056,6 +1214,39 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
         // Custom mappers can redirect states to another file; do not suppress this source in that case.
         return original != null && original.has("forge_marker") && reasons.isEmpty() && mapped == null;
+    }
+
+    /**
+     * Per block: the metadata values no state is saved as, mapped to the value of the state {@code getStateFromMeta} reads them as (a
+     * horizontal block reads 0 and 1 as north, saved as 2). 1.12 drew a stored value through that state, so it gets that value's model;
+     * the modern block keeps all 16 values (its default state is 0), and anything that places the default (a structure, a command, another
+     * mod) would otherwise draw a model the block never had. Null for a block whose values all have states of their own.
+     */
+    private static final Map<ResourceLocation, int[]> META_ALIASES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The value each metadata value is drawn as (see {@link #META_ALIASES}), or null when every value is drawn as itself. */
+    public static int[] metaAliases(ResourceLocation id) {
+        return META_ALIASES.get(id);
+    }
+
+    static int[] metaAliases(Block block, Set<Integer> held) {
+        int[] alias = new int[16];
+        boolean any = false;
+        for (int m = 0; m < 16; m++) {
+            alias[m] = m;
+            if (held.contains(m)) continue;
+            try {
+                IBlockState state = block.getStateFromMeta(m);
+                int to = state == null ? m : block.getMetaFromState(state) & 15;
+                if (to != m && held.contains(to)) {
+                    alias[m] = to;
+                    any = true;
+                }
+            } catch (RuntimeException | LinkageError e) {
+                // a value the block cannot read keeps the block's first model
+            }
+        }
+        return any ? alias : null;
     }
 
     /** A block that could not be translated at all: every meta draws a cube. */
@@ -1355,6 +1546,19 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 for (String part : mapped.getVariant().split(",")) {
                     int eq = part.indexOf('=');
                     if (eq > 0) viaProps.put(part.substring(0, eq), part.substring(eq + 1));
+                }
+                if (mappedFile.has("multipart") && mappedFile.get("multipart").isJsonArray() && !mappedFile.has("variants")) {
+                    // the mapper's file is multipart (Immersive Engineering's fences: wooden_decoration_fence.json): Forge evaluated its parts with the
+                    // mapper's properties. Looked up as variants, nothing matched, so the connection states got no models of their own and drew
+                    // the bare post while the collision boxes reached the neighbours.
+                    boolean before = FORGE_MARKER.get();
+                    FORGE_MARKER.set(mappedFile.has("forge_marker"));
+                    try {
+                        Res parts = resolveMultipart(mappedFile, id, viaProps, key, out);
+                        if (!parts.empty) return parts;
+                    } finally {
+                        FORGE_MARKER.set(before);
+                    }
                 }
                 Acc viaMapper = merge(mappedFile, viaProps, List.of(mapped.getVariant(), exact));
                 if (usable(viaMapper) || acc == null) {
@@ -1904,7 +2108,10 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     private static Res resolveMultipart(JsonObject original, ResourceLocation id, IBlockState state, String key, Map<String, Supplier<byte[]>> out) {
-        TreeMap<String, String> props = propsOf(state);
+        return resolveMultipart(original, id, propsOf(state), key, out);
+    }
+
+    private static Res resolveMultipart(JsonObject original, ResourceLocation id, Map<String, String> props, String key, Map<String, Supplier<byte[]>> out) {
         Res r = new Res();
         int n = 0;
         for (JsonElement e : original.getAsJsonArray("multipart")) {

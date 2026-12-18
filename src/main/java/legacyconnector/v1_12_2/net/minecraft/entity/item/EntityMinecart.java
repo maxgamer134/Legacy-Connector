@@ -22,7 +22,7 @@ public abstract class EntityMinecart extends Entity {
 
     public EntityMinecart(World world) {
         super(world);
-        preventEntitySpawning = true;
+        mcc$set$preventEntitySpawning(this, true);
         setSize(0.98F, 0.7F);
     }
 
@@ -140,6 +140,12 @@ public abstract class EntityMinecart extends Entity {
             default -> "minecart";
         };
         return new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId("minecraft:" + name));
+    }
+
+    /** Forge 1.12: a minecart is picked (middle click) as its cart item. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.item.ItemStack getPickedResult(legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult target) {
+        return mcc$cart() != null ? super.getPickedResult(target) : getCartItem();
     }
 
     /** Whether the cart shows a custom block (set once a mod gives it one). */

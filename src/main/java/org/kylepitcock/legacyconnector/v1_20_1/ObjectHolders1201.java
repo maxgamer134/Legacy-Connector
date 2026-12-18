@@ -71,6 +71,15 @@ public final class ObjectHolders1201 {
             if (!seen.add(file)) continue;
             var scan = file.getScanResult();
             if (scan == null) continue;
+            // a class-level holder's value is the namespace of its fields' own holders that name no namespace (Forge 36; a class of mod
+            // thermal_expansion annotated @ObjectHolder("thermal") holds thermal:machine_furnace in a field marked @ObjectHolder("machine_furnace"))
+            Map<String, String> classNamespace = new java.util.HashMap<>();
+            for (var a : scan.getAnnotations()) {
+                if (!a.annotationType().getDescriptor().equals(DESC)) continue;
+                String className = a.clazz().getClassName();
+                String value = str(a.annotationData().get("value"));
+                if ((a.memberName().equals(className) || a.memberName().isEmpty()) && !value.isEmpty()) classNamespace.put(className, value);
+            }
             for (var a : scan.getAnnotations()) {
                 if (!a.annotationType().getDescriptor().equals(DESC)) continue;
                 String className = a.clazz().getClassName();
@@ -90,7 +99,7 @@ public final class ObjectHolders1201 {
                     } else {
                         Field f = owner.getDeclaredField(a.memberName());
                         if (!Modifier.isStatic(f.getModifiers())) continue;
-                        ResourceLocation key = ResourceLocation.tryParse(value.contains(":") ? value : id + ":" + value);
+                        ResourceLocation key = ResourceLocation.tryParse(value.contains(":") ? value : classNamespace.getOrDefault(className, id) + ":" + value);
                         if (key != null) out.add(new Holder(f, registry, key));
                     }
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
@@ -157,7 +166,17 @@ public final class ObjectHolders1201 {
         for (Map.Entry<Class<?>, Registry<?>> e : byType().entrySet()) {
             if (e.getKey().isAssignableFrom(t)) return e.getValue();
         }
+        for (Map.Entry<Class<?>, Registry<?>> e : MOD_TYPES.entrySet()) {
+            if (e.getKey().isAssignableFrom(t)) return e.getValue();
+        }
         return null;
+    }
+
+    /** Mod registries by entry type ({@code RegistryBuilder.setType} of Forge 1.16-1.18), for holders that name no registry. */
+    private static final Map<Class<?>, Registry<?>> MOD_TYPES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void registryType(Class<?> type, Registry<?> registry) {
+        MOD_TYPES.put(type, registry);
     }
 
     private static Map<Class<?>, Registry<?>> byType;
@@ -179,7 +198,7 @@ public final class ObjectHolders1201 {
             m.put(net.minecraft.world.item.crafting.RecipeType.class, BuiltInRegistries.RECIPE_TYPE);
             m.put(net.minecraft.world.entity.npc.VillagerProfession.class, BuiltInRegistries.VILLAGER_PROFESSION);
             m.put(net.minecraft.world.entity.ai.village.poi.PoiType.class, BuiltInRegistries.POINT_OF_INTEREST_TYPE);
-            m.put(net.minecraft.world.entity.ai.attributes.Attribute.class, BuiltInRegistries.ATTRIBUTE);
+            m.put(net.minecraft.world.entity.ai.attributes.Attribute.class, BuiltInRegistries.ATTRIBUTE);
             // the rest of Forge 40's registries that 1.21.1 still has built in (Cyclops' foliage placer holder: a null type fails its tree's encoding)
             m.put(net.minecraft.stats.StatType.class, BuiltInRegistries.STAT_TYPE);
             m.put(net.minecraft.world.entity.ai.memory.MemoryModuleType.class, BuiltInRegistries.MEMORY_MODULE_TYPE);

@@ -15,6 +15,18 @@ public class EntityAreaEffectCloud extends Entity {
     private int mcc$color;
     private boolean mcc$colorExplicit;
     private PotionType mcc$potionType;
+
+    /** Phantom: 1.12.2's potion of the cloud, read and written through {@link #setPotion}. */
+    @Deprecated
+    private PotionType potion;
+
+    public static PotionType mcc$get$potion(EntityAreaEffectCloud cloud) {
+        return cloud.mcc$potionType;
+    }
+
+    public static void mcc$set$potion(EntityAreaEffectCloud cloud, PotionType value) {
+        cloud.setPotion(value);
+    }
     private final java.util.List<PotionEffect> mcc$added = new java.util.ArrayList<>();
 
     public EntityAreaEffectCloud(World world) {

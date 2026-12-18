@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * A side-by-side library copy does not register entries in its native build's namespace ({@link SideBySideRegistry1201}). A translated mod that registers a
  * second object under a {@code minecraft} name (a Forge registry override; two 1.19.2 mods replacing the same vanilla enchantment through their deferred
- * registers) keeps the entry already there, as the layer's Forge registries do ({@code ForgeApi1201.vanillaOverride}); its holder answers that entry by key.
+ * registers) is a Forge registry override, handled as for the layer's Forge registries ({@code ForgeApi1201.vanillaOverride}: the replacement takes the
+ * slot while the registry is open, the last one wins as on Forge); the call answers the entry the name holds afterwards.
  */
 @Mixin(RegisterEvent.class)
 public abstract class RegisterEventSideBySideMixin {

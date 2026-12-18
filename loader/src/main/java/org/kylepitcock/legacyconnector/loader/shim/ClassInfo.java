@@ -24,6 +24,13 @@ public final class ClassInfo {
     public String[] originalSupers;
     /** The name the class has in its own jar before translation (a default-package class is renamed into a package), set like {@link #originalSupers}. */
     public String originalName;
+    /**
+     * For a mixin accessor interface of a 1.20.1 peer jar: the accessors and invokers its own translation stands in (they leave the interface, or the interface
+     * its config), keyed {@code owner.name+desc} to the helper, in the forms of {@code Mixin1201.Stats.standIns} and {@code instanceStandIns}. Another jar
+     * of the set that calls them (an add-on calling its base mod's accessor) redirects its calls the same way. Empty for every other class.
+     */
+    public final Map<String, String> staticStandIns = new HashMap<>();
+    public final Map<String, String> instanceStandIns = new HashMap<>();
 
     public ClassInfo(String name, String superName, List<String> interfaces, int access) {
         this.name = name;

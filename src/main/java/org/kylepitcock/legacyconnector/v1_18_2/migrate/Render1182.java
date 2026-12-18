@@ -29,6 +29,21 @@ public final class Render1182 {
         if (mesh != null) com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(mesh);
     }
 
+    /** {@code vertexBuffer.upload(bufferBuilder)}: binds the VBO (1.16.5–1.18.2 bound it internally), uploads the mesh {@link #end} finished, and unbinds. */
+    public static void uploadVertexBuffer(com.mojang.blaze3d.vertex.VertexBuffer vbo, CompatBufferBuilder builder) {
+        if (vbo == null || builder == null) return;
+        MeshData mesh = ENDED.remove(builder);
+        if (mesh == null) mesh = builder.end();
+        if (mesh != null) {
+            vbo.bind();
+            try {
+                vbo.upload(mesh);
+            } finally {
+                com.mojang.blaze3d.vertex.VertexBuffer.unbind();
+            }
+        }
+    }
+
     // ---- render layers: Forge 40 told a block model which chunk layer it was meshing through a thread-local (MinecraftForgeClient.getRenderType);
     // 1.21.1 passes it to getQuads. The bridge of the old getQuads (mc-bridges.tsv) records it here before it calls the mod's model.
     private static final ThreadLocal<net.minecraft.client.renderer.RenderType> LAYER = new ThreadLocal<>();

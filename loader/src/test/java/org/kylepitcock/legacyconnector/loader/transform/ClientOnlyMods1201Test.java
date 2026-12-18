@@ -42,6 +42,14 @@ class ClientOnlyMods1201Test {
     }
 
     @Test
+    void aJarShippingDataPackContentIsNotClientOnly() {
+        assertTrue(ClientOnlyMods1201.shipsServerData(List.of("assets/x/lang/en_us.json", "data/x/recipes/a.json")));
+        assertTrue(ClientOnlyMods1201.shipsServerData(List.of("data/x/loot_tables/blocks/b.json")));
+        assertFalse(ClientOnlyMods1201.shipsServerData(List.of("assets/x/lang/en_us.json", "pack.mcmeta", "META-INF/mods.toml")));
+        assertFalse(ClientOnlyMods1201.shipsServerData(List.of("data/readme.json")));
+    }
+
+    @Test
     void everyModOfTheJarMustBeClientOnly() {
         String second = CLIENT_ONLY + """
                 [[mods]]

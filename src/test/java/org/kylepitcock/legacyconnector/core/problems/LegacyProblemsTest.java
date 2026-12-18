@@ -47,7 +47,7 @@ class LegacyProblemsTest {
         assertEquals(LegacyProblems.CAP, stored);
         assertTrue(lines.contains("    dropped_recipe ...(+25 more)"), lines.toString());
         assertTrue(lines.contains("  problems alpha: missing_texture=0 missing_model=0 no_item_model=0 no_block_model=0 no_lang_name=0 dropped_recipe="
-                + n + " nbt_failure=0 dropped_data=0 shader_fallback=0 load_failure=0 runtime_error=0 stand_in=0 late_registration=0 total=" + n));
+                + n + " nbt_failure=0 dropped_data=0 shader_fallback=0 load_failure=0 runtime_error=0 mixin_dropped=0 stand_in=0 late_registration=0 workaround=0 total=" + n));
     }
 
     @Test

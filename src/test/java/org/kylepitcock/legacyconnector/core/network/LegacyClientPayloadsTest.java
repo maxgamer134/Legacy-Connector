@@ -25,4 +25,10 @@ class LegacyClientPayloadsTest {
     void senderFailureIsNotMistakenForMissingConnection() {
         assertThrows(NullPointerException.class, () -> LegacyClientPayloads.dispatch(Object::new, ignored -> { throw new NullPointerException("send failure"); }));
     }
+
+    @Test
+    void dedicatedServerDropsServerboundSends() {
+        org.junit.jupiter.api.Assertions.assertFalse(LegacyClientPayloads.onClient(false));
+        org.junit.jupiter.api.Assertions.assertTrue(LegacyClientPayloads.onClient(true));
+    }
 }

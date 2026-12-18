@@ -97,6 +97,89 @@ public abstract class AbstractIngredient extends Ingredient {
             return owner;
         }
 
+        private static final java.lang.reflect.Field CUSTOM_INGREDIENT = ingredientField("customIngredient");
+        private static final java.lang.reflect.Field VALUES = ingredientField("values");
+
+        private static java.lang.reflect.Field ingredientField(String name) {
+            try {
+                java.lang.reflect.Field f = Ingredient.class.getDeclaredField(name);
+                f.setAccessible(true);
+                return f;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return null;
+            }
+        }
+
+        /**
+         * The values a 1.20.1 ingredient subclass was built with, as its {@code values} field read on 1.20.1: an {@code AbstractIngredient}'s own list, the
+         * real field of a direct subclass made custom by {@link #adopt}; null for any other ingredient.
+         */
+        public static Ingredient.Value[] legacyValuesOf(Ingredient ingredient) {
+            if (ingredient instanceof AbstractIngredient a) return a.values.toArray(new Ingredient.Value[0]);
+            if (ingredient == null || ingredient.getClass() == Ingredient.class || VALUES == null) return null;
+            try {
+                return (Ingredient.Value[]) VALUES.get(ingredient);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return null;
+            }
+        }
+
+        private Ingredient.Value[] ownerValues() {
+            try {
+                return VALUES == null ? new Ingredient.Value[0] : (Ingredient.Value[]) VALUES.get(owner);
+            } catch (ReflectiveOperationException e) {
+                return new Ingredient.Value[0];
+            }
+        }
+
+        /** Owners whose own method is running through this bridge (a subclass calling {@code super.test}... lands in the bridge again). */
+        private static final ThreadLocal<java.util.Set<Ingredient>> ACTIVE =
+                ThreadLocal.withInitial(() -> java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+
+        /** True when the owner extends {@code Ingredient} directly and was made custom by {@link #adopt}: its inherited methods come back here. */
+        private boolean adopted;
+
+        /**
+         * The custom part of an ingredient a 1.20.1 serializer returned. An ingredient class that extends {@code Ingredient} directly (Silent Gear's
+         * material ingredient, PneumaticCraft's fluid ingredient) called the stream constructor with no values: 1.21.1 sees an empty vanilla ingredient and
+         * its map codec rejects it ("Cannot serialize empty ingredient using the map codec"). Such an ingredient gets this bridge as its custom part, so it is
+         * a custom ingredient of the serializer's type (its own class is still what the codec answers, {@link #toVanilla}).
+         */
+        public static Bridge adopt(Ingredient ingredient, IIngredientSerializer<?> serializer) {
+            Bridge bridge = new Bridge(ingredient, serializer);
+            if (ingredient.getClass() != Ingredient.class && !ingredient.isCustom() && CUSTOM_INGREDIENT != null && VALUES != null) {
+                try {
+                    CUSTOM_INGREDIENT.set(ingredient, bridge);
+                    bridge.adopted = true;
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    // stays a vanilla ingredient
+                }
+            }
+            return bridge;
+        }
+
+        private boolean enter() {
+            return !adopted || ACTIVE.get().add(owner);
+        }
+
+        private void exit() {
+            if (adopted) ACTIVE.get().remove(owner);
+        }
+
+        /** The values the owner was built with (what 1.20.1's {@code Ingredient} answered when a subclass called {@code super}). */
+        private Stream<ItemStack> valueItems() {
+            return Arrays.stream(ownerValues()).flatMap(v -> v.getItems().stream());
+        }
+
+        /**
+         * The ingredient the codec answers for this custom part: the 1.20.1 ingredient object itself (its own class, which the mod casts to: PneumaticCraft's
+         * {@code FluidIngredient}), not a new vanilla {@code Ingredient} around this bridge (NeoForge's default).
+         */
+        @Override
+        public Ingredient toVanilla() {
+            return owner != null ? owner : ICustomIngredient.super.toVanilla();
+        }
+
         /** The 1.20.1 JSON form of the ingredient, if it has one. */
         public JsonElement toJson() {
             if (owner instanceof AbstractIngredient a) return a.toJson();
@@ -109,17 +192,36 @@ public abstract class AbstractIngredient extends Ingredient {
 
         @Override
         public boolean test(ItemStack stack) {
-            return owner.test(stack);
+            if (!enter()) {
+                if (stack == null) return false;
+                if (ownerValues().length == 0) return stack.isEmpty();
+                return valueItems().anyMatch(candidate -> candidate.is(stack.getItem()));
+            }
+            try {
+                return owner.test(stack);
+            } finally {
+                exit();
+            }
         }
 
         @Override
         public Stream<ItemStack> getItems() {
-            return Arrays.stream(owner.getItems());
+            if (!enter()) return valueItems();
+            try {
+                return Arrays.stream(owner.getItems());
+            } finally {
+                exit();
+            }
         }
 
         @Override
         public boolean isSimple() {
-            return owner.isSimple();
+            if (!enter()) return true;
+            try {
+                return owner.isSimple();
+            } finally {
+                exit();
+            }
         }
 
         @Override

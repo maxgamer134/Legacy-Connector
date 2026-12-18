@@ -327,4 +327,10 @@ public final class Round4Compat {
     public static net.neoforged.neoforge.fluids.FluidStack readFluidStack(net.neoforged.neoforge.common.extensions.IFriendlyByteBufExtension buf) {
         return readFluidStack((net.minecraft.network.FriendlyByteBuf) buf);
     }
+
+    /** The children 1.21.1's {@code CompositeEntryBase.compose(List)} gets, as the array 1.20.1's {@code compose} took. */
+    public static net.minecraft.world.level.storage.loot.entries.ComposableEntryContainer[] composableArray(
+            java.util.List<? extends net.minecraft.world.level.storage.loot.entries.ComposableEntryContainer> children) {
+        return children.toArray(new net.minecraft.world.level.storage.loot.entries.ComposableEntryContainer[0]);
+    }
 }

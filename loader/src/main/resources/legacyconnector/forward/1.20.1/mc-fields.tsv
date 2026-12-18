@@ -3,6 +3,7 @@
 # post: - | value (the new field is a Holder: unwrap it) | location (a ResourceKey: its ResourceLocation) | HelperClass.method (static, takes the new value, returns the old type)
 # Most "value" rows come from tools/dev/gen_mc_fields_1201.py (gap report against the 1.21.1 jar).
 net/minecraft/world/entity/ai/attributes/Attributes	ATTACK_DAMAGE	Lnet/minecraft/world/entity/ai/attributes/Attribute;	-	Lnet/minecraft/core/Holder;	value
+net/minecraft/client/gui/screens/inventory/BookViewScreen	EMPTY_ACCESS	Lorg/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyBookAccess;	-	none	LegacyBookAccess.empty
 net/minecraft/world/entity/ai/attributes/Attributes	MOVEMENT_SPEED	Lnet/minecraft/world/entity/ai/attributes/Attribute;	-	Lnet/minecraft/core/Holder;	value
 net/minecraft/world/entity/ai/attributes/Attributes	MAX_HEALTH	Lnet/minecraft/world/entity/ai/attributes/Attribute;	-	Lnet/minecraft/core/Holder;	value
 net/minecraft/world/level/gameevent/GameEvent	BLOCK_CHANGE	Lnet/minecraft/world/level/gameevent/GameEvent;	-	Lnet/minecraft/core/Holder$Reference;	value
@@ -505,3 +506,18 @@ net/minecraft/world/level/gameevent/GameEvent	SWIM	Lnet/minecraft/world/level/ga
 net/minecraft/commands/CacheableFunction	NONE	Lnet/minecraft/commands/CacheableFunction;	-	none	MiscCompat.noCacheableFunction
 # CriteriaTriggers.CRITERIA (gone: the trigger registry): a view of BuiltInRegistries.TRIGGER_TYPES; removing a vanilla trigger keeps it (MiscCompat)
 net/minecraft/advancements/CriteriaTriggers	CRITERIA	Ljava/util/Map;	-	none	MiscCompat.criteriaTriggerMap
+# FML: a legacy mod reads FMLEnvironment.production as FMLLoader.isProduction() answers it (Early1201: no game classes, safe in mixin plugins)
+net/neoforged/fml/loading/FMLEnvironment	production	Z	-	none	legacyconnector/v1_20_1/Early1201.isProduction
+# 2026-12-15 (recipes): Forge 1.20.1's FluidStack.CODEC read {FluidName, Amount, Tag}; NeoForge's reads {id, amount, components}. A mod's recipe or
+# block entity codec built on it reads both forms (LegacyFluidStackCodec)
+net/neoforged/neoforge/fluids/FluidStack	CODEC	Lcom/mojang/serialization/Codec;	-	none	LegacyFluidStackCodec.legacyCodec
+# FML: FMLEnvironment.naming ("srg" in a release game, as Forge answered there; Registrate's dev check reads it)
+net/neoforged/fml/loading/FMLEnvironment	naming	Ljava/lang/String;	-	none	legacyconnector/v1_20_1/Early1201.naming
+# public in Forge 1.20.1, private in NeoForge 1.21.1
+net/neoforged/neoforge/client/model/data/MultipartModelData	PROPERTY	Lnet/neoforged/neoforge/client/model/data/ModelProperty;	-	none	LegacyMultipartBuilder.multipartProperty
+# --- ATM8 client gaps: shader shards gone since 1.20.5 (read as null, a mod's render type failed its class initializer: pack client run 31). The
+# block program (BLOCK format) -> rendertype_translucent (same format and samplers); new_entity -> rendertype_entity_translucent (NEW_ENTITY format)
+net/minecraft/client/renderer/RenderStateShard	BLOCK_SHADER	Lnet/minecraft/client/renderer/RenderStateShard$ShaderStateShard;	RENDERTYPE_TRANSLUCENT_SHADER	-	-
+net/minecraft/client/renderer/RenderStateShard	NEW_ENTITY_SHADER	Lnet/minecraft/client/renderer/RenderStateShard$ShaderStateShard;	RENDERTYPE_ENTITY_TRANSLUCENT_SHADER	-	-
+net/minecraft/client/renderer/RenderStateShard	POSITION_COLOR_TEX_SHADER	Lnet/minecraft/client/renderer/RenderStateShard$ShaderStateShard;	-	none	Round7ClientCompat.positionColorTexShader
+# --- END ATM8 client gaps

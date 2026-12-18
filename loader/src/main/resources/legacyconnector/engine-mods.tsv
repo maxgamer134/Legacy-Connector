@@ -103,6 +103,9 @@ noisium	1.20.1	Noisium	Noisium	world generation performance patch; install the n
 lazydfu	1.20.1	LazyDFU	ModernFix	startup performance patch; not applicable to 1.21.1
 saturn	1.20.1	Saturn	ModernFix + FerriteCore	memory patch; not applicable to 1.21.1
 connectivity	1.20.1	Connectivity	Connectivity	network disconnect fixes; install the native 1.21.1 version
+nochatreports	1.20.1	No Chat Reports|NoChatReports	No Chat Reports	patches the 1.19/1.20 chat signing protocol and its screens; install the native 1.21.1 version
+modelfix	1.20.1	Model Gap Fix|ModelFix	Model Gap Fix	client render patch (item model generation, texture atlas sprite UVs) closing gaps in item and block models; the native 1.21.1 version fixes hosted mods' models too
+myserveriscompatible	1.20.1	MyServerIsCompatible|My Server Is Compatible		overwrites Forge's server-list ping info (ForgeHooksClient.drawForgePingInfo) to hide the "Incompatible FML Modded Server" mark; NeoForge 1.21.1 draws its own server-list compatibility info
 spark	1.20.1	spark	Spark	profiler; install the native 1.21.1 version
 betterfpsrender	1.20.1	Better FPS Render	Sodium / Embeddium	rendering performance patch; install a modern renderer
 jeid	1.12.2	JustEnoughIDs|RoughlyEnoughIDs		1.12 block/item/biome ID limit extender (rewrites ChunkPrimer and chunk storage); 1.21.1 has no ID limits

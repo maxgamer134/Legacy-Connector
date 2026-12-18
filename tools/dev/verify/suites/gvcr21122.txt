@@ -1,0 +1,4 @@
+# Spawn two fallback hosts at nonzero X/Z. Compare matching client/server IDs and the rendered scene.
+# Place a camp marker without onPlace in a disposable chunk, load it and check the resulting blocks.
+1.12.2 GVCLib__1.12.2
+1.12.2 GVCReversion2__1.12.2

@@ -50,6 +50,33 @@ public class PlayerControllerMP {
         }
     }
 
+    /** Phantom: the hotbar slot the server was last told about. */
+    @Deprecated
+    private int currentPlayerItem;
+
+    public static int mcc$get$currentPlayerItem(PlayerControllerMP c) {
+        return field("carriedIndex", 0);
+    }
+
+    /** A mod setting it (often to -1) makes the next sync send the held slot again. */
+    public static void mcc$set$currentPlayerItem(PlayerControllerMP c, int v) {
+        var m = mode();
+        if (m == null) return;
+        try {
+            var f = net.minecraft.client.multiplayer.MultiPlayerGameMode.class.getDeclaredField("carriedIndex");
+            f.setAccessible(true);
+            f.setInt(m, v);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // the slot is synced as usual
+        }
+    }
+
+    /** 1.12's private sync of the held hotbar slot to the server (mods call it by reflection after changing the slot). */
+    private void syncCurrentPlayItem() {
+        var m = mode();
+        if (m != null) m.ensureHasSentCarriedItem();
+    }
+
     public static float mcc$get$curBlockDamageMP(PlayerControllerMP c) {
         return field("destroyProgress", 0.0F);
     }

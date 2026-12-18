@@ -85,6 +85,85 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
         }
     }
 
+    /** Phantom fields of the flying kick (mods' flight clears them each tick): the modern handler's fields of the same meaning. */
+    @Deprecated
+    public boolean floating;
+    @Deprecated
+    public boolean vehicleFloating;
+    @Deprecated
+    public int vehicleFloatingTickCount;
+    /** Phantom field: 1.12's chat spam counter (mods reset it so their own chat messages are not kicked). */
+    @Deprecated
+    public int chatSpamThresholdCount;
+
+    // Optional, so a field this game version lacks is looked up once, not on every read
+    private static final java.util.Map<String, java.util.Optional<java.lang.reflect.Field>> MODERN_FIELDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static java.lang.reflect.Field modernField(String name) {
+        return MODERN_FIELDS.computeIfAbsent(name, n -> {
+            try {
+                java.lang.reflect.Field f = net.minecraft.server.network.ServerGamePacketListenerImpl.class.getDeclaredField(n);
+                f.setAccessible(true);
+                return java.util.Optional.of(f);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return java.util.Optional.empty();
+            }
+        }).orElse(null);
+    }
+
+    private Object modernGet(String name, Object fallback) {
+        var m = modern();
+        var f = modernField(name);
+        try {
+            return m == null || f == null ? fallback : f.get(m);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return fallback;
+        }
+    }
+
+    private void modernSet(String name, Object value) {
+        var m = modern();
+        var f = modernField(name);
+        try {
+            if (m != null && f != null) f.set(m, value);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // the kick state stays as it is
+        }
+    }
+
+    public static boolean mcc$get$floating(NetHandlerPlayServer h) {
+        return (Boolean) h.modernGet("clientIsFloating", Boolean.FALSE);
+    }
+
+    public static void mcc$set$floating(NetHandlerPlayServer h, boolean value) {
+        h.modernSet("clientIsFloating", value);
+    }
+
+    public static boolean mcc$get$vehicleFloating(NetHandlerPlayServer h) {
+        return (Boolean) h.modernGet("clientVehicleIsFloating", Boolean.FALSE);
+    }
+
+    public static void mcc$set$vehicleFloating(NetHandlerPlayServer h, boolean value) {
+        h.modernSet("clientVehicleIsFloating", value);
+    }
+
+    public static int mcc$get$vehicleFloatingTickCount(NetHandlerPlayServer h) {
+        return (Integer) h.modernGet("aboveGroundVehicleTickCount", 0);
+    }
+
+    public static void mcc$set$vehicleFloatingTickCount(NetHandlerPlayServer h, int value) {
+        h.modernSet("aboveGroundVehicleTickCount", value);
+    }
+
+    /** The chat spam counter (kicked above 200; each message adds 20 and it drops by one a tick). */
+    public static int mcc$get$chatSpamThresholdCount(NetHandlerPlayServer h) {
+        return (Integer) h.modernGet("chatSpamTickCount", 0);
+    }
+
+    public static void mcc$set$chatSpamThresholdCount(NetHandlerPlayServer h, int value) {
+        h.modernSet("chatSpamTickCount", value);
+    }
+
     /** The manager a mod passed in (fake players' handlers), else none. */
     private NetworkManager mcc$manager;
 

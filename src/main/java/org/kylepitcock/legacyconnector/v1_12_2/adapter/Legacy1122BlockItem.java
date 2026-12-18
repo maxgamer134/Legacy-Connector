@@ -184,6 +184,17 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem {
     }
 
     @Override
+    public net.minecraft.network.chat.Component getHighlightTip(ItemStack stack, net.minecraft.network.chat.Component displayName) {
+        return cb().highlightTip ? cb().highlightTip(stack, displayName) : super.getHighlightTip(stack, displayName);
+    }
+
+    @Override
+    public String getCreatorModId(ItemStack stack) {
+        String id = cb().creatorModId ? cb().creatorModId(stack) : null;
+        return id != null ? id : super.getCreatorModId(stack);
+    }
+
+    @Override
     public boolean isFoil(ItemStack stack) {
         boolean modern = super.isFoil(stack);
         return cb().effect ? cb().effect(stack, modern) : modern;

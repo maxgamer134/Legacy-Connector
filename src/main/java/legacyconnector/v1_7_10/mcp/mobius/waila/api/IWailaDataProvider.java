@@ -16,5 +16,11 @@ public interface IWailaDataProvider {
 
     List<String> getWailaTail(ItemStack stack, List<String> tip, IWailaDataAccessor accessor, IWailaConfigHandler config);
 
-    NBTTagCompound getNBTData(EntityPlayerMP player, TileEntity te, NBTTagCompound tag, World world, int x, int y, int z);
+    /**
+     * Server side: data the client side of the provider reads from the accessor. Providers built against Waila versions before this method
+     * do not have it: the tag goes back unchanged (no server data), where the call would otherwise fail with AbstractMethodError.
+     */
+    default NBTTagCompound getNBTData(EntityPlayerMP player, TileEntity te, NBTTagCompound tag, World world, int x, int y, int z) {
+        return tag;
+    }
 }

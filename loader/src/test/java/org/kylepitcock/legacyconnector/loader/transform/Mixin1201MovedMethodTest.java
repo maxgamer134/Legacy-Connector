@@ -52,6 +52,40 @@ class Mixin1201MovedMethodTest {
     }
 
     @Test
+    void aMixinOfARenamedMovedMethodTargetsTheNewNameAndAModifyVariableThereIsLeftOut() {
+        // 1.19.2 BuiltinRegistries.bootstrap is 1.21.1 BuiltInRegistries.createContents: an @Inject at its return follows (Repurposed Structures)
+        ClassNode node = new ClassNode();
+        node.name = "test/BuiltinRegistriesMixin";
+        AnnotationNode target = new AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
+        target.values = new ArrayList<>(List.of("value", new ArrayList<>(List.of(Type.getObjectType("net/minecraft/data/BuiltinRegistries")))));
+        node.invisibleAnnotations = new ArrayList<>(List.of(target));
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "init", "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", null, null);
+        AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.values = new ArrayList<>(List.of("value", "RETURN"));
+        AnnotationNode inject = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/Inject;");
+        inject.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of("bootstrap()V")), "at", new ArrayList<>(List.of(at))));
+        m.visibleAnnotations = new ArrayList<>(List.of(inject));
+        node.methods.add(m);
+        assertEquals(Mixin1201.RETARGETED, Mixin1201.retargetMovedMethod(node, node.invisibleAnnotations.get(0), "net/minecraft/data/BuiltinRegistries"));
+        assertEquals(List.of("net/minecraft/core/registries/BuiltInRegistries"), Mixin1201.targetsOf(node));
+        assertEquals(List.of("createContents"), inject.values.get(1));
+
+        // the row stores no local ("-"): a @ModifyVariable of the old method has nothing certain to hook
+        ClassNode modify = new ClassNode();
+        modify.name = "test/BuiltinRegistriesModify";
+        AnnotationNode t2 = new AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
+        t2.values = new ArrayList<>(List.of("value", new ArrayList<>(List.of(Type.getObjectType("net/minecraft/data/BuiltinRegistries")))));
+        modify.invisibleAnnotations = new ArrayList<>(List.of(t2));
+        MethodNode mv = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "mod", "(Ljava/lang/Object;)Ljava/lang/Object;", null, null);
+        AnnotationNode mvAnn = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/ModifyVariable;");
+        mvAnn.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of("bootstrap()V")), "at", at));
+        mv.visibleAnnotations = new ArrayList<>(List.of(mvAnn));
+        modify.methods.add(mv);
+        String why = Mixin1201.retargetMovedMethod(modify, modify.invisibleAnnotations.get(0), "net/minecraft/data/BuiltinRegistries");
+        assertTrue(why != null && !why.equals(Mixin1201.RETARGETED), why);
+    }
+
+    @Test
     void aMixinWithShadowsKeepsItsTarget() {
         ClassNode node = mixin(true);
         org.junit.jupiter.api.Assertions.assertNull(Mixin1201.retargetMovedMethod(node, node.invisibleAnnotations.get(0), "net/minecraft/server/WorldStem"));

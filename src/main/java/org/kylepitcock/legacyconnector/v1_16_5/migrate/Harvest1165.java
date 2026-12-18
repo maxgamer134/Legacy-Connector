@@ -288,6 +288,124 @@ public final class Harvest1165 {
         }
     }
 
+    /** {@code state.isToolEffective(tool)} called through Forge 36's {@code IForgeBlockState} (NeoForge's {@code IBlockStateExtension}). */
+    public static boolean isToolEffective(net.neoforged.neoforge.common.extensions.IBlockStateExtension state, ToolType1165 tool) {
+        return isToolEffective((BlockState) state, tool);
+    }
+
+    /** Forge 36's {@code ForgeHooks.isToolEffective(world, pos, stack)}: one of the stack's tool types is effective on the block there. */
+    public static boolean isToolEffective(net.minecraft.world.level.LevelReader level, BlockPos pos, ItemStack stack) {
+        BlockState state = level.getBlockState(pos);
+        for (ToolType1165 type : getToolTypes(stack)) if (isToolEffective(state, type)) return true;
+        return false;
+    }
+
+    // ------------------------------------------------------------------ tool modification (stripping, tilling, flattening)
+
+    /**
+     * Forge 36's {@code state.getToolModifiedState(world, pos, player, stack, toolType)}: NeoForge's {@code getToolModifiedState(context, ability, false)},
+     * which fires {@code BlockToolModificationEvent} and asks the block as Forge 36 did. The context is the block's top face at its centre, held in the
+     * main hand; a tool type without an ability (a mod's own) answers null as Forge 36's default did.
+     */
+    public static BlockState toolModifiedState(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Player player, ItemStack stack,
+                                               ToolType1165 tool) {
+        net.neoforged.neoforge.common.ItemAbility ability = abilityOf(tool);
+        if (ability == null) return null;
+        return state.getToolModifiedState(context(level, pos, player, stack), ability, false);
+    }
+
+    /** A legacy block's override, called by NeoForge: the context's parts and the ability's Forge 36 tool type (null for an ability 1.16 did not have). */
+    public static net.minecraft.world.level.Level contextLevel(net.minecraft.world.item.context.UseOnContext context) {
+        return context.getLevel();
+    }
+
+    public static BlockPos contextPos(net.minecraft.world.item.context.UseOnContext context) {
+        return context.getClickedPos();
+    }
+
+    public static Player contextPlayer(net.minecraft.world.item.context.UseOnContext context) {
+        return context.getPlayer();
+    }
+
+    public static ItemStack contextStack(net.minecraft.world.item.context.UseOnContext context) {
+        return context.getItemInHand();
+    }
+
+    public static ToolType1165 toolTypeOf(net.neoforged.neoforge.common.ItemAbility ability) {
+        if (ability == net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP) return ToolType1165.AXE;
+        if (ability == net.neoforged.neoforge.common.ItemAbilities.SHOVEL_FLATTEN) return ToolType1165.SHOVEL;
+        if (ability == net.neoforged.neoforge.common.ItemAbilities.HOE_TILL) return ToolType1165.HOE;
+        return null;
+    }
+
+    /** Forge 36's {@code BlockToolInteractEvent.getToolType()}. */
+    public static ToolType1165 toolType(net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent event) {
+        return toolTypeOf(event.getItemAbility());
+    }
+
+    /**
+     * Forge 36's {@code IForgeBlock.getToolModifiedState} default, for a legacy override's super call: the axe strips (vanilla's table), the shovel makes a
+     * path, the hoe tills grass, paths and dirt to farmland and coarse dirt to dirt (1.16's table, without 1.17's air check above).
+     */
+    public static BlockState baseToolModifiedState(Block block, BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Player player,
+                                                   ItemStack stack, ToolType1165 tool) {
+        if (tool == ToolType1165.AXE) return AxeItem.getAxeStrippingState(state);
+        if (tool == ToolType1165.SHOVEL) return ShovelItem.getShovelPathingState(state);
+        if (tool == ToolType1165.HOE) {
+            Block b = state.getBlock();
+            if (b == net.minecraft.world.level.block.Blocks.GRASS_BLOCK || b == net.minecraft.world.level.block.Blocks.DIRT_PATH
+                    || b == net.minecraft.world.level.block.Blocks.DIRT) return net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState();
+            if (b == net.minecraft.world.level.block.Blocks.COARSE_DIRT) return net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+        }
+        return null;
+    }
+
+    /** {@code block.getToolModifiedState(state, world, pos, player, stack, toolType)} called on a block: NeoForge's question, which reaches an override. */
+    public static BlockState blockToolModifiedState(Block block, BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Player player,
+                                                    ItemStack stack, ToolType1165 tool) {
+        net.neoforged.neoforge.common.ItemAbility ability = abilityOf(tool);
+        if (ability == null) return null;
+        return block.getToolModifiedState(state, context(level, pos, player, stack), ability, false);
+    }
+
+    private static net.neoforged.neoforge.common.ItemAbility abilityOf(ToolType1165 tool) {
+        if (tool == ToolType1165.AXE) return net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP;
+        if (tool == ToolType1165.SHOVEL) return net.neoforged.neoforge.common.ItemAbilities.SHOVEL_FLATTEN;
+        if (tool == ToolType1165.HOE) return net.neoforged.neoforge.common.ItemAbilities.HOE_TILL;
+        return null;
+    }
+
+    private static net.minecraft.world.item.context.UseOnContext context(net.minecraft.world.level.Level level, BlockPos pos, Player player, ItemStack stack) {
+        net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                net.minecraft.core.Direction.UP, pos, false);
+        return new net.minecraft.world.item.context.UseOnContext(level, player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                stack == null ? ItemStack.EMPTY : stack, hit);
+    }
+
+    // ------------------------------------------------------------------ digger block sets
+
+    /** The block sets of Forge 36 {@code ToolItem}s, in the order they were first given: set {@code i} is the tag {@link #diggerTag}{@code (i)}. */
+    private static final List<Set<Block>> DIGGER_SETS = new ArrayList<>();
+
+    /**
+     * {@code new ToolItem(damage, speed, tier, Set<Block> effectiveBlocks, props)} (1.17: a block tag; 1.21.1: a {@code TagKey}): the set becomes a block tag
+     * of the generated data pack ({@code legacyconnector:forge36_digger_<n>}), so the item's {@link Tool} component mines those blocks at the tier's
+     * speed as {@code ToolItem.getDestroySpeed} did. Items that share one set (a mod's static field) share one tag. The set is read when the data pack is
+     * built, so blocks a mod adds to it later are in; 1.21.1 also makes them correct for drops, which Forge 36 left to the tier and tool type.
+     */
+    public static TagKey<Block> diggerBlocks(Set<Block> blocks) {
+        synchronized (DIGGER_SETS) {
+            for (int i = 0; i < DIGGER_SETS.size(); i++) if (DIGGER_SETS.get(i) == blocks) return diggerTag(i);
+            DIGGER_SETS.add(blocks == null ? Set.of() : blocks);
+            contribute();
+            return diggerTag(DIGGER_SETS.size() - 1);
+        }
+    }
+
+    private static TagKey<Block> diggerTag(int i) {
+        return BlockTags.create(ResourceLocation.fromNamespaceAndPath("legacyconnector", "forge36_digger_" + i));
+    }
+
     // ------------------------------------------------------------------ mining tags
 
     private static void contribute() {
@@ -321,6 +439,17 @@ public final class Harvest1165 {
             TagKey<Block> mineable = tool == null ? null : mineable(tool);
             if (mineable != null) tags.computeIfAbsent(mineable.location().toString(), k -> new TreeSet<>()).add(id);
             if (level > 0) tags.computeIfAbsent(NEEDS[Math.min(level, 4)], k -> new TreeSet<>()).add(id);
+        }
+        synchronized (DIGGER_SETS) {
+            for (int i = 0; i < DIGGER_SETS.size(); i++) {
+                Set<String> ids = tags.computeIfAbsent(diggerTag(i).location().toString(), k -> new TreeSet<>());
+                for (Object o : DIGGER_SETS.get(i).toArray()) {
+                    if (o instanceof Block b) {
+                        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(b);
+                        if (key != null && BuiltInRegistries.BLOCK.containsKey(key)) ids.add(key.toString());
+                    }
+                }
+            }
         }
         for (var e : tags.entrySet()) {
             ResourceLocation rl = ResourceLocation.parse(e.getKey());

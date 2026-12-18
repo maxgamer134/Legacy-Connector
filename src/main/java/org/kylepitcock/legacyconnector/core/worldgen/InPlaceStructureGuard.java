@@ -321,7 +321,7 @@ public final class InPlaceStructureGuard {
                     for (var ref : chunk.getAllReferences().entrySet()) {
                         for (long packed : ref.getValue()) {
                             int sx = ChunkPos.getX(packed), sz = ChunkPos.getZ(packed);
-                            if (!region.hasChunk(sx, sz)) continue;
+                            if (!org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, sx, sz)) continue;
                             ChunkAccess startChunk = region.getChunk(sx, sz, ChunkStatus.STRUCTURE_STARTS, false);
                             if (startChunk == null) continue;
                             StructureStart start = startChunk.getStartForStructure(ref.getKey());

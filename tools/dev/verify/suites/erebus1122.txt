@@ -1,0 +1,4 @@
+# With doMobSpawning enabled, enter the dimension in a disposable save.
+# Track EntityJoinLevelEvent from SpawnerErebus.runGradualSpawning, not only vanilla NATURAL.
+# At normal difficulty with one player, free 30 mob slots and check for new joins.
+1.12.2 Erebus-1.0.32

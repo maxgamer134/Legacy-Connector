@@ -1,5 +1,6 @@
 package org.kylepitcock.legacyconnector.v1_20_1.migrate;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,6 +36,42 @@ class PackPathsReads1201Test {
         ResourceProvider p = provider(Map.of("mod:structures/old.nbt", OLD, "mod:textures/block/a.png", OLD));
         assertSame(OLD, PackPaths1201.getResource(p, ResourceLocation.parse("mod:structures/old.nbt")).orElseThrow());
         assertSame(OLD, PackPaths1201.getResource(p, ResourceLocation.parse("mod:textures/block/a.png")).orElseThrow());
+    }
+
+    private static Resource json(String text) {
+        return new Resource(null, () -> new ByteArrayInputStream(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+    }
+
+    private static com.google.gson.JsonElement read(ResourceProvider p, String loc) throws Exception {
+        try (var in = PackPaths1201.open(p, ResourceLocation.parse(loc))) {
+            return com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+        }
+    }
+
+    @Test
+    void aRecipeReadUnderTheLegacyFolderHasTheShapeItsModWrote() throws Exception {
+        ResourceProvider p = provider(Map.of(
+                "mod:recipe/sign.json", json("""
+                        {"type":"minecraft:crafting_shaped","pattern":["1"],"key":{"1":{"item":"minecraft:stick"}},
+                         "result":{"id":"mod:sign","count":2,"components":{"minecraft:custom_data":"{A:1}"}},
+                         "neoforge:conditions":[{"type":"neoforge:not","value":{"type":"neoforge:mod_loaded","modid":"x"}},{"type":"mod:flag","flag":"sign"}]}"""),
+                "mod:recipe/kept.json", json("""
+                        {"type":"mod:press","result":{"id":"mod:plate"},"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"y"}],
+                         "legacyconnector:original":{"type":"mod:press","result":"mod:plate","time":20}}"""),
+                "mod:recipe/odd.json", json("not json {")));
+        assertEquals(com.google.gson.JsonParser.parseString("""
+                {"type":"minecraft:crafting_shaped","pattern":["1"],"key":{"1":{"item":"minecraft:stick"}},
+                 "result":{"item":"mod:sign","count":2,"nbt":"{A:1}"},
+                 "conditions":[{"type":"forge:not","value":{"type":"forge:mod_loaded","modid":"x"}},{"type":"mod:flag","flag":"sign"}]}"""),
+                read(p, "mod:recipes/sign.json"));
+        assertEquals(com.google.gson.JsonParser.parseString("""
+                {"type":"mod:press","result":"mod:plate","time":20,"conditions":[{"type":"forge:mod_loaded","modid":"y"}]}"""),
+                read(p, "mod:recipes/kept.json"));
+        try (var in = PackPaths1201.open(p, ResourceLocation.parse("mod:recipes/odd.json"))) {
+            assertEquals("not json {", new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+        }
+        // the 1.21.1 path is the file as converted (the game's own reads)
+        assertTrue(read(p, "mod:recipe/sign.json").getAsJsonObject().getAsJsonObject("result").has("id"));
     }
 
     @Test

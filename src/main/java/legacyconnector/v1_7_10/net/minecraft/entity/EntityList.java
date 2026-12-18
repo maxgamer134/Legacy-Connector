@@ -105,6 +105,12 @@ public class EntityList {
     }
 
     private static void mcc$egg(Class<?> cls, EntityEggInfo egg) {
+        if (VANILLA.contains(cls)) {
+            // an egg for a vanilla mob (coremods gave the bosses, golems and the giant eggs): 1.21's own egg where it has one, else one of ours
+            LegacySpawnEggs.registerVanilla(legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.typeFor(classToStringMapping.get(cls)),
+                    egg.primaryColor, egg.secondaryColor);
+            return;
+        }
         LegacySpawnEggs.register(LegacyHosts.info(cls), egg.primaryColor, egg.secondaryColor);
     }
 

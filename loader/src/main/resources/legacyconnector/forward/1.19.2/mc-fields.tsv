@@ -771,6 +771,50 @@ net/minecraft/data/worldgen/placement/VillagePlacements	PILE_PUMPKIN_VILLAGE	Lne
 net/minecraft/data/worldgen/placement/VillagePlacements	PILE_SNOW_VILLAGE	Lnet/minecraft/core/Holder;	-	Lnet/minecraft/resources/ResourceKey;	org/kylepitcock/legacyconnector/v1_19_2/migrate/BuiltinRegistries1192.reference
 net/minecraft/data/worldgen/placement/VillagePlacements	PINE_VILLAGE	Lnet/minecraft/core/Holder;	-	Lnet/minecraft/resources/ResourceKey;	org/kylepitcock/legacyconnector/v1_19_2/migrate/BuiltinRegistries1192.reference
 net/minecraft/data/worldgen/placement/VillagePlacements	SPRUCE_VILLAGE	Lnet/minecraft/core/Holder;	-	Lnet/minecraft/resources/ResourceKey;	org/kylepitcock/legacyconnector/v1_19_2/migrate/BuiltinRegistries1192.reference
+# 1.19.4 keyed the armor modifier ids by armor type
+net/minecraft/world/item/ArmorItem	ARMOR_MODIFIER_UUID_PER_SLOT	[Ljava/util/UUID;	-	none	org/kylepitcock/legacyconnector/v1_18_2/migrate/Misc1182.armorModifierUuids
+# banner patterns: the enum constants of 1.19.2 and older (1.19.3 made them registry keys, BannerPatterns.<same name>): the pattern record vanilla registers for that key
+net/minecraft/world/level/block/entity/BannerPattern	BASE	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	SQUARE_BOTTOM_LEFT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	SQUARE_BOTTOM_RIGHT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	SQUARE_TOP_LEFT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	SQUARE_TOP_RIGHT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRIPE_BOTTOM	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRIPE_TOP	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRIPE_LEFT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRIPE_RIGHT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRIPE_CENTER	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRIPE_MIDDLE	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRIPE_DOWNRIGHT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRIPE_DOWNLEFT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRIPE_SMALL	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	CROSS	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	STRAIGHT_CROSS	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	TRIANGLE_BOTTOM	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	TRIANGLE_TOP	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	TRIANGLES_BOTTOM	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	TRIANGLES_TOP	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	DIAGONAL_LEFT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	DIAGONAL_RIGHT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	DIAGONAL_LEFT_MIRROR	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	DIAGONAL_RIGHT_MIRROR	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	CIRCLE_MIDDLE	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	RHOMBUS_MIDDLE	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	HALF_VERTICAL	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	HALF_HORIZONTAL	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	HALF_VERTICAL_MIRROR	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	HALF_HORIZONTAL_MIRROR	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	BORDER	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	CURLY_BORDER	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	GRADIENT	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	GRADIENT_UP	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	BRICKS	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	GLOBE	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	CREEPER	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	SKULL	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	FLOWER	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	MOJANG	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
+net/minecraft/world/level/block/entity/BannerPattern	PIGLIN	Lnet/minecraft/world/level/block/entity/BannerPattern;	-	none-name	org/kylepitcock/legacyconnector/v1_19_2/migrate/Banners1192.pattern
 # Sound events 1.19.2 typed SoundEvent that 1.19.3 made Holder / Holder.Reference (UI_BUTTON_CLICK, the NOTE_BLOCK_* sounds, ...): the read unwraps the
 # holder. Generated from the 1.21.1 member index; the rows stage D already carries are left out (stage B keeps its own copy for 1.18.2 jars).
 net/minecraft/sounds/SoundEvents	AMBIENT_CAVE	Lnet/minecraft/sounds/SoundEvent;	-	Lnet/minecraft/core/Holder$Reference;	value
@@ -868,3 +912,12 @@ net/minecraft/sounds/SoundEvents	UI_BUTTON_CLICK	Lnet/minecraft/sounds/SoundEven
 net/minecraft/sounds/SoundEvents	WIND_CHARGE_BURST	Lnet/minecraft/sounds/SoundEvent;	-	Lnet/minecraft/core/Holder$Reference;	value
 # RegistryAccess.BUILTIN (gone in 1.19.3): the built-in registries, the world's once one is loaded (BuiltinRegistries1192.access)
 net/minecraft/core/RegistryAccess	BUILTIN	Ljava/util/function/Supplier;	-	none	org/kylepitcock/legacyconnector/v1_19_2/migrate/Common1192.builtinAccess
+# 1.19.4 replaced the smithing upgrade serializer by the transform one (UpgradeRecipe is renamed to SmithingTransformRecipe in mc-classes.tsv)
+net/minecraft/world/item/crafting/RecipeSerializer	SMITHING	Lnet/minecraft/world/item/crafting/RecipeSerializer;	SMITHING_TRANSFORM	-	-
+# the pack section serializer: a stand-in that answers as PackMetadataSection.TYPE (mc-classes.tsv names the class)
+net/minecraft/server/packs/metadata/pack/PackMetadataSection	SERIALIZER	Lorg/kylepitcock/legacyconnector/v1_19_2/migrate/PackMetadataSectionSerializer1192;	-	none	org/kylepitcock/legacyconnector/v1_19_2/migrate/PackMetadataSectionSerializer1192.instance
+# variant tables that were static arrays until 1.19.3 (an IntFunction / a renderer method since): the same array, built from the 1.21.1 answers
+net/minecraft/world/entity/animal/axolotl/Axolotl$Variant	BY_ID	[Lnet/minecraft/world/entity/animal/axolotl/Axolotl$Variant;	-	none	org/kylepitcock/legacyconnector/v1_19_2/migrate/Entities1192.axolotlVariantsById
+net/minecraft/client/renderer/entity/ParrotRenderer	PARROT_LOCATIONS	[Lnet/minecraft/resources/ResourceLocation;	-	none	org/kylepitcock/legacyconnector/v1_19_2/migrate/ClientMisc1192.parrotLocations
+# 1.19.2 ModelBakery.UNREFERENCED_TEXTURES (materials to stitch; 1.19.3 atlas definitions replaced it): a set whose materials join their atlas
+net/minecraft/client/resources/model/ModelBakery	UNREFERENCED_TEXTURES	Ljava/util/Set;	-	none	org/kylepitcock/legacyconnector/v1_19_2/migrate/UnreferencedTextures1192.unreferencedTextures

@@ -43,7 +43,11 @@ public class LegacyEnchantment {
         }
     }
 
-    private final Rarity rarity;
+    /**
+     * Public and not final: legacy access transformers widen vanilla's {@code Enchantment.rarity} ({@code public-f}), and mods read and write it
+     * (Apotheosis sets each enchantment's rarity from its config); the weight in the generated enchantment data is read from it.
+     */
+    public Rarity rarity;
     public LegacyEnchantmentCategory category;
     /** Public and not final: mods write it (TC widens the fire/blast protection slots through an access transformer). */
     public EquipmentSlot[] slots;
@@ -58,7 +62,7 @@ public class LegacyEnchantment {
 
     /** Wrapper of an entry of the data-driven registry. */
     public static LegacyEnchantment of(Holder<Enchantment> holder) {
-        LegacyEnchantment e = new LegacyEnchantment(Rarity.COMMON, null, new EquipmentSlot[0]) {
+        LegacyEnchantment e = new LegacyEnchantment(Rarity.COMMON, categoryOf(holder.unwrapKey().map(ResourceKey::location).orElse(null)), new EquipmentSlot[0]) {
             @Override
             public int getMaxLevel() {
                 return holder.value().getMaxLevel();
@@ -96,16 +100,45 @@ public class LegacyEnchantment {
 
             @Override
             public boolean equals(Object o) {
-                return o instanceof LegacyEnchantment other && holder.equals(other.vanilla);
+                if (!(o instanceof LegacyEnchantment other)) return false;
+                if (holder.equals(other.vanilla)) return true;
+                // a stand-in taken by id while mods loaded (ById) is the same enchantment as the world's entry of that id
+                ResourceLocation id = wrappedId();
+                return id != null && id.equals(other.wrappedId());
             }
 
             @Override
             public int hashCode() {
-                return holder.hashCode();
+                ResourceLocation id = wrappedId();
+                return id != null ? id.hashCode() : holder.hashCode();
             }
         };
         e.vanilla = holder;
         return e;
+    }
+
+    /**
+     * The category a vanilla enchantment had in 1.20.1 (mods read {@code enchantment.category}: it was never null). An enchantment 1.20.1 did not have
+     * (the mace's, a data pack's) gets {@code BREAKABLE}; what it applies to is still its own supported items ({@code canEnchant}).
+     */
+    static LegacyEnchantmentCategory categoryOf(ResourceLocation id) {
+        if (id == null || !id.getNamespace().equals("minecraft")) return LegacyEnchantmentCategory.BREAKABLE;
+        return switch (id.getPath()) {
+            case "protection", "fire_protection", "blast_protection", "projectile_protection" -> LegacyEnchantmentCategory.ARMOR;
+            case "feather_falling", "depth_strider", "frost_walker", "soul_speed" -> LegacyEnchantmentCategory.ARMOR_FEET;
+            case "swift_sneak" -> LegacyEnchantmentCategory.ARMOR_LEGS;
+            case "thorns" -> LegacyEnchantmentCategory.ARMOR_CHEST;
+            case "respiration", "aqua_affinity" -> LegacyEnchantmentCategory.ARMOR_HEAD;
+            case "binding_curse" -> LegacyEnchantmentCategory.WEARABLE;
+            case "vanishing_curse" -> LegacyEnchantmentCategory.VANISHABLE;
+            case "sharpness", "smite", "bane_of_arthropods", "knockback", "fire_aspect", "looting", "sweeping_edge", "sweeping" -> LegacyEnchantmentCategory.WEAPON;
+            case "efficiency", "silk_touch", "fortune" -> LegacyEnchantmentCategory.DIGGER;
+            case "power", "punch", "flame", "infinity" -> LegacyEnchantmentCategory.BOW;
+            case "luck_of_the_sea", "lure" -> LegacyEnchantmentCategory.FISHING_ROD;
+            case "loyalty", "impaling", "riptide", "channeling" -> LegacyEnchantmentCategory.TRIDENT;
+            case "multishot", "quick_charge", "piercing" -> LegacyEnchantmentCategory.CROSSBOW;
+            default -> LegacyEnchantmentCategory.BREAKABLE;   // unbreaking, mending (1.20.1: BREAKABLE), and the 1.21 additions
+        };
     }
 
     /**
@@ -116,29 +149,109 @@ public class LegacyEnchantment {
         return LegacyEnchantments.REGISTRY.byId(id);
     }
 
-    /** A stand-in for a vanilla enchantment that is known by id only (no registry yet): equal to every other stand-in of the id. */
+    /** A stand-in for an enchantment that is known by id only (no registry yet): equal to every other stand-in and wrapper of the id. */
     public static LegacyEnchantment ofId(ResourceLocation id) {
-        return new LegacyEnchantment(Rarity.COMMON, null, new EquipmentSlot[0]) {
-            @Override
-            public ResourceLocation wrappedId() {
-                return id;
-            }
+        return new ById(id);
+    }
 
-            @Override
-            public String getDescriptionId() {
-                return Util.makeDescriptionId("enchantment", id);
-            }
+    /**
+     * An enchantment named by id before a world exists (1.20.1 enchantments were static, so a mod could look one up while it loaded; in 1.21.1 they are
+     * data of a world). It binds to the entry of the running game's registry on every call, so it follows each new world (single-player world switches)
+     * and server. Unbound (no world yet, or the world has no such enchantment) it answers as an enchantment that does nothing: level 1, no curse, no
+     * treasure, 1.20.1's costs, and for a vanilla id its 1.20.1 category (so a mod's item test still holds), for any other id no item.
+     */
+    static final class ById extends LegacyEnchantment {
+        private final ResourceLocation id;
+        private final ResourceKey<Enchantment> key;
 
-            @Override
-            public boolean equals(Object o) {
-                return o instanceof LegacyEnchantment other && id.equals(other.wrappedId());
-            }
+        ById(ResourceLocation id) {
+            super(Rarity.COMMON, categoryOf(id), new EquipmentSlot[0]);
+            this.id = id;
+            this.key = ResourceKey.create(Registries.ENCHANTMENT, id);
+        }
 
-            @Override
-            public int hashCode() {
-                return id.hashCode();
+        /** The entry of the running game's registry, or null (no world yet, or none of this id). */
+        Holder<Enchantment> bound() {
+            try {
+                return MigrateContext.registries().registry(Registries.ENCHANTMENT).flatMap(r -> r.getHolder(key)).orElse(null);
+            } catch (RuntimeException e) {
+                return null;
             }
-        };
+        }
+
+        @Override
+        public ResourceLocation wrappedId() {
+            return id;
+        }
+
+        @Override
+        public int getMaxLevel() {
+            Holder<Enchantment> h = bound();
+            return h == null ? super.getMaxLevel() : h.value().getMaxLevel();
+        }
+
+        @Override
+        public int getMinCost(int level) {
+            Holder<Enchantment> h = bound();
+            return h == null ? super.getMinCost(level) : h.value().getMinCost(level);
+        }
+
+        @Override
+        public int getMaxCost(int level) {
+            Holder<Enchantment> h = bound();
+            return h == null ? super.getMaxCost(level) : h.value().getMaxCost(level);
+        }
+
+        @Override
+        public boolean canEnchant(ItemStack stack) {
+            Holder<Enchantment> h = bound();
+            if (h != null) return stack.is(h.value().definition().supportedItems());
+            return "minecraft".equals(id.getNamespace()) && super.canEnchant(stack);
+        }
+
+        @Override
+        public boolean isCurse() {
+            Holder<Enchantment> h = bound();
+            return h != null && h.is(net.minecraft.tags.EnchantmentTags.CURSE);
+        }
+
+        @Override
+        public boolean isTreasureOnly() {
+            Holder<Enchantment> h = bound();
+            return h != null && h.is(net.minecraft.tags.EnchantmentTags.TREASURE);
+        }
+
+        @Override
+        protected boolean checkCompatibility(LegacyEnchantment other) {
+            if (equals(other)) return false;
+            Holder<Enchantment> h = bound();
+            if (h == null) return true;
+            try {
+                return Enchantment.areCompatible(h, other.holder());
+            } catch (RuntimeException e) {
+                return true;
+            }
+        }
+
+        @Override
+        public String getDescriptionId() {
+            return Util.makeDescriptionId("enchantment", id);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof LegacyEnchantment other && id.equals(other.wrappedId());
+        }
+
+        @Override
+        public int hashCode() {
+            return id.hashCode();
+        }
+
+        @Override
+        public String toString() {
+            return "Enchantment{" + id + "}";
+        }
     }
 
     // ------------------------------------------------------------------ the 1.20.1 surface

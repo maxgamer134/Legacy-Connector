@@ -86,7 +86,7 @@ public final class WorldEvents1122 {
                 int x = cx + dx, z = cz + dz;
                 net.minecraft.world.level.chunk.ChunkAccess access;
                 try {
-                    if (!region.hasChunk(x, z)) continue;
+                    if (!org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, x, z)) continue;
                     access = region.getChunk(x, z, net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY, false);
                 } catch (RuntimeException e) {
                     continue;

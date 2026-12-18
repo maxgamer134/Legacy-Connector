@@ -50,6 +50,8 @@ public final class EnumExtensions1201 {
     record Spec(String owner, String name, String desc, int nameArg, int keyArg, String enumName, String ctor, List<String> params) {}
 
     private static final String MIGRATE = "org/kylepitcock/legacyconnector/v1_20_1/migrate/";
+    /** A parameter list given by a method of the layer ({@code (int index, Class<?> type) -> Object}) rather than as constants: the method name is appended. */
+    static final String PLACEHOLDERS_METHOD = "{\"class\": \"" + MIGRATE + "EnumPlaceholders1201\", \"method\": \"";
 
     static final List<Spec> SPECS = List.of(
             new Spec(MIGRATE + "RoundCompat", "createGrassColorModifier",
@@ -70,7 +72,9 @@ public final class EnumExtensions1201 {
                     0, -1, "net/minecraft/world/item/ItemDisplayContext", "(ILjava/lang/String;Ljava/lang/String;)V", List.of("-1", "@name", "null")),
             new Spec(MIGRATE + "ClientCompat", "createArmPose",
                     "(Ljava/lang/String;ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)Lnet/minecraft/client/model/HumanoidModel$ArmPose;",
-                    0, -1, "net/minecraft/client/model/HumanoidModel$ArmPose", "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V", List.of("false", "null")));
+                    0, -1, "net/minecraft/client/model/HumanoidModel$ArmPose", "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+                    // NeoForge's ArmPose constructor refuses a null transformer: the arguments come from a placeholder method instead of constants
+                    List.of(PLACEHOLDERS_METHOD + "armPose\"}")));
 
     /** A declared constant. */
     public record Entry(String enumName, String field, String ctor, List<String> params) {}
@@ -101,6 +105,8 @@ public final class EnumExtensions1201 {
     public static Result apply(Map<String, byte[]> classes, String modId) {
         Result result = new Result();
         Map<String, Entry> seen = new LinkedHashMap<>();
+        // static methods of the jar that pass their own String parameter on as the constant name ("make(name, modifier)"): their callers name the constants
+        Map<String, Wrapper> wrappers = new LinkedHashMap<>();
         for (Map.Entry<String, byte[]> e : classes.entrySet()) {
             byte[] bytes = e.getValue();
             if (!mentionsHelper(bytes)) continue;
@@ -126,7 +132,9 @@ public final class EnumExtensions1201 {
                     SourceValue nameValue = frame.getStack(frame.getStackSize() - argCount + spec.nameArg());
                     LdcInsnNode ldc = nameValue.insns.size() == 1 && nameValue.insns.iterator().next() instanceof LdcInsnNode l && l.cst instanceof String ? l : null;
                     if (ldc == null) {
-                        result.unresolved.add(node.name + "." + m.name + ": " + spec.name() + " with a computed constant name");
+                        int param = nameParameter(m);
+                        if (param >= 0) wrappers.put(node.name + "." + m.name + m.desc, new Wrapper(spec, param, node.name + "." + m.name));
+                        else result.unresolved.add(node.name + "." + m.name + ": " + spec.name() + " with a computed constant name");
                         continue;
                     }
                     AbstractInsnNode after = ldc.getNext();
@@ -164,8 +172,84 @@ public final class EnumExtensions1201 {
                 e.setValue(w.toByteArray());
             }
         }
+        if (!wrappers.isEmpty()) declareThroughWrappers(classes, modId, wrappers, seen, result);
         result.entries.addAll(seen.values());
         return result;
+    }
+
+    /** A static method of the jar whose String parameter {@code param} becomes the constant name of a helper call it makes. */
+    record Wrapper(Spec spec, int param, String where) {}
+
+    /**
+     * The index of the String parameter a static method passes on as the constant name (it is the method's only String parameter and the method
+     * reads it), or -1. The name may be changed on the way ({@code prefix(name).toString()}): the constants are declared under the caller's constant,
+     * and {@code EnumBind.declared} finds them by the namespaced name the helper is handed at run time.
+     */
+    static int nameParameter(MethodNode m) {
+        if ((m.access & Opcodes.ACC_STATIC) == 0 || (m.access & Opcodes.ACC_SYNTHETIC) != 0) return -1;
+        Type[] args = Type.getArgumentTypes(m.desc);
+        int found = -1, slot = 0, foundSlot = -1;
+        for (int i = 0; i < args.length; i++) {
+            if (args[i].getDescriptor().equals("Ljava/lang/String;")) {
+                if (found >= 0) return -1;
+                found = i;
+                foundSlot = slot;
+            }
+            slot += args[i].getSize();
+        }
+        if (found < 0) return -1;
+        for (AbstractInsnNode in : m.instructions) {
+            if (in instanceof org.objectweb.asm.tree.VarInsnNode v && v.getOpcode() == Opcodes.ALOAD && v.var == foundSlot) return found;
+        }
+        return -1;
+    }
+
+    /** Declares one constant per call of a wrapper with a string constant as its name; a call with a computed name stays unresolved. */
+    private static void declareThroughWrappers(Map<String, byte[]> classes, String modId, Map<String, Wrapper> wrappers, Map<String, Entry> seen, Result result) {
+        for (Map.Entry<String, byte[]> e : classes.entrySet()) {
+            String text = new String(e.getValue(), StandardCharsets.ISO_8859_1);
+            boolean mentions = false;
+            for (String key : wrappers.keySet()) {
+                String name = key.substring(key.lastIndexOf('.') + 1, key.indexOf('('));
+                if (text.contains(name)) { mentions = true; break; }
+            }
+            if (!mentions) continue;
+            ClassNode node = new ClassNode();
+            new ClassReader(e.getValue()).accept(node, 0);
+            for (MethodNode m : node.methods) {
+                if (m.instructions == null || m.instructions.size() == 0) continue;
+                boolean calls = false;
+                for (AbstractInsnNode in : m.instructions) {
+                    if (in instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESTATIC && wrappers.containsKey(call.owner + "." + call.name + call.desc)) { calls = true; break; }
+                }
+                if (!calls) continue;
+                Frame<SourceValue>[] frames;
+                try {
+                    frames = new Analyzer<>(new SourceInterpreter()).analyze(node.name, m);
+                } catch (AnalyzerException ex) {
+                    result.unresolved.add(node.name + "." + m.name + ": " + ex.getMessage());
+                    continue;
+                }
+                for (int i = 0; i < m.instructions.size(); i++) {
+                    if (!(m.instructions.get(i) instanceof MethodInsnNode call) || call.getOpcode() != Opcodes.INVOKESTATIC) continue;
+                    Wrapper w = wrappers.get(call.owner + "." + call.name + call.desc);
+                    Frame<SourceValue> frame = frames[i];
+                    if (w == null || frame == null) continue;
+                    int argCount = Type.getArgumentTypes(call.desc).length;
+                    SourceValue value = frame.getStack(frame.getStackSize() - argCount + w.param());
+                    String constant = value.insns.size() == 1 && value.insns.iterator().next() instanceof LdcInsnNode l && l.cst instanceof String c ? c : null;
+                    String field = constant == null ? null : fieldName(modId, constant);
+                    if (field == null || !SourceVersion.isIdentifier(field)) {
+                        result.unresolved.add(node.name + "." + m.name + ": " + w.spec().name() + " through " + w.where() + " with a computed constant name");
+                        continue;
+                    }
+                    String key = constant.contains(":") ? constant.toLowerCase(Locale.ROOT) : modId + ":" + constant.toLowerCase(Locale.ROOT);
+                    List<String> params = new ArrayList<>();
+                    for (String p : w.spec().params()) params.add(p.equals("@name") ? quote(key) : p);
+                    seen.putIfAbsent(w.spec().enumName() + "." + field, new Entry(w.spec().enumName(), field, w.spec().ctor(), params));
+                }
+            }
+        }
     }
 
     /** The declaration file (NeoForge's enum extension format). */
@@ -173,11 +257,21 @@ public final class EnumExtensions1201 {
         StringBuilder out = new StringBuilder("{\n  \"entries\": [\n");
         for (int i = 0; i < entries.size(); i++) {
             Entry e = entries.get(i);
+            // ArmPose's extension constructor rejects null callbacks before the legacy create call can bind its real callback.
+            String parameters = e.enumName().equals("net/minecraft/client/model/HumanoidModel$ArmPose")
+                    ? "{\"class\": \"" + MIGRATE + "ClientArmPoseParameters1201\", \"method\": \"parameter\"}"
+                    : "[" + String.join(", ", e.params()) + "]";
             out.append("    {\"enum\": ").append(quote(e.enumName())).append(", \"name\": ").append(quote(e.field()))
-                    .append(", \"constructor\": ").append(quote(e.ctor())).append(", \"parameters\": [").append(String.join(", ", e.params())).append("]}")
+                    .append(", \"constructor\": ").append(quote(e.ctor())).append(", \"parameters\": ").append(parameters).append("}")
                     .append(i + 1 < entries.size() ? ",\n" : "\n");
         }
         return out.append("  ]\n}\n").toString();
+    }
+
+    /** The constants as a JSON array, or a single method reference object as it is. */
+    static String parameters(List<String> params) {
+        if (params.size() == 1 && params.get(0).startsWith("{")) return params.get(0);
+        return "[" + String.join(", ", params) + "]";
     }
 
     private static final Pattern MODS_BLOCK = Pattern.compile("(?m)^\\s*\\[\\[mods\\]\\]\\s*(?:#.*)?$");   // "[[mods]] #mandatory": the template's trailing comment

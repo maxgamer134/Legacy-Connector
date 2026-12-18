@@ -1,9 +1,10 @@
 package legacyconnector.v1_20_1.net.minecraftforge.common.util;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -20,7 +21,8 @@ public class LazyOptional<T> {
     private final Object lock = new Object();
     private T resolved;
     private boolean isValid = true;
-    private List<NonNullConsumer<LazyOptional<T>>> listeners;
+    /** Forge's field, name and type as Forge declares it (mods' mixins shadow it, e.g. to add removeListener). */
+    private Set<NonNullConsumer<LazyOptional<T>>> listeners = new HashSet<>();
 
     private LazyOptional(NonNullSupplier<T> instanceSupplier) {
         this.supplier = instanceSupplier;
@@ -140,7 +142,6 @@ public class LazyOptional<T> {
 
     public void addListener(NonNullConsumer<LazyOptional<T>> listener) {
         if (isPresent()) {
-            if (listeners == null) listeners = new ArrayList<>();
             listeners.add(listener);
         } else {
             listener.accept(this);
@@ -148,17 +149,14 @@ public class LazyOptional<T> {
     }
 
     public void removeListener(NonNullConsumer<LazyOptional<T>> listener) {
-        if (listeners != null) listeners.remove(listener);
+        listeners.remove(listener);
     }
 
     public void invalidate() {
         if (isValid && supplier != null) {
             isValid = false;
-            if (listeners != null) {
-                List<NonNullConsumer<LazyOptional<T>>> copy = listeners;
-                listeners = null;
-                copy.forEach(l -> l.accept(this));
-            }
+            // a copy: a listener may add or remove listeners while they run
+            List.copyOf(listeners).forEach(l -> l.accept(this));
         }
     }
 

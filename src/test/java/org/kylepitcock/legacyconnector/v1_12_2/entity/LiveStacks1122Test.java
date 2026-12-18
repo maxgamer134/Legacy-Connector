@@ -82,6 +82,40 @@ class LiveStacks1122Test {
         }
     }
 
+    /**
+     * A stack legacy code keeps past the end of the tick (an item's GUI inventory holding {@code getHeldItemMainhand()}) still writes its
+     * in-place tag edits into the slot's stack: in 1.12 it was that very stack.
+     */
+    @Test
+    void aStackKeptPastTheTickStillReachesItsSlot() throws Exception {
+        Object owner = new Object();
+        Slot slot = new Slot(new ItemStack(Items.STICK));
+        var held = LiveStacks1122.view(owner, "hand", slot);
+        NBTTagCompound first = new NBTTagCompound();
+        first.setInteger("Id", 7);
+        held.setTagCompound(first);
+        // the end of the tick on the server side: the slot's stacks are written back and forgotten
+        Throwable[] failure = new Throwable[1];
+        Thread server = new Thread(net.neoforged.fml.util.thread.SidedThreadGroups.SERVER, () -> {
+            try {
+                LiveStacks1122.flushAll();
+            } catch (Throwable t) {
+                failure[0] = t;
+            }
+        });
+        server.start();
+        server.join();
+        assertNull(failure[0]);
+        assertEquals(7, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Id"));
+
+        // later (a click in the GUI): the kept stack's tag is edited in place, as InventoryBasic-style item inventories do
+        held.getTagCompound().setInteger("Slots", 3);
+        org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.flushViews();
+        var data = slot.stack.get(DataComponents.CUSTOM_DATA).copyTag();
+        assertEquals(3, data.getInt("Slots"));
+        assertEquals(7, data.getInt("Id"));
+    }
+
     private static final class Slot implements LiveStacks1122.Slot {
         ItemStack stack;
 

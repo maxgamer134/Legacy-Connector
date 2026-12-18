@@ -33,4 +33,82 @@ public final class LegacyCallers {
             return false;
         }
     }
+
+    private static final java.util.Map<Module, String> SOURCE_VERSIONS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The Minecraft version a translated jar was written for when it is hosted as another ({@code sourceVersion} of its provenance file, e.g. "1.16.5"
+     * for a jar run through the 1.20.1 chain), else the empty string. Read once per module.
+     */
+    public static String sourceVersion(Class<?> c) {
+        if (c == null || !c.getModule().isNamed()) return "";
+        return SOURCE_VERSIONS.computeIfAbsent(c.getModule(), m -> {
+            if (!fromTranslatedJar(c)) return "";
+            try (java.io.InputStream in = m.getResourceAsStream("META-INF/legacyconnector/provenance.json")) {
+                if (in == null) return "";
+                var o = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                if (o.has("sourceVersionDetail")) return o.get("sourceVersionDetail").getAsString();
+                return o.has("sourceVersion") ? o.get("sourceVersion").getAsString() : "";
+            } catch (java.io.IOException | RuntimeException e) {
+                return "";
+            }
+        });
+    }
+
+    private static final java.util.Map<Object, String> BUILT_BY = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /**
+     * Notes the source version of the translated jar that is building {@code value} now (the nearest such frame), so a plain vanilla object (a
+     * {@code new Item(...)} of a mod) can still be traced to the version that built it. Only called for objects built while their registry is closed.
+     */
+    public static void noteBuilt(Object value) {
+        String v = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(s -> s.map(StackWalker.StackFrame::getDeclaringClass)
+                .filter(LegacyCallers::fromTranslatedJar).findFirst().map(LegacyCallers::writtenFor).orElse(null));
+        if (v != null && !v.isEmpty()) BUILT_BY.put(value, v);
+    }
+
+    /** The version {@link #noteBuilt} found for the object (the one its builder's jar was written for), else that of its class's jar. */
+    public static String builtBy(Object value) {
+        String v = BUILT_BY.get(value);
+        return v != null ? v : writtenFor(value.getClass());
+    }
+
+    private static final java.util.Map<Module, String> WRITTEN_FOR = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The Minecraft version a translated jar was written for: its {@link #sourceVersion} when it is hosted as another, else the version it is hosted
+     * as ({@code legacyVersion} of its provenance file, e.g. "1.7.10"); the empty string for a class of no translated jar. Read once per module.
+     */
+    public static String writtenFor(Class<?> c) {
+        String source = sourceVersion(c);
+        if (!source.isEmpty() || c == null || !c.getModule().isNamed()) return source;
+        return WRITTEN_FOR.computeIfAbsent(c.getModule(), m -> {
+            if (!fromTranslatedJar(c)) return "";
+            try (java.io.InputStream in = m.getResourceAsStream("META-INF/legacyconnector/provenance.json")) {
+                if (in == null) return "";
+                var o = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                return o.has("legacyVersion") ? o.get("legacyVersion").getAsString() : "";
+            } catch (java.io.IOException | RuntimeException e) {
+                return "";
+            }
+        });
+    }
+
+    /**
+     * True for a version written before intrusive holders (1.18.2): its mods could build a block or item and never register it (one their config
+     * turned off, one made for a recipe or a research entry), so such an object is no reason to fail a registry's freeze. False for the empty string.
+     */
+    public static boolean beforeIntrusiveHolders(String version) {
+        if (version == null || version.isEmpty()) return false;
+        if (version.charAt(0) == 'b' || version.charAt(0) == 'a') return true; // Beta and Alpha
+        String[] parts = version.split("\\.");
+        try {
+            int major = Integer.parseInt(parts[0]);
+            int minor = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+            int patch = parts.length > 2 ? Integer.parseInt(parts[2]) : 0;
+            return major == 1 && (minor < 18 || minor == 18 && patch < 2);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
 }

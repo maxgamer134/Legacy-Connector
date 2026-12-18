@@ -21,8 +21,15 @@ public final class RegistryManager {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <V> ForgeRegistry<V> getRegistry(ResourceLocation key) {
         var reg = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key);
+        if (reg == null && key != null && ENCHANTMENT.equals(key.toString())) {
+            // a registry Forge kept static and 1.21.1 made data-driven (enchantments): the legacy registry that ForgeRegistries.ENCHANTMENTS reads, whose
+            // lookups also answer the world's entries (and stand-ins before a world exists)
+            return (ForgeRegistry<V>) (Object) ForgeRegistries.ENCHANTMENTS;
+        }
         return reg == null ? null : ForgeRegistryWrapper.of((net.minecraft.core.Registry) reg);
     }
+
+    private static final String ENCHANTMENT = "minecraft:enchantment";
 
     public <V> ForgeRegistry<V> getRegistry(ResourceKey<? extends net.minecraft.core.Registry<V>> key) {
         return getRegistry(key.location());

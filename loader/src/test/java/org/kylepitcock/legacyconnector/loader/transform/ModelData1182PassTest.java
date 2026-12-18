@@ -94,6 +94,25 @@ class ModelData1182PassTest {
         return out;
     }
 
+    @Test
+    void interfaceCallOfTheOldInterfaceBecomesAVirtualCallOfTheClass() {
+        // a 1.16.5 jar: invokeinterface IModelData.hasProperty, owner and name renamed to ModelData.has but the opcode still the interface one
+        ClassNode user = cls("x/FlowerRenderer");
+        MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "test", "(L" + MD + ";L" + PROPERTY + ";)Z", null, null);
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        MethodInsnNode call = new MethodInsnNode(Opcodes.INVOKEINTERFACE, MD, "has", "(L" + PROPERTY + ";)Z", true);
+        m.instructions.add(call);
+        m.instructions.add(new InsnNode(Opcodes.IRETURN));
+        user.methods.add(m);
+        Mc1201Hierarchy h = new Mc1201Hierarchy();
+        h.add(user);
+        assertTrue(ModelData1182Pass.apply(user, h) > 0);
+        assertFalse(call.itf);
+        assertEquals(Opcodes.INVOKESTATIC, call.getOpcode());
+        assertEquals(ModelData1182Pass.BOX, call.owner);
+    }
+
     private static AbstractInsnNode last(MethodNode m, Class<?> type) {
         AbstractInsnNode found = null;
         for (AbstractInsnNode insn : m.instructions) if (type.isInstance(insn)) found = insn;

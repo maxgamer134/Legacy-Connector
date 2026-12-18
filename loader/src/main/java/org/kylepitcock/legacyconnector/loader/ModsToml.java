@@ -23,7 +23,12 @@ public final class ModsToml {
      * game's class path); when it rejects the file or is not visible to the loader, the tolerant line reader below answers, as before.
      */
     public static List<Table> parse(String toml) {
-        List<Table> viaLibrary = NightConfigReader.parse(toml);
+        List<Table> viaLibrary;
+        try {
+            viaLibrary = NightConfigReader.parse(toml);
+        } catch (LinkageError e) {
+            viaLibrary = null; // the reader class itself does not link without night-config (offline tools: gap survey, link check)
+        }
         return viaLibrary != null ? viaLibrary : parseTolerant(toml);
     }
 

@@ -34,6 +34,29 @@ class EntityHeadYawSyncTest {
         net.minecraft.server.Bootstrap.bootStrap();
     }
 
+    /** The environment's side is fixed at its first read; another test class of the same run may have read it as the server. */
+    private static net.neoforged.api.distmarker.Dist before;
+
+    @org.junit.jupiter.api.BeforeAll
+    static void clientSide() throws Exception {
+        before = net.neoforged.fml.loading.FMLEnvironment.dist;
+        setEnvironmentDist(net.neoforged.api.distmarker.Dist.CLIENT);
+    }
+
+    @org.junit.jupiter.api.AfterAll
+    static void restoreSide() throws Exception {
+        setEnvironmentDist(before);
+    }
+
+    @SuppressWarnings("removal")
+    private static void setEnvironmentDist(net.neoforged.api.distmarker.Dist d) throws Exception {
+        var uf = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        uf.setAccessible(true);
+        sun.misc.Unsafe u = (sun.misc.Unsafe) uf.get(null);
+        var field = net.neoforged.fml.loading.FMLEnvironment.class.getDeclaredField("dist");
+        u.putObjectVolatile(u.staticFieldBase(field), u.staticFieldOffset(field), d);
+    }
+
     @Test
     void rotationYawWritesSyncRemotePlayerHeadYaw() throws Exception {
         var f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");

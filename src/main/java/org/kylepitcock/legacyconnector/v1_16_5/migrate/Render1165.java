@@ -52,8 +52,9 @@ public final class Render1165 {
     private static final int GL_POINTS = 0, GL_LINES = 1, GL_LINE_LOOP = 2, GL_LINE_STRIP = 3, GL_TRIANGLES = 4, GL_TRIANGLE_STRIP = 5,
             GL_TRIANGLE_FAN = 6, GL_QUADS = 7;
     private static final int GL_MODELVIEW = 0x1700;
+    private static final int GL_PROJECTION = 0x1701;
 
-    /** {@code glMatrixMode}: only the model-view matrix exists as state the layer can reach; the others are left alone. */
+    /** {@code glMatrixMode}: the model-view and projection matrices exist as state the layer can reach; the texture matrix is left alone. */
     private static int matrixMode = GL_MODELVIEW;
 
     // ------------------------------------------------------------------ color
@@ -83,19 +84,33 @@ public final class Render1165 {
         return matrixMode == GL_MODELVIEW;
     }
 
+    /** The projection matrix is reachable too (1.21.1's {@code RenderSystem} projection, see {@link Projection1165}); the texture matrix is not. */
+    static boolean projection() {
+        return matrixMode == GL_PROJECTION;
+    }
+
     public static void pushMatrix() {
-        if (!modelView()) return;
+        if (!modelView()) {
+            if (projection()) Projection1165.push();
+            return;
+        }
         stack().pushMatrix();
     }
 
     public static void popMatrix() {
-        if (!modelView()) return;
+        if (!modelView()) {
+            if (projection()) Projection1165.pop();
+            return;
+        }
         stack().popMatrix();
         RenderSystem.applyModelViewMatrix();
     }
 
     public static void translatef(float x, float y, float z) {
-        if (!modelView()) return;
+        if (!modelView()) {
+            if (projection()) Projection1165.mul(new Matrix4f().translation(x, y, z));
+            return;
+        }
         stack().translate(x, y, z);
         RenderSystem.applyModelViewMatrix();
     }
@@ -105,7 +120,10 @@ public final class Render1165 {
     }
 
     public static void scalef(float x, float y, float z) {
-        if (!modelView()) return;
+        if (!modelView()) {
+            if (projection()) Projection1165.mul(new Matrix4f().scaling(x, y, z));
+            return;
+        }
         stack().scale(x, y, z);
         RenderSystem.applyModelViewMatrix();
     }
@@ -116,21 +134,30 @@ public final class Render1165 {
 
     /** {@code glRotatef(angle in degrees, axis)}; GL normalizes the axis, so the rotation does too. */
     public static void rotatef(float degrees, float x, float y, float z) {
-        if (!modelView()) return;
         float length = (float) Math.sqrt(x * x + y * y + z * z);
         if (length == 0.0F) return;
+        if (!modelView()) {
+            if (projection()) Projection1165.mul(new Matrix4f().rotation((float) Math.toRadians(degrees), x / length, y / length, z / length));
+            return;
+        }
         stack().rotate((float) Math.toRadians(degrees), x / length, y / length, z / length);
         RenderSystem.applyModelViewMatrix();
     }
 
     public static void multMatrix(Matrix4f matrix) {
-        if (!modelView()) return;
+        if (!modelView()) {
+            if (projection()) Projection1165.mul(matrix);
+            return;
+        }
         stack().mul(matrix);
         RenderSystem.applyModelViewMatrix();
     }
 
     public static void loadIdentity() {
-        if (!modelView()) return;
+        if (!modelView()) {
+            if (projection()) Projection1165.identity();
+            return;
+        }
         stack().identity();
         RenderSystem.applyModelViewMatrix();
     }
@@ -146,9 +173,21 @@ public final class Render1165 {
         Lighting.setupFor3DItems();
     }
 
-    /** {@code disableFog()}: 1.17's fog is shader state; turned off the way 1.17 code does it. */
+    /** The fog start {@code disableFog()} replaced (NaN: fog is on). */
+    private static float fogStartBeforeOff = Float.NaN;
+
+    /** {@code disableFog()}: 1.17's fog is shader state; turned off the way 1.17 code does it, keeping the start for {@link #enableFog}. */
     public static void noFog() {
+        if (Float.isNaN(fogStartBeforeOff)) fogStartBeforeOff = RenderSystem.getShaderFogStart();
         FogRenderer.setupNoFog();
+    }
+
+    /** {@code enableFog()}: the fog start {@code disableFog()} replaced comes back (1.16 fog stayed configured while switched off). */
+    public static void enableFog() {
+        if (Float.isNaN(fogStartBeforeOff)) return;
+        // vanilla's fog setup may have run since: only an untouched "no fog" start is put back
+        if (RenderSystem.getShaderFogStart() == Float.MAX_VALUE) RenderSystem.setShaderFogStart(fogStartBeforeOff);
+        fogStartBeforeOff = Float.NaN;
     }
 
     /** A fixed-function switch 1.17 removed: nothing to do. */
@@ -195,6 +234,11 @@ public final class Render1165 {
         if (format == DefaultVertexFormat.POSITION_COLOR_LIGHTMAP) return GameRenderer::getPositionColorLightmapShader;
         if (format == DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP) return GameRenderer::getPositionColorTexLightmapShader;
         if (format == DefaultVertexFormat.POSITION_COLOR_NORMAL) return GameRenderer::getRendertypeLinesShader;
+        // formats whose own program 1.20.5 removed: vanilla's clouds program has position_tex_color_normal's code and attributes;
+        // position_tex_lightmap_color is the layer's (CoreShaders1165). Without them the previous shader drew with mismatched attributes.
+        if (format == DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL) return GameRenderer::getRendertypeCloudsShader;
+        if (format == DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR && org.kylepitcock.legacyconnector.v1_16_5.client.CoreShaders1165.positionTexLightmapColor() != null)
+            return org.kylepitcock.legacyconnector.v1_16_5.client.CoreShaders1165::positionTexLightmapColor;
         return null;
     }
 
@@ -273,5 +317,163 @@ public final class Render1165 {
 
     /** {@code ForgeHooksClient.setRenderLayer(layer)}: nothing reads it any more. */
     public static void setRenderLayer(RenderType layer) {
+    }
+
+    /** {@code BlockRenderDispatcher.renderBlock(state, pose, buffers, light, overlay, modelData)} (Forge 36): the single-block render with every render type. */
+    public static void renderBlock(net.minecraft.client.renderer.block.BlockRenderDispatcher dispatcher, net.minecraft.world.level.block.state.BlockState state,
+            PoseStack pose, MultiBufferSource buffers, int light, int overlay, net.neoforged.neoforge.client.model.data.ModelData data) {
+        dispatcher.renderSingleBlock(state, pose, buffers, light, overlay, data, null);
+    }
+
+    /** The seed 1.17 added to {@code renderAndDecorateItem(entity, stack, x, y)}: 0, as the game's own overload without a seed passed. */
+    public static int noSeed() {
+        return 0;
+    }
+
+    /** {@code renderAndDecorateItem(entity, stack, x, y)}: 1.17 added a seed (0, as the overload without one passed); drawn as the 1.19.2 layer draws it. */
+    public static void renderAndDecorateItem(Object renderer, LivingEntity entity, ItemStack stack, int x, int y) {
+        org.kylepitcock.legacyconnector.v1_19_2.migrate.Gui1192.renderAndDecorateItem(renderer, entity, stack, x, y, 0);
+    }
+
+    /** {@code ScreenEvent.Init.Post.addListener(widget)} (Forge 36 took a widget, NeoForge any listener). */
+    public static void addListener(net.neoforged.neoforge.client.event.ScreenEvent.Init event, net.minecraft.client.gui.components.AbstractWidget widget) {
+        event.addListener(widget);
+    }
+
+    /** Forge 36 {@code ForgeHooksClient.handlePerspective(model, transform, pose)}: the model's own transform (right hand, as Forge 36 had no hand). */
+    public static net.minecraft.client.resources.model.BakedModel handlePerspective(net.minecraft.client.resources.model.BakedModel model,
+            ItemDisplayContext context, PoseStack pose) {
+        return net.neoforged.neoforge.client.ClientHooks.handleCameraTransforms(pose, model, context, false);
+    }
+
+    /** {@code BlockEntityRenderDispatcher.getFont()}: the game's font. */
+    public static Font dispatcherFont(BlockEntityRenderDispatcher dispatcher) {
+        return Minecraft.getInstance().font;
+    }
+
+    /** {@code LocalPlayer.chat(message)}: a command when it starts with '/', else a chat message. */
+    public static void chat(net.minecraft.client.player.LocalPlayer player, String message) {
+        if (message.startsWith("/")) player.connection.sendCommand(message.substring(1));
+        else player.connection.sendChat(message);
+    }
+
+    /** Forge 36 {@code FMLClientSetupEvent.getMinecraftSupplier()}. */
+    public static Supplier<Minecraft> minecraftSupplier(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        return Minecraft::getInstance;
+    }
+
+    /** {@code EntityRenderDispatcher.getFont()}: the game's font. */
+    public static Font entityDispatcherFont(EntityRenderDispatcher dispatcher) {
+        return Minecraft.getInstance().font;
+    }
+
+    // ---- batch 8 ------------------------------------------------------------------------------------------------------------------------------
+
+    /** The root 1.16's {@code new HumanoidModel(scale)} built in code: the humanoid mesh inflated by {@code scale}, 64x32. */
+    public static net.minecraft.client.model.geom.ModelPart humanoidRoot(float scale) {
+        return humanoidRoot(scale, 0.0F, 64, 32);
+    }
+
+    /** {@code new HumanoidModel(scale, yOffset, texWidth, texHeight)}. */
+    public static net.minecraft.client.model.geom.ModelPart humanoidRoot(float scale, float yOffset, int texWidth, int texHeight) {
+        return net.minecraft.client.model.geom.builders.LayerDefinition.create(net.minecraft.client.model.HumanoidModel.createMesh(
+                new net.minecraft.client.model.geom.builders.CubeDeformation(scale), yOffset), texWidth, texHeight).bakeRoot();
+    }
+
+    /** {@code new PlayerModel(scale, slim)}: the player mesh, 64x64. */
+    public static net.minecraft.client.model.geom.ModelPart playerRoot(float scale, boolean slim) {
+        return net.minecraft.client.model.geom.builders.LayerDefinition.create(net.minecraft.client.model.PlayerModel.createMesh(
+                new net.minecraft.client.model.geom.builders.CubeDeformation(scale), slim), 64, 64).bakeRoot();
+    }
+
+    /** {@code new BookModel()}: the enchanting table's book. */
+    public static net.minecraft.client.model.geom.ModelPart bookRoot() {
+        return net.minecraft.client.model.BookModel.createBodyLayer().bakeRoot();
+    }
+
+    /** The baked entity model layers, for layers 1.17 gave them ({@code new ElytraLayer(parent)}). */
+    public static net.minecraft.client.model.geom.EntityModelSet entityModels() {
+        return Minecraft.getInstance().getEntityModels();
+    }
+
+    /** The held-item renderer, for {@code new ItemInHandLayer(parent)}. */
+    public static net.minecraft.client.renderer.ItemInHandRenderer itemInHandRenderer() {
+        return Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
+    }
+
+    private static final ClassValue<java.lang.invoke.MethodHandle> TOOLTIPS = new ClassValue<>() {
+        @Override
+        protected java.lang.invoke.MethodHandle computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != net.minecraft.client.gui.components.AbstractWidget.class; c = c.getSuperclass()) {
+                try {
+                    java.lang.reflect.Method m = c.getDeclaredMethod("renderToolTip", com.mojang.blaze3d.vertex.PoseStack.class, int.class, int.class);
+                    m.setAccessible(true);
+                    return java.lang.invoke.MethodHandles.lookup().unreflect(m);
+                } catch (NoSuchMethodException ignored) {
+                    // not this class: its super
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    return null;
+                }
+            }
+            return null;
+        }
+    };
+
+    /**
+     * {@code widget.renderToolTip(pose, mouseX, mouseY)}: 1.16's tooltip hook, which mods override and screens call for the hovered widget. The
+     * widget's own override runs; the vanilla widgets draw their tooltips themselves since 1.19.3, so for them it does nothing.
+     */
+    public static void renderToolTip(net.minecraft.client.gui.components.AbstractWidget widget, com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY) {
+        java.lang.invoke.MethodHandle h = TOOLTIPS.get(widget.getClass());
+        if (h == null) return;
+        try {
+            h.invoke(widget, pose, mouseX, mouseY);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new RuntimeException(t);
+        }
+    }
+
+    /** {@code super.renderToolTip(...)}: 1.16's base widget drew nothing. */
+    public static void noToolTip(Object widget, Object pose, int mouseX, int mouseY) {
+    }
+
+    // ---- batch 9 ------------------------------------------------------------------------------------------------------------------------------
+
+    /** The random a sound takes since 1.19 ({@code new SimpleSoundInstance(...)} built one itself). */
+    public static net.minecraft.util.RandomSource soundRandom() {
+        return net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom();
+    }
+
+    /** Forge 36 {@code GuiUtils.preItemToolTip(stack)}: remembered the stack for the tooltip events, which carry it themselves now. */
+    public static void preItemToolTip(net.minecraft.world.item.ItemStack stack) {
+    }
+
+    /** Forge 36 {@code GuiUtils.postItemToolTip()}. */
+    public static void postItemToolTip() {
+    }
+
+    /** 1.16 {@code particle.init(pos)}: the tint of the block there, which 1.21's particle takes from its own position. */
+    public static net.minecraft.client.particle.TerrainParticle particleAt(net.minecraft.client.particle.TerrainParticle particle, net.minecraft.core.BlockPos pos) {
+        return particle;
+    }
+
+    /** 1.16 {@code new VertexBuffer(VertexFormat)}: 1.17+ takes {@code VertexBuffer.Usage} instead of the format. */
+    public static com.mojang.blaze3d.vertex.VertexBuffer newVertexBuffer(com.mojang.blaze3d.vertex.VertexFormat format) {
+        return new com.mojang.blaze3d.vertex.VertexBuffer(com.mojang.blaze3d.vertex.VertexBuffer.Usage.STATIC);
+    }
+
+    /** 1.16 {@code new Framebuffer(w, h, useDepth, clearError)}: 1.17+ made {@code RenderTarget} abstract and moved the concrete constructor to {@code TextureTarget}. */
+    public static com.mojang.blaze3d.pipeline.RenderTarget newRenderTarget(int width, int height, boolean useDepth, boolean clearError) {
+        return new com.mojang.blaze3d.pipeline.TextureTarget(width, height, useDepth, clearError);
+    }
+
+    /** 1.16 {@code ActiveRenderInfo.getFluidInCamera()}: returned {@code FluidState} (1.17+ returns {@code FogType}). */
+    public static net.minecraft.world.level.material.FluidState getFluidInCamera(net.minecraft.client.Camera camera) {
+        if (camera != null && camera.getEntity() != null && camera.getEntity().level() != null) {
+            return camera.getEntity().level().getFluidState(camera.getBlockPosition());
+        }
+        return net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState();
     }
 }

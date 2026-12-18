@@ -1,0 +1,26 @@
+# #553: Savitar blade drawn at its blockstate transform; an energy blast's first server ticks (constructed through the mod's class, kept for reading)
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2
+mods: 1.12.2 HeroesExpansion-1.12.2
+wait 20
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 -90 0
+cmd /clear @s
+cmd /give @s speedsterheroes:savitar_blade
+slot 0
+wait 20
+shot blade_fp
+expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);return "ok";})()
+wait 10
+shot blade_tp
+expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);return "ok";})()
+cmd /clear @s
+wait 5
+expect .* :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var W=lp.getEntityWorld();var B=Java.type("lucraft.mods.lucraftcore.superpowers.entities.EntityEnergyBlast");var b=new B(W,lp,4.0,new (Java.type("java.awt.Color"))(0,0,255));b.shoot(lp,0.0,-90.0,0.0,1.5,1.0);var ok=W.spawnEntity(b);S.getProperties().put("lc553blast",b);S.getProperties().put("lc553spawn",""+ok+" host="+b.mcc$entity);}catch(e){S.getProperties().put("lc553spawn","error "+e);}});return "queued";})()
+wait 1
+expect .* :: (function(){var S=Java.type("java.lang.System");var b=S.getProperties().get("lc553blast");var m=b==null?null:b.mcc$entity;return S.getProperties().get("lc553spawn")+" | t1 "+(m==null?"none":m.getClass().getSimpleName()+" pos="+m.position()+" xo="+m.xo+" tick="+m.tickCount+" removed="+m.getRemovalReason()+" motion="+m.getDeltaMovement());})()
+wait 1
+expect .* :: (function(){var S=Java.type("java.lang.System");var b=S.getProperties().get("lc553blast");var m=b==null?null:b.mcc$entity;return "t2 "+(m==null?"none":"pos="+m.position()+" tick="+m.tickCount+" removed="+m.getRemovalReason());})()
+wait 5
+expect .* :: (function(){var S=Java.type("java.lang.System");var b=S.getProperties().get("lc553blast");var m=b==null?null:b.mcc$entity;return "t7 "+(m==null?"none":"pos="+m.position()+" tick="+m.tickCount+" removed="+m.getRemovalReason());})()
+shot blast

@@ -50,8 +50,35 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public final legacyconnector.v1_12_2.net.minecraft.profiler.Profiler profiler = new legacyconnector.v1_12_2.net.minecraft.profiler.Profiler();
     /** Forge: how far an entity's box may reach past its chunk. */
     public static double MAX_ENTITY_RADIUS = 2.0D;
+    /** Phantom: Forge's block-snapshot capture of the live level (placement events undo through it); kept here for a world without one. */
+    @Deprecated
     public boolean captureBlockSnapshots;
+    /** Phantom: true while the live level puts captured snapshots back (mods skip their own placement logic then). */
+    @Deprecated
     public boolean restoringBlockSnapshots;
+    private boolean mcc$captureSnapshots, mcc$restoringSnapshots;
+
+    public static boolean mcc$get$captureBlockSnapshots(World w) {
+        Level live = w.mcc$liveLevel();
+        return live != null ? live.captureBlockSnapshots : w.mcc$captureSnapshots;
+    }
+
+    public static void mcc$set$captureBlockSnapshots(World w, boolean value) {
+        w.mcc$captureSnapshots = value;
+        Level live = w.mcc$liveLevel();
+        if (live != null) live.captureBlockSnapshots = value;
+    }
+
+    public static boolean mcc$get$restoringBlockSnapshots(World w) {
+        Level live = w.mcc$liveLevel();
+        return live != null ? live.restoringBlockSnapshots : w.mcc$restoringSnapshots;
+    }
+
+    public static void mcc$set$restoringBlockSnapshots(World w, boolean value) {
+        w.mcc$restoringSnapshots = value;
+        Level live = w.mcc$liveLevel();
+        if (live != null) live.restoringBlockSnapshots = value;
+    }
     public java.util.ArrayList<Object> capturedBlockSnapshots = new java.util.ArrayList<>();
     public final List<Object> eventListeners = new ArrayList<>();
     public final List<Entity> weatherEffects = new ArrayList<>();
@@ -612,7 +639,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             if (written != null && acc() instanceof net.minecraft.server.level.WorldGenRegion) return written;
         }
         if (acc() == null || unloaded(p)) return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-        if (acc() instanceof net.minecraft.server.level.WorldGenRegion r && !r.hasChunk(p.getX() >> 4, p.getZ() >> 4)) {
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion r && !org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(r, p.getX() >> 4, p.getZ() >> 4)) {
             return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         }
         BlockState off = offThreadState(p);
@@ -984,7 +1011,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private int surfaceModern(int x, int z, Heightmap.Types type) {
         if (acc() == null) return 0;
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion region) {
-            if (!region.hasChunk(x >> 4, z >> 4)) return region.getSeaLevel();
+            if (!org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)) return region.getSeaLevel();
             net.minecraft.core.BlockPos.MutableBlockPos p = new net.minecraft.core.BlockPos.MutableBlockPos();
             boolean noLeaves = type == Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
             boolean noFluid = type == Heightmap.Types.OCEAN_FLOOR || type == Heightmap.Types.OCEAN_FLOOR_WG;
@@ -1021,7 +1048,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         // the water just above the floor (mods test that for liquid to keep structures off the sea, Techguns among them)
         int x = pos.getX(), z = pos.getZ();
         int y = surfaceModern(x, z, Heightmap.Types.OCEAN_FLOOR);
-        boolean readable = acc() instanceof net.minecraft.server.level.WorldGenRegion region ? region.hasChunk(x >> 4, z >> 4)
+        boolean readable = acc() instanceof net.minecraft.server.level.WorldGenRegion region ? org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)
                 : acc() != null && !unloaded(new net.minecraft.core.BlockPos(x, 0, z));
         if (readable) {
             int min = acc().getMinBuildHeight();
@@ -1314,12 +1341,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int getLightFor(EnumSkyBlock type, BlockPos pos) {
-        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion) return type.defaultLightValue;
+        // a kind added through EnumHelper.addSkyBlock is not stored: 1.12.2's chunks answered its default level
+        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion || !type.mcc$stored()) return type.defaultLightValue;
         return level.getBrightness(type.mcc$modern(), modern(pos));
     }
 
     public int getLightFromNeighborsFor(EnumSkyBlock type, BlockPos pos) {
-        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion) return type.defaultLightValue;
+        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion || !type.mcc$stored()) return type.defaultLightValue;
         var p = modern(pos);
         int best = level.getBrightness(type.mcc$modern(), p);
         if (mcc$state(p).useShapeForLightOcclusion()) {
@@ -1336,11 +1364,19 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         for (IWorldEventListener l : mcc$listeners()) l.notifyLightSet(pos);
     }
 
+    /** Re-checks the light at a block (mods call it after a block or tile entity changes the light it gives): the modern light engine's check. */
     public boolean checkLight(BlockPos pos) {
-        return true;
+        return checkLightFor(EnumSkyBlock.BLOCK, pos);
     }
 
     public boolean checkLightFor(EnumSkyBlock type, BlockPos pos) {
+        if (pos == null || acc() == null) return false;
+        var p = modern(pos);
+        if (outsideRegion(p)) return false;
+        LevelAccessor a = acc();
+        // the modern engine checks both light kinds of a block at once
+        if (a instanceof Level live) org.kylepitcock.legacyconnector.core.network.LightRecheck.check(live, p);
+        else if (a.getLightEngine() != null) a.getLightEngine().checkBlock(p);
         return true;
     }
 
@@ -1370,7 +1406,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return level == null ? 0 : level.getSkyDarken();
     }
 
+    /** Until the level works it out again next tick, as 1.12's did. */
     public void setSkylightSubtracted(int value) {
+        org.kylepitcock.legacyconnector.core.SkyDarken.set(level, value);
     }
 
     public int calculateSkylightSubtracted(float partialTicks) {
@@ -1702,6 +1740,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
      */
     public boolean spawnEntity(Entity entity) {
         if (entity == null || acc() == null) return false;
+        if (shifted()) {
+            // a shifted deep pass keeps ores only and does not shift entity positions: a structure generator run again there would add a second
+            // copy of each mob it places, 32 or 64 blocks above its building (as the 1.7.10 world does)
+            org.kylepitcock.legacyconnector.core.worldgen.GenAudit.write(org.kylepitcock.legacyconnector.core.worldgen.GenAudit.Outcome.ENTITY_REJECTED);
+            return false;
+        }
         var modern = modernOf(entity);
         if (modern == null) {
             modern = org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122.hostEntity(this, entity);
@@ -1798,11 +1842,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** Whether any mod added a world listener (until then joining entities are not reported). */
     public static volatile boolean mcc$anyListener;
 
-    /** Modern entities tick themselves; legacy code asking for an update gets nothing extra. */
+    /** The legacy entity update (vanilla: updateEntityWithOptionalForce(entity, true)); see {@link org.kylepitcock.legacyconnector.core.EntityUpdates}. */
     public void updateEntity(Entity entity) {
+        updateEntityWithOptionalForce(entity, true);
     }
 
     public void updateEntityWithOptionalForce(Entity entity, boolean forceUpdate) {
+        if (entity != null) org.kylepitcock.legacyconnector.core.EntityUpdates.tick(entity.mcc$entity, forceUpdate);
     }
 
     public void updateEntities() {
@@ -2573,9 +2619,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             caps = new java.util.LinkedHashMap<>();
             mcc$worldCaps = caps; // set first: a handler asking for a capability of its own world must not recurse
             var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-            if (!bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.class)) return caps;
+            if (!bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.World.class)) return caps;
             try {
-                var event = new legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent<World>(World.class, this);
+                var event = new legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.World(this);
                 bus.post(event);
                 caps.putAll(event.getCapabilities());
             } catch (RuntimeException | LinkageError e) {

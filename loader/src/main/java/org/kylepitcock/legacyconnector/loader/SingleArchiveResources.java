@@ -23,7 +23,9 @@ public final class SingleArchiveResources {
             if (reader == null || !reader.getClass().getName().equals("net.neoforged.fml.loading.moddiscovery.readers.JarModsDotTomlModFileReader")) return;
             if (!Files.isRegularFile(path)) return;
             Path root = file.getSecureJar().getRootPath();
-            if (!(root.getFileSystem() instanceof UnionFileSystem union) || union.getFilesystemFilter() != null) return;
+            // a class-only translation is filtered (the user's jar serves only its listed files): listing the root applies that filter
+            if (!(root.getFileSystem() instanceof UnionFileSystem union)
+                    || union.getFilesystemFilter() != null && !(union.getFilesystemFilter() instanceof OverlayJars.Filter)) return;
             Set<String> namespaces = new java.util.HashSet<>();
             collect(root.resolve("assets"), namespaces);
             collect(root.resolve("legacyconnector_raw/assets"), namespaces);

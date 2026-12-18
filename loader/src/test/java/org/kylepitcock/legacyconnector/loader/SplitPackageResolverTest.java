@@ -66,6 +66,30 @@ class SplitPackageResolverTest {
     }
 
     @Test
+    void theStrippedCopyOfAClassOnlyTranslationKeepsItsIndexAndFollowsARewrite(@TempDir Path dir) throws IOException {
+        Path cache = Files.createDirectories(dir.resolve("cache"));
+        Path a = jar(cache, "a.jar", "shaded/lib/Util.class", "moda/ModA.class", OverlayJars.INDEX);
+        Path b = jar(cache, "b.jar", "shaded/lib/Util.class", "modb/ModB.class");
+        SplitPackageResolver.Outcome first = SplitPackageResolver.resolve(List.of(a, b), cache);
+        Path strippedA = first.jars().get(0);
+        assertFalse(strippedA.equals(a), "the shared package is taken out of a copy");
+        try (ZipFile zip = new ZipFile(strippedA.toFile())) {
+            assertNotNull(zip.getEntry(OverlayJars.INDEX), "the copy still names the files its original serves");
+            assertNull(zip.getEntry("shaded/lib/Util.class"));
+        }
+        // the translation is written again under the same name (the switch turned off: whole now): a new copy, not the stale one
+        Files.delete(a);
+        jar(cache, "a.jar", "shaded/lib/Util.class", "moda/ModA.class", "assets/moda/textures/x.png");
+        Files.setLastModifiedTime(a, java.nio.file.attribute.FileTime.fromMillis(Files.getLastModifiedTime(a).toMillis() + 5000));
+        SplitPackageResolver.Outcome second = SplitPackageResolver.resolve(List.of(a, b), cache);
+        assertFalse(second.jars().get(0).equals(strippedA));
+        try (ZipFile zip = new ZipFile(second.jars().get(0).toFile())) {
+            assertNull(zip.getEntry(OverlayJars.INDEX));
+            assertNotNull(zip.getEntry("assets/moda/textures/x.png"));
+        }
+    }
+
+    @Test
     void hostProvidedPackagesAreDropped() {
         assertTrue(SplitPackageResolver.droppedWith("org/openjdk/nashorn/api/scripting", Set.of()));
         assertTrue(SplitPackageResolver.droppedWith("org/openjdk/nashorn/internal/objects", Set.of()));

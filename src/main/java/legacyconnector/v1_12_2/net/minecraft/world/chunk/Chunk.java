@@ -229,7 +229,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public int getLightFor(EnumSkyBlock type, BlockPos pos) {
-        if (world == null || world.mcc$access() instanceof net.minecraft.server.level.WorldGenRegion || world.mcc$level() == null) return type.defaultLightValue;
+        if (world == null || world.mcc$access() instanceof net.minecraft.server.level.WorldGenRegion || world.mcc$level() == null
+                || !type.mcc$stored()) return type.defaultLightValue;
         return world.mcc$level().getBrightness(type.mcc$modern(), absolute(pos.getX(), pos.getY(), pos.getZ()));
     }
 

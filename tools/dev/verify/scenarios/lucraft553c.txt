@@ -1,0 +1,61 @@
+# #553 Lucraft 1.12.2: infinity gauntlet keeps its stones (item GUI writing the held stack's tag), ring suit dummy shows its armour (mod-held equipment)
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2
+mods: 1.12.2 HeroesExpansion-1.12.2
+wait 20
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 -90 10
+cmd /clear @s
+cmd /give @s lucraftcore:infinity_gauntlet
+cmd /give @s heroesexpansion:space_stone
+cmd /give @s speedsterheroes:reality_stone
+slot 0
+wait 10
+useitem
+wait 20
+expect Gui|Screen :: mc.screen == null ? "none" : mc.screen.getClass().getName()
+shot gui_open
+expect ok :: (function(){var m=mc.player.containerMenu;var T=Java.type("net.minecraft.world.inventory.ClickType");var r="";for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())r+=i+"="+s.getItem()+" ";}mc.gameMode.handleInventoryMouseClick(m.containerId,34,0,T.PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,2,0,T.PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,35,0,T.PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,1,0,T.PICKUP,mc.player);return "ok "+m.getClass().getName()+" slots "+m.slots.size()+" had "+r;})()
+wait 20
+shot gui_filled
+expect .* :: (function(){var p=server.getPlayerList().getPlayers().get(0);return "server-open "+p.getMainHandItem().getComponents().get(Java.type("net.minecraft.core.component.DataComponents").CUSTOM_DATA)+" menu "+p.containerMenu.getClass().getName();})()
+close
+wait 20
+expect .* :: (function(){var D=Java.type("net.minecraft.core.component.DataComponents").CUSTOM_DATA;var p=server.getPlayerList().getPlayers().get(0);return "server "+p.getMainHandItem().get(D)+" | client "+mc.player.getMainHandItem().get(D)+" | inv "+p.getInventory().getItem(1)+" "+p.getInventory().getItem(2);})()
+useitem
+wait 20
+shot gui_reopen
+close
+wait 10
+cmd /summon speedsterheroes:ring_dummy 4 149 0.5
+wait 10
+cmd /item replace entity @e[type=speedsterheroes:ring_dummy,limit=1] armor.head with speedsterheroes:cw_flash_helmet
+cmd /item replace entity @e[type=speedsterheroes:ring_dummy,limit=1] armor.chest with speedsterheroes:cw_flash_chest
+cmd /item replace entity @e[type=speedsterheroes:ring_dummy,limit=1] armor.legs with speedsterheroes:cw_flash_legs
+cmd /item replace entity @e[type=speedsterheroes:ring_dummy,limit=1] armor.feet with speedsterheroes:cw_flash_boots
+wait 20
+shot ring_dummy
+expect .* :: (function(){var s="";var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getClass().getName().indexOf("Player")<0&&e.getItemBySlot){var E=Java.type("net.minecraft.world.entity.EquipmentSlot");s+=e.getType()+" head="+e.getItemBySlot(E.HEAD)+" chest="+e.getItemBySlot(E.CHEST)+"; ";}}return "client "+s;})()
+cmd /kill @e[type=speedsterheroes:ring_dummy]
+cmd /tp @s 0.5 149 0.5 90 10
+cmd /item replace entity @s armor.head with speedsterheroes:cw_future_flash_helmet
+cmd /item replace entity @s armor.chest with speedsterheroes:cw_future_flash_chest
+cmd /item replace entity @s armor.legs with speedsterheroes:cw_future_flash_legs
+cmd /item replace entity @s armor.feet with speedsterheroes:cw_future_flash_boots
+cmd /superpower @s speedsterheroes:speedforce
+wait 40
+shot suit
+holdkey lucraftcore.abilitybar.1 6
+wait 30
+shot suit_key1
+holdkey lucraftcore.abilitybar.2 6
+wait 30
+shot suit_key2
+holdkey lucraftcore.abilitybar.3 6
+wait 30
+shot suit_key3
+walk forward 10 sprint
+shot suit_run
+expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK);return "ok";})()
+walk back 10 sprint
+shot suit_run_tp

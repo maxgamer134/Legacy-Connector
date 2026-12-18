@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * 1.12.2 Tinkers' Construct next to a modern one (Modern Foundry, or Neo Tinkers' which keeps the id {@code tconstruct}). The original mod is not run: its jar is taken out of the list of
- * mods to translate and moved into {@code mods/1.12.2/api/}, where it serves add-ons as an API-only library (see the wiki, "Original 1.12.2
+ * mods to translate and, where it is (the pack's files are never moved), serves add-ons as an API-only library (see the wiki, "Original 1.12.2
  * APIs alongside a native replacement"). Next to Tinkers' Construct 1.7.10 both run side by side (the 1.12.2 copy keeps the id, the newer
  * version wins). Labelled, isolated and easy to remove; keyed by mod id.
  */
@@ -25,7 +25,7 @@ public final class TinkersApiRelocation1122 {
 
     private TinkersApiRelocation1122() {}
 
-    /** Removes a 1.12.2 Tinkers' Construct jar from {@code legacy} when the modern successor is installed and moves it to the api folder. */
+    /** Removes a 1.12.2 Tinkers' Construct jar from {@code legacy} when the modern successor is installed and serves it as the API library. */
     public static void apply(Path modsDir, List<LegacyJar> legacy, Set<String> modernIds) {
         if (modernIds == null) return;
         boolean foundry = modernIds.contains(FOUNDRY_ID);
@@ -44,7 +44,7 @@ public final class TinkersApiRelocation1122 {
         }
     }
 
-    /** Takes the 1.12.2 jars of a mod id out of the mods to translate and into the api folder; true when there was one. */
+    /** Takes the 1.12.2 jars of a mod id out of the mods to translate; they serve as API libraries where they are. True when there was one. */
     private static boolean move(Path apiDir, List<LegacyJar> legacy, String id, String title, String replacement) {
         boolean found = false;
         for (LegacyJar jar : List.copyOf(legacy)) {
@@ -53,24 +53,16 @@ public final class TinkersApiRelocation1122 {
             if (path == null || path.getParent() != null && path.getParent().equals(apiDir)) continue;
             found = true;
             legacy.remove(jar);
-            Path target = apiDir.resolve(path.getFileName());
-            try {
-                Files.createDirectories(apiDir);
-                if (Files.exists(target)) {
-                    LOG.info("Legacy Connector: {} is not loaded, {} replaces it; {} already holds a copy of the API", path.getFileName(), replacement, apiDir);
-                } else {
-                    Files.move(path, target);
-                    jar.path = target;
-                    LOG.info("Legacy Connector: {} 1.12.2 is not loaded because {} is installed; moved {} to {} as its API library", title, replacement, path.getFileName(), apiDir);
-                }
-            } catch (IOException | RuntimeException e) {
-                LOG.warn("Legacy Connector: {} 1.12.2 is not loaded because {} is installed, but {} could not be moved to {}: {}", title, replacement, path, apiDir, e.toString());
-            }
+            // a copy the user already put into the api folder serves; this one is only kept from running
+            if (!Files.exists(apiDir.resolve(path.getFileName()))) org.kylepitcock.legacyconnector.loader.LegacyApiLibraries1122.addInPlace(path);
+            LOG.info("Legacy Connector: {} 1.12.2 is not loaded because {} is installed; {} serves as its API library", title, replacement, path.getFileName());
         }
         return found;
     }
 
     private static boolean holds(Path apiDir, String namePart) {
+        if (org.kylepitcock.legacyconnector.loader.LegacyApiLibraries1122.holdsInPlace(namePart)
+                || namePart.equals(LEGACY_ID) && org.kylepitcock.legacyconnector.loader.LegacyApiLibraries1122.holdsInPlace("tinkers")) return true;
         if (!Files.isDirectory(apiDir)) return false;
         try (var files = Files.list(apiDir)) {
             return files.anyMatch(f -> {

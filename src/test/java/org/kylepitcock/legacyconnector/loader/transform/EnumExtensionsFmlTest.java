@@ -2,6 +2,8 @@ package org.kylepitcock.legacyconnector.loader.transform;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.io.InputStream;
 import java.lang.reflect.Proxy;
@@ -99,9 +101,29 @@ class EnumExtensionsFmlTest {
                 if (e.enumName().equals(name)) assertTrue(fields.contains(e.field()), e.field() + " in " + name + ": " + fields);
             }
             // the extended class is still valid bytecode
-            ClassWriter w = new ClassWriter(0);
+            // ModLauncher recomputes maxima when writing plugin output; do the same before defining it here.
+            ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
             node.accept(w);
             new ClassReader(w.toByteArray()).accept(new ClassNode(), 0);
+            if (name.equals("net/minecraft/client/model/HumanoidModel$ArmPose")) {
+                byte[] bytes = w.toByteArray();
+                Class<?> extended = new ClassLoader(getClass().getClassLoader()) {
+                    Class<?> define() {
+                        return defineClass(name.replace('/', '.'), bytes, 0, bytes.length);
+                    }
+                }.define();
+                Object[] constants = extended.getEnumConstants(); // actually runs the constructor's non-null check
+                Object pose = constants[constants.length - 1];
+                var field = extended.getDeclaredField("forgeArmPose");
+                field.setAccessible(true);
+                assertNotNull(field.get(pose), "the declared pose must initialize before a mod binds its callback");
+                java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+                net.neoforged.neoforge.client.IArmPoseTransformer callback = (model, entity, arm) -> calls.incrementAndGet();
+                org.kylepitcock.legacyconnector.v1_20_1.migrate.EnumBind.set((Enum<?>) pose, "forgeArmPose", callback);
+                assertSame(callback, field.get(pose));
+                ((net.neoforged.neoforge.client.IArmPoseTransformer) field.get(pose)).applyTransform(null, null, null);
+                assertEquals(1, calls.get(), "the legacy callback replaces the initialization placeholder");
+            }
         }
     }
 }

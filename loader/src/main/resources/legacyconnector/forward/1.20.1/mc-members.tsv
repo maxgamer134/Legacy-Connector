@@ -81,8 +81,6 @@ net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase	neighborChan
 net/minecraft/network/syncher/EntityDataAccessor	getId	()I	id
 net/minecraft/network/syncher/EntityDataAccessor	getSerializer	*	serializer
 net/minecraft/world/level/block/state/BlockBehaviour$Properties	noParticlesOnBreak	*	noTerrainParticles
-net/minecraft/world/entity/decoration/PaintingVariant	getWidth	*	width
-net/minecraft/world/entity/decoration/PaintingVariant	getHeight	*	height
 net/minecraft/world/level/storage/ServerLevelData	getAllowCommands	*	isAllowCommands
 net/minecraft/world/entity/Entity	getPortalWaitTime	*	getDimensionChangingDelay
 net/minecraft/world/level/block/entity/JukeboxBlockEntity	getFirstItem	*	getTheItem
@@ -121,3 +119,24 @@ net/minecraft/world/level/pathfinder/FlyNodeEvaluator	getGoal	(DDD)Lnet/minecraf
 net/minecraft/world/level/pathfinder/SwimNodeEvaluator	getGoal	(DDD)Lnet/minecraft/world/level/pathfinder/Target;	getTarget
 net/minecraft/world/level/pathfinder/AmphibiousNodeEvaluator	getGoal	(DDD)Lnet/minecraft/world/level/pathfinder/Target;	getTarget
 net/minecraft/world/InteractionResult	shouldAwardStats	()Z	indicateItemUse
+# TestFunction is a record in 1.21.1: the 1.20.1 getters are its accessors (a mod subclass's overrides follow, Create's CreateTestFunction)
+net/minecraft/gametest/framework/TestFunction	getBatchName	()Ljava/lang/String;	batchName
+net/minecraft/gametest/framework/TestFunction	getTestName	()Ljava/lang/String;	testName
+net/minecraft/gametest/framework/TestFunction	getStructureName	()Ljava/lang/String;	structureName
+net/minecraft/gametest/framework/TestFunction	getRotation	()Lnet/minecraft/world/level/block/Rotation;	rotation
+net/minecraft/gametest/framework/TestFunction	getMaxTicks	()I	maxTicks
+net/minecraft/gametest/framework/TestFunction	getSetupTicks	()J	setupTicks
+net/minecraft/gametest/framework/TestFunction	isRequired	()Z	required
+net/minecraft/gametest/framework/TestFunction	getMaxAttempts	()I	maxAttempts
+net/minecraft/gametest/framework/TestFunction	getRequiredSuccesses	()I	requiredSuccesses
+# --- 2026-12-15 member audit: AbstractMinecart's client interpolation fields were renamed (1.20.1 lSteps/lx/ly/lz/lyr/lxr; mods' minecarts read them)
+net/minecraft/world/entity/vehicle/AbstractMinecart	lSteps	:*	lerpSteps
+net/minecraft/world/entity/vehicle/AbstractMinecart	lx	:*	lerpX
+net/minecraft/world/entity/vehicle/AbstractMinecart	ly	:*	lerpY
+net/minecraft/world/entity/vehicle/AbstractMinecart	lz	:*	lerpZ
+net/minecraft/world/entity/vehicle/AbstractMinecart	lyr	:*	lerpYRot
+net/minecraft/world/entity/vehicle/AbstractMinecart	lxr	:*	lerpXRot
+net/minecraft/world/level/block/state/BlockBehaviour$Properties	spawnParticlesOnBreak	:Z	spawnTerrainParticles
+# 1.20.5 named a map's centre after what it is
+net/minecraft/world/level/saveddata/maps/MapItemSavedData	x	:*	centerX
+net/minecraft/world/level/saveddata/maps/MapItemSavedData	z	:*	centerZ

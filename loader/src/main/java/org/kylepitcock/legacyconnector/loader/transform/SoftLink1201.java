@@ -15,6 +15,7 @@ import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
@@ -58,6 +59,11 @@ public final class SoftLink1201 implements Opcodes {
         final Set<String> missingFields = new TreeSet<>();
         /** Calls and field accesses reconnected to the member that took their place ({@link CallAdapter1201}): symbol, new descriptor, what changed. */
         final Set<String> adapted = new TreeSet<>();
+        /**
+         * Call sites whose reconnection cannot give the old answer: a boolean method that became void answers false there ({@code
+         * CallAdapter1201.Conv.FALSE_RESULT}); a mod branching on it may take another branch than in 1.20.1. One line per site (caller and callee).
+         */
+        final Set<String> losses = new TreeSet<>();
         int sites;
         /** The subset of the symbols above that a mixin class's handler bodies refer to (kind and symbol as in {@link #symbolList()}). */
         final Set<String> mixinSymbols = new TreeSet<>();
@@ -73,6 +79,7 @@ public final class SoftLink1201 implements Opcodes {
             for (String m : missingMethods) out.add("Soft link: method " + m.replace('/', '.') + " does not exist in 1.21.1; stand-in returns the receiver (fluent), does nothing (void), answers an empty/zero default (pure query) or throws a named SoftLinkException when called (see Soft link policy)");
             for (String f : missingFields) out.add("Soft link: field " + f.replace('/', '.') + " does not exist in 1.21.1; reads give the default value");
             for (String a : adapted) out.add("Reconnected: " + a.replace('/', '.'));
+            for (String l : losses) out.add("Loss: " + l.replace('/', '.'));
             return out;
         }
 
@@ -100,9 +107,56 @@ public final class SoftLink1201 implements Opcodes {
     private final Map<String, ClassNode> mod = new HashMap<>();
     final Stats stats = new Stats();
 
+    /**
+     * What the jar's own mixins add to their target classes: the interfaces a mixin class implements (KubeJS's {@code ItemStackKJS} on
+     * {@code ItemStack}, whose default methods the mod calls on an {@code ItemStack} receiver) and the methods it declares that are not
+     * {@code @Shadow}. Those members exist once Mixin has run, so a call to them links.
+     */
+    private final Map<String, Set<String>> mixinSupers = new HashMap<>();
+    private final Map<String, Set<String>> mixinMethods = new HashMap<>();
+    private static final String SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;";
+
     SoftLink1201(Iterable<ClassNode> nodes, Mc1201Hierarchy hierarchy) {
         this.hierarchy = hierarchy;
         for (ClassNode n : nodes) mod.put(n.name, n);
+        for (ClassNode n : nodes) {
+            List<String> targets = mixinTargets(n);
+            if (targets.isEmpty()) continue;
+            for (String t : targets) {
+                if (n.interfaces != null) mixinSupers.computeIfAbsent(t, k -> new LinkedHashSet<>()).addAll(n.interfaces);
+                Set<String> ms = mixinMethods.computeIfAbsent(t, k -> new HashSet<>());
+                for (MethodNode m : n.methods) {
+                    if (m.name.startsWith("<") || has(m.visibleAnnotations, SHADOW) || has(m.invisibleAnnotations, SHADOW)) continue;
+                    ms.add(m.name + m.desc);
+                }
+            }
+        }
+    }
+
+    private static boolean has(List<AnnotationNode> as, String desc) {
+        if (as == null) return false;
+        for (AnnotationNode a : as) if (desc.equals(a.desc)) return true;
+        return false;
+    }
+
+    /** The classes a {@code @Mixin} class targets ({@code value} and {@code targets}), slashed; empty for any other class. */
+    static List<String> mixinTargets(ClassNode n) {
+        List<String> out = new ArrayList<>();
+        for (List<AnnotationNode> as : java.util.Arrays.asList(n.invisibleAnnotations, n.visibleAnnotations)) {
+            if (as == null) continue;
+            for (AnnotationNode a : as) {
+                if (!MIXIN.equals(a.desc) || a.values == null) continue;
+                for (int i = 0; i + 1 < a.values.size(); i += 2) {
+                    Object v = a.values.get(i + 1);
+                    if (!(v instanceof List<?> l)) continue;
+                    for (Object o : l) {
+                        if (o instanceof Type t && t.getSort() == Type.OBJECT) out.add(t.getInternalName());
+                        else if (o instanceof String str) out.add(str.replace('.', '/'));
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     // ---- resolution ------------------------------------------------------------------------------------------------------------
@@ -180,16 +234,51 @@ public final class SoftLink1201 implements Opcodes {
             }
         } else {
             McMembers1201.Members mm = McMembers1201.get(owner);
-            if (mm == null) return method ? resolveNative(owner, key, seen) : resolveNativeField(owner, key, seen);
-            if ((method ? mm.methods() : mm.fields()).contains(key)) return Res.FOUND;
+            if (mm == null && !mixinSupers.containsKey(owner) && !mixinMethods.containsKey(owner))
+                return method ? resolveNative(owner, key, seen) : resolveNativeField(owner, key, seen);
+            if (mm == null) {
+                Res nat = method ? resolveNative(owner, key, seen) : resolveNativeField(owner, key, seen);
+                if (nat == Res.FOUND) return nat;
+            } else if ((method ? mm.methods() : mm.fields()).contains(key)) return Res.FOUND;
         }
         Res result = Res.MISSING;
-        for (String s : hierarchy.supers(owner)) {
+        if (n == null && McMembers1201.get(owner) == null && NativeClasses1201.info(owner) == null) {
+            // a class neither Minecraft nor a native library holds, that a mixin of the jar targets (GTCEu's mixin on its nested Registrate's AbstractRegistrate):
+            // another legacy jar's class, whose members are not known here; what the mixin adds is checked first, then the answer is unknown, never missing
+            result = Res.UNKNOWN;
+        }
+        if (method && mixinMethods.getOrDefault(owner, Set.of()).contains(key)) return Res.FOUND;
+        for (String s : mixinSupers.getOrDefault(owner, Set.of())) {
             Res r = resolve(s, key, method, seen);
             if (r == Res.FOUND) return Res.FOUND;
             if (r == Res.UNKNOWN) result = Res.UNKNOWN;
         }
+        for (String s : hierarchy.supers(owner)) {
+            Res r = resolve(s, key, method, seen);
+            if (r == Res.FOUND) return Res.FOUND;
+            if (r == Res.UNKNOWN && !(belowTheGame(s) && namesGameType(key))) result = Res.UNKNOWN;
+        }
         return result;
+    }
+
+    /** Libraries Minecraft is built on (netty, DataFixerUpper, Brigadier, JOML, Guava, fastutil...): none of their classes is indexed here. */
+    private static final List<String> GAME_LIBRARIES = List.of("io/netty/", "com/mojang/serialization/", "com/mojang/datafixers/", "com/mojang/brigadier/",
+            "com/mojang/authlib/", "com/mojang/logging/", "org/joml/", "com/google/", "it/unimi/", "org/apache/", "org/lwjgl/", "org/slf4j/");
+
+    /**
+     * A supertype from a library the game is built on. Such a class cannot declare a member whose signature names a Minecraft or NeoForge type, so it
+     * does not make such a member's answer unknown ({@code FriendlyByteBuf extends ByteBuf}: its 1.20.1 {@code readNbt(NbtAccounter)CompoundTag} is
+     * missing, not perhaps netty's).
+     */
+    static boolean belowTheGame(String owner) {
+        for (String p : GAME_LIBRARIES) if (owner.startsWith(p)) return true;
+        return false;
+    }
+
+    static boolean namesGameType(String key) {
+        int i = key.indexOf('(');
+        String desc = i >= 0 ? key.substring(i) : key.substring(key.indexOf(':') + 1);
+        return desc.contains("Lnet/minecraft/") || desc.contains("Lnet/neoforged/") || desc.contains("Lcom/mojang/blaze3d/");
     }
 
     /**
@@ -581,6 +670,17 @@ public final class SoftLink1201 implements Opcodes {
                 || (node.visibleAnnotations != null && node.visibleAnnotations.stream().anyMatch(a -> MIXIN.equals(a.desc)));
     }
 
+    /** The symbols of the stand-ins in each method ({@code name+desc}) of {@code owner} (applied already), whatever their treatment. */
+    Map<String, Set<String>> standInsIn(String owner) {
+        Map<String, Set<String>> out = new java.util.TreeMap<>();
+        String prefix = owner + ".";
+        for (var e : holders.entrySet()) {
+            // a nested class's methods are keyed by its own name: "Outer$Inner.m" does not start with "Outer."
+            if (e.getKey().startsWith(prefix) && !e.getValue().isEmpty()) out.put(e.getKey().substring(prefix.length()), e.getValue());
+        }
+        return out;
+    }
+
     /** Methods that hold stand-ins ({@code class.name+desc} to the symbols), for the load-path analysis ({@link LoadPath1201}). */
     final Map<String, Set<String>> holders = new HashMap<>();
 
@@ -598,18 +698,62 @@ public final class SoftLink1201 implements Opcodes {
      * on every use of the handler, and in a handler of the client's packet listener that closes the game. Those bodies get the same stand-ins as the mod's
      * other classes, and the symbols are kept apart for the report note ("Mixin warning").
      */
+    private static final Set<String> MIXIN_INJECTORS = Set.of(
+            "Lorg/spongepowered/asm/mixin/injection/Inject;",
+            "Lorg/spongepowered/asm/mixin/injection/Redirect;",
+            "Lorg/spongepowered/asm/mixin/injection/ModifyArg;",
+            "Lorg/spongepowered/asm/mixin/injection/ModifyArgs;",
+            "Lorg/spongepowered/asm/mixin/injection/ModifyConstant;",
+            "Lorg/spongepowered/asm/mixin/injection/ModifyVariable;",
+            "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;",
+            "Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;",
+            "Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;",
+            "Lcom/llamalad7/mixinextras/injector/wrapmethod/WrapMethod;",
+            "Lcom/llamalad7/mixinextras/injector/v2/WrapWithCondition;");
+
+    private static boolean isMixinInjector(MethodNode m) {
+        if (m.visibleAnnotations != null) {
+            for (AnnotationNode a : m.visibleAnnotations) if (MIXIN_INJECTORS.contains(a.desc)) return true;
+        }
+        if (m.invisibleAnnotations != null) {
+            for (AnnotationNode a : m.invisibleAnnotations) if (MIXIN_INJECTORS.contains(a.desc)) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasThrowingStandIn(MethodNode m) {
+        if (m.instructions == null) return false;
+        for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
+            if (in instanceof MethodInsnNode mi && mi.owner.equals(RUNTIME)
+                    && (mi.name.equals("fail") || mi.name.equals("unresolved"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private int mixinBodies(ClassNode node) {
         Set<String> classes = new TreeSet<>(stats.missingClasses), methods = new TreeSet<>(stats.missingMethods), fields = new TreeSet<>(stats.missingFields);
         stats.missingClasses.clear();
         stats.missingMethods.clear();
         stats.missingFields.clear();
         int changes = 0;
+        List<MethodNode> brokenInjectors = new ArrayList<>();
         for (MethodNode m : node.methods) {
             if (m.instructions == null || m.instructions.size() == 0) continue;
             int c = method(m);
-            if (c > 0) m.maxStack += 3;
+            if (c > 0) {
+                m.maxStack += 3;
+                if (isMixinInjector(m) && hasThrowingStandIn(m)) {
+                    // A mixin injector whose body now throws SoftLinkException would crash or disconnect the host every time
+                    // the target vanilla method runs (e.g. ChunkMap$TrackedEntity.updatePlayer on player join). Drop the
+                    // broken injector while keeping the missing symbols in mixinSymbols for the report.
+                    brokenInjectors.add(m);
+                }
+            }
             changes += c;
         }
+        if (!brokenInjectors.isEmpty()) node.methods.removeAll(brokenInjectors);
         for (String c : stats.missingClasses) stats.mixinSymbols.add("class " + c);
         for (String x : stats.missingMethods) stats.mixinSymbols.add("method " + x);
         for (String f : stats.missingFields) stats.mixinSymbols.add("field " + f);
@@ -657,6 +801,10 @@ public final class SoftLink1201 implements Opcodes {
                         // the method that took its place: arguments and result converted where it stands (CallAdapter1201)
                         CallAdapter1201.apply(m, mi, plan);
                         stats.adapted.add("method " + sym + " -> " + mi.name + plan.desc() + " (" + plan.change() + ")");
+                        if (plan.ret() == CallAdapter1201.Conv.FALSE_RESULT) {
+                            stats.losses.add(current.name + "." + m.name + m.desc + " calls " + sym + ", which 1.21.1 answers with nothing: the call answers false"
+                                    + " (a branch on that answer may differ from 1.20.1)");
+                        }
                         stats.sites++;
                         changes++;
                     } else {

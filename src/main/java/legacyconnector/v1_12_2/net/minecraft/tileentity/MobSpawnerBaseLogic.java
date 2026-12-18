@@ -118,10 +118,13 @@ public abstract class MobSpawnerBaseLogic {
     /**
      * The level handed to the modern spawner when its data changes: none off the server thread (a structure placed during chunk
      * generation), because the spawner's block update then asks the real level for the chunk that is still being generated and the
-     * generator waits for itself (Atum's tombs, Dungeon Tactics' waggons: world creation stopped for good).
+     * generator waits for itself (Atum's tombs, Dungeon Tactics' waggons: world creation stopped for good). A world that reaches its blocks
+     * through a generation region is recognised by that, without asking for the real level at all.
      */
     private net.minecraft.world.level.Level mcc$spawnerLevel() {
-        var level = mcc$level();
+        World w = getSpawnerWorld();
+        if (w == null || !(w.mcc$access() instanceof net.minecraft.world.level.Level)) return null;
+        var level = w.mcc$levelObject();
         return level instanceof net.minecraft.server.level.ServerLevel server && !server.getServer().isSameThread() ? null : level;
     }
 

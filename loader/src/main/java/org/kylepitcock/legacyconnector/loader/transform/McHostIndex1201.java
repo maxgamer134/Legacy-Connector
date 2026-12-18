@@ -62,7 +62,10 @@ final class McHostIndex1201 implements HostIndex {
         }
         McMembers1201.Members mm = McMembers1201.get(cls);
         if (mm == null) {
-            complete[0] = false;
+            // a library class above the target (FriendlyByteBuf extends netty's ByteBuf): read by reflection when the loader sees it, else unknown
+            List<String> library = Mixin1201.libraryMethodsNamed(cls, name);
+            if (library == null) complete[0] = false;
+            else for (String d : library) if (!chain.contains(d)) chain.add(d);
             return;
         }
         for (String d : named(mm, name)) if (!chain.contains(d)) chain.add(d);

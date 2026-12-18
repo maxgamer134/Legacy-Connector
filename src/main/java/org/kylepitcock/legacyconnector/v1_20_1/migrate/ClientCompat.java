@@ -8,15 +8,59 @@ import org.joml.Matrix4f;
 public final class ClientCompat {
     private ClientCompat() {}
 
-    /** 1.20.1's renderer ignored the alpha of item tints; wrap only handlers registered by translated code. */
+    /**
+     * 1.20.1's renderer ignored the alpha of item tints; wrap only handlers registered by translated code. A null handler stays null: both
+     * versions store it and answer "no tint" (-1) for the item, where a wrapper around it would throw while the item is drawn.
+     */
     public static void registerItemColor(net.minecraft.client.color.item.ItemColors colors, net.minecraft.client.color.item.ItemColor handler,
                                          net.minecraft.world.level.ItemLike... items) {
-        colors.register((stack, tint) -> handler.getColor(stack, tint) | 0xFF000000, items);
+        colors.register(handler == null ? null : (stack, tint) -> handler.getColor(stack, tint) | 0xFF000000, items);
     }
 
     public static void registerItemColor(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event,
                                          net.minecraft.client.color.item.ItemColor handler, net.minecraft.world.level.ItemLike... items) {
         registerItemColor(event.getItemColors(), handler, items);
+    }
+
+    private static volatile java.lang.reflect.Field blockColorsField;
+    private static volatile java.lang.reflect.Field itemColorsField;
+
+    /**
+     * {@code BlockColors.blockColors} as Forge 1.20.1 had it: keyed by the block's delegate ({@code Holder.Reference<Block>}); 1.21.1 keys it by the block.
+     * A mod that reads it (through an accessor mixin) to wrap vanilla's grass colours looked up the delegate and got null, and its handler threw while
+     * chunks were meshed.
+     */
+    @SuppressWarnings("unchecked")
+    public static java.util.Map<Object, net.minecraft.client.color.block.BlockColor> blockColorsByHolder(net.minecraft.client.color.block.BlockColors colors) {
+        try {
+            java.lang.reflect.Field f = blockColorsField;
+            if (f == null) {
+                f = net.minecraft.client.color.block.BlockColors.class.getDeclaredField("blockColors");
+                f.setAccessible(true);
+                blockColorsField = f;
+            }
+            return new HolderKeyedMap<>((java.util.Map<net.minecraft.world.level.block.Block, net.minecraft.client.color.block.BlockColor>) f.get(colors),
+                    net.minecraft.world.level.block.Block::builtInRegistryHolder);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("BlockColors.blockColors", e);
+        }
+    }
+
+    /** {@code ItemColors.itemColors} as Forge 1.20.1 had it, keyed by the item's delegate (see {@link #blockColorsByHolder}). */
+    @SuppressWarnings("unchecked")
+    public static java.util.Map<Object, net.minecraft.client.color.item.ItemColor> itemColorsByHolder(net.minecraft.client.color.item.ItemColors colors) {
+        try {
+            java.lang.reflect.Field f = itemColorsField;
+            if (f == null) {
+                f = net.minecraft.client.color.item.ItemColors.class.getDeclaredField("itemColors");
+                f.setAccessible(true);
+                itemColorsField = f;
+            }
+            return new HolderKeyedMap<>((java.util.Map<net.minecraft.world.item.Item, net.minecraft.client.color.item.ItemColor>) f.get(colors),
+                    net.minecraft.world.item.Item::builtInRegistryHolder);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("ItemColors.itemColors", e);
+        }
     }
 
     /** {@code Minecraft.getFrameTime()}: the partial tick of this frame. */
@@ -137,8 +181,9 @@ public final class ClientCompat {
 
         @Override
         public void translate(double x, double y, double z) {
-            super.translate(x, y, z);
-            target.translate((float) x, (float) y, (float) z);
+            // 1.21.1's PoseStack.translate(double...) calls translate(float...), whose override below mirrors it: mirroring here too moved the
+            // model-view matrix twice (a screen centred through the model-view stack drew at twice its offset)
+            translate((float) x, (float) y, (float) z);
         }
 
         @Override
@@ -242,7 +287,6 @@ public final class ClientCompat {
         return net.minecraft.client.renderer.item.ItemProperties.getProperty(item.getDefaultInstance(), name);
     }
 
-    /** {@code HumanoidModel.ArmPose.create(name, twoHanded, transformer)}: the enum cannot be extended at run time, the closest pose stands in. */
     /** {@code ArmPose.create(name, twoHanded, transformer)}: the declared arm pose with the mod's transformer (see {@link EnumBind}). */
     public static net.minecraft.client.model.HumanoidModel.ArmPose createArmPose(String name, boolean twoHanded, net.neoforged.neoforge.client.IArmPoseTransformer transformer) {
         net.minecraft.client.model.HumanoidModel.ArmPose declared = EnumBind.declared(net.minecraft.client.model.HumanoidModel.ArmPose.class, name);
@@ -315,6 +359,8 @@ public final class ClientCompat {
 
     /** {@code EntityRenderDispatcher.getSkinMap()}: keyed by the model names "default" and "slim" in 1.20.1, by {@code PlayerSkin.Model} in 1.21.1 (a mod's lambda cast the key to String, #320). */
     public static java.util.Map<String, net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player>> getSkinMap(net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher) {
+        // before the first resource reload built the player renderers (a 1.16 mod adding its layers in a setup event): stand-ins that keep them
+        if (dispatcher.getSkinMap().isEmpty()) return PendingSkinRenderersClient.skinMap();
         java.util.Map<String, net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player>> out = new java.util.LinkedHashMap<>();
         for (var e : dispatcher.getSkinMap().entrySet()) out.put(e.getKey() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default", e.getValue());
         return out;
@@ -381,5 +427,11 @@ public final class ClientCompat {
         // registration API on the shared map at the original call site, without reposting the event.
         return new net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent(
                 net.neoforged.neoforge.client.ClientHooks.makeSpriteSourceTypesMap()).register(location, mapCodec);
+    }
+
+    /** WolfModel.createBodyLayer() of 1.20.1: 1.21.1 builds the wolf layer from createMeshDefinition(CubeDeformation.NONE), 64x32, as LayerDefinitions does. */
+    public static net.minecraft.client.model.geom.builders.LayerDefinition wolfBodyLayer() {
+        return net.minecraft.client.model.geom.builders.LayerDefinition.create(
+                net.minecraft.client.model.WolfModel.createMeshDefinition(net.minecraft.client.model.geom.builders.CubeDeformation.NONE), 64, 32);
     }
 }

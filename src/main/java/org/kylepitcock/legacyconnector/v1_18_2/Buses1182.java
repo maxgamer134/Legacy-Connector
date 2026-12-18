@@ -35,11 +35,16 @@ public final class Buses1182 {
                 try {
                     context.setActiveContainer(c);
                     c.getEventBus().post(event.get());
-                } catch (RuntimeException | LinkageError ex) {
+                } catch (VirtualMachineError fatal) {
+                    throw fatal;
+                } catch (RuntimeException | Error ex) {
+                    // also plain errors (a mod's mixin accessor whose target is gone: IllegalClassLoadError; a registry assertion): one mod's
+                    // handler must not stop the others'
                     failed = true;
                     // the stack once per mod (a mod fails in every registry's event the same way): which of its classes or which layer call broke
                     if (STACKED.add(id)) LOG.warn("{} failed in its {} handler", id, what, ex);
                     else LOG.warn("{} failed in its {} handler: {}", id, what, ex.toString());
+                    org.kylepitcock.legacyconnector.v1_20_1.LoadGuard1201.recordContained(id, what, ex);
                 } finally {
                     failed |= org.kylepitcock.legacyconnector.v1_20_1.LoadGuard1201.failed().containsKey(id);
                     org.kylepitcock.legacyconnector.v1_20_1.StandInOrphans1201.end(outer, failed);

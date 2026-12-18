@@ -26,6 +26,10 @@ public final class ReflectiveAdapters1201 {
         try {
             if (owner == ModConfig.class && "setConfigData".equals(name) && params.length == 1 && params[0] == CommentedConfig.class)
                 return ReflectiveAdapters1201.class.getMethod("setConfigData", ModConfig.class, CommentedConfig.class);
+            // Forge's private ModConfig.fireEvent(IConfigEvent) (Configured fires a config's loading/reloading event through it)
+            if (owner == ModConfig.class && "fireEvent".equals(name) && params.length == 1
+                    && params[0] == legacyconnector.v1_20_1.net.minecraftforge.fml.config.IConfigEvent.class)
+                return ReflectiveAdapters1201.class.getMethod("fireEvent", ModConfig.class, Object.class);
             if (owner == legacyconnector.v1_20_1.net.minecraftforge.fml.config.ConfigFileTypeHandler.class && "setupConfigFile".equals(name) && params.length == 3
                     && params[0] == ModConfig.class && params[1] == Path.class && params[2] == ConfigFormat.class)
                 return ReflectiveAdapters1201.class.getMethod("setupConfigFile", legacyconnector.v1_20_1.net.minecraftforge.fml.config.ConfigFileTypeHandler.class,
@@ -36,10 +40,84 @@ public final class ReflectiveAdapters1201 {
                 return ReflectiveAdapters1201.class.getMethod("emptyHolder", Object.class);
             if (owner == net.neoforged.neoforge.registries.DeferredHolder.class && "updateReference".equals(name) && params.length == 1)
                 return ReflectiveAdapters1201.class.getMethod("updateReference", net.neoforged.neoforge.registries.DeferredHolder.class, Object.class);
+            // Forge 36's private GameData.makeRegistry(key, type, defaultKey), called by reflection to make a defaulted registry of a mod's own
+            if (owner == net.neoforged.neoforge.registries.GameData.class && "makeRegistry".equals(name) && params.length == 3
+                    && params[0] == net.minecraft.resources.ResourceKey.class && params[1] == Class.class && params[2] == String.class)
+                return ReflectiveAdapters1201.class.getMethod("gameDataMakeRegistry", Object.class, net.minecraft.resources.ResourceKey.class, Class.class,
+                        String.class);
+            // 1.20.1's static JSON helpers of ShapedRecipe (keyFromJson, patternFromJson, shrink, dissolvePattern, itemFromJson, itemStackFromJson), looked
+            // up by reflection by mods that parse a shaped pattern of their own; a direct call reaches the same stand-ins through mc-calls.tsv
+            // RecipeManager.byType(type) up to 1.20.1 (Forge 36's func_215366_a): a map of the type's recipes by id; 1.21.1's returns a collection of
+            // RecipeHolders, which the caller's cast to Map fails on (Patchouli 1.16 reads recipe pages through it). The view a direct call gets
+            // (mc-calls.tsv of 1.20.1, RoundCompat.byType)
+            if (owner == net.minecraft.world.item.crafting.RecipeManager.class && "byType".equals(name) && params.length == 1
+                    && params[0] == net.minecraft.world.item.crafting.RecipeType.class)
+                return ReflectiveAdapters1201.class.getMethod("recipeManagerByType", Object.class, net.minecraft.world.item.crafting.RecipeType.class);
+            if (owner == net.minecraft.world.item.crafting.ShapedRecipe.class) {
+                Method shaped = shapedStatic(name, params);
+                if (shaped != null) return shaped;
+            }
         } catch (NoSuchMethodException e) {
             throw new IllegalStateException(e);
         }
         return null;
+    }
+
+    private static Method shapedStatic(String name, Class<?>[] params) throws NoSuchMethodException {
+        String key = name + java.util.Arrays.toString(params);
+        return switch (key) {
+            case "keyFromJson[class com.google.gson.JsonObject]" -> ReflectiveAdapters1201.class.getMethod("shapedKeyFromJson", Object.class, com.google.gson.JsonObject.class);
+            case "patternFromJson[class com.google.gson.JsonArray]" -> ReflectiveAdapters1201.class.getMethod("shapedPatternFromJson", Object.class, com.google.gson.JsonArray.class);
+            case "shrink[class [Ljava.lang.String;]" -> ReflectiveAdapters1201.class.getMethod("shapedShrink", Object.class, String[].class);
+            case "dissolvePattern[class [Ljava.lang.String;, interface java.util.Map, int, int]" ->
+                    ReflectiveAdapters1201.class.getMethod("shapedDissolvePattern", Object.class, String[].class, java.util.Map.class, int.class, int.class);
+            case "itemFromJson[class com.google.gson.JsonObject]" -> ReflectiveAdapters1201.class.getMethod("shapedItemFromJson", Object.class, com.google.gson.JsonObject.class);
+            case "itemStackFromJson[class com.google.gson.JsonObject]" ->
+                    ReflectiveAdapters1201.class.getMethod("shapedItemStackFromJson", Object.class, com.google.gson.JsonObject.class);
+            default -> null;
+        };
+    }
+
+    /** {@code RecipeManager.byType(type)} as it was up to 1.20.1: the type's recipes by id (the receiver comes first, as Method.invoke hands it on). */
+    public static java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.world.item.crafting.Recipe> recipeManagerByType(Object manager,
+            net.minecraft.world.item.crafting.RecipeType<?> type) {
+        return RoundCompat.byType((net.minecraft.world.item.crafting.RecipeManager) manager, type);
+    }
+
+    // ShapedRecipe statics: the first argument is the null receiver of the static call
+
+    public static java.util.Map<String, net.minecraft.world.item.crafting.Ingredient> shapedKeyFromJson(Object none, com.google.gson.JsonObject json) {
+        return RecipeSerializerCompat.keyFromJson(json);
+    }
+
+    public static String[] shapedPatternFromJson(Object none, com.google.gson.JsonArray array) {
+        return RecipeSerializerCompat.patternFromJson(array);
+    }
+
+    public static String[] shapedShrink(Object none, String[] pattern) {
+        return RecipeSerializerCompat.shrink(pattern);
+    }
+
+    public static net.minecraft.core.NonNullList<net.minecraft.world.item.crafting.Ingredient> shapedDissolvePattern(Object none, String[] pattern,
+            java.util.Map<String, net.minecraft.world.item.crafting.Ingredient> keys, int width, int height) {
+        return RecipeSerializerCompat.dissolvePattern(pattern, keys, width, height);
+    }
+
+    public static net.minecraft.world.item.Item shapedItemFromJson(Object none, com.google.gson.JsonObject json) {
+        return RecipeSerializerCompat.itemFromJson(json);
+    }
+
+    public static net.minecraft.world.item.ItemStack shapedItemStackFromJson(Object none, com.google.gson.JsonObject json) {
+        return legacyconnector.v1_20_1.ForgeApi1201.itemStackFromJson(json);
+    }
+
+    /**
+     * {@code ModConfig.fireEvent(event)} (Forge 1.20.1, private): the config's loading, reloading or unloading event goes to the listeners of the mod that
+     * owns the config, as {@code ModContainer.dispatchConfigEvent} does. Forge's {@code IConfigEvent} is unwrapped to the NeoForge event it stands for.
+     */
+    public static void fireEvent(ModConfig config, Object event) {
+        if (config == null) return;
+        net.neoforged.fml.ModList.get().getModContainerById(config.getModId()).ifPresent(c -> FacadeCompat.dispatchConfigEvent(c, event));
     }
 
     /** The members a marker handed out by {@link #missing} stands for (weak identity keys: each lookup gets its own copy of the marker). */
@@ -100,6 +178,16 @@ public final class ReflectiveAdapters1201 {
      */
     public static void updateReference(net.neoforged.neoforge.registries.DeferredHolder<?, ?> holder, Object registryOrEvent) {
         // bound on access
+    }
+
+    /**
+     * Forge 36's {@code GameData.makeRegistry(key, type, defaultKey)}: a builder with that name, type and default key (Forge also set the largest id
+     * and the wrapper, which every NeoForge registry has). The mod creates it with {@code builder.create()} as usual.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static Object gameDataMakeRegistry(Object unused, net.minecraft.resources.ResourceKey<?> key, Class<?> type, String defaultKey) {
+        return legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder.of(key.location()).setType((Class) type)
+                .setDefaultKey(net.minecraft.resources.ResourceLocation.parse(defaultKey));
     }
 
     /** Whether a method came from {@link #find}: it is called with the receiver as its first argument. */

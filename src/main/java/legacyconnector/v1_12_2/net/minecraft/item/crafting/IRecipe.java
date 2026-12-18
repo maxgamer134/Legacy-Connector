@@ -30,4 +30,9 @@ public interface IRecipe extends IForgeRegistryEntry<IRecipe> {
     default String getGroup() {
         return "";
     }
+
+    /** 1.11.2's size of the recipe (1.12 asks {@code canFit}): the slots of a shaped recipe, the ingredients of a shapeless one. */
+    default int getRecipeSize() {
+        return this instanceof ShapedRecipes shaped ? shaped.recipeWidth * shaped.recipeHeight : getIngredients().size();
+    }
 }

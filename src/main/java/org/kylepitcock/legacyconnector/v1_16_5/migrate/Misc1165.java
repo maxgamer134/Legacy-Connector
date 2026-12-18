@@ -100,6 +100,33 @@ public final class Misc1165 {
         if (removed && !entity.isRemoved()) entity.discard();
     }
 
+    /** 1.16 {@code Entity.hasPassenger(Class)}: 1.17+ replaced it with {@code hasPassenger(Predicate)}. */
+    public static boolean hasPassenger(Entity entity, Class<?> cls) {
+        if (entity == null || cls == null) return false;
+        return entity.hasPassenger(cls::isInstance);
+    }
+
+    /** 1.16 {@code Block.is(Block)}: removed in 1.17+ (blocks are singletons, so identity check). */
+    public static boolean isBlock(Block self, Block other) {
+        return self == other;
+    }
+
+    /** 1.16 {@code BlockGetter.traverseBlocks(ClipContext, BiFunction, Function)}: 1.17+ takes explicit {@code (from, to, context, ...)}. */
+    public static <T> T traverseBlocks(net.minecraft.world.level.ClipContext ctx,
+            java.util.function.BiFunction<net.minecraft.world.level.ClipContext, BlockPos, T> blockTester,
+            java.util.function.Function<net.minecraft.world.level.ClipContext, T> onMiss) {
+        return net.minecraft.world.level.BlockGetter.traverseBlocks(ctx.getFrom(), ctx.getTo(), ctx, blockTester, onMiss);
+    }
+
+    /** 1.16 {@code Entity.inChunk} field read: 1.17+ tracks chunk membership via {@code isAddedToLevel()} (1.21.1: {@code isAddedToLevel}). */
+    public static boolean isInChunk(Entity entity) {
+        return entity != null && entity.isAddedToLevel();
+    }
+
+    /** 1.16 {@code Entity.inChunk} field write: managed internally by chunk section tracking in 1.17+. */
+    public static void setInChunk(Entity entity, boolean inChunk) {
+    }
+
     // ------------------------------------------------------------------ menus
 
     /** 1.16 {@code clicked} answered the clicked slot's stack as it was before the click; 1.17's is void. */
@@ -246,5 +273,544 @@ public final class Misc1165 {
     /** The damage source 1.19.4 added to {@code causeFallDamage}: an ordinary fall. */
     public static net.minecraft.world.damagesource.DamageSource fallSource(Object entity) {
         return ((Entity) entity).damageSources().fall();
+    }
+
+    // ---- loot number providers (1.17: NumberProvider; the 1.16 RandomIntGenerator, RandomValueBounds, ConstantIntValue) -------------------------
+
+    /** A constant number of a 1.16 bound or count. */
+    public static net.minecraft.world.level.storage.loot.providers.number.NumberProvider constant(float value) {
+        return net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(value);
+    }
+
+    /** As {@link #constant(float)}, from an int count. */
+    public static net.minecraft.world.level.storage.loot.providers.number.NumberProvider constantI(int value) {
+        return net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(value);
+    }
+
+    /** {@code ConstantIntValue.exactly(int)}. */
+    public static net.minecraft.world.level.storage.loot.providers.number.ConstantValue exactly(int value) {
+        return net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(value);
+    }
+
+    /** An int argument where 1.17 takes a float. */
+    public static float toFloat(int value) {
+        return value;
+    }
+
+    /** {@code RandomValueBounds.getMin()}: the lower bound (a 1.16 bound is always constant). */
+    public static float uniformMin(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator bounds) {
+        return constantOf(bounds.min());
+    }
+
+    /** {@code RandomValueBounds.getMax()}. */
+    public static float uniformMax(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator bounds) {
+        return constantOf(bounds.max());
+    }
+
+    private static float constantOf(net.minecraft.world.level.storage.loot.providers.number.NumberProvider n) {
+        return n instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue c ? c.value() : 0F;
+    }
+
+    /** {@code getInt(Random)} of a 1.16 number (1.17 reads it from a loot context): drawn as 1.16 drew it. */
+    public static int lootInt(net.minecraft.world.level.storage.loot.providers.number.NumberProvider n, Object random) {
+        if (n instanceof net.minecraft.world.level.storage.loot.providers.number.UniformGenerator u) {
+            int lo = Mth.floor(constantOf(u.min())), hi = Mth.floor(constantOf(u.max()));
+            return lo >= hi ? lo : lo + nextInt(random, hi - lo + 1);
+        }
+        if (n instanceof net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator b) {
+            int count = 0, tries = Mth.floor(constantOf(b.n()));
+            float p = constantOf(b.p());
+            for (int i = 0; i < tries; i++) if (nextFloat(random) < p) count++;
+            return count;
+        }
+        return Mth.floor(constantOf(n));
+    }
+
+    /** {@code getFloat(Random)} of a 1.16 number. */
+    public static float lootFloat(net.minecraft.world.level.storage.loot.providers.number.NumberProvider n, Object random) {
+        if (n instanceof net.minecraft.world.level.storage.loot.providers.number.UniformGenerator u) {
+            float lo = constantOf(u.min()), hi = constantOf(u.max());
+            return lo >= hi ? lo : nextFloat(random) * (hi - lo) + lo;
+        }
+        return n instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue c ? c.value() : lootInt(n, random);
+    }
+
+    private static int nextInt(Object random, int bound) {
+        return random instanceof net.minecraft.util.RandomSource r ? r.nextInt(bound) : ((java.util.Random) random).nextInt(bound);
+    }
+
+    private static float nextFloat(Object random) {
+        return random instanceof net.minecraft.util.RandomSource r ? r.nextFloat() : ((java.util.Random) random).nextFloat();
+    }
+
+    // ---- 1.17 reshapes ------------------------------------------------------------------------------------------------------------------------
+
+    /** {@code BucketPickup.takeLiquid(level, pos, state)}: 1.17 answers the filled bucket; the fluid is the bucket's. */
+    public static net.minecraft.world.level.material.Fluid takeLiquid(net.minecraft.world.level.block.BucketPickup pickup,
+            net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state) {
+        ItemStack bucket = pickup.pickupBlock(null, level, pos, state);
+        return bucket.getItem() instanceof net.minecraft.world.item.BucketItem b ? b.content : net.minecraft.world.level.material.Fluids.EMPTY;
+    }
+
+    /** Result of a legacy {@code takeLiquid} override as 1.17's {@code pickupBlock}: the fluid's bucket (empty for none). */
+    public static ItemStack bucketOf(net.minecraft.world.level.material.Fluid fluid) {
+        if (fluid == null || fluid == net.minecraft.world.level.material.Fluids.EMPTY) return ItemStack.EMPTY;
+        Item bucket = fluid.getBucket();
+        return bucket == null || bucket == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(bucket);
+    }
+
+    /** {@code ModList.getModFileById(id)}: Forge 36 typed the answer as the implementation class, which NeoForge's is. */
+    public static net.neoforged.fml.loading.moddiscovery.ModFileInfo modFileById(net.neoforged.fml.ModList list, String modId) {
+        return (net.neoforged.fml.loading.moddiscovery.ModFileInfo) list.getModFileById(modId);
+    }
+
+    /** {@code IForgeItem.getFontRenderer(stack)}: Forge 36's default, no font of the item's own (callers then use the game's). */
+    public static Object noFont(Item item, ItemStack stack) {
+        return null;
+    }
+
+    /** {@code BlockEntity.setPosition(pos)} (fixed at construction since 1.17; the layer's access transformer opens it). */
+    public static void setPosition(net.minecraft.world.level.block.entity.BlockEntity be, BlockPos pos) {
+        be.worldPosition = pos.immutable();
+    }
+
+    /** {@code Level.setBlockEntity(pos, be)}: 1.17 places a block entity at its own position, so the position is set first. */
+    public static void setBlockEntity(Level level, BlockPos pos, net.minecraft.world.level.block.entity.BlockEntity be) {
+        if (be == null) {
+            level.removeBlockEntity(pos);
+            return;
+        }
+        if (!be.getBlockPos().equals(pos)) setPosition(be, pos);
+        level.setBlockEntity(be);
+    }
+
+    /** {@code new BoundingBox(a, b)} (1.16): the box spanning both corners. */
+    public static net.minecraft.world.level.levelgen.structure.BoundingBox box(Vec3i a, Vec3i b) {
+        return net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(a, b);
+    }
+
+    /** {@code BoundingBox.createProper(x0, y0, z0, x1, y1, z1)}: the corners in either order. */
+    public static net.minecraft.world.level.levelgen.structure.BoundingBox createProper(int x0, int y0, int z0, int x1, int y1, int z1) {
+        return new net.minecraft.world.level.levelgen.structure.BoundingBox(Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1),
+                Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1));
+    }
+
+    /** {@code box.expand(other)} (1.17: encapsulate, which answers the box). */
+    public static void expand(net.minecraft.world.level.levelgen.structure.BoundingBox box, net.minecraft.world.level.levelgen.structure.BoundingBox other) {
+        box.encapsulate(other);
+    }
+
+    /** {@code pos.distSqr(position, useCenter)}. */
+    public static double distSqrPos(Vec3i pos, net.minecraft.core.Position p, boolean useCenter) {
+        return useCenter ? pos.distToCenterSqr(p) : pos.distToLowCornerSqr(p.x(), p.y(), p.z());
+    }
+
+    /** {@code chunk.setBlockEntity(pos, be)}: as {@link #setBlockEntity}, for a chunk. */
+    public static void chunkSetBlockEntity(net.minecraft.world.level.chunk.ChunkAccess chunk, BlockPos pos, net.minecraft.world.level.block.entity.BlockEntity be) {
+        if (be == null) {
+            chunk.removeBlockEntity(pos);
+            return;
+        }
+        if (!be.getBlockPos().equals(pos)) setPosition(be, pos);
+        chunk.setBlockEntity(be);
+    }
+
+    /** {@code chunkSource.generator} (private since 1.17). */
+    public static net.minecraft.world.level.chunk.ChunkGenerator generator(net.minecraft.server.level.ServerChunkCache cache) {
+        return cache.getGenerator();
+    }
+
+    /** {@code new BoundingBox(box)} (1.16): a copy. */
+    public static net.minecraft.world.level.levelgen.structure.BoundingBox copy(net.minecraft.world.level.levelgen.structure.BoundingBox b) {
+        return new net.minecraft.world.level.levelgen.structure.BoundingBox(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ());
+    }
+
+    // ---- batch 6 ------------------------------------------------------------------------------------------------------------------------------
+
+    /** {@code table.getRandomItems(context)}: the drops as a list (1.21.1 hands them to a consumer, split to stack size as before). */
+    public static java.util.List<ItemStack> randomItems(net.minecraft.world.level.storage.loot.LootTable table, net.minecraft.world.level.storage.loot.LootContext context) {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>();
+        table.getRandomItems(context, out::add);
+        return out;
+    }
+
+    /** Forge 36 {@code block.createTileEntity(state, world)}: the block's own block entity, without a place yet (origin; the world sets the real one). */
+    public static net.minecraft.world.level.block.entity.BlockEntity createTileEntity(Block block, BlockState state, BlockGetter world) {
+        return block instanceof EntityBlock entity ? entity.newBlockEntity(BlockPos.ZERO, state) : null;
+    }
+
+    /** The block state at a place, for calls 1.17 gave the state to ({@code stepOn}). */
+    public static BlockState stateAt(Level level, BlockPos pos) {
+        return level.getBlockState(pos);
+    }
+
+    /** 1.16's {@code StructureTemplate.getSize()}: a block position (1.17: a {@code Vec3i}). */
+    public static net.minecraft.core.BlockPos templateSize(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template) {
+        return new net.minecraft.core.BlockPos(template.getSize());
+    }
+
+    /** 1.16's {@code StructureTemplate.getSize(rotation)}: a block position (1.17: a {@code Vec3i}). */
+    public static net.minecraft.core.BlockPos templateSize(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template,
+            net.minecraft.world.level.block.Rotation rotation) {
+        return new net.minecraft.core.BlockPos(template.getSize(rotation));
+    }
+
+    /** 1.16's {@code StructurePoolElement.getSize(manager, rotation)}: a block position (1.17: a {@code Vec3i}). */
+    public static net.minecraft.core.BlockPos poolElementSize(net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement element,
+            net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager manager, net.minecraft.world.level.block.Rotation rotation) {
+        return new net.minecraft.core.BlockPos(element.getSize(manager, rotation));
+    }
+
+    /** 1.16's {@code UniformInt.of(base, spread)} (MCP {@code FeatureSpread}): the range {@code [base, base + spread]}. */
+    public static net.minecraft.util.valueproviders.UniformInt uniformInt(int base, int spread) {
+        return net.minecraft.util.valueproviders.UniformInt.of(base, base + Math.max(0, spread));
+    }
+
+    /** {@code UniformInt.fixed(value)}: a range of one value. */
+    public static net.minecraft.util.valueproviders.UniformInt fixed(int value) {
+        return net.minecraft.util.valueproviders.UniformInt.of(value, value);
+    }
+
+    /**
+     * 1.16's {@code UniformInt.codec(minBase, maxBase, maxSpread)}: a range whose base and spread are bounded. 1.17's int providers replaced it;
+     * the data conversion writes 1.16's {@code {base, spread}} as a uniform provider (or a constant), read here within those bounds.
+     */
+    public static com.mojang.serialization.Codec<net.minecraft.util.valueproviders.UniformInt> uniformIntCodec(int minBase, int maxBase, int maxSpread) {
+        return net.minecraft.util.valueproviders.IntProvider.codec(minBase, maxBase + maxSpread).xmap(
+                p -> p instanceof net.minecraft.util.valueproviders.UniformInt u ? u
+                        : net.minecraft.util.valueproviders.UniformInt.of(p.getMinValue(), p.getMaxValue()),
+                u -> u);
+    }
+
+    /** Forge 36 {@code IForgeBlock.getBlock()} / {@code IForgeItemStack.getStack()} and the like: the object itself. */
+    public static Object self(Object o) {
+        return o;
+    }
+
+    /** {@code entity.maxUpStep} (1.20.5: the step height attribute). */
+    public static float maxUpStep(Entity entity) {
+        return entity.maxUpStep();
+    }
+
+    /** {@code entity.maxUpStep = height}: the base step height of a living entity (other entities have none to set). */
+    public static void setMaxUpStep(Entity entity, float height) {
+        if (entity instanceof LivingEntity living) {
+            var attribute = living.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT);
+            if (attribute != null) attribute.setBaseValue(height);
+        }
+    }
+
+    /** {@code new TargetingConditions()} (1.16 {@code EntityPredicate}): 1.17's combat conditions, which the plain constructor was. */
+    public static net.minecraft.world.entity.ai.targeting.TargetingConditions targeting() {
+        return net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat();
+    }
+
+    /** {@code serverLevel.getEntities()} (a stream until 1.17). */
+    public static Stream<Entity> entities(net.minecraft.server.level.ServerLevel level) {
+        return java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(), false);
+    }
+
+    /** {@code chunkSource.isEntityTickingChunk(pos)}: a server chunk that ticks; a client one always did. */
+    public static boolean isEntityTickingChunk(net.minecraft.world.level.chunk.ChunkSource source, ChunkPos pos) {
+        return !(source instanceof net.minecraft.server.level.ServerChunkCache cache) || cache.isPositionTicking(pos.toLong());
+    }
+
+    // ---- batch 7 ------------------------------------------------------------------------------------------------------------------------------
+
+    /** {@code CauldronBlock.LEVEL}: the water level moved to the water cauldron in 1.17 (1 to 3; an empty cauldron is its own block). */
+    public static net.minecraft.world.level.block.state.properties.IntegerProperty cauldronLevel() {
+        return net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL;
+    }
+
+    /** {@code cauldron.setWaterLevel(level, pos, state, n)}: the empty cauldron for 0, else the water cauldron at that level. */
+    public static void setWaterLevel(Block cauldron, Level level, BlockPos pos, BlockState state, int n) {
+        BlockState next = n <= 0 ? net.minecraft.world.level.block.Blocks.CAULDRON.defaultBlockState()
+                : net.minecraft.world.level.block.Blocks.WATER_CAULDRON.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, Mth.clamp(n, 1, 3));
+        level.setBlock(pos, next, 2);
+        level.updateNeighbourForOutputSignal(pos, next.getBlock());
+    }
+
+    /** Forge 36 {@code item.getItemStackLimit(stack)}: the stack's size limit (a data component since 1.20.5). */
+    public static int stackLimit(Item item, ItemStack stack) {
+        return stack.getMaxStackSize();
+    }
+
+    /** {@code super.getItemStackLimit(stack)}: Forge 36's default, the item's own limit. */
+    public static int defaultStackLimit(Item item, ItemStack stack) {
+        return item.getDefaultMaxStackSize();
+    }
+
+    /** {@code AbstractContainerMenu.consideredTheSameItem(a, b)}: same item and same data. */
+    public static boolean sameItem(ItemStack a, ItemStack b) {
+        return ItemStack.isSameItemSameComponents(a, b);
+    }
+
+    /** {@code be.clearCache()}: 1.16 dropped the cached block state; 1.17 keeps it current, nothing to drop. */
+    public static void clearCache(Object be) {
+    }
+
+    /** {@code type.isValid(block)} (1.17: by state). */
+    public static boolean isValid(net.minecraft.world.level.block.entity.BlockEntityType<?> type, Block block) {
+        return type.isValid(block.defaultBlockState());
+    }
+
+    /** {@code Entity.getHorizontalDistanceSqr(vec)}. */
+    public static double horizontalDistanceSqr(net.minecraft.world.phys.Vec3 vec) {
+        return vec.horizontalDistanceSqr();
+    }
+
+    /** {@code Player.createPlayerUUID(profile)}. */
+    public static java.util.UUID playerUuid(com.mojang.authlib.GameProfile profile) {
+        java.util.UUID id = profile.getId();
+        return id != null ? id : net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(profile.getName());
+    }
+
+    /** {@code GameProfileCache.get(name)} (an Optional since 1.17). */
+    public static com.mojang.authlib.GameProfile profile(net.minecraft.server.players.GameProfileCache cache, String name) {
+        return cache.get(name).orElse(null);
+    }
+
+    /** {@code GameProfileCache.get(uuid)}. */
+    public static com.mojang.authlib.GameProfile profile(net.minecraft.server.players.GameProfileCache cache, java.util.UUID id) {
+        return cache.get(id).orElse(null);
+    }
+
+    /** {@code MobEffectUtil.formatDuration(effect, factor)}: the text (a component at the normal tick rate since 1.20.3). */
+    public static String formatDuration(net.minecraft.world.effect.MobEffectInstance effect, float factor) {
+        return net.minecraft.world.effect.MobEffectUtil.formatDuration(effect, factor, 20F).getString();
+    }
+
+    /** Forge 36 {@code BreakSpeed.getPos()} (an Optional since Forge 41). */
+    public static BlockPos breakSpeedPos(net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed event) {
+        return event.getPosition().orElse(null);
+    }
+
+    /** {@code SpawnData.getTag()}. */
+    public static net.minecraft.nbt.CompoundTag spawnTag(net.minecraft.world.level.SpawnData data) {
+        return data.entityToSpawn();
+    }
+
+    /** {@code LootPool.Builder.bonusRolls(min, max)}. */
+    public static net.minecraft.world.level.storage.loot.LootPool.Builder bonusRolls(net.minecraft.world.level.storage.loot.LootPool.Builder builder, float min, float max) {
+        return builder.setBonusRolls(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.between(min, max));
+    }
+
+    /** {@code new WorldgenRandom()}: a legacy random of a fresh seed. */
+    public static net.minecraft.world.level.levelgen.WorldgenRandom worldgenRandom() {
+        return new net.minecraft.world.level.levelgen.WorldgenRandom(new net.minecraft.world.level.levelgen.LegacyRandomSource(net.minecraft.world.level.levelgen.RandomSupport.generateUniqueSeed()));
+    }
+
+    /** {@code new WorldgenRandom(seed)}: the legacy random 1.16 was. */
+    public static net.minecraft.world.level.levelgen.WorldgenRandom worldgenRandom(long seed) {
+        return new net.minecraft.world.level.levelgen.WorldgenRandom(new net.minecraft.world.level.levelgen.LegacyRandomSource(seed));
+    }
+
+    /** {@code templates.get(id)}: the template or null (an Optional since 1.17). */
+    public static net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template(
+            net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager manager, net.minecraft.resources.ResourceLocation id) {
+        return manager.get(id).orElse(null);
+    }
+
+    /** {@code player.refreshContainer(menu)}: the whole menu to the client. */
+    public static void refreshContainer(ServerPlayer player, net.minecraft.world.inventory.AbstractContainerMenu menu) {
+        menu.sendAllDataToRemote();
+    }
+
+    /** {@code fluid.getTags()}: the ids of its tags. */
+    public static java.util.Set<net.minecraft.resources.ResourceLocation> fluidTags(net.minecraft.world.level.material.Fluid fluid) {
+        return fluid.builtInRegistryHolder().tags().map(net.minecraft.tags.TagKey::location).collect(java.util.stream.Collectors.toSet());
+    }
+
+    // ---- batch 8 ------------------------------------------------------------------------------------------------------------------------------
+
+    /** Forge 36 {@code new EnderTeleportEvent(entity, x, y, z, damage)}: NeoForge's ender teleport event (it has no damage). */
+    public static net.neoforged.neoforge.event.entity.EntityTeleportEvent enderTeleport(net.minecraft.world.entity.LivingEntity entity,
+            double x, double y, double z, float damage) {
+        return new net.neoforged.neoforge.event.entity.EntityTeleportEvent.EnderEntity(entity, x, y, z);
+    }
+
+    /** Forge 36 {@code EnderTeleportEvent.getEntityLiving()}: the teleporting entity when it is a living one. */
+    public static net.minecraft.world.entity.LivingEntity teleportingEntity(net.neoforged.neoforge.event.entity.EntityTeleportEvent event) {
+        return event.getEntity() instanceof net.minecraft.world.entity.LivingEntity living ? living : null;
+    }
+
+    // ---- batch 9 ------------------------------------------------------------------------------------------------------------------------------
+
+    /** Forge 36 {@code AddReloadListenerEvent.getDataPackRegistries()}. */
+    public static ServerResources1165 serverResources(net.neoforged.neoforge.event.AddReloadListenerEvent event) {
+        return new ServerResources1165(event.getServerResources(), null);
+    }
+
+    /** Forge 36 {@code MinecraftServer.getDataPackRegistries()}. */
+    public static ServerResources1165 serverResourcesOf(net.minecraft.server.MinecraftServer server) {
+        return new ServerResources1165(null, server);
+    }
+
+    /** 1.16 {@code WorldgenRandom.setBaseChunkSeed(x, z)}. */
+    public static long baseChunkSeed(net.minecraft.world.level.levelgen.WorldgenRandom random, int x, int z) {
+        long seed = (long) x * 341873128712L + (long) z * 132897987541L;
+        random.setSeed(seed);
+        return seed;
+    }
+
+    /** 1.16 {@code WorldgenRandom.setFeatureSeed(seed, index, step)}: the seed set (1.17 answers nothing). */
+    public static long featureSeed(net.minecraft.world.level.levelgen.WorldgenRandom random, long base, int index, int step) {
+        long seed = base + (long) index + (long) (10000 * step);
+        random.setSeed(seed);
+        return seed;
+    }
+
+    /** 1.16 {@code WorldgenRandom.setLargeFeatureSeed(seed, x, z)}: the seed set. */
+    public static long largeFeatureSeed(net.minecraft.world.level.levelgen.WorldgenRandom random, long base, int x, int z) {
+        random.setSeed(base);
+        long a = random.nextLong();
+        long b = random.nextLong();
+        long seed = (long) x * a ^ (long) z * b ^ base;
+        random.setSeed(seed);
+        return seed;
+    }
+
+    /** 1.16 {@code WorldgenRandom.seedSlimeChunk(x, z, worldSeed, salt)}: the slime chunk random 1.16 made. */
+    public static java.util.Random slimeChunkRandom(int x, int z, long worldSeed, long salt) {
+        return new java.util.Random(worldSeed + (long) (x * x * 4987142) + (long) (x * 5947611) + (long) (z * z) * 4392871L + (long) (z * 389711) ^ salt);
+    }
+
+    /** The octaves 1.16 gave as a stream ({@code new PerlinSimplexNoise(random, IntStream)}). */
+    public static java.util.List<Integer> octaves(java.util.stream.IntStream octaves) {
+        return octaves.boxed().toList();
+    }
+
+    /** 1.16 {@code new SpawnData(weight, entity)}: the entity to spawn (the weight moved to the spawner's list in 1.17). */
+    public static net.minecraft.world.level.SpawnData spawnData(int weight, net.minecraft.nbt.CompoundTag entity) {
+        return new net.minecraft.world.level.SpawnData(entity, java.util.Optional.empty(), java.util.Optional.empty());
+    }
+
+    /** 1.16 {@code new SpawnData(saved)}: from the tag {@link #spawnDataSave} writes. */
+    public static net.minecraft.world.level.SpawnData spawnDataFrom(net.minecraft.nbt.CompoundTag saved) {
+        return spawnData(saved.getInt("Weight"), saved.getCompound("Entity"));
+    }
+
+    /** 1.16 {@code spawnData.save()}: its weight (1) and entity. */
+    public static net.minecraft.nbt.CompoundTag spawnDataSave(net.minecraft.world.level.SpawnData data) {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.put("Entity", data.entityToSpawn());
+        tag.putInt("Weight", 1);
+        return tag;
+    }
+
+    /** 1.16 {@code spawnData.weight}: a single entry weighs 1. */
+    public static int spawnDataWeight(net.minecraft.world.level.SpawnData data) {
+        return 1;
+    }
+
+    // ---- batch 10: found by the first 1.16.5 server run
+
+    /** 1.16's tree builder {@code heightmap(type)} and {@code maxWaterDepth(n)}: 1.17 trees have neither (dropped; the builder goes on). */
+    public static net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder treeSettingDropped(
+            net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder builder, Object ignored) {
+        return builder;
+    }
+
+    public static net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder treeSettingDropped(
+            net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder builder, int ignored) {
+        return builder;
+    }
+
+    /** Forge 36 {@code FMLHandshakeHandler.indexFirst/biConsumerFor(ThreeConsumer)}: the handler's consumer of a login message. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static java.util.function.BiConsumer handshake(ThreeConsumer1165 consumer) {
+        return legacyconnector.v1_20_1.net.minecraftforge.network.HandshakeHandler.biConsumerFor((h, m, c) -> consumer.accept(h, m, c));
+    }
+
+    /**
+     * 1.16 {@code IRecipeType.register("modid:name")}: the id as written ({@code new ResourceLocation(key)}); 1.21.1's {@code RecipeType.register} puts
+     * every name under {@code minecraft:}, so {@code "modid:name"} became an invalid {@code minecraft:modid:name}. Registered late like the layer's other
+     * vanilla registry writes; the type's {@code toString} is the key, as in 1.16.
+     */
+    public static <T extends net.minecraft.world.item.crafting.Recipe<?>> net.minecraft.world.item.crafting.RecipeType<T> recipeType(String key) {
+        net.minecraft.world.item.crafting.RecipeType<T> type = new net.minecraft.world.item.crafting.RecipeType<>() {
+            @Override
+            public String toString() {
+                return key;
+            }
+        };
+        return org.kylepitcock.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate(net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE,
+                net.minecraft.resources.ResourceLocation.parse(key), type);
+    }
+
+    /** Forge 36's {@code DyeColor.getTag()} (the item tag of the dye, {@code forge:dyes/<color>}): NeoForge's dye tag of that colour. */
+    public static org.kylepitcock.legacyconnector.v1_17_1.migrate.Tag1171.Named<Item> dyeTag(DyeColor color) {
+        return new org.kylepitcock.legacyconnector.v1_17_1.migrate.NamedTag1171<>(color.getTag());
+    }
+
+    /** 1.16 {@code new ResourceLocation(String[] parts)} (a subclass's super call): an empty namespace is {@code minecraft}. */
+    public static String rlNamespace(String[] parts) {
+        return parts[0] == null || parts[0].isEmpty() ? "minecraft" : parts[0];
+    }
+
+    public static String rlPath(String[] parts) {
+        return parts[1];
+    }
+
+    /**
+     * {@code ForgeConfigSpec.Builder.comment(...)} with nothing but blank lines: Forge 36 wrote an empty comment, NeoForge refuses the option ("comprises
+     * entirely of blank lines/whitespace"). Such a comment is left out; any other goes on as written.
+     */
+    public static net.neoforged.neoforge.common.ModConfigSpec.Builder configComment(net.neoforged.neoforge.common.ModConfigSpec.Builder builder, String comment) {
+        return comment == null || comment.isBlank() ? builder : builder.comment(comment);
+    }
+
+    public static net.neoforged.neoforge.common.ModConfigSpec.Builder configComment(net.neoforged.neoforge.common.ModConfigSpec.Builder builder, String[] comment) {
+        if (comment == null) return builder;
+        for (String line : comment) if (line != null && !line.isBlank()) return builder.comment(comment);
+        return builder;
+    }
+
+    /** 1.16's {@code Block.box} (pixels): inverted bounds gave an empty shape, where 1.17 throws. */
+    public static net.minecraft.world.phys.shapes.VoxelShape box(double x1, double y1, double z1, double x2, double y2, double z2) {
+        return net.minecraft.world.phys.shapes.Shapes.create(x1 / 16.0, y1 / 16.0, z1 / 16.0, x2 / 16.0, y2 / 16.0, z2 / 16.0);
+    }
+
+    /** 1.16's {@code Shapes.box} (block units): inverted bounds gave an empty shape, where 1.17 throws. */
+    public static net.minecraft.world.phys.shapes.VoxelShape shapesBox(double x1, double y1, double z1, double x2, double y2, double z2) {
+        return net.minecraft.world.phys.shapes.Shapes.create(x1, y1, z1, x2, y2, z2);
+    }
+
+    /** 1.16's {@code Item.Properties.durability(n)}: 0 meant not damageable (and a stack of one, until {@code stacksTo}); 1.21 would mark it damageable. */
+    public static net.minecraft.world.item.Item.Properties durability(net.minecraft.world.item.Item.Properties properties, int maxDamage) {
+        return maxDamage <= 0 ? properties.stacksTo(1) : properties.durability(maxDamage);
+    }
+
+    /**
+     * 1.16's static {@code Level.isInWorldBounds(pos)} (1.17 made it an instance method over the level's own height): inside the world border's
+     * 30 million blocks and within the widest height a 1.21 level can have (the level is not known here; 1.16 had 0 to 255).
+     */
+    public static boolean isInWorldBounds(net.minecraft.core.BlockPos pos) {
+        return !isOutsideBuildHeight(pos) && pos.getX() >= -30000000 && pos.getZ() >= -30000000 && pos.getX() < 30000000 && pos.getZ() < 30000000;
+    }
+
+    /** 1.16's static {@code Level.isOutsideBuildHeight(pos)}: outside the widest height a 1.21 level can have. */
+    public static boolean isOutsideBuildHeight(net.minecraft.core.BlockPos pos) {
+        return isOutsideBuildHeight(pos.getY());
+    }
+
+    /** 1.16's static {@code Level.isOutsideBuildHeight(y)}. */
+    public static boolean isOutsideBuildHeight(int y) {
+        return y < net.minecraft.world.level.dimension.DimensionType.MIN_Y || y > net.minecraft.world.level.dimension.DimensionType.MAX_Y;
+    }
+
+    /** 1.16's {@code ArmorItem.slot}: the armor's equipment slot. */
+    public static net.minecraft.world.entity.EquipmentSlot armorSlot(net.minecraft.world.item.ArmorItem item) {
+        return item.getEquipmentSlot();
+    }
+
+    /**
+     * Forge 36's {@code BannerPattern.create(enumName, fileName, hashName, hasPatternItem)}: a pattern whose asset is 1.16's texture name (1.16 read
+     * {@code textures/entity/banner/<fileName>.png} in the minecraft namespace) and whose translation key is 1.16's
+     * {@code block.minecraft.banner.<fileName>}. 1.21 patterns are data: {@link BannerData1165} puts it in the generated pack.
+     */
+    public static net.minecraft.world.level.block.entity.BannerPattern bannerPattern(String enumName, String fileName, String hashName, boolean hasPatternItem) {
+        return BannerData1165.create(enumName, fileName, hashName, hasPatternItem);
     }
 }

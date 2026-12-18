@@ -26,6 +26,8 @@ public final class ReflectionCompat {
 
     private static void afterFieldWrite(Field field, Object target) {
         if (target instanceof FieldSync sync) sync.mcc$afterFieldWrite(field);
+        // a replaced enum values array: drop the constants Class cached from the old one
+        EnumFieldCompat.afterWrite(field);
     }
     private static final Unsafe UNSAFE;
     /** Stand-in returned for {@code Field.class.getDeclaredField("modifiers")}. */
@@ -551,6 +553,12 @@ public final class ReflectionCompat {
             if (target instanceof Field f) setModifierBits(f, value);
             return;
         }
+        if (EnumFieldCompat.isEnumInternal(field)) {
+            // Enum.ordinal: java.lang is closed to legacy mods since Java 16
+            EnumFieldCompat.setInt(field, target, value);
+            return;
+        }
+        if (setVirtual(field, target, value)) return;
         try {
             field.setInt(target, value);
         } catch (IllegalAccessException e) {
@@ -570,6 +578,11 @@ public final class ReflectionCompat {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Reflection").info("{}.{} set to null by {}", field.getDeclaringClass().getName(), field.getName(),
                     st.length > 1 ? st[1] : "?");
         }
+        if (EnumFieldCompat.isEnumInternal(field)) {
+            // Enum.ordinal / Enum.name: java.lang is closed to legacy mods since Java 16
+            EnumFieldCompat.set(field, target, value);
+            return;
+        }
         java.lang.reflect.Method setter = virtualAccessor(field, true);
         if (setter != null) {
             invokeVirtual(setter, field, target, value);
@@ -588,6 +601,7 @@ public final class ReflectionCompat {
             org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
             return;
         }
+        if (setVirtual(field, target, value)) return;
         try {
             field.setBoolean(target, value);
         } catch (IllegalAccessException e) {
@@ -600,6 +614,7 @@ public final class ReflectionCompat {
             org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
             return;
         }
+        if (setVirtual(field, target, value)) return;
         try {
             field.setLong(target, value);
         } catch (IllegalAccessException e) {
@@ -613,6 +628,7 @@ public final class ReflectionCompat {
             org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
             return;
         }
+        if (setVirtual(field, target, value)) return;
         try {
             field.setFloat(target, value);
         } catch (IllegalAccessException e) {
@@ -626,6 +642,7 @@ public final class ReflectionCompat {
             org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
             return;
         }
+        if (setVirtual(field, target, value)) return;
         try {
             field.setDouble(target, value);
         } catch (IllegalAccessException e) {
@@ -637,11 +654,13 @@ public final class ReflectionCompat {
     private static boolean unsafePut(Field field, Object target, Object value) {
         // Reached when the JVM refused the write: a final field, or a private field of a JDK class.
         if (!isStaticOk(field, target)) return false;
+        Class<?> t = field.getType();
+        // a raw write of a wrong-typed reference would break the heap: leave the refusal to the caller
+        if (!t.isPrimitive() && value != null && !t.isInstance(value)) return false;
         boolean isStatic = Modifier.isStatic(field.getModifiers());
         if (isStatic) initialize(field.getDeclaringClass());
         Object base = isStatic ? UNSAFE.staticFieldBase(field) : target;
         long offset = isStatic ? UNSAFE.staticFieldOffset(field) : UNSAFE.objectFieldOffset(field);
-        Class<?> t = field.getType();
         if (t == int.class) UNSAFE.putIntVolatile(base, offset, ((Number) value).intValue());
         else if (t == long.class) UNSAFE.putLongVolatile(base, offset, ((Number) value).longValue());
         else if (t == boolean.class) UNSAFE.putBooleanVolatile(base, offset, (Boolean) value);
@@ -654,8 +673,9 @@ public final class ReflectionCompat {
         return true;
     }
 
+    /** A static field, or an instance field with a target of its class (Unsafe does not check, a wrong object would be corrupted). */
     private static boolean isStaticOk(Field field, Object target) {
-        return Modifier.isStatic(field.getModifiers()) || target != null;
+        return Modifier.isStatic(field.getModifiers()) || field.getDeclaringClass().isInstance(target);
     }
 
     /**
@@ -668,6 +688,28 @@ public final class ReflectionCompat {
         boolean override;
     }
 
+    /** Offset of AccessibleObject.override, checked against a real member once; -1 when the probe's layout does not match. */
+    private static final long OVERRIDE_OFFSET = overrideOffset();
+
+    private static long overrideOffset() {
+        try {
+            long offset = UNSAFE.objectFieldOffset(OverrideProbe.class.getDeclaredField("override"));
+            Field probe = OverrideProbe.class.getDeclaredField("override");
+            probe.setAccessible(true);
+            boolean on = UNSAFE.getBoolean(probe, offset);
+            probe.setAccessible(false);
+            boolean off = UNSAFE.getBoolean(probe, offset);
+            return on && !off ? offset : -1L;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return -1L;
+        }
+    }
+
+    /** Whether the forced override flag is usable on this JVM (tests). */
+    static boolean canForceAccess() {
+        return OVERRIDE_OFFSET >= 0;
+    }
+
     public static void setAccessible(java.lang.reflect.AccessibleObject object, boolean flag) {
         // a null here is the mod's own bug (a failed lookup); the forced write below would crash the JVM on it
         if (object == null) throw new NullPointerException("Cannot invoke \"java.lang.reflect.AccessibleObject.setAccessible(boolean)\" because the reflected member is null");
@@ -675,11 +717,12 @@ public final class ReflectionCompat {
             object.setAccessible(flag);
         } catch (RuntimeException e) {
             // InaccessibleObjectException (a JDK member in a module that is not opened to the mod): the legacy mod ran
-            // on a JVM with no such protection, so force the override flag. Fields also have the get/set fallbacks.
-            if (flag) {
+            // on a JVM with no such protection, so force the override flag. Fields also have the get/set fallbacks
+            // (Enum.ordinal and Enum.name writes go through EnumFieldCompat either way).
+            if (flag && OVERRIDE_OFFSET >= 0) {
                 try {
-                    UNSAFE.putBoolean(object, UNSAFE.objectFieldOffset(OverrideProbe.class.getDeclaredField("override")), true);
-                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    UNSAFE.putBoolean(object, OVERRIDE_OFFSET, true);
+                } catch (RuntimeException ignored) {
                     // stays inaccessible
                 }
             }
@@ -717,6 +760,17 @@ public final class ReflectionCompat {
             return found;
         })[write ? 1 : 0];
         return m;
+    }
+
+    /**
+     * A primitive write to a field the shim only mimics (a {@code mcc$set$} accessor stands for it, as for {@link #set}): goes to the accessor,
+     * so {@code setInt} reaches the modern state the same way {@code set} does. False for a plain field.
+     */
+    private static boolean setVirtual(Field field, Object target, Object value) {
+        java.lang.reflect.Method setter = virtualAccessor(field, true);
+        if (setter == null) return false;
+        invokeVirtual(setter, field, target, value);
+        return true;
     }
 
     private static Object invokeVirtual(java.lang.reflect.Method accessor, Field field, Object target, Object... value) {

@@ -294,13 +294,13 @@ public abstract class TileEntity implements ICapabilityProvider {
             if (mcc$caps != null) return mcc$caps;
             caps = new java.util.LinkedHashMap<>();
             var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-            if (bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.class)) {
+            if (bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.TileEntity.class)) {
                 legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side side = world == null ? null
                         : world.isRemote ? legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side.CLIENT
                         : legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side.SERVER;
                 var previousSide = legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLCommonHandler.mcc$enterEffectiveSide(side);
                 try {
-                    var event = new legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent<>(TileEntity.class, this);
+                    var event = new legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.TileEntity(this);
                     bus.post(event);
                     caps.putAll(event.getCapabilities());
                 } catch (RuntimeException | LinkageError e) {

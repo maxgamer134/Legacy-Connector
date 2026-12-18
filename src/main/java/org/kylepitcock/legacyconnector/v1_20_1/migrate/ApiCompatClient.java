@@ -17,9 +17,13 @@ public final class ApiCompatClient {
         event.register(ResourceLocation.fromNamespaceAndPath(ModLoadingContext.get().getActiveNamespace(), name), loader);
     }
 
-    /** {@code ModelEvent.RegisterAdditional.register(ResourceLocation)}. */
+    /**
+     * {@code ModelEvent.RegisterAdditional.register(ResourceLocation)}, reached through a method reference ({@code event::register}); direct calls take
+     * the Forge tail. Both answer as {@link ModelLocationCompat#registerAdditional}: a legacy {@code ns:path#inventory} side-loads {@code ns:item/path}
+     * (1.20.1 read that file), a plain location is a standalone model.
+     */
     public static void registerAdditionalModel(ModelEvent.RegisterAdditional event, ResourceLocation model) {
-        event.register(ModelResourceLocation.standalone(model));
+        ModelLocationCompat.registerAdditional(event, model);
     }
 
     /** {@code RenderLevelStageEvent.getPartialTick()}: the float of the render partial tick. */

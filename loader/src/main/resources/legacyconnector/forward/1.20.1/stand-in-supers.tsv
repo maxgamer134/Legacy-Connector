@@ -14,6 +14,7 @@ org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyArrowPiercingEnchantment	o
 org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyAttackDamageMobEffect	net/minecraft/world/effect/MobEffect
 org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyBannerPatternBuilder	java/lang/Object
 org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyBindingCurseEnchantment	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyEnchantment
+org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyBookAccess	java/lang/Object
 org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyBowlFoodItem	net/minecraft/world/item/Item
 org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyCheckbox	net/minecraft/client/gui/components/AbstractButton
 org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyCommandRuntimeException	java/lang/RuntimeException
@@ -94,3 +95,6 @@ org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyWaterWalkerEnchantment	org
 org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyWaterWorkerEnchantment	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyEnchantment
 org/kylepitcock/legacyconnector/v1_20_1/migrate/ResourceLocationDummy	java/lang/Object
 org/kylepitcock/legacyconnector/v1_20_1/migrate/Round15ClientDefaultedVertexConsumer	java/lang/Object
+org/kylepitcock/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	java/lang/Object
+org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyRecipeResult	java/lang/Object
+org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyLootDataId	java/lang/Object

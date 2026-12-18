@@ -139,6 +139,7 @@ public class DimensionManager {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         if (id == 0) return server.overworld();
+        net.minecraft.server.level.ServerLevel first = null;
         for (var level : server.getAllLevels()) {
             var key = level.dimension();
             Integer known;
@@ -150,9 +151,13 @@ public class DimensionManager {
                     known = MODERN_IDS.get(key);
                 }
             }
-            if (known != null && known == id) return level;
+            if (known == null || known != id) continue;
+            // Upgraded saves can load both the old numeric key and its named alias. Tick handlers
+            // need the occupied level, not an empty alias that happened to be enumerated first.
+            if (!level.players().isEmpty()) return level;
+            if (first == null) first = level;
         }
-        return null;
+        return first;
     }
 
     /** Resolve a destination, creating a registered runtime dimension when needed. */

@@ -25,7 +25,8 @@ public final class LegacyToastSheet {
         done = true;
         try {
             NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 256, 256, true);
-            String[] rows = {"advancement", "recipe", "system", "tutorial"};
+            // the system row is the advancement frame too: every legacy toast shows as the modern advancement toast
+            String[] rows = {"advancement", "recipe", "advancement", "tutorial"};
             for (int row = 0; row < rows.length; row++) put(sheet, "toast/" + rows[row], 0, row * 32);
             // the tutorial toasts' icons, 20x20 from (176, 0)
             String[] icons = {"movement_keys", "mouse", "tree", "recipe_book", "wooden_planks"};

@@ -1,6 +1,8 @@
 package org.kylepitcock.legacyconnector.v1_19_2.client.model;
 
 import com.mojang.datafixers.util.Pair;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodType;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -17,6 +19,7 @@ import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
+import org.kylepitcock.legacyconnector.v1_20_1.migrate.SuperCalls;
 
 /**
  * The 1.18.2 / 1.19.2 {@code UnbakedModel} contract on 1.21.1: {@code bake(ModelBakery, Function, ModelState, ResourceLocation)} and
@@ -50,8 +53,11 @@ public final class UnbakedModels1192 {
     /** {@code model.bake(bakery, sprites, state, location)} on any model. */
     public static BakedModel callBake(UnbakedModel model, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state,
             ResourceLocation location) {
+        // a mod model's super.bake(...) of the 1.19.2 shape, redirected here: the super class's method, never the mod's own again (it would recurse)
+        String caller = SuperCalls.consume(model, BAKE_KEY);
+        if (caller != null) return superBake(model, caller, bakery, spriteGetter, state, location);
         if (model instanceof Bake legacy) return legacy.bake(bakery, spriteGetter, state, location);
-        return model.bake(Bakery1192.baker(), spriteGetter, state);
+        return model.bake(Bakery1192.baker(bakery), spriteGetter, state);
     }
 
     /** {@code blockModel.bake(bakery, sprites, state, location)} (typed as the call's owner: a client class the verifier need not load twice). */
@@ -66,37 +72,82 @@ public final class UnbakedModels1192 {
      */
     public static Collection<Material> callGetMaterials(UnbakedModel model, Function<ResourceLocation, UnbakedModel> modelGetter,
             Set<Pair<String, String>> missingTextureErrors) {
+        String caller = SuperCalls.consume(model, MATERIALS_KEY);
+        if (caller != null) return superGetMaterials(model, caller, modelGetter, missingTextureErrors);
         if (model instanceof Materials legacy) return legacy.getMaterials(modelGetter, missingTextureErrors);
         model.resolveParents(modelGetter);
         return List.of();
     }
 
+    // --- ATM8 client gaps
+    private static final String BAKE_KEY = "bake(Lnet/minecraft/client/resources/model/ModelBakery;Ljava/util/function/Function;"
+            + "Lnet/minecraft/client/resources/model/ModelState;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/resources/model/BakedModel;";
+    private static final String MATERIALS_KEY = "getMaterials(Ljava/util/function/Function;Ljava/util/Set;)Ljava/util/Collection;";
+
+    /**
+     * {@code super.bake(bakery, sprites, state, location)} of the mod class {@code caller} (a model extending BlockModel or another mod model): the super
+     * class's own 1.19.2 {@code bake} when it has one, else its 1.21.1 {@code bake} with the baker of the bake in progress.
+     */
+    private static BakedModel superBake(UnbakedModel model, String caller, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter,
+            ModelState state, ResourceLocation location) {
+        try {
+            MethodHandle h = SuperCalls.superMethod(model, caller, "bake", MethodType.methodType(BakedModel.class, ModelBakery.class, Function.class,
+                    ModelState.class, ResourceLocation.class));
+            if (h != null) return (BakedModel) h.invoke(bakery, spriteGetter, state, location);
+            h = SuperCalls.superMethod(model, caller, "bake", MethodType.methodType(BakedModel.class, ModelBaker.class, Function.class, ModelState.class));
+            if (h == null) throw new AbstractMethodError("super.bake of " + caller + ": the super class has no bake");
+            return (BakedModel) h.invoke(Bakery1192.baker(bakery), spriteGetter, state);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
+    }
+
+    /** {@code super.getMaterials(getter, errors)} of the mod class {@code caller}: the super class's own when it has one, else its resolveParents. */
+    @SuppressWarnings("unchecked")
+    private static Collection<Material> superGetMaterials(UnbakedModel model, String caller, Function<ResourceLocation, UnbakedModel> modelGetter,
+            Set<Pair<String, String>> missingTextureErrors) {
+        try {
+            MethodHandle h = SuperCalls.superMethod(model, caller, "getMaterials", MethodType.methodType(Collection.class, Function.class, Set.class));
+            if (h != null) return (Collection<Material>) h.invoke(modelGetter, missingTextureErrors);
+            h = SuperCalls.superMethod(model, caller, "resolveParents", MethodType.methodType(void.class, Function.class));
+            if (h != null) h.invoke(modelGetter);
+            return List.of();
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
+    }
+    // --- END ATM8 client gaps
+
     /** {@code blockModel.bake(bakery, owner, sprites, state, location, guiLight3d)}. */
     public static BakedModel bakeBlockModel(BlockModel model, ModelBakery bakery, BlockModel owner, Function<Material, TextureAtlasSprite> spriteGetter,
             ModelState state, ResourceLocation location, boolean guiLight3d) {
-        return model.bake(Bakery1192.baker(), owner, spriteGetter, state, guiLight3d);
+        return model.bake(Bakery1192.baker(bakery), owner, spriteGetter, state, guiLight3d);
     }
 
     /** {@code blockModel.bakeVanilla(bakery, owner, sprites, state, location, guiLight3d)}. */
     public static BakedModel bakeVanilla(BlockModel model, ModelBakery bakery, BlockModel owner, Function<Material, TextureAtlasSprite> spriteGetter,
             ModelState state, ResourceLocation location, boolean guiLight3d) {
-        return model.bakeVanilla(Bakery1192.baker(), owner, spriteGetter, state, guiLight3d);
+        return model.bakeVanilla(Bakery1192.baker(bakery), owner, spriteGetter, state, guiLight3d);
     }
 
     /** {@code blockModel.getOverrides(bakery, owner, sprites)}. */
     public static ItemOverrides getOverrides(BlockModel model, ModelBakery bakery, BlockModel owner, Function<Material, TextureAtlasSprite> spriteGetter) {
-        return model.getOverrides(Bakery1192.baker(), owner, spriteGetter);
+        return model.getOverrides(Bakery1192.baker(bakery), owner, spriteGetter);
     }
 
     /** {@code new ItemOverrides(bakery, model, modelGetter, overrides)}: 1.19.3 asks the baker for the override models. */
     public static ItemOverrides itemOverrides(ModelBakery bakery, BlockModel model, Function<ResourceLocation, UnbakedModel> modelGetter,
             List<ItemOverride> overrides) {
-        return new ItemOverrides(Bakery1192.baker(), model, overrides);
+        return new ItemOverrides(Bakery1192.baker(bakery), model, overrides);
     }
 
     /** Forge 40-43's {@code new ItemOverrides(bakery, model, modelGetter, spriteGetter, overrides)}. */
     public static ItemOverrides itemOverrides(ModelBakery bakery, UnbakedModel model, Function<ResourceLocation, UnbakedModel> modelGetter,
             Function<Material, TextureAtlasSprite> spriteGetter, List<ItemOverride> overrides) {
-        return new ItemOverrides(Bakery1192.baker(), model, overrides, spriteGetter);
+        return new ItemOverrides(Bakery1192.baker(bakery), model, overrides, spriteGetter);
     }
 }

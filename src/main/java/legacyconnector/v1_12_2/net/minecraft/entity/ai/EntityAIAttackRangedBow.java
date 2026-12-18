@@ -16,4 +16,17 @@ public class EntityAIAttackRangedBow extends GoalTask1122 {
     public void setAttackCooldown(int cooldown) {
     }
 
+    /** 1.12: the archer raises its bow arm while the task runs (a mod's model reads its swinging-arms flag). */
+    @Override
+    public void startExecuting() {
+        super.startExecuting();
+        if (mcc$owner instanceof legacyconnector.v1_12_2.net.minecraft.entity.IRangedAttackMob archer) archer.setSwingingArms(true);
+    }
+
+    @Override
+    public void resetTask() {
+        super.resetTask();
+        if (mcc$owner instanceof legacyconnector.v1_12_2.net.minecraft.entity.IRangedAttackMob archer) archer.setSwingingArms(false);
+    }
+
 }

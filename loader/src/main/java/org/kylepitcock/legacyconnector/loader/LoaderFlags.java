@@ -62,7 +62,13 @@ public enum LoaderFlags {
     SIDE_BY_SIDE_LIBRARIES("legacyconnector.sideBySideLibraries", Type.STRING, "unset", Category.COMPAT, "true or false: side-by-side library versions on or off, wins over the config key."),
     /** Directory of a translation cache shared by several game directories or worktrees (read through on a local miss, published to after a translation); env LEGACYCONNECTOR_SHARED_CACHE is the fallback. */
     SHARED_CACHE("legacyconnector.sharedCache", Type.PATH, "unset", Category.PERF, "Directory of a translation cache shared by several game directories or worktrees (read through on a local miss, published to after a translation); env LEGACYCONNECTOR_SHARED_CACHE is the fallback."),
+    /** Days an unused shared cache entry is kept (0 = no age limit). */
+    SHARED_CACHE_DAYS("legacyconnector.sharedCacheDays", Type.INT, "14", Category.PERF, "Days a shared translation cache entry is kept after it was last published or read (0 = no age limit); pruned at most once a day, in the background."),
+    /** Size cap of the shared cache in GiB (0 = no cap). */
+    SHARED_CACHE_MAX_GB("legacyconnector.sharedCacheMaxGb", Type.INT, "20", Category.PERF, "Size cap of the shared translation cache in GiB (0 = no cap): past it the least recently used entries go first, down to 90% of the cap."),
     /** Threads translating jars at once (0 = automatic). */
+    CLASS_ONLY_CACHE("legacyconnector.classOnlyCache", Type.TOGGLE, "true", Category.PERF, "Overrides the config key perf.classOnlyCache: a translated legacy jar stores only what the layer wrote (classes, generated and changed files, META-INF); its unchanged files are read from the user's jar, which is never modified, moved or copied. false writes whole translated jars."),
+    OVERLAY_ORIGINALS("legacyconnector.overlayOriginals", Type.STRING, "", Category.INTERNAL, "Set by the loader: one line per class-only translated jar, the translated jar and the user's jar it reads its unchanged files from, tab separated."),
     TRANSLATION_DEPS("legacyconnector.translationDeps", Type.TOGGLE, "true", Category.PERF, "Cached 1.20.1 translations are kept per mod: each records which classes of the other mods (and of the native 1.21.1 mods) it looked up, and is reused while those answers stay the same, so adding or removing a mod re-translates only the mods that used it. false keys every translation on the whole mod set again."),
     TRANSLATION_THREADS("legacyconnector.translationThreads", Type.INT, "0", Category.PERF, "Threads translating jars at once (0 = automatic: the cores but two, one per 768 MB of heap, at most 10; the largest jars start first)."),
     /** Vanilla client jar of a legacy version (key written with the version without dots, for example vanilla1122); default: config coremods.vanillaJar or the launcher's copy. */
@@ -105,6 +111,12 @@ public enum LoaderFlags {
     GAP_ASSUME_NATIVE("gap.assumeNative", Type.STRING, "unset", Category.TOOL, "1.20.1 gap analyzer: comma list of API package prefixes of libraries assumed to exist natively on 1.21.1."),
     /** 1.20.1 gap analyzer: also analyzes nested jars that are native library builds. */
     GAP_KEEP_NATIVE_LIBS("gap.keepNativeLibs", Type.FLAG, "false", Category.TOOL, "1.20.1 gap analyzer: also analyzes nested jars that are native library builds."),
+    /** 1.20.1 gap analyzer: native 1.21.1 jars (or folders of them) installed beside the set; overrides the automatic detection. */
+    GAP_NATIVE_MODS("gap.nativeMods", Type.STRING, "unset", Category.TOOL, "1.20.1 gap analyzer: comma list of native 1.21.1 jars or folders installed beside the set, instead of the automatic detection (native mod jars among the targets, the parent of a version folder such as mods/1.20.1/, native jars among the surveyed ones). A 1.20.1 library is taken as replaced only when its native build is among them, otherwise it is translated as the fallback its callers link against."),
+    /** 1.20.1 gap analyzer: a list file (one jar per line) of the game's runtime class path, indexed as present (the gap tasks write it). */
+    GAP_RUNTIME_CLASSPATH("gap.runtimeClasspath", Type.PATH, "unset", Category.TOOL, "1.20.1 gap analyzer: a list file (one jar per line) of the game's runtime libraries (FML, mergetool, NeoForge's libraries), indexed as present; the gap tasks write it from the dev client's class path."),
+    /** 1.20.1 gap analyzer: threads translating the jars (-Dgap.translate); 0 = half the cores, at least 1. */
+    GAP_THREADS("gap.threads", Type.INT, "0", Category.TOOL, "1.20.1 gap analyzer: threads that translate the jars in parallel with -Dgap.translate (0 = automatic: half the cores, at least 1, so other games and builds on the machine keep the rest)."),
     /** 1.20.1 gap analyzer: rows per list in the report. */
     GAP_LIMIT("gap.limit", Type.INT, "400", Category.TOOL, "1.20.1 gap analyzer: rows per list in the report."),
     /** 1.20.1 gap analyzer: Forge version named in the report heading. */
@@ -113,6 +125,8 @@ public enum LoaderFlags {
     GAP_SHIM_INDEX("gap.shimIndex", Type.PATH, "unset", Category.TOOL, "1.20.1 gap analyzer: the real shim index, so facade classes get their in-game names."),
     /** 1.20.1 gap analyzer: lists the soft-linked references per jar. */
     GAP_SOFTLIST("gap.softlist", Type.FLAG, "false", Category.TOOL, "1.20.1 gap analyzer: lists the soft-linked references per jar."),
+    /** 1.20.1 gap analyzer: prints each jar's translation notes that start with this text ("Loss: " lists every loss). */
+    GAP_NOTES("gap.notes", Type.STRING, "unset", Category.TOOL, "1.20.1 gap analyzer: prints each jar's translation notes that start with this text (\"Loss: \" lists every loss)."),
     /** 1.20.1 gap analyzer: second SRG table whose names win (experimental 1.19.2). */
     /** Offline chain experiments (stage C): the Forge version of the jars the gap tool translates; its stages run in order. */
     GAP_SOURCE("gap.source", Type.STRING, "1.20.1", Category.TOOL, "Gap analyzer/transformer: source version of the jars (1.20.1; 1.19.2 runs stage C then D, offline only)."),
@@ -121,6 +135,10 @@ public enum LoaderFlags {
     GAP_TRANSLATE("gap.translate", Type.FLAG, "false", Category.TOOL, "1.20.1 gap analyzer: runs the jars through the real 1.20.1 transformer first."),
     /** 1.20.1 gap analyzer: directory to keep the translated jars in. */
     GAP_TRANSLATED_DIR("gap.translated.dir", Type.PATH, "unset", Category.TOOL, "1.20.1 gap analyzer: directory to keep the translated jars in."),
+    /** Offline tools (gap analyzers, offline check): folder their temporary folders go in (default: java.io.tmpdir). */
+    TOOL_TMP("legacyconnector.tmp", Type.PATH, "unset", Category.TOOL, "Offline tools (gap analyzers, offline check): folder their temporary folders go in (default java.io.tmpdir; the Gradle property -PlcTmp or the environment variable LEGACYCONNECTOR_TMP sets it and java.io.tmpdir)."),
+    /** Offline tools: keep their temporary folders when they finish (deleted by default, on success and on failure). */
+    TOOL_TMP_KEEP("legacyconnector.tmp.keep", Type.FLAG, "false", Category.TOOL, "Offline tools: keep their temporary folders when they finish (by default they are deleted, on success and on failure)."),
     /** 1.20.1 mixin survey: number of samples per target. */
     SURVEY_SAMPLE("survey.sample", Type.INT, "30", Category.TOOL, "1.20.1 mixin survey: number of samples per target."),
     /** 1.20.1 mixin triage: directory with the rename tables. */

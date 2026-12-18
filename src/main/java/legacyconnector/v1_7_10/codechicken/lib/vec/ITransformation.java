@@ -18,5 +18,11 @@ public abstract class ITransformation<Vector, Transform extends ITransformation<
         return null;
     }
 
-    public abstract boolean isRedundant();
+    /**
+     * True when applying the transformation changes nothing (callers skip it). Not abstract: CodeChickenLib versions without the method
+     * (CodeChickenCore 1.4.x's bundled copy, Project Red's own transformations) still subclass this; for them it is always applied.
+     */
+    public boolean isRedundant() {
+        return false;
+    }
 }

@@ -47,6 +47,63 @@ public final class FixedBuffersView extends AbstractMap<Object, Object> implemen
         }
     }
 
+    /**
+     * The map a legacy injection into {@code RenderBuffers.put(map, type)} gets (mixin-targets.tsv M row, flag adapt): 1.20.1's map held
+     * {@code BufferBuilder}s, 1.21.1's holds their memory. A legacy builder put in goes in as its memory, reads answer nothing a legacy caller could misuse.
+     */
+    @SuppressWarnings("unchecked")
+    public static it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap<Object, Object> legacyMap(it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap<?, ?> map) {
+        return new LegacyBufferMap((it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap<Object, Object>) map);
+    }
+
+    /** {@link #legacyMap}: a view writing through to the 1.21.1 map. */
+    static final class LegacyBufferMap extends it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap<Object, Object> {
+        private final it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap<Object, Object> target;
+
+        LegacyBufferMap(it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap<Object, Object> target) {
+            this.target = target;
+        }
+
+        private static Object memory(Object builder) {
+            return builder instanceof CompatBufferBuilder c ? c.memory() : builder;
+        }
+
+        @Override
+        public Object put(Object type, Object builder) {
+            return target.put(type, memory(builder));
+        }
+
+        @Override
+        public Object putIfAbsent(Object type, Object builder) {
+            return target.putIfAbsent(type, memory(builder));
+        }
+
+        @Override
+        public boolean containsKey(Object type) {
+            return target.containsKey(type);
+        }
+
+        @Override
+        public Object get(Object type) {
+            return target.get(type);
+        }
+
+        @Override
+        public Object remove(Object type) {
+            return target.remove(type);
+        }
+
+        @Override
+        public int size() {
+            return target.size();
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return target.isEmpty();
+        }
+    }
+
     @Override
     public Object put(Object type, Object builder) {
         ByteBufferBuilder memory = builder instanceof CompatBufferBuilder c ? c.memory() : null;

@@ -13,9 +13,9 @@ How they behave:
 
 <!-- switches:begin (generated from Flags, CompatFlags and LoaderFlags; run SwitchRegistryTest with SWITCH_DOCS_UPDATE=1 to rewrite) -->
 
-185 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
+196 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
 
-### Debug (30)
+### Debug (31)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -41,6 +41,7 @@ How they behave:
 | `legacyconnector.mc125.unresolved` | path | `unset` | loader | 1.2.5: writes the unresolved names of the jar translation to this file. |
 | `legacyconnector.memoryLog` | flag | `false` | runtime | Every 10 s heap and direct memory, every 30 s a per-level entity and chunk census in the log. |
 | `legacyconnector.msptLog` | int | `0` | runtime | Logs mean, median, 99th percentile and maximum server tick time and the heap every N ticks (0 = off). |
+| `legacyconnector.netTrace` | string | `unset` | runtime | Comma-separated 1.20.1 channel namespaces (or *): logs each send, receipt and handling of their messages with the thread. |
 | `legacyconnector.particleDebug` | flag | `false` | runtime | Logs which legacy particle classes spawn near the camera. |
 | `legacyconnector.placementDiag` | string | `unset` | runtime | Any value: the 1.12.2 placement self test adds the legacy checks to every failure line. |
 | `legacyconnector.realLevelGuard` | flag | `false` | runtime | Guards against legacy code reaching the real ServerLevel from generation threads (also on with legacytest.autostop). |
@@ -128,16 +129,19 @@ How they behave:
 | `mc125.corpus` | path | `unset` | loader | Directory of the real 1.2.5 archives of the bridge corpus test. |
 | `shim.client.update` | string | `unset` | runtime | true: unit test rewrites the shim client type baseline when nothing is new; force: also adds new entries. |
 
-### Perf (9)
+### Perf (12)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
+| `legacyconnector.classOnlyCache` | toggle | `true` | loader | Overrides the config key perf.classOnlyCache: a translated legacy jar stores only what the layer wrote (classes, generated and changed files, META-INF); its unchanged files are read from the user's jar, which is never modified, moved or copied. false writes whole translated jars. |
 | `legacyconnector.directMemoryGcMb` | long | `1024` | runtime | Direct memory in MB above which the guard requests a garbage collection. |
 | `legacyconnector.displayListBake` | toggle | `true` | runtime | false turns off baking legacy display lists into GPU meshes (every call replays the recorded draws again). |
 | `legacyconnector.displayListBakeMb` | int | `256` | runtime | Megabytes of GPU geometry the baked display lists may hold in all (more lists are replayed). |
 | `legacyconnector.itemLock` | toggle | `true` | runtime | false turns off the render lock that item rendering forces (measurement switch). |
 | `legacyconnector.perf.classPreload` | toggle | `true` | runtime | false turns off loading (without initializing) the classes of the translated legacy jars and the legacy API shim on spare cores while the game starts, ahead of the mods' own code. |
 | `legacyconnector.sharedCache` | path | `unset` | loader | Directory of a translation cache shared by several game directories or worktrees (read through on a local miss, published to after a translation); env LEGACYCONNECTOR_SHARED_CACHE is the fallback. |
+| `legacyconnector.sharedCacheDays` | int | `14` | loader | Days a shared translation cache entry is kept after it was last published or read (0 = no age limit); pruned at most once a day, in the background. |
+| `legacyconnector.sharedCacheMaxGb` | int | `20` | loader | Size cap of the shared translation cache in GiB (0 = no cap): past it the least recently used entries go first, down to 90% of the cap. |
 | `legacyconnector.translationDeps` | toggle | `true` | loader | Cached 1.20.1 translations are kept per mod: each records which classes of the other mods (and of the native 1.21.1 mods) it looked up, and is reused while those answers stay the same, so adding or removing a mod re-translates only the mods that used it. false keys every translation on the whole mod set again. |
 | `legacyconnector.translationThreads` | int | `0` | loader | Threads translating jars at once (0 = automatic: the cores but two, one per 768 MB of heap, at most 10; the largest jars start first). |
 | `legacyconnector.worldgen.lanes1122` | int | `0` | runtime | Instances of a 1.12.2 mod dimension's chunk generator that build terrain (generateChunk) in parallel: 0 = half the cores (at most 8), 1 = one instance for everything, as before. A dimension uses them only when its first generation's check builds 64 test chunks the same on one instance and on several at once (a generator that keeps chunk state on shared objects, such as biomes, stays on one). Population stays on the dimension's first instance, in order. |
@@ -180,7 +184,7 @@ How they behave:
 | `legacyconnector.noLoadContainment` | flag | `false` | runtime | 1.20.1: do not contain exceptions of a translated mod's load-phase handlers (let FML stop the start as NeoForge does). |
 | `legacyconnector.renderLock` | flag | `unset` | both | true: legacy renderers take the capture lock (the loader sets it when a jar has a render library with static state). |
 
-### Tool (30)
+### Tool (36)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -188,10 +192,14 @@ How they behave:
 | `gap.keepNativeLibs` | flag | `false` | loader | 1.20.1 gap analyzer: also analyzes nested jars that are native library builds. |
 | `gap.limit` | int | `400` | loader | 1.20.1 gap analyzer: rows per list in the report. |
 | `gap.mc` | string | `1.20.1` | loader | 1.20.1 gap analyzer: Forge version named in the report heading. |
+| `gap.nativeMods` | string | `unset` | loader | 1.20.1 gap analyzer: comma list of native 1.21.1 jars or folders installed beside the set, instead of the automatic detection (native mod jars among the targets, the parent of a version folder such as mods/1.20.1/, native jars among the surveyed ones). A 1.20.1 library is taken as replaced only when its native build is among them, otherwise it is translated as the fallback its callers link against. |
+| `gap.notes` | string | `unset` | loader | 1.20.1 gap analyzer: prints each jar's translation notes that start with this text ("Loss: " lists every loss). |
+| `gap.runtimeClasspath` | path | `unset` | loader | 1.20.1 gap analyzer: a list file (one jar per line) of the game's runtime libraries (FML, mergetool, NeoForge's libraries), indexed as present; the gap tasks write it from the dev client's class path. |
 | `gap.shimIndex` | path | `unset` | loader | 1.20.1 gap analyzer: the real shim index, so facade classes get their in-game names. |
 | `gap.softlist` | flag | `false` | loader | 1.20.1 gap analyzer: lists the soft-linked references per jar. |
 | `gap.source` | string | `1.20.1` | loader | Gap analyzer/transformer: source version of the jars (1.20.1; 1.19.2 runs stage C then D, offline only). |
 | `gap.srgOverlay` | path | `unset` | loader | 1.20.1 gap analyzer: second SRG table whose names win (experimental 1.19.2). |
+| `gap.threads` | int | `0` | loader | 1.20.1 gap analyzer: threads that translate the jars in parallel with -Dgap.translate (0 = automatic: half the cores, at least 1, so other games and builds on the machine keep the rest). |
 | `gap.translate` | flag | `false` | loader | 1.20.1 gap analyzer: runs the jars through the real 1.20.1 transformer first. |
 | `gap.translated.dir` | path | `unset` | loader | 1.20.1 gap analyzer: directory to keep the translated jars in. |
 | `legacyconnector.check.apiLibraries` | path | `unset` | loader | A mods folder: the jars of its 1.12.2/api folder are API libraries in the offline check, as with their native mods installed. |
@@ -212,10 +220,12 @@ How they behave:
 | `legacyconnector.machineAuditTicks` | int | `240` | runtime | Machine audit: client ticks each batch of machines runs for. |
 | `legacyconnector.probe.sites` | flag | `false` | loader | Coremod hook probe prints only the hook sites, one line each. |
 | `legacyconnector.targetNeoForgeVersion` | string | `unknown` | loader | NeoForge version the 1.20.1 API verifier reports against. |
+| `legacyconnector.tmp` | path | `unset` | loader | Offline tools (gap analyzers, offline check): folder their temporary folders go in (default java.io.tmpdir; the Gradle property -PlcTmp or the environment variable LEGACYCONNECTOR_TMP sets it and java.io.tmpdir). |
+| `legacyconnector.tmp.keep` | flag | `false` | loader | Offline tools: keep their temporary folders when they finish (by default they are deleted, on success and on failure). |
 | `survey.sample` | int | `30` | loader | 1.20.1 mixin survey: number of samples per target. |
 | `triage.tables` | path | `unset` | loader | 1.20.1 mixin triage: directory with the rename tables. |
 
-### Internal (15)
+### Internal (16)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -232,6 +242,7 @@ How they behave:
 | `legacyconnector.mc125.active` | string | `unset` | both | Set by the loader to true once a 1.2.5 jar is hosted. |
 | `legacyconnector.missingDependencies` | string | empty | both | Set by the loader: mods with missing dependencies (shown in the load report). |
 | `legacyconnector.nativeCalled` | string | empty | both | Set by the loader: the legacy ids of hosted mods whose classes native 1.21.1 mods call; their postInit and loadComplete run after the native mods' common setup. |
+| `legacyconnector.overlayOriginals` | string | empty | both | Set by the loader: one line per class-only translated jar, the translated jar and the user's jar it reads its unchanged files from, tab separated. |
 | `legacyconnector.presentLegacyMods` | string | empty | both | Set by the loader: ids of the legacy mods and APIs present in the pack. |
 | `legacyconnector.side` | string | `unset` | both | Set by the loader: SERVER or CLIENT, answered to coremods asking for the side. |
 

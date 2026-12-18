@@ -30,6 +30,12 @@ public final class LegacyJukeboxSongs {
 
     private LegacyJukeboxSongs() {}
 
+    /** The legacy disc whose song this is (the song is named after the item), or null. */
+    public static LegacyRecordItem discOf(net.minecraft.core.Holder<JukeboxSong> song) {
+        if (song == null) return null;
+        return song.unwrapKey().map(k -> BuiltInRegistries.ITEM.get(k.location()) instanceof LegacyRecordItem disc ? disc : null).orElse(null);
+    }
+
     /** Mod bus listener of the runtime: the default {@code jukebox_playable} component of every legacy disc. */
     public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
         for (Item item : event.getAllItems().toList()) {
@@ -59,7 +65,87 @@ public final class LegacyJukeboxSongs {
     static JsonObject song(ResourceLocation id, LegacyRecordItem disc) {
         ResourceLocation sound = BuiltInRegistries.SOUND_EVENT.getKey(disc.getSound());
         if (sound == null) throw new IllegalStateException("the sound event of " + id + " is not registered");
-        return song(sound, disc.getDescriptionId() + ".desc", disc.getLengthInTicks(), disc.getAnalogOutput());
+        int length = disc.getLengthInTicks();
+        if (!disc.isLengthGiven()) {
+            // 1.16 to 1.18 discs had no length: the jukebox played until the sound ended, so the song lasts as long as its sound file
+            int fromFile = soundLengthTicks(sound);
+            if (fromFile > 0) length = fromFile;
+            else LOG.info("disc {}: the length of sound {} could not be read, {} s stands in", id, sound, length / 20);
+        }
+        return song(sound, disc.getDescriptionId() + ".desc", length, disc.getAnalogOutput());
+    }
+
+    /** Ticks of the first sound file of a sound event (its {@code sounds.json} entry in a mod's assets, an Ogg Vorbis file), rounded up; 0 when unknown. */
+    static int soundLengthTicks(ResourceLocation event) {
+        try {
+            java.nio.file.Path file = soundFile(event, 0);
+            if (file == null) return 0;
+            double seconds = oggVorbisSeconds(java.nio.file.Files.readAllBytes(file));
+            return seconds > 0 ? (int) Math.ceil(seconds * 20) : 0;
+        } catch (java.io.IOException | RuntimeException e) {
+            LOG.debug("sound length of {}: {}", event, e.toString());
+            return 0;
+        }
+    }
+
+    private static java.nio.file.Path soundFile(ResourceLocation event, int depth) throws java.io.IOException {
+        if (depth > 3) return null;
+        java.nio.file.Path soundsJson = modAsset(event.getNamespace(), "sounds.json");
+        if (soundsJson == null) return null;
+        JsonObject all = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(soundsJson)).getAsJsonObject();
+        JsonObject entry = all.has(event.getPath()) ? all.getAsJsonObject(event.getPath()) : null;
+        if (entry == null || !entry.has("sounds") || entry.getAsJsonArray("sounds").isEmpty()) return null;
+        com.google.gson.JsonElement first = entry.getAsJsonArray("sounds").get(0);
+        String name;
+        boolean isEvent = false;
+        if (first.isJsonObject()) {
+            name = first.getAsJsonObject().get("name").getAsString();
+            isEvent = first.getAsJsonObject().has("type") && "event".equals(first.getAsJsonObject().get("type").getAsString());
+        } else {
+            name = first.getAsString();
+        }
+        ResourceLocation target = name.contains(":") ? ResourceLocation.parse(name) : ResourceLocation.fromNamespaceAndPath(event.getNamespace(), name);
+        if (isEvent) return soundFile(target, depth + 1);
+        return modAsset(target.getNamespace(), "sounds/" + target.getPath() + ".ogg");
+    }
+
+    /** A file under {@code assets/<namespace>/} of any loaded mod file (data packs on a server do not hold assets). */
+    private static java.nio.file.Path modAsset(String namespace, String path) {
+        String[] parts = ("assets/" + namespace + "/" + path).split("/");
+        for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
+            java.nio.file.Path p = info.getFile().findResource(parts);
+            if (p != null && java.nio.file.Files.isRegularFile(p)) return p;
+        }
+        return null;
+    }
+
+    /**
+     * Length in seconds of an Ogg Vorbis stream: the granule position (samples) of its last page over the sample rate of its identification header;
+     * 0 when the bytes are no Ogg Vorbis stream.
+     */
+    static double oggVorbisSeconds(byte[] data) {
+        if (data.length < 58 || !isPage(data, 0)) return 0;
+        int segments = data[26] & 0xFF;
+        int packet = 27 + segments;
+        if (packet + 16 > data.length || data[packet] != 1 || !"vorbis".equals(new String(data, packet + 1, 6, StandardCharsets.US_ASCII))) return 0;
+        long rate = le(data, packet + 12, 4);
+        if (rate <= 0) return 0;
+        for (int i = data.length - 27; i >= 0; i--) {
+            if (!isPage(data, i)) continue;
+            long granule = le(data, i + 6, 8);
+            if (granule > 0) return granule / (double) rate;
+        }
+        return 0;
+    }
+
+    private static boolean isPage(byte[] d, int i) {
+        return i + 27 <= d.length && d[i] == 'O' && d[i + 1] == 'g' && d[i + 2] == 'g' && d[i + 3] == 'S' && d[i + 4] == 0;
+    }
+
+    private static long le(byte[] d, int at, int n) {
+        long v = 0;
+        for (int k = n - 1; k >= 0; k--) v = (v << 8) | (d[at + k] & 0xFF);
+        return v;
     }
 
     /** Pure form of {@link #song(ResourceLocation, LegacyRecordItem)} (unit tests). */

@@ -41,3 +41,8 @@ net/minecraft/world/level/levelgen/feature/RuinedPortalFeature	MIN_Y	:I	MIN_Y_IN
 net/minecraft/world/level/levelgen/feature/StructurePieceType	setPieceId	(Lnet/minecraft/world/level/levelgen/feature/StructurePieceType;Ljava/lang/String;)Lnet/minecraft/world/level/levelgen/feature/StructurePieceType;	setFullContextPieceId	gen
 net/minecraft/world/level/levelgen/structure/BoundingBox	inflate	(I)Lnet/minecraft/world/level/levelgen/structure/BoundingBox;	inflatedBy	gen
 net/minecraft/world/level/storage/LevelSummary	requiresConversion	:Z	requiresManualConversion	gen
+# 1.18 BlockStateParser.getTag() answers a TagKey; the 1.16/1.17 one (a ResourceLocation) is the stand-in's getTagId (v1_19_2/migrate/BlockStateParser1192)
+net/minecraft/commands/arguments/blocks/BlockStateParser	getTag	()Lnet/minecraft/resources/ResourceLocation;	getTagId	hand
+# worldgen gaps of 2026-12-17: berry bush features renamed in 1.18
+net/minecraft/data/worldgen/BiomeDefaultFeatures	addSparseBerryBushes	(Lnet/minecraft/world/level/biome/BiomeGenerationSettings$Builder;)V	addRareBerryBushes	hand
+net/minecraft/data/worldgen/BiomeDefaultFeatures	addBerryBushes	(Lnet/minecraft/world/level/biome/BiomeGenerationSettings$Builder;)V	addCommonBerryBushes	hand

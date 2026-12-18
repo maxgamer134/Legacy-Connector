@@ -10,7 +10,8 @@ import legacyconnector.v1_7_10.net.minecraft.util.IIcon;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 
 public class ItemBlock extends Item {
-    protected final Block blockInstance;
+    /** Not final: a mod that replaced the block in the registry points its item block at the replacement (as by reflection in 1.7.10). */
+    protected Block blockInstance;
 
     public ItemBlock(Block block) {
         this.blockInstance = block;
@@ -24,6 +25,11 @@ public class ItemBlock extends Item {
 
     public Block mcc$block() {
         return blockInstance;
+    }
+
+    /** A registry swap replaced the block: this item places (and names, and colours by) the replacement from now on. */
+    public void mcc$setBlock(Block block) {
+        this.blockInstance = block;
     }
 
     /** As 1.7.10: the block's own inventory colour (leaves, grass), what tints the held and dropped item. */

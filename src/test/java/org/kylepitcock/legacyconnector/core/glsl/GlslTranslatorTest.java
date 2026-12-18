@@ -56,6 +56,22 @@ class GlslTranslatorTest {
         assertTrue(l.uniforms().stream().anyMatch(u -> u.name().equals("tex") && u.isSampler()));
     }
 
+    @Test
+    void normalScaleIsOne() {
+        // Twilight Forest's camera_fixed.vert scales the normal by gl_NormalScale
+        var l = GlslTranslator.link("""
+                #version 120
+                varying vec3 n;
+                void main() { n = gl_NormalMatrix * gl_Normal * gl_NormalScale; gl_Position = ftransform(); }
+                """, """
+                #version 120
+                varying vec3 n;
+                void main() { gl_FragColor = vec4(n, 1.0); }
+                """);
+        assertFalse(l.vertex().contains("gl_NormalScale"), l.vertex());
+        assertTrue(l.vertex().contains("* 1.0"), l.vertex());
+    }
+
     private static List<String> names(GlslTranslator.Linked l) {
         List<String> out = new ArrayList<>();
         for (var u : l.uniforms()) out.add(u.name());

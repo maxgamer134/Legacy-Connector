@@ -11,5 +11,18 @@
   "logoFile": "",
   "screenshots": [],
   "dependencies": []
+},
+{
+  "modid": "LegacyTestSwap",
+  "name": "Legacy Test Swap Add-on",
+  "description": "Fixture add-on that replaces the fixture mod's machine block with a subclass through the registry tables, as 1.7.10 add-ons did.",
+  "version": "1.0",
+  "mcversion": "1.7.10",
+  "url": "",
+  "authorList": ["Legacy Connector"],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": ["LegacyTest"]
 }
 ]

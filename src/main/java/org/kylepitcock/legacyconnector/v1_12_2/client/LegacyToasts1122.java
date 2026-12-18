@@ -13,12 +13,41 @@ public final class LegacyToasts1122 {
 
     public static void add(GuiToast gui, IToast legacy) {
         var mc = net.minecraft.client.Minecraft.getInstance();
-        mc.execute(() -> mc.getToasts().addToast(new Adapter(gui, legacy)));
+        Toast modern = modernOf(legacy);
+        Toast shown = modern != null ? modern : new Adapter(gui, legacy);
+        mc.execute(() -> mc.getToasts().addToast(shown));
+    }
+
+    /**
+     * The modern toast a 1.12 vanilla toast is, when the mod did not change how it draws: it is shown as that modern toast (its own frame,
+     * sound, animation and updates). A mod's subclass with its own {@code draw}, and a mod's own toast, are drawn by their code.
+     */
+    static Toast modernOf(IToast legacy) {
+        if (!drawnByLayer(legacy.getClass())) return null;
+        if (legacy instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.SystemToast s) return (Toast) s.mcc$modern();
+        if (legacy instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.AdvancementToast a) return a.mcc$modern();
+        return null;
+    }
+
+    static boolean drawnByLayer(Class<?> cls) {
+        try {
+            String owner = cls.getMethod("draw", GuiToast.class, long.class).getDeclaringClass().getName();
+            return owner.startsWith("legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.");
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
     }
 
     @SuppressWarnings("unchecked")
     public static <T extends IToast> T find(Class<? extends T> cls, Object type) {
-        Adapter a = net.minecraft.client.Minecraft.getInstance().getToasts().getToast(Adapter.class, type);
+        var toasts = net.minecraft.client.Minecraft.getInstance().getToasts();
+        if (type instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.SystemToast.Type kind) {
+            @SuppressWarnings("unchecked")
+            var framed = (Class<? extends Toast>) legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.SystemToast.mcc$modernClass();
+            var owner = legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.SystemToast.mcc$owner(toasts.getToast(framed, kind));
+            if (cls.isInstance(owner)) return (T) owner;
+        }
+        Adapter a = toasts.getToast(Adapter.class, type);
         return a != null && cls.isInstance(a.legacy) ? (T) a.legacy : null;
     }
 

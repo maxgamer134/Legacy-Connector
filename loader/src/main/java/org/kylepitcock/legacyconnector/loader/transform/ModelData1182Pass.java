@@ -48,6 +48,13 @@ final class ModelData1182Pass {
             for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
                 if (insn instanceof MethodInsnNode call) {
                     if (call.owner.equals(BOX)) continue;
+                    // an interface call of the old interface's methods (the call kept INVOKEINTERFACE when the owner became the final class): a 1.16.5 jar's
+                    // IModelData.hasProperty is ModelData.has, which only an INVOKEVIRTUAL (or the helper below) can reach
+                    if (call.owner.equals(MODEL_DATA) && call.getOpcode() == Opcodes.INVOKEINTERFACE) {
+                        call.setOpcode(Opcodes.INVOKEVIRTUAL);
+                        call.itf = false;
+                        n++;
+                    }
                     String helper = call.owner.equals(MODEL_DATA) && call.getOpcode() == Opcodes.INVOKEVIRTUAL ? helperOf(call) : null;
                     if (helper != null) {
                         call.setOpcode(Opcodes.INVOKESTATIC);

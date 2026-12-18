@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * 1.20.1 core shaders keep their blend state ({@link Blend1201}): read from the definition when the shader is made, applied when it is bound.
- * Shaders without a 1.20.1 blend entry (every native one) are untouched.
+ * Shaders without a 1.20.1 blend entry (every native one) only update 1.20.1's last-applied cache ({@link Blend1201#bind}).
  */
 @Mixin(ShaderInstance.class)
 public abstract class ShaderInstanceBlend1201Mixin implements Blend1201.Holder {
@@ -28,7 +28,7 @@ public abstract class ShaderInstanceBlend1201Mixin implements Blend1201.Holder {
 
     @Inject(method = "apply", at = @At("TAIL"), require = 0)
     private void legacyconnector$applyBlend1201(CallbackInfo ci) {
-        if (legacyconnector$blend != null) legacyconnector$blend.apply();
+        Blend1201.bind(legacyconnector$blend);
     }
 
     @Override

@@ -163,6 +163,12 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
         return true;
     }
 
+    /** Whether {@link #setDead()} drops the contents (mods that move a cart elsewhere turn it off first, so the items are not doubled). */
+    @Override
+    public void setDropItemsWhenDead(boolean dropWhenDead) {
+        this.dropContentsWhenDead = dropWhenDead;
+    }
+
     @Override
     public void setDead() {
         if (mcc$hosted() && dropContentsWhenDead && mcc$entity != null && !mcc$entity.level().isClientSide()) {
@@ -172,6 +178,9 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
             }
             clear();
         }
+        // a vanilla cart drops its contents when it is discarded: emptied first, as 1.12.2 kept them when told not to drop
+        var container = mcc$container();
+        if (container != null && !dropContentsWhenDead && !container.level().isClientSide()) container.clearContent();
         super.setDead();
     }
 

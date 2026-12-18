@@ -36,6 +36,22 @@ public final class LegacySpawnEggs {
         EGGS.add(id);
     }
 
+    /**
+     * A legacy egg for a vanilla mob: nothing when 1.21 has an egg for it (its own colours win), else a layer egg ({@code legacyconnector:<path>_spawn_egg})
+     * for a mob type (the giant). Other types get none.
+     */
+    @SuppressWarnings("unchecked")
+    public static synchronized void registerVanilla(EntityType<?> type, int background, int foreground) {
+        if (type == null || net.minecraft.world.item.SpawnEggItem.byId(type) != null) return;
+        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(org.kylepitcock.legacyconnector.LegacyConnector.MOD_ID, key.getPath() + "_spawn_egg");
+        // mob types only: every type outside MISC is a mob, and the MISC mobs (golems, villagers) have 1.21 eggs; a lightning bolt gets none
+        if (BuiltInRegistries.ITEM.containsKey(id) || type.getCategory() == net.minecraft.world.entity.MobCategory.MISC) return;
+        EntityType<? extends Mob> mob = (EntityType<? extends Mob>) type;
+        LegacyRegistrar.register(BuiltInRegistries.ITEM, id, new Egg(() -> mob, background, foreground, type));
+        EGGS.add(id);
+    }
+
     public static List<ResourceLocation> ids() {
         return List.copyOf(EGGS);
     }

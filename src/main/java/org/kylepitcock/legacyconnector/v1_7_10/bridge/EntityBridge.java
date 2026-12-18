@@ -243,7 +243,7 @@ public final class EntityBridge {
         // across a chunk border): 1.7.10 loaded that chunk; the region throws "Requested chunk unavailable". The entity joins the real
         // level on the server thread instead, where its chunk loads as any other entity's would.
         if (target instanceof net.minecraft.world.level.WorldGenLevel region && !(target instanceof ServerLevel) && level instanceof ServerLevel sl
-                && !region.hasChunk(net.minecraft.core.SectionPos.blockToSectionCoord(entity.mcc$entity.getBlockX()),
+                && !org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, net.minecraft.core.SectionPos.blockToSectionCoord(entity.mcc$entity.getBlockX()),
                         net.minecraft.core.SectionPos.blockToSectionCoord(entity.mcc$entity.getBlockZ()))) {
             var e = entity.mcc$entity;
             sl.getServer().execute(() -> {

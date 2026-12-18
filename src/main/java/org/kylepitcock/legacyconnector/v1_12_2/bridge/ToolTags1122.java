@@ -41,6 +41,10 @@ public final class ToolTags1122 {
                 } catch (RuntimeException | LinkageError e) {
                     // a harvest rule that needs a world: the block has no tool tags
                 }
+                // Forge's isBeaconBase: the beacon asks this tag
+                if (BeaconBases1122.everyStateIsBase(b, part.blockMetas())) {
+                    tags.computeIfAbsent("minecraft:beacon_base_blocks", k -> new LinkedHashSet<>()).add(BuiltInRegistries.BLOCK.getKey(part.block()).toString());
+                }
             }
         }
         // deepslate ore variants: the base ore's tool tags
@@ -247,6 +251,9 @@ public final class ToolTags1122 {
             } else if (item instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBow) {
                 // Power, Punch, Flame and Infinity: a mod's bow could not be enchanted at all
                 groups = new String[] {"minecraft:enchantable/bow", "minecraft:enchantable/durability"};
+            } else if (Arrows1122.isModArrow(item)) {
+                // 1.12's bow took any ItemArrow; the modern bow and crossbow take this tag (Arrows1122 makes the mod's arrow)
+                groups = new String[] {"minecraft:arrows"};
             } else if (item instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemFishingRod) {
                 groups = new String[] {"minecraft:enchantable/fishing", "minecraft:enchantable/durability"};
             } else {

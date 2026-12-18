@@ -97,6 +97,8 @@ public final class LegacyPrograms {
         volatile GlslTranslator.Linked translated;
         volatile boolean deleted;
         volatile boolean geometryPending;
+        /** Made by a 1.16+ mod through the game's program classes: its draws go through {@code BufferUploader} while it is bound. */
+        volatile boolean drawsThroughUploader;
         final Map<String, Integer> locations = new HashMap<>();
         final List<String> locationNames = new ArrayList<>();
         final Map<String, GlslTranslator.UniformDecl> declared = new HashMap<>();
@@ -445,6 +447,36 @@ public final class LegacyPrograms {
         Program old = current;
         if (old != null && old != p) beforeStateChange(old);
         current = p;
+    }
+
+    /** Whether {@code id} is one of the virtual programs. */
+    public static boolean isProgram(int id) {
+        return id != 0 && PROGRAMS.containsKey(id);
+    }
+
+    /**
+     * Marks a program whose draws are the game's own ({@code BufferUploader.drawWithShader}) rather than the legacy emulation's: a 1.16 mod binds it in
+     * its render type's setup and draws through the render type, so the draw itself has to pick the program's shader ({@link #shaderForUploaderDraw}).
+     */
+    public static void drawsThroughBufferUploader(int id) {
+        Program p = PROGRAMS.get(id);
+        if (p != null) p.drawsThroughUploader = true;
+    }
+
+    /** The shader a {@code BufferUploader} draw of {@code format} uses because such a program is bound now (render thread), or null. */
+    public static LegacyProgramShader shaderForUploaderDraw(VertexFormat format) {
+        Program p = currentUsable();
+        if (p == null || !p.drawsThroughUploader || format == null) return null;
+        // not into Iris's shadow map (as LegacyProgramTypes)
+        if (org.kylepitcock.legacyconnector.compat.IrisState.compatShadowPass()) return null;
+        try {
+            LegacyProgramShader s = shaderFor(p, format);
+            if (s != null) s.alphaRef(-1.0F);
+            return s;
+        } catch (RuntimeException | LinkageError e) {
+            noteDrawFailure(p, e);
+            return null;
+        }
     }
 
     /** The mod program bound now when draws should use it, else null. */

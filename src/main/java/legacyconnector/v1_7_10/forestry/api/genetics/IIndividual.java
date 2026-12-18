@@ -13,6 +13,6 @@ public interface IIndividual extends legacyconnector.v1_7_10.forestry.api.core.I
     boolean isGeneticEqual(legacyconnector.v1_7_10.forestry.api.genetics.IIndividual p0);
     legacyconnector.v1_7_10.forestry.api.genetics.IIndividual copy();
     boolean isPureBred(legacyconnector.v1_7_10.forestry.api.genetics.IChromosomeType p0);
-    void addLore(java.util.List p0);
-    void addDiscoveredBy(java.util.List p0);
+    default void addLore(java.util.List p0) { }
+    default void addDiscoveredBy(java.util.List p0) { }
 }

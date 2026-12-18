@@ -73,8 +73,15 @@ public abstract class ChatComponentStyle implements IChatComponent {
         return getUnformattedText();
     }
 
-    /** Subclasses produce the modern component for themselves; siblings and style are applied here. */
-    protected abstract MutableComponent mcc$self();
+    /**
+     * The modern component for this component alone; siblings and style are applied in {@link #mcc$toModern()}. The layer's own subclasses
+     * answer their own; a mod's own component class (one extending ChatComponentStyle directly, as GTNHLib's number and fluid components do)
+     * shows its {@link #getUnformattedTextForChat()}, the text 1.7.10 renders for it.
+     */
+    protected MutableComponent mcc$self() {
+        String text = getUnformattedTextForChat();
+        return net.minecraft.network.chat.Component.literal(text == null ? "" : text);
+    }
 
     @Override
     public MutableComponent mcc$toModern() {

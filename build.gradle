@@ -24,6 +24,25 @@ if (!gradle.startParameter.projectProperties.containsKey('mod_version')) {
             .withZone(ZoneOffset.UTC).format(Instant.now())
     version = "${mod_version}-snapshot.${timestamp}"
 }
+// Every local build names its archives with a new snapshot timestamp, so build/libs, build/dist, loader/build/libs... would keep one ~11 MB jar per
+// build (hundreds per worktree). After an archive task writes a snapshot archive it deletes the older snapshots of the same archive (same base name,
+// classifier and extension, another timestamp) beside it; the newest stays. Release and nightly builds (-Pmod_version) have no timestamp and keep all.
+allprojects {
+    tasks.withType(AbstractArchiveTask).configureEach { archive ->
+        archive.doLast {
+            File written = archive.archiveFile.get().asFile
+            def stamp = ~/-snapshot\.\d{8}T\d{6}Z/
+            if (!(written.name =~ stamp).find()) return
+            def parts = written.name.split(stamp.pattern(), 2)
+            def same = ~(java.util.regex.Pattern.quote(parts[0]) + stamp.pattern() + java.util.regex.Pattern.quote(parts[1]))
+            int pruned = 0
+            written.parentFile.listFiles()?.each { f ->
+                if (f.isFile() && f.name != written.name && f.name ==~ same && f.delete()) pruned++
+            }
+            if (pruned > 0) logger.lifecycle("${archive.path}: deleted ${pruned} older snapshot archive(s) beside ${written.name}")
+        }
+    }
+}
 group = mod_group_id
 evaluationDependsOn(':loader')
 
@@ -66,6 +85,19 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 // Helper tools read class files built for 21: run them on a 21 JVM even when the IDE starts Gradle on an older JDK.
 tasks.withType(JavaExec).configureEach {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+// -PlcTmp=<dir> (or the environment variable LEGACYCONNECTOR_TMP): the temporary files of tools, game runs and tests go there instead of java.io.tmpdir
+// (e.g. H:\legacyconnector-temp, to keep the system drive free); the offline tools delete their folders when they end (wiki Development)
+def lcTmp = project.findProperty('lcTmp') ?: System.getenv('LEGACYCONNECTOR_TMP')
+if (lcTmp) {
+    def lcTmpDir = file(lcTmp.toString())
+    [JavaExec, Test].each { type ->
+        tasks.withType(type).configureEach {
+            doFirst { lcTmpDir.mkdirs() }
+            systemProperty 'legacyconnector.tmp', lcTmpDir.absolutePath
+            systemProperty 'java.io.tmpdir', lcTmpDir.absolutePath
+        }
+    }
 }
 
 def shimIndexFile = layout.buildDirectory.file('generated/shimIndex/legacyconnector/shim-index.txt')
@@ -204,6 +236,8 @@ neoForge {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             // optional translation cache shared between worktrees (see docs/wiki/Development.md)
             if (System.getenv('LEGACYCONNECTOR_SHARED_CACHE')) systemProperty 'legacyconnector.sharedCache', System.getenv('LEGACYCONNECTOR_SHARED_CACHE')
+            // -PclassOnlyCache=false: whole translated jars (the class-only cache is on by default; docs/wiki/Development.md, "Class-only cache")
+            if (project.hasProperty('classOnlyCache')) systemProperty 'legacyconnector.classOnlyCache', project.property('classOnlyCache')
             // In production the loader reads the index from the embedded runtime jar.
             systemProperty 'legacyconnector.shimIndex', shimIndexFile.get().asFile.absolutePath
             // ... and legacy coremods' FML classes from the runtime jar; in development, from its compiled classes.
@@ -235,6 +269,23 @@ tasks.matching { it.name in ['runClientTest', 'runScreenshotTest'] }.configureEa
         def options = new File(dir, 'options.txt')
         def opts = options.exists() ? options.getText('UTF-8') : ''
         if (!(opts =~ /(?m)^onboardAccessibility:/)) options.setText(opts + (opts.isEmpty() || opts.endsWith('\n') ? '' : '\n') + 'onboardAccessibility:false\n', 'UTF-8')
+    }
+}
+// Unattended test clients are silent (CLAUDE.md: headless graphical tests must be silent): OpenAL Soft's null backend, the master volume at zero, no
+// narrator, and no pause when the hidden window has no focus. Only the test game directory's options.txt changes; -PtestSound=true keeps the sound.
+tasks.matching { it.name in ['runClientTest', 'runScreenshotTest'] }.configureEach { t ->
+    if (project.findProperty('testSound') == 'true') return
+    t.environment('ALSOFT_DRIVERS', 'null')
+    t.doFirst {
+        def dir = project.file(t.name == 'runClientTest' ? 'run-clienttest' : (project.findProperty('shotDir') ?: 'run-screenshots'))
+        def options = new File(dir, 'options.txt')
+        options.parentFile.mkdirs()
+        def opts = options.exists() ? options.getText('UTF-8') : ''
+        ['soundCategory_master': '0.0', 'narrator': '0', 'pauseOnLostFocus': 'false'].each { k, v ->
+            if (opts =~ /(?m)^${k}:/) opts = opts.replaceAll(/(?m)^(${k}):.*$/, '$1:' + v)
+            else opts = opts + (opts.isEmpty() || opts.endsWith('\n') ? '' : '\n') + k + ':' + v + '\n'
+        }
+        options.setText(opts, 'UTF-8')
     }
 }
 
@@ -490,7 +541,7 @@ def checkMixinTargets = tasks.register('checkMixinTargets', Exec) {
     def jdk = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     doFirst {
         environment 'JAVA_HOME', jdk.get().metadata.installationPath.asFile.absolutePath
-        commandLine (isWin ? 'python' : 'python3'), 'tools/dev/check_mixin_targets.py', '--jar', mixinTargetJar.get().asFile.absolutePath
+        commandLine (isWin ? 'python' : 'python3'), 'tools/dev/check_mixin_targets.py', '--jar', mixinTargetJar.get().asFile.absolutePath, '--any'
     }
 }
 tasks.named('check') { dependsOn checkMixinTargets }
@@ -560,10 +611,24 @@ def registerGap = { String taskName, String mcVersion, String srgTask, String sr
     if (project.findProperty('gap.translate')) systemProperty 'gap.translate', project.findProperty('gap.translate').toString()
     systemProperty 'gap.shimIndex', shimIndexFile.get().asFile.absolutePath // -Pgap.translate: the translator sees the facades like the game
     if (project.findProperty('gap.softlist')) systemProperty 'gap.softlist', project.findProperty('gap.softlist').toString()
+    if (project.findProperty('gap.notes')) systemProperty 'gap.notes', project.findProperty('gap.notes').toString() // -Pgap.notes="Loss: " prints those translation notes per jar
     if (project.findProperty('gap.assumeNative')) systemProperty 'gap.assumeNative', project.findProperty('gap.assumeNative').toString()
     if (project.findProperty('gap.limit')) systemProperty 'gap.limit', project.findProperty('gap.limit').toString()
+    // -Pgap.nativeMods=<jars or folders>: the native 1.21.1 mods installed beside the set; a 1.20.1 library is left out only when its native build is among them
+    // (otherwise it is translated as the fallback its callers link against, as in the game); -Pgap.keepNativeLibs=true keeps every library
+    if (project.findProperty('gap.nativeMods')) systemProperty 'gap.nativeMods', project.findProperty('gap.nativeMods').toString()
+    if (project.findProperty('gap.keepNativeLibs')) systemProperty 'gap.keepNativeLibs', project.findProperty('gap.keepNativeLibs').toString()
+    // -Pgap.threads=N: threads translating the jars (default half the cores: other games and builds on the machine keep the rest)
+    if (project.findProperty('gap.threads')) systemProperty 'gap.threads', project.findProperty('gap.threads').toString()
     if (project.findProperty('gap.translated.dir')) systemProperty 'gap.translated.dir', project.findProperty('gap.translated.dir').toString()
-    maxHeapSize = '3g'
+    // the game's runtime libraries (FML, mergetool's Dist, NeoForge's libraries) count as present: written as a list file (too long for a command line)
+    def runtimeList = new File(layout.buildDirectory.get().asFile, "${taskName}-runtime-classpath.txt")
+    systemProperty 'gap.runtimeClasspath', runtimeList.absolutePath
+    doFirst {
+        runtimeList.parentFile.mkdirs()
+        runtimeList.text = sourceSets.main.runtimeClasspath.files.findAll { it.name.endsWith('.jar') }.collect { it.absolutePath }.sort().join(System.lineSeparator())
+    }
+    maxHeapSize = (project.findProperty('gap.heap') ?: '3g').toString()
     argumentProviders.add({
         def renames = fileTree(dir: 'loader/src/main/resources/legacyconnector/forward/1.20.1', include: ['forge-*.tsv', 'mc-classes.tsv']).files.join(',')
         if (project.findProperty('gap.extraRenames')) renames = project.findProperty('gap.extraRenames').toString() + ',' + renames // the jar's own class names first (1.16.5: MCP -> Mojang), then the 1.20.1 -> 1.21.1 rows
@@ -601,6 +666,28 @@ tasks.register('mixinSurvey1201', JavaExec) {
     maxHeapSize = '2g'
     argumentProviders.add({
         [(project.findProperty('surveyReport') ?: layout.buildDirectory.file('reports/mixinSurvey1201.txt').get().asFile.absolutePath).toString()] + project.findProperty('surveyJars').toString().split(',').toList()
+    } as CommandLineArgumentProvider)
+}
+// Offline mixin target check of TRANSLATED jars (any source version; 1.16.5: the jars `gap1165 -Pgap.translate=true -Pgap.translated.dir=<dir>` keeps):
+// ./gradlew mixinCheck -PcheckJars=<dir of translated jars> [-PcheckReport=file] [-PcheckIndex=<jars and class dirs, comma list or @file>]
+// counts per jar the injections/accessors/shadows/@At targets that find no 1.21.1 member (index: NeoForge merged jar + the layer's classes), the
+// transformer's own drops (mixin-dropped.txt) and the names the jar's refmap would resolve; summary: tools/compat/mixin_check_summary.py
+tasks.register('mixinCheck', JavaExec) {
+    dependsOn ':loader:classes', 'classes', ':loader:genSrgMojang1165'
+    classpath = configurations.loaderTools
+    // the 1.16.5 name tables: an unresolved name that is an MCP class name the translation left is reported as such (Mcp1165Names)
+    classpath += files(project(':loader').layout.buildDirectory.dir('generated/srg-mojang-1165'))
+    mainClass = 'org.kylepitcock.legacyconnector.loader.tools.Mixin1201Triage'
+    maxHeapSize = '3g'
+    argumentProviders.add({
+        def index = project.findProperty('checkIndex')
+        if (!index) {
+            def merged = fileTree(dir: 'build/moddev/artifacts', include: 'neoforge-*-merged.jar').files.sort { it.name }
+            if (merged.isEmpty()) throw new GradleException('no build/moddev/artifacts/neoforge-*-merged.jar: run ./gradlew build once, or pass -PcheckIndex')
+            index = ([merged.last().absolutePath] + sourceSets.main.output.classesDirs.files.collect { it.absolutePath }).join(',')
+        }
+        [index.toString(), (project.findProperty('checkReport') ?: layout.buildDirectory.file('reports/mixinCheck.txt').get().asFile.absolutePath).toString(),
+         project.findProperty('checkJars').toString()]
     } as CommandLineArgumentProvider)
 }
 // Event tables of the 1.20.1 pipeline from the real jars (abstract NeoForge events, Forge events without a counterpart):
@@ -768,7 +855,10 @@ tasks.register('checkLegacyMod', JavaExec) {
     // -Pverify=false: skip the offline bytecode verification (BytecodeCheck, on by default); -PverifyFail=true: exit code 1 when it finds anything
     if (project.findProperty('verify')) systemProperty 'legacyconnector.check.verify', project.findProperty('verify').toString()
     if (project.findProperty('verifyFail')) systemProperty 'legacyconnector.check.verify.fail', project.findProperty('verifyFail').toString()
-    maxHeapSize = '3g'
+    // the jars translate in parallel as in the game (one thread per 768 MB of heap, the cores but two, at most 10): -PtranslationThreads=N
+    // sets the threads (1 = one at a time), -PcheckHeap=6g gives a large set more of them
+    if (project.findProperty('translationThreads')) systemProperty 'legacyconnector.translationThreads', project.findProperty('translationThreads').toString()
+    maxHeapSize = (project.findProperty('checkHeap') ?: '3g').toString()
     // -Pbridges=false: check Waila/NEI/Baubles... jars as ordinary mods instead of relocating their API into the shim
     if (project.findProperty('bridges')) systemProperty 'legacyconnector.check.bridges', project.findProperty('bridges').toString()
     // -PapiLibraries=<mods folder>: the jars of its 1.12.2/api folder are API libraries, as with their native mods installed
@@ -781,6 +871,27 @@ tasks.register('checkLegacyMod', JavaExec) {
         // -Pmc125Unresolved=<file>: append the game members of 1.2.5 jars the join table could not name (diagnostics)
     if (project.findProperty('mc125Unresolved')) systemProperty 'legacyconnector.mc125.unresolved', project.findProperty('mc125Unresolved').toString()
     argumentProviders.add({ [shimIndexFile.get().asFile.absolutePath] + (project.findProperty('legacyJar') ?: '').toString().split(',').findAll { it } } as CommandLineArgumentProvider)
+}
+
+// Platform list of tools/dev/LinkAudit.java (docs/wiki/Development.md, "Link audit"): ./gradlew linkAuditPlatform [-PauditExtra=a.jar,dir]
+// writes build/link-audit-platform.txt, one entry per line: the layer's widened classes, the game (NeoForge merged jar) and the run class path's
+// libraries, then the -PauditExtra entries (native mods installed beside the set, a synthesized API kept by checkLegacyMod -PkeepDir=<dir>: <dir>/synth/*.jar).
+tasks.register('linkAuditPlatform') {
+    dependsOn tasks.named('classes')
+    def out = layout.buildDirectory.file('link-audit-platform.txt')
+    outputs.file out
+    outputs.upToDateWhen { false }
+    doLast {
+        def entries = new LinkedHashSet<String>()
+        sourceSets.main.output.classesDirs.files.each { entries << it.absolutePath }
+        fileTree(dir: layout.buildDirectory.dir('moddev/artifacts'), include: 'neoforge-*.jar', exclude: ['*-sources.jar', '*-client-extra-*.jar']).files.sort().each { entries << it.absolutePath }
+        sourceSets.main.runtimeClasspath.files.findAll { it.name.endsWith('.jar') }.sort().each { entries << it.absolutePath }
+        (project.findProperty('auditExtra') ?: '').toString().split(',').findAll { it }.each { entries << file(it).absolutePath }
+        def f = out.get().asFile
+        f.parentFile.mkdirs()
+        f.text = entries.join(System.lineSeparator()) + System.lineSeparator()
+        println "LinkAudit platform: ${entries.size()} entries in ${f}"
+    }
 }
 
 // Bytecode verification of class directories or jars (default: the layer's own classes): ./gradlew verifyClasses [-PverifyPath=dir,a.jar]
@@ -1056,6 +1167,9 @@ dependencies {
     loaderTools project(':loader')
     loaderTools "com.google.code.gson:gson:2.10.1"
     loaderTools "org.slf4j:slf4j-api:2.0.9"
+    // ModsToml reads mods.toml with night-config (on the game's class path, compileOnly in the loader): the offline tools read nested jars' mods.toml too
+    loaderTools "com.electronwill.night-config:toml:3.8.3"
+    loaderTools "com.electronwill.night-config:core:3.8.3"
 }
 
 // The process runner build steps use (Gradle 9 removed Project.exec / Project.javaexec).

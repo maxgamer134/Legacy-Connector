@@ -8,6 +8,8 @@ public class PotionEffect implements Comparable<PotionEffect> {
     private boolean isAmbient;
     private boolean showParticles;
     private boolean isPotionDurationMax;
+    /** 1.12.2 kept this flag on the effect without reading it; mods set and read it by reflection. */
+    private boolean isSplashPotion;
 
     public PotionEffect(Potion potion) {
         this(potion, 0, 0);

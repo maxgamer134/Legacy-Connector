@@ -1,9 +1,16 @@
 # Bridge methods of 1.11.2 jars (see BridgeMethods; same format as forward/1.6.4/bridge-methods.tsv): methods a 1.11.2 mod overrides with a signature the 1.12.2 shim never calls.
 # owner	oldName	oldDescriptor	newName	newDescriptor	from	declarations   (1.12.2 class names left and right: the class renames are applied first)
-# from: one entry per OLD parameter: the index of the NEW parameter it takes its value from, or this, blockItem (the item of this block), player (the client player).
+# from: one entry per OLD parameter: the index of the NEW parameter it takes its value from, or this, blockItem (the item of this block), player (the client player), none (the new method dropped it).
 # The seventh column "declarations" leaves calls of the old method alone (they have their own redirect in call-redirects.tsv or have no 1.12 equivalent).
-net/minecraft/item/Item	getSubItems	(Lnet/minecraft/item/Item;Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	getSubItems	(Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	this,0,1	declarations
-net/minecraft/block/Block	getSubBlocks	(Lnet/minecraft/item/Item;Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	getSubBlocks	(Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	blockItem,0,1	declarations
-net/minecraft/item/Item	addInformation	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/player/EntityPlayer;Ljava/util/List;Z)V	addInformation	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Ljava/util/List;Lnet/minecraft/client/util/ITooltipFlag;)V	0,player,2,3	declarations
+# Without it, calls of the old method on shim types are rewritten to the new one too (a boolean tooltip flag becomes an ITooltipFlag, parameters mapped to none are dropped).
+net/minecraft/item/Item	getSubItems	(Lnet/minecraft/item/Item;Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	getSubItems	(Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	this,0,1
+net/minecraft/block/Block	getSubBlocks	(Lnet/minecraft/item/Item;Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	getSubBlocks	(Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	blockItem,0,1
+net/minecraft/item/Item	addInformation	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/player/EntityPlayer;Ljava/util/List;Z)V	addInformation	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Ljava/util/List;Lnet/minecraft/client/util/ITooltipFlag;)V	0,player,2,3
 net/minecraft/block/Block	getDrops	(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)Ljava/util/List;	getDrops	(Lnet/minecraft/util/NonNullList;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)V	1,2,3,4	declarations
 net/minecraft/creativetab/CreativeTabs	createIcon	()Lnet/minecraft/item/Item;	createIcon	()Lnet/minecraft/item/ItemStack;		declarations
+net/minecraft/block/Block	addInformation	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/player/EntityPlayer;Ljava/util/List;Z)V	addInformation	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Ljava/util/List;Lnet/minecraft/client/util/ITooltipFlag;)V	0,player,2,3
+net/minecraft/item/ItemStack	getTooltip	(Lnet/minecraft/entity/player/EntityPlayer;Z)Ljava/util/List;	getTooltip	(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/client/util/ITooltipFlag;)Ljava/util/List;	0,1
+net/minecraft/client/gui/GuiButton	drawButton	(Lnet/minecraft/client/Minecraft;II)V	drawButton	(Lnet/minecraft/client/Minecraft;IIF)V	0,1,2
+net/minecraft/entity/Entity	getBrightness	(F)F	getBrightness	()F	none
+net/minecraft/entity/Entity	getBrightnessForRender	(F)I	getBrightnessForRender	()I	none
+net/minecraft/entity/Entity	moveRelative	(FFF)V	moveRelative	(FFFF)V	0,2,3

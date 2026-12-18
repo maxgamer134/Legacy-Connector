@@ -10,24 +10,17 @@ import java.util.List;
 import java.util.Map;
 import legacyconnector.v1_7_10.codechicken.nei.PositionedStack;
 import legacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylepitcock.legacyconnector.core.data.CompatComponents;
 
 class NeiRecipeIdsTest {
-    private static java.lang.reflect.Field componentHolder;
-    private static Object previousComponent;
-
     @BeforeAll
     static void bootstrap() throws Exception {
         var dist = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");
@@ -36,18 +29,7 @@ class NeiRecipeIdsTest {
         net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        componentHolder = DeferredHolder.class.getDeclaredField("holder");
-        componentHolder.setAccessible(true);
-        previousComponent = componentHolder.get(CompatComponents.LEGACY_META);
-        if (previousComponent == null) {
-            componentHolder.set(CompatComponents.LEGACY_META, Holder.direct(DataComponentType.<Integer>builder()
-                    .persistent(com.mojang.serialization.Codec.INT).build()));
-        }
-    }
-
-    @AfterAll
-    static void restoreComponent() throws Exception {
-        if (componentHolder != null) componentHolder.set(CompatComponents.LEGACY_META, previousComponent);
+        org.kylepitcock.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
     @Test

@@ -310,6 +310,51 @@ class Mixin1201RepairTest implements Opcodes {
     }
 
     @Test
+    void explicitMcpNameOfA1165InvokerTakesTheMojangNameFromItsSrgRefmapEntry() {
+        // Forge 1.16 mods wrote MCP names (setFireInfo); only the refmap tied them to the SRG name, and MCP names are not Mojang's (setFlammable)
+        ClassNode n = mixin("m/FireInvoker", "net/minecraft/world/level/block/FireBlock");
+        MethodNode h = new MethodNode(ACC_PUBLIC | ACC_ABSTRACT, "mod_setFireInfo", "(Lnet/minecraft/world/level/block/Block;II)V", null, null);
+        AnnotationNode inv = new AnnotationNode("Lorg/spongepowered/asm/mixin/gen/Invoker;");
+        inv.values = new ArrayList<>(List.of("value", "setFireInfo"));
+        h.visibleAnnotations = new ArrayList<>(List.of(inv));
+        n.methods.add(h);
+        Mixin1201.Stats st = new Mixin1201.Stats();
+        st.refmapNames = Map.of("m/FireInvoker", Map.of("setFireInfo", "func_180686_a(Lnet/minecraft/block/Block;II)V"));
+        Mixin1201.apply(n, Map.of("func_180686_a", "setFlammable"), new Mc1201Hierarchy(), Mc1201Tables.get(), st);
+        assertEquals(List.of("value", "setFlammable"), inv.values);
+    }
+
+    @Test
+    void explicitMcpNameTakesTheMojangNameAlreadyInTheRenamedRefmap() {
+        // Mcp1165Names renames the refmap's SRG ids to the 1.16.5 Mojang names before the mixin pass
+        ClassNode n = mixin("m/FireInvoker2", "net/minecraft/world/level/block/FireBlock");
+        MethodNode h = new MethodNode(ACC_PUBLIC | ACC_ABSTRACT, "mod_setFireInfo", "(Lnet/minecraft/world/level/block/Block;II)V", null, null);
+        AnnotationNode inv = new AnnotationNode("Lorg/spongepowered/asm/mixin/gen/Invoker;");
+        inv.values = new ArrayList<>(List.of("value", "setFireInfo"));
+        h.visibleAnnotations = new ArrayList<>(List.of(inv));
+        n.methods.add(h);
+        Mixin1201.Stats st = new Mixin1201.Stats();
+        st.refmapNames = Map.of("m/FireInvoker2", Map.of("setFireInfo", "setFlammable(Lnet/minecraft/world/level/block/Block;II)V"));
+        Mixin1201.apply(n, Map.of(), new Mc1201Hierarchy(), Mc1201Tables.get(), st);
+        assertEquals(List.of("value", "setFlammable"), inv.values);
+    }
+
+    @Test
+    void explicitNameTheTargetHasIsLeftAlone() {
+        // a 1.20.1 jar names the Mojang member already: its refmap entry never overrides a value the 1.21.1 target has
+        ClassNode n = mixin("m/FireInvoker3", "net/minecraft/world/level/block/FireBlock");
+        MethodNode h = new MethodNode(ACC_PUBLIC | ACC_ABSTRACT, "mod_setFlammable", "(Lnet/minecraft/world/level/block/Block;II)V", null, null);
+        AnnotationNode inv = new AnnotationNode("Lorg/spongepowered/asm/mixin/gen/Invoker;");
+        inv.values = new ArrayList<>(List.of("value", "setFlammable"));
+        h.visibleAnnotations = new ArrayList<>(List.of(inv));
+        n.methods.add(h);
+        Mixin1201.Stats st = new Mixin1201.Stats();
+        st.refmapNames = Map.of("m/FireInvoker3", Map.of("setFlammable", "m_53444_(Lnet/minecraft/world/level/block/Block;II)V"));
+        Mixin1201.apply(n, Map.of("m_53444_", "somethingElse"), new Mc1201Hierarchy(), Mc1201Tables.get(), st);
+        assertEquals("setFlammable", inv.values.get(1));
+    }
+
+    @Test
     void exactNameIsLeftAlone() {
         ClassNode n = mixin("m/TickMixin", ENTITY);
         MethodNode h = handler(n, "onTick", "(" + CI + ")V");
@@ -335,6 +380,29 @@ class Mixin1201RepairTest implements Opcodes {
         assertTrue(n.methods.contains(ok), "the other injection stays");
         assertTrue(st.droppedClasses.isEmpty(), "the mixin class and the mod stay");
         assertTrue(st.repair.notes.stream().anyMatch(s -> s.contains("GoneMixin.onGone") && s.contains("dropped") && s.contains("noSuchMethodInAnyMinecraft")), st.repair.notes.toString());
+    }
+
+    /**
+     * A name-only {@code @Inject} at RETURN whose handler reads the 1.20.1 return type ({@code CallbackInfoReturnable<PathPackResources>}) into a method
+     * that now returns an unrelated type ({@code Pack.ResourcesSupplier}): the handler's cast would fail inside the target, so it is dropped alone.
+     */
+    @Test
+    void injectionReadingAReturnTypeThatChangedIsDropped() {
+        String loader = "net/neoforged/neoforge/resource/ResourcePackLoader";
+        String info = "Lnet/neoforged/neoforgespi/language/IModFileInfo;";
+        ClassNode n = mixin("m/PackLoaderMixin", loader);
+        MethodNode stale = handler(n, "onCreate", "(" + info + CIR + ")V");
+        stale.access |= ACC_STATIC;
+        stale.signature = "(" + info + "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Llegacyconnector/v1_20_1/net/minecraftforge/resource/PathPackResources;>;)V";
+        injector(stale, INJECT, "createPackForMod", "RETURN", null);
+        MethodNode fits = handler(n, "onCreateFits", "(" + info + CIR + ")V");
+        fits.access |= ACC_STATIC;
+        fits.signature = "(" + info + "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;>;)V";
+        injector(fits, INJECT, "createPackForMod", "RETURN", null);
+        Mixin1201.Stats st = run(n);
+        assertFalse(n.methods.contains(stale), "the handler reading the old return type is removed");
+        assertTrue(n.methods.contains(fits), "a handler of the new return type stays");
+        assertTrue(st.repair.notes.stream().anyMatch(x -> x.contains("onCreate") && x.contains("return type")), st.repair.notes.toString());
     }
 
     @Test
@@ -587,5 +655,50 @@ class Mixin1201RepairTest implements Opcodes {
         assertTrue(h.invisibleAnnotations.contains(a), "kept: " + st.repair.notes);
         assertEquals(0, st.repair.dropped);
         assertEquals("getFireAspect(Lnet/minecraft/world/entity/LivingEntity;)I", methods(a).get(0));
+    }
+
+    @Test
+    void injectionsIntoThePutBack1192CommandMethodsAreKept() {
+        // 1.19.2's LocalPlayer.commandSigned/commandUnsigned moved to ClientPacketListener in 1.19.3; LocalPlayerCommands1192Mixin puts them back (E rows)
+        ClassNode n = mixin("m/CommandMixin", "net/minecraft/client/player/LocalPlayer");
+        MethodNode u = new MethodNode(ACC_PRIVATE, "onUnsigned", "(Ljava/lang/String;" + CIR + ")V", null, null);
+        u.instructions.add(new InsnNode(RETURN));
+        n.methods.add(u);
+        AnnotationNode a = injector(u, INJECT, "commandUnsigned(Ljava/lang/String;)Z", "HEAD", null);
+        MethodNode s2 = new MethodNode(ACC_PRIVATE, "onSigned", "(Ljava/lang/String;Lnet/minecraft/network/chat/Component;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", null, null);
+        s2.instructions.add(new InsnNode(RETURN));
+        n.methods.add(s2);
+        AnnotationNode b = injector(s2, INJECT, "commandSigned(Ljava/lang/String;Lnet/minecraft/network/chat/Component;)V", "HEAD", null);
+        Mixin1201.Stats st = run(n);
+        assertTrue(u.invisibleAnnotations.contains(a), "kept: " + st.repair.notes);
+        assertTrue(s2.invisibleAnnotations.contains(b), "kept: " + st.repair.notes);
+        assertEquals(0, st.repair.dropped);
+    }
+
+    @Test
+    void aHeadCaptureOfARemovedParameterBecomesAnInjectWithTheRebuiltValue() {
+        // a library keeps renderLevel's PoseStack and partial tick through @ModifyVariable at HEAD; 1.21.1's renderLevel has neither parameter
+        ClassNode n = mixin("m/LevelRendererCaptureMixin", "net/minecraft/client/renderer/LevelRenderer");
+        String pose = "Lcom/mojang/blaze3d/vertex/PoseStack;";
+        MethodNode ps = handler(n, "keepPose", "(" + pose + ")" + pose);
+        ps.instructions.clear();
+        ps.instructions.add(new VarInsnNode(ALOAD, 1));
+        ps.instructions.add(new InsnNode(ARETURN));
+        injector(ps, "Lorg/spongepowered/asm/mixin/injection/ModifyVariable;", "renderLevel", "HEAD", null);
+        MethodNode pt = handler(n, "keepTick", "(F)F");
+        pt.instructions.clear();
+        pt.instructions.add(new VarInsnNode(FLOAD, 1));
+        pt.instructions.add(new InsnNode(FRETURN));
+        injector(pt, "Lorg/spongepowered/asm/mixin/injection/ModifyVariable;", "renderLevel", "HEAD", null);
+        Mixin1201.Stats st = run(n);
+        assertEquals(0, st.repair.dropped, String.valueOf(st.repair.notes));
+        assertTrue(ps.invisibleAnnotations == null || ps.invisibleAnnotations.isEmpty(), "the @ModifyVariable left the handler");
+        MethodNode wp = find(n, "keepPose$mcc1201head");
+        MethodNode wt = find(n, "keepTick$mcc1201head");
+        assertTrue(wp != null && wt != null, "wrappers added: " + st.repair.notes);
+        assertEquals("(Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;" + CI + ")V", wt.desc);
+        AnnotationNode inject = wt.invisibleAnnotations.get(0);
+        assertEquals("Lorg/spongepowered/asm/mixin/injection/Inject;", inject.desc);
+        assertTrue(String.valueOf(methods(inject).get(0)).startsWith("renderLevel(Lnet/minecraft/client/DeltaTracker;"), String.valueOf(methods(inject)));
     }
 }

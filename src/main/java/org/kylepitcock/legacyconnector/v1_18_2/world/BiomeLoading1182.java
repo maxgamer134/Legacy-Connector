@@ -4,7 +4,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.neoforged.bus.api.Event;
-import net.neoforged.neoforge.common.world.BiomeGenerationSettingsBuilder;
 import net.neoforged.neoforge.common.world.ClimateSettingsBuilder;
 import net.neoforged.neoforge.common.world.MobSpawnSettingsBuilder;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
@@ -14,10 +13,11 @@ import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
  * biome modifiers ({@link Biomes1182.Modifier}, the add phase), so features and spawns a mod adds go into the biome as a native modifier's would. The
  * builders are the modifier's own: changes to the feature and spawn lists take effect directly.
  */
-public class BiomeLoading1182 extends Event {
+public class BiomeLoading1182 extends Event implements org.kylepitcock.legacyconnector.v1_20_1.ContainedLegacyEvent {
     private final ResourceLocation name;
     private final ModifiableBiomeInfo.BiomeInfo.Builder builder;
     private BiomeCategory1182 category;
+    private GenerationSettingsBuilder1182 generation;
 
     /** The biome each generation builder of a loading biome belongs to (1.17 added structures through the builder alone: Structures1171). */
     private static final java.util.Map<Object, ResourceLocation> BIOME_OF = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
@@ -31,7 +31,7 @@ public class BiomeLoading1182 extends Event {
 
     /** The biome whose generation builder this is, while biomes load; null for another builder. */
     public static ResourceLocation biomeOf(Object generationBuilder) {
-        return BIOME_OF.get(generationBuilder);
+        return BIOME_OF.get(GenerationSettingsBuilder1182.unwrap(generationBuilder));
     }
 
     public ResourceLocation getName() {
@@ -68,8 +68,10 @@ public class BiomeLoading1182 extends Event {
         Biomes1182.unsupported("BiomeLoadingEvent.setEffects");
     }
 
-    public BiomeGenerationSettingsBuilder getGeneration() {
-        return builder.getGenerationSettings();
+    /** Forge's builder, a game {@code Builder} as in Forge 1.16-1.18 ({@link GenerationSettingsBuilder1182}), adding to the modifier's builder. */
+    public GenerationSettingsBuilder1182 getGeneration() {
+        if (generation == null) generation = new GenerationSettingsBuilder1182(builder.getGenerationSettings());
+        return generation;
     }
 
     public MobSpawnSettingsBuilder getSpawns() {

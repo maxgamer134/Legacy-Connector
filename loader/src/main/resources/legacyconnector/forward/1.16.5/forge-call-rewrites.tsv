@@ -16,3 +16,20 @@ net/neoforged/fml/DeferredWorkQueue.runLater(Ljava/lang/Runnable;)Ljava/util/con
 legacyconnector/v1_20_1/net/minecraftforge/client/MinecraftForgeClient.getRenderLayer()Lnet/minecraft/client/renderer/RenderType;	org/kylepitcock/legacyconnector/v1_16_5/migrate/Render1165.getRenderLayer
 net/neoforged/neoforge/client/ClientHooks.setRenderLayer(Lnet/minecraft/client/renderer/RenderType;)V	org/kylepitcock/legacyconnector/v1_16_5/migrate/Render1165.setRenderLayer
 net/neoforged/neoforge/common/CommonHooks.getBurnTime(Lnet/minecraft/world/item/ItemStack;)I	org/kylepitcock/legacyconnector/v1_16_5/migrate/Misc1165.burnTime
+# batch 5
+legacyconnector/v1_20_1/net/minecraftforge/registries/RegistryBuilder.create()Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;	org/kylepitcock/legacyconnector/v1_16_5/migrate/Registry1165.create
+net/neoforged/fml/ModList.getModFileById(Ljava/lang/String;)Lnet/neoforged/fml/loading/moddiscovery/ModFileInfo;	org/kylepitcock/legacyconnector/v1_16_5/migrate/Misc1165.modFileById
+net/neoforged/neoforge/client/ClientHooks.handlePerspective(Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;)Lnet/minecraft/client/resources/model/BakedModel;	org/kylepitcock/legacyconnector/v1_16_5/migrate/Render1165.handlePerspective
+net/neoforged/fml/event/lifecycle/FMLClientSetupEvent.getMinecraftSupplier()Ljava/util/function/Supplier;	org/kylepitcock/legacyconnector/v1_16_5/migrate/Render1165.minecraftSupplier
+net/neoforged/neoforge/event/AddReloadListenerEvent.getDataPackRegistries()Lorg/kylepitcock/legacyconnector/v1_16_5/migrate/ServerResources1165;	org/kylepitcock/legacyconnector/v1_16_5/migrate/Misc1165.serverResources
+net/neoforged/neoforge/client/gui/ScreenUtils.preItemToolTip(Lnet/minecraft/world/item/ItemStack;)V	org/kylepitcock/legacyconnector/v1_16_5/migrate/Render1165.preItemToolTip
+net/neoforged/neoforge/client/gui/ScreenUtils.postItemToolTip()V	org/kylepitcock/legacyconnector/v1_16_5/migrate/Render1165.postItemToolTip
+# batch 10: BlockToolInteractEvent.getToolType() (the event is NeoForge's BlockToolModificationEvent); config comments of blank lines only
+net/neoforged/neoforge/event/level/BlockEvent$BlockToolModificationEvent.getToolType()Lorg/kylepitcock/legacyconnector/v1_16_5/migrate/ToolType1165;	org/kylepitcock/legacyconnector/v1_16_5/migrate/Harvest1165.toolType
+net/neoforged/neoforge/common/ModConfigSpec$Builder.comment(Ljava/lang/String;)Lnet/neoforged/neoforge/common/ModConfigSpec$Builder;	org/kylepitcock/legacyconnector/v1_16_5/migrate/Misc1165.configComment
+net/neoforged/neoforge/common/ModConfigSpec$Builder.comment([Ljava/lang/String;)Lnet/neoforged/neoforge/common/ModConfigSpec$Builder;	org/kylepitcock/legacyconnector/v1_16_5/migrate/Misc1165.configComment
+# world generation round 5 (2026-12-18): Forge 36's numeric biome ids (the game's biomes keep their 1.16 numbers, which 1.16 biome layers hard-code)
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getID(Ljava/lang/Object;)I	org/kylepitcock/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetID
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getID(Lnet/minecraft/resources/ResourceLocation;)I	org/kylepitcock/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetID
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getValue(I)Ljava/lang/Object;	org/kylepitcock/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetValue
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getKey(I)Lnet/minecraft/resources/ResourceLocation;	org/kylepitcock/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetKey

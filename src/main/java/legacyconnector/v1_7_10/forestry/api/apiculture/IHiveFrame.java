@@ -4,5 +4,5 @@ package legacyconnector.v1_7_10.forestry.api.apiculture;
 public interface IHiveFrame {
     legacyconnector.v1_7_10.net.minecraft.item.ItemStack frameUsed(legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing p0, legacyconnector.v1_7_10.net.minecraft.item.ItemStack p1, legacyconnector.v1_7_10.forestry.api.apiculture.IBee p2, int p3);
     legacyconnector.v1_7_10.forestry.api.apiculture.IBeeModifier getBeeModifier();
-    java.util.List getFrameTooltip();
+    default java.util.List getFrameTooltip() { return null; }
 }

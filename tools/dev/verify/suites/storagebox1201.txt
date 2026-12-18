@@ -1,0 +1,2 @@
+# Check startup registration, then use the storage key in a disposable inventory and verify server-side contents.
+1.20.1 mod_StorageBox_v3.2.5

@@ -167,7 +167,7 @@ coremod found nothing.
    `=n` addresses the nth occurrence of a repeated instruction.
 4. Add the handler to the list of `CoremodMixinCheck1710` or `CoremodMixinCheck1122` so a target that stops matching is reported.
 5. Check offline (`py -3 tools/dev/check_mixin_wrap_types.py`: wrap handler types; `py -3 tools/dev/check_mixin_targets.py`: every
-   `method =`, `@At` target and ordinal exists in the 1.21.1 bytecode, since `require = 0` skips a miss silently), then on a server (see [Development](Development.md#coremod-probes)): every mixin applies, no "A coremod hook failed", and the effect where a
+   `method =`, `@At` target and ordinal exists in the 1.21.1 bytecode, since `require = 0` skips a miss silently; with `--any`, which `./gradlew check` passes, every mixin, feature mixins without `@CoremodHook` too), then on a server (see [Development](Development.md#coremod-probes)): every mixin applies, no "A coremod hook failed", and the effect where a
    server can drive it. Write the result into the matching state file.
 6. A change of the list format or of a key needs no version bump: cached lists are keyed by the loader build's content hash and are rewritten after any loader change.
 

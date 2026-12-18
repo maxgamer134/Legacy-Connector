@@ -31,22 +31,25 @@ class SoftLink1201Test implements Opcodes {
     private static final String SUB = "net/minecraft/world/Sub";
     private static final String GONE = "net/minecraft/world/Removed";
     private static final String OTHER = "othermod/api/Thing";
+    private static final String BUF = "net/minecraft/network/Buf";
 
     @BeforeAll
     static void index() {
         Mc1201Hierarchy.setMinecraftForTests(Map.of(
                 BASE, new String[] {"java/lang/Object"},
                 SUB, new String[] {BASE},
-                "net/minecraft/world/Wide", new String[] {"java/lang/Object"}));
+                "net/minecraft/world/Wide", new String[] {"java/lang/Object"},
+                BUF, new String[] {"io/netty/buffer/ByteBuf"}));
         McMembers1201.setForTests(Map.of(
                 BASE, new McMembers1201.Members(Set.of("<init>()V", "present()I", "tick()V"), Set.of("count:I")),
-                SUB, new McMembers1201.Members(Set.of("<init>()V", "take(L" + BASE + ";)V"), Set.of())));
+                SUB, new McMembers1201.Members(Set.of("<init>()V", "take(L" + BASE + ";)V"), Set.of()),
+                BUF, new McMembers1201.Members(Set.of("<init>()V"), Set.of())));
     }
 
     @AfterAll
     static void restore() {
         McMembers1201.setForTests(null);
-        Mc1201Hierarchy.setMinecraftForTests(Map.of());
+        Mc1201Hierarchy.setMinecraftForTests(null);   // the real tree again: later tests of the same JVM read it
     }
 
     private static ClassNode cls(String name, String sup) {
@@ -75,6 +78,68 @@ class SoftLink1201Test implements Opcodes {
             if (in.getOpcode() == opcode && (name == null || (in instanceof MethodInsnNode mi && mi.name.equals(name)))) return true;
         }
         return false;
+    }
+
+    @Test
+    void membersInheritedFromAnotherLegacyJarAreNeverJudgedMissing() {
+        // GTCEu: GTRegistrate extends its nested Registrate's AbstractRegistrate, which a mixin of GTCEu targets; merequester: a part reads AE2's
+        // inherited static MODEL_BASE. The peer records list only the members migration tables name, so neither member is known here: both stay.
+        ClassNode sub = cls("mod/GTReg", "lib/AbstractReg");
+        ClassNode mixin = cls("mod/mixin/RegMixin", "java/lang/Object");
+        mixin.visitAnnotation("Lorg/spongepowered/asm/mixin/Mixin;", false).visitArray("value").visit(null, Type.getObjectType("lib/AbstractReg"));
+        ClassNode part = cls("mod/Part", "lib/DisplayPart");
+        ClassNode c = cls("mod/User2", "java/lang/Object");
+        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "run", "(Lmod/GTReg;)V", null, null);
+        c.methods.add(m);
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(new org.objectweb.asm.tree.LdcInsnNode("x"));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "mod/GTReg", "entry", "(Ljava/lang/String;)Ljava/lang/Object;", false));
+        m.instructions.add(new InsnNode(POP));
+        m.instructions.add(new org.objectweb.asm.tree.FieldInsnNode(GETSTATIC, "mod/Part", "MODEL_BASE", "Ljava/lang/Object;"));
+        m.instructions.add(new InsnNode(POP));
+        m.instructions.add(new InsnNode(RETURN));
+        java.util.Map<String, org.kylepitcock.legacyconnector.loader.shim.ClassInfo> peers = new java.util.HashMap<>();
+        peers.put("lib/AbstractReg", new org.kylepitcock.legacyconnector.loader.shim.ClassInfo("lib/AbstractReg", "java/lang/Object", List.of(), ACC_PUBLIC));
+        peers.put("lib/DisplayPart", new org.kylepitcock.legacyconnector.loader.shim.ClassInfo("lib/DisplayPart", "java/lang/Object", List.of(), ACC_PUBLIC));
+        Mc1201Hierarchy h = new Mc1201Hierarchy().peers(peers);
+        for (ClassNode n : List.of(sub, mixin, part, c)) h.add(n);
+        new SoftLink1201(List.of(sub, mixin, part, c), h).apply(c);
+        assertTrue(has(m, INVOKEVIRTUAL, "entry"), "a mixin-targeted peer class answers unknown, not missing");
+        assertTrue(has(m, GETSTATIC, null), "an inherited static field of a peer class stays");
+    }
+
+    @Test
+    void methodsTheJarsOwnMixinAddsToAGameClassLink() {
+        // KubeJS style: a mixin on Sub implements the mod's interface, whose default method the mod calls on a Sub receiver
+        ClassNode iface = cls("mod/core/SubKJS", "java/lang/Object");
+        iface.access = ACC_PUBLIC | ACC_INTERFACE | ACC_ABSTRACT;
+        MethodNode dflt = new MethodNode(ACC_PUBLIC, "kjs$getId", "()Ljava/lang/String;", null, null);
+        dflt.visitInsn(ACONST_NULL);
+        dflt.visitInsn(ARETURN);
+        iface.methods.add(dflt);
+        ClassNode mixin = cls("mod/mixin/SubMixin", "java/lang/Object");
+        mixin.interfaces.add(iface.name);
+        mixin.visitAnnotation("Lorg/spongepowered/asm/mixin/Mixin;", false).visitArray("value").visit(null, Type.getObjectType(SUB));
+        MethodNode own = new MethodNode(ACC_PUBLIC, "kjs$self", "()Ljava/lang/Object;", null, null);
+        own.visitInsn(ACONST_NULL);
+        own.visitInsn(ARETURN);
+        mixin.methods.add(own);
+        ClassNode c = cls("mod/User", "java/lang/Object");
+        MethodNode m = method(c);
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, SUB, "kjs$getId", "()Ljava/lang/String;", false));
+        m.instructions.add(new InsnNode(POP));
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, SUB, "kjs$self", "()Ljava/lang/Object;", false));
+        m.instructions.add(new InsnNode(POP));
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, SUB, "kjs$absent", "()V", false));
+        m.instructions.add(new InsnNode(RETURN));
+        SoftLink1201 s = link(iface, mixin, c);
+        s.apply(c);
+        assertTrue(has(m, INVOKEVIRTUAL, "kjs$getId"), "the interface the mixin adds has it");
+        assertTrue(has(m, INVOKEVIRTUAL, "kjs$self"), "the mixin declares it");
+        assertFalse(has(m, INVOKEVIRTUAL, "kjs$absent"), "nothing adds it");
     }
 
     @Test
@@ -411,5 +476,44 @@ class SoftLink1201Test implements Opcodes {
         assertFalse(has(m, INVOKEVIRTUAL, "gone"), "the call became a stand-in");
         assertTrue(s.stats.missingMethods.contains(SUB + ".gone()I"));
         assertTrue(s.stats.mixinSymbols.contains("method " + SUB + ".gone()I"), "kept apart for the report");
+    }
+
+    /**
+     * A game class extending a library class the index does not hold ({@code FriendlyByteBuf extends ByteBuf}): a member whose signature names a game
+     * type cannot be the library's, so it is judged missing; one that names none may be the library's and is left alone.
+     */
+    @Test
+    void gameTypedMemberPastALibrarySuperIsMissing() {
+        ClassNode c = cls("mod/N", "java/lang/Object");
+        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "run", "(L" + BUF + ";)V", null, null);
+        c.methods.add(m);
+        m.visitVarInsn(ALOAD, 0);
+        m.visitInsn(ACONST_NULL);
+        m.visitMethodInsn(INVOKEVIRTUAL, BUF, "readOld", "(L" + BASE + ";)V", false);
+        m.visitVarInsn(ALOAD, 0);
+        m.visitMethodInsn(INVOKEVIRTUAL, BUF, "readInt", "()I", false);
+        m.visitInsn(POP);
+        m.visitInsn(RETURN);
+        SoftLink1201 s = link(c);
+        s.apply(c);
+        assertTrue(s.stats.missingMethods.stream().anyMatch(x -> x.contains("readOld")), String.valueOf(s.stats.missingMethods));
+        assertTrue(s.stats.missingMethods.stream().noneMatch(x -> x.contains("readInt")), String.valueOf(s.stats.missingMethods));
+        assertTrue(has(m, INVOKEVIRTUAL, "readInt"));
+    }
+
+    @Test
+    void mixinInjectorWithThrowingStandInIsDropped() {
+        ClassNode c = cls("mod/mixin/BrokenInjectorMixin", "java/lang/Object");
+        c.visitAnnotation("Lorg/spongepowered/asm/mixin/Mixin;", false);
+        MethodNode m = method(c);
+        m.visitAnnotation("Lorg/spongepowered/asm/mixin/injection/Inject;", false);
+        m.visitVarInsn(ALOAD, 0);
+        m.visitMethodInsn(INVOKEVIRTUAL, SUB, "gone", "()I", false);
+        m.visitInsn(POP);
+        m.visitInsn(RETURN);
+        SoftLink1201 s = link(c);
+        assertEquals(1, s.apply(c));
+        assertFalse(c.methods.contains(m), "injector with throwing SoftLink stand-in should be dropped");
+        assertTrue(s.stats.mixinSymbols.contains("method " + SUB + ".gone()I"), "missing symbol still reported");
     }
 }

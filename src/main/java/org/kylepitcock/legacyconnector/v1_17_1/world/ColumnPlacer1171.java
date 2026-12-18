@@ -13,6 +13,11 @@ import java.util.Random;
 public class ColumnPlacer1171 extends BlockPlacer1171 {
     final IntProvider size;
 
+    /** 1.16's {@code ColumnPlacer(minSize, extraSize)}: {@code minSize + nextInt(nextInt(extraSize + 1) + 1)}, which is a bottom-biased int. */
+    public ColumnPlacer1171(int minSize, int extraSize) {
+        this(net.minecraft.util.valueproviders.BiasedToBottomInt.of(minSize, minSize + Math.max(0, extraSize)));
+    }
+
     public ColumnPlacer1171(IntProvider size) {
         this.size = size;
     }

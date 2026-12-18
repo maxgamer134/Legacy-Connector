@@ -119,8 +119,12 @@ public class PlacementSettings {
     }
 
     /** Limits the placement to the chunk set with {@code setChunk} (all heights). */
+    /** The box of the settings' chunk; none without a chunk (vanilla: the whole template is placed then). */
     public void setBoundingBoxFromChunk() {
-        if (chunk == null) return;
+        if (chunk == null) {
+            boundingBox = null;
+            return;
+        }
         int x = chunk.x * 16;
         int z = chunk.z * 16;
         boundingBox = new StructureBoundingBox(x, 0, z, x + 15, 255, z + 15);

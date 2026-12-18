@@ -51,7 +51,10 @@ public interface IRecipeHandler {
 
     IOverlayHandler getOverlayHandler(GuiContainer gui, int recipe);
 
-    int recipiesPerPage();
+    /** Two per page unless the handler says otherwise, as in later NEI (GTNH), where handlers may leave it out. */
+    default int recipiesPerPage() {
+        return 2;
+    }
 
     List<String> handleTooltip(GuiRecipe gui, List<String> tip, int recipe);
 

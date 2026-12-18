@@ -207,7 +207,7 @@ public final class TileEntityBridge {
                 be = a.newBlockEntity(pos, state);
                 if (be != null) live.setBlockEntity(be);
             }
-        } else if (be == null && world.mcc$level() instanceof net.minecraft.server.level.WorldGenRegion region && region.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) {
+        } else if (be == null && world.mcc$level() instanceof net.minecraft.server.level.WorldGenRegion region && org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, pos.getX() >> 4, pos.getZ() >> 4)) {
             // the same during generation: a populator that places a block and asks for its tile entity right away (ChromatiCraft's pylons
             // colour theirs); the generation chunk would only warn "accessed before it was created" and answer null
             var state = region.getBlockState(pos);

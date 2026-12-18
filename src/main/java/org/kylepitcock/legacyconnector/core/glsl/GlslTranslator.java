@@ -185,6 +185,7 @@ public final class GlslTranslator {
         for (int i = 2; i < 8; i++) SIMPLE.put("gl_MultiTexCoord" + i, "(vec4(0.0, 0.0, 0.0, 1.0))");
         SIMPLE.put("gl_SecondaryColor", "(vec4(0.0, 0.0, 0.0, 1.0))");
         SIMPLE.put("gl_FogCoord", "0.0");
+        SIMPLE.put("gl_NormalScale", "1.0"); // GL_RESCALE_NORMAL's factor: 1 unless a mod rescales normals, which the core profile cannot
         SIMPLE.put("gl_ModelViewMatrix", "ModelViewMat");
         SIMPLE.put("gl_ProjectionMatrix", "ProjMat");
         SIMPLE.put("gl_ModelViewProjectionMatrix", "(ProjMat * ModelViewMat)");

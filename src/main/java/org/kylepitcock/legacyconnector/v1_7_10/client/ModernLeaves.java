@@ -89,7 +89,7 @@ public final class ModernLeaves {
             for (var file : net.neoforged.fml.ModList.get().getModFiles()) {
                 java.nio.file.Path jar = file.getFile().getFilePath();
                 if (!org.kylepitcock.legacyconnector.core.pack.ModernizedTextures.isTranslated(jar)) continue;
-                try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
+                try (java.util.zip.ZipFile zip = org.kylepitcock.legacyconnector.core.TranslatedJars.open(jar)) {
                     for (var e = zip.entries(); e.hasMoreElements() && out.size() < 256; ) {
                         String n = e.nextElement().getName();
                         int at = n.indexOf("/textures/blocks/");

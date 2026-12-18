@@ -399,7 +399,7 @@ public final class LegacyGeneratorStructures {
         long packed = at.toLong();
         for (int x = centre.x - 1; x <= centre.x + 1; x++) {
             for (int z = centre.z - 1; z <= centre.z + 1; z++) {
-                if (!box.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15) || !region.hasChunk(x, z)) continue;
+                if (!box.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15) || !org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, x, z)) continue;
                 region.getChunk(x, z).addReferenceForStructure(structure, packed);
             }
         }

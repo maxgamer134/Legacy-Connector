@@ -257,8 +257,17 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         return true;
     }
 
+    /** The link a confirmation screen asks about (1.12 set it before showing {@code GuiConfirmOpenLink} with id 31102009; mods set it by reflection). */
+    private java.net.URI clickedLinkURI;
+
+    /** 1.12.2's answer to its own link confirmation: opens the link when confirmed and comes back to this screen. */
     @Override
     public void confirmClicked(boolean result, int id) {
+        if (id != 31102009) return;
+        java.net.URI link = clickedLinkURI;
+        clickedLinkURI = null;
+        if (result && link != null) net.minecraft.Util.getPlatform().openUri(link);
+        legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(this);
     }
 
     public static boolean isCtrlKeyDown() {

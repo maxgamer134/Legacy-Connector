@@ -13,6 +13,10 @@ import org.slf4j.LoggerFactory;
  * {@code Throwable}), the thread keeps a depth of -1 and every later log call on it throws "Recursion depth became negative". On a C2ME
  * worker that made the layer's own failure message throw out of a feature: the chunk's upgrade failed, its future never completed and
  * the server waited for its spawn area forever. {@link #repair()} puts the counter back to 0 (once per thread it is found broken, logged).
+ * <p>
+ * Mod loading runs every mod's callbacks on one thread, so a mod that breaks the counter there made every later log call of every later mod
+ * throw, the layer's own ones included, and a registry event then failed as a whole. {@link #repairAfter(String)} at the per-mod boundaries
+ * repairs the thread and names the code that ran just before.
  */
 public final class SafeLog {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Logging");
@@ -52,6 +56,14 @@ public final class SafeLog {
 
     /** Puts this thread's log4j recursion depth back to 0 when it went negative; true if it did. Cheap: one thread-local read. */
     public static boolean repair() {
+        return repairAfter(null);
+    }
+
+    /**
+     * {@link #repair()}, with the code that ran on this thread just before named in the warning ({@code "Artifice (preInit)"}): the code that
+     * caught a {@code StackOverflowError} inside a log call, or that swallowed one, is the one to report. Null names nothing.
+     */
+    public static boolean repairAfter(String ranBefore) {
         ThreadLocal<int[]> holder = DEPTH;
         if (holder == null) return false;
         int was;
@@ -64,12 +76,23 @@ public final class SafeLog {
             return false;
         }
         try {
-            LOG.warn("log4j's recursion depth on thread {} was {} (a StackOverflowError inside a log call was caught by mod code, so every "
-                    + "later log call on this thread threw); reset to 0", Thread.currentThread().getName(), was);
+            if (ranBefore == null) {
+                LOG.warn("log4j's recursion depth on thread {} was {} (a StackOverflowError inside a log call was caught by mod code, so every "
+                        + "later log call on this thread threw); reset to 0", Thread.currentThread().getName(), was);
+            } else {
+                LOG.warn("log4j's recursion depth on thread {} was {} after {} (it caught a StackOverflowError inside a log call, so every later "
+                        + "log call on this thread threw, other mods' and the layer's included); reset to 0", Thread.currentThread().getName(), was,
+                        ranBefore);
+            }
         } catch (Throwable ignored) {
             // the warning is a courtesy
         }
         return true;
+    }
+
+    /** This thread's depth counter, for tests; null when log4j is absent or changed its internals. */
+    static int[] depthForTest() {
+        return DEPTH == null ? null : DEPTH.get();
     }
 
     /**

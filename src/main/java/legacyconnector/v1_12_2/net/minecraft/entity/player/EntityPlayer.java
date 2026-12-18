@@ -198,6 +198,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public static void mcc$set$eyeHeight(EntityPlayer p, float v) {
+        if (p.mcc$entity != null) org.kylepitcock.legacyconnector.v1_12_2.bridge.LegacyEntitySize1122.setEyeHeight(p.mcc$entity, v);
     }
 
     public static int mcc$get$xpCooldown(EntityPlayer p) {
@@ -319,6 +320,18 @@ public abstract class EntityPlayer extends EntityLivingBase {
     @Override
     protected boolean isPlayer() {
         return true;
+    }
+
+    /** Ticks before a player can use a portal again (1.12.2: 10; other entities 300). */
+    @Override
+    public int getPortalCooldown() {
+        return 10;
+    }
+
+    /** Ticks a player stands in a portal before it takes them: 1 when damage is off (creative), else 80. */
+    @Override
+    public int getMaxInPortalTime() {
+        return PlayerCapabilities.mcc$get$disableDamage(mcc$get$capabilities(this)) ? 1 : 80;
     }
 
     public boolean canAttackPlayer(EntityPlayer other) {
@@ -734,8 +747,21 @@ public abstract class EntityPlayer extends EntityLivingBase {
         return p.getSleepTimer();
     }
 
+    private static final java.lang.invoke.VarHandle SLEEP_COUNTER = mcc$sleepCounter();
+
+    private static java.lang.invoke.VarHandle mcc$sleepCounter() {
+        try {
+            return java.lang.invoke.MethodHandles.privateLookupIn(net.minecraft.world.entity.player.Player.class, java.lang.invoke.MethodHandles.lookup())
+                    .findVarHandle(net.minecraft.world.entity.player.Player.class, "sleepCounter", int.class);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The modern player's sleep counter (mods reset it to keep a player asleep or to wake them sooner). */
     public static void mcc$set$sleepTimer(EntityPlayer p, int v) {
-        // counted by the modern player while it sleeps
+        var player = p.mcc$player();
+        if (player != null && SLEEP_COUNTER != null) SLEEP_COUNTER.set(player, v);
     }
 
     /** Awards a statistic (vanilla statistics count as their modern ones; a mod's own statistic has no modern counter). */
@@ -744,6 +770,11 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public void addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatBase stat, int amount) {
+        // a 1.11.2 mod's achievement: recorded and its generated advancement awarded
+        if (stat instanceof legacyconnector.v1_12_2.net.minecraft.stats.Achievement achievement) {
+            org.kylepitcock.legacyconnector.v1_11_2.bridge.Achievements1112.earn(mcc$player(), achievement);
+            return;
+        }
         var modern = stat == null ? null : stat.mcc$modern();
         if (modern != null && mcc$player() != null) mcc$player().awardStat(modern, amount);
     }

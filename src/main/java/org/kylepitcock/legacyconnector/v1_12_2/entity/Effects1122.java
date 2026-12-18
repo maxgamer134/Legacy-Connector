@@ -32,6 +32,7 @@ public final class Effects1122 {
         try {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Ids.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_'));
             LegacyEffect effect = new LegacyEffect(potion);
+            if (effect.ownAttributes) listen();
             for (var e : potion.getAttributeModifierMap().entrySet()) {
                 var attribute = e.getKey().mcc$modern();
                 if (attribute == null) continue;
@@ -68,17 +69,59 @@ public final class Effects1122 {
         return effect instanceof LegacyEffect l ? l.potion : null;
     }
 
+    /**
+     * Whose attribute map is whose: the modern effect is told only the map when its attribute changes are added or removed, a 1.12 potion
+     * the entity. NeoForge posts {@code MobEffectEvent.Added}, {@code Expired} and {@code Remove} with the entity just before the game
+     * adds or removes an effect's changes, so those record the owner (weakly: the map belongs to the entity).
+     */
+    private static final java.util.Map<net.minecraft.world.entity.ai.attributes.AttributeMap, java.lang.ref.WeakReference<net.minecraft.world.entity.LivingEntity>> OWNERS =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** Registers the listeners that record the owners of attribute maps (once, with the first legacy potion). */
+    private static void listen() {
+        if (listening) return;
+        listening = true;
+        var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.entity.living.MobEffectEvent.Added e) -> own(e.getEntity(), e.getEffectInstance()));
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.entity.living.MobEffectEvent.Expired e) -> own(e.getEntity(), e.getEffectInstance()));
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.entity.living.MobEffectEvent.Remove e) -> own(e.getEntity(), e.getEffectInstance()));
+    }
+
+    private static boolean listening;
+
+    private static void own(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.effect.MobEffectInstance instance) {
+        if (entity == null || instance == null || !(instance.getEffect().value() instanceof LegacyEffect)) return;
+        OWNERS.put(entity.getAttributes(), new java.lang.ref.WeakReference<>(entity));
+    }
+
+    static net.minecraft.world.entity.LivingEntity owner(net.minecraft.world.entity.ai.attributes.AttributeMap map) {
+        var ref = OWNERS.get(map);
+        return ref == null ? null : ref.get();
+    }
+
     /** A modern effect that runs a legacy potion. */
     public static final class LegacyEffect extends MobEffect {
         final Potion potion;
+
+        /** The potion applies or removes its attribute changes itself (overrides 1.12's methods for them). */
+        final boolean ownAttributes;
 
         LegacyEffect(Potion potion) {
             super(potion.isBadEffect() ? MobEffectCategory.HARMFUL : potion.isBeneficial() ? MobEffectCategory.BENEFICIAL : MobEffectCategory.NEUTRAL,
                     potion.getLiquidColor());
             this.potion = potion;
+            this.ownAttributes = ownsAttributes(potion.getClass());
+        }
+
+        static boolean ownsAttributes(Class<?> cls) {
+            return Hosts1122.overrides(cls, "applyAttributesModifiersToEntity", EntityLivingBase.class,
+                    legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AbstractAttributeMap.class, int.class)
+                    || Hosts1122.overrides(cls, "removeAttributesModifiersFromEntity", EntityLivingBase.class,
+                    legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AbstractAttributeMap.class, int.class);
         }
 
         private static EntityLivingBase view(net.minecraft.world.entity.LivingEntity entity) {
+            if (entity == null) return null;
             return EntityBridge1122.wrap(entity) instanceof EntityLivingBase l ? l : null;
         }
 
@@ -118,6 +161,44 @@ public final class Effects1122 {
         @Override
         public boolean isInstantenous() {
             return potion.isInstant();
+        }
+
+        /**
+         * 1.12's applyAttributesModifiersToEntity. The changes the potion registered are this effect's own modifiers; a potion that
+         * overrides the method (or its removal) applies them itself, as in 1.12 where nothing else did.
+         */
+        @Override
+        public void addAttributeModifiers(net.minecraft.world.entity.ai.attributes.AttributeMap map, int amplifier) {
+            if (!ownAttributes) {
+                super.addAttributeModifiers(map, amplifier);
+                return;
+            }
+            EntityLivingBase target = view(owner(map));
+            if (target == null) return;
+            try {
+                potion.applyAttributesModifiersToEntity(target, target.getAttributeMap(), amplifier);
+            } catch (RuntimeException | LinkageError e) {
+                Hosts1122.failed(potion.getClass(), "applyAttributesModifiersToEntity", e);
+            }
+        }
+
+        /** 1.12's removeAttributesModifiersFromEntity, with the amplifier the effect had. */
+        @Override
+        public void removeAttributeModifiers(net.minecraft.world.entity.ai.attributes.AttributeMap map) {
+            if (!ownAttributes) {
+                super.removeAttributeModifiers(map);
+                return;
+            }
+            var owner = owner(map);
+            EntityLivingBase target = view(owner);
+            if (target == null) return;
+            var holder = holder(potion);
+            var active = holder == null ? null : owner.getEffect(holder);
+            try {
+                potion.removeAttributesModifiersFromEntity(target, target.getAttributeMap(), active == null ? 0 : active.getAmplifier());
+            } catch (RuntimeException | LinkageError e) {
+                Hosts1122.failed(potion.getClass(), "removeAttributesModifiersFromEntity", e);
+            }
         }
 
         @Override

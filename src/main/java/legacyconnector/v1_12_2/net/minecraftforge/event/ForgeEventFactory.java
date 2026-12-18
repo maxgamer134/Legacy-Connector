@@ -34,7 +34,7 @@ public class ForgeEventFactory {
     public static legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher gatherCapabilities(World world,
             legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider parent) {
         var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-        var event = new AttachCapabilitiesEvent<World>(World.class, world);
+        var event = new AttachCapabilitiesEvent.World(world);
         bus.post(event);
         return event.getCapabilities().isEmpty() ? null
                 : new legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher(event.getCapabilities(), parent);
@@ -134,8 +134,17 @@ public class ForgeEventFactory {
         return def;
     }
 
-    /** 1.12's hoe event: 0 when nobody handled the hoe (it then tills as usual). */
+    /**
+     * Forge: a hoe (a mod's own hoe item) is used on a block. Posts {@code UseHoeEvent}: -1 when a handler cancelled it, 1 when a handler
+     * tilled the block itself (result ALLOW; the hoe takes one damage), 0 when the hoe should till as usual.
+     */
     public static int onHoeUse(ItemStack stack, EntityPlayer player, World worldIn, BlockPos pos) {
+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.UseHoeEvent(player, stack, worldIn, pos);
+        if (legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)) return -1;
+        if (event.getResult() == legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW) {
+            if (stack != null) stack.damageItem(1, player);
+            return 1;
+        }
         return 0;
     }
 
@@ -230,6 +239,12 @@ public class ForgeEventFactory {
         var world = snapshot.getWorld();
         var level = world == null ? null : world.mcc$level();
         return level == null ? null : net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(), level, pos(snapshot.getPos()), snapshot.getFlag());
+    }
+
+    /** 1.11.2's form without the hand (1.12 added it): the main hand, which 1.11 placed with. */
+    public static legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.PlaceEvent onPlayerBlockPlace(EntityPlayer player,
+            legacyconnector.v1_12_2.net.minecraftforge.common.util.BlockSnapshot blockSnapshot, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing direction) {
+        return onPlayerBlockPlace(player, blockSnapshot, direction, EnumHand.MAIN_HAND);
     }
 
     /** The placement event for a block a player placed (canceled when a mod canceled the placement). */

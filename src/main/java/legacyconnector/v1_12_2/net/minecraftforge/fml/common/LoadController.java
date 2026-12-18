@@ -46,6 +46,19 @@ public class LoadController {
     };
 
     private final com.google.common.eventbus.EventBus masterChannel = new com.google.common.eventbus.EventBus();
+    /**
+     * FML's field for the mod whose code runs (registrations are attributed to it). One for the game, so it is static here; mods that read it and
+     * put another mod's container into it by reflection (to register an entry under that mod) find it as in FML.
+     */
+    private static volatile ModContainer activeContainer;
+
+    public static ModContainer mcc$active() {
+        return activeContainer;
+    }
+
+    public static void mcc$setActive(ModContainer container) {
+        activeContainer = container;
+    }
 
     /** Forge's global phase entry point. The platform separately dispatches per-mod events with each mod's metadata. */
     public void distributeStateMessage(LoaderState state, Object... eventData) {

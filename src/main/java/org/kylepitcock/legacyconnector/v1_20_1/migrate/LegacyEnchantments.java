@@ -29,7 +29,12 @@ import org.slf4j.LoggerFactory;
 public final class LegacyEnchantments {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Enchantments1201");
     public static final ResourceKey<Registry<LegacyEnchantment>> KEY = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_enchantment"));
-    public static final Registry<LegacyEnchantment> REGISTRY = new RegistryBuilder<>(KEY).sync(false).create();
+    /**
+     * Registered by the runtime's own NewRegistryEvent listener ({@link #onNewRegistry}). NeoForge's registration check is off: with it, making the
+     * registry records the key in RegistryManager's global list of pending registries, which throws when this class is first loaded after that event
+     * has fired (a world-less tool or a test JVM whose earlier test fired it), and every class that touches the registry then fails to load.
+     */
+    public static final Registry<LegacyEnchantment> REGISTRY = new RegistryBuilder<>(KEY).sync(false).disableRegistrationCheck().create();
 
     private static boolean traced;
 
@@ -38,6 +43,68 @@ public final class LegacyEnchantments {
     /** Mod bus listener of the runtime. */
     public static void onNewRegistry(NewRegistryEvent event) {
         event.register(REGISTRY);
+    }
+
+    private static volatile java.lang.reflect.Constructor<net.neoforged.neoforge.registries.RegisterEvent> registerEventConstructor;
+
+    /** Legacy listeners that added enchantments in the registration under the layer's key: the repeat under the vanilla key passes them by. */
+    private static final java.util.Set<Object> REGISTERED_FIRST = java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+
+    /** The registry's size before a legacy listener has the registration under the layer's key, else -1. */
+    public static int sizeIfFirst(net.neoforged.neoforge.registries.RegisterEvent event) {
+        // either key: the two posts of this registry reach a listener in priority phases, so the vanilla-key one can come first (a NORMAL listener gets it
+        // before the layer-key event's NORMAL phase); whichever a listener registers in first is its registration, the other its repeat
+        return event.getRegistry() == REGISTRY ? REGISTRY.size() : -1;
+    }
+
+    /** After a legacy listener had the registration under the layer's key: one that added entries does not get the repeat. */
+    public static void afterFirst(Object listener, net.neoforged.neoforge.registries.RegisterEvent event, int sizeBefore) {
+        if (sizeBefore >= 0 && event.getRegistry() == REGISTRY && REGISTRY.size() > sizeBefore) REGISTERED_FIRST.add(listener);
+    }
+
+    /**
+     * Whether a legacy listener sits out the repeated registration: it registered in the first one (a listener that resolves either key to the same Forge
+     * registry, such as a library re-posting Forge's registry event, would register every entry twice: "Adding duplicate key").
+     */
+    public static boolean skipRepeat(Object listener, net.neoforged.neoforge.registries.RegisterEvent event) {
+        return event.getRegistry() == REGISTRY && REGISTERED_FIRST.contains(listener);
+    }
+
+    /**
+     * Mod bus listener of the runtime, for the registration of this registry: Forge 1.20.1 fired it under {@code Registries.ENCHANTMENT}, so a mod (or a
+     * library such as a registration helper) that compares the event's key with that one registers nothing in the event NeoForge fires under the layer's
+     * key. The legacy mods' buses get the same registration once more under the vanilla key; what they register lands in this registry
+     * ({@code RegisterEvent.register} writes into the event's registry). A listener that compared with the layer's key registered in the first event.
+     */
+    public static void onRegister(net.neoforged.neoforge.registries.RegisterEvent event, java.util.Collection<String> legacyModIds) {
+        if (!KEY.equals(event.getRegistryKey())) return;
+        net.neoforged.neoforge.registries.RegisterEvent underVanillaKey = vanillaKeyEvent();
+        if (underVanillaKey == null) return;
+        for (String id : legacyModIds) {
+            net.neoforged.fml.ModList.get().getModContainerById(id).ifPresent(c -> {
+                if (c.getEventBus() == null) return;
+                try {
+                    c.getEventBus().post(underVanillaKey);
+                } catch (RuntimeException ex) {
+                    LOG.warn("{} failed while registering enchantments: {}", id, ex.toString());
+                }
+            });
+        }
+    }
+
+    static net.neoforged.neoforge.registries.RegisterEvent vanillaKeyEvent() {
+        try {
+            java.lang.reflect.Constructor<net.neoforged.neoforge.registries.RegisterEvent> c = registerEventConstructor;
+            if (c == null) {
+                c = net.neoforged.neoforge.registries.RegisterEvent.class.getDeclaredConstructor(ResourceKey.class, Registry.class);
+                c.setAccessible(true);
+                registerEventConstructor = c;
+            }
+            return c.newInstance(net.minecraft.core.registries.Registries.ENCHANTMENT, REGISTRY);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOG.warn("Could not repeat the enchantment registration under the vanilla key; enchantments registered under it are missing", e);
+            return null;
+        }
     }
 
     public static ResourceLocation idOf(LegacyEnchantment e) {
@@ -60,7 +127,7 @@ public final class LegacyEnchantments {
         for (LegacyEnchantment e : all) {
             ResourceLocation id = REGISTRY.getKey(e);
             try {
-                JsonObject json = definition(e, id, all);
+                JsonObject json = definition(e, id, all, out);
                 byte[] bytes = json.toString().getBytes(StandardCharsets.UTF_8);
                 out.put("data/" + id.getNamespace() + "/enchantment/" + id.getPath() + ".json", () -> bytes);
                 String s = id.toString();
@@ -92,7 +159,16 @@ public final class LegacyEnchantments {
         out.put("data/minecraft/tags/enchantment/" + name + ".json", () -> bytes);
     }
 
-    private static JsonObject definition(LegacyEnchantment e, ResourceLocation id, List<LegacyEnchantment> all) {
+    /**
+     * The item tag holding an enchantment's supported items. The enchantment names the tag instead of listing the items: an enchantment that takes any
+     * item listed every item of the pack inline (5.5 MB of NBT in a large pack), and the client refuses a synced registry entry over 2 MiB, so joining
+     * failed. Tags are synced as numeric ids in their own packet, as vanilla's enchantments use theirs ({@code #minecraft:enchantable/...}).
+     */
+    static ResourceLocation supportedItemsTag(ResourceLocation id) {
+        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "enchantable/" + id.getNamespace() + "/" + id.getPath());
+    }
+
+    private static JsonObject definition(LegacyEnchantment e, ResourceLocation id, List<LegacyEnchantment> all, Map<String, Supplier<byte[]>> out) {
         JsonObject json = new JsonObject();
         JsonObject description = new JsonObject();
         description.addProperty("translate", "enchantment." + id.getNamespace() + "." + id.getPath().replace('/', '.'));
@@ -107,7 +183,13 @@ public final class LegacyEnchantments {
             }
             if (ok) items.add(BuiltInRegistries.ITEM.getKey(item).toString());
         }
-        json.add("supported_items", items);
+        ResourceLocation tag = supportedItemsTag(id);
+        JsonObject tagFile = new JsonObject();
+        tagFile.addProperty("replace", false);
+        tagFile.add("values", items);
+        byte[] tagBytes = tagFile.toString().getBytes(StandardCharsets.UTF_8);
+        out.put("data/" + tag.getNamespace() + "/tags/item/" + tag.getPath() + ".json", () -> tagBytes);
+        json.addProperty("supported_items", "#" + tag);
         LegacyEnchantment.Rarity rarity = e.getRarity();
         json.addProperty("weight", rarity.getWeight());
         int max = maxLevel(e.getMaxLevel());
@@ -168,6 +250,101 @@ public final class LegacyEnchantments {
     }
 
     // ------------------------------------------------------------------ conversions used by the migrated code
+
+    // ------------------------------------------------------------------ lookups before any world
+
+    /** One stand-in per id named while no world existed (a mod's list keeps it and compares it later). */
+    private static final Map<ResourceLocation, LegacyEnchantment> DEFERRED = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The mod that first named each deferred id (the owner of a loss when the id never resolves). */
+    private static final Map<ResourceLocation, String> DEFERRED_OWNER = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.atomic.AtomicLong DEFERRED_LOOKUPS = new java.util.concurrent.atomic.AtomicLong();
+    private static volatile java.util.Set<ResourceLocation> vanillaIds;
+
+    /** Whether the running game has a data-driven enchantment registry (a world on this side); none while mods load. */
+    public static boolean liveRegistry() {
+        try {
+            return MigrateContext.registries().registry(Registries.ENCHANTMENT).isPresent();
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * {@code ForgeRegistries.ENCHANTMENTS.getValue(id)} of an id the legacy registry does not hold, while no world exists: a stand-in bound to the world's
+     * entry once there is one ({@link LegacyEnchantment.ById}). On 1.20.1 the lookup found the enchantment at once; 1.21.1 loads enchantments with a
+     * world. Null with a world (the id simply does not exist) and for an id that cannot name one: not vanilla's, and no loaded mod has its namespace.
+     */
+    public static LegacyEnchantment deferred(ResourceLocation id) {
+        if (id == null || liveRegistry() || !plausible(id)) return null;
+        DEFERRED_LOOKUPS.incrementAndGet();
+        DEFERRED_OWNER.computeIfAbsent(id, k -> caller());
+        return DEFERRED.computeIfAbsent(id, LegacyEnchantment::ofId);
+    }
+
+    static boolean plausible(ResourceLocation id) {
+        if (id.getNamespace().equals("minecraft")) return vanillaIds().contains(id);
+        try {
+            return net.neoforged.fml.ModList.get() != null && net.neoforged.fml.ModList.get().isLoaded(id.getNamespace());
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Vanilla's enchantment ids, from the keys of {@code Enchantments} (no registry is built for them). */
+    static java.util.Set<ResourceLocation> vanillaIds() {
+        java.util.Set<ResourceLocation> ids = vanillaIds;
+        if (ids != null) return ids;
+        java.util.Set<ResourceLocation> found = new java.util.HashSet<>();
+        for (java.lang.reflect.Field f : net.minecraft.world.item.enchantment.Enchantments.class.getFields()) {
+            if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != ResourceKey.class) continue;
+            try {
+                if (f.get(null) instanceof ResourceKey<?> k) found.add(k.location());
+            } catch (IllegalAccessException e) {
+                // a public field: not reached
+            }
+        }
+        return vanillaIds = java.util.Set.copyOf(found);
+    }
+
+    private static String caller() {
+        return StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(s -> s
+                .map(StackWalker.StackFrame::getDeclaringClass)
+                .filter(c -> !c.getName().startsWith("org.kylepitcock.legacyconnector.") && !c.getName().startsWith("legacyconnector."))
+                .findFirst().map(org.kylepitcock.legacyconnector.core.degraded.DegradedOwners::of).orElse("(unknown)"));
+    }
+
+    /** Lookups answered by a stand-in so far, and the ids named. */
+    public static long deferredLookups() {
+        return DEFERRED_LOOKUPS.get();
+    }
+
+    /**
+     * When a world's registries exist (server started): the deferred ids that world has no enchantment for are losses, reported once per id and owner.
+     * Returns them.
+     */
+    public static List<ResourceLocation> reportUnresolved() {
+        List<ResourceLocation> missing = new ArrayList<>();
+        for (var e : DEFERRED.entrySet()) {
+            if (e.getValue() instanceof LegacyEnchantment.ById b && b.bound() == null) missing.add(e.getKey());
+        }
+        if (!DEFERRED.isEmpty()) {
+            LOG.info("{} enchantment lookup(s) while mods loaded answered by a stand-in for {} id(s), bound to this world's entries; {} not in this world",
+                    DEFERRED_LOOKUPS.get(), DEFERRED.size(), missing.size());
+        }
+        for (ResourceLocation id : missing) {
+            org.kylepitcock.legacyconnector.core.degraded.Degraded.note(org.kylepitcock.legacyconnector.core.degraded.Degraded.Category.MISS_NAME,
+                    DEFERRED_OWNER.getOrDefault(id, "(unknown)"), "enchantment " + id,
+                    "enchantment " + id + " was looked up while mods loaded and this world has no such enchantment: the mod's reference to it does nothing");
+        }
+        return missing;
+    }
+
+    /** Tests: forget the stand-ins. */
+    static void resetDeferred() {
+        DEFERRED.clear();
+        DEFERRED_OWNER.clear();
+        DEFERRED_LOOKUPS.set(0);
+    }
 
     /** The entry of the enchantment registry (vanilla or another mod's) with that id as the legacy type, or null; reads the registries of the running reload or server. */
     public static LegacyEnchantment lookupLegacy(ResourceLocation id) {

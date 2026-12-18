@@ -14,8 +14,8 @@
 # Env (defaults in brackets): PACK (required), NAME [pack folder name], MC [] (put top-level non-NeoForge jars into mods/<MC>/, e.g. 1.20.1),
 # CONFIG [] (another config folder; the pack's config/, defaultconfigs/, kubejs/ are copied anyway), BLOCKS [6] ITEMS [6] STANDS [6] (per mod; STANDS=0 leaves the armor stand shots out), MODS [] (comma list of mod ids), SKIP [] (shotSkip), SKIP_BLOCKS [] (shotSkipBlocks: mods whose block showcase is left out), TOUR [0], RD [4],
 # WORLD [minecraft:flat], SEED [20241022], SCENARIO [full], PACE [ready], WIDTH/HEIGHT [640x360], HEAP [10G], NOPERF [] (no performance mods),
-# PERFMODS [run-perfmods], JAVA [] (java executable for the client, default the captured one), JVM_EXTRA [] (more JVM arguments, e.g. -XX:StartFlightRecording=...), STALL [600] (s without log growth before the
-# game is stopped), MAXRUN [7200] (s), FRESH_WORLD [] (1: a new world even if one is kept), BUILD [] (1: Gradle writes the launch command again).
+# PERFMODS [run-perfmods], JAVA [] (java executable for the client, default the captured one), GC_ARGS [-XX:+UseG1GC] (collector flags), HEAP_MIN [1G] (initial heap), JVM_EXTRA [] (more JVM arguments, e.g. -XX:StartFlightRecording=...), STALL [600] (s without a new log line before the
+# game is stopped; the layer's periodic memory and census lines do not count, so a game idling on the mod-loading error screen is stopped too), MAXRUN [7200] (s), FRESH_WORLD [] (1: a new world even if one is kept), BUILD [] (1: Gradle writes the launch command again).
 set -u
 cd "$(dirname "$0")/../.." || exit 1
 ROOT="$(pwd)"
@@ -30,7 +30,16 @@ ENVFILE=build/moddev/screenshotTestLaunchEnv.txt
 T0=$SECONDS
 
 # ---- build once
-if [ "${BUILD:-}" = 1 ] || [ ! -s "$LAUNCH" ] || grep -q "scala-library" "$LAUNCH"; then
+# The launch command names one loader jar; the loader (translation tables, transformers) changes only through a new jar. A launch whose jar is
+# gone, or older than a loader source or table, would translate with the old loader without saying so: write it again then.
+STALE_LOADER=
+if [ -s "$LAUNCH" ]; then
+  LOADER_JAR=$(grep -ho 'loader[\\/]build[\\/]libs[\\/]legacyconnector-loader-[^;" ]*\.jar' build/moddev/screenshotTest*.txt 2>/dev/null | head -1 | tr '\\' '/')
+  if [ -n "$LOADER_JAR" ] && { [ ! -f "$LOADER_JAR" ] || [ -n "$(find loader/src/main -newer "$LOADER_JAR" -type f -print -quit 2>/dev/null)" ]; }; then
+    STALE_LOADER=1; echo "the launch command's loader jar is older than the loader sources: writing it again"
+  fi
+fi
+if [ "${BUILD:-}" = 1 ] || [ -n "$STALE_LOADER" ] || [ ! -s "$LAUNCH" ] || grep -q "scala-library" "$LAUNCH"; then
   echo "writing the launch command (one Gradle run)"
   # -PembeddedLibs: the legacy-era libraries (Scala 2.11...) are read from build/legacy-libs like the release jar's, not put on the class path,
   # where they clash with a pack's own copies ("Modules kotori_scala and scala.library export package scala.runtime")
@@ -88,7 +97,10 @@ fi
 # ---- the java command: the captured one, with this run's heap and shot properties after the captured argument file
 shots_dir="$GAME/shots"; rm -rf "$shots_dir"; mkdir -p "$shots_dir"
 sc="${LEGACYCONNECTOR_SHARED_CACHE:-$HOME/.cache/legacyconnector/translations}"; mkdir -p "$sc"
-props=(-Xmx"$HEAP" -Xms1G -XX:+UseG1GC
+# GC_ARGS replaces the collector flags (e.g. "-XX:+UseZGC" on Java 21+), HEAP_MIN the initial heap; JVM_EXTRA adds anything else
+# shellcheck disable=SC2206
+gc=(${GC_ARGS:--XX:+UseG1GC})
+props=(-Xmx"$HEAP" -Xms"${HEAP_MIN:-1G}" "${gc[@]}"
   -Dlegacyconnector.screenshotTest=true -Dlegacyconnector.shotScenario="${SCENARIO:-full}" -Dlegacyconnector.shotWorldType="${WORLD:-minecraft:flat}"
   -Dlegacyconnector.shotTour="${TOUR:-0}" -Dlegacyconnector.shotRenderDistance="${RD:-4}" -Dlegacyconnector.shotBlocksPerMod="${BLOCKS:-6}"
   -Dlegacyconnector.shotItemsPerMod="${ITEMS:-6}" -Dlegacyconnector.shotStandsPerMod="${STANDS:-6}" -Dlegacyconnector.shotPace="${PACE:-ready}" -Dlegacyconnector.shotSeed="${SEED:-20241022}"
@@ -116,8 +128,10 @@ echo "starting the client in $GAME ($(( SECONDS - T0 )) s of preparation)"
   export ALSOFT_DRIVERS=null   # no sound device at all, whatever the options say
   MSYS2_ARG_CONV_EXCL='*' exec "${cmd[@]}" ) > "$GAME/pack-shots-stdout.log" 2>&1 < /dev/null &
 jpid=$!
-start=$SECONDS; last_size=0; last_change=$SECONDS; gpid=""; status=0
-MARKERS='Preparing crash report|Screenshot test timed out|Failed to encode packet|Failed to decode packet'   # LC contains a legacy mod's load failure and goes on: not a marker
+start=$SECONDS; last_lines=0; last_change=$SECONDS; gpid=""; status=0
+# lines the layer logs on a timer whatever the game does (memory every 10 s, entity census every 30 s): they are no sign of progress
+PERIODIC='\[LegacyConnector/(Memory|Census)/\]'
+MARKERS='Preparing crash report|Crash report saved to|Screenshot test timed out|Failed to encode packet|Failed to decode packet'   # LC contains a legacy mod's load failure and goes on: not a marker
 while kill -0 $jpid 2>/dev/null; do
   sleep 5
   if [ -z "$gpid" ] && [ -f "$LOG" ]; then
@@ -125,10 +139,14 @@ while kill -0 $jpid 2>/dev/null; do
     # the user's programs stay responsive: the test client runs below normal priority
     [ -n "$gpid" ] && powershell -NoProfile -Command "(Get-Process -Id $gpid).PriorityClass = 'BelowNormal'" >/dev/null 2>&1
   fi
-  size=$(stat -c %s "$LOG" 2>/dev/null || echo 0)
-  if [ "$size" != "$last_size" ]; then last_size=$size; last_change=$SECONDS; fi
+  lines=$(grep -a -c -v -E "$PERIODIC" "$LOG" 2>/dev/null); lines=${lines:-0}   # grep -c prints 0 itself when nothing matches
+  if [ "$lines" != "$last_lines" ]; then last_lines=$lines; last_change=$SECONDS; fi
   if grep -a -q -E "$MARKERS" "$LOG" 2>/dev/null; then echo "failure marker in the log:"; grep -a -m1 -E "$MARKERS" "$LOG"; status=2; break; fi
-  if [ $((SECONDS - last_change)) -ge "${STALL:-600}" ]; then echo "no log output for ${STALL:-600} s: stopped"; status=3; break; fi
+  if [ $((SECONDS - last_change)) -ge "${STALL:-600}" ]; then
+    echo "no new log line (besides the layer's memory and census lines) for ${STALL:-600} s: stopped (an error screen, or a hang). Last lines:"
+    grep -a -v -E "$PERIODIC" "$LOG" | grep -a -v -E '^[[:space:]]+at |^[[:space:]]*\.\.\. [0-9]+ more' | tail -5 | cut -c1-240
+    status=3; break
+  fi
   if [ $((SECONDS - start)) -ge "${MAXRUN:-7200}" ]; then echo "running for ${MAXRUN:-7200} s: stopped"; status=3; break; fi
 done
 if kill -0 $jpid 2>/dev/null; then

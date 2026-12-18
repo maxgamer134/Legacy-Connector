@@ -1,0 +1,60 @@
+# 1.16.5 client smoke test (Botania + Patchouli + Curios from ATM 6): the world loads, Botania blocks place and keep their block entities, the
+# lexicon opens Patchouli's book screen with the book's categories, the lexicon in the hand is Botania's 3D book (its texture is a material added to
+# 1.16's ModelBakery.UNREFERENCED_TEXTURES, stitched on the first resource load), the inventory opens with Curios installed. Run quiet and off the system drive, e.g.
+#   NOPERF=1 SEARCH_EXTRA=H:/legacyconnector-test-mods/<worktree>/test-mods-1165-client VERIFY_CLIENT_DIR=H:/legacyconnector-temp/<worktree>/verify-client \
+#     tools/dev/verify-client.sh botania1165
+mods: 1.16.5 Botania-1.16.5
+mods: 1.16.5 Patchouli-1.16
+mods: 1.16.5 curios-forge-1.16.5
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+cmd /gamemode creative @s
+wait 40
+logabsent VerifyError
+logabsent Mixin apply failed
+expect botania :: (function(){ var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK; var n=0; R.keySet().forEach(function(k){ if(k.getNamespace()=='botania') n++; }); return n > 100 ? 'botania ' + n : 'only ' + n; })()
+cmd /setblock 2 149 0 botania:livingrock
+cmd /setblock 2 149 2 botania:mana_pool
+cmd /setblock 2 149 -2 botania:runic_altar
+cmd /setblock -2 149 0 botania:mana_spreader
+cmd /tp @s 0.5 149 0.5
+look 270 30
+wait 60
+expect botania:livingrock :: (function(){ var P=Java.type('net.minecraft.core.BlockPos'); return String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new P(2,149,0)).getBlock())); })()
+expect Pool :: (function(){ var P=Java.type('net.minecraft.core.BlockPos'); var be=mc.level.getBlockEntity(new P(2,149,2)); return be == null ? 'no block entity' : be.getClass().getName(); })()
+expect Altar :: (function(){ var P=Java.type('net.minecraft.core.BlockPos'); var be=mc.level.getBlockEntity(new P(2,149,-2)); return be == null ? 'no block entity' : be.getClass().getName(); })()
+expect Spreader :: (function(){ var P=Java.type('net.minecraft.core.BlockPos'); var be=mc.level.getBlockEntity(new P(-2,149,0)); return be == null ? 'no block entity' : be.getClass().getName(); })()
+shot botania1165-blocks
+look 90 30
+wait 20
+shot botania1165-spreader
+# the spreader's open front (north): livingwood frame and its core
+cmd /tp @s -1.5 149 -2.5
+look 0 25
+wait 20
+shot botania1165-spreader-front
+cmd /tp @s 0.5 149 0.5
+look 90 30
+# a material a mod added to 1.16's ModelBakery.UNREFERENCED_TEXTURES (here from ModelRegistryEvent) is in its atlas on the first load
+expect ^botania:model/lexicon_default$ :: (function(){ var A=Java.type('net.minecraft.world.inventory.InventoryMenu'); var RL=Java.type('net.minecraft.resources.ResourceLocation'); return String(mc.getModelManager().getAtlas(A.BLOCK_ATLAS).getSprite(RL.parse('botania:model/lexicon_default')).contents().name()); })()
+# the hosted 1.16 Patchouli reads the book's contents from data/ in the mod's jar (left there when no native Patchouli is installed), and every
+# entry builds (recipe pages read RecipeManager.byType by reflection)
+expect ^categories ([5-9]|[1-9][0-9]) entries [1-9][0-9]*$ :: (function(){ var B=Java.type('vazkii.patchouli.common.book.BookRegistry').INSTANCE; var b=B.books.get(Java.type('net.minecraft.resources.ResourceLocation').parse('botania:lexicon')); if (b == null) return 'no book'; var c=b.contents; return 'categories ' + c.categories.size() + ' entries ' + c.entries.size() + (c.isErrored() ? ' errored ' + c.getException() : ''); })()
+cmd /give @s botania:lexicon
+slot 0
+wait 20
+expect (?i)lexicon :: String(mc.player.getMainHandItem())
+shot botania1165-hand
+useitem
+wait 40
+expect (?i)book|patchouli|lexicon :: mc.screen == null ? 'none' : mc.screen.getClass().getName()
+shot botania1165-lexicon
+js mc.setScreen(null); "closed"
+wait 10
+inv
+wait 30
+expect (?i)inventory|curios :: mc.screen == null ? 'none' : mc.screen.getClass().getName()
+shot botania1165-inventory
+js mc.setScreen(null); "closed"
+logabsent Exception caught during firing event
+logabsent Rendering Block Entity

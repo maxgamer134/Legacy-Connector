@@ -22,6 +22,11 @@ public class ScaledResolution {
         this.scaledHeightD = (double) window.getHeight() / scaleFactor;
     }
 
+    /** Minecraft 1.7.2's form (1.7.6 passes the client instead): the size comes from the modern window either way. */
+    public ScaledResolution(legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings settings, int displayWidth, int displayHeight) {
+        this((Minecraft) null, displayWidth, displayHeight);
+    }
+
     public int getScaledWidth() {
         return scaledWidth;
     }

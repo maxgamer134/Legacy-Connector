@@ -35,6 +35,20 @@ public enum LegacyMapDecorationType {
         return type.holder();
     }
 
+    /** The constant for a decoration holder (null for null; a data pack type without a legacy constant answers {@link #RED_X}). */
+    public static LegacyMapDecorationType of(Holder<MapDecorationType> holder) {
+        if (holder == null) return null;
+        for (LegacyMapDecorationType t : values()) {
+            try {
+                Holder<MapDecorationType> own = t.holder();
+                if (own == holder || own.is(holder)) return t;
+            } catch (IllegalStateException ignored) {
+                // a constant without a 1.21.1 field: skip it
+            }
+        }
+        return RED_X;
+    }
+
     public byte getIcon() {
         return (byte) ordinal();
     }

@@ -18,6 +18,18 @@ tasks.withType(JavaExec).configureEach {
 tasks.withType(Test).configureEach {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
+// -PlcTmp=<dir> / LEGACYCONNECTOR_TMP: temporary files of the loader's tools and tests go there (as in the root build)
+def lcTmp = project.findProperty('lcTmp') ?: System.getenv('LEGACYCONNECTOR_TMP')
+if (lcTmp) {
+    def lcTmpDir = file(lcTmp.toString())
+    [JavaExec, Test].each { type ->
+        tasks.withType(type).configureEach {
+            doFirst { lcTmpDir.mkdirs() }
+            systemProperty 'legacyconnector.tmp', lcTmpDir.absolutePath
+            systemProperty 'java.io.tmpdir', lcTmpDir.absolutePath
+        }
+    }
+}
 
 repositories {
     mavenCentral()
@@ -117,6 +129,7 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation "org.ow2.asm:asm-util:${asm_version}"
     testImplementation "com.google.code.gson:gson:2.10.1"
+    testImplementation("cpw.mods:securejarhandler:3.0.8") { transitive = false } // OverlayJarsTest reads a class-only translation through the union filesystem
     testImplementation "com.electronwill.night-config:toml:3.8.3"
     testImplementation "com.electronwill.night-config:core:3.8.3"
     testImplementation "org.slf4j:slf4j-api:2.0.9"
@@ -1002,6 +1015,8 @@ test {
     classpath += files(betaMappingsDir, srgMojangDir, srgMojangDir1192, srgMojangDir1182, srgMojangDir1171, srgMojangDir1165)
     // Mc1201TablesAuditTest reads the runtime's compiled helper classes (../build/classes/java/main): in a build that also compiles them, test after
     mustRunAfter ':compileJava'
+    // ClassOnlyTranslationTest reads through the union filesystem, which takes the JDK's private lookup as it does in the game
+    jvmArgs '--add-opens', 'java.base/java.lang.invoke=ALL-UNNAMED'
 }
 
 jar {

@@ -31,7 +31,7 @@ final class RendererContext1165Pass {
     private RendererContext1165Pass() {}
 
     static int apply(ClassNode node, Mc1201Hierarchy h) {
-        int n = 0;
+        int n = handles(node, h);
         for (MethodNode m : node.methods) {
             if (m.instructions == null || m.instructions.size() == 0) continue;
             for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
@@ -48,6 +48,57 @@ final class RendererContext1165Pass {
             }
         }
         return n;
+    }
+
+    /**
+     * A renderer constructor used as a method reference ({@code TippableArrowRenderer::new} handed to {@code registerEntityRenderingHandler}, the usual
+     * 1.16 form) that 1.21.1 no longer has: the reference goes to a new static method of the class that makes the same {@code new} call, which the
+     * constructor rewrite above (or a table row of the stage, for a renderer that gained more than the context) then changes like any other.
+     */
+    static int handles(ClassNode node, Mc1201Hierarchy h) {
+        int n = 0;
+        List<MethodNode> added = new ArrayList<>();
+        for (MethodNode m : node.methods) {
+            if (m.instructions == null || m.instructions.size() == 0) continue;
+            for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
+                if (!(in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode indy) || indy.bsm == null
+                        || !indy.bsm.getOwner().equals("java/lang/invoke/LambdaMetafactory")) continue;
+                for (int i = 0; i < indy.bsmArgs.length; i++) {
+                    if (!(indy.bsmArgs[i] instanceof org.objectweb.asm.Handle hd) || hd.getTag() != Opcodes.H_NEWINVOKESPECIAL) continue;
+                    if (!hd.getDesc().startsWith("(L" + ENTITY_DISPATCHER + ";") && !hd.getDesc().startsWith("(L" + BE_DISPATCHER + ";")) continue;
+                    if (!h.isMinecraft(hd.getOwner())) continue;
+                    var members = McMembers1201.get(hd.getOwner());
+                    if (members == null || members.methods().contains("<init>" + hd.getDesc())) continue;
+                    MethodNode trampoline = trampoline(node, hd, node.methods.size() + added.size());
+                    added.add(trampoline);
+                    indy.bsmArgs[i] = new org.objectweb.asm.Handle(Opcodes.H_INVOKESTATIC, node.name, trampoline.name, trampoline.desc,
+                            (node.access & Opcodes.ACC_INTERFACE) != 0);
+                    n++;
+                }
+            }
+        }
+        node.methods.addAll(added);
+        return n;
+    }
+
+    /** {@code static Owner lambda$ctx1165$N(args) { return new Owner(args); }} */
+    private static MethodNode trampoline(ClassNode node, org.objectweb.asm.Handle hd, int index) {
+        Type[] args = Type.getArgumentTypes(hd.getDesc());
+        String desc = Type.getMethodDescriptor(Type.getObjectType(hd.getOwner()), args);
+        MethodNode t = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, "lambda$ctx1165$" + index, desc, null, null);
+        InsnList il = t.instructions;
+        il.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.NEW, hd.getOwner()));
+        il.add(new InsnNode(Opcodes.DUP));
+        int slot = 0;
+        for (Type a : args) {
+            il.add(new VarInsnNode(a.getOpcode(Opcodes.ILOAD), slot));
+            slot += a.getSize();
+        }
+        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, hd.getOwner(), "<init>", hd.getDesc(), false));
+        il.add(new InsnNode(Opcodes.ARETURN));
+        t.maxLocals = slot;
+        t.maxStack = slot + 2;
+        return t;
     }
 
     /** The 1.21.1 constructor descriptor that is {@code old} with the context for the dispatcher (and without item renderers), or null. */

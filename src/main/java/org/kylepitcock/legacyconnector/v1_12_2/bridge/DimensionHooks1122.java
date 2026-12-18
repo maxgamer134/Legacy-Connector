@@ -23,6 +23,7 @@ public final class DimensionHooks1122 {
 
     public static void register(IEventBus bus) {
         bus.addListener(DimensionHooks1122::onRespawnPosition);
+        org.kylepitcock.legacyconnector.v1_12_2.compat.StructureMarkers1122.register(bus);
         bus.addListener((LevelTickEvent.Post e) -> {
             if (!(e.getLevel() instanceof ServerLevel level) || (level.getGameTime() % 20L) != 0L) return;
             try {

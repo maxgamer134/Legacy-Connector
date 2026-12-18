@@ -13,7 +13,14 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.FileVisitResult;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
@@ -31,6 +38,17 @@ import org.slf4j.LoggerFactory;
  * immutable: a publisher builds the directory under a temporary name next to the others and renames it into place atomically, never replacing
  * an existing entry (the loser of a race discards its copy), and no lock is held while translating. A reader verifies size and hash of every
  * file and ignores (and logs) an entry that does not match.</p>
+ *
+ * <p>Publishing is off the startup path ({@link #publishLater}): one low-priority daemon thread copies and hashes the entries while the game
+ * goes on loading from the local cache. After a loader rebuild every jar of a large pack gets a new key, and publishing 400 jars in line cost
+ * about a minute of startup. A launch that exits before the thread is done leaves only {@code .tmp-} directories, which readers ignore; the
+ * jar is published by the next launch that translates or restores it.</p>
+ *
+ * <p>The cache prunes itself ({@link #pruneLater}, at most once a day, on the same thread): an entry's manifest time is when it was last
+ * published or read, entries unused for {@code legacyconnector.sharedCacheDays} (14) go, and past {@code legacyconnector.sharedCacheMaxGb}
+ * (20) the least recently used go first. Every loader rebuild gives each jar a new key, so without this the folder only grows. An entry is
+ * renamed to a {@code .del-} name before it is deleted, so a reader sees it whole or not at all; a game folder that restored it by hard
+ * link keeps its own link.</p>
  */
 final class SharedCache {
     private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");
@@ -53,6 +71,8 @@ final class SharedCache {
     final AtomicInteger published = new AtomicInteger();
     final AtomicInteger corrupt = new AtomicInteger();
     final AtomicLong bytesSaved = new AtomicLong();
+    final AtomicInteger queued = new AtomicInteger();
+    private volatile ExecutorService publisher;
 
     SharedCache(Path root) {
         this(root, Files::createLink);
@@ -118,6 +138,11 @@ final class SharedCache {
                 // a part the entry lacks must not stay behind from another translation (a stale dependency file would vouch for this one)
                 if (!parts.containsKey(name)) Files.deleteIfExists(target);
                 else restore(dir.resolve(name), target);
+            }
+            try {
+                Files.setLastModifiedTime(manifest, FileTime.fromMillis(System.currentTimeMillis())); // last use, for pruning
+            } catch (IOException | RuntimeException ignored) {
+                // a read-only cache is still usable; it is only pruned by age of publishing
             }
             hits.incrementAndGet();
             bytesSaved.addAndGet(total);
@@ -191,8 +216,154 @@ final class SharedCache {
         }
     }
 
+    /**
+     * Queues {@link #publish} on the background publisher and returns at once. The sources must stay unchanged for the rest of the launch (the
+     * local cache files are: they are what the game loads). {@code onPublished} runs on the publisher thread when the entry was written.
+     */
+    void publishLater(String key, Map<String, Path> sources, Runnable onPublished) {
+        if (has(key)) return;
+        Map<String, Path> copy = new LinkedHashMap<>(sources);
+        queued.incrementAndGet();
+        publisher().execute(() -> {
+            try {
+                if (publish(key, copy) && onPublished != null) onPublished.run();
+            } finally {
+                queued.decrementAndGet();
+            }
+        });
+    }
+
+    private ExecutorService publisher() {
+        ExecutorService p = publisher;
+        if (p != null) return p;
+        synchronized (this) {
+            if (publisher == null) {
+                publisher = Executors.newSingleThreadExecutor(r -> {
+                    Thread t = new Thread(r, "legacyconnector-shared-cache-publish");
+                    t.setDaemon(true);
+                    t.setPriority(Thread.MIN_PRIORITY);
+                    return t;
+                });
+            }
+            return publisher;
+        }
+    }
+
+    static final String PRUNE_MARK = ".last-prune";
+
+    /** Queues {@link #prune} behind the queued publishes when the last prune is more than a day old. */
+    void pruneLater() {
+        long days = LoaderFlags.SHARED_CACHE_DAYS.getLong(14), gb = LoaderFlags.SHARED_CACHE_MAX_GB.getLong(20);
+        if (days <= 0 && gb <= 0) return;
+        Path mark = root.resolve(PRUNE_MARK);
+        try {
+            if (Files.exists(mark) && System.currentTimeMillis() - Files.getLastModifiedTime(mark).toMillis() < 86_400_000L) return;
+        } catch (IOException | RuntimeException e) {
+            return;
+        }
+        publisher().execute(() -> {
+            try {
+                Files.writeString(mark, String.valueOf(System.currentTimeMillis()), StandardCharsets.UTF_8);
+                long[] r = prune(days * 86_400_000L, gb << 30, System.currentTimeMillis());
+                if (r[0] > 0) LOG.info("Legacy Connector: shared cache {}: pruned {} entr{} ({} MiB); {} left ({} MiB)", root, r[0], r[0] == 1 ? "y" : "ies", r[1] >> 20, r[2], r[3] >> 20);
+            } catch (IOException | RuntimeException e) {
+                LOG.warn("Legacy Connector: could not prune the shared cache {}: {}", root, e.toString());
+            }
+        });
+    }
+
+    /**
+     * Removes entries last used more than {@code maxAgeMillis} before {@code now} (0 = no age limit), then the least recently used until the
+     * rest fits in 90% of {@code maxBytes} (0 = no cap), and leftover {@code .tmp-}/{@code .del-} folders older than a day. Entries used in the
+     * last hour are never removed (this launch, or another process, may be restoring them). Returns removed count and bytes, kept count and bytes.
+     */
+    long[] prune(long maxAgeMillis, long maxBytes, long now) throws IOException {
+        record Entry(Path dir, long used, long bytes) {}
+        List<Entry> entries = new ArrayList<>();
+        List<Path> leftovers = new ArrayList<>();
+        Files.walkFileTree(root, java.util.EnumSet.noneOf(java.nio.file.FileVisitOption.class), 2, new SimpleFileVisitor<>() {
+            Path dir;
+            long bytes, used;
+            @Override
+            public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes a) {
+                if (d.equals(root)) return FileVisitResult.CONTINUE;
+                String n = d.getFileName().toString();
+                if (n.startsWith(".")) {
+                    if ((n.startsWith(".tmp-") || n.startsWith(".del-")) && now - a.lastModifiedTime().toMillis() > 86_400_000L) leftovers.add(d);
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
+                dir = d;
+                bytes = 0;
+                used = -1;
+                return FileVisitResult.CONTINUE;
+            }
+            @Override
+            public FileVisitResult visitFile(Path f, BasicFileAttributes a) {
+                if (dir == null || !f.getParent().equals(dir)) return FileVisitResult.CONTINUE;
+                bytes += a.size();
+                if (f.getFileName().toString().equals(MANIFEST)) used = a.lastModifiedTime().toMillis();
+                return FileVisitResult.CONTINUE;
+            }
+            @Override
+            public FileVisitResult visitFileFailed(Path f, IOException e) {
+                return FileVisitResult.CONTINUE;
+            }
+            @Override
+            public FileVisitResult postVisitDirectory(Path d, IOException e) {
+                if (d.equals(dir)) {
+                    // no manifest: an entry another process is still renaming into place, or a broken one; a day-old one is dropped
+                    entries.add(new Entry(d, used >= 0 ? used : (now - 86_400_000L * 365), bytes));
+                    dir = null;
+                }
+                return FileVisitResult.CONTINUE;
+            }
+        });
+        entries.sort(java.util.Comparator.comparingLong(Entry::used));
+        long total = 0;
+        for (Entry e : entries) total += e.bytes();
+        long removed = 0, removedBytes = 0, kept = entries.size();
+        long target = maxBytes > 0 ? maxBytes / 10 * 9 : Long.MAX_VALUE;
+        for (Entry e : entries) {
+            if (now - e.used() < 3_600_000L) break; // sorted: every later entry is newer still
+            boolean old = maxAgeMillis > 0 && now - e.used() > maxAgeMillis;
+            boolean over = maxBytes > 0 && total > target;
+            if (!old && !over) break;
+            if (!remove(e.dir())) continue;
+            removed++;
+            removedBytes += e.bytes();
+            total -= e.bytes();
+            kept--;
+        }
+        for (Path p : leftovers) deleteTree(p);
+        return new long[] {removed, removedBytes, kept, total};
+    }
+
+    /** Renames the entry out of the key namespace first, so a reader sees it whole or not at all, then deletes it. */
+    private boolean remove(Path dir) {
+        Path gone = root.resolve(".del-" + UUID.randomUUID());
+        try {
+            Files.move(dir, gone, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException | RuntimeException e) {
+            return false; // in use (Windows) or already gone
+        }
+        deleteTree(gone);
+        return true;
+    }
+
+    /** Waits for the queued publishes (tests and tools; the game never waits). */
+    boolean awaitPublished(long millis) throws InterruptedException {
+        ExecutorService p = publisher;
+        if (p == null) return true;
+        p.shutdown();
+        boolean done = p.awaitTermination(millis, TimeUnit.MILLISECONDS);
+        synchronized (this) {
+            if (publisher == p) publisher = null;
+        }
+        return done;
+    }
+
     String summary() {
-        return "shared cache " + root + ": " + hits + " hit(s), " + misses + " miss(es), " + published + " published"
+        return "shared cache " + root + ": " + hits + " hit(s), " + misses + " miss(es), " + published + " published" + (queued.get() > 0 ? " (" + queued + " more publishing in the background)" : "")
                 + (corrupt.get() > 0 ? ", " + corrupt + " corrupt entr" + (corrupt.get() == 1 ? "y" : "ies") + " ignored" : "")
                 + ", " + (bytesSaved.get() / 1024) + " KiB of translated output reused";
     }

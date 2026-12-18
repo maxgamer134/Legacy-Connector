@@ -31,10 +31,13 @@ import org.joml.Matrix4f;
 public final class Calls1182 {
     private Calls1182() {}
 
-    /** {@code renderStatic(stack, context, light, overlay, pose, buffers, seed)}: 1.19.4 added the level (for item property functions). */
+    /**
+     * {@code renderStatic(stack, context, light, overlay, pose, buffers, seed)}: 1.19.4 added the level (for item property functions). 1.18.2's and
+     * 1.19.2's level-less overload passed no level (null) to the full one, so item properties saw none; kept that way.
+     */
     public static void renderStatic(ItemRenderer renderer, ItemStack stack, ItemDisplayContext context, int light, int overlay, PoseStack pose,
             MultiBufferSource buffers, int seed) {
-        renderer.renderStatic(stack, context, light, overlay, pose, buffers, Minecraft.getInstance().level, seed);
+        renderer.renderStatic(stack, context, light, overlay, pose, buffers, null, seed);
     }
 
     /** {@code drawInBatch(..., boolean seeThrough, background, light)}: 1.19.4 made the flag a display mode. */
@@ -51,6 +54,12 @@ public final class Calls1182 {
     public static int drawInBatch(Font font, FormattedCharSequence text, float x, float y, int color, boolean shadow, Matrix4f matrix,
             MultiBufferSource buffers, boolean seeThrough, int background, int light) {
         return font.drawInBatch(text, x, y, color, shadow, matrix, buffers, mode(seeThrough), background, light);
+    }
+
+    /** The 1.18.2/1.19.2 string overload with the bidirectional-text flag last. */
+    public static int drawInBatch(Font font, String text, float x, float y, int color, boolean shadow, Matrix4f matrix, MultiBufferSource buffers,
+            boolean seeThrough, int background, int light, boolean bidirectional) {
+        return font.drawInBatch(text, x, y, color, shadow, matrix, buffers, mode(seeThrough), background, light, bidirectional);
     }
 
     private static Font.DisplayMode mode(boolean seeThrough) {

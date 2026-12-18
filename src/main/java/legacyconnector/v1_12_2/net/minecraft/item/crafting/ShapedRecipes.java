@@ -142,4 +142,15 @@ public class ShapedRecipes extends IForgeRegistryEntry.Impl<IRecipe> implements 
     public int getHeight() {
         return recipeHeight;
     }
+
+    /** 1.11.2's {@code recipeItems} (an {@code ItemStack[]}; a 1.11.2 mod's read of the field is rewritten to this): each slot's first stack, EMPTY for none. */
+    public ItemStack[] mcc$recipeItems1112() {
+        ItemStack[] out = new ItemStack[recipeItems.size()];
+        for (int i = 0; i < out.length; i++) {
+            var ing = recipeItems.get(i);
+            ItemStack[] stacks = ing == null ? new ItemStack[0] : ing.getMatchingStacks();
+            out[i] = stacks.length == 0 ? ItemStack.EMPTY : stacks[0];
+        }
+        return out;
+    }
 }

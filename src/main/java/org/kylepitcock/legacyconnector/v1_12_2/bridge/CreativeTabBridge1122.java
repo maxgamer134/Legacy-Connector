@@ -75,8 +75,9 @@ public final class CreativeTabBridge1122 {
 
     private static net.minecraft.world.item.ItemStack icon(CreativeTabs tab) {
         try {
-            // what 1.12's tab button asked: getIconItemStack (mods may override it instead of getTabIconItem), which defaults to getTabIconItem
-            var s = Stacks1122.toModern(tab.getIconItemStack());
+            // what 1.12's tab button asked: getIcon (Forge's name of getIconItemStack; mods override either, or getTabIconItem / createIcon,
+            // which they default to)
+            var s = Stacks1122.toModern(tab.getIcon());
             if (s.isEmpty()) s = Stacks1122.toModern(tab.getTabIconItem());
             if (!s.isEmpty()) return s;
         } catch (RuntimeException | LinkageError e) {

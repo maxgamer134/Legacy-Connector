@@ -39,6 +39,7 @@ net/minecraft/client/gui/screens/controls/KeyBindsScreen	net/minecraft/client/gu
 net/minecraft/client/renderer/chunk/ChunkRenderDispatcher	net/minecraft/client/renderer/chunk/SectionRenderDispatcher
 net/minecraft/world/entity/MobType	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyMobType
 net/minecraft/world/level/storage/loot/LootDataManager	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyLootData
+net/minecraft/world/level/storage/loot/LootDataId	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyLootDataId
 net/minecraft/world/item/ArmorMaterial	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyArmorMaterial
 net/minecraft/world/item/ArmorMaterials	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyArmorMaterials
 net/minecraft/world/item/enchantment/Enchantment	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyEnchantment
@@ -129,7 +130,9 @@ net/minecraft/client/resources/model/ModelResourceLocation	org/kylepitcock/legac
 net/minecraft/client/renderer/ChunkBufferBuilderPack	net/minecraft/client/renderer/SectionBufferBuilderPack
 net/minecraft/world/effect/MobEffectInstance$FactorData	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyFactorData
 net/minecraft/server/packs/repository/Pack$Info	net/minecraft/server/packs/repository/Pack$Metadata
-net/minecraft/client/gui/screens/inventory/BookViewScreen$WrittenBookAccess	net/minecraft/client/gui/screens/inventory/BookViewScreen$BookAccess
+net/minecraft/client/gui/screens/inventory/BookViewScreen$BookAccess	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyBookAccess
+net/minecraft/client/gui/screens/inventory/BookViewScreen$WrittenBookAccess	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyBookAccess
+net/minecraft/client/gui/screens/inventory/BookViewScreen$WritableBookAccess	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyBookAccess
 net/minecraft/world/item/enchantment/DigDurabilityEnchantment	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyDigDurabilityEnchantment
 net/minecraft/world/item/enchantment/ArrowPiercingEnchantment	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyArrowPiercingEnchantment
 net/minecraft/world/level/block/MelonBlock	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyMelonBlock
@@ -160,6 +163,8 @@ com/mojang/blaze3d/vertex/BufferBuilder$SortState	org/kylepitcock/legacyconnecto
 # 2026-11-24 table audit (tools/dev/audit_1201_tables.py, loader Mc1201TablesAuditTest): classes the version index moved or renamed that ATM 9 jars name
 net/minecraft/client/resources/model/ModelBakery$BlockStateDefinitionException	net/minecraft/client/resources/model/BlockStateModelLoader$BlockStateDefinitionException
 net/minecraft/client/renderer/chunk/ChunkRenderDispatcher$CompiledChunk	net/minecraft/client/renderer/chunk/SectionRenderDispatcher$CompiledSection
+# LevelRenderer.RenderChunkInfo (an entry of renderChunksInFrustum) is gone: a stand-in holding the visible section (its field chunk)
+net/minecraft/client/renderer/LevelRenderer$RenderChunkInfo	org/kylepitcock/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201
 # the unused marker parameter of ResourceLocation's old unchecked constructor
 net/minecraft/resources/ResourceLocation$Dummy	org/kylepitcock/legacyconnector/v1_20_1/migrate/ResourceLocationDummy
 # DataFixerUpper 8: what DataResult.error() holds is DataResult.Error now; message() is unchanged
@@ -200,3 +205,19 @@ net/minecraft/advancements/critereon/MinMaxBounds$BoundsFactory	org/kylepitcock/
 net/minecraft/advancements/critereon/MinMaxBounds$BoundsFromReaderFactory	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyMinMaxBounds$BoundsFromReaderFactory
 net/neoforged/neoforge/event/entity/ProjectileImpactEvent$ImpactResult	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyImpactResult
 net/minecraft/world/effect/HealthBoostMobEffect	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyHealthBoostMobEffect
+# 1.20.2 dropped LootDataManager.CompositePredicate (a predicate file holding a list); a list of conditions decodes to AllOfCondition since
+net/minecraft/world/level/storage/loot/LootDataManager$CompositePredicate	net/minecraft/world/level/storage/loot/predicates/AllOfCondition
+# --- 2026-12-15 (atm9 runtime errors) ---
+# 1.20.6 merged the enchanting table and nautilus particles into FlyTowardsPositionParticle (same constructors; the providers kept their SpriteSet constructor)
+net/minecraft/client/particle/EnchantmentTableParticle	net/minecraft/client/particle/FlyTowardsPositionParticle
+net/minecraft/client/particle/EnchantmentTableParticle$Provider	net/minecraft/client/particle/FlyTowardsPositionParticle$EnchantProvider
+net/minecraft/client/particle/EnchantmentTableParticle$NautilusProvider	net/minecraft/client/particle/FlyTowardsPositionParticle$NautilusProvider
+# 1.20.1's atlas source list (load(manager, atlas), list(manager)) is SpriteSourceList in 1.21.1, which reuses the old name for the sprite loader interface
+net/minecraft/client/renderer/texture/atlas/SpriteResourceLoader	net/minecraft/client/renderer/texture/atlas/SpriteSourceList
+# the vanilla recipe builders' outputs (FinishedRecipe implementations 1.21.1 removed): what save(Consumer) hands the consumer
+net/minecraft/data/recipes/ShapedRecipeBuilder$Result	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyRecipeResult
+net/minecraft/data/recipes/ShapelessRecipeBuilder$Result	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyRecipeResult
+net/minecraft/data/recipes/SimpleCookingRecipeBuilder$Result	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyRecipeResult
+net/minecraft/data/recipes/SingleItemRecipeBuilder$Result	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyRecipeResult
+net/minecraft/data/recipes/SmithingTransformRecipeBuilder$Result	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyRecipeResult
+net/minecraft/data/recipes/SmithingTrimRecipeBuilder$Result	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyRecipeResult

@@ -1,0 +1,22 @@
+# #553 Lucraft: Core + Speedster Heroes + Heroes Expansion 1.12.2: ability overlay (grey rectangle), first-person item renders, speedster effects
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2
+mods: 1.12.2 HeroesExpansion-1.12.2
+wait 20
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+cmd /gamemode survival
+wait 20
+shot base
+cmd /superpower @s speedsterheroes:speedforce
+wait 40
+shot power
+holdkey lucraftcore.abilitybar.1 6
+wait 40
+shot ability1
+holdkey lucraftcore.abilitybar.2 6
+wait 40
+shot ability2
+walk forward 30 sprint
+shot running
+cmd /gamemode creative

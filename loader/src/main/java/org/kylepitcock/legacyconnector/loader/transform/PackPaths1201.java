@@ -10,7 +10,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 /**
  * A mod's own {@code PackResources} (a built-in or generated pack, Berezka API's) answers for data under the 1.20.1 directory names. Its
  * {@code getResource} and {@code listResources} are renamed and replaced by bridges that translate the request and the listed locations
- * ({@code PackPaths1201} of the runtime).
+ * ({@code PackPaths1201} of the runtime); recipes they serve are converted to the 1.21.1 shape there.
  */
 final class PackPaths1201 {
     static final String PACK = "net/minecraft/server/packs/PackResources";
@@ -39,6 +39,11 @@ final class PackPaths1201 {
             i.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "location",
                     "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/resources/ResourceLocation;", false));
             i.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, node.name, "mcc$getResource0", GET_DESC, false));
+            // the content: a recipe the mod wrote in the 1.20.1 shape is handed out in the 1.21.1 one
+            i.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            i.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            i.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "content", "(Lnet/minecraft/server/packs/resources/IoSupplier;"
+                    + "Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/server/packs/resources/IoSupplier;", false));
             i.add(new org.objectweb.asm.tree.InsnNode(Opcodes.ARETURN));
             b.maxStack = 4;
             b.maxLocals = 3;

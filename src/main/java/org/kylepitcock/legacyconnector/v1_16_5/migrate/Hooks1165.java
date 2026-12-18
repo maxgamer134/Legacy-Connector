@@ -1,0 +1,187 @@
+package org.kylepitcock.legacyconnector.v1_16_5.migrate;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Forge 36 hooks a 1.16 mod overrides that NeoForge 1.21.1 never calls and that a bridge method cannot carry (they moved into item abilities, the tree
+ * placers' tag checks or the client extensions). The migration marks a mod class that overrides one with the matching interface below
+ * ({@code mark:} rows of forward/1.16.5/mc-bridges.tsv); the layer asks the interface where 1.21.1 decides the same thing: the shield checks of a
+ * living entity and a player ({@code mixin/mixinextras/LegacyShield1165Mixin}), the tree placers ({@code mixin/TreeReplace1165Mixin}) and the client
+ * extensions of the block or effect ({@code v1_16_5/migrate/Client1165}). Every other class is untouched.
+ */
+public final class Hooks1165 {
+    private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector");
+
+    private Hooks1165() {}
+
+    /** {@code Item.isShield(stack, entity)}: whether the stack is a shield (axes disable it, it takes the blocked damage, it blocks). */
+    public interface Shield {
+        boolean isShield(ItemStack stack, LivingEntity entity);
+    }
+
+    /** {@code Block.canBeReplacedByLeaves(state, world, pos)}: whether a growing tree may put its leaves (and, in 1.16, its trunk) here. */
+    public interface LeavesReplaceable {
+        boolean canBeReplacedByLeaves(BlockState state, LevelReader level, BlockPos pos);
+    }
+
+    /** {@code Block.canBeReplacedByLogs(state, world, pos)}: whether a growing tree may put a log here. */
+    public interface LogsReplaceable {
+        boolean canBeReplacedByLogs(BlockState state, LevelReader level, BlockPos pos);
+    }
+
+    /** {@code Block.addHitEffects(state, world, hit, manager)}: true when the block drew its own hit particles. Client. */
+    public interface HitEffects {
+        boolean addHitEffects(BlockState state, net.minecraft.world.level.Level level, net.minecraft.world.phys.HitResult hit,
+                net.minecraft.client.particle.ParticleEngine engine);
+    }
+
+    /** {@code Block.addDestroyEffects(state, world, pos, manager)}: true when the block drew its own break particles. Client. */
+    public interface DestroyEffects {
+        boolean addDestroyEffects(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.client.particle.ParticleEngine engine);
+    }
+
+    /** {@code Block.getFogColor(state, world, pos, entity, original, partialTicks)}: the fog colour inside the block. Client. */
+    public interface FogColor {
+        net.minecraft.world.phys.Vec3 getFogColor(BlockState state, LevelReader level, BlockPos pos, net.minecraft.world.entity.Entity entity,
+                net.minecraft.world.phys.Vec3 original, float partialTick);
+    }
+
+    /** {@code Effect.shouldRender(instance)}: listed in the inventory. */
+    public interface EffectVisible {
+        boolean shouldRender(net.minecraft.world.effect.MobEffectInstance instance);
+    }
+
+    /** {@code Effect.shouldRenderHUD(instance)}: shown at the top right of the screen. */
+    public interface EffectHudVisible {
+        boolean shouldRenderHUD(net.minecraft.world.effect.MobEffectInstance instance);
+    }
+
+    /** {@code Effect.shouldRenderInvText(instance)}: the name and time written next to the icon in the inventory. */
+    public interface EffectText {
+        boolean shouldRenderInvText(net.minecraft.world.effect.MobEffectInstance instance);
+    }
+
+    // ---- shields ------------------------------------------------------------------------------------------------------------------------------
+
+    /**
+     * The shield answer of a stack whose item overrides {@code isShield}, for {@code ability} (null when the ability is not the shield's or the item
+     * does not override it: the caller keeps NeoForge's own answer). 1.16 blocked with any item whose use animation is BLOCK; 1.21.1 also wants the
+     * {@code SHIELD_BLOCK} ability, which only {@code ShieldItem} has, so a 1.16 shield that is not one blocked nothing.
+     */
+    public static Boolean shieldAbility(ItemStack stack, ItemAbility ability, LivingEntity entity) {
+        if (ability != ItemAbilities.SHIELD_BLOCK || stack.isEmpty() || !(stack.getItem() instanceof Shield shield)) return null;
+        try {
+            return shield.isShield(stack, entity);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.debug("isShield of {} failed", stack.getItem(), e);
+            return null;
+        }
+    }
+
+    /** Forge 36's default {@code isShield}: the vanilla shield only (a {@code super.isShield(...)} of an override). */
+    public static boolean isShieldDefault(net.minecraft.world.item.Item item, ItemStack stack, LivingEntity entity) {
+        return stack.is(Items.SHIELD);
+    }
+
+    // ---- trees --------------------------------------------------------------------------------------------------------------------------------
+
+    /** The leaves answer of the block at {@code pos} when it overrides {@code canBeReplacedByLeaves} (null: the 1.21.1 check stands). */
+    public static Boolean leavesReplaceable(LevelSimulatedReader level, BlockPos pos) {
+        if (!(level instanceof LevelReader reader)) return null;
+        BlockState state = reader.getBlockState(pos);
+        if (!(state.getBlock() instanceof LeavesReplaceable r)) return null;
+        try {
+            return r.canBeReplacedByLeaves(state, reader, pos);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.debug("canBeReplacedByLeaves of {} failed", state, e);
+            return null;
+        }
+    }
+
+    /** The log answer of the block at {@code pos} when it overrides {@code canBeReplacedByLogs} (null: the 1.21.1 check stands). */
+    public static Boolean logsReplaceable(LevelSimulatedReader level, BlockPos pos) {
+        if (!(level instanceof LevelReader reader)) return null;
+        BlockState state = reader.getBlockState(pos);
+        if (!(state.getBlock() instanceof LogsReplaceable r)) return null;
+        try {
+            return r.canBeReplacedByLogs(state, reader, pos);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.debug("canBeReplacedByLogs of {} failed", state, e);
+            return null;
+        }
+    }
+
+    /** {@code effect.shouldRenderInvText(instance)}: the effect's own 1.16 override, else shown. */
+    public static boolean shouldRenderInvText(net.minecraft.world.effect.MobEffect effect, net.minecraft.world.effect.MobEffectInstance instance) {
+        return !(effect instanceof EffectText own) || own.shouldRenderInvText(instance);
+    }
+
+    // ---- defaults of the super calls inside an override (forward/1.16.5/mc-calls.tsv, @special rows) ------------------------------------------
+
+    /** Forge 36's {@code IForgeEffect} visibility defaults: shown. */
+    public static boolean effectShownDefault(net.minecraft.world.effect.MobEffect effect, net.minecraft.world.effect.MobEffectInstance instance) {
+        return true;
+    }
+
+    /** Forge 36's client block hook defaults: the vanilla particles are drawn. */
+    public static boolean noOwnHitEffects(net.minecraft.world.level.block.Block block, BlockState state, net.minecraft.world.level.Level level,
+            net.minecraft.world.phys.HitResult hit, net.minecraft.client.particle.ParticleEngine engine) {
+        return false;
+    }
+
+    public static boolean noOwnDestroyEffects(net.minecraft.world.level.block.Block block, BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+            net.minecraft.client.particle.ParticleEngine engine) {
+        return false;
+    }
+
+    /** Forge 36's default fog colour of a block: the colour the game had already chosen. */
+    public static net.minecraft.world.phys.Vec3 fogColorDefault(net.minecraft.world.level.block.Block block, BlockState state, LevelReader level, BlockPos pos,
+            net.minecraft.world.entity.Entity entity, net.minecraft.world.phys.Vec3 original, float partialTick) {
+        return original;
+    }
+
+    // ---- TemptGoal.shouldFollowItem (1.16; 1.17 tests its item predicate directly)
+
+    /** A goal class of a 1.16 mod that overrides {@code shouldFollowItem}: 1.21.1's {@code shouldFollow} asks it ({@code mixin/TemptGoal1165Mixin}). */
+    public interface TemptFollow {
+        boolean shouldFollowItem(net.minecraft.world.item.ItemStack stack);
+    }
+
+    private static final java.lang.reflect.Field TEMPT_ITEMS = temptItems();
+
+    private static java.lang.reflect.Field temptItems() {
+        try {
+            java.lang.reflect.Field f = net.minecraft.world.entity.ai.goal.TemptGoal.class.getDeclaredField("items");
+            f.setAccessible(true);
+            return f;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** {@code super.shouldFollowItem(stack)}: the goal's item predicate, as 1.16's default. */
+    @SuppressWarnings("unchecked")
+    public static boolean temptDefault(net.minecraft.world.entity.ai.goal.TemptGoal goal, net.minecraft.world.item.ItemStack stack) {
+        try {
+            Object items = TEMPT_ITEMS == null ? null : TEMPT_ITEMS.get(goal);
+            return items instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<net.minecraft.world.item.ItemStack>) p).test(stack);
+        } catch (IllegalAccessException e) {
+            return false;
+        }
+    }
+
+    /** {@code goal.shouldFollowItem(stack)}: the goal's own override, else the default. */
+    public static boolean shouldFollowItem(net.minecraft.world.entity.ai.goal.TemptGoal goal, net.minecraft.world.item.ItemStack stack) {
+        return goal instanceof TemptFollow f ? f.shouldFollowItem(stack) : temptDefault(goal, stack);
+    }
+}

@@ -29,6 +29,13 @@ public class LegacyBannerPatternBuilder {
         return addPattern(key, color);
     }
 
+    /** 1.19.2's {@code addPattern(pattern, color)} (patterns were an enum): the key the pattern is registered under, else its asset id. */
+    public LegacyBannerPatternBuilder addPattern(BannerPattern pattern, DyeColor color) {
+        ResourceKey<BannerPattern> key = DataEntryKeys1201.<BannerPattern>keyOf(pattern)
+                .orElseGet(() -> ResourceKey.create(net.minecraft.core.registries.Registries.BANNER_PATTERN, pattern.assetId()));
+        return addPattern(key, color);
+    }
+
     public ListTag toListTag() {
         return patterns.copy();
     }

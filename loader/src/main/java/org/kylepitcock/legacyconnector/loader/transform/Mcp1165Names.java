@@ -14,6 +14,11 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.Remapper;
+import org.objectweb.asm.tree.AnnotationNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.kylepitcock.legacyconnector.loader.transform.mixin1201.Refmaps;
 
 /**
  * Renames a Forge 1.16.5 jar to Mojang's 1.16.5 names before the forward stages run (forward stage A1, docs/wiki/Legacy-1.16.5.md).
@@ -90,7 +95,8 @@ public final class Mcp1165Names {
 
     /**
      * The jar's classes and resources renamed in place: every class, mixin refmaps ({@code *.json} with a {@code mappings} block), access transformers
-     * ({@code META-INF/accesstransformer.cfg}) and JavaScript coremods ({@code *.js}). Returns the number of files that changed.
+     * ({@code META-INF/accesstransformer.cfg}) and JavaScript coremods ({@code *.js}); then the mixin annotation strings take their refmap values
+     * ({@link #applyRefmaps}). Returns the number of files the renaming changed.
      */
     public int renameJar(Map<String, byte[]> classes, Map<String, byte[]> resources) {
         int changed = 0;
@@ -111,11 +117,125 @@ public final class Mcp1165Names {
                 changed++;
             }
         }
+        applyRefmaps(classes, resources);
         return changed;
     }
 
-    private static final Pattern CLASS_TOKEN = Pattern.compile("(?<![A-Za-z0-9_$])(?:net([/.])minecraft|com([/.])mojang)[/.][A-Za-z0-9_$/.]*[A-Za-z0-9_$]");
-    private static final Pattern MEMBER_TOKEN = Pattern.compile("(?<![A-Za-z0-9_$])(?:func|field)_\\d+_[A-Za-z]+_?(?![A-Za-z0-9$])");
+    /**
+     * The jar's mixin annotation strings replaced by their refmap values, as Mixin did when it loaded the mod with its refmap in Forge 1.16.5. A 1.16
+     * mod's annotations carry MCP names ({@code @Inject(method = "livingTick")}, {@code target = "Lnet/...;getItemStackFromSlot(...)..."}); only its
+     * refmap (renamed to Mojang's 1.16.5 names by {@link #renameJar} first) names the real member ({@code Lnet/minecraft/client/player/LocalPlayer;aiStep()V}).
+     * The later stages run with Mojang names and no refmap (the config's refmap entry is removed), like a 1.17+ mod whose annotations already carry
+     * them, so without this step every MCP-named selector would name a member 1.21.1 lacks and the target proof would drop the injection.
+     *
+     * <p>Only strings of Mixin and MixinExtras annotations of the mixin classes a refmap lists are replaced. A {@code method} selector loses the
+     * refmap's owner (Mixin's own selectors match it against every target of the mixin; the owner the annotation processor wrote is only the first);
+     * an {@code @Accessor}/{@code @Invoker} value keeps only the member name; any other string (an {@code @At} target) takes the value as it is.</p>
+     *
+     * @return the number of annotation strings replaced
+     */
+    public static int applyRefmaps(Map<String, byte[]> classes, Map<String, byte[]> resources) {
+        Map<String, Map<String, String>> refmaps = Refmaps.parseNames(resources);
+        if (refmaps.isEmpty()) return 0;
+        int replaced = 0;
+        for (Map.Entry<String, byte[]> e : classes.entrySet()) {
+            Map<String, String> refmap = refmaps.get(e.getKey());
+            if (refmap == null || refmap.isEmpty()) continue;
+            ClassNode node = new ClassNode();
+            try {
+                new ClassReader(e.getValue()).accept(node, 0);
+            } catch (RuntimeException ex) {
+                continue; // reported where the class is translated
+            }
+            int n = replaceAll(node.visibleAnnotations, refmap) + replaceAll(node.invisibleAnnotations, refmap);
+            for (MethodNode m : node.methods) n += replaceAll(m.visibleAnnotations, refmap) + replaceAll(m.invisibleAnnotations, refmap);
+            for (FieldNode f : node.fields) n += replaceAll(f.visibleAnnotations, refmap) + replaceAll(f.invisibleAnnotations, refmap);
+            if (n == 0) continue;
+            ClassWriter writer = new ClassWriter(0);
+            node.accept(writer);
+            e.setValue(writer.toByteArray());
+            replaced += n;
+        }
+        return replaced;
+    }
+
+    private static int replaceAll(java.util.List<AnnotationNode> list, Map<String, String> refmap) {
+        int n = 0;
+        if (list != null) for (AnnotationNode a : list) n += replace(a, refmap);
+        return n;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static int replace(AnnotationNode a, Map<String, String> refmap) {
+        if (a.values == null || !(a.desc.startsWith("Lorg/spongepowered/") || a.desc.startsWith("Lcom/llamalad7/"))) return 0;
+        int n = 0;
+        for (int i = 0; i + 1 < a.values.size(); i += 2) {
+            String key = (String) a.values.get(i);
+            Object v = a.values.get(i + 1);
+            if (v instanceof String s) {
+                String r = refmapped(a.desc, key, s, refmap);
+                if (r != null) {
+                    a.values.set(i + 1, r);
+                    n++;
+                }
+            } else if (v instanceof AnnotationNode inner) {
+                n += replace(inner, refmap);
+            } else if (v instanceof java.util.List<?> items) {
+                java.util.List<Object> list = (java.util.List<Object>) items;
+                for (int j = 0; j < list.size(); j++) {
+                    Object item = list.get(j);
+                    if (item instanceof String s) {
+                        String r = refmapped(a.desc, key, s, refmap);
+                        if (r != null) {
+                            list.set(j, r);
+                            n++;
+                        }
+                    } else if (item instanceof AnnotationNode inner) {
+                        n += replace(inner, refmap);
+                    }
+                }
+            }
+        }
+        return n;
+    }
+
+    /** The refmap value of an annotation string in the form its annotation attribute takes, or null when the refmap does not change it. */
+    static String refmapped(String annotation, String key, String s, Map<String, String> refmap) {
+        String v = refmap.get(s);
+        if (v == null || v.isEmpty() || v.equals(s)) return null;
+        boolean accessor = annotation.equals("Lorg/spongepowered/asm/mixin/gen/Accessor;") || annotation.equals("Lorg/spongepowered/asm/mixin/gen/Invoker;");
+        if (key.equals("method") || accessor && key.equals("value")) {
+            int semi = v.indexOf(';');
+            int stop = firstOf(v, '(', ':');
+            if (v.startsWith("L") && semi > 0 && (stop < 0 || semi < stop)) v = v.substring(semi + 1);
+            if (accessor) {
+                int end = firstOf(v, '(', ':');
+                if (end >= 0) v = v.substring(0, end);
+            }
+        }
+        return v.isEmpty() || v.equals(s) ? null : v;
+    }
+
+    private static int firstOf(String s, char a, char b) {
+        int i = s.indexOf(a), j = s.indexOf(b);
+        return i < 0 ? j : j < 0 ? i : Math.min(i, j);
+    }
+
+    /**
+     * A class name in a string: after a non-name character, or after the {@code L} of a descriptor ({@code Lnet/minecraft/entity/LivingEntity;stopRiding()V}
+     * in a Mixin {@code @At} target, {@code (ILnet/...;)V} in a refmap), where only array brackets and primitive letters may sit between the {@code L} and
+     * the character before them. Without the second branch a descriptor kept its MCP class names, since its {@code L} is a letter.
+     */
+    private static final Pattern CLASS_TOKEN = Pattern.compile("(?:(?<![A-Za-z0-9_$])|(?<=(?<![A-Za-z0-9_$/.])[\\[BCDFIJSZ]{0,64}L))"
+            + "(?:net([/.])minecraft|com([/.])mojang)[/.][A-Za-z0-9_$/.]*[A-Za-z0-9_$]");
+    /**
+     * Fields a 1.16 mod reads by reflection (an SRG id in a string) whose type changed: the Mojang name would find the 1.21.1 field, holding a value the
+     * mod casts to the old type. The string names a field the class does not have, and the failed lookup gets the layer's stand-in field
+     * ({@code v1_16_5/migrate/ReflectedFields1165}), which answers in the old type. {@code MinecraftServer.resources}: 1.16's {@code ServerResources}.
+     */
+    static final java.util.Map<String, String> REFLECTED_STAND_INS = java.util.Map.of("field_195576_ac", "legacy$serverResources");
+
+    private static final Pattern MEMBER_TOKEN = Pattern.compile("(?<![A-Za-z0-9_$])(?:func|field)_\\d+_[A-Za-z]+_*(?![A-Za-z0-9$])");
 
     /**
      * A string with its MCP class names and SRG ids renamed. A class name is found by the longest prefix of the token that names an MCP class (the rest,
@@ -144,7 +264,7 @@ public final class Mcp1165Names {
             StringBuilder sb = null;
             int last = 0;
             while (m.find()) {
-                String name = members.get(m.group());
+                String name = REFLECTED_STAND_INS.getOrDefault(m.group(), members.get(m.group()));
                 if (name == null) continue;
                 if (sb == null) sb = new StringBuilder(out.length());
                 sb.append(out, last, m.start()).append(name);

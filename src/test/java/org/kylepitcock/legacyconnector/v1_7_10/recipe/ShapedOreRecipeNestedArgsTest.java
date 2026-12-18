@@ -13,8 +13,16 @@ import org.junit.jupiter.api.Test;
 /** Forge's {@code ShapedOreRecipe(result, Boolean, Object[] recipe)}: Railcraft passes the flag and the whole recipe as one array. */
 class ShapedOreRecipeNestedArgsTest {
     @BeforeAll
-    static void boot() {
+    static void boot() throws Exception {
+        // the full setup, so the test also runs alone: FeatureFlags reads the mod list while it initializes
+        var dist = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");
+        dist.setAccessible(true);
+        dist.set(null, net.neoforged.api.distmarker.Dist.CLIENT);
+        net.neoforged.fml.loading.LoadingModList.of(java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.Map.of());
+        net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
+        // OreDictionary builds its vanilla stacks while it initializes, and stacks read the legacy-meta component
+        org.kylepitcock.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
     @Test

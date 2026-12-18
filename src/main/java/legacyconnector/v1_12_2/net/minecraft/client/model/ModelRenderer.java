@@ -141,10 +141,26 @@ public class ModelRenderer {
         }
         var buffer = RenderContext.modelBuffer();
         int light = RenderContext.vertexLight(), overlay = RenderContext.overlay(), color = RenderContext.argb();
+        boolean ownDraw = false;
         for (ModelBox box : cubeList) {
-            if (box.mcc$cube != null) box.mcc$cube.compile(pose.last(), buffer, light, overlay, color);
+            if (ModelBox.mcc$drawsItself(box)) ownDraw = true;
+            else if (box.mcc$cube != null) box.mcc$cube.compile(pose.last(), buffer, light, overlay, color);
         }
         if (rescale) pose.popPose();
+        // a box that overrides render (a mod's extruded-texture or custom-shaped box) draws itself through the buffer, as 1.12's
+        // compileDisplayList had every box do; its vertices carry the scale themselves
+        if (ownDraw) {
+            var legacyBuffer = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.getInstance().getBuffer();
+            for (ModelBox box : cubeList) {
+                if (!ModelBox.mcc$drawsItself(box)) continue;
+                try {
+                    box.render(legacyBuffer, scale);
+                } catch (RuntimeException | LinkageError e) {
+                    legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
+                    ModelBox.mcc$failed(box, e);
+                }
+            }
+        }
     }
 
     public ModelRenderer setTextureSize(int textureWidthIn, int textureHeightIn) {

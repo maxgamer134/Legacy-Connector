@@ -360,4 +360,89 @@ class BridgeMethodsTest implements Opcodes {
             LegacyVersion.setBridgedRoots(List.of());
         }
     }
+
+    // ------------------------------------------------------------------ 1.11.2: calls of old signatures on the 1.12.2 shim
+
+    private static final String P12 = "legacyconnector/v1_12_2/net/minecraft/";
+    private static final String STACK12 = P12 + "item/ItemStack";
+    private static final String PLAYER12 = P12 + "entity/player/EntityPlayer";
+    private static final String ENTITY12 = P12 + "entity/Entity";
+    private static final String FLAG12 = P12 + "client/util/ITooltipFlag";
+
+    private static Hierarchy hierarchy1112() {
+        Map<String, ClassInfo> shim = new HashMap<>();
+        ClassInfo stack = cls(STACK12, "java/lang/Object");
+        stack.methods.put("getTooltip(L" + PLAYER12 + ";L" + FLAG12 + ";)Ljava/util/List;", ACC_PUBLIC);
+        ClassInfo entity = cls(ENTITY12, "java/lang/Object");
+        entity.methods.put("getBrightness()F", ACC_PUBLIC);
+        ClassInfo flag = new ClassInfo(FLAG12, "java/lang/Object", List.of(), ACC_PUBLIC | ACC_INTERFACE | ACC_ABSTRACT);
+        for (ClassInfo c : List.of(cls("java/lang/Object", null), stack, entity, cls(PLAYER12, ENTITY12), flag)) shim.put(c.name, c);
+        return new Hierarchy(new ShimIndex(shim), null, Map.of(), LegacyVersion.V1_12_2);
+    }
+
+    @Test
+    void a1112TooltipCallPassesItsBooleanAsATooltipFlag() {
+        Hierarchy h = hierarchy1112();
+        ClassNode user = mod(h, "mod/Tooltip", "java/lang/Object", n -> {
+            MethodNode m = new MethodNode(ACC_PUBLIC, "run", "(L" + STACK12 + ";L" + PLAYER12 + ";)Ljava/util/List;", null, null);
+            m.maxLocals = 3;
+            m.maxStack = 3;
+            m.instructions.add(new VarInsnNode(ALOAD, 1));
+            m.instructions.add(new VarInsnNode(ALOAD, 2));
+            m.instructions.add(new InsnNode(ICONST_1));
+            m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, STACK12, "getTooltip", "(L" + PLAYER12 + ";Z)Ljava/util/List;", false));
+            m.instructions.add(new InsnNode(ARETURN));
+            n.methods.add(m);
+        });
+        assertEquals(1, BridgeMethods.apply(user, h, LegacyVersion.V1_11_2));
+        MethodNode run = user.methods.get(0);
+        assertEquals(List.of(INVOKESTATIC + ":org/kylepitcock/legacyconnector/v1_11_2/bridge/Redirects1112.tooltipFlag(Z)Ljava/lang/Object;",
+                INVOKEVIRTUAL + ":" + STACK12 + ".getTooltip(L" + PLAYER12 + ";L" + FLAG12 + ";)Ljava/util/List;"), ops(run));
+        assertTrue(run.maxLocals >= 5, "the arguments are spilled to fresh locals");
+    }
+
+    @Test
+    void a1112CallOfAParameterTheNewMethodDroppedLeavesItOut() {
+        Hierarchy h = hierarchy1112();
+        ClassNode user = mod(h, "mod/Bright", "java/lang/Object", n -> {
+            MethodNode m = new MethodNode(ACC_PUBLIC, "run", "(L" + ENTITY12 + ";)F", null, null);
+            m.maxLocals = 2;
+            m.maxStack = 2;
+            m.instructions.add(new VarInsnNode(ALOAD, 1));
+            m.instructions.add(new InsnNode(FCONST_1));
+            m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, ENTITY12, "getBrightness", "(F)F", false));
+            m.instructions.add(new InsnNode(FRETURN));
+            n.methods.add(m);
+        });
+        assertEquals(1, BridgeMethods.apply(user, h, LegacyVersion.V1_11_2));
+        MethodNode run = user.methods.get(0);
+        assertEquals(List.of(INVOKEVIRTUAL + ":" + ENTITY12 + ".getBrightness()F"), ops(run));
+        boolean stored = false, reloaded = false;
+        for (AbstractInsnNode i = run.instructions.getFirst(); i != null; i = i.getNext()) {
+            stored |= i.getOpcode() == FSTORE;
+            reloaded |= i.getOpcode() == FLOAD;
+        }
+        assertTrue(stored && !reloaded, "the partial ticks are popped into a spare local and not passed on");
+    }
+
+    @Test
+    void a1112OverrideOfADroppedParameterGetsABridgePassingTheDefault() {
+        Hierarchy h = hierarchy1112();
+        ClassNode mod = mod(h, "mod/Glow", ENTITY12, n -> {
+            MethodNode m = new MethodNode(ACC_PUBLIC, "getBrightness", "(F)F", null, null);
+            m.instructions.add(new InsnNode(FCONST_1));
+            m.instructions.add(new InsnNode(FRETURN));
+            n.methods.add(m);
+        });
+        assertEquals(1, BridgeMethods.apply(mod, h, LegacyVersion.V1_11_2));
+        MethodNode bridge = find(mod, "getBrightness", "()F");
+        assertNotNull(bridge);
+        assertEquals(List.of(INVOKEVIRTUAL + ":mod/Glow.getBrightness(F)F"), ops(bridge));
+        assertEquals(FCONST_0, ((MethodInsnNode) ops2(bridge)).getPrevious().getOpcode());
+    }
+
+    private static AbstractInsnNode ops2(MethodNode m) {
+        for (AbstractInsnNode i = m.instructions.getFirst(); i != null; i = i.getNext()) if (i instanceof MethodInsnNode) return i;
+        return null;
+    }
 }

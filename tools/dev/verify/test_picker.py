@@ -71,6 +71,13 @@ class PickerTest(unittest.TestCase):
                 f.write("# comment\n1.12.2 Botania r1.10-363.jar\n1.12.2 Baubles-1.12-1.5.2.jar\n")
             self.assertEqual(list(picker.parse_suite(path)), [("1.12.2", "Botania r1.10-363.jar"), ("1.12.2", "Baubles-1.12-1.5.2.jar")])
 
+    def test_1165_pack_folder_labels_its_jars(self):
+        with tempfile.TemporaryDirectory() as t:
+            roots = roots_for(t, [("test-mods-1165/atm6", ["Patchouli-1.16.4-53.3.jar"]), ("test-mods-1201", ["Patchouli-1.20.1-84.jar"])])
+            st, path, _ = picker.pick("1.16.5", "Patchouli", roots)
+            self.assertEqual(st, "ok")
+            self.assertTrue(path.endswith("atm6/Patchouli-1.16.4-53.3.jar"), path)
+
     def test_beta_173_is_not_confused_with_a_mod_version(self):
         self.assertIsNone(picker.infer("mowziesmobs-1.7.3.jar"))
         self.assertEqual(picker.infer("Y:/r/test-mods-b173/Aether_1.7.3_v1.01.zip"), "b1.7.3")

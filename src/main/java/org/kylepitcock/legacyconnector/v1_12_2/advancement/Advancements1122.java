@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -249,6 +250,77 @@ public final class Advancements1122 {
         return ids.contains(id);
     }
 
+    private static volatile Map<String, Set<Integer>> namedSubtypes;
+
+    /**
+     * The metadata values the 1.12.2 mods' own advancement and recipe files name for an item ({@code {"item": "mod:name", "data": 3}}), keyed by
+     * the legacy item id as written ({@code mod:name}, lower case). A block subtype no creative tab lists but that the mod's data names is a stack
+     * the mod shows (an advancement icon) or makes, so it needs an item of its own.
+     */
+    public static Set<Integer> namedSubtypes(String itemId) {
+        Map<String, Set<Integer>> named = namedSubtypes;
+        if (named == null) {
+            named = new HashMap<>();
+            for (Path f : dataFiles()) {
+                try {
+                    JsonReader reader = new JsonReader(new StringReader(Files.readString(f, StandardCharsets.UTF_8).replace("\uFEFF", "")));
+                    reader.setLenient(true);
+                    collectNamed(JsonParser.parseReader(reader), named);
+                } catch (IOException | RuntimeException e) {
+                    // a file that does not parse names nothing
+                }
+            }
+            if (!LegacyMods.all().isEmpty()) namedSubtypes = named;
+        }
+        return named.getOrDefault(itemId.toLowerCase(Locale.ROOT), Set.of());
+    }
+
+    /** Adds every {@code {"item": id, "data": n}} of a JSON tree to {@code named}. */
+    static void collectNamed(JsonElement e, Map<String, Set<Integer>> named) {
+        if (e == null) return;
+        if (e.isJsonArray()) {
+            for (JsonElement c : e.getAsJsonArray()) collectNamed(c, named);
+        } else if (e.isJsonObject()) {
+            var o = e.getAsJsonObject();
+            if (o.has("item") && o.get("item").isJsonPrimitive() && o.has("data") && o.get("data").isJsonPrimitive()
+                    && o.get("data").getAsJsonPrimitive().isNumber()) {
+                String id = o.get("item").getAsString().toLowerCase(Locale.ROOT);
+                if (id.indexOf(':') < 0) id = "minecraft:" + id;
+                named.computeIfAbsent(id, k -> new HashSet<>()).add(o.get("data").getAsInt());
+            }
+            for (var c : o.entrySet()) collectNamed(c.getValue(), named);
+        }
+    }
+
+    /** The advancement and recipe files ({@code assets/<ns>/advancements|recipes/**.json}) of the 1.12.2 mod jars. */
+    private static List<Path> dataFiles() {
+        List<Path> out = new ArrayList<>();
+        Set<Object> seen = new HashSet<>();
+        for (LegacyModRecord mod : LegacyMods.all()) {
+            if (!"1.12.2".equals(mod.version) || mod.container == null) continue;
+            var file = mod.container.getModInfo().getOwningFile().getFile();
+            if (!seen.add(file)) continue;
+            try {
+                Path assets = file.findResource("assets");
+                if (assets == null || !Files.isDirectory(assets)) continue;
+                try (Stream<Path> namespaces = Files.list(assets)) {
+                    for (Path nsDir : (Iterable<Path>) namespaces::iterator) {
+                        for (String folder : new String[] {"advancements", "recipes"}) {
+                            Path root = nsDir.resolve(folder);
+                            if (!Files.isDirectory(root)) continue;
+                            try (Stream<Path> walk = Files.walk(root)) {
+                                walk.filter(p -> Files.isRegularFile(p) && p.toString().endsWith(".json")).forEach(out::add);
+                            }
+                        }
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                // a jar that can not be read names nothing
+            }
+        }
+        return out;
+    }
+
     /** Every advancement file of the 1.12.2 mod jars, with its modern id. */
     private static List<Entry> files() {
         List<Entry> out = new ArrayList<>();
@@ -314,8 +386,15 @@ public final class Advancements1122 {
                 continue;
             }
             if (!file.isFile() || !seenJars.add(file.getPath())) continue;
-            try (java.util.jar.JarFile jar = new java.util.jar.JarFile(file)) {
-                var manifest = jar.getManifest();
+            // a class-only translation lists and reads its unchanged files from the installed jar
+            try (java.util.zip.ZipFile jar = org.kylepitcock.legacyconnector.core.TranslatedJars.open(file)) {
+                java.util.zip.ZipEntry manifestEntry = jar.getEntry(java.util.jar.JarFile.MANIFEST_NAME);
+                java.util.jar.Manifest manifest = null;
+                if (manifestEntry != null) {
+                    try (var in = jar.getInputStream(manifestEntry)) {
+                        manifest = new java.util.jar.Manifest(in);
+                    }
+                }
                 if (manifest == null || !"GAMELIBRARY".equals(manifest.getMainAttributes().getValue("FMLModType"))
                         || !"1.12.2".equals(manifest.getMainAttributes().getValue("LegacyConnector-Legacy-Version"))) continue;
                 List<String> names = new ArrayList<>();
@@ -327,29 +406,19 @@ public final class Advancements1122 {
                             && LegacyMods.find(parts[2]) != null) names.add(n);
                 }
                 if (names.isEmpty()) continue;
-                java.nio.file.FileSystem fs = FS_CACHE.computeIfAbsent(file.getPath(), k -> {
-                    try {
-                        return java.nio.file.FileSystems.newFileSystem(file.toPath());
-                    } catch (IOException | RuntimeException e) {
-                        return null;
-                    }
-                });
-                if (fs == null) continue;
                 java.util.Collections.sort(names);
                 for (String n : names) {
                     String[] parts = n.split("/", 5);
                     String name = Ids.normalizePath(parts[4].substring(0, parts[4].length() - ".json".length()));
                     if (name.startsWith("_") || name.contains("/_")) continue;
                     String key = Ids.normalizePath(parts[2]) + ":" + name;
-                    if (out.stream().noneMatch(e -> e.key.equals(key))) out.add(new Entry(key, fs.getPath(n)));
+                    if (out.stream().noneMatch(e -> e.key.equals(key))) out.add(new Entry(key, org.kylepitcock.legacyconnector.core.TranslatedJars.entryPath(file.toPath(), n)));
                 }
             } catch (IOException | RuntimeException e) {
                 LOG.warn("Cannot read the addon advancements of {}: {}", file.getName(), e.toString());
             }
         }
     }
-
-    private static final Map<String, java.nio.file.FileSystem> FS_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Whether the {@code conditions} array of a file holds (only a missing mod fails it; unknown condition types hold). */
     private static boolean conditionsHold(JsonElement conditions) {

@@ -80,7 +80,10 @@ public final class ModelLocationCompat {
     }
 
     public static Map<ResourceLocation, BakedModel> models(ModelEvent.BakingCompleted event) {
-        return new LegacyModelMap(event.getModels());
+        // --- ATM8 client gaps: NeoForge hands out a read-only view; Forge 1.19.2/1.20.1 gave the model manager's own map, which mods added models to
+        // (a cable's dynamic model): the bakery's top-level map is that map (ModelManager.bakedRegistry), so writes reach getModel as they did
+        Map<ModelResourceLocation, BakedModel> live = event.getModelBakery() == null ? null : event.getModelBakery().getBakedTopLevelModels();
+        return new LegacyModelMap(live != null ? live : event.getModels());
     }
 
     /** {@code ModelEvent.RegisterAdditional.register(ResourceLocation)}. */

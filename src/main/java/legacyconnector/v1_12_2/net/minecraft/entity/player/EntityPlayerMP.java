@@ -303,7 +303,10 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
     /** The player's statistics. */
     public legacyconnector.v1_12_2.net.minecraft.stats.StatisticsManagerServer getStatFile() {
         var sp = mcc$serverPlayer();
-        return sp == null ? null : legacyconnector.v1_12_2.net.minecraft.stats.StatisticsManagerServer.mcc$of(sp.getStats());
+        if (sp == null) return null;
+        var stats = legacyconnector.v1_12_2.net.minecraft.stats.StatisticsManagerServer.mcc$of(sp.getStats());
+        if (stats != null) stats.mcc$owner(sp);
+        return stats;
     }
 
     /** The values last sent to the client (1.12's change detection of the player list); -99999999 forces the first send. */

@@ -79,7 +79,16 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         } catch (RuntimeException | LinkageError e) {
             game = null;
         }
-        if (game != registry) return new ForgeRegistryWrapper<>(registry);
+        if (game != registry) {
+            // the stand-in of a 1.19.2 world generation registry (its RegisterEvent): Forge's ForgeRegistries.BIOMES handle, which registers into the
+            // stand-in while no world exists
+            if (game == null && org.kylepitcock.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.isStandIn(registry)) {
+                seed();
+                ForgeRegistryWrapper<?> constant = HANDLES.get(key);
+                if (constant != null && constant.fixed == null) return (ForgeRegistryWrapper<V>) constant;
+            }
+            return new ForgeRegistryWrapper<>(registry);
+        }
         seed();
         ForgeRegistryWrapper<?> handle = HANDLES.computeIfAbsent(key, k -> new ForgeRegistryWrapper<>(registry));
         // a constant built on the key answers from the game registry of that key, which is this one; a stale fixed handle (never expected) is replaced
@@ -145,11 +154,27 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         }
     }
 
+    /** The registries whose RegisterEvent went out: an entry registered into one of them later cannot wait for it ({@link #deferIfPending}). */
+    private static final java.util.Set<ResourceKey<? extends Registry<?>>> PASSED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * {@link #defer}, unless the RegisterEvent of {@code registry} already went out: false then, and the caller registers the entry late itself (it
+     * would wait for that event for good). Checked and queued under one lock, so an event that goes out meanwhile still writes the entry.
+     */
+    public static boolean deferIfPending(ResourceKey<? extends Registry<?>> registry, ResourceLocation id, Object value) {
+        synchronized (ForgeRegistry.DEFERRED) {
+            if (PASSED.contains(registry)) return false;
+            defer(registry, id, value);
+            return true;
+        }
+    }
+
     /** Writes the entries a mod registered directly while its registry was frozen (called from the RegisterEvent of that registry). */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void flushDeferred(net.neoforged.neoforge.registries.RegisterEvent event) {
         java.util.List<Object[]> list;
         synchronized (DEFERRED) {
+            PASSED.add(event.getRegistryKey());
             list = DEFERRED.remove(event.getRegistryKey());
         }
         if (list == null) return;
@@ -211,7 +236,8 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
 
         @Override
         public TagKey<V> createTagKey(ResourceLocation location) {
-            return TagKey.create(key, location);
+            // forge:x names the c:x tag the loader moved the data to
+            return TagKey.create(key, org.kylepitcock.legacyconnector.v1_20_1.migrate.ConventionTags1201.map(location));
         }
 
         @Override
@@ -256,6 +282,13 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         @Override
         public boolean isEmpty() {
             return values().findAny().isEmpty();
+        }
+
+        /** Forge's tag was bound once the loaded tags named it: the registry knows the tag (empty or not). */
+        @Override
+        public boolean isBound() {
+            Registry<V> r = registryOrNull();
+            return r != null && r.getTag(tag).isPresent();
         }
 
         @Override

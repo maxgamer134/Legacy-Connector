@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tiny hand-written samples of the Forge 1.20.1 formats (shaped like real corpus files), converted to what NeoForge 1.21.1 reads. */
@@ -25,6 +26,16 @@ class DataConverter1201Test {
 
     private static void same(String expected, JsonElement actual) {
         assertEquals(JsonParser.parseString(expected), actual);
+    }
+
+    /** Occultism: data/minecraft/loot_tables/empty.json. 1.20.1 kept the built-in empty table over it; 1.21.1 would register the id twice. */
+    @Test
+    void aPacksOwnMinecraftEmptyLootTableIsDropped() {
+        DataConverter1201.Stats stats = new DataConverter1201.Stats();
+        byte[] json = "{\"type\":\"minecraft:empty\",\"pools\":[]}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(DataConverter1201.convert("data/minecraft/loot_tables/empty.json", json, stats).isEmpty());
+        assertEquals(1, stats.total());
+        assertEquals(1, DataConverter1201.convert("data/m/loot_tables/empty.json", json, new DataConverter1201.Stats()).size(), "a mod's own empty table stays");
     }
 
     @Test
@@ -53,6 +64,19 @@ class DataConverter1201Test {
         assertEquals("m:b", out.getAsJsonObject().getAsJsonObject("gog").getAsJsonObject("result").get("id").getAsString());
     }
 
+    /** Botania's water rod: a key of the mod's own fuzzy NBT type keeps its "nbt" (the mod's serializer reads it); a plain item key loses it. */
+    @Test
+    void aModIngredientTypeKeepsItsNbt() {
+        JsonElement out = one("data/m/recipes/rod.json", """
+                {"type":"minecraft:crafting_shaped","pattern":["B","T"],
+                 "key":{"B":{"type":"m:fuzzy_nbt","item":"minecraft:potion","nbt":"{Potion:\\"minecraft:water\\"}"},
+                        "T":{"item":"minecraft:stick","nbt":"{a:1b}"}},"result":{"item":"m:rod"}}
+                """, "data/m/recipe/rod.json");
+        JsonObject key = out.getAsJsonObject().getAsJsonObject("key");
+        assertEquals("{Potion:\"minecraft:water\"}", key.getAsJsonObject("B").get("nbt").getAsString());
+        assertFalse(key.getAsJsonObject("T").has("nbt"));
+    }
+
     @Test
     void pathsBecomeSingular() {
         assertEquals("data/m/recipe/a.json", DataConverter1201.mapPath("data/m/recipes/a.json"));
@@ -72,6 +96,31 @@ class DataConverter1201Test {
                 one("assets/m/models/block/x.json",
                         "{\"parent\":\"minecraft:block/cross\",\"textures\":{\"cross\":\"minecraft:block/grass\",\"p\":\"block/grass\",\"own\":\"m:block/grass\",\"r\":\"#cross\"}}",
                         "assets/m/models/block/x.json"));
+    }
+
+    /** Shaped like a jar model with a solid cork and a translucent glass layer: Forge's multi-layer loader becomes NeoForge's composite. */
+    @Test
+    void multiLayerModelBecomesCompositeWithRenderTypes() {
+        same("{\"parent\":\"m:block/jar\",\"loader\":\"neoforge:composite\",\"textures\":{\"particle\":\"m:blocks/side\"},"
+                        + "\"children\":{\"solid\":{\"parent\":\"m:block/cork\",\"render_type\":\"minecraft:solid\"},"
+                        + "\"translucent\":{\"parent\":\"m:block/glass\",\"textures\":{\"0\":\"m:blocks/side\"},\"render_type\":\"minecraft:translucent\"}}}",
+                one("assets/m/models/block/jar_tinted.json",
+                        "{\"parent\":\"m:block/jar\",\"loader\":\"forge:multi-layer\",\"layers\":{\"solid\":{\"parent\":\"m:block/cork\"},"
+                                + "\"translucent\":{\"parent\":\"m:block/glass\",\"textures\":{\"0\":\"m:blocks/side\"}}},\"textures\":{\"particle\":\"m:blocks/side\"}}",
+                        "assets/m/models/block/jar_tinted.json"));
+    }
+
+    /** A loot table guarded by a library's top-level global_conditions (mod_loaded of another mod) is guarded by NeoForge's conditions instead. */
+    @Test
+    void globalConditionsBecomeNeoForgeConditions() {
+        JsonObject out = one("data/m/loot_tables/blocks/x.json",
+                "{\"global_conditions\":[{\"modid\":\"other\",\"type\":\"forge:mod_loaded\"}],\"type\":\"minecraft:block\",\"pools\":[]}",
+                "data/m/loot_table/blocks/x.json").getAsJsonObject();
+        assertFalse(out.has("global_conditions"));
+        JsonArray conds = out.getAsJsonArray("neoforge:conditions");
+        assertEquals(1, conds.size());
+        assertEquals("neoforge:mod_loaded", conds.get(0).getAsJsonObject().get("type").getAsString());
+        assertEquals("other", conds.get(0).getAsJsonObject().get("modid").getAsString());
     }
 
     @Test
@@ -112,6 +161,22 @@ class DataConverter1201Test {
                  "result":{"id":"m:thing","count":2},"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"x"}]}""", r);
     }
 
+    /**
+     * A recipe a mod's own pack serves that is already in 1.21.1's shape (the layer's vanilla recipe builders write their results that way at run time)
+     * passes through unchanged.
+     */
+    @Test
+    void aRecipeAlreadyInTheNewShapeIsLeftAlone() {
+        String shaped = """
+                {"type":"minecraft:crafting_shaped","category":"building","key":{"#":{"item":"minecraft:oak_planks"}},"pattern":["#  ","## ","###"],
+                 "result":{"count":4,"id":"minecraft:oak_stairs"},"show_notification":true}""";
+        same(shaped, one("data/m/recipes/stairs.json", shaped, "data/m/recipe/stairs.json"));
+        String blasting = """
+                {"type":"minecraft:blasting","category":"misc","cookingtime":100,"experience":0.15,"ingredient":{"item":"minecraft:oak_log"},
+                 "result":{"count":1,"id":"minecraft:charcoal"}}""";
+        same(blasting, one("data/m/recipes/charcoal.json", blasting, "data/m/recipe/charcoal.json"));
+    }
+
     @Test
     void smeltingAndStonecuttingResults() {
         same("{\"type\":\"minecraft:smelting\",\"ingredient\":{\"item\":\"a:b\"},\"result\":{\"id\":\"c:d\"}}",
@@ -132,6 +197,33 @@ class DataConverter1201Test {
 
     @Test
     void patchouliGuideKeepsItsBookIdAndExistingConditions() {
+        var before = DataConverter1201.nativeBuild;
+        DataConverter1201.nativeBuild = "patchouli"::equals;
+        try {
+            patchouliGuideAsComponent();
+        } finally {
+            DataConverter1201.nativeBuild = before;
+        }
+    }
+
+    @Test
+    void patchouliGuideStaysCustomDataWhenTheLegacyBuildIsHosted() {
+        var before = DataConverter1201.nativeBuild;
+        DataConverter1201.nativeBuild = id -> false;
+        try {
+            same("""
+                    {"type":"minecraft:crafting_shapeless","ingredients":[{"item":"minecraft:book"}],
+                     "result":{"id":"patchouli:guide_book","components":{"minecraft:custom_data":"{\\"patchouli:book\\":\\"m:guide\\"}"}},
+                     "neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"patchouli"}]}""",
+                    one("data/m/recipes/guide.json", """
+                            {"type":"minecraft:crafting_shapeless","ingredients":[{"item":"minecraft:book"}],
+                             "result":{"item":"patchouli:guide_book","nbt":{"patchouli:book":"m:guide"}}}""", "data/m/recipe/guide.json"));
+        } finally {
+            DataConverter1201.nativeBuild = before;
+        }
+    }
+
+    private static void patchouliGuideAsComponent() {
         same("""
                 {"type":"minecraft:crafting_shapeless","ingredients":[{"item":"minecraft:book"}],
                  "result":{"id":"patchouli:guide_book","components":{"patchouli:book":"m:guide"}},
@@ -326,6 +418,38 @@ class DataConverter1201Test {
     }
 
     @Test
+    void setContentsWithoutATypeGetsTheContainerComponent() {
+        String s = one("data/m/loot_tables/blocks/b.json", "{\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"m:b\","
+                + "\"functions\":[{\"function\":\"minecraft:set_contents\",\"entries\":[{\"type\":\"minecraft:dynamic\",\"name\":\"minecraft:contents\"}]}]}]}]}",
+                "data/m/loot_table/blocks/b.json").toString();
+        assertTrue(s.contains("\"component\":\"minecraft:container\""), s);
+    }
+
+    @Test
+    void setLootTableWithoutATypeGetsTheChest() {
+        String s = one("data/m/loot_tables/chests/c.json", "{\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:chest\","
+                + "\"functions\":[{\"function\":\"minecraft:set_loot_table\",\"name\":\"minecraft:chests/end_city_treasure\"}]}]}]}",
+                "data/m/loot_table/chests/c.json").toString();
+        assertTrue(s.contains("\"type\":\"minecraft:chest\"") && s.contains("\"name\":\"minecraft:chests/end_city_treasure\""), s);
+    }
+
+    @Test
+    void lootModifierWithoutATypeNamesItsOwnId() {
+        String s = one("data/m/loot_modifiers/fiery_pick.json", "{\"conditions\":[]}", "data/m/loot_modifiers/fiery_pick.json").toString();
+        assertTrue(s.contains("\"type\":\"m:fiery_pick\""), s);
+    }
+
+    @Test
+    void oldDimensionTypeGetsHeightAndATagInfiniburn() {
+        JsonObject o = one("data/m/dimension_type/d.json", "{\"logical_height\":128,\"infiniburn\":\"minecraft:infiniburn_overworld\"}", "data/m/dimension_type/d.json")
+                .getAsJsonObject();
+        assertEquals(0, o.get("min_y").getAsInt());
+        assertEquals(256, o.get("height").getAsInt());
+        assertEquals(128, o.get("logical_height").getAsInt());
+        assertEquals("#minecraft:infiniburn_overworld", o.get("infiniburn").getAsString());
+    }
+
+    @Test
     void lenientJsonIsAccepted() {
         JsonElement r = one("data/m/recipes/l.json", "{\"type\":\"minecraft:smelting\", // comment\n \"ingredient\":{\"item\":\"a:b\"},\"result\":\"c:d\"}", "data/m/recipe/l.json");
         assertEquals("c:d", r.getAsJsonObject().getAsJsonObject("result").get("id").getAsString());
@@ -376,6 +500,26 @@ class DataConverter1201Test {
         same("""
                 {"attribute":"minecraft:generic.step_height","other":{"attribute":"minecraft:generic.gravity"},
                  "swim":{"attribute":"neoforge:swim_speed"},"legacy":"minecraft:short_grass"}
+                """, r);
+    }
+
+    @Test
+    void forge1192ReachAttributeIdsAreMigrated() {
+        JsonElement r = one("data/m/affixes/lengthy.json", """
+                {"type":"m:attribute","attribute":"forge:reach_distance","other":{"attribute":"forge:attack_range"}}
+                """, "data/m/affixes/lengthy.json");
+        same("""
+                {"type":"m:attribute","attribute":"minecraft:player.block_interaction_range","other":{"attribute":"minecraft:player.entity_interaction_range"}}
+                """, r);
+    }
+
+    @Test
+    void forgeAttributeIdsAsMapKeysAreMigrated() {
+        JsonElement r = one("data/m/m/spell_properties/a.json", """
+                {"attributes":{"forge:reach_distance":[{"amount":5.0,"operation":"addition"}],"m:own":[]}}
+                """, "data/m/m/spell_properties/a.json");
+        same("""
+                {"attributes":{"minecraft:player.block_interaction_range":[{"amount":5.0,"operation":"addition"}],"m:own":[]}}
                 """, r);
     }
 
@@ -516,6 +660,54 @@ class DataConverter1201Test {
                 {"type":"create:mechanical_crafting","pattern":["A","B"],"key":{"A":{"item":"minecraft:stick"},"B":{"item":"m:x"}},"result":{"item":"m:match","count":4}}""", "data/m/recipe/mc.json").getAsJsonObject();
         assertTrue(o.get("accept_mirrored").getAsBoolean());
         same("{\"id\":\"m:match\",\"count\":4}", o.get("result"));
+    }
+
+    // ---- the original of a reshaped recipe of a mod's type, for a hosted legacy serializer (DataConverter1201.ORIGINAL_KEY) ------------
+
+    @Test
+    void reshapedModRecipeKeepsItsOriginalForAHostedSerializer() {
+        JsonObject o = one("data/m/recipes/cut.json", """
+                {"type":"create:cutting","conditions":[{"type":"forge:mod_loaded","modid":"m"}],"ingredients":[{"tag":"forge:ingots/iron"}],
+                 "processingTime":50,"results":[{"item":"m:out"}]}""", "data/m/recipe/cut.json").getAsJsonObject();
+        same("{\"id\":\"m:out\"}", o.getAsJsonArray("results").get(0));
+        JsonObject original = o.getAsJsonObject(DataConverter1201.ORIGINAL_KEY);
+        // the hosted mod's own shape, with the same value mappings (tags) and without the conditions the recipe itself carries
+        same("""
+                {"type":"create:cutting","ingredients":[{"tag":"c:ingots/iron"}],"processingTime":50,"results":[{"item":"m:out"}]}""", original);
+        assertTrue(o.has("neoforge:conditions"));
+    }
+
+    @Test
+    void sequencedAssemblyAndModShapedWrapperKeepTheirOriginal() {
+        JsonObject seq = one("data/m/recipes/seq.json", """
+                {"type":"create:sequenced_assembly","ingredient":{"item":"m:a"},"transitionalItem":{"item":"m:t"},"loops":1,
+                 "results":[{"item":"m:b"}],"sequence":[{"type":"create:pressing","ingredients":[{"item":"m:t"}],"results":[{"item":"m:t"}]}]}""",
+                "data/m/recipe/seq.json").getAsJsonObject();
+        assertTrue(seq.has("transitional_item"));
+        same("{\"item\":\"m:t\"}", seq.getAsJsonObject(DataConverter1201.ORIGINAL_KEY).get("transitionalItem"));
+        JsonObject shaped = one("data/m/recipes/s.json", """
+                {"type":"m:special_shaped","pattern":["A"],"key":{"A":{"item":"m:a"}},"result":{"item":"m:b","count":2}}""", "data/m/recipe/s.json").getAsJsonObject();
+        same("{\"id\":\"m:b\",\"count\":2}", shaped.get("result"));
+        same("{\"item\":\"m:b\",\"count\":2}", shaped.getAsJsonObject(DataConverter1201.ORIGINAL_KEY).get("result"));
+    }
+
+    @Test
+    void modSingleItemRecipeGetsTheStonecuttingResult() {
+        JsonObject o = one("data/m/recipes/w.json", """
+                {"type":"m:woodcutting","ingredient":{"tag":"minecraft:oak_logs"},"result":"minecraft:oak_stairs","count":2}""", "data/m/recipe/w.json").getAsJsonObject();
+        same("{\"id\":\"minecraft:oak_stairs\",\"count\":2}", o.get("result"));
+        assertFalse(o.has("count"));
+        same("\"minecraft:oak_stairs\"", o.getAsJsonObject(DataConverter1201.ORIGINAL_KEY).get("result"));
+    }
+
+    @Test
+    void vanillaAndUnchangedModRecipesKeepNoOriginal() {
+        JsonObject vanilla = one("data/m/recipes/v.json", """
+                {"type":"minecraft:crafting_shaped","pattern":["A"],"key":{"A":{"item":"m:a"}},"result":{"item":"m:b"}}""", "data/m/recipe/v.json").getAsJsonObject();
+        assertFalse(vanilla.has(DataConverter1201.ORIGINAL_KEY));
+        JsonObject own = one("data/m/recipes/o.json", """
+                {"type":"m:own","input":"m:a","output":"m:b","time":20}""", "data/m/recipe/o.json").getAsJsonObject();
+        assertFalse(own.has(DataConverter1201.ORIGINAL_KEY));
     }
 
     // ---- structured item NBT to data components (ItemComponents1201), entity targets, convention tags --------------------------------
@@ -881,16 +1073,5 @@ class DataConverter1201Test {
 
         byte[] clean = "{\"pack\":{\"pack_format\":15,\"description\":\"plain\"}}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         org.junit.jupiter.api.Assertions.assertSame(clean, DataConverter1201.packDescription(clean), "an unchanged pack keeps its bytes");
-    }
-    @Test
-    void aPacksEmptyLootTableIsDropped() {
-        DataConverter1201.Stats stats = new DataConverter1201.Stats();
-        java.util.Map<String, byte[]> in = new java.util.LinkedHashMap<>();
-        in.put("data/minecraft/loot_tables/empty.json", "{\"type\":\"minecraft:empty\",\"pools\":[]}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        in.put("data/minecraft/loot_tables/chests/x.json", "{\"pools\":[]}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        java.util.Map<String, byte[]> out = DataConverter1201.convertAll(in, stats);
-        org.junit.jupiter.api.Assertions.assertFalse(out.containsKey("data/minecraft/loot_table/empty.json"));
-        org.junit.jupiter.api.Assertions.assertTrue(out.containsKey("data/minecraft/loot_table/chests/x.json"));
-        org.junit.jupiter.api.Assertions.assertTrue(stats.toString().contains("empty_loot_table_dropped"));
     }
 }

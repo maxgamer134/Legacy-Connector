@@ -2,7 +2,7 @@
 
 // Fixed-function stand-in for legacy (1.7.10 / 1.12.2) geometry whose GL state the modern render types cannot express: the alpha test
 // with any comparison and reference (or none), and GL fog (none, the frame's fog, or the legacy code's own linear / exp / exp2 fog by
-// eye depth), and projective texture coordinates divided per fragment. Texture, vertex colour, overlay and lightmap combine as in the vanilla entity shaders. See LegacyFixedFunction.
+// eye depth), projective texture coordinates divided per fragment, and user clip planes. Texture, vertex colour, overlay and lightmap combine as in the vanilla entity shaders. See LegacyFixedFunction.
 
 #moj_import <fog.glsl>
 
@@ -23,6 +23,9 @@ in vec4 vertexColor;
 in vec4 lightMapColor;
 in vec4 overlayColor;
 in vec4 texProj;
+// signed distances to the legacy clip planes (glClipPlane): GL dropped what lies on the negative side
+in vec4 clipA;
+in vec2 clipB;
 
 out vec4 fragColor;
 
@@ -40,6 +43,7 @@ bool alphaPasses(float a) {
 }
 
 void main() {
+    if (any(lessThan(clipA, vec4(0.0))) || any(lessThan(clipB, vec2(0.0)))) discard;
     vec4 color = vertexColor * ColorModulator;
     if (LegacyAlpha.z > 0.5) color *= texture(Sampler0, texProj.xy / texProj.w);
     color.rgb = mix(overlayColor.rgb, color.rgb, overlayColor.a);

@@ -63,9 +63,6 @@ net/minecraftforge/client/event/ClientPlayerNetworkEvent$LoggedOutEvent	net/mine
 net/minecraftforge/client/event/ClientPlayerNetworkEvent$RespawnEvent	net/minecraftforge/client/event/ClientPlayerNetworkEvent$Clone	hand
 net/minecraftforge/client/event/sound/SoundLoadEvent	net/minecraftforge/client/event/sound/SoundEngineLoadEvent	hand
 net/minecraftforge/client/event/ModelBakeEvent	net/minecraftforge/client/event/ModelEvent$BakingCompleted	hand
-net/minecraftforge/client/event/RenderGameOverlayEvent$Text	net/minecraftforge/client/event/CustomizeGuiOverlayEvent$DebugText	hand
-net/minecraftforge/client/event/RenderGameOverlayEvent$Chat	net/minecraftforge/client/event/CustomizeGuiOverlayEvent$Chat	hand
-net/minecraftforge/client/event/RenderGameOverlayEvent$BossInfo	net/minecraftforge/client/event/CustomizeGuiOverlayEvent$BossEventProgress	hand
 net/minecraftforge/client/ConfigGuiHandler	net/minecraftforge/client/ConfigScreenHandler	hand
 net/minecraftforge/client/ConfigGuiHandler$ConfigGuiFactory	net/minecraftforge/client/ConfigScreenHandler$ConfigScreenFactory	hand
 net/minecraftforge/client/gui/GuiUtils	net/minecraftforge/client/gui/ScreenUtils	hand
@@ -159,6 +156,9 @@ net/minecraftforge/fluids/FluidAttributes$Builder	org/kylepitcock/legacyconnecto
 net/minecraftforge/fluids/FluidAttributes$Water	org/kylepitcock/legacyconnector/v1_18_2/fluids/FluidAttributes1182$Water	hand
 # Forge 40 biome hooks (Forge 41 replaced them with biome modifiers and tags): posted from a biome modifier of the layer, answered by biome tags
 net/minecraftforge/event/world/BiomeLoadingEvent	org/kylepitcock/legacyconnector/v1_18_2/world/BiomeLoading1182	hand
+# Forge 1.16-1.18's biome generation builder extended the game's BiomeGenerationSettings.Builder (mods pass it as one); NeoForge's extends only the
+# plain builder: a layer Builder that adds to the modifier's builder
+net/minecraftforge/common/world/BiomeGenerationSettingsBuilder	org/kylepitcock/legacyconnector/v1_18_2/world/GenerationSettingsBuilder1182	hand
 net/minecraftforge/common/BiomeDictionary	org/kylepitcock/legacyconnector/v1_18_2/world/BiomeDictionary1182	hand
 net/minecraftforge/common/BiomeDictionary$Type	org/kylepitcock/legacyconnector/v1_18_2/world/BiomeDictionary1182$Type	hand
 # Forge 40 loot modifier serializers (JSON read/write; Forge 43 made them codecs): registered as the codec of a layer class
@@ -184,6 +184,7 @@ net/minecraftforge/client/model/ModelLoaderRegistry	org/kylepitcock/legacyconnec
 net/minecraftforge/client/model/IModelLoader	org/kylepitcock/legacyconnector/v1_18_2/client/model/IModelLoader1182	hand
 net/minecraftforge/client/model/IModelConfiguration	org/kylepitcock/legacyconnector/v1_18_2/client/model/IModelConfiguration1182	hand
 net/minecraftforge/client/model/geometry/IModelGeometry	org/kylepitcock/legacyconnector/v1_18_2/client/model/IModelGeometry1182	hand
+net/minecraftforge/client/model/geometry/ISimpleModelGeometry	org/kylepitcock/legacyconnector/v1_18_2/client/model/ISimpleModelGeometry1182	hand
 net/minecraftforge/client/model/geometry/IModelGeometryPart	org/kylepitcock/legacyconnector/v1_18_2/client/model/IModelGeometryPart1182	hand
 net/minecraftforge/client/model/ModelLoaderRegistry$ExpandedBlockModelDeserializer	net/minecraftforge/client/model/ExtendedBlockModelDeserializer	hand
 # Forge 41 renamed the path resource pack

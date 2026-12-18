@@ -57,6 +57,8 @@ public final class LegacyMaterial1192 {
     public static final LegacyMaterial1192 BARRIER = new Builder(MapColor.NONE).notPushable().build("BARRIER");
     public static final LegacyMaterial1192 PISTON = new Builder(MapColor.STONE).notPushable().build("PISTON");
     public static final LegacyMaterial1192 MOSS = new Builder(MapColor.PLANT).destroyOnPush().build("MOSS");
+    /** 1.16's coral material (1.17 replaced it with MOSS, same properties). */
+    public static final LegacyMaterial1192 CORAL = new Builder(MapColor.PLANT).destroyOnPush().build("CORAL");
     public static final LegacyMaterial1192 VEGETABLE = new Builder(MapColor.PLANT).destroyOnPush().build("VEGETABLE");
     public static final LegacyMaterial1192 EGG = new Builder(MapColor.PLANT).destroyOnPush().build("EGG");
     public static final LegacyMaterial1192 CAKE = new Builder(MapColor.NONE).destroyOnPush().build("CAKE");

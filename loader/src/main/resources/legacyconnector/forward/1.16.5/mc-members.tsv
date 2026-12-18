@@ -96,3 +96,19 @@ net/minecraft/world/level/pathfinder/WalkNodeEvaluator	getLandNode	(IIIIDLnet/mi
 net/minecraft/world/level/saveddata/maps/MapItemSavedData	setDirty	(II)V	setColorsDirty	gen
 net/minecraft/world/level/saveddata/maps/MapItemSavedData$HoldingPlayer	markDirty	(II)V	markColorsDirty	gen
 net/minecraft/world/level/storage/loot/GsonAdapterFactory$Builder	withDefaultSerializer	(Lnet/minecraft/world/level/storage/loot/SerializerType;Lnet/minecraft/world/level/storage/loot/GsonAdapterFactory$DefaultSerializer;)Lnet/minecraft/world/level/storage/loot/GsonAdapterFactory$Builder;	withInlineSerializer	gen
+# structure box corners (1.17: minX ... maxZ, opened by the layer's access transformer)
+net/minecraft/world/level/levelgen/structure/BoundingBox	x0	:I	minX	hand
+net/minecraft/world/level/levelgen/structure/BoundingBox	y0	:I	minY	hand
+net/minecraft/world/level/levelgen/structure/BoundingBox	z0	:I	minZ	hand
+net/minecraft/world/level/levelgen/structure/BoundingBox	x1	:I	maxX	hand
+net/minecraft/world/level/levelgen/structure/BoundingBox	y1	:I	maxY	hand
+net/minecraft/world/level/levelgen/structure/BoundingBox	z1	:I	maxZ	hand
+# rendering and client, round 3 (session mc1165-render, 2026-12-17): Forge 36's KeyBinding.getKeyModifierDefault is NeoForge's getDefaultKeyModifier
+net/minecraft/client/KeyMapping	getKeyModifierDefault	()Lnet/neoforged/neoforge/client/settings/KeyModifier;	getDefaultKeyModifier	hand
+# world generation data round 3 (2026-12-17): 1.16's tree leaves provider is 1.17's foliage provider
+net/minecraft/world/level/levelgen/feature/configurations/TreeConfiguration	leavesProvider	:Lnet/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProvider;	foliageProvider	hand
+# level, chunk and server round 3 (2026-12-17): 1.16's util IntRange getters (UniformInt)
+net/minecraft/util/valueproviders/UniformInt	getMinInclusive	()I	getMinValue	hand
+net/minecraft/util/valueproviders/UniformInt	getMaxInclusive	()I	getMaxValue	hand
+# level, chunk and server round 4 (2026-12-17): 1.16 Properties.materialColor read by mods is the game's mapColor
+net/minecraft/world/level/block/state/BlockBehaviour$Properties	materialColor	:Ljava/util/function/Function;	mapColor	hand

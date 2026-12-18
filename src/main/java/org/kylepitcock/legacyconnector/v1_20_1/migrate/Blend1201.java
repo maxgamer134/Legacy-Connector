@@ -16,9 +16,13 @@ import net.minecraft.util.GsonHelper;
  * ({@code Shaders1201}); the shader reads it when made and applies it on bind ({@code ShaderInstanceBlend1201Mixin}). Native shaders have no such
  * key and are untouched.
  *
- * <p>One deliberate difference from 1.20.1: there every shader without an entry applied the default (blending off) on bind, cached in a static
- * that render types bypassed, so blending could switch off under a translucent render type drawn after a blending shader. Here a shader without
- * the entry leaves blending to its render type, and a shader with one applies it on every bind (no cache that render types could leave stale).</p>
+ * <p>1.20.1 (and 1.19.2) applied a shader's blend through {@code BlendMode.apply}, which does nothing when the mode equals the last one applied and
+ * records a new last mode only when the opacity changes. Every vanilla core shader of those versions declared the same mode (add, srcalpha,
+ * 1-srcalpha), so a mod shader declaring that mode too changed nothing on bind and the blend function its caller had set stayed (the GUI
+ * vignette's zero/one-minus-src-colour, for one). {@link #bind} keeps that cache: a native shader's bind counts as that vanilla mode.</p>
+ *
+ * <p>One deliberate difference from 1.20.1: there a vanilla shader's bind after a mod shader with another mode applied the vanilla mode (or
+ * switched blending off after an opaque one). Here a native shader leaves blending to its render type and only updates the cache.</p>
  */
 public final class Blend1201 {
     /** The definition key the loader copies a 1.20.1 core shader's blend object to (same as {@code Shaders1201.BLEND_KEY}). */
@@ -26,6 +30,41 @@ public final class Blend1201 {
     private static final int ADD = 32774, ONE = 1, ZERO = 0;
 
     private Blend1201() {}
+
+    /** The blend entry of every 1.20.1 and 1.19.2 vanilla core shader: add, srcalpha, 1-srcalpha. */
+    public static final Mode VANILLA = new Mode(false, false, 770, 771, ONE, ZERO, ADD);
+
+    /** 1.20.1's {@code BlendMode.lastApplied}. Render thread. */
+    private static Mode lastApplied = VANILLA;
+
+    /**
+     * A shader was bound ({@code ShaderInstance.apply}): {@code mode} is its 1.20.1 blend entry, or null for a native shader (the vanilla mode,
+     * cache only). Applies the mode as 1.20.1's cached {@code BlendMode.apply} would have. Render thread.
+     */
+    public static void bind(Mode mode) {
+        Mode m = mode != null ? mode : VANILLA;
+        if (m.equals(lastApplied)) return;
+        boolean opacityChanged = lastApplied == null || m.opaque() != lastApplied.opaque();
+        if (opacityChanged) lastApplied = m;
+        if (mode == null) return;
+        if (opacityChanged && m.opaque()) {
+            RenderSystem.disableBlend();
+            return;
+        }
+        if (opacityChanged) RenderSystem.enableBlend();
+        RenderSystem.blendEquation(m.func());
+        if (m.separate()) RenderSystem.blendFuncSeparate(m.srcColor(), m.dstColor(), m.srcAlpha(), m.dstAlpha());
+        else RenderSystem.blendFunc(m.srcColor(), m.dstColor());
+    }
+
+    /** The cached last mode, for tests. */
+    static Mode lastApplied() {
+        return lastApplied;
+    }
+
+    static void resetForTest() {
+        lastApplied = VANILLA;
+    }
 
     /** Implemented by ShaderInstance (mixin): the 1.20.1 blend state of the shader, or null for one without. */
     public interface Holder {

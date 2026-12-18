@@ -21,6 +21,9 @@ public class RegistryBuilder<T> {
     private final List<IForgeRegistry.AddCallback<T>> add = new ArrayList<>();
     private final List<IForgeRegistry.ClearCallback<T>> clear = new ArrayList<>();
     private final List<IForgeRegistry.BakeCallback<T>> bake = new ArrayList<>();
+    /** Forge's create callbacks: NeoForge has none, so they run once when the registry is declared ({@link #mcc$runCreate}). */
+    private final List<IForgeRegistry.CreateCallback<T>> create = new ArrayList<>();
+    private boolean created;
 
     /** {@code RegistryBuilder.of()}: a builder without a name yet (a {@code DeferredRegister.makeRegistry} supplies the key). */
     public static <T> RegistryBuilder<T> of() {
@@ -38,7 +41,15 @@ public class RegistryBuilder<T> {
     }
 
     public RegistryBuilder<T> setType(Class<T> type) {
+        this.entryType = type;
         return this;
+    }
+
+    /** Forge 1.16-1.18's entry type ({@code setType}); 1.16 object holders without a registry name find the registry by it. */
+    private Class<?> entryType;
+
+    public Class<?> mcc$type() {
+        return entryType;
     }
 
     public RegistryBuilder<T> setIDRange(int min, int max) {
@@ -81,6 +92,14 @@ public class RegistryBuilder<T> {
         return this;
     }
 
+    /**
+     * Forge 36's {@code tagFolder(folder)}: tags of a mod's own registry read from {@code tags/<folder>}. A NeoForge registry has tags under its own
+     * name ({@code tags/<namespace>/<path>}), so the folder is not kept: such tags are not read unless the folder matches.
+     */
+    public RegistryBuilder<T> tagFolder(String folder) {
+        return this;
+    }
+
     public RegistryBuilder<T> add(IForgeRegistry.AddCallback<T> cb) {
         add.add(cb);
         return this;
@@ -97,6 +116,7 @@ public class RegistryBuilder<T> {
     }
 
     public RegistryBuilder<T> add(IForgeRegistry.CreateCallback<T> cb) {
+        create.add(cb);
         return this;
     }
 
@@ -166,6 +186,18 @@ public class RegistryBuilder<T> {
 
     public ResourceLocation mcc$name() {
         return registryName;
+    }
+
+    /**
+     * Runs the create callbacks once, on the registry's handle. Forge ran them when it made the registry. Mods use them to keep side maps
+     * ({@link IForgeRegistryInternal#setSlaveMap}), which are stored by registry key, so the handle needs no live registry yet.
+     * That covers data pack registries too, which have no static registry here.
+     */
+    public synchronized void mcc$runCreate(ResourceKey<? extends net.minecraft.core.Registry<T>> key) {
+        if (created || key == null) return;
+        created = true;
+        ForgeRegistryWrapper<T> handle = new ForgeRegistryWrapper<>(key);
+        for (var cb : create) cb.onCreate(handle, RegistryManager.ACTIVE);
     }
 
     /** The NeoForge builder with this builder's settings. */

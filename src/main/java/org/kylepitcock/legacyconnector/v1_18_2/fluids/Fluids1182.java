@@ -83,9 +83,9 @@ public final class Fluids1182 {
         } catch (NullPointerException unbound) {
             // NeoForge binds the vanilla fluids' types at the fluid type event, after blocks; Forge 40 had their attributes at block construction
             // (Mekanism's light level of a block state reads the empty fluid's luminosity there). Not cached: later calls get the real type.
+            // Any other fluid read then (a light level function over fluid states) gets the defaults, which is what Forge 36's empty fluid answered.
             FluidType early = earlyVanillaType(fluid);
-            if (early == null) throw unbound;
-            return new FluidAttributes1182.Foreign(fluid, early);
+            return new FluidAttributes1182.Foreign(fluid, early != null ? early : Unbound.TYPE);
         }
         if (type instanceof LegacyFluidType1182 own) return own.attributes();
         return FOREIGN.computeIfAbsent(fluid, FluidAttributes1182.Foreign::new);
@@ -102,6 +102,11 @@ public final class Fluids1182 {
                 .lightLevel(15).density(3000).viscosity(6000).temperature(1300);
         else return null;
         return EARLY.computeIfAbsent(fluid, f -> new FluidType(props));
+    }
+
+    /** A fluid type of default values, for reads before the fluid types are bound. */
+    private static final class Unbound {
+        static final FluidType TYPE = new FluidType(FluidType.Properties.create());
     }
 
     /** The registered types of the hosted mods' fluids (client extensions, atlas sprites). */

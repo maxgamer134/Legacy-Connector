@@ -2,5 +2,5 @@
 package legacyconnector.v1_7_10.forestry.api.apiculture;
 
 public interface IArmorApiaristMulti extends legacyconnector.v1_7_10.forestry.api.apiculture.IArmorApiarist {
-    int getProtectionCount(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase p0, legacyconnector.v1_7_10.net.minecraft.item.ItemStack p1, java.lang.String p2);
+    default int getProtectionCount(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase p0, legacyconnector.v1_7_10.net.minecraft.item.ItemStack p1, java.lang.String p2) { return 1; }
 }

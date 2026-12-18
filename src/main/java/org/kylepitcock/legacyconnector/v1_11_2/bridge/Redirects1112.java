@@ -144,6 +144,11 @@ public final class Redirects1112 {
         }
     }
 
+    /** 1.11's "advanced tooltips" flag as 1.12's {@code ITooltipFlag} (a call of a 1.11 tooltip method). */
+    public static Object tooltipFlag(boolean advanced) {
+        return legacyconnector.v1_12_2.net.minecraft.client.util.ITooltipFlag.mcc$of(advanced);
+    }
+
     /** 1.11's {@code CreativeTabs.getTabIconItem()} answered an Item; 1.12 asks for the stack. */
     public static Object stackOf(Object item) {
         return item instanceof Item i ? new ItemStack(i) : ItemStack.EMPTY;

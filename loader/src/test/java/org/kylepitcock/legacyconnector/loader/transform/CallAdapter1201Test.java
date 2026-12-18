@@ -261,4 +261,113 @@ class CallAdapter1201Test implements Opcodes {
         assertTrue(s.stats.missingMethods.stream().anyMatch(x -> x.contains("addOldConfig")), String.valueOf(s.stats.missingMethods));
         assertTrue(s.stats.missingMethods.stream().noneMatch(x -> x.contains("compareTo")), String.valueOf(s.stats.missingMethods));
     }
+
+    private static final String EFFECT = "Lnet/minecraft/world/effect/MobEffect;";
+    private static final String HOLDER = "Lnet/minecraft/core/Holder;";
+
+    @Test
+    void aRegistryValueThatBecameItsHolderIsWrapped() {
+        var l = lookup(Map.of("net/neoforged/Event.<init>", List.of("(Lnet/minecraft/world/entity/LivingEntity;" + HOLDER + ")V")), Set.of());
+        var p = CallAdapter1201.plan(call(INVOKESPECIAL, "net/neoforged/Event", "<init>", "(Lnet/minecraft/world/entity/LivingEntity;" + EFFECT + ")V"), l);
+        assertNotNull(p);
+        assertEquals(CallAdapter1201.Conv.TO_HOLDER, p.args().get(1).conv());
+    }
+
+    @Test
+    void aFieldThatBecameAHolderIsUnwrappedOnReadAndWrappedOnWrite() {
+        var l = lookup(Map.of(), Set.of());
+        var old = org.objectweb.asm.Type.getType(EFFECT);
+        var now = org.objectweb.asm.Type.getType(HOLDER);
+        assertEquals(CallAdapter1201.Conv.UNWRAP_HOLDER, CallAdapter1201.fieldConv(old, now, true, l));
+        assertEquals(CallAdapter1201.Conv.TO_HOLDER, CallAdapter1201.fieldConv(old, now, false, l));
+    }
+
+    @Test
+    void aNameOrKeyIsNeverWrappedIntoAHolder() {
+        var l = lookup(Map.of("net/minecraft/Foo.m", List.of("(" + HOLDER + ")V")), Set.of());
+        assertNull(CallAdapter1201.plan(call(INVOKEVIRTUAL, "net/minecraft/Foo", "m", "(Lnet/minecraft/resources/ResourceLocation;)V"), l));
+        assertNull(CallAdapter1201.plan(call(INVOKEVIRTUAL, "net/minecraft/Foo", "m", "(Ljava/lang/String;)V"), l));
+    }
+
+    @Test
+    void aPlainBufferIsSeenAsTheRegistryAwareOne() {
+        var l = lookup(Map.of("net/neoforged/Factory.create", List.of("(ILnet/minecraft/network/RegistryFriendlyByteBuf;)Ljava/lang/Object;")),
+                Set.of("net/minecraft/network/RegistryFriendlyByteBuf>net/minecraft/network/FriendlyByteBuf"));
+        var p = CallAdapter1201.plan(call(INVOKEINTERFACE, "net/neoforged/Factory", "create", "(ILnet/minecraft/network/FriendlyByteBuf;)Ljava/lang/Object;"), l);
+        assertNotNull(p);
+        assertEquals(CallAdapter1201.Conv.REGISTRY_BUF, p.args().get(1).conv(), "wrapped, not cast: a plain buffer would fail the cast");
+    }
+
+    @Test
+    void aBooleanHookThatBecameVoidAnswersFalseButANumberDoesNot() {
+        var l = lookup(Map.of("net/neoforged/Hooks.post", List.of("!(Lnet/minecraft/world/level/Level;Z)V"),
+                "net/neoforged/Hooks.count", List.of("!(Lnet/minecraft/world/level/Level;)V")), Set.of());
+        var p = CallAdapter1201.plan(call(INVOKESTATIC, "net/neoforged/Hooks", "post", "(Lnet/minecraft/world/level/Level;Z)Z"), l);
+        assertNotNull(p);
+        assertEquals(CallAdapter1201.Conv.FALSE_RESULT, p.ret());
+        assertTrue(p.change().contains("answers false"));
+        assertNull(CallAdapter1201.plan(call(INVOKESTATIC, "net/neoforged/Hooks", "count", "(Lnet/minecraft/world/level/Level;)I"), l));
+    }
+
+    /** A getter of a class that became a record is called under the record's accessor name; a getter whose name is still there is never renamed. */
+    @Test
+    void aGetterOfARecordIsCalledUnderItsAccessorName() {
+        String pkt = "net/minecraft/network/MapPacket";
+        var l = lookup(Map.of(pkt + ".scale", List.of("()B"), pkt + ".locked", List.of("()Z"), pkt + ".count", List.of("()J")), Set.of());
+        MethodInsnNode get = call(INVOKEVIRTUAL, pkt, "getScale", "()B");
+        var p = CallAdapter1201.plan(get, l);
+        assertNotNull(p);
+        assertEquals("scale", p.name());
+        assertEquals("locked", CallAdapter1201.plan(call(INVOKEVIRTUAL, pkt, "isLocked", "()Z"), l).name());
+        assertNull(CallAdapter1201.plan(call(INVOKEVIRTUAL, pkt, "getCount", "()I"), l), "a long result is never narrowed to the int the call expects");
+        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "run", "(L" + pkt + ";)B", null, null);
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(get);
+        m.instructions.add(new InsnNode(IRETURN));
+        CallAdapter1201.apply(m, get, p);
+        assertEquals("scale", get.name);
+        assertEquals("()B", get.desc);
+        assertNull(CallAdapter1201.accessorName("get"));
+        assertNull(CallAdapter1201.accessorName("getter"));
+        assertNull(CallAdapter1201.accessorName("isolate"));
+        assertEquals("mapId", CallAdapter1201.accessorName("getMapId"));
+        assertNull(CallAdapter1201.plan(call(INVOKEVIRTUAL, pkt, "getScale", "(I)B"), l), "only a getter without arguments");
+    }
+
+    /**
+     * A boolean call reconnected to the void method that took its place answers false: each calling method is reported once as a loss
+     * ("Loss: caller calls callee ..."), so a mod that may branch differently than in 1.20.1 shows in its report.
+     */
+    @Test
+    void aBooleanCallThatBecameVoidIsReportedAsALossOfItsCaller(@TempDir Path dir) throws Exception {
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS | ClassWriter.COMPUTE_FRAMES);
+        cw.visit(V17, ACC_PUBLIC, "lib/Api", null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(ACC_PUBLIC | ACC_STATIC, "post", "()V", null, null);
+        mv.visitCode();
+        mv.visitInsn(RETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        cw.visitEnd();
+        NativeClasses1201.setJars(List.of(nativeJar(dir, cw.toByteArray())));
+        ClassNode c = new ClassNode();
+        c.version = V17;
+        c.access = ACC_PUBLIC;
+        c.name = "addon/Piston";
+        c.superName = "java/lang/Object";
+        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "push", "()Z", null, null);
+        m.instructions.add(new MethodInsnNode(INVOKESTATIC, "lib/Api", "post", "()Z", false));
+        m.instructions.add(new InsnNode(POP));
+        m.instructions.add(new MethodInsnNode(INVOKESTATIC, "lib/Api", "post", "()Z", false));
+        m.instructions.add(new InsnNode(IRETURN));
+        m.maxStack = 2;
+        c.methods.add(m);
+        Mc1201Hierarchy h = new Mc1201Hierarchy();
+        h.add(c);
+        SoftLink1201 s = new SoftLink1201(List.of(c), h);
+        s.apply(c);
+        assertTrue(s.stats.missingMethods.isEmpty(), String.valueOf(s.stats.missingMethods));
+        assertEquals(1, s.stats.losses.size(), String.valueOf(s.stats.losses));
+        assertTrue(s.stats.losses.iterator().next().startsWith("addon/Piston.push()Z calls lib/Api.post()Z"), String.valueOf(s.stats.losses));
+        assertTrue(s.stats.lines().stream().anyMatch(l -> l.startsWith("Loss: addon.Piston.push")), String.valueOf(s.stats.lines()));
+    }
 }

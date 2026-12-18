@@ -27,6 +27,14 @@ public class BossInfoServer extends BossInfo {
         this.mcc$modern = modern;
     }
 
+    /** A legacy bar over a modern bar the game made (the dragon fight's); it shares the modern bar's id, name, colour and overlay. */
+    public static BossInfoServer mcc$wrap(net.minecraft.server.level.ServerBossEvent modern) {
+        var name = new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(modern.getName().getString());
+        var bar = new BossInfoServer(modern, name, Color.values()[modern.getColor().ordinal()], Overlay.values()[modern.getOverlay().ordinal()]);
+        bar.setPercent(modern.getProgress());
+        return bar;
+    }
+
     private static net.minecraft.network.chat.Component mcc$text(ITextComponent name) {
         return name == null ? net.minecraft.network.chat.Component.empty() : name.mcc$modern();
     }

@@ -48,6 +48,23 @@ public final class Pools1192 {
         return NAMES.get(pool);
     }
 
+    /**
+     * 1.19.2 {@code Pools.bootstrap(registry)}: registered vanilla's pools into the built-in registry and answered the empty pool. Jigsaw code copied from
+     * vanilla (Structure Gel's jigsaw structures) called it at each structure start only so the pools were there; in 1.21.1 they are the world's data,
+     * already loaded. Answers the registry's empty pool, or null when it has none.
+     */
+    public static Holder<StructureTemplatePool> bootstrap(Registry<StructureTemplatePool> registry) {
+        return registry == null ? null : registry.getHolder(net.minecraft.data.worldgen.Pools.EMPTY).orElse(null);
+    }
+
+    /** The holder of {@code key} when the registry already holds it, else null. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static Holder<?> existingHolder(net.minecraft.core.Registry registry, ResourceKey key) {
+        if (!registry.containsKey(key)) return null;
+        org.slf4j.LoggerFactory.getLogger("LegacyConnector/Pools1192").debug("registerOrOverride of {} in {}: the registry's entry stays", key.location(), registry.key().location());
+        return (Holder<?>) registry.getHolder(key).orElse(null);
+    }
+
     /** {@code Pools.register(pool)}: registers the pool under its own name. */
     @SuppressWarnings("unchecked")
     public static Holder<StructureTemplatePool> register(StructureTemplatePool pool) {
@@ -74,6 +91,12 @@ public final class Pools1192 {
     public static Holder<?> registerOrOverride(net.minecraft.core.WritableRegistry registry, java.util.OptionalInt id, ResourceKey key, Object value,
             com.mojang.serialization.Lifecycle lifecycle) {
         if (!(value instanceof StructureTemplatePool pool) || !registry.key().equals(Registries.TEMPLATE_POOL) || !BuiltinRegistries1192.isStandInKey(registry.key())) {
+            // --- ATM8 client gaps: an entry the registry already holds (a dimension the mod's data pack defines, registered again in code at server
+            // start) cannot be replaced in a 1.21.1 registry; the registry's entry stays, as the data's. Registering it failed the world start (pack
+            // client run 27)
+            Holder<?> held = existingHolder(registry, key);
+            if (held != null) return held;
+            // --- END ATM8 client gaps
             return BuiltinRegistries1192.register((Registry) registry, key, value);
         }
         Object existing = registry.get(key);

@@ -14,6 +14,11 @@ net/minecraft/commands/arguments/ResourceOrTagLocationArgument$Info	net/minecraf
 net/minecraft/commands/arguments/ResourceOrTagLocationArgument$Info$Template	net/minecraft/commands/arguments/ResourceOrTagKeyArgument$Info$Template	hand
 net/minecraft/commands/arguments/ResourceOrTagLocationArgument$ResourceResult	net/minecraft/commands/arguments/ResourceOrTagKeyArgument$ResourceResult	hand
 net/minecraft/commands/arguments/ResourceOrTagLocationArgument$TagResult	net/minecraft/commands/arguments/ResourceOrTagKeyArgument$TagResult	hand
+net/minecraft/commands/CommandBuildContext$MissingTagAccessPolicy	org/kylepitcock/legacyconnector/v1_19_2/migrate/MissingTagAccessPolicy1192	hand
+net/minecraft/commands/arguments/ItemEnchantmentArgument	net/minecraft/commands/arguments/ResourceArgument	hand
+net/minecraft/commands/arguments/MobEffectArgument	net/minecraft/commands/arguments/ResourceArgument	hand
+net/minecraft/commands/arguments/EntitySummonArgument	net/minecraft/commands/arguments/ResourceArgument	hand
+net/minecraft/world/item/crafting/SimpleRecipeSerializer	org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacySimpleRecipeSerializer1192	hand
 net/minecraft/core/RegistryAccess$RegistryData	net/minecraft/resources/RegistryDataLoader$RegistryData	hand
 net/minecraft/world/level/biome/MultiNoiseBiomeSource$Preset	net/minecraft/world/level/biome/MultiNoiseBiomeSourceParameterList$Preset	hand
 net/neoforged/neoforge/items/CapabilityItemHandler	legacyconnector/v1_20_1/net/minecraftforge/common/capabilities/ForgeCapabilities	hand
@@ -29,7 +34,6 @@ net/minecraft/data/tags/BlockTagsProvider	net/minecraft/data/tags/VanillaBlockTa
 net/minecraft/network/chat/OutgoingPlayerChatMessage	net/minecraft/network/chat/OutgoingChatMessage	gen
 net/minecraft/network/chat/PreviewableCommand$Argument	net/minecraft/network/chat/SignableCommand$Argument	gen
 net/minecraft/network/chat/SignedMessageChain$Link	net/minecraft/network/chat/SignedMessageLink	gen
-net/minecraft/world/item/crafting/SimpleRecipeSerializer	net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer	gen
 net/minecraft/world/level/block/BambooBlock	net/minecraft/world/level/block/BambooStalkBlock	gen
 net/minecraft/world/level/material/MaterialColor$Brightness	net/minecraft/world/level/material/MapColor$Brightness	gen
 net/minecraft/world/level/storage/loot/PredicateManager$CompositePredicate	net/minecraft/world/level/storage/loot/LootDataManager$CompositePredicate	gen
@@ -44,6 +48,11 @@ net/neoforged/neoforge/event/entity/living/LivingSpawnEvent$AllowDespawn	net/neo
 # stage 2 (stand-ins): com.mojang.math -> JOML, block Material -> a stand-in, MaterialColor -> MapColor, the 1.19.2 creative tab and entity damage sources -> stand-ins
 com/mojang/math/Vector3f	org/joml/Vector3f	hand
 com/mojang/math/Vector4f	org/joml/Vector4f	hand
+# the com.mojang.bridge.game interfaces (removed in 1.19.3) and the client Game that handed them out: see v1_19_2/migrate/Bridge1192
+com/mojang/bridge/game/Language	net/minecraft/client/resources/language/LanguageInfo	hand
+com/mojang/bridge/game/GameVersion	net/minecraft/WorldVersion	hand
+com/mojang/bridge/game/PackType	org/kylepitcock/legacyconnector/v1_19_2/migrate/Bridge1192$BridgePackType	hand
+net/minecraft/client/Game	org/kylepitcock/legacyconnector/v1_19_2/client/Game1192	hand
 com/mojang/math/Quaternion	org/joml/Quaternionf	hand
 com/mojang/math/Matrix4f	org/joml/Matrix4f	hand
 com/mojang/math/Matrix3f	org/joml/Matrix3f	hand
@@ -56,6 +65,8 @@ net/minecraft/world/damagesource/EntityDamageSource	org/kylepitcock/legacyconnec
 net/minecraft/world/damagesource/IndirectEntityDamageSource	org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyIndirectEntityDamageSource1192	hand
 net/minecraft/world/level/storage/loot/LootContext$Builder	org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyLootContextBuilder1192	hand
 net/minecraft/world/level/storage/loot/LootTables	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyLootData	hand
+net/minecraft/world/level/storage/loot/ItemModifierManager	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyLootData	hand
+net/minecraft/world/level/storage/loot/PredicateManager	org/kylepitcock/legacyconnector/v1_20_1/migrate/LegacyLootData	hand
 net/minecraft/world/level/storage/loot/predicates/AlternativeLootItemCondition	net/minecraft/world/level/storage/loot/predicates/AnyOfCondition	hand
 net/minecraft/world/level/storage/loot/predicates/AlternativeLootItemCondition$Builder	net/minecraft/world/level/storage/loot/predicates/AnyOfCondition$Builder	hand
 # stage 2: 1.19.3 folded the wooden and stone buttons into ButtonBlock with a block set; stand-ins keep the 1.19.2 constructors and behaviour
@@ -77,6 +88,7 @@ net/minecraft/world/item/WaterLilyBlockItem	net/minecraft/world/item/PlaceOnWate
 # 1.19.3 dropped the pack constructor: a repository source makes its packs itself (Packs1192)
 net/minecraft/server/packs/repository/Pack$PackConstructor	org/kylepitcock/legacyconnector/v1_19_2/migrate/PackConstructor1192	hand
 net/minecraft/server/packs/repository/RepositorySource	org/kylepitcock/legacyconnector/v1_19_2/migrate/RepositorySource1192	hand
+net/minecraft/commands/arguments/blocks/BlockStateParser	org/kylepitcock/legacyconnector/v1_19_2/migrate/BlockStateParser1192	hand
 # 1.19.4 merged the item-on-block and placed-block triggers into ItemUsedOnLocationTrigger (trigger(ServerPlayer, BlockPos, ItemStack) on both)
 net/minecraft/advancements/critereon/ItemInteractWithBlockTrigger	net/minecraft/advancements/critereon/ItemUsedOnLocationTrigger	hand
 net/minecraft/advancements/critereon/ItemInteractWithBlockTrigger$TriggerInstance	net/minecraft/advancements/critereon/ItemUsedOnLocationTrigger$TriggerInstance	hand
@@ -86,6 +98,10 @@ net/minecraft/advancements/critereon/PlacedBlockTrigger$TriggerInstance	net/mine
 net/minecraft/world/item/Wearable	org/kylepitcock/legacyconnector/v1_19_2/migrate/Wearable1192	hand
 # 1.19.2 AbstractPackResources(File) with getResource(String)/hasResource(String): mod packs (a data pack made in code) extend the stand-in, which answers 1.21.1's pack methods from those
 net/minecraft/server/packs/AbstractPackResources	org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyAbstractPackResources1192	hand
-net/minecraft/commands/arguments/ItemEnchantmentArgument	net/minecraft/commands/arguments/ResourceArgument	hand
-net/minecraft/commands/arguments/MobEffectArgument	net/minecraft/commands/arguments/ResourceArgument	hand
-net/minecraft/commands/arguments/EntitySummonArgument	net/minecraft/commands/arguments/ResourceArgument	hand
+net/neoforged/neoforge/common/crafting/MultiItemValue	org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyMultiItemValue1192	hand
+# 1.19.3: an option's tooltip is a TooltipSupplier; 1.19.2's TooltipSupplierFactory was a Function<Minecraft, TooltipSupplier> (v1_19_2/client/OptionTooltips1192)
+net/minecraft/client/OptionInstance$TooltipSupplierFactory	java/util/function/Function	hand
+# --- ATM8 common gaps: 1.19.2 GameEvent.Message (gone in 1.19.4), the argument of a 1.19.2 listener's handleGameEvent
+net/minecraft/world/level/gameevent/GameEvent$Message	org/kylepitcock/legacyconnector/v1_19_2/migrate/GameEventMessage1192	hand
+# --- ATM8 gaps: the pack section serializer (gone in 1.19.3; PackMetadataSection.TYPE reads the section now)
+net/minecraft/server/packs/metadata/pack/PackMetadataSectionSerializer	org/kylepitcock/legacyconnector/v1_19_2/migrate/PackMetadataSectionSerializer1192	hand

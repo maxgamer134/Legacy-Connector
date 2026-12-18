@@ -54,10 +54,25 @@ public class ShapelessOreRecipe implements IRecipe {
         return output;
     }
 
+    private java.util.List<Object> mcc$resolved;
+    private long mcc$resolvedAt = -1;
+
+    /** {@link #getInput()} for matching, kept while the ore dictionary is unchanged (see {@link ShapedOreRecipe}). */
+    private java.util.List<Object> mcc$resolved() {
+        long stamp = OreDictionary.mcc$stamp();
+        java.util.List<Object> list = mcc$resolved;
+        if (list == null || mcc$resolvedAt != stamp) {
+            list = java.util.Collections.unmodifiableList(getInput());
+            mcc$resolved = list;
+            mcc$resolvedAt = stamp;
+        }
+        return list;
+    }
+
     /** Forge's matching (see {@link ShapedOreRecipe#matches}): every non-empty slot must use up one distinct ingredient, none may be left over. */
     @Override
     public boolean matches(InventoryCrafting inv, World world) {
-        java.util.ArrayList<Object> required = getInput();
+        java.util.ArrayList<Object> required = new java.util.ArrayList<>(mcc$resolved());
         for (int i = 0; i < inv.getSizeInventory(); i++) {
             ItemStack slot = inv.getStackInSlot(i);
             if (slot == null) continue;

@@ -31,11 +31,14 @@ public final class CrossOreDict {
         boolean incomplete;
         Map<String, List<Entry>> byName = Map.of();
         Map<net.minecraft.world.item.Item, Set<String>> byItem = Map.of();
+        int entryCount = -1;
     }
 
     private static final List<Source> SOURCES = new CopyOnWriteArrayList<>();
     private static final Map<String, AtomicInteger> STAMPS = new ConcurrentHashMap<>();
     private static final Map<String, Snapshot> SNAPSHOTS = new ConcurrentHashMap<>();
+    /** Counts every change any version's ore dictionary made, and every retried snapshot that came out different (see {@link #stamp}). */
+    private static final AtomicInteger ALL = new AtomicInteger();
     /** How long a snapshot with stacks that did not convert yet (items registered later) is kept before trying again. */
     private static final long RETRY_MS = 2000;
 
@@ -56,6 +59,16 @@ public final class CrossOreDict {
     /** Called by a version's registerOre: the other versions see the new entry on their next lookup. */
     public static void changed(String family) {
         STAMPS.computeIfAbsent(family, f -> new AtomicInteger()).incrementAndGet();
+        ALL.incrementAndGet();
+    }
+
+    /**
+     * A number that grows whenever what a lookup could return may have changed: a registration in any version, or a snapshot that, built
+     * again for stacks that could not be converted before, came out with a different number of entries. Callers that keep resolved ore
+     * lists compare it to know when to resolve them again.
+     */
+    public static int stamp() {
+        return ALL.get();
     }
 
     /** True when another version than {@code family} has an ore dictionary (lookups need not ask otherwise). */
@@ -109,6 +122,8 @@ public final class CrossOreDict {
             Map<String, List<Entry>> byName = new HashMap<>();
             Map<net.minecraft.world.item.Item, Set<String>> byItem = new HashMap<>();
             boolean incomplete = false;
+            boolean retry = snap.stamp == stamp;
+            int count = 0;
             Map<String, ? extends List<?>> regs;
             try {
                 regs = s.registrations.get();
@@ -130,6 +145,7 @@ public final class CrossOreDict {
                         continue;
                     }
                     entries.add(entry);
+                    count++;
                     byItem.computeIfAbsent(entry.stack.getItem(), k -> new LinkedHashSet<>()).add(e.getKey());
                 }
                 if (!entries.isEmpty()) byName.put(e.getKey(), entries);
@@ -139,6 +155,8 @@ public final class CrossOreDict {
             snap.stamp = stamp;
             snap.incomplete = incomplete;
             snap.builtAt = System.currentTimeMillis();
+            if (retry && count != snap.entryCount) ALL.incrementAndGet();
+            snap.entryCount = count;
             return snap;
         }
     }

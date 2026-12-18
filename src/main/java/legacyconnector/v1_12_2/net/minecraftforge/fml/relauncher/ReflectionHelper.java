@@ -223,7 +223,7 @@ public class ReflectionHelper {
             Field f = indexed(classToAccess, fieldIndex);
             if (f.getDeclaringClass() == Dummy.class) return;
             if (org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(f)) org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(f, instance, value);
-            else f.set(instance, value);
+            else org.kylepitcock.legacyconnector.compat.jdk.ReflectionCompat.set(f, instance, value); // a mimicked field goes to its accessor
         } catch (ReflectiveOperationException | RuntimeException e) {
             throw new UnableToAccessFieldException(new String[] {"#" + fieldIndex}, e instanceof Exception ex ? ex : null);
         }
@@ -237,7 +237,7 @@ public class ReflectionHelper {
                 org.kylepitcock.legacyconnector.core.StaticFields.set(f, value);
             } else {
                 if (org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(f)) org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(f, instance, value);
-                else f.set(instance, value);
+                else org.kylepitcock.legacyconnector.compat.jdk.ReflectionCompat.set(f, instance, value); // a mimicked field goes to its accessor
             }
         } catch (ReflectiveOperationException e) {
             throw new UnableToAccessFieldException(fieldNames, e);

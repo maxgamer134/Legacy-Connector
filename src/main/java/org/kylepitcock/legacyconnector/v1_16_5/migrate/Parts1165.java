@@ -1,5 +1,7 @@
 package org.kylepitcock.legacyconnector.v1_16_5.migrate;
 
+import it.unimi.dsi.fastutil.objects.AbstractObjectList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -56,8 +58,45 @@ public final class Parts1165 {
 
     private static Data data(ModelPart part) {
         Data d = PARTS.get(part);
+        if (d == null) d = adoptBaked(part);
         if (d == null) throw new IllegalStateException("A baked 1.17+ model part cannot take 1.16 boxes");
         return d;
+    }
+
+    private static final java.lang.reflect.Field CUBES = partField("cubes");
+    private static final java.lang.reflect.Field CHILDREN = partField("children");
+
+    private static java.lang.reflect.Field partField(String name) {
+        try {
+            java.lang.reflect.Field f = ModelPart.class.getDeclaredField(name);
+            f.setAccessible(true);
+            return f;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * A part 1.21.1 baked from a layer definition (a humanoid model's head, which a 1.16 armor model empties and hangs its own boxes under): its cube list
+     * and child map become mutable copies, so the 1.16 builder calls work on it as on a part built with {@code new} (texture size 64 x 32, 1.16's default).
+     */
+    @SuppressWarnings("unchecked")
+    private static synchronized Data adoptBaked(ModelPart part) {
+        Data d = PARTS.get(part);
+        if (d != null || part == null || CUBES == null || CHILDREN == null) return d;
+        try {
+            Object cubes = CUBES.get(part);
+            List<ModelPart.Cube> ownCubes = cubes instanceof ArrayList<?> || cubes instanceof it.unimi.dsi.fastutil.objects.ObjectArrayList<?>
+                    ? (List<ModelPart.Cube>) cubes : new it.unimi.dsi.fastutil.objects.ObjectArrayList<>((List<ModelPart.Cube>) cubes);
+            Map<String, ModelPart> ownChildren = new LinkedHashMap<>((Map<String, ModelPart>) CHILDREN.get(part));
+            CUBES.set(part, ownCubes);
+            CHILDREN.set(part, ownChildren);
+            d = new Data(ownCubes, ownChildren);
+            PARTS.put(part, d);
+            return d;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     // ---- constructors
@@ -168,5 +207,113 @@ public final class Parts1165 {
 
     public static void setTexHeight(Model model, int height) {
         TEXTURE_SIZES.computeIfAbsent(model, m -> new int[] {64, 32})[1] = height;
+    }
+
+    /** {@code Model.accept(part)}: 1.16 models were part consumers that ignored the parts (vanilla's accept did nothing). */
+    public static void accept(Object model, Object part) {
+    }
+
+    // ---- mod classes that extend 1.16's ModelRenderer (rendering leftovers, 2026-12-17)
+    // super(model[, u, v]) / super(texWidth, texHeight, u, v) of a subclass becomes 1.21.1's super(cubes, children) (the loader opens the final class
+    // for it): the =args tokens make the mutable list and map, and the post hook registers the new part with them, so the 1.16 builder calls work on
+    // the subclass as on a part built with new. The list and map wait in a thread-local between the two (nothing else runs in between: ModelPart's
+    // constructor only stores them).
+
+    private static final ThreadLocal<Object[]> PENDING = new ThreadLocal<>();
+
+    /** {@code =args} token: the cube list the subclass hands to ModelPart's constructor. */
+    public static List<ModelPart.Cube> pendingCubes() {
+        List<ModelPart.Cube> cubes = new ArrayList<>();
+        PENDING.set(new Object[] {cubes, null});
+        return cubes;
+    }
+
+    /** {@code =args} token: the child map, after {@link #pendingCubes()}. */
+    public static Map<String, ModelPart> pendingChildren() {
+        Map<String, ModelPart> children = new LinkedHashMap<>();
+        Object[] p = PENDING.get();
+        if (p != null) p[1] = children;
+        return children;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void adopt(Object part, float texWidth, float texHeight, int u, int v) {
+        Object[] p = PENDING.get();
+        PENDING.remove();
+        if (!(part instanceof ModelPart mp) || p == null || p[1] == null) return;
+        Data data = new Data((List<ModelPart.Cube>) p[0], (Map<String, ModelPart>) p[1]);
+        data.texWidth = texWidth;
+        data.texHeight = texHeight;
+        data.u = u;
+        data.v = v;
+        PARTS.put(mp, data);
+    }
+
+    /** Post hook of {@code super(model)}. */
+    public static void adoptSubclass(Object part, Object model) {
+        adoptSubclass(part, model, 0, 0);
+    }
+
+    /** Post hook of {@code super(model, u, v)}. */
+    public static void adoptSubclass(Object part, Object model, int u, int v) {
+        int[] size = model instanceof Model m ? TEXTURE_SIZES.get(m) : null;
+        adopt(part, size != null ? size[0] : 64, size != null ? size[1] : 32, u, v);
+    }
+
+    /** Post hook of {@code super(texWidth, texHeight, u, v)}. */
+    public static void adoptSubclass(Object part, int texWidth, int texHeight, int u, int v) {
+        adopt(part, texWidth, texHeight, u, v);
+    }
+
+    /** {@code =args} token of 1.16's {@code new ModelBox(...)}: 1.17's cube also takes the faces it draws; 1.16 drew all six. */
+    public static java.util.Set<Direction> allFaces() {
+        return ALL_FACES;
+    }
+
+    /** {@code part.createShallowCopy()} of 1.16: a part with the same pose, texture size, offset and mirror flag, without cubes or children. */
+    public static ModelPart createShallowCopy(ModelPart part) {
+        Data d = PARTS.get(part);
+        ModelPart copy = d != null ? make(d.texWidth, d.texHeight, d.u, d.v) : make(64.0F, 32.0F, 0, 0);
+        if (d != null) PARTS.get(copy).mirror = d.mirror;
+        copy.copyFrom(part);
+        return copy;
+    }
+
+    // ---- ModelRenderer.children (round 3): 1.16 kept an ObjectList; 1.21.1 keeps a name -> part Map (opened by the access transformer). The legacy
+    // field read gets a live list view of the same storage, so a mod that walks or changes a part's children changes the real part. ModelRenderer.cubes
+    // is RemovedFields1165.partCubes: it swaps a baked part's immutable list for a mutable one once, so mods can edit vanilla parts' boxes too.
+
+    /** {@code part.children} of 1.16: the child parts in order; an added child gets a generated name, as {@link #addChild} gives it. */
+    public static ObjectList<ModelPart> children(ModelPart part) {
+        return new ChildView(part.children);
+    }
+
+    static final class ChildView extends AbstractObjectList<ModelPart> {
+        private final Map<String, ModelPart> map;
+
+        ChildView(Map<String, ModelPart> map) {
+            this.map = map;
+        }
+
+        private String keyAt(int index) {
+            if (index < 0 || index >= map.size()) throw new IndexOutOfBoundsException(index);
+            java.util.Iterator<String> it = map.keySet().iterator();
+            for (int i = 0; i < index; i++) it.next();
+            return it.next();
+        }
+
+        @Override public ModelPart get(int index) { return map.get(keyAt(index)); }
+        @Override public int size() { return map.size(); }
+        @Override public ModelPart set(int index, ModelPart value) { return map.put(keyAt(index), value); }
+        @Override public ModelPart remove(int index) { return map.remove(keyAt(index)); }
+        @Override public void clear() { map.clear(); }
+
+        @Override
+        public void add(int index, ModelPart value) {
+            if (index != map.size()) throw new UnsupportedOperationException("1.21.1 keeps a part's children by name: they can only be appended");
+            String key = "legacy_" + map.size();
+            for (int n = map.size() + 1; map.containsKey(key); n++) key = "legacy_" + n;
+            map.put(key, value);
+        }
     }
 }

@@ -2,3 +2,7 @@
 # Architectury 6 -> 13: Registries became RegistrarManager in 1.19.3, members unchanged
 dev/architectury/registry/registries/Registries	dev/architectury/registry/registries/RegistrarManager
 dev/architectury/registry/registries/Registries$RegistryProvider	dev/architectury/registry/registries/RegistrarManager$RegistryProvider
+# Architectury 6 -> 13: ClientTextureStitchEvent was removed in 1.19.3 when Minecraft switched to atlas JSON definitions
+dev/architectury/event/events/client/ClientTextureStitchEvent	org/kylepitcock/legacyconnector/v1_19_2/migrate/ArchTextureStitchEvent1192
+dev/architectury/event/events/client/ClientTextureStitchEvent$Pre	org/kylepitcock/legacyconnector/v1_19_2/migrate/ArchTextureStitchEvent1192$Pre
+dev/architectury/event/events/client/ClientTextureStitchEvent$Post	org/kylepitcock/legacyconnector/v1_19_2/migrate/ArchTextureStitchEvent1192$Post

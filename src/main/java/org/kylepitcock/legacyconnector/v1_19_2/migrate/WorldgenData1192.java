@@ -144,6 +144,11 @@ public final class WorldgenData1192 {
         Codec codec = null;
         for (var data : RegistryDataLoader.WORLDGEN_REGISTRIES) if (data.key().equals(other.registry())) codec = data.elementCodec();
         for (var data : RegistryDataLoader.DIMENSION_REGISTRIES) if (data.key().equals(other.registry())) codec = data.elementCodec();
+        // NeoForge's data registries (biome and structure modifiers) and the ones mods add
+        if (codec == null) {
+            var data = BuiltinRegistries1192.dataRegistries().get(other.registry());
+            if (data != null) codec = data.elementCodec();
+        }
         if (codec == null) {
             if (WARNED.add(id)) LOG.warn("1.19.2 {} {} registered in code has no data form in 1.21.1 and is left out of the world registries", other.registry().location(), id);
             loss(id, other.registry().location().getPath(), "registered in code, no data form in 1.21.1: left out");
@@ -171,27 +176,29 @@ public final class WorldgenData1192 {
         net.minecraft.core.RegistryAccess world = BuiltinRegistries1192.worldAccess();
         if (world != null) chain.add(net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, world));
         chain.add(JsonOps.INSTANCE);
-        // the first failure is reported: it comes from the registry-aware ops, the later ones only fail for want of a registry
-        DataResult<JsonElement> first = null;
+        java.util.List<String> errors = new java.util.ArrayList<>();
         for (var ops : chain) {
             DataResult<JsonElement> r;
             try {
                 r = codec.encodeStart(ops, value);
                 if (r.result().isPresent()) return r;
-            } catch (RuntimeException e) {
-                // an unbound reference written whole (plain JSON) throws instead of failing
-                // a message-less exception (a NullPointerException inside a codec) names its type and where it was thrown
+                r.error().ifPresent(e -> errors.add(e.message()));
+            } catch (RuntimeException | LinkageError e) {
+                // an unbound reference written whole (plain JSON) throws instead of failing; a mod object whose class misses a 1.21.1 method (a
+                // holder set without canSerializeIn) throws a linkage error: either way that entry is left out, never the whole pack contribution.
+                // A message-less exception (a NullPointerException inside a codec) names its type and where it was thrown.
                 StringBuilder at = new StringBuilder();
                 if (e.getMessage() == null) {
                     var trace = e.getStackTrace();
                     for (int i = 0; i < Math.min(4, trace.length); i++) at.append(i == 0 ? " at " : " < ").append(trace[i]);
                 }
                 String message = (e.getMessage() != null ? e.getMessage() : e.toString()) + at;
-                r = DataResult.error(() -> message);
+                errors.add(message);
             }
-            if (first == null) first = r;
         }
-        return first;
+        // every attempt's reason: the first (writing by id) usually names the cause, the last (plain JSON) only the first reference it met
+        String message = String.join(" | ", new java.util.LinkedHashSet<>(errors));
+        return DataResult.error(() -> message);
     }
 
     private static String path(ResourceLocation id, String folder) {
@@ -204,7 +211,8 @@ public final class WorldgenData1192 {
     }
 
     private static JsonElement encodeConfigured(ResourceLocation id, ConfiguredFeature<?, ?> feature) {
-        var result = encode(ConfiguredFeature.DIRECT_CODEC, feature);
+        ConfiguredFeature<?, ?> adapted = org.kylepitcock.legacyconnector.v1_16_5.world.TwinOres1165.adaptConfiguredFeature(feature);
+        var result = encode(ConfiguredFeature.DIRECT_CODEC, adapted);
         if (result.error().isPresent()) {
             // placed features, biome modifiers and tree growers still name it: a feature that places nothing keeps the id bound (one unbound id
             // stops the world registries from loading)

@@ -25,6 +25,19 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * {@code DeferredRegister}s keep NeoForge's order. For those earlier registries, a {@code RegisterEvent.register(key, helper -> ...)} consumer that
  * registered nothing at NeoForge's place is called once more after the block event ({@link #registeredNothing}): content a library queues at the block
  * event for a registry Forge posted later (Phosphophyllite's fluids) is still registered.
+ * <p>
+ * The entity type event moves the same way, behind the item event: Forge 1.20.1 posted items before entity types, NeoForge 1.21.1 posts entity
+ * types between blocks and items. A library that keeps the item event and registers into it once the entity type event comes (Moonlight's block
+ * set items: one sign post, one hanging sign... per wood type of every mod) registered nothing, because the item event had not come yet
+ * ({@link #AFTER_ITEMS_IN_FORGE}). Held events reach each handler with the mod active that was active when NeoForge posted them.
+ * <p>
+ * Forge 1.19.2 also posted a {@code RegisterEvent} for each built-in world generation registry ({@code ForgeRegistries.BIOMES}...), which NeoForge 1.21.1
+ * never does (they are data). Forge posted them after the core registries (blocks, items: its order is the order the registries were made, and
+ * the built-in world generation ones came after those), to every handler. Each translated handler that had the block event gets those events
+ * ({@link #dataEvents}) once every handler has had the block and item events (when the next register event comes), with the registry's stand-in,
+ * which turns what it registers into files of the layer's data pack: a library that registers its biomes from its own handler (Cyclops Core's
+ * biome configs) made none at all before, and a registrar that builds a mod's noise settings from that mod's blocks finds them registered by the
+ * mod's own block handler (Structure Gel and Blue Skies' Everbright). A handler that does not ask for those registries ignores them, as on Forge.
  */
 public final class RegisterOrder1201 {
     private RegisterOrder1201() {}
@@ -32,7 +45,11 @@ public final class RegisterOrder1201 {
     /** Registries NeoForge fires before blocks that translated handlers get after the block event, as on Forge 1.20.1. */
     static final List<ResourceKey<? extends Registry<?>>> AFTER_BLOCKS_IN_FORGE = List.of(Registries.MOB_EFFECT);
 
-    private record Held(Consumer<Event> listener, ResourceKey<? extends Registry<?>> key) {}
+    /** Registries NeoForge fires before items that translated handlers get after the item event, as on Forge 1.20.1. */
+    static final List<ResourceKey<? extends Registry<?>>> AFTER_ITEMS_IN_FORGE = List.of(Registries.ENTITY_TYPE);
+
+    /** A held event of a translated handler, with the mod that was active when NeoForge posted it (the one it runs as when it gets it later). */
+    private record Held(Consumer<Event> listener, ResourceKey<? extends Registry<?>> key, net.neoforged.fml.ModContainer container) {}
 
     /** A {@code RegisterEvent.register(key, helper -> ...)} consumer that registered nothing before the block event, with the mod that gave it. */
     private record Late(ResourceKey<? extends Registry<?>> key, Consumer<?> consumer, net.neoforged.fml.ModContainer container) {}
@@ -41,6 +58,15 @@ public final class RegisterOrder1201 {
     private static final List<Held> HELD = new ArrayList<>();
     private static final List<Late> LATE = new ArrayList<>();
     private static boolean blocksSeen, released;
+    /** Handlers whose entity type event waits for the item event; delivered when the next register event comes after it. */
+    private static final List<Held> HELD_FOR_ITEMS = new ArrayList<>();
+    private static boolean itemsReleased;
+    /** Handlers that had the block event and wait for the world generation events; delivered once the item event is through. */
+    private static final List<Pending> DATA_PENDING = new ArrayList<>();
+
+    /** A handler waiting for the world generation events, with the mod that was active when it had the block event (the one it runs as). */
+    private record Pending(Consumer<Event> handler, net.neoforged.fml.ModContainer container) {}
+    private static boolean itemsSeen, dataReleased;
 
     /**
      * Forge 1.19.2/1.20.1 posted the block event before fluids, sound events and attributes (its order is the order the registries got their first
@@ -80,10 +106,17 @@ public final class RegisterOrder1201 {
             }
             ResourceKey<? extends Registry<?>> key = re.getRegistryKey();
             List<Held> release = null;
+            List<Held> releaseAfterItems = null;
             List<Late> late = null;
+            List<Pending> data = null;
+            boolean dataNow = false;
             synchronized (LOCK) {
                 if (!blocksSeen && AFTER_BLOCKS_IN_FORGE.contains(key)) {
-                    HELD.add(new Held(self, key));
+                    HELD.add(new Held(self, key, activeContainer()));
+                    return;
+                }
+                if (!itemsSeen && AFTER_ITEMS_IN_FORGE.contains(key)) {
+                    HELD_FOR_ITEMS.add(new Held(self, key, activeContainer()));
                     return;
                 }
                 if (key.equals(Registries.BLOCK)) {
@@ -95,20 +128,106 @@ public final class RegisterOrder1201 {
                     late = new ArrayList<>(LATE);
                     LATE.clear();
                 }
+                if (itemsSeen && !itemsReleased && !key.equals(Registries.ITEM)) {
+                    itemsReleased = true;
+                    releaseAfterItems = new ArrayList<>(HELD_FOR_ITEMS);
+                    HELD_FOR_ITEMS.clear();
+                }
+                if (key.equals(Registries.BLOCK)) {
+                    if (dataReleased) dataNow = true;   // a handler that has the block event after the others had theirs: right after it
+                    else if (DATA_PENDING.stream().noneMatch(p -> p.handler() == self)) DATA_PENDING.add(new Pending(self, activeContainer()));
+                } else if (key.equals(Registries.ITEM)) {
+                    itemsSeen = true;
+                } else if (itemsSeen && !dataReleased) {
+                    dataReleased = true;
+                    data = new ArrayList<>(DATA_PENDING);
+                    DATA_PENDING.clear();
+                }
             }
             if (late != null) rerun(late);
-            if (release != null) release(release);
+            if (release != null) release(release, AFTER_BLOCKS_IN_FORGE);
+            if (releaseAfterItems != null) release(releaseAfterItems, AFTER_ITEMS_IN_FORGE);
+            if (data != null) deliverData(data);
+            // the enchantment registration repeated under the vanilla key reaches only the listeners that registered nothing the first time
+            if (org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyEnchantments.skipRepeat(self, re)) return;
+            int enchantmentsBefore = org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyEnchantments.sizeIfFirst(re);
             listener.accept(event);
+            org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyEnchantments.afterFirst(self, re, enchantmentsBefore);
+            if (dataNow) for (RegisterEvent e : dataEvents()) self.accept(e);
         };
     }
 
+    /**
+     * The world generation events for the handlers that waited for them, each with its own mod active (they come while another mod's handler has the
+     * current event; a handler registers under the active mod, as at its own block event). Event by event, as Forge posted them: every handler has
+     * one registry's event before any handler has the next, so a registrar that builds structures at the structure event finds the biomes another
+     * handler (the mod's own) registered at the biome event, which comes first ({@code BuiltinRegistries1192}'s order).
+     */
+    private static void deliverData(List<Pending> data) {
+        List<RegisterEvent> events = dataEvents();
+        if (!events.isEmpty()) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201").info("1.19.2 world generation register events ({}) go to {} translated handler(s), after the block and item events",
+                    events.size(), data.size());
+        }
+        net.neoforged.fml.ModLoadingContext context = net.neoforged.fml.ModLoadingContext.get();
+        net.neoforged.fml.ModContainer before = activeContainer();
+        for (RegisterEvent e : events) {
+            for (Pending p : data) {
+                try {
+                    if (p.container() != null) context.setActiveContainer(p.container());
+                    p.handler().accept(e);
+                } finally {
+                    if (p.container() != null) context.setActiveContainer(before);
+                }
+            }
+        }
+        if (!events.isEmpty()) {
+            try {
+                var biomes = org.kylepitcock.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.registeredIds(Registries.BIOME);
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201").info("1.19.2 biomes registered in code after the world generation events: {}", biomes.size());
+            } catch (RuntimeException | LinkageError e) {
+                // diagnostics only
+            }
+        }
+    }
+
+    private static volatile List<RegisterEvent> dataEvents;
+
+    /** One event per 1.19.2 world generation registry, on its stand-in (see the class comment); shared by the handlers, built once. */
+    static List<RegisterEvent> dataEvents() {
+        List<RegisterEvent> events = dataEvents;
+        if (events != null) return events;
+        events = new ArrayList<>();
+        try {
+            for (var e : org.kylepitcock.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.standIns().entrySet()) {
+                RegisterEvent event = newEvent(e.getKey(), e.getValue());
+                if (event != null) events.add(event);
+            }
+        } catch (RuntimeException | LinkageError e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201").warn("No 1.19.2 world generation register events: {}", e.toString());
+        }
+        return dataEvents = List.copyOf(events);
+    }
+
     /** Delivers the held events: registry by registry in Forge's order, each to the listeners in the order they had it. */
-    private static void release(List<Held> held) {
-        held.sort(Comparator.comparingInt(h -> AFTER_BLOCKS_IN_FORGE.indexOf(h.key())));
+    private static void release(List<Held> held, List<ResourceKey<? extends Registry<?>>> order) {
+        held.sort(Comparator.comparingInt(h -> order.indexOf(h.key())));
         Map<ResourceKey<? extends Registry<?>>, RegisterEvent> events = new HashMap<>();
         for (Held h : held) {
             RegisterEvent e = events.computeIfAbsent(h.key(), RegisterOrder1201::newEvent);
-            if (e != null) h.listener().accept(e);
+            if (e == null) continue;
+            if (h.container() == null) {
+                h.listener().accept(e);
+                continue;
+            }
+            net.neoforged.fml.ModLoadingContext context = net.neoforged.fml.ModLoadingContext.get();
+            net.neoforged.fml.ModContainer before = activeContainer();
+            try {
+                context.setActiveContainer(h.container());
+                h.listener().accept(e);
+            } finally {
+                context.setActiveContainer(before);
+            }
         }
     }
 
@@ -157,15 +276,23 @@ public final class RegisterOrder1201 {
             HELD.clear();
             blocksSeen = false;
             released = false;
+            HELD_FOR_ITEMS.clear();
+            itemsReleased = false;
+            DATA_PENDING.clear();
+            itemsSeen = false;
+            dataReleased = false;
         }
     }
 
     private static volatile Constructor<RegisterEvent> ctor;
 
     static RegisterEvent newEvent(ResourceKey<? extends Registry<?>> key) {
+        Registry<?> registry = BuiltInRegistries.REGISTRY.get(key.location());
+        return registry == null ? null : newEvent(key, registry);
+    }
+
+    static RegisterEvent newEvent(ResourceKey<? extends Registry<?>> key, Registry<?> registry) {
         try {
-            Registry<?> registry = BuiltInRegistries.REGISTRY.get(key.location());
-            if (registry == null) return null;
             Constructor<RegisterEvent> c = ctor;
             if (c == null) {
                 c = RegisterEvent.class.getDeclaredConstructor(ResourceKey.class, Registry.class);

@@ -45,10 +45,43 @@ public final class NativeResults1201 {
         return r == MobSpawnEvent.SpawnPlacementCheck.Result.SUCCEED ? Event$Result.ALLOW : r == MobSpawnEvent.SpawnPlacementCheck.Result.FAIL ? Event$Result.DENY : Event$Result.DEFAULT;
     }
 
+    /**
+     * Whether Forge 1.19.2/1.20.1 posted its despawn check for this mob: {@code Mob.checkDespawn} removed a mob that despawns in peaceful first, and
+     * asked only about mobs that are neither persistence-required nor kept by their own rule. NeoForge posts {@code MobDespawnEvent} for every mob before
+     * those checks, so a legacy ALLOW would discard a name-tagged mob and a legacy DENY would keep a mob peaceful removes: such answers are not applied.
+     */
+    static boolean forgeAskedAbout(net.minecraft.world.entity.Mob mob) {
+        if (mob.level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL && despawnsInPeaceful(mob)) return false;
+        return !mob.isPersistenceRequired() && !mob.requiresCustomPersistence();
+    }
+
+    private static final java.lang.invoke.MethodHandle DESPAWN_IN_PEACEFUL = peacefulHandle();
+
+    private static java.lang.invoke.MethodHandle peacefulHandle() {
+        try {
+            var m = net.minecraft.world.entity.Mob.class.getDeclaredMethod("shouldDespawnInPeaceful");
+            m.setAccessible(true);
+            return java.lang.invoke.MethodHandles.lookup().unreflect(m);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** {@code Mob.shouldDespawnInPeaceful()} (protected; a mob class's own override answers). */
+    private static boolean despawnsInPeaceful(net.minecraft.world.entity.Mob mob) {
+        if (DESPAWN_IN_PEACEFUL == null) return false;
+        try {
+            return (boolean) DESPAWN_IN_PEACEFUL.invoke(mob);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** Copies the result a mod stored with Forge's {@code setResult} into the native event; DEFAULT (or nothing stored) leaves the native value. */
     public static void apply(Object event) {
         Event$Result r = legacyconnector.v1_20_1.ForgeApi1201.storedResult(event);
         if (r == null || r == Event$Result.DEFAULT) return;
+        if (event instanceof MobDespawnEvent e && !forgeAskedAbout(e.getEntity())) return;
         boolean allow = r == Event$Result.ALLOW;
         if (event instanceof MobSpawnEvent.PositionCheck e) e.setResult(allow ? MobSpawnEvent.PositionCheck.Result.SUCCEED : MobSpawnEvent.PositionCheck.Result.FAIL);
         else if (event instanceof MobSpawnEvent.SpawnPlacementCheck e) e.setResult(allow ? MobSpawnEvent.SpawnPlacementCheck.Result.SUCCEED : MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);

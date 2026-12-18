@@ -64,6 +64,23 @@ public final class CritCompat {
         return encode(ContextAwarePredicate.CODEC, predicate);
     }
 
+    /**
+     * {@code CriterionTriggerInstance.serializeToJson(context)}: the condition's JSON object (what an advancement file holds under "conditions").
+     * 1.21.1 conditions have no JSON method: a legacy one keeps its own, any other is written by its trigger's codec (the trigger found as for
+     * {@code new Criterion(instance)}). An empty object when the trigger is unknown or the codec refuses.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static com.google.gson.JsonObject conditionsToJson(net.minecraft.advancements.CriterionTriggerInstance instance, LegacySerializationContext context) {
+        if (instance instanceof LegacyCriterionInstance legacy) return legacy.serializeToJson(context);
+        net.minecraft.resources.ResourceLocation id = Round6Compat.criterionId(instance);
+        net.minecraft.advancements.CriterionTrigger trigger = id == null ? null
+                : org.kylepitcock.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES, id);
+        JsonElement json = trigger == null ? null : encode((Codec) trigger.codec(), instance);
+        if (json != null && json.isJsonObject()) return json.getAsJsonObject();
+        LOG.warn("Cannot write advancement condition {} as JSON (trigger {})", instance, id);
+        return new com.google.gson.JsonObject();
+    }
+
     // ---- ContextAwarePredicate
 
     public static ContextAwarePredicate anyPlayer() {
@@ -168,9 +185,15 @@ public final class CritCompat {
      */
     public static Codec directCodec(Object trigger) {
         java.lang.reflect.Method create = null;
-        for (java.lang.reflect.Method m : trigger.getClass().getMethods())
-            if (m.getName().equals("createInstance") && m.getParameterCount() == 2 && JsonObject.class.isAssignableFrom(m.getParameterTypes()[0])
-                    && !m.isBridge() && !m.isSynthetic()) create = m;
+        java.lang.reflect.Method bridge = null;
+        for (java.lang.reflect.Method m : trigger.getClass().getMethods()) {
+            if (!m.getName().equals("createInstance") || m.getParameterCount() != 2 || !JsonObject.class.isAssignableFrom(m.getParameterTypes()[0])) continue;
+            if (!m.isBridge() && !m.isSynthetic()) create = m;
+            else bridge = m;
+        }
+        // a mod whose own method kept another name (1.16 jars built against other mappings): only the compiler's bridge carries the interface name,
+        // and it calls the mod's method
+        if (create == null) create = bridge;
         final java.lang.reflect.Method createFinal = create;
         String id;
         try {
@@ -190,7 +213,10 @@ public final class CritCompat {
                     Object instance = createFinal.invoke(trigger, json, new LegacyDeserializationContext(net.minecraft.resources.ResourceLocation.parse(name)));
                     return com.mojang.serialization.DataResult.success(com.mojang.datafixers.util.Pair.of(instance, ops.empty()));
                 } catch (ReflectiveOperationException | RuntimeException e) {
-                    return com.mojang.serialization.DataResult.error(() -> "Cannot read the conditions of trigger " + name + ": " + e);
+                    // the trigger's own exception, not the reflective wrapper around it
+                    Throwable cause = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+                    return com.mojang.serialization.DataResult.error(() -> "Cannot read the conditions of trigger " + name + ": " + cause
+                            + (cause.getStackTrace().length > 0 ? " at " + cause.getStackTrace()[0] : ""));
                 } finally {
                     CURRENT.set(before);
                     if (before == null) CURRENT.remove();

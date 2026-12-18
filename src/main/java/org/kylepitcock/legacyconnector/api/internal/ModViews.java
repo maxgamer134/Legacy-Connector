@@ -99,7 +99,12 @@ public final class ModViews {
 
         @Override
         public Path file() {
-            return container().map(c -> c.getModInfo().getOwningFile().getFile().getFilePath()).orElse(null);
+            // a class-only translation holds only what the layer changed: the installed jar is the documented answer and complete
+            return container().map(c -> {
+                Path translated = c.getModInfo().getOwningFile().getFile().getFilePath();
+                Path installed = org.kylepitcock.legacyconnector.core.TranslatedJars.originalOf(translated);
+                return installed != null ? installed : translated;
+            }).orElse(null);
         }
     }
 

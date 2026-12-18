@@ -21,4 +21,10 @@ public final class Sounds1192 {
     public static Music createGameMusic(SoundEvent sound) {
         return Musics.createGameMusic(holder(sound));
     }
+
+    /** {@code BiomeSpecialEffects.Builder.ambientLoopSound(sound)}: the builder takes the sound's holder since 1.19.3. */
+    public static net.minecraft.world.level.biome.BiomeSpecialEffects.Builder ambientLoopSound(net.minecraft.world.level.biome.BiomeSpecialEffects.Builder builder,
+            SoundEvent sound) {
+        return builder.ambientLoopSound(holder(sound));
+    }
 }

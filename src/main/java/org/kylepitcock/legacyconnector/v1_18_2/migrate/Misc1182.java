@@ -134,7 +134,99 @@ public final class Misc1182 {
 
     /** Forge 1.18.2's {@code CraftingHelper.processConditions(json, member)}: conditions had no context then (tag conditions read the loaded tags). */
     public static boolean processConditions(com.google.gson.JsonObject json, String member) {
-        return legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.processConditions(json, member,
-                net.neoforged.neoforge.common.conditions.ICondition.IContext.TAGS_INVALID);
+        return legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.processConditions(json, member, LEGACY_CONTEXT);
+    }
+
+    /** Forge 36-40's {@code condition.test()}: no context then; the one {@link #processConditions} uses. A mod's own condition answers through the
+     * {@code test(IContext)} bridge stage B gives it (mc-bridges.tsv), which calls its {@code test()}. */
+    public static boolean testCondition(net.neoforged.neoforge.common.conditions.ICondition condition) {
+        return condition.test(LEGACY_CONTEXT);
+    }
+
+    /**
+     * The context of a Forge 36-40 condition: it read the game's tags (the ones being loaded once the tag loader had run). Here: the running data reload's
+     * tags (NeoForge's context, which a data loader's apply step sees), and where that reload has not loaded its tags yet (a loader's prepare step), the
+     * tags bound to the registries, from the reload before (none at the first one). Never the "tags are not allowed here" context: a mod's tag condition
+     * in its own data files (a material that needs a tag) failed the whole loader with it.
+     */
+    private static final net.neoforged.neoforge.common.conditions.ICondition.IContext LEGACY_CONTEXT = new net.neoforged.neoforge.common.conditions.ICondition.IContext() {
+        @Override
+        public <T> java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Collection<net.minecraft.core.Holder<T>>> getAllTags(
+                net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> key) {
+            var reload = org.kylepitcock.legacyconnector.core.event.GuardedReloadListeners.reloadContext();
+            if (reload != null) {
+                try {
+                    return reload.getAllTags(key);
+                } catch (IllegalStateException | UnsupportedOperationException e) {
+                    // this reload's tags are not loaded yet: the bound ones
+                }
+            }
+            return boundTags(key);
+        }
+    };
+
+    @SuppressWarnings("unchecked")
+    private static <T> java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Collection<net.minecraft.core.Holder<T>>> boundTags(
+            net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> key) {
+        var registry = (net.minecraft.core.Registry<T>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key.location());
+        if (registry == null) return java.util.Map.of();
+        java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Collection<net.minecraft.core.Holder<T>>> out = new java.util.HashMap<>();
+        registry.getTags().forEach(p -> out.put(p.getFirst().location(), p.getSecond().stream().toList()));
+        return out;
+    }
+
+    /** Minecraft 1.16 to 1.18's {@code new PoiType(name, states, maxTickets, validRange)} (the type matching itself): a record since 1.19. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static net.minecraft.world.entity.ai.village.poi.PoiType poiType(String name, java.util.Set states, int maxTickets, int validRange) {
+        return new net.minecraft.world.entity.ai.village.poi.PoiType(states, maxTickets, validRange);
+    }
+
+    /**
+     * Minecraft 1.16 to 1.18's {@code new VillagerProfession(name, jobSite, requestedItems, secondaryPoi, workSound)}: since 1.19 the job site is a
+     * predicate over point type holders; the profession's own point type is both the one it holds and the one it can take.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static net.minecraft.world.entity.npc.VillagerProfession villagerProfession(String name, net.minecraft.world.entity.ai.village.poi.PoiType jobSite,
+            com.google.common.collect.ImmutableSet requestedItems, com.google.common.collect.ImmutableSet secondaryPoi, net.minecraft.sounds.SoundEvent workSound) {
+        java.util.function.Predicate<net.minecraft.core.Holder<net.minecraft.world.entity.ai.village.poi.PoiType>> site = h -> h.value() == jobSite;
+        return new net.minecraft.world.entity.npc.VillagerProfession(name, site, site, requestedItems, secondaryPoi, workSound);
+    }
+
+    /** Minecraft 1.16 to 1.18's {@code PoiType.registerBlockStates(type)}: NeoForge maps a point type's states when the type is registered. */
+    public static net.minecraft.world.entity.ai.village.poi.PoiType registerBlockStates(net.minecraft.world.entity.ai.village.poi.PoiType type) {
+        return type;
+    }
+
+    private static final java.util.UUID[] ARMOR_UUIDS = {java.util.UUID.fromString("845DB27C-C624-495F-8C9F-6020A9A58B6B"),
+            java.util.UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"), java.util.UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"),
+            java.util.UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150")};
+
+    /** Minecraft 1.16 to 1.19.2's {@code ArmorItem.ARMOR_MODIFIER_UUID_PER_SLOT} (feet, legs, chest, head): the same ids, as 1.19.4 kept them per type. */
+    public static java.util.UUID[] armorModifierUuids() {
+        return ARMOR_UUIDS.clone();
+    }
+
+    private static volatile java.lang.reflect.Field poolTemplates;
+
+    /**
+     * {@code StructureTemplatePool.templates} read as the {@code List} it was declared as in 1.18.2 (an {@code ObjectArrayList} since 1.19; mods open it
+     * with their access transformer and add elements to it): the pool's own list, so what a mod adds is in the pool.
+     */
+    public static java.util.List<net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement> poolTemplates(
+            net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool pool) {
+        try {
+            java.lang.reflect.Field f = poolTemplates;
+            if (f == null) {
+                f = net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.class.getDeclaredField("templates");
+                f.setAccessible(true);
+                poolTemplates = f;
+            }
+            @SuppressWarnings("unchecked")
+            java.util.List<net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement> list =
+                    (java.util.List<net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement>) f.get(pool);
+            return list;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("StructureTemplatePool.templates", e);
+        }
     }
 }

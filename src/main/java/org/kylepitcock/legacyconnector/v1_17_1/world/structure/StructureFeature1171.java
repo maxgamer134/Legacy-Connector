@@ -46,6 +46,34 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
     /** 1.17's structures that adapt the terrain around them (mods replace the list with one that has theirs too). */
     public static List<StructureFeature1171<?>> NOISE_AFFECTING_FEATURES = new ArrayList<>();
 
+    // 1.16's and 1.17's vanilla features, seen by the 1.21.1 structures they became (VanillaStructureFeature1171); they hide StructureFeature1182's
+    public static final StructureFeature1171<?> PILLAGER_OUTPOST = new VanillaStructureFeature1171("pillager_outpost", "pillager_outpost");
+    public static final StructureFeature1171<?> MINESHAFT = new VanillaStructureFeature1171("mineshaft", "mineshaft", "mineshaft_mesa");
+    public static final StructureFeature1171<?> WOODLAND_MANSION = new VanillaStructureFeature1171("mansion", "mansion");
+    public static final StructureFeature1171<?> JUNGLE_TEMPLE = new VanillaStructureFeature1171("jungle_pyramid", "jungle_pyramid");
+    public static final StructureFeature1171<?> DESERT_PYRAMID = new VanillaStructureFeature1171("desert_pyramid", "desert_pyramid");
+    public static final StructureFeature1171<?> IGLOO = new VanillaStructureFeature1171("igloo", "igloo");
+    public static final StructureFeature1171<?> RUINED_PORTAL = new VanillaStructureFeature1171("ruined_portal", "ruined_portal", "ruined_portal_desert",
+            "ruined_portal_jungle", "ruined_portal_swamp", "ruined_portal_mountain", "ruined_portal_ocean", "ruined_portal_nether");
+    public static final StructureFeature1171<?> SHIPWRECK = new VanillaStructureFeature1171("shipwreck", "shipwreck", "shipwreck_beached");
+    public static final StructureFeature1171<?> SWAMP_HUT = new VanillaStructureFeature1171("swamp_hut", "swamp_hut");
+    public static final StructureFeature1171<?> STRONGHOLD = new VanillaStructureFeature1171("stronghold", "stronghold");
+    public static final StructureFeature1171<?> OCEAN_MONUMENT = new VanillaStructureFeature1171("monument", "monument");
+    public static final StructureFeature1171<?> OCEAN_RUIN = new VanillaStructureFeature1171("ocean_ruin", "ocean_ruin_cold", "ocean_ruin_warm");
+    public static final StructureFeature1171<?> NETHER_BRIDGE = new VanillaStructureFeature1171("fortress", "fortress");
+    public static final StructureFeature1171<?> END_CITY = new VanillaStructureFeature1171("endcity", "end_city");
+    public static final StructureFeature1171<?> BURIED_TREASURE = new VanillaStructureFeature1171("buried_treasure", "buried_treasure");
+    public static final StructureFeature1171<?> VILLAGE = new VanillaStructureFeature1171("village", "village_plains", "village_desert", "village_savanna",
+            "village_snowy", "village_taiga");
+    public static final StructureFeature1171<?> NETHER_FOSSIL = new VanillaStructureFeature1171("nether_fossil", "nether_fossil");
+    public static final StructureFeature1171<?> BASTION_REMNANT = new VanillaStructureFeature1171("bastion_remnant", "bastion_remnant");
+
+    static {
+        NOISE_AFFECTING_FEATURES.add(PILLAGER_OUTPOST);
+        NOISE_AFFECTING_FEATURES.add(VILLAGE);
+        NOISE_AFFECTING_FEATURES.add(NETHER_FOSSIL);
+    }
+
     /** The 1.18.2 supplier context of the start being generated on this thread (1.17's jigsaw assembly needs the generation context). */
     static final ThreadLocal<PieceGeneratorSupplier1182.Context<?>> CURRENT = new ThreadLocal<>();
 
@@ -72,10 +100,58 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
         return set != null ? set : getDecorationStage();
     }
 
-    /** 1.17's chunk check after the placement grid picked the chunk (a mod overrides it to refuse some chunks). */
+    /** 1.17's chunk check after the placement grid picked the chunk (a mod overrides it to refuse some chunks); asks the 1.16 form by default. */
     protected boolean isFeatureChunk(ChunkGenerator generator, BiomeSource biomeSource, long seed, WorldgenRandom random, ChunkPos chunk, Biome biome,
             ChunkPos potential, C config, LevelHeightAccessor level) {
+        return isFeatureChunk(generator, biomeSource, seed, random, chunk.x, chunk.z, biome, potential, config);
+    }
+
+    /** 1.16's chunk check (the chunk as two coordinates, no level). */
+    protected boolean isFeatureChunk(ChunkGenerator generator, BiomeSource biomeSource, long seed, WorldgenRandom random, int chunkX, int chunkZ, Biome biome,
+            ChunkPos potential, C config) {
         return true;
+    }
+
+    /** 1.16's and 1.17's spread: one random offset per axis (true), or the mean of two (false: end cities, mansions, monuments). */
+    protected boolean linearSeparation() {
+        return true;
+    }
+
+    /**
+     * 1.16's and 1.17's {@code getPotentialFeatureChunk(grid, seed, random, chunkX, chunkZ)}: the chunk of the grid cell holding {@code (chunkX, chunkZ)}
+     * where this feature may start: the cell's corner plus a random offset below {@code spacing - separation}, drawn from the world seed, the cell and
+     * the grid's salt (what 1.18's random spread placement does too).
+     */
+    public final ChunkPos getPotentialFeatureChunk(StructureFeatureConfiguration1171 grid, long seed, WorldgenRandom random, int chunkX, int chunkZ) {
+        int spacing = grid.spacing();
+        int cellX = Math.floorDiv(chunkX, spacing);
+        int cellZ = Math.floorDiv(chunkZ, spacing);
+        random.setLargeFeatureWithSalt(seed, cellX, cellZ, grid.salt());
+        int room = Math.max(1, spacing - grid.separation());
+        int dx;
+        int dz;
+        if (linearSeparation()) {
+            dx = random.nextInt(room);
+            dz = random.nextInt(room);
+        } else {
+            dx = (random.nextInt(room) + random.nextInt(room)) / 2;
+            dz = (random.nextInt(room) + random.nextInt(room)) / 2;
+        }
+        return new ChunkPos(cellX * spacing + dx, cellZ * spacing + dz);
+    }
+
+    /** 1.16's spawn list names of a structure's area (vanilla's monument and swamp hut had some; a mod overrides them). */
+    public List<MobSpawnSettings.SpawnerData> getSpecialEnemies() {
+        return List.of();
+    }
+
+    public List<MobSpawnSettings.SpawnerData> getSpecialAnimals() {
+        return List.of();
+    }
+
+    /** Forge 36's {@code getSpawnList(category)}: the structure's monsters or creatures. */
+    public List<MobSpawnSettings.SpawnerData> getSpawnList(MobCategory category) {
+        return defaultSpawns(category);
     }
 
     public String getFeatureName() {
@@ -85,13 +161,13 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
         return id == null ? getClass().getName() : id.toString();
     }
 
-    /** Forge 37's default spawns of the structure's area (a mod overrides them; empty: the biome's). */
+    /** Forge 37's default spawns of the structure's area (a mod overrides them; empty: the biome's). Forge 36's default answered 1.16's lists. */
     public List<MobSpawnSettings.SpawnerData> getDefaultSpawnList() {
-        return List.of();
+        return getSpecialEnemies();
     }
 
     public List<MobSpawnSettings.SpawnerData> getDefaultCreatureSpawnList() {
-        return List.of();
+        return getSpecialAnimals();
     }
 
     public ConfiguredStructureFeature1171<C> configured(C config) {

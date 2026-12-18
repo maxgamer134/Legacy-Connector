@@ -25,6 +25,19 @@ modId="old"
 
 
 class T(unittest.TestCase):
+    def test_shaderpack_gate(self):
+        import os, tempfile
+        with tempfile.TemporaryDirectory() as game:
+            mods = os.path.join(game, "mods")
+            os.makedirs(mods)
+            self.assertIsNotNone(pf.shaderpack_ok({"euphoria_patcher"}, mods))  # no shaderpacks folder
+            os.makedirs(os.path.join(game, "shaderpacks"))
+            open(os.path.join(game, "shaderpacks", "BSL_v8.zip"), "w").close()
+            self.assertIsNotNone(pf.shaderpack_ok({"euphoria_patcher"}, mods))  # another pack
+            open(os.path.join(game, "shaderpacks", "ComplementaryReimagined_r5.10.1.zip"), "w").close()
+            self.assertIsNone(pf.shaderpack_ok({"euphoria_patcher"}, mods))
+            self.assertIsNone(pf.shaderpack_ok({"sodium"}, None))
+
     def test_parse(self):
         p, r = pf._parse(TOML)
         self.assertEqual(p, {"irisveil"})

@@ -15,5 +15,8 @@ public interface IWailaEntityProvider {
 
     List<String> getWailaTail(Entity entity, List<String> tip, IWailaEntityAccessor accessor, IWailaConfigHandler config);
 
-    NBTTagCompound getNBTData(EntityPlayerMP player, Entity entity, NBTTagCompound tag, World world);
+    /** As {@link IWailaDataProvider#getNBTData}: providers built before this method send no server data. */
+    default NBTTagCompound getNBTData(EntityPlayerMP player, Entity entity, NBTTagCompound tag, World world) {
+        return tag;
+    }
 }

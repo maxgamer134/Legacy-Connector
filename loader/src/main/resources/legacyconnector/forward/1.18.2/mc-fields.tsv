@@ -97,6 +97,11 @@ net/minecraft/sounds/SoundEvents	WIND_CHARGE_BURST	Lnet/minecraft/sounds/SoundEv
 # Forge 1.18.2 structure features: the structure type registry
 legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries	STRUCTURE_FEATURES	Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;	-	none	org/kylepitcock/legacyconnector/v1_18_2/world/structure/Structures1182.structureFeatures
 legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries$Keys	STRUCTURE_FEATURES	Lnet/minecraft/resources/ResourceKey;	net/minecraft/core/registries/Registries.STRUCTURE_TYPE	-	-
+# Forge 36 to 40's ForgeRegistries.LOOT_MODIFIER_SERIALIZERS as a field (1.20.1: a supplier named GLOBAL_LOOT_MODIFIER_SERIALIZERS; found by a 1.16.5 server run)
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries	GLOBAL_LOOT_MODIFIER_SERIALIZERS	Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;	-	none	org/kylepitcock/legacyconnector/v1_18_2/loot/Loot1182.lootModifierSerializers
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries	LOOT_MODIFIER_SERIALIZERS	Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;	-	none	org/kylepitcock/legacyconnector/v1_18_2/loot/Loot1182.lootModifierSerializers
+# Forge 36/37 decorators registry (the layer's registry of FeatureDecorator1171)
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries	DECORATORS	Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;	-	none	org/kylepitcock/legacyconnector/v1_17_1/world/Features1171.decorators
 # enum codecs: 1.18.2 typed CODEC as Codec, 1.19 as StringRepresentable.EnumCodec (a Codec): read the field in its new type
 net/minecraft/core/Direction$Axis	CODEC	Lcom/mojang/serialization/Codec;	-	Lnet/minecraft/util/StringRepresentable$EnumCodec;	-
 net/minecraft/core/Direction	CODEC	Lcom/mojang/serialization/Codec;	-	Lnet/minecraft/util/StringRepresentable$EnumCodec;	-
@@ -135,3 +140,11 @@ net/minecraft/world/entity/ai/village/poi/PoiType	BEE_NEST	Lnet/minecraft/world/
 net/minecraft/world/entity/ai/village/poi/PoiType	NETHER_PORTAL	Lnet/minecraft/world/entity/ai/village/poi/PoiType;	net/minecraft/world/entity/ai/village/poi/PoiTypes.NETHER_PORTAL	Lnet/minecraft/resources/ResourceKey;	org/kylepitcock/legacyconnector/v1_18_2/migrate/Villagers1182.poiType
 net/minecraft/world/entity/ai/village/poi/PoiType	LODESTONE	Lnet/minecraft/world/entity/ai/village/poi/PoiType;	net/minecraft/world/entity/ai/village/poi/PoiTypes.LODESTONE	Lnet/minecraft/resources/ResourceKey;	org/kylepitcock/legacyconnector/v1_18_2/migrate/Villagers1182.poiType
 net/minecraft/world/entity/ai/village/poi/PoiType	LIGHTNING_ROD	Lnet/minecraft/world/entity/ai/village/poi/PoiType;	net/minecraft/world/entity/ai/village/poi/PoiTypes.LIGHTNING_ROD	Lnet/minecraft/resources/ResourceKey;	org/kylepitcock/legacyconnector/v1_18_2/migrate/Villagers1182.poiType
+# batch wide-rows (1.16.5 lane): 1.19 moved the built-in dimension type keys and effect ids to BuiltinDimensionTypes
+net/minecraft/world/level/dimension/DimensionType	OVERWORLD_LOCATION	Lnet/minecraft/resources/ResourceKey;	net/minecraft/world/level/dimension/BuiltinDimensionTypes.OVERWORLD	-	-
+net/minecraft/world/level/dimension/DimensionType	NETHER_LOCATION	Lnet/minecraft/resources/ResourceKey;	net/minecraft/world/level/dimension/BuiltinDimensionTypes.NETHER	-	-
+net/minecraft/world/level/dimension/DimensionType	END_LOCATION	Lnet/minecraft/resources/ResourceKey;	net/minecraft/world/level/dimension/BuiltinDimensionTypes.END	-	-
+net/minecraft/world/level/dimension/DimensionType	OVERWORLD_CAVES_LOCATION	Lnet/minecraft/resources/ResourceKey;	net/minecraft/world/level/dimension/BuiltinDimensionTypes.OVERWORLD_CAVES	-	-
+net/minecraft/world/level/dimension/DimensionType	OVERWORLD_EFFECTS	Lnet/minecraft/resources/ResourceLocation;	net/minecraft/world/level/dimension/BuiltinDimensionTypes.OVERWORLD_EFFECTS	-	-
+net/minecraft/world/level/dimension/DimensionType	NETHER_EFFECTS	Lnet/minecraft/resources/ResourceLocation;	net/minecraft/world/level/dimension/BuiltinDimensionTypes.NETHER_EFFECTS	-	-
+net/minecraft/world/level/dimension/DimensionType	END_EFFECTS	Lnet/minecraft/resources/ResourceLocation;	net/minecraft/world/level/dimension/BuiltinDimensionTypes.END_EFFECTS	-	-

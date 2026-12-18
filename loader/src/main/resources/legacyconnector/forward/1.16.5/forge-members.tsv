@@ -11,3 +11,21 @@ net/minecraftforge/client/extensions/IForgeBakedModel	getParticleTexture(Lnet/mi
 net/minecraftforge/client/model/BakedItemModel$BakedGuiItemModel	getParticleTexture(Lnet/minecraftforge/client/model/data/IModelData;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;	getParticleIcon	gen
 net/minecraftforge/client/model/BakedModelWrapper	getParticleTexture(Lnet/minecraftforge/client/model/data/IModelData;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;	getParticleIcon	gen
 net/minecraftforge/server/timings/TimeTracker	TILE_ENTITY_UPDATE	BLOCK_ENTITY_UPDATE	gen
+# batch 5: LogicalSidedProvider.INSTANCE answered the same game objects as WORKQUEUE; scan data became a record
+net/minecraftforge/fml/LogicalSidedProvider	INSTANCE	WORKQUEUE	hand
+net/minecraftforge/forgespi/language/ModFileScanData$AnnotationData	getAnnotationType()Lorg/objectweb/asm/Type;	annotationType	hand
+net/minecraftforge/forgespi/language/ModFileScanData$AnnotationData	getClassType()Lorg/objectweb/asm/Type;	clazz	hand
+net/minecraftforge/forgespi/language/ModFileScanData$AnnotationData	getMemberName()Ljava/lang/String;	memberName	hand
+net/minecraftforge/forgespi/language/ModFileScanData$AnnotationData	getAnnotationData()Ljava/util/Map;	annotationData	hand
+net/minecraftforge/forgespi/language/ModFileScanData$AnnotationData	getTargetType()Ljava/lang/annotation/ElementType;	targetType	hand
+# Forge 36 client and event members Forge 37 to 41 renamed (session mc1165-forge-client)
+net/minecraftforge/client/event/ModelBakeEvent	getModelRegistry()Ljava/util/Map;	getModels	hand
+net/minecraftforge/event/entity/player/AnvilRepairEvent	getItemResult()Lnet/minecraft/world/item/ItemStack;	getOutput	hand
+net/minecraftforge/event/entity/player/AnvilRepairEvent	getItemInput()Lnet/minecraft/world/item/ItemStack;	getLeft	hand
+net/minecraftforge/event/entity/player/AnvilRepairEvent	getIngredientInput()Lnet/minecraft/world/item/ItemStack;	getRight	hand
+net/minecraftforge/client/event/InputUpdateEvent	getMovementInput()Lnet/minecraft/client/player/Input;	getInput	hand
+net/minecraftforge/client/event/GuiContainerEvent	getGuiContainer()Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;	getContainerScreen	hand
+net/minecraftforge/client/event/GuiContainerEvent$DrawForeground	getGuiContainer()Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;	getContainerScreen	hand
+net/minecraftforge/client/event/GuiContainerEvent$DrawBackground	getGuiContainer()Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;	getContainerScreen	hand
+net/minecraftforge/client/event/GuiContainerEvent$DrawForeground	getMatrixStack()Lcom/mojang/blaze3d/vertex/PoseStack;	getPoseStack	hand
+net/minecraftforge/client/event/GuiContainerEvent$DrawBackground	getMatrixStack()Lcom/mojang/blaze3d/vertex/PoseStack;	getPoseStack	hand

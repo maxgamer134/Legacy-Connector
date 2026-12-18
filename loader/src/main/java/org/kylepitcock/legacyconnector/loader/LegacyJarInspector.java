@@ -533,6 +533,10 @@ public final class LegacyJarInspector {
         jar.version = LegacyVersion.V1_20_1;
         if (evidence1192 != null) jar.sourceVersion = LegacyVersion.V1_19_2;
         if (evidence1182 != null) jar.sourceVersion = LegacyVersion.V1_18_2;
+        if (evidence1182 != null) {
+            jar.sourceVersionDetail = Mc1182Jars.sourceVersionDetail(dependencyRange(text, "minecraft"));
+            if (jar.sourceVersionDetail == null) jar.sourceVersionDetail = "1.18.2";
+        }
         if (evidence1171 != null) jar.sourceVersion = LegacyVersion.V1_17_1;
         if (evidence1165 != null) jar.sourceVersion = LegacyVersion.V1_16_5;
         jar.versionEvidence = evidence;
@@ -607,6 +611,9 @@ public final class LegacyJarInspector {
             any = true;
             String lo = m.group(2), hi = m.group(3) == null ? lo : m.group(4);
             boolean loIncl = m.group(1).equals("["), hiIncl = m.group(5).equals("]");
+            // one version without a comma is that version (Maven writes it [v]; Extreme Sound Muffler 1.19.2 wrote "[1.19.2)", which Forge accepted): a
+            // bracket of the wrong kind made the range empty, and the jar was not seen as a 1.19.2 jar
+            if (m.group(3) == null && !lo.isEmpty()) loIncl = hiIncl = true;
             boolean ok = true;
             if (!lo.isEmpty()) {
                 int c = compareVersions(version, lo);
@@ -644,10 +651,12 @@ public final class LegacyJarInspector {
 
     /** The version range a {@code [[dependencies.X]]} table gives for {@code modId}, or null. */
     private static String dependencyRange(String text, String modId) {
-        for (String block : text.split("(?m)^\\s*\\[\\[")) {
-            if (!block.startsWith("dependencies.")) continue;
-            if (!java.util.regex.Pattern.compile("modId\\s*=\\s*[\"']" + java.util.regex.Pattern.quote(modId) + "[\"']").matcher(block).find()) continue;
-            var r = java.util.regex.Pattern.compile("versionRange\\s*=\\s*[\"']([^\"']*)[\"']").matcher(block);
+        var sections = java.util.regex.Pattern.compile("(?ms)^\\s*\\[\\[([^]]+)]]\\s*(.*?)(?=^\\s*\\[|\\z)").matcher(text);
+        while (sections.find()) {
+            if (!sections.group(1).startsWith("dependencies.")) continue;
+            String block = sections.group(2);
+            if (!java.util.regex.Pattern.compile("(?m)^\\s*modId\\s*=\\s*[\"']" + java.util.regex.Pattern.quote(modId) + "[\"']\\h*(?:#.*)?$").matcher(block).find()) continue;
+            var r = java.util.regex.Pattern.compile("(?m)^\\s*versionRange\\s*=\\s*[\"']([^\"']*)[\"']\\h*(?:#.*)?$").matcher(block);
             return r.find() ? r.group(1) : "";
         }
         return null;

@@ -1,0 +1,4 @@
+# 1.16.5 -> 1.17.1 (forward stage A1): lambdas and method references of Minecraft functional interfaces whose method changed its parameters. Same columns
+# as forward/1.20.1/lib-lambdas.tsv (Mc1201Migration.adaptLambda), in 1.21.1 host names.
+# ItemPropertyFunction.call gained the random seed in 1.17: the adapter drops it (session mc1165-forge-client)
+net/minecraft/client/renderer/item/ItemPropertyFunction	call	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/world/entity/LivingEntity;)F	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/world/entity/LivingEntity;I)F	-	0,1,2

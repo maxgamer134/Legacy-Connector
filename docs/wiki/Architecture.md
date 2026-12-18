@@ -137,6 +137,11 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
   it uses; 1.7.10: mod classes only, since the 1.7.10 engine patches are what 1.21 does natively). The config is renamed to `legacyconnector.legacy.*`, made
   optional, and loses its refmap, `minVersion` and plugin. A plugin's `getMixins()` is not run; every `@Mixin` class of the config's package that the json does
   not list is a candidate instead, and the target check keeps those whose target mod is installed (what such plugins decide).
+  Configs a mod switches with annotated config fields (a booter library's `@MixinConfig` class, `@MixinConfig.MixinToggle` and
+  `@MixinConfig.CompatHandling` fields; `MixinToggleConfigs`) are decided the way that library decides them: the field's `B:` line in
+  `config/<name>.cfg`, else its default, and off when a compat-handled mod is present or absent against the field's wish. A config switched
+  off is left out of the translated jar; the `B:` lines are part of the translation cache key, so changing a switch translates the jar again.
+  Before this, every such config whose targets existed was applied, including patches the player never turned on.
   A jar that only declares mixin configs (Mixin's `TweakClass`, no `@Mod`, no coremod: 1.7.10 mods split this way to load their mixins after their
   coremod) is skipped like any tweaker, and its configs are given to the jar that holds the config's mixin package (`MixinOnlyJars`).
 - Client calls from common code (`ClientOnlyMethodGuard`): 1.7.10 mods called client helpers from code that runs on both sides (a projectile's trail

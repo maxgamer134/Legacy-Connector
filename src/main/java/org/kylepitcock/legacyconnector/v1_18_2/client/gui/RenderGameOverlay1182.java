@@ -14,7 +14,10 @@ import net.neoforged.bus.api.ICancellableEvent;
  */
 public class RenderGameOverlay1182 extends Event {
     public enum ElementType {
-        ALL, LAYER, BOSSINFO, TEXT, CHAT, PLAYER_LIST, DEBUG
+        ALL, LAYER, BOSSINFO, TEXT, CHAT, PLAYER_LIST, DEBUG,
+        // Forge 36 and 37 (1.16, 1.17): one event pair per vanilla HUD element, posted around the matching GUI layers (GuiEvents1182)
+        HELMET, PORTAL, CROSSHAIRS, BOSSHEALTH, ARMOR, HEALTH, FOOD, AIR, HOTBAR, EXPERIENCE, HEALTHMOUNT, JUMPBAR, POTION_ICONS, SUBTITLES, FPS_GRAPH,
+        VIGNETTE
     }
 
     private final PoseStack poseStack;
@@ -53,15 +56,46 @@ public class RenderGameOverlay1182 extends Event {
         return this instanceof ICancellableEvent;
     }
 
+    // Forge's Event had isCanceled/setCanceled itself, so mods call them on the base class and on Post (rendering and client, session mc1165-render,
+    // round 3). A non-cancellable event is never cancelled, and cancelling it throws as Forge's Event did; Pre keeps NeoForge's flag.
+
+    public boolean isCanceled() {
+        return false;
+    }
+
+    public void setCanceled(boolean cancel) {
+        throw new UnsupportedOperationException("Attempted to call Event#setCanceled() on a non-cancelable event of type: " + getClass().getName());
+    }
+
     public static class Pre extends RenderGameOverlay1182 implements ICancellableEvent {
         public Pre(PoseStack poseStack, float partialTicks, Window window, ElementType type) {
             super(poseStack, partialTicks, window, type);
+        }
+
+        /** Forge 36's {@code Pre(matrixStack, parent, type)}: the partial ticks and window of the parent event. */
+        public Pre(PoseStack poseStack, RenderGameOverlay1182 parent, ElementType type) {
+            this(poseStack, parent.getPartialTicks(), parent.getWindow(), type);
+        }
+
+        @Override
+        public boolean isCanceled() {
+            return ICancellableEvent.super.isCanceled();
+        }
+
+        @Override
+        public void setCanceled(boolean cancel) {
+            ICancellableEvent.super.setCanceled(cancel);
         }
     }
 
     public static class Post extends RenderGameOverlay1182 {
         public Post(PoseStack poseStack, float partialTicks, Window window, ElementType type) {
             super(poseStack, partialTicks, window, type);
+        }
+
+        /** Forge 36's {@code Post(matrixStack, parent, type)}: the partial ticks and window of the parent event. */
+        public Post(PoseStack poseStack, RenderGameOverlay1182 parent, ElementType type) {
+            this(poseStack, parent.getPartialTicks(), parent.getWindow(), type);
         }
     }
 
@@ -153,6 +187,11 @@ public class RenderGameOverlay1182 extends Event {
         }
 
         public LerpingBossEvent getBossEvent() {
+            return bossInfo;
+        }
+
+        /** Forge 36's name of {@link #getBossEvent()}. */
+        public LerpingBossEvent getBossInfo() {
             return bossInfo;
         }
 

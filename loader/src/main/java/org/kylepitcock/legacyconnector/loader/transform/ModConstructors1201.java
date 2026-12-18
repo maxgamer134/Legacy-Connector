@@ -109,6 +109,10 @@ final class ModConstructors1201 {
      * {@code @Mod} annotation moves to a generated class {@code <Main>_LcModEntry} with the same single public constructor, which constructs the main class
      * inside a handler: a linking or construction failure reaches {@code ForgeApi1201.containModConstruction} like any other. The main class keeps everything
      * else, and the mod instance FML hands out ({@code ModContainer.getMod()}) is the main class's (the runtime remembers it).
+     * Its last step registers the mod's {@code @EventBusSubscriber} classes ({@code ForgeApi1201.injectSubscribers}), where FML would register them next.
+     * A Kotlin {@code object} mod ({@link #isKotlinObject}; Kotlin for Forge reads its {@code INSTANCE} and its code runs in the static initializer, out of
+     * reach of the constructor handler) gets an entry with a no-argument constructor that reads {@code INSTANCE} inside the handler: the object is still
+     * created once, and a failure while it is created is put on the mod. A Kotlin {@code class} mod gets the ordinary entry.
      *
      * @return the entry classes to add to the jar
      */
@@ -125,7 +129,8 @@ final class ModConstructors1201 {
                     publicCtors++;
                 }
             }
-            if (publicCtors != 1) continue; // FML reports it as before
+            boolean kotlinObject = publicCtors == 0 && isKotlinObject(n);
+            if (publicCtors != 1 && !kotlinObject) continue; // FML reports it as before
             org.objectweb.asm.tree.AnnotationNode mod = null;
             for (org.objectweb.asm.tree.AnnotationNode a : n.visibleAnnotations) if (a.desc.equals(MOD)) mod = a;
             ClassNode e = new ClassNode();
@@ -135,8 +140,9 @@ final class ModConstructors1201 {
             e.superName = "java/lang/Object";
             e.sourceFile = "LegacyConnector generated";
             e.visibleAnnotations = new ArrayList<>(List.of(mod));
-            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", ctor.desc, null, null);
-            Type[] params = Type.getArgumentTypes(ctor.desc);
+            String desc = kotlinObject ? "()V" : ctor.desc;
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", desc, null, null);
+            Type[] params = Type.getArgumentTypes(desc);
             org.objectweb.asm.tree.InsnList il = m.instructions;
             il.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new org.objectweb.asm.tree.MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false));
@@ -145,14 +151,20 @@ final class ModConstructors1201 {
             org.objectweb.asm.tree.LabelNode handler = new org.objectweb.asm.tree.LabelNode();
             org.objectweb.asm.tree.LabelNode done = new org.objectweb.asm.tree.LabelNode();
             il.add(start);
-            il.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.NEW, n.name));
-            il.add(new org.objectweb.asm.tree.InsnNode(Opcodes.DUP));
             int slot = 1;
-            for (Type p : params) {
-                il.add(new org.objectweb.asm.tree.VarInsnNode(p.getOpcode(Opcodes.ILOAD), slot));
-                slot += p.getSize();
+            if (kotlinObject) {
+                // a Kotlin object is created once, by its static initializer (where its property initializers and init blocks run): reading INSTANCE
+                // creates it, inside this handler, and the language provider finds the same instance
+                il.add(new org.objectweb.asm.tree.FieldInsnNode(Opcodes.GETSTATIC, n.name, "INSTANCE", "L" + n.name + ";"));
+            } else {
+                il.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.NEW, n.name));
+                il.add(new org.objectweb.asm.tree.InsnNode(Opcodes.DUP));
+                for (Type p : params) {
+                    il.add(new org.objectweb.asm.tree.VarInsnNode(p.getOpcode(Opcodes.ILOAD), slot));
+                    slot += p.getSize();
+                }
+                il.add(new org.objectweb.asm.tree.MethodInsnNode(Opcodes.INVOKESPECIAL, n.name, "<init>", ctor.desc, false));
             }
-            il.add(new org.objectweb.asm.tree.MethodInsnNode(Opcodes.INVOKESPECIAL, n.name, "<init>", ctor.desc, false));
             il.add(new org.objectweb.asm.tree.InsnNode(Opcodes.POP));
             il.add(end);
             il.add(new org.objectweb.asm.tree.JumpInsnNode(Opcodes.GOTO, done));
@@ -161,6 +173,10 @@ final class ModConstructors1201 {
             il.add(new org.objectweb.asm.tree.MethodInsnNode(Opcodes.INVOKESTATIC, "legacyconnector/v1_20_1/ForgeApi1201", "containModConstruction",
                     "(Ljava/lang/Throwable;Ljava/lang/String;)V", false));
             il.add(done);
+            // FML registers the mod's @EventBusSubscriber classes right after this constructor returns: the layer does it here instead, each class contained
+            il.add(new org.objectweb.asm.tree.LdcInsnNode(Type.getObjectType(e.name)));
+            il.add(new org.objectweb.asm.tree.MethodInsnNode(Opcodes.INVOKESTATIC, "legacyconnector/v1_20_1/ForgeApi1201", "injectSubscribers",
+                    "(Ljava/lang/Class;)V", false));
             il.add(new org.objectweb.asm.tree.InsnNode(Opcodes.RETURN));
             m.tryCatchBlocks = new ArrayList<>(List.of(new org.objectweb.asm.tree.TryCatchBlockNode(start, end, handler, "java/lang/Throwable")));
             m.maxStack = 2 + slot;
@@ -170,6 +186,19 @@ final class ModConstructors1201 {
             out.add(e);
         }
         return out;
+    }
+
+    /**
+     * A Kotlin {@code object} declared as the mod (Kotlin for Forge reads its {@code INSTANCE}): no public constructor, a static final {@code INSTANCE} of its
+     * own type, and Kotlin's metadata annotation.
+     */
+    static boolean isKotlinObject(ClassNode n) {
+        if (n.visibleAnnotations == null || n.visibleAnnotations.stream().noneMatch(a -> a.desc.equals("Lkotlin/Metadata;"))) return false;
+        for (org.objectweb.asm.tree.FieldNode f : n.fields) {
+            if (f.name.equals("INSTANCE") && f.desc.equals("L" + n.name + ";") && (f.access & (Opcodes.ACC_STATIC | Opcodes.ACC_FINAL)) == (Opcodes.ACC_STATIC | Opcodes.ACC_FINAL))
+                return true;
+        }
+        return false;
     }
 
     private static String modId(ClassNode n) {

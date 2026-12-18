@@ -1,5 +1,12 @@
 package org.kylepitcock.legacyconnector.v1_19_2.migrate;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
@@ -36,5 +43,78 @@ public final class Gui1192Widgets {
     /** {@code button.onTooltip} (a protected field of 1.19.2's Button): the callback of a button made by {@link #button}, else none. */
     public static LegacyButtonOnTooltip onTooltip(Object button) {
         return button instanceof LegacyButton1192 b ? b.legacyTooltip() : LegacyButtonOnTooltip.NO_TOOLTIP;
+    }
+
+    // ---- AbstractWidget.renderToolTip(PoseStack, int, int) of 1.19.2 (gone in 1.19.3, when widgets got Tooltip objects) ----
+    // 1.19.2: AbstractWidget's was empty; Button's ran its OnTooltip; Button.renderButton and ImageButton.renderButton called it after drawing a
+    // hovered or focused button. A translated widget keeps its own override under that name; these helpers stand in for the vanilla ones.
+
+    /** The {@code renderToolTip(PoseStack, int, int)} a translated widget class declares (or inherits from a translated class), else null. */
+    private static final ClassValue<MethodHandle> LEGACY_TOOLTIP = new ClassValue<>() {
+        @Override
+        protected MethodHandle computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != Object.class && !c.getName().startsWith("net.minecraft."); c = c.getSuperclass()) {
+                try {
+                    Method m = c.getDeclaredMethod("renderToolTip", PoseStack.class, int.class, int.class);
+                    if (Modifier.isStatic(m.getModifiers())) return null;
+                    if (!m.trySetAccessible() && !Modifier.isPublic(m.getModifiers())) return null;
+                    return MethodHandles.lookup().unreflect(m);
+                } catch (NoSuchMethodException e) {
+                    // look further up
+                } catch (IllegalAccessException e) {
+                    return null;
+                }
+            }
+            return null;
+        }
+    };
+
+    /** Whether instances of {@code type} have a 1.19.2 {@code renderToolTip} of a translated class. */
+    static boolean hasLegacyToolTip(Class<?> type) {
+        return LEGACY_TOOLTIP.get(type) != null;
+    }
+
+    /** {@code widget.renderToolTip(pose, mouseX, mouseY)} (a virtual call): the widget's own override, else what its vanilla class did. */
+    public static void renderToolTip(AbstractWidget widget, PoseStack pose, int mouseX, int mouseY) {
+        MethodHandle own = LEGACY_TOOLTIP.get(widget.getClass());
+        if (own != null) {
+            invoke(own, widget, pose, mouseX, mouseY);
+        } else {
+            buttonToolTip(widget, pose, mouseX, mouseY);
+        }
+    }
+
+    /** What 1.19.2's Button.renderToolTip did: runs the button's OnTooltip (only a button made by {@link #button} has one). */
+    private static void buttonToolTip(AbstractWidget widget, PoseStack pose, int mouseX, int mouseY) {
+        if (widget instanceof LegacyButton1192 b && b.legacyTooltip() != LegacyButtonOnTooltip.NO_TOOLTIP) {
+            b.legacyTooltip().onTooltip(b, pose, mouseX, mouseY);
+        }
+    }
+
+    /** {@code super.renderToolTip(...)}: AbstractWidget's method was empty, and a translated button's super call never reached an OnTooltip. */
+    public static void widgetToolTip(AbstractWidget widget, PoseStack pose, int mouseX, int mouseY) {
+    }
+
+    /**
+     * After a 1.21.1 Button or ImageButton drew itself (the mixin): 1.19.2 called {@code renderToolTip} there while the button was hovered or focused.
+     * Only a translated class's own override runs here; a vanilla button's OnTooltip is run by {@link LegacyButton1192} itself.
+     */
+    public static void afterButtonDrawn(AbstractWidget button, GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!(button instanceof Button) || !button.isHoveredOrFocused()) return;
+        MethodHandle own = LEGACY_TOOLTIP.get(button.getClass());
+        if (own != null) invoke(own, button, Gui1192.pose(graphics), mouseX, mouseY);
+    }
+
+    private static void invoke(MethodHandle own, AbstractWidget widget, PoseStack pose, int mouseX, int mouseY) {
+        try {
+            own.invoke(widget, pose, mouseX, mouseY);
+        } catch (Throwable t) {
+            throw Gui1192Widgets.<RuntimeException>sneaky(t);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> T sneaky(Throwable t) throws T {
+        throw (T) t;
     }
 }

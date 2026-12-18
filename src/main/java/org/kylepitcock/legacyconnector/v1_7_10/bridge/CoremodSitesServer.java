@@ -52,6 +52,22 @@ public final class CoremodSitesServer {
             new Class<?>[] {ContainerWorkbench.class, InventoryPlayer.class, World.class, int.class, int.class, int.class},
             "net/minecraft/inventory/ContainerWorkbench.<init>(Lnet/minecraft/entity/player/InventoryPlayer;Lnet/minecraft/world/World;III)V#tail");
 
+    /**
+     * CraftingManager.addRecipe (shaped), where it reads the key (character, ingredient pairs): the hook reads it in its place and returns the
+     * character to ingredient map. Values: index of the first pair, whether ore names may stand for their entries (false: vanilla's shaped recipe
+     * holds stacks only), the parameters. DragonAPI resolves strings as registry names ({@code modid:name[:meta]}) there.
+     */
+    public static final Site SHAPED_KEYS = CoremodSites.site("shaped recipe key read", new Class<?>[] {int.class, boolean.class, Object[].class},
+            "net/minecraft/item/crafting/CraftingManager.func_92103_a(Lnet/minecraft/item/ItemStack;[Ljava/lang/Object;)Lnet/minecraft/item/crafting/ShapedRecipes;"
+                    + "#replace:<init>(Lnet/minecraft/item/Item;)V").returns(java.util.HashMap.class);
+
+    /** {@link #SHAPED_KEYS}: the hook's map, or null when no hook answered (the shim reads the key as 1.7.10 did). */
+    public static java.util.Map<?, ?> shapedKeys(int first, Object[] params) {
+        if (!SHAPED_KEYS.listed() || !SHAPED_KEYS.active()) return null;
+        Object[] a = SHAPED_KEYS.answer(first, false, params);
+        return a != null && a[0] instanceof java.util.Map<?, ?> m ? m : null;
+    }
+
     /** Registers the places in the report. */
     public static void touch() {}
 

@@ -31,6 +31,15 @@ public final class JigsawPlacement1182 {
 
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/1.18.2");
     private static volatile boolean warnedNoContext;
+    private static final java.util.Set<String> MISSING_POOLS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static boolean hasPool(Holder<?> pool) {
+        try {
+            return pool != null && pool.isBound() && pool.value() != null;
+        } catch (IllegalStateException e) {
+            return false;
+        }
+    }
 
     /** 1.18.2's {@code JigsawPlacement.PieceFactory}. */
     @FunctionalInterface
@@ -51,6 +60,13 @@ public final class JigsawPlacement1182 {
         }
         if (!(context.config() instanceof JigsawConfiguration1182 config)) {
             throw new IllegalArgumentException("Legacy Connector: JigsawPlacement.addPieces needs a JigsawConfiguration, got " + context.config());
+        }
+        if (!hasPool(config.startPool())) {
+            // the start pool was left out of the data (reported when the data loaded): the structure places nothing, the chunk goes on
+            if (MISSING_POOLS.add(String.valueOf(config.startPool()))) {
+                LOG.warn("Legacy Connector: a 1.16-1.18 jigsaw structure's start pool {} is not loaded; that structure places nothing", config.startPool());
+            }
+            return Optional.empty();
         }
         Optional<Structure.GenerationStub> stub = JigsawPlacement.addPieces(generation, config.startPool(), Optional.empty(), config.maxDepth(), pos, expansionHack,
                 projectToHeightmap ? Optional.of(Heightmap.Types.WORLD_SURFACE_WG) : Optional.empty(), 80, PoolAliasLookup.EMPTY, DimensionPadding.ZERO,

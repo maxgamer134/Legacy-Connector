@@ -106,6 +106,18 @@ public final class BlockEntity1165 {
         }, blocks);
     }
 
+    /** {@code new BlockEntityType(supplier, blocks, dataType)}: the supplier as a 1.17 factory, as {@link #builder} makes it. */
+    public static <T extends BlockEntity> BlockEntityType.BlockEntitySupplier<T> factory(Supplier<? extends T> supplier) {
+        return (pos, state) -> {
+            next(pos, state);
+            try {
+                return supplier.get();
+            } finally {
+                NEXT.remove();
+            }
+        };
+    }
+
     /** {@code type.create()}: a block entity without a place yet (origin and a state of the type's first block; the world sets the real one). */
     public static BlockEntity create(BlockEntityType<?> type) {
         BlockState state = state((Object) type);
@@ -117,9 +129,10 @@ public final class BlockEntity1165 {
         return ((BlockEntity) blockEntity).getBlockState();
     }
 
-    /** {@code BlockEntity.setLevelAndPosition(level, pos)}: the position is fixed since 1.17 (it comes with the constructor); the level is set. */
+    /** {@code BlockEntity.setLevelAndPosition(level, pos)}: the level, and the position (fixed at construction since 1.17; opened by the layer's access transformer). */
     public static void setLevelAndPosition(BlockEntity be, Level level, BlockPos pos) {
         be.setLevel(level);
+        if (pos != null && !pos.equals(be.getBlockPos())) be.worldPosition = pos.immutable();
     }
 
     /** The registry access a 1.21.1 load needs ({@code super.load(state, tag)} became {@code super.loadAdditional(tag, provider)}). */
@@ -143,5 +156,25 @@ public final class BlockEntity1165 {
     public static <T extends BlockEntity> BlockEntityTicker<T> tickerFor(BlockEntityTicker<T> fromBlock, BlockEntity be) {
         if (fromBlock != null || !(be instanceof TickableBlockEntity1165)) return fromBlock;
         return (BlockEntityTicker<T>) TICKER;
+    }
+
+    /** {@code be.handleUpdateTag(state, tag)}: 1.21.1 reads it with the registries (the state is the block entity's own since 1.17). */
+    public static void handleUpdateTag(BlockEntity be, BlockState state, CompoundTag tag) {
+        be.handleUpdateTag(tag, provider(be));
+    }
+
+    /** {@code BlockEntity.loadStatic(state, tag)}: the place comes from the tag since 1.17. */
+    public static BlockEntity loadStatic(BlockState state, CompoundTag tag) {
+        return BlockEntity.loadStatic(BlockEntity.getPosFromTag(tag), state, tag, MigrateContext.provider());
+    }
+
+    /** {@code be.getUpdatePacket()} called from outside: 1.21.1 types it as any packet; a 1.16 caller expects the block entity data packet. */
+    public static net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket updatePacket(BlockEntity be) {
+        return be.getUpdatePacket() instanceof net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket p ? p : null;
+    }
+
+    /** {@code super.getUpdatePacket()} of a 1.16 block entity: 1.16's own answered none. */
+    public static net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket noUpdatePacket(Object be) {
+        return null;
     }
 }

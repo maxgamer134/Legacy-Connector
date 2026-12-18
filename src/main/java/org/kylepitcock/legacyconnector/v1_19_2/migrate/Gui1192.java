@@ -60,8 +60,16 @@ public final class Gui1192 {
     public static PoseStack pose(GuiGraphics graphics) {
         if (graphics == null) return new PoseStack();
         current = graphics;
+        handedOut.set(graphics.pose().last().pose());
         return graphics.pose();
     }
+
+    /**
+     * The matrix of the current graphics object when it was handed to the mod: what the host had applied (container offsets and the like, which
+     * 1.19.2 kept in the model-view matrix). {@code ItemRenderer}'s 1.19.2 GUI item methods take no {@code PoseStack} and drew with the model-view
+     * matrix only, so the mod's own transforms on its stack after that point do not move them; {@link #items} draws with this matrix.
+     */
+    private static final org.joml.Matrix4f handedOut = new org.joml.Matrix4f();
 
     /** The graphics object last handed to a bridged method, or null before the first one. */
     public static GuiGraphics current() {
@@ -462,12 +470,16 @@ public final class Gui1192 {
     /** Runs {@code draw} on the current graphics with the item blit offset applied as a z translation (1.19.2 put items at 100 + blitOffset). */
     private static void items(java.util.function.Consumer<GuiGraphics> draw) {
         GuiGraphics g = graphics();
+        boolean handed = g == current;
         float z = itemBlitOffset;
-        if (z == 0.0F) {
+        if (z == 0.0F && (!handed || g.pose().last().pose().equals(handedOut))) {
             draw.accept(g);
             return;
         }
         g.pose().pushPose();
+        // the item ignores what the mod did to its stack since it got it (1.19.2 drew GUI items with the model-view matrix alone); a mod that wanted
+        // its transforms on the item put them into the model-view matrix, which 1.21.1 still applies (ClientCompat.getModelViewStack)
+        if (handed) g.pose().last().pose().set(handedOut);
         g.pose().translate(0.0F, 0.0F, z);
         try {
             draw.accept(g);

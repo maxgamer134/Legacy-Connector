@@ -38,6 +38,31 @@ public final class Mc1201Hierarchy {
      */
     private Map<String, org.kylepitcock.legacyconnector.loader.shim.ClassInfo> peers = Map.of();
 
+    private org.kylepitcock.legacyconnector.loader.shim.ShimIndex shim;
+
+    /**
+     * Marker interfaces of the layer that the migration itself adds to a class (bridge rows {@code mark:I} and {@code self:H.m:I}, see
+     * {@code Mc1201Migration.viaInterface}). They are known leaf interfaces: no supertypes, no game methods. The bridges are added before the defaults, so a
+     * rideable mod entity that got {@code LegacyPassengerOffsetSource} was taken for a class of an absent library and lost its interface defaults
+     * ({@code OwnableEntity.level()} of an owned dolphin).
+     */
+    private static final Set<String> LAYER_MARKERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Records an interface the migration adds to a class as a known leaf (see {@link #LAYER_MARKERS}). */
+    public static void layerMarker(String name) {
+        LAYER_MARKERS.add(name);
+    }
+
+    /**
+     * The layer's own classes (the Forge 1.20.1 facades a mod extends, {@code legacyconnector/v1_20_1/net/minecraftforge/...}): their supertypes lead on to
+     * the Minecraft classes the rules are keyed by. Without it a mod item extending Forge's {@code ItemFluidContainer} never reached {@code Item}, and
+     * its read of 1.19.2's {@code Item.category} kept the plain field access.
+     */
+    public Mc1201Hierarchy shim(org.kylepitcock.legacyconnector.loader.shim.ShimIndex shim) {
+        this.shim = shim;
+        return this;
+    }
+
     public Mc1201Hierarchy peers(Map<String, org.kylepitcock.legacyconnector.loader.shim.ClassInfo> peers) {
         this.peers = peers == null ? Map.of() : peers;
         return this;
@@ -104,12 +129,17 @@ public final class Mc1201Hierarchy {
         return out;
     }
 
-    /** Test hook: replaces the Minecraft class tree (name to {super, interface...}). */
+    /** Test hook: replaces the Minecraft class tree (name to {super, interface...}); {@code null} goes back to the real tree, read again on next use. */
     static void setMinecraftForTests(Map<String, String[]> classes) {
-        Map<String, McClass> map = new HashMap<>();
-        classes.forEach((k, v) -> map.put(k, new McClass(v[0], java.util.Arrays.copyOfRange(v, 1, v.length))));
-        mc = map;
+        if (classes == null) {
+            mc = null;
+        } else {
+            Map<String, McClass> map = new HashMap<>();
+            classes.forEach((k, v) -> map.put(k, new McClass(v[0], java.util.Arrays.copyOfRange(v, 1, v.length))));
+            mc = map;
+        }
         children = null;
+        mcInterfaces = null;
     }
 
     public boolean isMinecraft(String name) {
@@ -120,9 +150,43 @@ public final class Mc1201Hierarchy {
         return mod.containsKey(name);
     }
 
+    /** A non-final class of another mod jar (a peer, not a game class): a class of this jar may keep it as its super class. */
+    public boolean isExtensiblePeer(String name) {
+        var p = peers.get(name);
+        return p != null && !mc().containsKey(name) && (p.access & org.objectweb.asm.Opcodes.ACC_FINAL) == 0
+                && (p.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) == 0;
+    }
+
+    /**
+     * True when a class of the jar or of another translated jar above {@code name}, before the chain reaches a Minecraft/NeoForge class, is concrete (as
+     * scanned: the peers keep their jar's access flags).
+     */
+    public boolean concreteModAncestor(String name) {
+        ClassNode self = mod.get(name);
+        String c = self != null ? self.superName : (peers.containsKey(name) ? peers.get(name).superName : null);
+        for (int guard = 0; guard < 64 && c != null; guard++) {
+            int access;
+            String sup;
+            ClassNode n = mod.get(c);
+            if (n != null) {
+                access = n.access;
+                sup = n.superName;
+            } else if (peers.containsKey(c)) {
+                access = peers.get(c).access;
+                sup = peers.get(c).superName;
+            } else {
+                return false;
+            }
+            if ((access & org.objectweb.asm.Opcodes.ACC_ABSTRACT) == 0) return true;
+            c = sup;
+        }
+        return false;
+    }
+
     /** Resolve a protected Entity data field without intercepting a hiding field declared by a mod. */
     boolean inheritsEntityData(String owner, String name, String desc) {
-        while (owner != null) {
+        // bounded like the other walks (see declaredByModOrPeer)
+        for (int guard = 0; guard < 64 && owner != null; guard++) {
             if (owner.equals("net/minecraft/world/entity/Entity")) return true;
             ClassNode local = mod.get(owner);
             if (local != null) {
@@ -144,7 +208,8 @@ public final class Mc1201Hierarchy {
 
     /** True when a class of the mod (or a peer jar) on the way up from {@code owner} declares the field itself: it is not Minecraft's. */
     boolean declaredByModOrPeer(String owner, String name, String desc) {
-        while (owner != null) {
+        // bounded like the other walks: a peer whose super class is itself (a class renamed onto a JDK class) spun this loop forever (gap1182 over ATM 7 hung)
+        for (int guard = 0; guard < 64 && owner != null; guard++) {
             ClassNode local = mod.get(owner);
             if (local != null) {
                 if (local.fields.stream().anyMatch(field -> field.name.equals(name) && field.desc.equals(desc))) return true;
@@ -160,6 +225,16 @@ public final class Mc1201Hierarchy {
             return false;
         }
         return false;
+    }
+
+    /** The classes of the jar being translated (and of the jars added with it). */
+    java.util.Collection<ClassNode> modClasses() {
+        return java.util.Collections.unmodifiableCollection(mod.values());
+    }
+
+    /** A class of the jar being translated (or of the jars added with it), or null. */
+    ClassNode modClass(String name) {
+        return mod.get(name);
     }
 
     /** Direct supertypes (super class first). */
@@ -183,7 +258,16 @@ public final class Mc1201Hierarchy {
             out.addAll(p.interfaces);
         }
         String standIn = STAND_IN_SUPERS.get(name);
+        // a stand-in of a forward stage's helper packages (stand-in-supers.tsv): it is in no index, and a mod class extending it (a 1.16 mod's Forge 36
+        // Slider subclass) got none of the rows of the Minecraft class above it (render(PoseStack, ...), blit, drawCenteredString)
+        if (standIn == null && p == null && (shim == null || !shim.contains(name))) standIn = standInSupers().get(name);
         if (standIn != null) out.add(standIn);
+        var layer = p == null && standIn == null && shim != null ? shim.get(name) : null;
+        if (layer != null) {
+            if (layer.superName != null) out.add(layer.superName);
+            out.addAll(layer.interfaces);
+            return out;
+        }
         if (p == null && standIn == null) {
             // a base class of a native 1.21.1 library (Citadel's AdvancedEntityModel): the Minecraft class above it decides the rules
             var library = NativeClasses1201.info(name);
@@ -201,6 +285,8 @@ public final class Mc1201Hierarchy {
             Map.entry(MIG + "LegacyQuadBakingVertexConsumer", "com/mojang/blaze3d/vertex/VertexConsumer"),
             Map.entry(MIG + "LegacyQuadBakingVertexConsumer$Buffered", MIG + "LegacyQuadBakingVertexConsumer"),
             Map.entry(MIG + "LegacyMeleeAttackGoal", "net/minecraft/world/entity/ai/goal/MeleeAttackGoal"),
+            // the supplier mob bucket (a 1.20.1 MobBucketItem subclass, 1.16's FishBucketItem1165): calls on a mod's bucket reach the rules of BucketItem/Item
+            Map.entry(MIG + "LegacyMobBucketItem", "net/minecraft/world/item/MobBucketItem"),
             // item and block stand-ins: calls on a mod subclass (this.isEdible()) must reach the rules of Item/Block
             Map.entry(MIG + "LegacyBowlFoodItem", "net/minecraft/world/item/Item"),
             Map.entry(MIG + "LegacyRecordItem", "net/minecraft/world/item/Item"),
@@ -222,7 +308,80 @@ public final class Mc1201Hierarchy {
             Map.entry(MIG + "LegacyCheckbox", "net/minecraft/client/gui/components/AbstractButton"),
             // 1.19.2 (forward stage C): GuiComponent, which 1.19.3 to 1.20 removed, and Button.OnTooltip; nothing above them has call rules
             Map.entry("org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyGuiComponent", "java/lang/Object"),
-            Map.entry("org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyButtonOnTooltip", "java/lang/Object"));
+            Map.entry("org/kylepitcock/legacyconnector/v1_19_2/migrate/LegacyButtonOnTooltip", "java/lang/Object"),
+            // the layer's own class hierarchy: a mod method that merges two of these at a branch target (a tree grower or its mega variant) needs their common
+            // super class for the frame; without it the frame said Object and the JVM rejected the next call (VerifyError, Productive Trees). Kept complete
+            // by StandInSupers1201Test: every rename target with a super class other than Object or Enum has its entry
+            Map.entry(MIG + "LegacyMegaTreeGrower", MIG + "LegacyTreeGrower"),
+            Map.entry(MIG + "LegacyArrowDamageEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyArrowFireEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyArrowInfiniteEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyArrowKnockbackEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyArrowPiercingEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyBindingCurseEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyDamageEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyDigDurabilityEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyDiggingEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyFireAspectEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyFishingSpeedEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyKnockbackEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyLootBonusEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyMendingEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyMultiShotEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyOxygenEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyProtectionEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyQuickChargeEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacySoulSpeedEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacySweepingEdgeEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacySwiftSneakEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyTridentChannelingEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyTridentImpalerEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyTridentLoyaltyEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyTridentRiptideEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyUntouchingEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyVanishingCurseEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyWaterWalkerEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyWaterWorkerEnchantment", MIG + "LegacyEnchantment"),
+            Map.entry(MIG + "LegacyCommandRuntimeException", "java/lang/RuntimeException"),
+            Map.entry(MIG + "BlueprintCompat$BewlrBlockItem", "net/minecraft/world/item/BlockItem"),
+            Map.entry(MIG + "MoonlightCompat$FuelBlockItem", "net/minecraft/world/item/BlockItem"),
+            Map.entry(MIG + "FarmersDelightCompat$KelpRollItem", "net/minecraft/world/item/Item"),
+            Map.entry(MIG + "MutilCompat$ToggleableSlot", "net/neoforged/neoforge/items/SlotItemHandler"),
+            Map.entry(MIG + "LegacySimpleCriterionTrigger", "net/minecraft/advancements/critereon/SimpleCriterionTrigger"),
+            Map.entry(MIG + "LegacyLootPoolSingletonSerializer", MIG + "LegacyLootEntrySerializer"),
+            Map.entry(MIG + "BlueprintCompat$EmptyTrigger", MIG + "LegacySimpleCriterionTrigger"),
+            Map.entry(MIG + "BlueprintCompat$EmptyTrigger$Instance", MIG + "LegacyCriterionInstance"),
+            // forward stage B (1.16.5 to 1.18.2 jars): Forge's biome generation builder, a game Builder again; the rules of Builder apply to its calls
+            Map.entry("org/kylepitcock/legacyconnector/v1_18_2/world/GenerationSettingsBuilder1182", "net/minecraft/world/level/biome/BiomeGenerationSettings$Builder"));
+
+    /** The super type a stand-in class of the layer is known by here, or null (the completeness test reads it). */
+    public static String standInSuper(String name) {
+        return STAND_IN_SUPERS.get(name);
+    }
+
+    private static volatile Set<String> mcInterfaces;
+
+    /**
+     * Whether {@code name} is an interface: from the class itself for the jar's and the other legacy jars' classes and the native libraries; for
+     * Minecraft and NeoForge, whether some class of their tree implements it (the tree has no access flags). Null when nothing here knows the class.
+     */
+    public Boolean isInterface(String name) {
+        ClassNode n = mod.get(name);
+        if (n != null) return (n.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) != 0;
+        var p = peers.get(name);
+        if (p != null && !mc().containsKey(name)) return (p.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) != 0;
+        if (mc().containsKey(name)) {
+            Set<String> i = mcInterfaces;
+            if (i == null) {
+                Set<String> all = new HashSet<>();
+                for (McClass c : mc().values()) if (c.interfaces() != null) all.addAll(java.util.Arrays.asList(c.interfaces()));
+                mcInterfaces = i = all;
+            }
+            return i.contains(name);
+        }
+        NativeClasses1201.Info info = NativeClasses1201.info(name);
+        return info == null ? null : info.isInterface();
+    }
 
     private static volatile Map<String, String> standInSupers;
 
@@ -286,9 +445,14 @@ public final class Mc1201Hierarchy {
     private int walk(String name, String ancestor, Set<String> seen) {
         if (name == null || !seen.add(name)) return 0;
         if (name.equals(ancestor)) return 1;
-        if (name.equals("java/lang/Object")) return 0;
-        if (!mod.containsKey(name) && !mc().containsKey(name) && !peers.containsKey(name) && !STAND_IN_SUPERS.containsKey(name)) {
-            if (name.startsWith("java/")) return 0;
+        if (name.equals("java/lang/Object") || LAYER_MARKERS.contains(name)) return 0;
+        // the layer's own classes (shim index) are known: a recipe implementing the layer's IShapedRecipe reaches Recipe through it, and was taken for a class
+        // of an absent library, so it got none of the defaults its 1.21.1 interfaces need (CraftingRecipe.category)
+        if (!mod.containsKey(name) && !mc().containsKey(name) && !peers.containsKey(name) && !STAND_IN_SUPERS.containsKey(name)
+                && !standInSupers().containsKey(name) && (shim == null || !shim.contains(name))) {
+            // the mod loader (FancyModLoader) does not depend on Minecraft: none of its types leads to a game class. A mod's own config spec (Forge's
+            // IConfigSpec, NeoForge's now) was taken for a class of an absent library and got no validateSpec
+            if (name.startsWith("java/") || name.startsWith("net/neoforged/fml/")) return 0;
             if (NativeClasses1201.info(name) == null) return 2;
         }
         int unknown = 0;
@@ -321,6 +485,97 @@ public final class Mc1201Hierarchy {
         for (String parent : supers(owner)) {
             if (hasNonSyntheticModDeclaration(parent, name, desc, seen)) return true;
         }
+        return false;
+    }
+
+    /**
+     * {@link #implementedBelow} for an owner that is a CLASS: only the superclass chain between {@code name} and {@code owner} can implement {@code key}, because
+     * the JVM selects a superclass's (abstract) declaration before any interface default, so the interfaces of the class, known or not, never answer it
+     * (Create's BlueprintEntity implements Forge and API interfaces; counting them as possible implementations left it without the method 1.21.1 made
+     * abstract: AbstractMethodError on the first tick). Null when the superclass chain is not fully known.
+     */
+    public Boolean implementedBelowInClasses(String name, String owner, String key) {
+        List<String> chain = chain(name);
+        if (chain == null) return null;
+        for (int k = 1; k < chain.size(); k++) {
+            String c = chain.get(k);
+            if (c.equals(owner) || c.equals("java/lang/Object")) return false;
+            ClassNode n = mod.get(c);
+            if (n != null) {
+                for (MethodNode m : n.methods) if ((m.name + m.desc).equals(key) && (m.access & Opcodes.ACC_ABSTRACT) == 0) return true;
+            } else if (peers.containsKey(c) && !mc().containsKey(c)) {
+                Integer access = peers.get(c).methods.get(key);
+                if (access != null && (access & Opcodes.ACC_ABSTRACT) == 0) return true;
+            } else if (mc().containsKey(c)) {
+                if (!isSubclassOf(c, owner)) return false;
+                McMembers1201.Members members = McMembers1201.get(c);
+                if (members != null && members.methods().contains(key)) return true;
+            } else {
+                var library = NativeClasses1201.info(c);
+                if (library != null && library.methods().contains(key)) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a supertype of {@code name} (not {@code name} itself) may already implement {@code key} ({@code name+desc}) below the Minecraft type
+     * {@code owner} that declares it abstract: a class of a mod jar (any concrete declaration, bridges the migration added included), of another jar of
+     * the set, of a native library, or a Minecraft/NeoForge class between the two (one that declares the method at all). Unknown types answer true: the
+     * caller must not add the method then. The owner's own (abstract) declaration and everything above it do not count.
+     */
+    /** True when a supertype of {@code name} that is a class of the jar or of the set (not Minecraft's, not a library's) declares {@code key} abstract. */
+    public boolean modSuperDeclaresAbstract(String name, String key) {
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(supers(name));
+        Set<String> seen = new HashSet<>();
+        while (!todo.isEmpty()) {
+            String s = todo.pop();
+            if (s == null || !seen.add(s) || s.startsWith("java/") || mc().containsKey(s)) continue;
+            ClassNode n = mod.get(s);
+            if (n != null) {
+                for (MethodNode m : n.methods) if ((m.name + m.desc).equals(key) && (m.access & Opcodes.ACC_ABSTRACT) != 0) return true;
+            } else if (peers.containsKey(s)) {
+                Integer access = peers.get(s).methods.get(key);
+                if (access != null && (access & Opcodes.ACC_ABSTRACT) != 0) return true;
+            } else continue;
+            todo.addAll(supers(s));
+        }
+        return false;
+    }
+
+    public boolean implementedBelow(String name, String owner, String key) {
+        Set<String> seen = new HashSet<>();
+        for (String s : supers(name)) if (implementedBelow(s, owner, key, seen)) return true;
+        return false;
+    }
+
+    private boolean implementedBelow(String name, String owner, String key, Set<String> seen) {
+        if (name == null || !seen.add(name) || name.equals(owner) || name.equals("java/lang/Object") || LAYER_MARKERS.contains(name)) return false;
+        ClassNode n = mod.get(name);
+        if (n != null) {
+            for (MethodNode m : n.methods) if ((m.name + m.desc).equals(key) && (m.access & Opcodes.ACC_ABSTRACT) == 0) return true;
+        } else if (peers.containsKey(name) && !mc().containsKey(name)) {
+            Integer access = peers.get(name).methods.get(key);
+            if (access != null && (access & Opcodes.ACC_ABSTRACT) == 0) return true;
+        } else if (mc().containsKey(name)) {
+            // a game class between the mod class and the owner: only one that is itself a subtype of the owner can implement its method
+            if (!isSubclassOf(name, owner)) return false;
+            McMembers1201.Members members = McMembers1201.get(name);
+            if (members != null && members.methods().contains(key)) return true;
+        } else if (name.startsWith("java/")) {
+            return false;
+        } else if (shim != null && shim.contains(name) && !STAND_IN_SUPERS.containsKey(name)) {
+            // a class of the layer (IShapedRecipe): the index says what it implements; its supertypes are walked below
+            Integer access = shim.get(name).methods.get(key);
+            if (access != null && (access & Opcodes.ACC_ABSTRACT) == 0) return true;
+        } else {
+            var library = NativeClasses1201.info(name);
+            if (library == null) return !STAND_IN_SUPERS.containsKey(name);
+            if (library.methods().contains(key)) return true;
+            for (String s : library.supers()) if (implementedBelow(s, owner, key, seen)) return true;
+            return false;
+        }
+        for (String s : supers(name)) if (implementedBelow(s, owner, key, seen)) return true;
         return false;
     }
 
@@ -363,6 +618,19 @@ public final class Mc1201Hierarchy {
         if (n == null) {
             if (mc().containsKey(owner) || owner.startsWith("java/")) return Origin.MINECRAFT;
             var library = NativeClasses1201.info(owner);
+            // a facade class of the layer (Forge's INBTSerializable that a mod's tank implements): the host side, like Minecraft's; only its supers can
+            // still name a mod class. Without this the answer was UNKNOWN and a call the mod's class inherits from a NeoForge class missed its rule
+            // (a tank component's writeToNBT(CompoundTag): NoSuchMethodError on the first save)
+            var layerClass = library == null && shim != null ? shim.get(owner) : null;
+            if (layerClass != null) {
+                Origin result = Origin.MINECRAFT;
+                for (String s : supers(owner)) {
+                    Origin o = declaredIn(s, name, desc, seen, libraries);
+                    if (o == Origin.MOD) return Origin.MOD;
+                    if (o == Origin.UNKNOWN) result = Origin.UNKNOWN;
+                }
+                return result;
+            }
             if (library == null) return Origin.UNKNOWN;
             // a native library class declares its 1.21.1 signatures: one it has is a real target, anything else is looked for further up
             if (libraries && library.methods().contains(name + desc)) return Origin.MOD;
@@ -502,6 +770,8 @@ public final class Mc1201Hierarchy {
                 var library = NativeClasses1201.info(c);
                 if (library != null && !library.supers().isEmpty()) sup = library.supers().get(0); // the super class comes first
             }
+            // a stand-in of the layer on the way up (LegacyMegaTreeGrower under LegacyTreeGrower): stopping here typed the merge Object
+            if (sup == null) sup = STAND_IN_SUPERS.get(c);
             if (sup == null) break;
             if (isSubclassOf(b, sup)) return sup;
             c = sup;

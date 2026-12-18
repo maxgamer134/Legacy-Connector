@@ -112,6 +112,16 @@ public class OreDictionary {
         return ids.length == 0 ? -1 : ids[0];
     }
 
+    /**
+     * Grows whenever {@link #getOres(String)} may answer differently: a registration (in this or another legacy version) or tags bound again.
+     * Recipes keep their resolved ore lists while it stays the same.
+     */
+    public static long mcc$stamp() {
+        drainPending();
+        return (long) org.kylepitcock.legacyconnector.core.crossversion.CrossOreDict.stamp()
+                + org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.tagGeneration();
+    }
+
     /** All stacks registered under {@code name}, plus modern items in the equivalent tag. */
     public static ArrayList<ItemStack> getOres(String name) {
         drainPending();

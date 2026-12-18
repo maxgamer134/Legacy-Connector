@@ -174,6 +174,23 @@ public final class LibraryCompat {
         return aggregator;
     }
 
+    /** Netty 4.0's {@code ByteBuf.forEachByte(ByteBufProcessor)} (4.1 takes the {@code ByteProcessor} it extends). */
+    public static int forEachByte(io.netty.buffer.ByteBuf buf, io.netty.buffer.ByteBufProcessor processor) {
+        return buf.forEachByte(processor);
+    }
+
+    public static int forEachByte(io.netty.buffer.ByteBuf buf, int index, int length, io.netty.buffer.ByteBufProcessor processor) {
+        return buf.forEachByte(index, length, processor);
+    }
+
+    public static int forEachByteDesc(io.netty.buffer.ByteBuf buf, io.netty.buffer.ByteBufProcessor processor) {
+        return buf.forEachByteDesc(processor);
+    }
+
+    public static int forEachByteDesc(io.netty.buffer.ByteBuf buf, int index, int length, io.netty.buffer.ByteBufProcessor processor) {
+        return buf.forEachByteDesc(index, length, processor);
+    }
+
     /** jopt-simple 4's {@code acceptsAll(Collection, String)} (5 takes a List). */
     public static joptsimple.OptionSpecBuilder acceptsAll(joptsimple.OptionParser parser, java.util.Collection<String> names, String description) {
         return parser.acceptsAll(new java.util.ArrayList<>(names), description);

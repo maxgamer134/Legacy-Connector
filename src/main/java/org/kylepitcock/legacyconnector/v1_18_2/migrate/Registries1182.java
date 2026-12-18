@@ -15,6 +15,8 @@ import org.kylepitcock.legacyconnector.v1_18_2.Registry1182;
  */
 public final class Registries1182 {
     private static final Map<Class<?>, ResourceKey<? extends Registry<?>>> MADE = new ConcurrentHashMap<>();
+    /** Registers asked for by an entry class no registry is known for yet (Forge 36/37: named later by {@code makeRegistry(name, builder)}). */
+    private static final Map<DeferredRegister<?>, Class<?>> UNNAMED = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
 
     private Registries1182() {}
 
@@ -31,10 +33,56 @@ public final class Registries1182 {
         ResourceKey key = keyOf(type);
         if (key == null) key = built(type);
         if (key == null) {
-            throw new IllegalStateException("Legacy Connector: no registry for entries of " + type.getName() + " (DeferredRegister.create(Class, \"" + modid
-                    + "\") of Forge 1.18.2; a mod's own registry is known once its makeRegistry(Class, ...) ran)");
+            // Forge 36/37: the register of a mod's own registry, named later by makeRegistry(name, builder) ({@link #makeRegistry(DeferredRegister, String,
+            // Supplier)}); until then it holds its entries under a provisional registry key, which that call replaces
+            DeferredRegister register = DeferredRegister.create(ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                    "legacyconnector", "unnamed/" + modid + "/" + type.getName().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"))), modid);
+            UNNAMED.put(register, type);
+            return register;
         }
         return DeferredRegister.create(key, modid);
+    }
+
+    /**
+     * Forge 36/37's {@code register.makeRegistry(name, builder)}: the registry {@code modid:name}, made from the builder. A register asked for by entry
+     * class before ({@code create(Thing.class, modid)}, the registry not known yet) takes that name now: its key and the keys of the holders it already
+     * gave out are moved to {@code modid:name} (they are bound only when the registry fires its events), and the class finds the registry from now on.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static Supplier makeRegistry(DeferredRegister register, String name, Supplier builder) {
+        ResourceKey key = ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(register.getNamespace(), name));
+        Class<?> type = UNNAMED.remove(register);
+        if (!register.getRegistryKey().equals(key)) rename(register, key);
+        if (type != null) MADE.put(type, key);
+        return legacyconnector.v1_20_1.ForgeApi1201.makeRegistry(register, builder);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void rename(DeferredRegister register, ResourceKey key) {
+        try {
+            java.lang.reflect.Field registryKey = DeferredRegister.class.getDeclaredField("registryKey");
+            java.lang.reflect.Field entries = DeferredRegister.class.getDeclaredField("entries");
+            java.lang.reflect.Field registryHolder = DeferredRegister.class.getDeclaredField("registryHolder");
+            java.lang.reflect.Field holderKey = net.neoforged.neoforge.registries.DeferredHolder.class.getDeclaredField("key");
+            registryKey.setAccessible(true);
+            entries.setAccessible(true);
+            registryHolder.setAccessible(true);
+            holderKey.setAccessible(true);
+            registryKey.set(register, key);
+            registryHolder.set(register, null);
+            Map map = (Map) entries.get(register);
+            // the holders hash by their key: the map is filled again after the keys change (its view, getEntries(), stays the same object)
+            java.util.LinkedHashMap copy = new java.util.LinkedHashMap(map);
+            map.clear();
+            for (Object o : copy.entrySet()) {
+                Map.Entry e = (Map.Entry) o;
+                ResourceKey old = (ResourceKey) holderKey.get(e.getKey());
+                holderKey.set(e.getKey(), ResourceKey.create(key, old.location()));
+                map.put(e.getKey(), e.getValue());
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            throw new IllegalStateException("Legacy Connector: cannot name the registry of deferred register " + register.getRegistryKey().location() + " " + key.location(), e);
+        }
     }
 
     /** {@code RegistryObject.of(name, type, modid)} (also {@code ofOptional}): the holder of {@code name} in the registry of entries {@code type}. */

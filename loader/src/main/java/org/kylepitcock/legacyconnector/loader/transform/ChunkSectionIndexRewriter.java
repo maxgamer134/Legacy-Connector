@@ -58,6 +58,7 @@ public final class ChunkSectionIndexRewriter {
                 storageLocals.merge(var, all, (a, b) -> a && b);
             }
             List<AbstractInsnNode> reads = new ArrayList<>();
+            List<String> elems = new ArrayList<>();
             for (int i = 0; i < insns.length; i++) {
                 Frame<SourceValue> f = frames[i];
                 if (insns[i].getOpcode() != Opcodes.AALOAD || f == null || f.getStackSize() < 2) continue;
@@ -68,10 +69,15 @@ public final class ChunkSectionIndexRewriter {
                     if (isCall(s)) continue;
                     ok &= s.getOpcode() == Opcodes.ALOAD && Boolean.TRUE.equals(storageLocals.get(((VarInsnNode) s).var));
                 }
-                if (ok) reads.add(insns[i]);
+                if (ok) {
+                    reads.add(insns[i]);
+                    // the element type comes from the frames of the unchanged method: each rewrite shifts the indexes of the later reads
+                    elems.add(elementType(frames, insns, i));
+                }
             }
-            for (AbstractInsnNode read : reads) {
-                String elem = elementType(m, frames, insns, read);
+            for (int r = 0; r < reads.size(); r++) {
+                AbstractInsnNode read = reads.get(r);
+                String elem = elems.get(r);
                 InsnList l = new InsnList();
                 l.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "section", "([Ljava/lang/Object;I)Ljava/lang/Object;", false));
                 if (elem != null) l.add(new TypeInsnNode(Opcodes.CHECKCAST, elem));
@@ -85,8 +91,7 @@ public final class ChunkSectionIndexRewriter {
     }
 
     /** The element class of the array the call returns: the checkcast target after the read. */
-    private static String elementType(MethodNode m, Frame<SourceValue>[] frames, AbstractInsnNode[] insns, AbstractInsnNode read) {
-        int idx = m.instructions.indexOf(read);
+    static String elementType(Frame<SourceValue>[] frames, AbstractInsnNode[] insns, int idx) {
         Frame<SourceValue> f = frames[idx];
         for (AbstractInsnNode s : f.getStack(f.getStackSize() - 2).insns) {
             if (isCall(s)) {

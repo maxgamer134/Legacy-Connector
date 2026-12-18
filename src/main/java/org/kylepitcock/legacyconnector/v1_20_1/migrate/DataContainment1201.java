@@ -4,6 +4,7 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,21 +41,20 @@ public final class DataContainment1201 {
     /** Elements dropped so far: "registry|id" to the reason. Survives the retries of one load (and later loads, as the data is the same). */
     private static final Map<String, String> DROPPED = new ConcurrentHashMap<>();
     private static volatile Set<String> legacyPacks;
+    /** The data packs {@code GeneratedPack} adds (legacy mod content only). */
+    private static final Set<String> GENERATED_PACKS = Set.of("legacyconnector_legacy_data", "legacyconnector_legacy_recipes");
     /** The error map of the last failed registry load, as logged by {@code RegistryDataLoader.logErrors}. */
     public static final ThreadLocal<Map<ResourceKey<?>, Exception>> LAST_ERRORS = new ThreadLocal<>();
 
     private DataContainment1201() {}
 
-    /** True when the pack id is the resource pack of a translated 1.20.1 mod ({@code mod/<id>}). */
-    /** The id of the layer's generated server data pack ({@code GeneratedPack}). */
-    static final String GENERATED_DATA_PACK = "legacyconnector_legacy_data";
-
+    /**
+     * True when the pack id is the resource pack of a translated 1.20.1 mod ({@code mod/<id>}), or the layer's generated data pack, whose entries all
+     * come from legacy mods (world generation they registered in code, written as data: a structure set naming a structure that could not be written).
+     */
     public static boolean legacyPack(String sourcePackId) {
-        if (sourcePackId == null) return false;
-        // the layer's generated data pack holds only legacy content (worldgen objects legacy mods registered in code, written as data): one of its
-        // files that names a left-out entry is left out with it
-        if (sourcePackId.equals(GENERATED_DATA_PACK)) return true;
-        if (!sourcePackId.startsWith("mod/")) return false;
+        if (sourcePackId != null && GENERATED_PACKS.contains(sourcePackId)) return true;
+        if (sourcePackId == null || !sourcePackId.startsWith("mod/")) return false;
         Set<String> ids = legacyPacks;
         if (ids == null) {
             ids = new HashSet<>();
@@ -142,29 +142,30 @@ public final class DataContainment1201 {
     }
 
     /**
-     * The ids an "Unbound values in registry ResourceKey[root / reg]: [...]" message lists, or none for another message. 1.21.1 lists plain ids
-     * ({@code [ns:a, ns:b]}); older forms list {@code ResourceKey[reg / ns:id]}: both are read.
+     * The ids an "Unbound values" message lists: {@code Unbound values in registry ResourceKey[root / reg]: [ids]}, the ids either as
+     * {@code ResourceKey[reg / ns:id]} or bare {@code ns:id} (1.21.1 prints the locations). Empty for any other message.
      */
-    public static List<String> unboundIds(String message) {
-        List<String> out = new ArrayList<>();
-        if (message == null || !message.startsWith("Unbound values")) return out;
-        int start = message.indexOf("]: [");
-        if (start < 0) return out;
-        String list = message.substring(start + 4);
-        int end = list.lastIndexOf(']');
-        if (end >= 0) list = list.substring(0, end);
+    static Set<String> unboundIds(String message) {
+        Set<String> ids = new java.util.LinkedHashSet<>();
+        if (message == null || !message.startsWith("Unbound values")) return ids;
+        int open = message.indexOf("]: [");
+        if (open < 0) return ids;
+        int close = message.lastIndexOf(']');
+        if (close <= open + 4) return ids;
+        String list = message.substring(open + 4, close);
         Matcher m = KEY.matcher(list);
         boolean keys = false;
         while (m.find()) {
-            out.add(m.group(2));
+            ids.add(m.group(2));
             keys = true;
         }
-        if (keys) return out;
-        for (String part : list.split(",")) {
-            String id = part.strip();
-            if (id.indexOf(':') > 0 && id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) out.add(id);
+        if (!keys) {
+            for (String part : list.split(",")) {
+                String id = part.strip();
+                if (!id.isEmpty() && id.indexOf(':') > 0 && id.indexOf(' ') < 0) ids.add(id);
+            }
         }
-        return out;
+        return ids;
     }
 
     /** The first missing id the JSON text names as a string value ({@code "ns:path"}; ids of the minecraft namespace also unprefixed or as {@code #tag}), else null. */

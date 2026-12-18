@@ -1,0 +1,73 @@
+# #553 Lucraft 1.12.2 after the fixes: Savitar suit blade (ability key 3, first-person hand event), Mjolnir in first person,
+# energy blast survives its first tick, infinity gauntlet keeps its stones, blindness post chain
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2
+mods: 1.12.2 HeroesExpansion-1.12.2
+wait 20
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill 6 149 -3 6 151 3 minecraft:oak_planks
+cmd /tp @s 0.5 149 0.5 -90 0
+cmd /clear @s
+wait 20
+cmd /item replace entity @s armor.head with speedsterheroes:cw_savitar_helmet
+cmd /item replace entity @s armor.chest with speedsterheroes:cw_savitar_chest
+cmd /item replace entity @s armor.legs with speedsterheroes:cw_savitar_legs
+cmd /item replace entity @s armor.feet with speedsterheroes:cw_savitar_boots
+cmd /superpower @s speedsterheroes:speedforce
+wait 40
+shot savitar
+holdkey lucraftcore.abilitybar.3 6
+wait 30
+shot savitar_key3
+holdkey lucraftcore.abilitybar.2 6
+wait 30
+shot savitar_key2
+holdkey lucraftcore.abilitybar.1 6
+wait 30
+shot savitar_key1
+expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);return "ok";})()
+wait 10
+shot savitar_tp
+expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);return "ok";})()
+holdkey lucraftcore.abilitybar.3 6
+wait 20
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /item replace entity @s armor.chest with minecraft:air
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with minecraft:air
+cmd /give @s heroesexpansion:mjolnir
+cmd /give @s heroesexpansion:chitauri_gun
+slot 0
+wait 30
+shot fp_mjolnir
+slot 1
+wait 20
+useitem
+wait 1
+expect .* :: (function(){var s="";var l=server.overworld();var it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getClass().getName().indexOf("Player")<0)s+=e.getClass().getSimpleName()+"@"+e.position()+" t"+e.tickCount+" removed="+e.getRemovalReason()+"; ";}return "server "+s;})()
+wait 2
+expect .* :: (function(){var s="";var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getClass().getName().indexOf("Player")<0)s+=e.getClass().getSimpleName()+"@"+e.position()+" t"+e.tickCount+"; ";}return "client "+s;})()
+shot blast
+cmd /clear @s
+cmd /give @s lucraftcore:infinity_gauntlet
+cmd /give @s heroesexpansion:space_stone
+cmd /give @s speedsterheroes:reality_stone
+slot 0
+wait 10
+useitem
+wait 20
+expect ok :: (function(){var m=mc.player.containerMenu;var T=Java.type("net.minecraft.world.inventory.ClickType");mc.gameMode.handleInventoryMouseClick(m.containerId,34,0,T.PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,2,0,T.PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,35,0,T.PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,1,0,T.PICKUP,mc.player);return "ok";})()
+wait 20
+expect .* :: (function(){var p=server.getPlayerList().getPlayers().get(0);return "server-open "+p.getMainHandItem().get(Java.type("net.minecraft.core.component.DataComponents").CUSTOM_DATA);})()
+close
+wait 20
+expect Items :: (function(){var D=Java.type("net.minecraft.core.component.DataComponents").CUSTOM_DATA;var p=server.getPlayerList().getPlayers().get(0);return "server "+p.getMainHandItem().get(D)+" | client "+mc.player.getMainHandItem().get(D);})()
+useitem
+wait 20
+shot gui_reopen
+close
+wait 10
+cmd /superpower @s heroesexpansion:blindness
+wait 100
+shot blind
+expect .* :: (function(){var g=mc.gameRenderer.currentEffect();return "effect "+(g==null?"none":g.getName());})()

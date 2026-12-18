@@ -45,13 +45,91 @@ public final class Tags1171 {
         return NamedTag1171.of(registry, ResourceLocation.withDefaultNamespace(name.toLowerCase(java.util.Locale.ROOT)));
     }
 
+    // ---- getWrappers (1.16/1.17 StaticTagHelper): the game's named tags of a kind and those mods bound through it (bind, createOptional)
+
+    private static final java.util.Map<ResourceKey<?>, java.util.Set<TagKey<?>>> BOUND = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static <T> NamedTag1171<T> bound(NamedTag1171<T> tag) {
+        BOUND.computeIfAbsent(tag.key().registry(), k -> java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>())).add(tag.key());
+        return tag;
+    }
+
+    @SuppressWarnings("unchecked")
+    static <T> java.util.List<Tag1171.Named<T>> wrappers(Class<?> owner, ResourceKey<? extends Registry<T>> registry) {
+        java.util.LinkedHashSet<TagKey<T>> keys = new java.util.LinkedHashSet<>();
+        for (java.lang.reflect.Field f : owner.getFields()) {
+            if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != TagKey.class) continue;
+            try {
+                if (f.get(null) instanceof TagKey<?> k && k.registry().equals(registry)) keys.add((TagKey<T>) k);
+            } catch (IllegalAccessException ignored) {
+                // not readable: left out
+            }
+        }
+        java.util.Set<TagKey<?>> mods = BOUND.get(registry);
+        if (mods != null) synchronized (mods) {
+            for (TagKey<?> k : mods) keys.add((TagKey<T>) k);
+        }
+        java.util.List<Tag1171.Named<T>> out = new java.util.ArrayList<>(keys.size());
+        for (TagKey<T> k : keys) out.add(new NamedTag1171<>(k));
+        return out;
+    }
+
+    public static java.util.List<Tag1171.Named<net.minecraft.world.item.Item>> itemWrappers() {
+        return wrappers(net.minecraft.tags.ItemTags.class, Registries.ITEM);
+    }
+
+    public static java.util.List<Tag1171.Named<net.minecraft.world.level.block.Block>> blockWrappers() {
+        return wrappers(net.minecraft.tags.BlockTags.class, Registries.BLOCK);
+    }
+
+    public static java.util.List<Tag1171.Named<net.minecraft.world.level.material.Fluid>> fluidWrappers() {
+        return wrappers(net.minecraft.tags.FluidTags.class, Registries.FLUID);
+    }
+
+    public static java.util.List<Tag1171.Named<net.minecraft.world.entity.EntityType<?>>> entityTypeWrappers() {
+        return wrappers(net.minecraft.tags.EntityTypeTags.class, Registries.ENTITY_TYPE);
+    }
+
+    // ---- Forge's tag constants (Tags.Items, Tags.Blocks, Tags.Fluids: IOptionalNamedTag in Forge 36 and 37)
+    /** Forge constants NeoForge has no field for: the tag they named (1.16/1.17 Forge ids; DIRT is the game's own tag since 1.17). */
+    private static final java.util.Map<String, String> FORGE_GONE = java.util.Map.of(
+            "DIRT", "minecraft:dirt",
+            "STAINED_GLASS", "forge:stained_glass",
+            "STAINED_GLASS_PANES", "forge:stained_glass_panes",
+            "STORAGE_BLOCKS_QUARTZ", "forge:storage_blocks/quartz",
+            "DUSTS_PRISMARINE", "forge:dusts/prismarine",
+            "HEADS", "forge:heads");
+
+    static <T> NamedTag1171<T> forgeField(Class<?> owner, ResourceKey<? extends Registry<T>> registry, String name) {
+        try {
+            Object v = owner.getField(name).get(null);
+            if (v instanceof TagKey<?> k) return new NamedTag1171<>((TagKey<T>) k);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // a constant NeoForge dropped: the Forge tag it named
+        }
+        String id = FORGE_GONE.get(name);
+        return named(registry, id != null ? id : "forge:" + name.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    public static Tag1171.Named<net.minecraft.world.item.Item> forgeItemField(String name) {
+        return forgeField(net.neoforged.neoforge.common.Tags.Items.class, Registries.ITEM, name);
+    }
+
+    public static Tag1171.Named<net.minecraft.world.level.block.Block> forgeBlockField(String name) {
+        return forgeField(net.neoforged.neoforge.common.Tags.Blocks.class, Registries.BLOCK, name);
+    }
+
+    public static Tag1171.Named<net.minecraft.world.level.material.Fluid> forgeFluidField(String name) {
+        return forgeField(net.neoforged.neoforge.common.Tags.Fluids.class, Registries.FLUID, name);
+    }
+
     // ---- BlockTags
     public static Tag1171.Named<net.minecraft.world.level.block.Block> blockBind(String id) {
-        return named(Registries.BLOCK, id);
+        return bound(named(Registries.BLOCK, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.level.block.Block> blockOptional(ResourceLocation id) {
-        return NamedTag1171.of(Registries.BLOCK, id);
+        return bound(NamedTag1171.of(Registries.BLOCK, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.level.block.Block> blockField(String name) {
@@ -64,11 +142,11 @@ public final class Tags1171 {
 
     // ---- ItemTags
     public static Tag1171.Named<net.minecraft.world.item.Item> itemBind(String id) {
-        return named(Registries.ITEM, id);
+        return bound(named(Registries.ITEM, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.item.Item> itemOptional(ResourceLocation id) {
-        return NamedTag1171.of(Registries.ITEM, id);
+        return bound(NamedTag1171.of(Registries.ITEM, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.item.Item> itemField(String name) {
@@ -81,11 +159,11 @@ public final class Tags1171 {
 
     // ---- FluidTags
     public static Tag1171.Named<net.minecraft.world.level.material.Fluid> fluidBind(String id) {
-        return named(Registries.FLUID, id);
+        return bound(named(Registries.FLUID, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.level.material.Fluid> fluidOptional(ResourceLocation id) {
-        return NamedTag1171.of(Registries.FLUID, id);
+        return bound(NamedTag1171.of(Registries.FLUID, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.level.material.Fluid> fluidField(String name) {
@@ -98,11 +176,11 @@ public final class Tags1171 {
 
     // ---- EntityTypeTags
     public static Tag1171.Named<net.minecraft.world.entity.EntityType<?>> entityTypeBind(String id) {
-        return named(Registries.ENTITY_TYPE, id);
+        return bound(named(Registries.ENTITY_TYPE, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.entity.EntityType<?>> entityTypeOptional(ResourceLocation id) {
-        return NamedTag1171.of(Registries.ENTITY_TYPE, id);
+        return bound(NamedTag1171.of(Registries.ENTITY_TYPE, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.entity.EntityType<?>> entityTypeField(String name) {
@@ -115,11 +193,11 @@ public final class Tags1171 {
 
     // ---- GameEventTags
     public static Tag1171.Named<net.minecraft.world.level.gameevent.GameEvent> gameEventBind(String id) {
-        return named(Registries.GAME_EVENT, id);
+        return bound(named(Registries.GAME_EVENT, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.level.gameevent.GameEvent> gameEventOptional(ResourceLocation id) {
-        return NamedTag1171.of(Registries.GAME_EVENT, id);
+        return bound(NamedTag1171.of(Registries.GAME_EVENT, id));
     }
 
     public static Tag1171.Named<net.minecraft.world.level.gameevent.GameEvent> gameEventField(String name) {

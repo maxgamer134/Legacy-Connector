@@ -16,7 +16,10 @@ import net.minecraft.util.FormattedCharSequence;
  * {@code AbstractWidget}, {@code Gui}...) reach the same code through the {@code mc-calls.tsv} rows of stage 3 (instance methods take the receiver first).
  */
 public abstract class LegacyGuiComponent {
-    public static final ResourceLocation BACKGROUND_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/options_background.png");
+    /** 1.19.2's dirt tile behind menus. */
+    public static final ResourceLocation DEFAULT_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/options_background.png");
+    /** The dirt tile behind menus. Not final: mods' access transformers made it writable on 1.19.2 to swap it (see {@code MenuBackgrounds1201}). */
+    public static volatile ResourceLocation BACKGROUND_LOCATION = DEFAULT_BACKGROUND;
     public static final ResourceLocation STATS_ICON_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/stats_icons.png");
     public static final ResourceLocation GUI_ICONS_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/icons.png");
 

@@ -1,0 +1,10 @@
+# Minecraft 1.16.5 (Forge 36, in-place pipeline with stages A1 to D; docs/wiki/Legacy-1.16.5.md): small ATM 6 jars that link fully in the
+# translated survey and need no other mod. Jars: gitignored test-mods-1165/ (a copy of the ATM 6 pack's mods folder), never committed.
+1.16.5 mcw-fences-1.0.2-mc1.16.5
+1.16.5 mcw-doors-1.0.5-mc1.16.5
+1.16.5 mcw-roofs-2.0.1-mc1.16.5
+1.16.5 pamhc2foodcore-1.16.3
+1.16.5 pamhc2foodextended-1.16.3
+1.16.5 simplylight-1.16.5
+1.16.5 metalbarrels-1.16.2
+1.16.5 glassential-forge-1.16.5

@@ -78,22 +78,32 @@ public final class Structures1171 {
             if (!(e.getValue() instanceof ConfiguredStructureFeature1171<?> c)) continue;
             StructureFeatureConfiguration1171 grid = grid((StructureFeature1171<?>) c.feature);
             if (grid == null) continue;
-            JsonObject set = new JsonObject();
-            JsonArray structures = new JsonArray();
-            JsonObject entry = new JsonObject();
-            entry.addProperty("structure", e.getKey().toString());
-            entry.addProperty("weight", 1);
-            structures.add(entry);
-            set.add("structures", structures);
-            JsonObject placement = new JsonObject();
-            placement.addProperty("type", "minecraft:random_spread");
-            placement.addProperty("spacing", Math.max(1, grid.spacing()));
-            placement.addProperty("separation", Math.max(0, Math.min(grid.separation(), grid.spacing() - 1)));
-            placement.addProperty("salt", grid.salt());
-            set.add("placement", placement);
+            JsonObject set = structureSet(e.getKey().toString(), grid);
             byte[] bytes = set.toString().getBytes(StandardCharsets.UTF_8);
             out.put("data/" + e.getKey().getNamespace() + "/worldgen/structure_set/" + e.getKey().getPath() + ".json", () -> bytes);
         }
+    }
+
+    /**
+     * The structure set of one structure placed on a 1.16/1.17 grid: a random spread with the grid's spacing, separation and salt (spacing at least 1,
+     * separation below the spacing, as 1.21.1's codec requires; 1.17 clamped the same way when it drew the offset).
+     */
+    static JsonObject structureSet(String structure, StructureFeatureConfiguration1171 grid) {
+        JsonObject set = new JsonObject();
+        JsonArray structures = new JsonArray();
+        JsonObject entry = new JsonObject();
+        entry.addProperty("structure", structure);
+        entry.addProperty("weight", 1);
+        structures.add(entry);
+        set.add("structures", structures);
+        JsonObject placement = new JsonObject();
+        placement.addProperty("type", "minecraft:random_spread");
+        int spacing = Math.max(1, grid.spacing());
+        placement.addProperty("spacing", spacing);
+        placement.addProperty("separation", Math.max(0, Math.min(grid.separation(), spacing - 1)));
+        placement.addProperty("salt", grid.salt());
+        set.add("placement", placement);
+        return set;
     }
 
     private static StructureFeatureConfiguration1171 grid(StructureFeature1171<?> feature) {

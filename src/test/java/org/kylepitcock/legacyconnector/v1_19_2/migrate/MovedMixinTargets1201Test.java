@@ -36,7 +36,7 @@ class MovedMixinTargets1201Test {
         }
         assertFalse(rows.isEmpty());
         for (String[] row : rows) {
-            String name = row[2], owner = row[3], type = row[4];
+            String owner = row[3], type = row[4], name = row.length > 5 && !row[5].isBlank() ? row[5] : row[2];
             ClassNode node = new ClassNode();
             try (InputStream in = MovedMixinTargets1201Test.class.getClassLoader().getResourceAsStream(owner + ".class")) {
                 assertNotNull(in, owner);
@@ -45,6 +45,7 @@ class MovedMixinTargets1201Test {
             List<MethodNode> methods = node.methods.stream().filter(m -> m.name.equals(name)).toList();
             assertEquals(1, methods.size(), owner + "." + name + " methods");
             MethodNode m = methods.get(0);
+            if (type.equals("-")) continue;   // no local a @ModifyVariable may reach: such mixins are left out, not retargeted
             Frame<BasicValue>[] frames = new Analyzer<>(new SimpleVerifier()).analyze(owner, m);
             int stores = 0;
             for (int i = 0; i < m.instructions.size(); i++) {

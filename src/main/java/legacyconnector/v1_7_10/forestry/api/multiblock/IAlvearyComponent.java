@@ -15,6 +15,6 @@ public interface IAlvearyComponent extends legacyconnector.v1_7_10.forestry.api.
     }
     public interface Climatiser extends legacyconnector.v1_7_10.forestry.api.multiblock.IAlvearyComponent {
         void changeClimate(int p0, legacyconnector.v1_7_10.forestry.api.core.IClimateControlled p1);
-        int getPriority();
+        default int getPriority() { return 0; }
     }
 }

@@ -54,7 +54,8 @@ public final class Mc1192Jars {
      */
     static String evidence(ZipFile zip, Path path, String mc, int forgeMajor) throws IOException {
         if (!enabled()) return null;
-        boolean wide = mc == null || mc.isBlank() || mc.strip().equals("*");
+        // an unfilled build-template placeholder ("${minecraft_version_range}", Iron Furnaces 1.19.2) states no range either
+        boolean wide = mc == null || mc.isBlank() || mc.strip().equals("*") || mc.contains("${");
         if (!wide) {
             boolean has1192 = LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 2}) || mc.strip().matches("1\\.19(\\.[0-2])?");
             if (!has1192) return null;
@@ -63,12 +64,16 @@ public final class Mc1192Jars {
         String declared = wide ? "" : "mods.toml depends on minecraft " + mc + " and ";
         // a stated range over both versions makes the Forge bound a template left-over (a 1.20.1 jar that still says Forge [43,) and minecraft [1.19.2,)):
         // only the classes speak then
-        if (wide && forgeMajor >= 41 && forgeMajor <= 43) return "mods.toml needs Forge " + forgeMajor + " (Minecraft 1.19 to 1.19.2)" + corroboration(zip);
+        // a jar that names no Minecraft version and asks for Forge [43,) is often a later jar that kept its template's bound (Baubley Heart Canisters
+        // 1.20.1): its file name or its use of API added in 1.19.3 or later says so
+        if (wide && forgeMajor >= 41 && forgeMajor <= 43 && !laterJar(zip, path))
+            return "mods.toml needs Forge " + forgeMajor + " (Minecraft 1.19 to 1.19.2)" + corroboration(zip);
         if (forgeMajor >= 44) return null;
         if (wide && forgeMajor < 0 && inFolder(path)) return "the file is in mods/" + FOLDER + "/";
         String classes = classEvidence(zip);
         if (classes == null) classes = srgEvidence(zip);
         if (classes == null && !wide && forgeMajor >= 41 && forgeMajor <= 43) classes = templateEvidence(zip, path, forgeMajor);
+        if (classes == null) classes = nameEvidence(zip, path);
         return classes == null ? null : declared + classes;
     }
 
@@ -79,8 +84,7 @@ public final class Mc1192Jars {
      * had the stand-in, and neither linked to the other.
      */
     static String templateEvidence(ZipFile zip, Path path, int forgeMajor) throws IOException {
-        String name = path == null || path.getFileName() == null ? "" : path.getFileName().toString();
-        if (name.contains("1.20") || name.contains("1.21")) return null;
+        if (laterName(path)) return null;
         ZipEntry pack = zip.getEntry("pack.mcmeta");
         if (pack == null) return null;
         String format;
@@ -89,6 +93,37 @@ public final class Mc1192Jars {
             if (!f.find() || !(f.group(1).equals("9") || f.group(1).equals("10"))) return null;
             format = f.group(1);
         }
+        if (usesLaterApi(zip)) return null;
+        return "Forge " + forgeMajor + " and pack.mcmeta pack_format " + format + ", no API of 1.19.3 or later in the classes";
+    }
+
+    /**
+     * The last sign for a range over both versions (or none) whose classes say nothing either way: the file name names Minecraft 1.19 to 1.19.2
+     * ({@code SmartBrainLib-forge-1.19.2-1.9.jar}, {@code minecraft [1.19,)} and Forge {@code [40,)}), names no later version, and no class uses API
+     * added in 1.19.3 or later. Taken as 1.20.1 jars, such libraries kept 1.19.2 code that 1.19.4 broke (brain tasks typed {@code Behavior}).
+     */
+    static String nameEvidence(ZipFile zip, Path path) throws IOException {
+        String name = path == null || path.getFileName() == null ? "" : path.getFileName().toString();
+        if (!NAME_1192.matcher(name).find() || laterJar(zip, path)) return null;
+        return "the file name names Minecraft 1.19 to 1.19.2, no API of 1.19.3 or later in the classes";
+    }
+
+    /** {@code 1.19}, {@code 1.19.0} to {@code 1.19.2} as a version in a file name (not 1.19.3, 1.19.4, 1.191 or 11.19). */
+    private static final java.util.regex.Pattern NAME_1192 = java.util.regex.Pattern.compile("(?<![0-9.])1\\.19(?:\\.[0-2])?(?![0-9]|\\.[0-9])");
+
+    /** A file name for Minecraft 1.20 or 1.21. */
+    static boolean laterName(Path path) {
+        String name = path == null || path.getFileName() == null ? "" : path.getFileName().toString();
+        return name.contains("1.20") || name.contains("1.21");
+    }
+
+    /** A jar whose file name or classes say it was built for a version after 1.19.2. */
+    static boolean laterJar(ZipFile zip, Path path) throws IOException {
+        return laterName(path) || usesLaterApi(zip);
+    }
+
+    /** A class of the jar references API added in 1.19.3 or later. */
+    static boolean usesLaterApi(ZipFile zip) throws IOException {
         for (Enumeration<? extends ZipEntry> en = zip.entries(); en.hasMoreElements(); ) {
             ZipEntry e = en.nextElement();
             if (e.isDirectory() || !e.getName().endsWith(".class") || e.getName().startsWith("META-INF/")) continue;
@@ -96,15 +131,15 @@ public final class Mc1192Jars {
             try (InputStream in = zip.getInputStream(e)) {
                 bytes = new String(in.readAllBytes(), StandardCharsets.ISO_8859_1);
             }
-            for (String marker : ADDED_IN_1193_OR_LATER) if (bytes.contains(marker)) return null;
+            for (String marker : ADDED_IN_1193_OR_LATER) if (bytes.contains(marker)) return true;
         }
-        return "Forge " + forgeMajor + " and pack.mcmeta pack_format " + format + ", no API of 1.19.3 or later in the classes";
+        return false;
     }
 
     /** Classes added in 1.19.3 or later: a jar that references one is not a 1.19.2 jar, whatever its metadata says. */
     private static final String[] ADDED_IN_1193_OR_LATER = {
             "net/minecraft/core/registries/BuiltInRegistries", "net/minecraft/core/registries/Registries", "net/minecraft/client/gui/GuiGraphics",
-            "net/minecraft/world/item/CreativeModeTabs", "net/minecraft/world/damagesource/DamageTypes",
+            "net/minecraft/world/item/CreativeModeTabs", "net/minecraft/world/item/CreativeModeTab$Builder", "net/minecraft/world/damagesource/DamageTypes",
             "net/minecraft/world/level/block/state/properties/BlockSetType", "org/joml/Vector3f"};
 
     /** Distinct SRG ids that only 1.19.2 has, referenced by the classes, before a jar counts as compiled against 1.19.2. */

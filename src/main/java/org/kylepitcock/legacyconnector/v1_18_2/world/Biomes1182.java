@@ -3,6 +3,7 @@ package org.kylepitcock.legacyconnector.v1_18_2.world;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -16,6 +17,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
@@ -50,11 +53,103 @@ public final class Biomes1182 {
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("1.18.2 BiomeLoadingEvent for {} failed: {}", key.get().location(), e.toString());
             }
+            internDirectFeatures(builder.getGenerationSettings());
+            dropRepeatedFeatures(key.get().location(), builder.getGenerationSettings());
         }
 
         @Override
         public MapCodec<? extends BiomeModifier> codec() {
             return CODEC;
+        }
+    }
+
+    /** One instance per placed feature value: see {@link #internDirectFeatures}. */
+    private static final Map<PlacedFeature, Holder<PlacedFeature>> DIRECT_FEATURES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Legacy mods add their features to each biome as values (a direct holder made per biome by the same code), so biomes hold equal but
+     * distinct {@link PlacedFeature} records. The generator's feature index keeps one of a set of equal features ({@code FeatureSorter}), while
+     * chunk decoration looks the biome's own instance up by identity: it is missing ("Index -1 out of bounds") and the chunk fails. Every
+     * biome gets the same instance of an equal feature, as registered features are shared by reference.
+     */
+    static void internDirectFeatures(net.neoforged.neoforge.common.world.BiomeGenerationSettingsBuilder generation) {
+        for (GenerationStep.Decoration step : GenerationStep.Decoration.values()) {
+            List<Holder<PlacedFeature>> features = generation.getFeatures(step);
+            for (int i = 0; i < features.size(); i++) {
+                Holder<PlacedFeature> feature = features.get(i);
+                if (feature.kind() != Holder.Kind.DIRECT) continue;
+                try {
+                    Holder<PlacedFeature> shared = DIRECT_FEATURES.computeIfAbsent(feature.value(), v -> feature);
+                    if (shared != feature) features.set(i, shared);
+                } catch (RuntimeException e) {
+                    // a configuration whose equals/hashCode fails keeps its own instance
+                }
+            }
+        }
+    }
+
+    /**
+     * A biome whose step lists one placed feature twice ({@code [A, B, A]}, a legacy listener adding a feature the biome already holds, or two equal
+     * direct features after {@link #internDirectFeatures}) is a cycle for 1.21.1's feature index, which orders features by value: every chunk's
+     * decoration then fails ("Feature order cycle found"). The later repeat goes; the first keeps its place.
+     */
+    static int dropRepeatedFeatures(ResourceLocation biome, net.neoforged.neoforge.common.world.BiomeGenerationSettingsBuilder generation) {
+        int dropped = 0;
+        for (GenerationStep.Decoration step : GenerationStep.Decoration.values()) {
+            List<Holder<PlacedFeature>> features = generation.getFeatures(step);
+            Set<Object> seen = new java.util.HashSet<>();
+            for (java.util.Iterator<Holder<PlacedFeature>> it = features.iterator(); it.hasNext(); ) {
+                Holder<PlacedFeature> feature = it.next();
+                Object value;
+                try {
+                    value = feature.value();
+                    if (value instanceof PlacedFeature placed && placed.feature().isBound() && placed.feature().value() == null) {
+                        // a placed feature made from a configured feature that was not there yet (a null legacy field): it can never place, and
+                        // every chunk of the biome fails on it
+                        it.remove();
+                        dropped++;
+                        if (WARNED.add("empty:" + biome + step))
+                            LOG.warn("1.18.2 biome loading: {} lists a placed feature without a configured feature in step {} (placement {}); it was dropped",
+                                    biome, step, placementText(placed));
+                        continue;
+                    }
+                    if (seen.add(value)) continue;
+                } catch (RuntimeException e) {
+                    continue; // unbound or a configuration whose equals/hashCode fails: left as it is
+                }
+                it.remove();
+                dropped++;
+                String name = featureName(feature, (PlacedFeature) value);
+                if (WARNED.add("repeat:" + name))
+                    LOG.warn("1.18.2 biome loading: {} lists feature {} twice in step {}; the repeat was dropped", biome, name, step);
+            }
+        }
+        return dropped;
+    }
+
+    /** The placement modifiers' classes of a placed feature, for the log (they name the mod that made it). */
+    private static String placementText(PlacedFeature placed) {
+        try {
+            List<String> out = new java.util.ArrayList<>();
+            for (Object m : placed.placement()) out.add(m == null ? "null" : m.getClass().getName());
+            return out.toString();
+        } catch (RuntimeException e) {
+            return "?";
+        }
+    }
+
+    /** A placed feature's registry name, else its configured feature's key or feature type, for the log; never throws (a legacy holder may be unbound). */
+    private static String featureName(Holder<PlacedFeature> feature, PlacedFeature value) {
+        try {
+            var key = feature.unwrapKey();
+            if (key.isPresent()) return key.get().location().toString();
+            var configured = value.feature();
+            var ck = configured.unwrapKey();
+            if (ck.isPresent()) return ck.get().location().toString();
+            var cf = configured.value();
+            return cf == null ? "a placed feature without a configured feature" : String.valueOf(net.minecraft.core.registries.BuiltInRegistries.FEATURE.getKey(cf.feature()));
+        } catch (RuntimeException e) {
+            return "a direct placed feature";
         }
     }
 

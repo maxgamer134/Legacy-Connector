@@ -1,0 +1,3 @@
+# With JEI on the client, open dcs_climate.info recipes without a fluid output; the layout should still render.
+1.12.2 HeatAndClimateLib_1.12.2
+1.12.2 HeatAndClimateMod_1.12.2

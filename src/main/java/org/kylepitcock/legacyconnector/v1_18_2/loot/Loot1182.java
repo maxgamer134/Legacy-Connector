@@ -74,4 +74,13 @@ public final class Loot1182 {
             }
         };
     }
+
+    /**
+     * Forge 36 to 40's {@code ForgeRegistries.LOOT_MODIFIER_SERIALIZERS} read as a field (1.20.1's {@code GLOBAL_LOOT_MODIFIER_SERIALIZERS} is a supplier):
+     * the registry it supplies, so {@code DeferredRegister.create(registry, modid)} reaches the serializer registry like the key form does.
+     */
+    @SuppressWarnings("rawtypes")
+    public static legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry lootModifierSerializers() {
+        return legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.GLOBAL_LOOT_MODIFIER_SERIALIZERS.get();
+    }
 }

@@ -5,6 +5,19 @@ public class LoadController {
     /** FML's lifecycle bus (one for the game); the lifecycle posts its events to it too (see Loader's coremod buses). */
     private static final com.google.common.eventbus.EventBus MASTER = new com.google.common.eventbus.EventBus("FMLMainChannel");
     private final com.google.common.eventbus.EventBus masterChannel = MASTER;
+    /**
+     * FML's field for the mod whose code runs (registrations are attributed to it). One for the game, so it is static here; mods that read it and
+     * put another mod's container into it by reflection (to register an entry under that mod) find it as in FML.
+     */
+    private static volatile ModContainer activeContainer;
+
+    public static ModContainer mcc$active() {
+        return activeContainer;
+    }
+
+    public static void mcc$setActive(ModContainer container) {
+        activeContainer = container;
+    }
 
     public static com.google.common.eventbus.EventBus mcc$master() {
         return MASTER;

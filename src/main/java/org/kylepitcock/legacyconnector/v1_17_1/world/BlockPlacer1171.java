@@ -24,7 +24,8 @@ public abstract class BlockPlacer1171 {
     }
 
     private static MapCodec<? extends BlockPlacer1171> codecOf(String type) {
-        return switch (type) {
+        // data names the game's placers with their namespace (1.16/1.17 registered them under minecraft:)
+        return switch (type.startsWith("minecraft:") ? type.substring("minecraft:".length()) : type) {
             case "simple_block_placer" -> MapCodec.unit(() -> SimpleBlockPlacer1171.INSTANCE);
             case "double_plant_placer" -> MapCodec.unit(() -> DoublePlantPlacer1171.INSTANCE);
             case "column_placer" -> RecordCodecBuilder.<ColumnPlacer1171>mapCodec(i -> i.group(IntProvider.NON_NEGATIVE_CODEC.fieldOf("size").forGetter(p -> p.size))

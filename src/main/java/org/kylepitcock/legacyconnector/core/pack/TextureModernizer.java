@@ -385,6 +385,44 @@ public final class TextureModernizer {
         return scan(zip, true);
     }
 
+    /**
+     * The pool texture work runs in: all cores but one. A parallel stream started on a ForkJoin worker runs in that worker's pool, and
+     * the scan is started from Minecraft's resource reload pool, which the rest of the reload keeps busy: there the decoding ran on
+     * about one thread (ATM9: 26 s of one reload worker).
+     */
+    private static volatile java.util.concurrent.ForkJoinPool pool;
+
+    public static java.util.concurrent.ForkJoinPool pool() {
+        java.util.concurrent.ForkJoinPool p = pool;
+        if (p != null) return p;
+        synchronized (TextureModernizer.class) {
+            if (pool == null) {
+                int threads = Math.max(1, Runtime.getRuntime().availableProcessors() - 1);
+                pool = new java.util.concurrent.ForkJoinPool(threads, fj -> {
+                    var t = java.util.concurrent.ForkJoinPool.defaultForkJoinWorkerThreadFactory.newThread(fj);
+                    t.setName("legacyconnector-textures-" + t.getPoolIndex());
+                    t.setDaemon(true);
+                    return t;
+                }, null, false);
+            }
+            return pool;
+        }
+    }
+
+    /** Runs {@code work} in {@link #pool()} (its parallel streams with it) and waits for it. */
+    public static <T> T inPool(java.util.concurrent.Callable<T> work) {
+        try {
+            return pool().submit(work).get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        } catch (java.util.concurrent.ExecutionException e) {
+            if (e.getCause() instanceof RuntimeException r) throw r;
+            if (e.getCause() instanceof Error r) throw r;
+            throw new IllegalStateException(e.getCause());
+        }
+    }
+
     /** As {@link #scan(ZipFile)}; {@code skipOres}: see {@link #classify(String, byte[], boolean)}. */
     public List<Hit> scan(ZipFile zip, boolean skipOres) throws IOException {
         Set<String> names = new HashSet<>();
@@ -392,6 +430,11 @@ public final class TextureModernizer {
         List<String> textures = new ArrayList<>();
         for (String name : new java.util.TreeSet<>(names)) if (candidate(name, names)) textures.add(name);
         // decoding is the cost (a big jar has thousands of textures); ZipFile reads concurrently
+        if (java.util.concurrent.ForkJoinTask.getPool() != pool()) return inPool(() -> scanTextures(zip, textures, skipOres));
+        return scanTextures(zip, textures, skipOres);
+    }
+
+    private List<Hit> scanTextures(ZipFile zip, List<String> textures, boolean skipOres) {
         return textures.parallelStream().map(name -> {
             ZipEntry entry = zip.getEntry(name);
             if (entry == null || entry.getSize() > 4_000_000) return null;

@@ -1,6 +1,11 @@
 package org.kylepitcock.legacyconnector.v1_19_2.migrate;
 
+import java.util.function.Function;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
@@ -10,11 +15,13 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.SimpleCookingSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import net.minecraft.world.level.ItemLike;
+import org.kylepitcock.legacyconnector.v1_20_1.migrate.RecipeBuilders1201;
 import org.kylepitcock.legacyconnector.v1_20_1.migrate.MigrateContext;
 import org.kylepitcock.legacyconnector.v1_20_1.migrate.RecipeCompat;
 
-import java.util.function.Function;
 
 /**
  * Forward stage C (1.19.2 to 1.20.1), stage 4 helpers for recipe code: 1.19.3 gave crafting recipes a book category and 1.19.4 made the result depend on the
@@ -30,6 +37,14 @@ public final class Recipes1192 {
      * Forge 43's {@code CraftingHelper.getIngredient(JsonElement)}, which 1.19.3 replaced by {@code getIngredient(JsonElement, boolean allowEmpty)}: the one-argument
      * method refused an empty array ("Item array cannot be empty, at least one item must be defined"), so it is the two-argument one with empty arrays refused.
      */
+    /**
+     * 1.19.2 {@code Ingredient.dissolve()}: filled the ingredient's {@code itemStacks} so code could read the field next. 1.21.1 fills it on the
+     * first {@code getItems()}, which this calls.
+     */
+    public static void dissolve(Ingredient ingredient) {
+        ingredient.getItems();
+    }
+
     public static Ingredient getIngredient(com.google.gson.JsonElement json) {
         if (json != null && json.isJsonArray() && json.getAsJsonArray().isEmpty()) {
             throw new com.google.gson.JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
@@ -69,36 +84,63 @@ public final class Recipes1192 {
 
     /** The book category of a crafting recipe made in code without one (its id, the argument of the 1.19.2 constructor, is not needed). */
     public static CraftingBookCategory craftingCategory(ResourceLocation id) {
+        org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyRecipeIds.pend(id);
         return CraftingBookCategory.MISC;
     }
 
     /** The book category of a cooking recipe made in code without one. */
     public static CookingBookCategory cookingCategory(ResourceLocation id) {
+        org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyRecipeIds.pend(id);
         return CookingBookCategory.MISC;
     }
 
     /** The template of a 1.19.2 smithing recipe made in code: none (an empty ingredient matches the empty template slot, as the old recipe had no slot). */
     public static Ingredient noTemplate(ResourceLocation id) {
+        org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyRecipeIds.pend(id);
         return Ingredient.EMPTY;
     }
-
-    /**
-     * {@code new SimpleRecipeSerializer<>(MyRecipe::new)}: the 1.19.2 serializer made a recipe from its id; the 1.21.1 one from its book category. The id is
-     * gone from recipes (the recipe manager keeps it beside them); the factory gets a placeholder, as 1.20.1 code does ({@code RoundCompat}).
-     */
-    public static SimpleCraftingRecipeSerializer newSimpleSerializer(Function factory) {
-        return new SimpleCraftingRecipeSerializer(craftingFactory(factory));
-    }
-
-    /** The same factory for a mod's subclass of the serializer ({@code super(factory)} in its constructor). */
-    public static SimpleCraftingRecipeSerializer.Factory craftingFactory(Function factory) {
-        return category -> (CraftingRecipe) factory.apply(UNKNOWN);
-    }
-
-    private static final ResourceLocation UNKNOWN = ResourceLocation.fromNamespaceAndPath("legacyconnector", "unknown");
 
     /** {@code new CraftingContainer(menu, width, height)}: 1.20 made CraftingContainer an interface; the 1.19.2 class is TransientCraftingContainer. */
     public static net.minecraft.world.inventory.CraftingContainer craftingContainer(net.minecraft.world.inventory.AbstractContainerMenu menu, int width, int height) {
         return new net.minecraft.world.inventory.TransientCraftingContainer(menu, width, height);
+    }
+
+    // ---- recipe builders (data generation and code-built recipes) ------------------------------------------------------------------------------
+    // 1.19.3 gave every recipe builder factory a RecipeCategory first (it picks the recipe book tab and the advancement folder). A 1.19.2 recipe had none:
+    // "misc", the category 1.20.1 itself reads when a recipe names none. Recipe, result, ingredients, experience and time are unchanged.
+
+    /** 1.19.2 {@code ShapedRecipeBuilder.shaped(ItemLike)}. */
+    public static ShapedRecipeBuilder shaped(ItemLike result) {
+        return ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result);
+    }
+
+    /** 1.19.2 {@code ShapedRecipeBuilder.shaped(ItemLike, int)}. */
+    public static ShapedRecipeBuilder shaped(ItemLike result, int count) {
+        return ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result, count);
+    }
+
+    /** 1.19.2 {@code ShapelessRecipeBuilder.shapeless(ItemLike)}. */
+    public static ShapelessRecipeBuilder shapeless(ItemLike result) {
+        return ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result);
+    }
+
+    /** 1.19.2 {@code ShapelessRecipeBuilder.shapeless(ItemLike, int)}. */
+    public static ShapelessRecipeBuilder shapeless(ItemLike result, int count) {
+        return ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result, count);
+    }
+
+    /** 1.19.2 {@code SimpleCookingRecipeBuilder.smelting(Ingredient, ItemLike, float, int)}. */
+    public static SimpleCookingRecipeBuilder smelting(Ingredient ingredient, ItemLike result, float experience, int time) {
+        return SimpleCookingRecipeBuilder.smelting(ingredient, RecipeCategory.MISC, result, experience, time);
+    }
+
+    /** 1.19.2 {@code SimpleCookingRecipeBuilder.blasting(Ingredient, ItemLike, float, int)}. */
+    public static SimpleCookingRecipeBuilder blasting(Ingredient ingredient, ItemLike result, float experience, int time) {
+        return SimpleCookingRecipeBuilder.blasting(ingredient, RecipeCategory.MISC, result, experience, time);
+    }
+
+    /** 1.19.2 {@code SimpleCookingRecipeBuilder.cooking(Ingredient, ItemLike, float, int, SimpleCookingSerializer)} (1.19.3 named it {@code generic}). */
+    public static SimpleCookingRecipeBuilder cooking(Ingredient ingredient, ItemLike result, float experience, int time, SimpleCookingSerializer<?> serializer) {
+        return RecipeBuilders1201.generic(ingredient, RecipeCategory.MISC, result, experience, time, serializer);
     }
 }

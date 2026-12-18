@@ -59,7 +59,19 @@ final class LegacyMixinConfigs {
      */
     static List<String> apply(LegacyJar jar, Map<String, byte[]> other, Map<String, ClassNode> nodes, Hierarchy hierarchy, java.util.Set<String> droppedOut,
             java.util.function.UnaryOperator<String> classMap) {
+        return apply(jar, other, nodes, hierarchy, droppedOut, classMap, id -> false);
+    }
+
+    /**
+     * As above; {@code modPresent} answers whether a mod id (any case) is in the mod set, for configs a mod switches with annotated config
+     * fields ({@link MixinToggleConfigs}): a config those fields turn off is not applied, as the mod's booter would not queue it.
+     */
+    static List<String> apply(LegacyJar jar, Map<String, byte[]> other, Map<String, ClassNode> nodes, Hierarchy hierarchy, java.util.Set<String> droppedOut,
+            java.util.function.UnaryOperator<String> classMap, java.util.function.Predicate<String> modPresent) {
         List<String> notes = new ArrayList<>();
+        List<MixinToggleConfigs.Group> toggleGroups = MixinToggleConfigs.scan(nodes.values());
+        Map<String, Boolean> toggled = toggleGroups.isEmpty() ? Map.of() : MixinToggleConfigs.decide(toggleGroups, modPresent);
+        int toggledOff = 0;
         List<String> candidates = new ArrayList<>();
         // configs the manifest names are mixin configs wherever they lie (some keep theirs under assets/)
         java.util.Set<String> declared = new java.util.HashSet<>();
@@ -78,6 +90,12 @@ final class LegacyMixinConfigs {
                 if (parsed == null || !parsed.isJsonObject()) continue;
                 JsonObject cfg = parsed.getAsJsonObject();
                 if (!cfg.has("package") || !cfg.get("package").isJsonPrimitive()) continue;
+                if (Boolean.FALSE.equals(toggled.get(name))) {
+                    // not queued by the mod's booter: leave it out of the translated jar, so nothing else picks it up by name
+                    other.remove(name);
+                    toggledOff++;
+                    continue;
+                }
                 if (!org.kylepitcock.legacyconnector.loader.transform.compat.MixinAdmissionPolicy.admit(jar, name)) {
                     notes.add("Mixin config " + name + ": disabled by its legacy configuration or the configuration could not be read; not applied");
                     continue;
@@ -177,6 +195,12 @@ final class LegacyMixinConfigs {
             } catch (RuntimeException ex) {
                 notes.add("Mixin config " + name + " could not be read: " + ex);
             }
+        }
+        if (toggledOff > 0) {
+            int on = 0;
+            for (Boolean b : toggled.values()) if (b) on++;
+            String files = String.join(", ", toggleGroups.stream().map(g -> g.cfgName() == null ? "defaults" : "config/" + g.cfgName() + ".cfg").distinct().toList());
+            notes.add(toggledOff + " mixin config(s) switched off by the mod's mixin toggles (" + files + "), as its booter would leave them; " + on + " switched on");
         }
         return notes;
     }

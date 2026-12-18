@@ -44,7 +44,26 @@ public final class ForgeApiTailClient1201 {
     public static void registerEntityRenderer(EntityRenderersEvent.RegisterRenderers event, EntityType type,
             net.minecraft.client.renderer.entity.EntityRendererProvider provider) {
         if (copyFactory(provider, "entity renderer")) return;
-        event.registerEntityRenderer(type, context -> {
+        event.registerEntityRenderer(type, guardedEntityRenderer(type, provider));
+    }
+
+    // --- ATM8 client gaps
+    /**
+     * {@code EntityRenderers.register(type, provider)}, vanilla's static registration: guarded like the event's. Unguarded, a renderer that cannot be built
+     * failed vanilla's entity renderer reload listener and the whole client resource reload (pack client run 25).
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static void registerEntityRendererStatic(EntityType type, net.minecraft.client.renderer.entity.EntityRendererProvider provider) {
+        if (copyFactory(provider, "entity renderer")) return;
+        net.minecraft.client.renderer.entity.EntityRenderers.register(type, guardedEntityRenderer(type, provider));
+    }
+    // --- END ATM8 client gaps
+
+    /** The provider, building a renderer that draws nothing when the legacy one cannot be built. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static net.minecraft.client.renderer.entity.EntityRendererProvider guardedEntityRenderer(EntityType type,
+            net.minecraft.client.renderer.entity.EntityRendererProvider provider) {
+        return context -> {
             try {
                 return provider.create(context);
             } catch (RuntimeException | LinkageError e) {
@@ -52,7 +71,7 @@ public final class ForgeApiTailClient1201 {
                         EntityType.getKey(type), e.toString());
                 return new net.minecraft.client.renderer.entity.NoopRenderer<>(context);
             }
-        });
+        };
     }
 
     private static final java.util.Set<String> COPY_FACTORIES_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -102,7 +121,28 @@ public final class ForgeApiTailClient1201 {
     public static void registerBlockEntityRenderer(EntityRenderersEvent.RegisterRenderers event, net.minecraft.world.level.block.entity.BlockEntityType type,
             net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider provider) {
         if (copyFactory(provider, "block entity renderer")) return;
-        event.registerBlockEntityRenderer(type, context -> {
+        event.registerBlockEntityRenderer(type, guardedBlockEntityRenderer(type, provider));
+    }
+
+    // --- ATM8 client gaps
+    /**
+     * {@code BlockEntityRenderers.register(type, provider)}, vanilla's static registration (a multi-loader library's Forge side calls it): guarded like the
+     * event's. Unguarded, a renderer that cannot be built (a model part the mod makes in a form 1.21.1 lacks) failed vanilla's block entity renderer reload
+     * listener and with it the whole client resource reload (pack client run 24).
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static void registerBlockEntityRendererStatic(net.minecraft.world.level.block.entity.BlockEntityType type,
+            net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider provider) {
+        if (copyFactory(provider, "block entity renderer")) return;
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(type, guardedBlockEntityRenderer(type, provider));
+    }
+    // --- END ATM8 client gaps
+
+    /** The provider, building a renderer that draws nothing when the legacy one cannot be built. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider guardedBlockEntityRenderer(
+            net.minecraft.world.level.block.entity.BlockEntityType type, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider provider) {
+        return context -> {
             try {
                 return provider.create(context);
             } catch (RuntimeException | LinkageError e) {
@@ -110,7 +150,7 @@ public final class ForgeApiTailClient1201 {
                         net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), e.toString());
                 return (be, partialTick, poseStack, buffers, light, overlay) -> { };
             }
-        });
+        };
     }
 
     public static float guiPartialTick(RenderGuiEvent event) {

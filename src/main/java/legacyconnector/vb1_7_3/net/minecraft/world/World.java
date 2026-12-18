@@ -130,7 +130,7 @@ public class World implements BlockView {
     }
     private boolean regionHasTerrain(int chunkX,int chunkZ){
         if(!(mcc$access() instanceof net.minecraft.server.level.WorldGenRegion region))return true;
-        if(!region.hasChunk(chunkX,chunkZ))return false;
+        if(!org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, chunkX,chunkZ))return false;
         var chunk=region.getChunk(chunkX,chunkZ,net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY,false);
         return chunk!=null&&!chunk.getPersistedStatus().isBefore(net.minecraft.world.level.chunk.status.ChunkStatus.NOISE);
     }
@@ -346,7 +346,7 @@ public class World implements BlockView {
     }
 
     public boolean isPosLoaded(int x, int y, int z) {
-        return mcc$level != null && (mcc$access() instanceof net.minecraft.server.level.WorldGenRegion region?region.hasChunk(x>>4,z>>4):mcc$level.isLoaded(pos(x,y,z)));
+        return mcc$level != null && (mcc$access() instanceof net.minecraft.server.level.WorldGenRegion region?org.kylepitcock.legacyconnector.core.worldgen.RegionChunks.readable(region, x>>4,z>>4):mcc$level.isLoaded(pos(x,y,z)));
     }
 
     /** Inclusive Beta chunk-presence query; never requests or generates a chunk. */

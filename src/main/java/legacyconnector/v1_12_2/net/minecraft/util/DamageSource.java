@@ -186,6 +186,50 @@ public class DamageSource {
             java.util.Map.entry("freeze", "freeze"), java.util.Map.entry("sting", "sting"), java.util.Map.entry("thorns", "thorns"),
             java.util.Map.entry("falling_stalactite", "fallingStalactite"), java.util.Map.entry("stalagmite", "stalagmite"));
 
+    private static final ClassValue<Boolean> MCC$OWN_DEATH_MESSAGE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            // a mod class only: the shim's own sources (EntityDamageSource...) keep the modern message
+            for (Class<?> c = type; c != null && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+                try {
+                    c.getDeclaredMethod("getDeathMessage", EntityLivingBase.class);
+                    return true;
+                } catch (NoSuchMethodException | LinkageError ignored) {
+                    // not declared here
+                }
+            }
+            return false;
+        }
+    };
+    /** A source of this class names deaths in its own words (a mod class overrides getDeathMessage). */
+    public static boolean mcc$ownsDeathMessage(Class<? extends DamageSource> type) {
+        return MCC$OWN_DEATH_MESSAGE.get(type);
+    }
+
+    private static final ThreadLocal<boolean[]> MCC$IN_DEATH_MESSAGE = ThreadLocal.withInitial(() -> new boolean[1]);
+
+    /**
+     * The death message of a modern source made from a 1.12 source whose class overrides getDeathMessage (a mod's own wording), or null.
+     * The modern {@code getLocalizedDeathMessage} asks this first; a mod's override that calls super gets the modern message.
+     */
+    public static net.minecraft.network.chat.Component mcc$ownDeathMessage(net.minecraft.world.damagesource.DamageSource modern, net.minecraft.world.entity.LivingEntity victim) {
+        DamageSource legacy = modern == null ? null : MCC$MADE.get(modern);
+        if (legacy == null || !MCC$OWN_DEATH_MESSAGE.get(legacy.getClass())) return null;
+        boolean[] inside = MCC$IN_DEATH_MESSAGE.get();
+        if (inside[0]) return null;
+        inside[0] = true;
+        try {
+            var view = org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(victim);
+            var message = legacy.getDeathMessage(view instanceof EntityLivingBase l ? l : null);
+            return message == null ? null : message.mcc$modern();
+        } catch (RuntimeException | LinkageError e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("getDeathMessage of {} failed; the modern message is used: {}", legacy.getClass().getName(), e.toString());
+            return null;
+        } finally {
+            inside[0] = false;
+        }
+    }
+
     /** A modern damage source as a 1.12 one: its type by the 1.12 name, its flags from the modern damage tags, its entities as views. */
     public static DamageSource mcc$of(net.minecraft.world.damagesource.DamageSource modern) {
         if (modern == null) return GENERIC;

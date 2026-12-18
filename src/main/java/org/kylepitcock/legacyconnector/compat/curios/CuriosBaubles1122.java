@@ -76,6 +76,7 @@ public final class CuriosBaubles1122 {
             for (var e : ItemBridge1122.variants(legacy).entrySet()) {
                 if (baubleOf(legacy, new ItemStack(legacy, 1, e.getKey())) == null) continue;
                 CuriosApi.registerCurio(e.getValue(), new BaubleCurio(legacy));
+                if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) BaubleRender1122.register(e.getValue(), legacy);
                 n++;
             }
         }

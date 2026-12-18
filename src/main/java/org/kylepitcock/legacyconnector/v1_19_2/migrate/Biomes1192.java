@@ -108,6 +108,14 @@ public final class Biomes1192 {
         return OverworldBiomes.windsweptHills(placed(), carvers(), isForest);
     }
 
+    /**
+     * 1.19.2 {@code OverworldBiomes.baseOceanGeneration()} (public then, private and with the lookups since 1.19.3; made public by the access
+     * transformer): the ocean generation settings a mod builds its own ocean biome on (BYG's invoker).
+     */
+    public static BiomeGenerationSettings.Builder overworldBaseOceanGeneration() {
+        return OverworldBiomes.baseOceanGeneration(placed(), carvers());
+    }
+
     public static Biome overworldDesert() {
         return OverworldBiomes.desert(placed(), carvers());
     }

@@ -134,7 +134,10 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
         return worldTeleporter;
     }
 
+    /** Restarts the entity ticking of a world without players (vanilla stops it after 300 ticks empty): mods call it after adding entities there. */
     public void resetUpdateEntityTick() {
+        net.minecraft.server.level.ServerLevel level = server();
+        if (level != null) level.resetEmptyTime();
     }
 
     public BlockPos getSpawnCoordinate() {

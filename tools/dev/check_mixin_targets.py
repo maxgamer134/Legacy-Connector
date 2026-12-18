@@ -2,8 +2,9 @@
 target (INVOKE/FIELD/NEW) is referenced in at least one of the injector's methods, at least ordinal+1 times when an ordinal is given.
 
 Coremod hook mixins use require = 0, so a target that does not exist is skipped silently at boot and the hook never fires; javac and
-check_mixin_wrap_types.py cannot see that. Needs the dev jar (`./gradlew compileJava` makes it) and a JDK 21 javap.
-Run: py -3 tools/dev/check_mixin_targets.py [--jar <neoforge-<version>.jar or -merged.jar>] [name-fragment ...]   (exit 1 on a problem)
+check_mixin_wrap_types.py cannot see that. With --any (what `./gradlew check` runs) every mixin is checked, feature mixins too: one whose target
+is missing only logs a warning at boot (MixinSelfCheck), and a wrong target of a guard (the model containment) went unnoticed until a client run. Needs the dev jar (`./gradlew compileJava` makes it) and a JDK 21 javap.
+Run: py -3 tools/dev/check_mixin_targets.py [--jar <neoforge-<version>.jar or -merged.jar>] [--any] [name-fragment ...]   (exit 1 on a problem)
 """
 import glob, os, re, shutil, subprocess, sys, collections
 
@@ -12,6 +13,9 @@ args = sys.argv[1:]
 jar = None
 if args[:1] == ["--jar"]:
     jar, args = args[1], args[2:]
+# --any: also feature mixins (no @CoremodHook), for checking named ones (a feature mixin that does not apply is otherwise only a warning at boot)
+any_mixin = "--any" in args
+args = [x for x in args if x != "--any"]
 if jar is None:
     # the merged jar exists only after a run task; compileJava always makes neoforge-<version>.jar, which has the same classes
     # (a clean checkout, CI: the merged one is missing)
@@ -46,12 +50,29 @@ def balanced(text, start):
     return text[start:]
 
 
+JAR_CLASSES = None
+
+
+def jar_classes():
+    global JAR_CLASSES
+    if JAR_CLASSES is None:
+        import zipfile
+        with zipfile.ZipFile(jar) as z:
+            JAR_CLASSES = {n[:-6].replace("/", ".") for n in z.namelist() if n.endswith(".class")}
+    return JAR_CLASSES
+
+
 def resolve(name, imports, pkg_text):
     parts = name.split(".")
     head = parts[0]
     for imp in imports:
         if imp.endswith("." + head):
             return imp + ("$" + "$".join(parts[1:]) if len(parts) > 1 else "")
+    # a wildcard import (import net.minecraft.world.inventory.*;): the package whose class exists in the game jar
+    for pkg in re.findall(r"^import\s+([\w.]+)\.\*;", pkg_text, re.M):
+        cand = pkg + "." + head + ("$" + "$".join(parts[1:]) if len(parts) > 1 else "")
+        if cand in jar_classes():
+            return cand
     if name.startswith("net.") or name.startswith("com."):
         return name
     return None
@@ -62,7 +83,7 @@ for fn in sorted(os.listdir(MDIR)):
     if not fn.endswith("Mixin.java") or not any(s in fn for s in subs):
         continue
     src = open(os.path.join(MDIR, fn), encoding="utf-8").read()
-    if "@CoremodHook" not in src:
+    if "@CoremodHook" not in src and not any_mixin:
         continue
     src = re.sub(r'"\s*\+\s*"', "", src)
     imports = re.findall(r"^import\s+([\w.]+);", src, re.M)
@@ -145,9 +166,20 @@ for fn, targets, injs in mixins:
         matched = set()
         for t in known:
             for ms in methods or []:
-                name = re.match(r"[\w$<>]+", ms).group(0)
-                desc = ms[len(name):]
-                cands = [m for m in code[t].get(name, []) if not desc or m[1] == desc]
+                sel = re.sub(r"^L[\w/$]+;", "", ms)   # an owner before the name: the selector is about this class anyway
+                if sel == "*":
+                    cands = [m for ms_ in code[t].values() for m in ms_]
+                else:
+                    nm_ = re.match(r"[\w$<>]+", sel)
+                    if nm_ is None:
+                        report(f"{fn}:{line} @{kind}: method selector {ms!r} not understood by this check")
+                        matched.add(ms)
+                        continue
+                    name = nm_.group(0)
+                    desc = sel[len(name):]
+                    if desc == "*":
+                        desc = ""   # any descriptor
+                    cands = [m for m in code[t].get(name, []) if not desc or m[1] == desc]
                 if cands:
                     matched.add(ms)
                     bodies.setdefault(t, []).extend("\n".join(m[2]) for m in cands)
@@ -172,5 +204,5 @@ for fn, targets, injs in mixins:
                     report(f"{fn}:{line} @{kind} in {methods} of {t}: target {tgt} not referenced")
                 elif ordinal >= 0 and n <= ordinal:
                     report(f"{fn}:{line} @{kind} in {methods} of {t}: ordinal {ordinal} of {tgt}, only {n} found")
-print(f"{len(mixins)} coremod hook mixins, {sum(len(i) for _, _, i in mixins)} injectors, {problems} problems")
+print(f"{len(mixins)} {'mixins' if any_mixin else 'coremod hook mixins'}, {sum(len(i) for _, _, i in mixins)} injectors, {problems} problems")
 sys.exit(1 if problems else 0)

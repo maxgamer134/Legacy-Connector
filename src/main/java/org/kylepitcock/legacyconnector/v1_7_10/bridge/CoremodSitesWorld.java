@@ -83,9 +83,13 @@ public final class CoremodSitesWorld {
     public static final Site RANDOM_TICK = CoremodSites.site("random block tick", new Class<?>[] {BLOCK, WORLD, int.class, int.class, int.class, java.util.Random.class},
             "net/minecraft/world/WorldServer.func_147456_g()V" + TICK).named("NATURAL");
 
-    /** WorldServer's scheduled block ticks, the same (legacy blocks only: a modern block's scheduled tick is no legacy updateTick). */
+    /**
+     * WorldServer's scheduled block ticks, the same (legacy and vanilla blocks: a modern mod's block's scheduled tick is no legacy updateTick). 1.7.10's
+     * immediate mode ({@code func_147454_a}, generation) has no counterpart: 1.21 queues the tick, which then comes through here.
+     */
     public static final Site SCHEDULED_TICK = CoremodSites.site("scheduled block tick", new Class<?>[] {BLOCK, WORLD, int.class, int.class, int.class, java.util.Random.class},
-            "net/minecraft/world/WorldServer.func_72955_a(Z)Z" + TICK).named("SCHEDULED");
+            "net/minecraft/world/WorldServer.func_72955_a(Z)Z" + TICK,
+            "net/minecraft/world/WorldServer.func_147454_a(IIILnet/minecraft/block/Block;II)V" + TICK).named("SCHEDULED");
 
     /** EntityEnderman.attackEntityFrom, where it decides to dodge by teleporting (indirect hits): true dodges. Values: enderman, source, amount. */
     public static final Site ENDER_DODGE = CoremodSites.site("enderman dodges a hit by teleporting",
@@ -973,17 +977,16 @@ public final class CoremodSitesWorld {
             java.util.Map.entry("net/minecraft/block/BlockTrapDoor.func_149707_d(Lnet/minecraft/world/World;IIII)Z#replace:func_147439_a(III)Lnet/minecraft/block/Block;", "trapdoors need no supporting block in 1.21"),
             java.util.Map.entry("net/minecraft/block/BlockTrapDoor.func_150119_a(Lnet/minecraft/block/Block;)Z#replace:func_76218_k()Z", "trapdoors need no supporting block in 1.21"),
             java.util.Map.entry("net/minecraft/block/BlockStaticLiquid.func_149674_a(Lnet/minecraft/world/World;IIILjava/util/Random;)V#replace:nextInt(I)I", "lava and water ticks in 1.21 never load chunks"),
-            java.util.Map.entry("net/minecraft/entity/EntityList.<clinit>()V#tail", "1.21 has spawn eggs for every mob and its own lightning entity"),
             java.util.Map.entry("net/minecraft/entity/monster/EntityEnderman.<clinit>()V#head", "endermen pick up what the enderman_holdable tag holds"),
             java.util.Map.entry("net/minecraft/init/Bootstrap$11.func_82487_b(Lnet/minecraft/dispenser/IBlockSource;Lnet/minecraft/item/ItemStack;)Lnet/minecraft/item/ItemStack;#replace:equals(Ljava/lang/Object;)Z", "1.21's dispenser behaviours"),
-            java.util.Map.entry("net/minecraft/inventory/ContainerEnchantment.<init>(Lnet/minecraft/entity/player/InventoryPlayer;Lnet/minecraft/world/World;III)V#tail", "1.21's enchanting table only takes lapis in its lapis slot"),
+            java.util.Map.entry("net/minecraft/inventory/ContainerEnchantment.<init>(Lnet/minecraft/entity/player/InventoryPlayer;Lnet/minecraft/world/World;III)V#tail", "the enchanting slot holds a single item, as 1.21's enchanting table does"),
             java.util.Map.entry("net/minecraft/nbt/NBTTagByteArray.toString()Ljava/lang/String;#head", "1.21 writes byte arrays as SNBT"),
             java.util.Map.entry("net/minecraft/util/EntityDamageSource.func_151519_b(Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/util/IChatComponent;#after:aload 0", "1.21's death messages name the weapon"),
-            java.util.Map.entry("net/minecraft/stats/StatList.<clinit>()V#tail", "1.21's statistics registry"),
-            java.util.Map.entry("net/minecraft/stats/StatList.func_151176_b(Lnet/minecraft/entity/EntityList$EntityEggInfo;)Lnet/minecraft/stats/StatBase;#after:aload 0", "1.21's statistics registry"),
-            java.util.Map.entry("net/minecraft/stats/StatList.func_151177_a(Ljava/lang/String;)Lnet/minecraft/stats/StatBase;#after:checkcast net/minecraft/stats/StatBase", "1.21's statistics registry"),
-            java.util.Map.entry("net/minecraft/stats/StatList.func_151178_a()V#head", "1.21's statistics registry"),
-            java.util.Map.entry("net/minecraft/stats/StatList.func_151182_a(Lnet/minecraft/entity/EntityList$EntityEggInfo;)Lnet/minecraft/stats/StatBase;#after:aload 0", "1.21's statistics registry"),
+            java.util.Map.entry("net/minecraft/stats/StatList.<clinit>()V#tail", "an optional switch that leaves statistics out for speed; 1.21 keeps its statistics registry"),
+            java.util.Map.entry("net/minecraft/stats/StatList.func_151176_b(Lnet/minecraft/entity/EntityList$EntityEggInfo;)Lnet/minecraft/stats/StatBase;#after:aload 0", "an optional switch that leaves statistics out for speed; 1.21 keeps its statistics registry"),
+            java.util.Map.entry("net/minecraft/stats/StatList.func_151177_a(Ljava/lang/String;)Lnet/minecraft/stats/StatBase;#after:checkcast net/minecraft/stats/StatBase", "an optional switch that leaves statistics out for speed; 1.21 keeps its statistics registry"),
+            java.util.Map.entry("net/minecraft/stats/StatList.func_151178_a()V#head", "an optional switch that leaves statistics out for speed; 1.21 keeps its statistics registry"),
+            java.util.Map.entry("net/minecraft/stats/StatList.func_151182_a(Lnet/minecraft/entity/EntityList$EntityEggInfo;)Lnet/minecraft/stats/StatBase;#after:aload 0", "an optional switch that leaves statistics out for speed; 1.21 keeps its statistics registry"),
             java.util.Map.entry("net/minecraft/entity/item/EntityItem.func_85054_d()V#replace:func_72314_b(DDD)Lnet/minecraft/util/AxisAlignedBB;", "1.21 merges nearby dropped items itself"),
             java.util.Map.entry("net/minecraft/inventory/Container.func_75135_a(Lnet/minecraft/item/ItemStack;IIZ)Z#const:1", "legacy containers' shift-click follows 1.21's rules (slot limits and validity)"),
             java.util.Map.entry("net/minecraft/item/crafting/FurnaceRecipes.<init>()V#tail", "furnace recipes go through the shim's list into 1.21's recipe manager"),
@@ -998,7 +1001,6 @@ public final class CoremodSitesWorld {
             java.util.Map.entry("net/minecraft/item/crafting/FurnaceRecipes.func_151398_b(Lnet/minecraft/item/ItemStack;)F#replace:func_77973_b()Lnet/minecraft/item/Item;", "furnace recipes go through the shim's list into 1.21's recipe manager"),
             java.util.Map.entry("net/minecraft/item/crafting/FurnaceRecipes.func_77599_b()Ljava/util/Map;#head", "furnace recipes go through the shim's list into 1.21's recipe manager"),
             java.util.Map.entry("net/minecraft/item/crafting/FurnaceRecipes.func_77599_b()Ljava/util/Map;#head@2", "furnace recipes go through the shim's list into 1.21's recipe manager"),
-            java.util.Map.entry("net/minecraft/potion/PotionAttackDamage.func_111183_a(ILnet/minecraft/entity/ai/attributes/AttributeModifier;)D#const:1", "1.21's Strength adds attack damage per level"),
             java.util.Map.entry("net/minecraft/util/ChunkCoordinates.hashCode()I#const:8", "the shim's coordinate hash spreads well"),
             java.util.Map.entry("net/minecraft/world/chunk/Chunk.func_150807_a(IIILnet/minecraft/block/Block;I)Z#replace:func_76615_h(III)V", "1.21's light engine relights changed blocks"),
             java.util.Map.entry("net/minecraft/world/chunk/Chunk.func_150807_a(IIILnet/minecraft/block/Block;I)Z#replace:func_76615_h(III)V@2", "1.21's light engine relights changed blocks"),
@@ -1014,11 +1016,7 @@ public final class CoremodSitesWorld {
             java.util.Map.entry("net/minecraft/client/entity/EntityClientPlayerMP.func_110318_g()V#replace:func_110319_bJ()F", "1.21 sends the riding jump for any PlayerRideableJumping vehicle (no horse cast to crash on)"),
             java.util.Map.entry("net/minecraft/client/audio/SoundManager.<init>(Lnet/minecraft/client/audio/SoundHandler;Lnet/minecraft/client/settings/GameSettings;)V#replace:newArrayList()Ljava/util/ArrayList;", "1.21's sound engine skips unknown and empty sounds instead of failing on null"),
             // pre-1.7 only (1.4.7 to 1.6.4 lists, classes renamed to 1.7.10's): a numeric-id clash reporter in the id-taking Block constructor
-            java.util.Map.entry("net/minecraft/block/Block.<init>(ILnet/minecraft/block/material/Material;)V#replace:<init>()V", "blocks are registered by name in 1.21; the layer's numeric-id facade hands out ids that never clash"),
-            // worldgen round 7
-            java.util.Map.entry("net/minecraft/world/WorldServer.func_147454_a(IIILnet/minecraft/block/Block;II)V#replace:func_149674_a(Lnet/minecraft/world/World;IIILjava/util/Random;)V",
-                    "1.21 has no immediate scheduled-tick mode: the tick is queued and runs at ServerLevel.tickBlock, where SCHEDULED_TICK replays the hook"),
-            java.util.Map.entry("net/minecraft/item/crafting/CraftingManager.func_92103_a(Lnet/minecraft/item/ItemStack;[Ljava/lang/Object;)Lnet/minecraft/item/crafting/ShapedRecipes;#replace:<init>(Lnet/minecraft/item/Item;)V", "ore dictionary names in shaped recipes are taken by the shim"));
+            java.util.Map.entry("net/minecraft/block/Block.<init>(ILnet/minecraft/block/material/Material;)V#replace:<init>()V", "blocks are registered by name in 1.21; the layer's numeric-id facade hands out ids that never clash"));
 
     /** Whether a 1.7.10 place (its key, without an {@code @n} suffix) is one 1.21 handles itself. */
     public static boolean handledNatively(String site) {
@@ -1173,14 +1171,21 @@ public final class CoremodSitesWorld {
     public static boolean blockTick(boolean scheduled, ServerLevel level, BlockPos pos, BlockState state) {
         Site site = scheduled ? SCHEDULED_TICK : RANDOM_TICK;
         if (!site.active()) return false;
-        // legacy blocks (their updateTick is the tick), and vanilla blocks' random ticks (the view's updateTick runs randomTick); a modern mod's
-        // block, or a vanilla scheduled tick, keeps the game's own call
+        // legacy blocks (their updateTick is the tick), and vanilla blocks' random and scheduled ticks (1.7.10 ran both through updateTick; the
+        // view's updateTick runs randomTick, or tick while mcc$SCHEDULED is set); a modern mod's block keeps the game's own call
         boolean legacy = state.getBlock() instanceof LegacyBlockAdapter;
         Object block = BlockBridge.legacyBlock(state);
         if (!(block instanceof legacyconnector.v1_7_10.net.minecraft.block.Block b)) return false;
-        if (!legacy && (scheduled || b.mcc$vanilla == null || !BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("minecraft"))) return false;
-        return site.stands(b, legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level), pos.getX(), pos.getY(), pos.getZ(),
-                new java.util.Random(level.random.nextLong()));
+        if (!legacy && (b.mcc$vanilla == null || !BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("minecraft"))) return false;
+        var flag = legacyconnector.v1_7_10.net.minecraft.block.Block.mcc$SCHEDULED;
+        Boolean outer = flag.get();
+        flag.set(scheduled);
+        try {
+            return site.stands(b, legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level), pos.getX(), pos.getY(), pos.getZ(),
+                    new java.util.Random(level.random.nextLong()));
+        } finally {
+            flag.set(outer);
+        }
     }
 
     /** {@link #ENDER_DODGE}: the hook's answer (dodge or not), or null to leave it to the game. */

@@ -268,4 +268,9 @@ public final class Round10ClientCompat {
         net.minecraft.client.renderer.blockentity.BannerRenderer.renderPatterns(pose, buffers, light, overlay, flag, material, banner, base,
                 new net.minecraft.world.level.block.entity.BannerPatternLayers(layers));
     }
+
+    /** Forge 1.16.5–1.20.1 {@code Camera.setAnglesInternal(yaw, pitch)}: NeoForge 1.21.1 uses {@code Camera.setRotation(yaw, pitch)}. */
+    public static void cameraSetAnglesInternal(Camera camera, float yaw, float pitch) {
+        camera.setRotation(yaw, pitch);
+    }
 }

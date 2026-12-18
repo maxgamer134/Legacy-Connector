@@ -77,6 +77,37 @@ public class ModelBox {
         if (mirror) for (TexturedQuad q : quadList) q.flipFace();
     }
 
+    private static final ClassValue<Boolean> DRAWS_ITSELF = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != ModelBox.class; c = c.getSuperclass()) {
+                try {
+                    c.getDeclaredMethod("render", legacyconnector.v1_12_2.net.minecraft.client.renderer.BufferBuilder.class, float.class);
+                    return true;
+                } catch (NoSuchMethodException | LinkageError ignored) {
+                    // not declared here
+                }
+            }
+            return false;
+        }
+    };
+    private static final java.util.Set<Class<?>> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** The box's class overrides render: ModelRenderer has it draw itself instead of drawing its cube the modern way. */
+    public static boolean mcc$drawsItself(ModelBox box) {
+        return mcc$drawsItself(box.getClass());
+    }
+
+    public static boolean mcc$drawsItself(Class<? extends ModelBox> type) {
+        return type != ModelBox.class && DRAWS_ITSELF.get(type) && !FAILED.contains(type);
+    }
+
+    /** A box whose own render threw: logged once, and its class is drawn the modern way from then on. */
+    public static void mcc$failed(ModelBox box, Throwable e) {
+        if (FAILED.add(box.getClass())) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render")
+                .warn("Model box {} failed to draw itself; its cube is drawn the plain way", box.getClass().getName(), e);
+    }
+
     /** Draws the legacy quads through the buffer (the caller binds the texture), as 1.12.2 did. */
     public void render(BufferBuilder renderer, float scale) {
         for (TexturedQuad q : quadList) q.draw(renderer, scale);

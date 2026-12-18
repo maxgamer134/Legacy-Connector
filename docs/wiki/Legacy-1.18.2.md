@@ -55,7 +55,11 @@ Forge 41 and later is never 1.18.2. Switch: `versions.minecraft1182` (default `t
 | `ModelLoaderRegistry`, `IModelLoader`, `IModelGeometry`, `IModelConfiguration` | NeoForge geometry loaders (registered at every model reload; one registered late is added to the reload in progress); a geometry bakes through `IUnbakedGeometry` with a configuration view over the baking context |
 | `ModelBakery` passed to `bake`/`getMaterials`, `BlockModel.bake(ModelBakery, ...)`, `new ItemOverrides(ModelBakery, ...)` | 1.19.3 bakes through a `ModelBaker`: the layer keeps the baker of the bake in progress per thread and the bakery calls reach it; a mod's own `UnbakedModel` keeps its old methods and gains `bake(ModelBaker, ...)`/`resolveParents` |
 | A mod's own `IModelData` class | `IModelData` is the final `ModelData` class since Forge 41: the class implements `LegacyModelData1182` instead and travels inside a `ModelData` (`ModelData1182Pass` of the loader boxes it at returns, last call arguments and field writes, unboxes it before casts and `instanceof`) |
+| A mod's own `Tag.Entry` kind (an entry type other mods' tag files use, `"type": "<mod>:<kind>"`) | `Tag.Entry` is the class `TagEntry` since 1.19: a mod class that implemented it (and extended nothing else) extends `LegacyTagEntry1182` (`mc-uninterfaces.txt`, second column), a `TagEntry` whose 1.21.1 `build` calls the mod's 1.18.2 `build` (tags handed over as 1.18.2 `Tag`s); its dependency and `verifyIfPresent` overrides keep their names. A tag file 1.21.1 cannot read is read value by value through `Tag.Builder.parseEntry` (`TagBuilder1182.parseEntry`, where such mods inject); an entry whose `build` throws adds nothing and is logged once. Not covered: such entries in a NeoForge `remove` list (copied as plain entries), writing them with `TagEntry.CODEC` |
 | 1.19.2-shaped calls (`renderStatic`, `drawInBatch`, `readBlockState`, `isValidBonemealTarget`, sound event holders, ...) | rows in the 1.18.2 tables (also reported to the 1.19.2 work) |
+| `Options` fields (`graphicsMode`, `guiScale`, `renderDistance`, `fov`, ...) | 1.19 made them `OptionInstance`s: reads and writes go through the 1.16.5 helpers (`Options1165`; 1.18 kept 1.16's field types), `simulationDistance` and `setSoundCategoryVolume` through `v1_18_2/client/Options1182` |
+| API that lasted from 1.16 to 1.18 (`LootTable.getRandomItems(LootContext)`, sound instances without a `RandomSource`, `Style.setUnderlined`, `LocalPlayer.chat`, `handlePerspective`, ...) | the stage A1 rows of 1.16.5 (`forward/1.16.5/mc-calls.tsv`, `mc-bridges.tsv`), which 1.17.1 and 1.18.2 jars do not pass, are repeated in stage B for the calls a 1.18.2 jar left unresolved |
+| `ItemUsedOnBlockTrigger` | renamed `ItemInteractWithBlockTrigger` (1.19), which stage C maps onto `ItemUsedOnLocationTrigger` |
 
 ## Link numbers (ATM 7: 338 jars, offline survey `gap1182`)
 
@@ -67,6 +71,9 @@ Forge 41 and later is never 1.18.2. Switch: `versions.minecraft1182` (default `t
 | batch 1 (components, registry entries, `RandomSource`) | 92 (27.2%) | 19,059 |
 | batch 2 (client model API, events, 1.19.2-shaped calls) | 107 (31.7%) | 18,740 |
 | batch 3 (fluid attributes, biome hooks, loot modifiers) | 115 (34.0%) | 18,507 |
+| 2026-12-18, batches 4 to 6 and later work merged, before the peer fix | 100 (30.8%) of 325 jars with code | |
+| 2026-12-18, peer fix (a class renamed onto `java/lang/Object` made a self-looping peer) | 145 (44.6%) | |
+| 2026-12-18, stage A1 rows in stage B, `Options` fields | 165 (50.8%) | |
 
 The most frequent symbols still unresolved (jars): the Forge 40 model loader API (`ModelLoaderRegistry`, `IModelLoader`, `IModelGeometry`,
 `IModelConfiguration`; 35 to 38), 1.18.2 structures (`StructureFeature`, `ConfiguredStructureFeature`, `CONFIGURED_STRUCTURE_FEATURE_REGISTRY`; 20 to 28),
@@ -94,7 +101,7 @@ reference it.
 
 ## Testing
 
-- Unit tests: `Stage1182ChainTest` (chain tables, Forge classes, bridges, fields, interfaces), `Random1182PassTest`, `Mc1182JarsTest`.
+- Unit tests: `Stage1182ChainTest` (chain tables, Forge classes, bridges, fields, interfaces), `Random1182PassTest`, `Mc1182JarsTest`, `LegacyTagEntry1182Test` (mods' own tag entry kinds).
 - Offline survey: `./gradlew gap1182 -PtargetJars=@<list> -PgapJars=<dir> -PgapReport=<abs path> -Pgap.translate=true`, then
   `tools/compat/link_rate_1192.py <report>.detail.tsv`.
 - Jars in `mods/1.18.2/` (or anywhere in `mods/`, recognised by their `mods.toml`). Test jars are user-supplied and gitignored; never commit them.

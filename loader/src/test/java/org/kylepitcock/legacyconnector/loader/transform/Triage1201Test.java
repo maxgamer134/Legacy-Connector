@@ -186,4 +186,39 @@ class Triage1201Test implements Opcodes {
         assertEquals("(Lnet/minecraft/server/packs/PackLocationInfo;)V", superCall.desc);
         assertTrue(converted);
     }
+
+    /** GTCEu's chest loot entry: a 1.20.1 subclass of LootItem calls super(item, weight, quality, conditions[], functions[]). */
+    @Test
+    void lootItemSuperCallTakesTheHolderAndLists() {
+        String cond = "[Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;";
+        String func = "[Lnet/minecraft/world/level/storage/loot/functions/LootItemFunction;";
+        ClassNode c = new ClassNode();
+        c.version = V17;
+        c.access = ACC_PUBLIC;
+        c.name = "test/ModLootItem";
+        c.superName = "net/minecraft/world/level/storage/loot/entries/LootItem";
+        MethodNode init = new MethodNode(ACC_PUBLIC, "<init>", "(Lnet/minecraft/world/item/Item;" + cond + func + ")V", null, null);
+        init.instructions.add(new VarInsnNode(ALOAD, 0));
+        init.instructions.add(new VarInsnNode(ALOAD, 1));
+        init.instructions.add(new InsnNode(ICONST_1));
+        init.instructions.add(new InsnNode(ICONST_0));
+        init.instructions.add(new VarInsnNode(ALOAD, 2));
+        init.instructions.add(new VarInsnNode(ALOAD, 3));
+        init.instructions.add(new MethodInsnNode(INVOKESPECIAL, c.superName, "<init>", "(Lnet/minecraft/world/item/Item;II" + cond + func + ")V", false));
+        init.instructions.add(new InsnNode(RETURN));
+        init.maxLocals = 4;
+        c.methods.add(init);
+        Mc1201Hierarchy h = new Mc1201Hierarchy();
+        h.add(c);
+        Mc1201Migration.apply(c, h);
+        MethodInsnNode superCall = null;
+        java.util.List<String> helpers = new java.util.ArrayList<>();
+        for (AbstractInsnNode in : init.instructions) {
+            if (in instanceof MethodInsnNode mi && mi.name.equals("<init>")) superCall = mi;
+            else if (in instanceof MethodInsnNode mi && mi.getOpcode() == INVOKESTATIC) helpers.add(mi.name);
+        }
+        assertNotNull(superCall);
+        assertEquals("(Lnet/minecraft/core/Holder;IILjava/util/List;Ljava/util/List;)V", superCall.desc);
+        assertTrue(helpers.containsAll(java.util.List.of("itemHolder", "conditionList", "functionList")), helpers.toString());
+    }
 }

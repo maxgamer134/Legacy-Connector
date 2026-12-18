@@ -547,6 +547,7 @@ public final class ReflectiveEventBus {
                     }
                 }
             } catch (Throwable t) {
+                org.kylepitcock.legacyconnector.core.SafeLog.repairAfter("legacy event handler " + l.name);
                 // A handler that fails every tick would flood the log (and the disk) in seconds: say so a few times.
                 org.kylepitcock.legacyconnector.core.degraded.Ledgers.swallowed("legacy event handler " + l.name + " for " + eventClass.getSimpleName(), l.owner, t);
                 int n = FAILURES.computeIfAbsent(l.name, k -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
@@ -566,6 +567,7 @@ public final class ReflectiveEventBus {
                 if (t instanceof Error err && !(t instanceof LinkageError)
                         && !(t instanceof org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError)) throw err;
             } finally {
+                org.kylepitcock.legacyconnector.core.SafeLog.repairAfter("legacy event handler " + l.name);
                 try {
                     if (hudToken != null) hud.exit(hudToken);
                 } finally {

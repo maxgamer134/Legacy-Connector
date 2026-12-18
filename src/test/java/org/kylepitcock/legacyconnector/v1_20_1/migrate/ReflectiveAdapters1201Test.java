@@ -26,6 +26,11 @@ class ReflectiveAdapters1201Test {
         assertNotNull(setup);
         assertEquals(boolean.class, setup.getReturnType());
         assertNull(ReflectiveAdapters1201.find(ModConfig.class, "getSpec"));
+        // Forge's private ModConfig.fireEvent(IConfigEvent) (Configured's ConfigHelper reads it in its static initializer)
+        Method fire = Round7Compat.findMethod(ModConfig.class, "fireEvent", legacyconnector.v1_20_1.net.minecraftforge.fml.config.IConfigEvent.class);
+        assertNotNull(fire);
+        assertTrue(ReflectiveAdapters1201.isAdapter(fire));
+        assertEquals(2, fire.getParameterCount());
     }
 
     @Test
@@ -69,5 +74,18 @@ class ReflectiveAdapters1201Test {
     @Test
     void aMissingMemberOfANonGameClassStillFailsTheLookup() {
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> Round7Compat.findMethod(ReflectiveAdapters1201Test.class, "noSuchMember"));
+    }
+
+    @Test
+    void registrateHolderLookupsHaveStandIns() throws Exception {
+        // Registrate's RegistryEntry.<clinit>: RegistryObject.empty() and the two updateReference overloads, read reflectively
+        // (the holder itself looks its registry up when it is made, which needs a bootstrapped game: checked in the client run)
+        Method empty = Round7Compat.findMethod(net.neoforged.neoforge.registries.DeferredHolder.class, "empty");
+        assertTrue(ReflectiveAdapters1201.isAdapter(empty));
+        assertEquals(net.neoforged.neoforge.registries.DeferredHolder.class, empty.getReturnType());
+        Method update = Round7Compat.findMethod(net.neoforged.neoforge.registries.DeferredHolder.class, "updateReference",
+                net.neoforged.neoforge.registries.RegisterEvent.class);
+        assertTrue(ReflectiveAdapters1201.isAdapter(update));
+        assertNull(ForgeApi1201.methodInvoke(update, null, (Object) null));
     }
 }

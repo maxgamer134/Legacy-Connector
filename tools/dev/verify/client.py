@@ -23,9 +23,13 @@ JAR_ROOT = os.environ.get("JAR_ROOT", "Y:/Programming/Minecraft/Retrofit")
 SEARCH = ("test-mods-issues/113 test-mods-issues/328 test-mods-issues/329 test-mods-issues/310 test-mods-issues/335 test-mods-issues/327 test-mods-issues/248 test-mods-mcarchive/1.4.7 test-mods-issues/268 test-mods-issues/331 test-mods-issues/284 test-mods-issues/298 test-mods-issues/311 test-mods test-mods2 test-mods3 test-mods-1122 test-mods-147 test-mods-152 test-mods-164 test-mods-1710-extra test-mods-1201-a "
           "test-mods-1201-terramity test-mods-b173 run-subtest/mods run-subtest/mods.aside-20261113 run-screenshots/mods "
           "run-screenshots/mods.aside-20261113 run-subtest/mods-user").split()
+# SEARCH_EXTRA: more jar folders searched first (absolute, or relative to JAR_ROOT), e.g. a test-mods folder on another drive
+SEARCH = os.environ.get("SEARCH_EXTRA", "").split() + SEARCH
+# VERIFY_CLIENT_DIR: where the game directories go (default run-verify-client in this checkout), e.g. a folder on a data drive
+CLIENT_DIR = os.path.abspath(os.environ.get("VERIFY_CLIENT_DIR") or os.path.join(ROOT, "run-verify-client"))
 EXT = (".jar", ".zip", ".litemod")
 # Iris Veil Compat crashes the mixin phase without the Veil library, which a real pack gets through Create Aeronautics/Sable
-WORLD_TIMEOUT = 480
+WORLD_TIMEOUT = int(os.environ.get("VERIFY_WORLD_TIMEOUT", "480"))   # seconds from the start of quick-shots.sh (the build included) to the player in the world
 EXPECT_RETRY = 15
 
 
@@ -199,6 +203,19 @@ def prepare(jars, game_dir):
         shutil.copy2(jar, d)
 
 
+def shot_dir(game_dir):
+    """The -PshotDir value: relative to the checkout when the game directory is inside it (quick-shots.sh splits EXTRA on spaces), else absolute."""
+    try:
+        rel = os.path.relpath(game_dir, ROOT)
+    except ValueError:  # another drive
+        rel = ".."
+    if not rel.startswith(".."):
+        return rel.replace(os.sep, "/")
+    if " " in game_dir:
+        raise ValueError("VERIFY_CLIENT_DIR must not contain spaces: %s" % game_dir)
+    return game_dir.replace(os.sep, "/")
+
+
 def run_scenario(sc, out_root):
     jars, missing = [], []
     for ver, frag in sc.mods:
@@ -206,13 +223,13 @@ def run_scenario(sc, out_root):
         (jars.append((ver, j)) if j else missing.append(frag))
     if missing:
         return "SKIP", "missing: " + ", ".join(missing)
-    game_dir = os.path.join(ROOT, "run-verify-client", sc.name)
+    game_dir = os.path.join(CLIENT_DIR, sc.name)
     shots = os.path.join(out_root, sc.name)
     shutil.rmtree(shots, ignore_errors=True)
     os.makedirs(shots, exist_ok=True)
     prepare(jars, game_dir)
     cl = Client(game_dir)
-    env = dict(os.environ, SCENARIO="control", WORLD=sc.world, EXTRA="-PshotDir=run-verify-client/" + sc.name)
+    env = dict(os.environ, SCENARIO="control", WORLD=sc.world, EXTRA="-PshotDir=" + shot_dir(game_dir))
     env.setdefault("JAVA_HOME", "C:/Program Files/Java/jdk-21")
     glog = open(os.path.join(shots, "gradle.log"), "w")
     cl.proc = subprocess.Popen([os.environ.get("BASH_EXE", "bash"), "tools/dev/quick-shots.sh"], cwd=ROOT, env=env, stdout=glog, stderr=subprocess.STDOUT)

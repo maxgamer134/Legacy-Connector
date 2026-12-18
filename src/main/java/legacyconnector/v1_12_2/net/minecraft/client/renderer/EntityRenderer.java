@@ -125,7 +125,7 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
         if (resourceLocationIn == null) return;
         if (!org.kylepitcock.legacyconnector.v1_12_2.client.PostShaders1122.usable(resourceLocationIn.mcc$modern())) return;
         try {
-            net.minecraft.client.Minecraft.getInstance().gameRenderer.loadEffect(resourceLocationIn.mcc$modern());
+            org.kylepitcock.legacyconnector.v1_12_2.client.PostShaders1122.load(resourceLocationIn.mcc$modern());
         } catch (RuntimeException e) {
             org.kylepitcock.legacyconnector.v1_12_2.client.RenderErrors1122.report("loading the shader " + resourceLocationIn, e);
         }
@@ -189,8 +189,23 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
     public void setupOverlayRendering() {
     }
 
-    /** Fog colour: the modern fog renderer sets it for the level being drawn. */
+    /** The fog colour {@link #setupFogColor} turned black, put back by {@code setupFogColor(false)}. */
+    private float[] mcc$fogBeforeBlack;
+
+    /**
+     * Fog colour for a mod's sky or overlay drawing: black (stars and far objects drawn without fog tint), or back to the level's fog colour
+     * of this frame (1.12.2 kept it in fogColorRed/Green/Blue; here it is the colour the modern fog renderer set before it was made black).
+     */
     public void setupFogColor(boolean black) {
+        if (black) {
+            float[] current = com.mojang.blaze3d.systems.RenderSystem.getShaderFogColor();
+            if (mcc$fogBeforeBlack == null && current != null && current.length >= 4) mcc$fogBeforeBlack = current.clone();
+            com.mojang.blaze3d.systems.RenderSystem.setShaderFogColor(0.0F, 0.0F, 0.0F, 1.0F);
+        } else if (mcc$fogBeforeBlack != null) {
+            float[] c = mcc$fogBeforeBlack;
+            mcc$fogBeforeBlack = null;
+            com.mojang.blaze3d.systems.RenderSystem.setShaderFogColor(c[0], c[1], c[2], c[3]);
+        }
     }
 
     /** A name plate facing the viewer: a dark background and the text, seen through blocks unless the entity sneaks. */

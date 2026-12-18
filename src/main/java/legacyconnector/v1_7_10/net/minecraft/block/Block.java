@@ -1127,16 +1127,21 @@ public class Block {
 
     /**
      * 1.7.10 had one update for scheduled and random ticks. For a vanilla block it runs the modern block's random tick (crop
-     * and sapling growth, which growth lamps and accelerators call it for) or, for blocks without one, its scheduled tick.
+     * and sapling growth, which growth lamps and accelerators call it for) or, for blocks without one, its scheduled tick. Called by a coremod hook
+     * that stands in for a scheduled tick ({@link #mcc$SCHEDULED} set), it runs the scheduled tick.
      */
     public void updateTick(World world, int x, int y, int z, Random random) {
         if (mcc$vanilla == null || world == null || !(world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
         var pos = new net.minecraft.core.BlockPos(x, y, z);
         var state = level.getBlockState(pos);
         if (state.getBlock() != org.kylepitcock.legacyconnector.v1_7_10.bridge.BlockBridge.modernBlock(this)) return;
-        if (state.isRandomlyTicking()) state.randomTick(level, pos, level.random);
+        if (Boolean.TRUE.equals(mcc$SCHEDULED.get())) state.tick(level, pos, level.random);
+        else if (state.isRandomlyTicking()) state.randomTick(level, pos, level.random);
         else state.tick(level, pos, level.random);
     }
+
+    /** Set while a coremod hook stands in for a vanilla block's scheduled tick: {@link #updateTick} then runs the modern scheduled tick. */
+    public static final ThreadLocal<Boolean> mcc$SCHEDULED = new ThreadLocal<>();
 
     public int onBlockPlaced(World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ, int meta) {
         return meta;
