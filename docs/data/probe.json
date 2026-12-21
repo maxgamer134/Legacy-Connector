@@ -82295,470 +82295,7 @@
     "neoforge": "21.1.258",
     "shim": "bbd10f1a215d"
    },
-   "mods": [
-    [
-     "Advanced Genetics",
-     "v1.9 BETA",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Advanced Solar Panels",
-     "3.4.3",
-     "links",
-     ""
-    ],
-    [
-     "Aether II",
-     "Alpha 1.6.4-4.0",
-     "stubs",
-     "14 synthesized stub(s)"
-    ],
-    [
-     "Applied Energistics",
-     "rv12.a",
-     "gap_mod",
-     "ic2.api.recipe.IMachineRecipeManager.addRecipe(Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;Ljava.lang.Object;)V"
-    ],
-    [
-     "AtomicStryker Update Check Mod",
-     "1.1.4",
-     "links",
-     ""
-    ],
-    [
-     "Backpacks!",
-     "3.0.1",
-     "links",
-     ""
-    ],
-    [
-     "Battle Towers",
-     "1.4.2",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "BC Builders",
-     "4.2.2",
-     "links",
-     ""
-    ],
-    [
-     "BD Lib",
-     "1.2.3.48",
-     "links",
-     ""
-    ],
-    [
-     "BiblioCraft",
-     "1.5.5",
-     "links",
-     ""
-    ],
-    [
-     "Binnie Core",
-     "1.8.0",
-     "links",
-     ""
-    ],
-    [
-     "Blood Magic: Alchemical Wizardry",
-     "v1.0.1",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "bspkrsCore",
-     "v5.3(1.6.4)",
-     "links",
-     ""
-    ],
-    [
-     "CakeIsALie Mod",
-     "1.6.2",
-     "links",
-     ""
-    ],
-    [
-     "Carpenter's Blocks",
-     "3.2.8.6",
-     "links",
-     ""
-    ],
-    [
-     "ChickenChunks",
-     "1.3.3.4",
-     "links",
-     ""
-    ],
-    [
-     "CoFH Core",
-     "2.0.0.b7",
-     "links",
-     ""
-    ],
-    [
-     "ComputerCraft",
-     "1.631pr9",
-     "links",
-     ""
-    ],
-    [
-     "CustomNpcs",
-     "1.6.4",
-     "links",
-     "7 synthesized stub(s)"
-    ],
-    [
-     "DartCraft",
-     "Beta 0.2.07",
-     "gap_mod",
-     "buildcraft.core.utils.Utils.getPipeFloorOf(Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;)F"
-    ],
-    [
-     "DartPatch",
-     "2.3",
-     "links",
-     ""
-    ],
-    [
-     "DecoCraft",
-     "1.10",
-     "links",
-     ""
-    ],
-    [
-     "DrZhark's Mo'Creatures Mod",
-     "6.1.0",
-     "links",
-     "3 synthesized stub(s)"
-    ],
-    [
-     "Dynamic Lights",
-     "1.2.8",
-     "links",
-     ""
-    ],
-    [
-     "Ender IO",
-     "1.0.6",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "EnderStorage",
-     "1.4.3.6",
-     "links",
-     ""
-    ],
-    [
-     "Equivalent Exchange 3",
-     "0.1",
-     "links",
-     ""
-    ],
-    [
-     "Ex Nihilo",
-     "1.29e",
-     "links",
-     ""
-    ],
-    [
-     "ExtrabiomesXL",
-     "3.15.8",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "Forestry for Minecraft",
-     "2.3.1.1",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Forge Essentials",
-     "1.3.0.4",
-     "links",
-     ""
-    ],
-    [
-     "Forge Microblocks",
-     "1.0.1.268",
-     "links",
-     ""
-    ],
-    [
-     "GenDustry",
-     "1.1.3.fix1",
-     "links",
-     ""
-    ],
-    [
-     "Gollum Core Lib",
-     "1.0.0",
-     "links",
-     ""
-    ],
-    [
-     "GraviGun",
-     "2.0.0",
-     "links",
-     ""
-    ],
-    [
-     "Hats",
-     "2.1.8",
-     "links",
-     ""
-    ],
-    [
-     "ICBM",
-     "1.4.2",
-     "links",
-     ""
-    ],
-    [
-     "iChunUtil",
-     "2.4.0",
-     "links",
-     ""
-    ],
-    [
-     "IndustrialCraft 2",
-     "2.0.397-experimental",
-     "links",
-     ""
-    ],
-    [
-     "Inventory Tweaks",
-     "1.56",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "JourneyMap",
-     "4.0.3",
-     "links",
-     ""
-    ],
-    [
-     "Logistics Pipes",
-     "0.7.4.dev.294",
-     "gap_mod",
-     "thermalexpansion.part.conduit.PropsConduit.CONDUIT_OCCLUSION:[Lthermalexpansion.part.PartOcclusionTest;"
-    ],
-    [
-     "LomLib",
-     "1.2.0",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Lycanites Mobs",
-     "1.5.1h - MC 1.6.4",
-     "links",
-     ""
-    ],
-    [
-     "Magic Bees",
-     "2.1.13",
-     "links",
-     ""
-    ],
-    [
-     "Magic Clover",
-     "0.3.1",
-     "links",
-     ""
-    ],
-    [
-     "MagicWands",
-     "1.0.0",
-     "links",
-     ""
-    ],
-    [
-     "Mekanism",
-     "6.0.3",
-     "links",
-     ""
-    ],
-    [
-     "MekanismGenerators",
-     "6.0.3",
-     "links",
-     ""
-    ],
-    [
-     "MekanismTools",
-     "6.0.3",
-     "links",
-     ""
-    ],
-    [
-     "MineChem",
-     "5.05.101",
-     "links",
-     ""
-    ],
-    [
-     "MineFactory Reloaded",
-     "1.6.2R2.7.0",
-     "links",
-     "5 synthesized stub(s)"
-    ],
-    [
-     "MobAmputation",
-     "2.0.1",
-     "links",
-     ""
-    ],
-    [
-     "mod_SmartMoving",
-     "0.0.0-legacy",
-     "stubs",
-     "24 synthesized stub(s)"
-    ],
-    [
-     "mod_TooManyItems",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "Modular Turrets",
-     "1.0.1",
-     "links",
-     ""
-    ],
-    [
-     "More Pistons",
-     "1.5.0 [Build Smeagol]",
-     "links",
-     ""
-    ],
-    [
-     "MorePlayerModels",
-     "1.6.4",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "Morph",
-     "0.7.2",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Mystcraft",
-     "0.10.13.01",
-     "links",
-     ""
-    ],
-    [
-     "Natura",
-     "2.1.14",
-     "links",
-     ""
-    ],
-    [
-     "NEI Addons",
-     "1.10.5.70",
-     "links",
-     "3 synthesized stub(s)"
-    ],
-    [
-     "OpenBlocks",
-     "1.2.9",
-     "links",
-     ""
-    ],
-    [
-     "OpenMods",
-     "0.5.1",
-     "links",
-     ""
-    ],
-    [
-     "OpenPeripheralCore",
-     "0.4.1",
-     "gap_mod",
-     "cofh.api.item.IInventoryContainerItem.getInventoryContents(Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;)[Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;"
-    ],
-    [
-     "PortalGun",
-     "2.0.2",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Railcraft",
-     "8.4.0.0",
-     "links",
-     "4 synthesized stub(s)"
-    ],
-    [
-     "ResonantEngine",
-     "@MAJOR@.@MINOR@.@REVIS@",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Simply Jetpacks",
-     "0.3.1.1",
-     "links",
-     ""
-    ],
-    [
-     "StarMiner",
-     "0.9.7",
-     "links",
-     "4 synthesized stub(s)"
-    ],
-    [
-     "The Twilight Forest",
-     "1.20.3",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Thermal Expansion",
-     "3.0.0.2",
-     "gap_mod",
-     "cofh.network.PacketUtils.sendToAllPlayers(Llegacyconnector.v1_7_10.net.minecraft.network.Packet;Llegacyconnector.v1_7_10.net.minecraft.world.World;)V"
-    ],
-    [
-     "Tinkers' Construct",
-     "1.5.13EX",
-     "gap_mod",
-     "powercrystals.minefactoryreloaded.api.FactoryRegistry.registerLiquidDrinkHandler(Ljava.lang.String;Lpowercrystals.minefactoryreloaded.api.ILiquidDrinkHandler;)V"
-    ],
-    [
-     "Treecapitator",
-     "Forge 1.6.4.r06",
-     "links",
-     ""
-    ],
-    [
-     "Universal Electricity",
-     "3.0.0",
-     "links",
-     ""
-    ],
-    [
-     "Witchery",
-     "0.20.5",
-     "links",
-     "4 synthesized stub(s)"
-    ],
-    [
-     "§6MrCrayfish's Furniture Mod",
-     "3.3.2",
-     "links",
-     ""
-    ]
-   ],
+   "mods": [],
    "assets": {
     "checked": 77,
     "modsWithLayerProblems": 0,
@@ -87646,6 +87183,564 @@
     "ownRefs": 0
    },
    "source": "modrinth"
+  },
+  {
+   "mc": "1.6.4",
+   "date": "2026-12-21",
+   "version": "0.6.0-nightly.1.5e75604",
+   "counts": {
+    "links": 74,
+    "soft": 0,
+    "stubs": 8,
+    "gap_shim": 2,
+    "gap_mod": 1,
+    "gap_lib": 1,
+    "gap_version": 0,
+    "obsolete": 0,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.0-nightly.1.5e75604",
+    "jars": 129,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "4bb275db8baf"
+   },
+   "mods": [
+    [
+     "Altimitmine Mod",
+     "v5",
+     "links",
+     ""
+    ],
+    [
+     "Applied Energistics",
+     "rv14.finale3",
+     "gap_mod",
+     "cofh.api.transport.IItemConduit.insertItem(Llegacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;Z)Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;"
+    ],
+    [
+     "AutoFood",
+     "57.0.0",
+     "links",
+     ""
+    ],
+    [
+     "BC Builders",
+     "4.2.2",
+     "links",
+     ""
+    ],
+    [
+     "Binnie Core",
+     "1.8.0",
+     "stubs",
+     "52 synthesized stub(s)"
+    ],
+    [
+     "Botania",
+     "beta-16",
+     "links",
+     ""
+    ],
+    [
+     "ChickenChunks",
+     "1.3.3.4",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Classic Utilities",
+     "2.2.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "ClearLag",
+     "2.1.0.1",
+     "stubs",
+     "48 synthesized stub(s)"
+    ],
+    [
+     "Cloud Storage",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "CodeChicken Core",
+     "0.0.0-legacy",
+     "stubs",
+     "44 synthesized stub(s)"
+    ],
+    [
+     "Colored Sheared Sheep",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "ComputerCraft",
+     "1.63",
+     "links",
+     ""
+    ],
+    [
+     "Crafting Dead",
+     "1.3.5",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "CraftPresence",
+     "2.7.1",
+     "links",
+     ""
+    ],
+    [
+     "Customizable Player Models",
+     "0.6.28a",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Cute Mob Models",
+     "1.6.4",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Dimensional Anchors",
+     "57.1.96",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Dirt Tools and Armor",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "DonutAntiESP",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Dragon Mounts",
+     "r36",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "e4mc Retro",
+     "1.1.1",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Enchanting Plus",
+     "1.16.5b",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "EnderNet",
+     "0.2.0",
+     "links",
+     ""
+    ],
+    [
+     "EnderStorage",
+     "1.4.3.6",
+     "stubs",
+     "22 synthesized stub(s)"
+    ],
+    [
+     "Entity Culling (Experimental)",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "ExtraButtons",
+     "1.6.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Factorization Miscellaneous Nonsense",
+     "0.8.35",
+     "gap_lib",
+     "com.google.common.io.Closeables.closeQuietly(Ljava.io.Closeable;)V"
+    ],
+    [
+     "Floating Trapdoors",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Fog Fix Legacy",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Forever Love Sword",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Forge Microblocks",
+     "1.0.1.268",
+     "gap_shim",
+     "legacyconnector.v1_7_10.codechicken.lib.lighting.LC.computeO(Llegacyconnector.v1_7_10.codechicken.lib.vec.Vector3;I)Llegacyconnector.v1_7_10.codechicken.lib.lighting.LC; (static.instance mismatch)"
+    ],
+    [
+     "Freedom",
+     "1.7.7.6",
+     "links",
+     ""
+    ],
+    [
+     "Freef's Bible",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Immibis Core",
+     "57.2.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Immibis's Microblocks",
+     "57.6.4",
+     "links",
+     ""
+    ],
+    [
+     "Immibis's Peripherals",
+     "57.1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "InfiniTubes",
+     "57.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Jerry's Mod",
+     "1.0.0_R6",
+     "links",
+     ""
+    ],
+    [
+     "Kingdom keys",
+     "0.5.2.1.6.4 Beta",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Legacy Borderless",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Legacy Freecam",
+     "1.0-noclip",
+     "links",
+     ""
+    ],
+    [
+     "Legacy Rebindable Keys",
+     "1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Legendary Item",
+     "24.10.09",
+     "links",
+     ""
+    ],
+    [
+     "Liquid XP",
+     "57.1.2",
+     "links",
+     ""
+    ],
+    [
+     "Lycanites Mobs",
+     "1.5.1h - MC 1.6.4",
+     "links",
+     ""
+    ],
+    [
+     "Modern Mushrooms",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "More Swords Mod",
+     "2.6.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Multiplayer164",
+     "1.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Multishot",
+     "3.1.0-a2",
+     "links",
+     ""
+    ],
+    [
+     "Mystcraft",
+     "0.10.13.01",
+     "links",
+     ""
+    ],
+    [
+     "Ninja's Cash",
+     "2.2",
+     "links",
+     ""
+    ],
+    [
+     "Not Enough Pets",
+     "2.4.1",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Omniwand",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "PatPatPat",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "PonySocks",
+     "0.4",
+     "links",
+     ""
+    ],
+    [
+     "Purescale",
+     "1.3.6",
+     "links",
+     ""
+    ],
+    [
+     "RawInput Mod",
+     "1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "RedLogic",
+     "57.3.1",
+     "links",
+     ""
+    ],
+    [
+     "Resource Engineering",
+     "1.0.22",
+     "links",
+     ""
+    ],
+    [
+     "Santa's Decor",
+     "0.3",
+     "links",
+     ""
+    ],
+    [
+     "Santa's Toys",
+     "0.1",
+     "links",
+     ""
+    ],
+    [
+     "SecurityCraft",
+     "v1.4.1",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "SilverAge Extra",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Simple Recycling",
+     "57.2.0",
+     "links",
+     ""
+    ],
+    [
+     "SixFix",
+     "0.7.6",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Sparkly Pants",
+     "0.1",
+     "links",
+     ""
+    ],
+    [
+     "Spawn N' Warps",
+     "1.7.0.7",
+     "stubs",
+     "89 synthesized stub(s)"
+    ],
+    [
+     "Sprintable",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Sprinting Key",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Structure Control",
+     "1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "The Better Minerals Mod",
+     "ver.1.0",
+     "links",
+     ""
+    ],
+    [
+     "The Chaos Mod",
+     "ver.1.5",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "The Last Sword You Will Ever Need Mod",
+     "3.OH!",
+     "links",
+     ""
+    ],
+    [
+     "The Rings of Power",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "Tinkers' Construct",
+     "1.6.X_1.5.5.7",
+     "gap_shim",
+     "legacyconnector.v1_7_10.codechicken.lib.lighting.LC.computeO(Llegacyconnector.v1_7_10.codechicken.lib.vec.Vector3;I)Llegacyconnector.v1_7_10.codechicken.lib.lighting.LC; (static.instance mismatch)"
+    ],
+    [
+     "Tinkers' Mechworks",
+     "33.c001660",
+     "links",
+     ""
+    ],
+    [
+     "TNTimer",
+     "3.0.0",
+     "stubs",
+     "72 synthesized stub(s)"
+    ],
+    [
+     "Tooltip Creator",
+     "TooltipCreator-1.6.4-1.2.2.5",
+     "links",
+     ""
+    ],
+    [
+     "Translocator",
+     "1.1.0.15",
+     "stubs",
+     "33 synthesized stub(s)"
+    ],
+    [
+     "Tubestuff",
+     "57.1.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "UniLib",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "VeryLegacyZoomer",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Warp Book",
+     "0.0.200c",
+     "links",
+     ""
+    ],
+    [
+     "xCraft",
+     "2.1.0",
+     "links",
+     ""
+    ],
+    [
+     "§2Grimoire of Gaia 2",
+     "1.8.2",
+     "links",
+     ""
+    ]
+   ],
+   "assets": {
+    "checked": 86,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "modrinth",
+   "vs": {
+    "date": "2026-12-14",
+    "version": "0.5.8-nightly.43.9a40492",
+    "regressed": [],
+    "fixed": [],
+    "regressedCount": 0,
+    "fixedCount": 0
+   }
   },
   {
    "mc": "1.7.10",
