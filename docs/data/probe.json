@@ -137855,6 +137855,3681 @@
    }
   },
   {
+   "mc": "1.8.9",
+   "date": "2026-12-21",
+   "version": "0.6.0-nightly.1.5e75604",
+   "counts": {
+    "links": 470,
+    "soft": 0,
+    "stubs": 93,
+    "gap_shim": 3,
+    "gap_mod": 2,
+    "gap_lib": 14,
+    "gap_version": 0,
+    "obsolete": 9,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.0-nightly.1.5e75604",
+    "jars": 683,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "4bb275db8baf"
+   },
+   "mods": [
+    [
+     "!lag legacy",
+     "3.1.0-legacy+1.8.9",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "20 20 20",
+     "2.1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "3dSkinLayers",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Aaron's Alerts",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Account Switcher",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Actually Additions",
+     "1.8.9-r26",
+     "stubs",
+     "84 synthesized stub(s)",
+     31,
+     0,
+     [
+      "[layer] model actuallyadditions:block/blocktestifibuckswhitefencenorthsoutheastwest.json has missing parent block/wall_nsew",
+      "[layer] model actuallyadditions:block/blocktestifibuckswhitefencenorthsoutheast.json has missing parent block/wall_nse"
+     ]
+    ],
+    [
+     "Additional Banners",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Advanced Creative Tab 2",
+     "2.1.1",
+     "gap_lib",
+     "com.google.gson.internal.LinkedTreeMap.<init>(Ljava.util.Comparator;)V"
+    ],
+    [
+     "Advanced Perspective Mod",
+     "1.3",
+     "links",
+     ""
+    ],
+    [
+     "Aetheria",
+     "2.1.0",
+     "stubs",
+     "41 synthesized stub(s)"
+    ],
+    [
+     "AFKTape",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "AFKZ Motion Blur",
+     "1.0-beta",
+     "links",
+     ""
+    ],
+    [
+     "AI Improvements",
+     "0.0.1.20160401184835",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "AkusticStatus",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "All Stone To Tools",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Allow Offline Players (LAN)",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Allow Section Sign",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "AllowDisconnect",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Alt Checker",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "AlwaysSprint",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "amo2",
+     "0.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Animations",
+     "1.6",
+     "links",
+     ""
+    ],
+    [
+     "Antimations",
+     "4.0.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "AntiWeakChat",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "AntMan",
+     "1.8.9-1.2.0",
+     "stubs",
+     "53 synthesized stub(s)"
+    ],
+    [
+     "Apec",
+     "1.12.4",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "Apex Scaler",
+     "1.4 release",
+     "links",
+     ""
+    ],
+    [
+     "Area Hints - 域名",
+     "4.9.5",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "ArmorHUD",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "Artemis",
+     "0.1.0",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "ASMC",
+     "1.0.2",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Aurora",
+     "1.02-1.8.9",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Auto Fast XP",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Auto Play",
+     "1.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Auto Skyblock Rejoin",
+     "1.3.4",
+     "links",
+     ""
+    ],
+    [
+     "Auto Torch",
+     "1.12.0",
+     "stubs",
+     "15 synthesized stub(s)"
+    ],
+    [
+     "AutoBoop",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "AutoGG Reimagined",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "AutoGG+",
+     "1.0.3",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "AutoLoginAndRegister",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "AutoRespawn",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "AutoThanks",
+     "1.0.3",
+     "links",
+     ""
+    ],
+    [
+     "AutoTip",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "AutoUtilities",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "AutoWB",
+     "3.1",
+     "links",
+     ""
+    ],
+    [
+     "BackportedCompletions",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Baka Danmaku",
+     "2.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Balkon's WeaponMod: Legacy",
+     "1.26.0",
+     "stubs",
+     "53 synthesized stub(s)"
+    ],
+    [
+     "BasicHUD",
+     "3.7.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "BazaarFlip",
+     "1.0.7",
+     "links",
+     ""
+    ],
+    [
+     "BC Builders",
+     "7.2.8",
+     "links",
+     "9 synthesized stub(s)",
+     0,
+     2,
+     []
+    ],
+    [
+     "BC Energy",
+     "7.2.8",
+     "stubs",
+     "34 synthesized stub(s)"
+    ],
+    [
+     "BC Factory",
+     "7.2.8",
+     "stubs",
+     "26 synthesized stub(s)",
+     0,
+     8,
+     []
+    ],
+    [
+     "BC Robotics",
+     "7.2.8",
+     "stubs",
+     "32 synthesized stub(s)"
+    ],
+    [
+     "BC Silicon",
+     "7.2.8",
+     "links",
+     "8 synthesized stub(s)",
+     0,
+     12,
+     []
+    ],
+    [
+     "BC Transport",
+     "7.2.8",
+     "stubs",
+     "43 synthesized stub(s)"
+    ],
+    [
+     "Bedrock Case Opening",
+     "0.4",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "BedWar Mod",
+     "0.1.7.Pre.1",
+     "stubs",
+     "12 synthesized stub(s)"
+    ],
+    [
+     "Bedwars Chat Stats",
+     "1.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "BedWars Levelhead",
+     "8.3.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Bedwars Mod",
+     "0.2.5.3",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Bedwars Upgrades Display",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "BedwarsResourceCounter",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "BehindYouV3",
+     "3.2.2",
+     "links",
+     ""
+    ],
+    [
+     "Better Armed Bedwars",
+     "1.0.1",
+     "stubs",
+     "14 synthesized stub(s)"
+    ],
+    [
+     "Better Chat",
+     "1.5",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Better Command",
+     "1.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Better Gamemode",
+     "1.4.0",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Better Sprint",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Better Sprinting",
+     "2.3.0",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Better Title Screen",
+     "1.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Better Trade Uses",
+     "1.0.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "BetterF5",
+     "1.3.1",
+     "links",
+     ""
+    ],
+    [
+     "BetterHitDetection",
+     "0.1",
+     "links",
+     ""
+    ],
+    [
+     "BetterHurtCam",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "BetterKoreanChat",
+     "v1.2.1",
+     "gap_lib",
+     "com.sun.jna.platform.win32.User32.CallNextHookEx(Lcom.sun.jna.platform.win32.WinUser$HHOOK;ILcom.sun.jna.platform.win32.WinDef$WPARAM;Lcom.sun.jna.Pointer;)Lcom.sun.jna.platform.win32.WinDef$LRESULT;"
+    ],
+    [
+     "BetterNickname",
+     "1.2.0",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "BetterNightVision",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "BetterViewBobbing",
+     "0.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Bingo Brewers",
+     "0.3.8",
+     "gap_lib",
+     "org.spongepowered.asm.launch.platform.MixinPlatformManager.addContainer(Ljava.net.URI;)Lorg.spongepowered.asm.launch.platform.MixinContainer;"
+    ],
+    [
+     "Biomes O' Plenty",
+     "3.0.0",
+     "stubs",
+     "149 synthesized stub(s)",
+     80,
+     8,
+     [
+      "[layer] model biomesoplenty:block/hellbark_fence_nse.json has missing parent block/fence_nse",
+      "[layer] model biomesoplenty:block/pine_fence_n.json has missing parent block/fence_n"
+     ]
+    ],
+    [
+     "Block Breaking Bar",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Block Marker",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Block Sound",
+     "1.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Blood Magic: Alchemical Wizardry",
+     "1.8.9-2.0.0-20",
+     "stubs",
+     "95 synthesized stub(s)",
+     0,
+     6,
+     []
+    ],
+    [
+     "Boba Client",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Bookshelf",
+     "1.1.2.207",
+     "stubs",
+     "31 synthesized stub(s)"
+    ],
+    [
+     "Borderless Fullscreen",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Bouncing Balls",
+     "1.2.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "BridgeHelper",
+     "1.5.0",
+     "links",
+     ""
+    ],
+    [
+     "BridgeLab",
+     "1.0.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Bright Signs",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "BugFixerUpper",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "BuildCraft",
+     "7.2.8",
+     "stubs",
+     "85 synthesized stub(s)",
+     2,
+     2,
+     [
+      "[layer] model buildcraftcore:item/buildcraft_base_tool.json names missing texture missingno",
+      "[layer] model buildcraftcore:item/buildcraft_base.json names missing texture missingno"
+     ]
+    ],
+    [
+     "BuildCraft Compat",
+     "7.2.1",
+     "stubs",
+     "20 synthesized stub(s)"
+    ],
+    [
+     "BWHelper",
+     "1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Calculatus",
+     "1.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Cape Provider X",
+     "1.8",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Carbon Config Library",
+     "1.1.3",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Chameleon",
+     "1.8.9-1.1.5",
+     "stubs",
+     "20 synthesized stub(s)"
+    ],
+    [
+     "ChaoticKarma",
+     "2.0.0",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "Chat",
+     "0.1.1-alpha.1",
+     "links",
+     ""
+    ],
+    [
+     "Chat Alert",
+     "1.0.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Chat Block",
+     "1.7.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Chat Emojis",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "Chat Highlighting",
+     "1.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Chat Sound Mod",
+     "2.1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Chatting",
+     "2.0.6",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "ChatTriggers",
+     "2.2.2",
+     "stubs",
+     "37 synthesized stub(s)"
+    ],
+    [
+     "ChatUtils",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "chestcounter",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "ChocoCraft Plus",
+     "4.5.10",
+     "stubs",
+     "48 synthesized stub(s)"
+    ],
+    [
+     "Chronos Backups",
+     "1.2.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Classic Oceans",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Clean and Clear Glass",
+     "1.8.9",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Clean PVP",
+     "1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "ClearLag",
+     "2.1.0.1",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Click Close",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "click-translate-baidu",
+     "1.1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "ClientSideSounds",
+     "1",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Cobble Popper",
+     "1.0.1",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Colorblind Settings",
+     "1.0.0+mc1.8.9-forge",
+     "links",
+     ""
+    ],
+    [
+     "ColorSaturation",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Compact BedWars HUD",
+     "1.3.2",
+     "stubs",
+     "15 synthesized stub(s)"
+    ],
+    [
+     "CompatLib",
+     "1.8.9",
+     "gap_shim",
+     "legacyconnector.v1_12_2.net.minecraftforge.client.settings.KeyConflictContext.<init>(Ljava.lang.String;ILlegacyconnector_extra.compatlib.net.minecraftforge.client.settings.KeyConflictContext$1;)V"
+    ],
+    [
+     "Compressed Blocks by Kreezxil",
+     "1.8-4.0.1.1577",
+     "links",
+     "1 synthesized stub(s)",
+     0,
+     1,
+     []
+    ],
+    [
+     "ComputerCraft",
+     "1.79",
+     "stubs",
+     "45 synthesized stub(s)"
+    ],
+    [
+     "ConfigurationsBackport",
+     "1.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Console Filter Next",
+     "1.8.9-4.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Controlling",
+     "7.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Correlated Potentialistics",
+     "0.2.3_01",
+     "stubs",
+     "11 synthesized stub(s)"
+    ],
+    [
+     "CPSDisplay",
+     "2.2.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Craftable Creatures",
+     "1.0.3",
+     "stubs",
+     "20 synthesized stub(s)"
+    ],
+    [
+     "Craftable Horse Armour [CHA&S]",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Craftable Slime Balls",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Craftcloud Client",
+     "1.8.9-1.0.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Craftify",
+     "1.16.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "CraftPresence",
+     "2.7.1",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "Crampedness",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Crash Assistant",
+     "1.11.12",
+     "obsolete",
+     "1.7.10 JVM crash window (AWT); not applicable to 1.21.1"
+    ],
+    [
+     "CrashPatch",
+     "2.0.2",
+     "gap_lib",
+     "org.spongepowered.asm.launch.platform.MixinPlatformManager.addContainer(Ljava.net.URI;)Lorg.spongepowered.asm.launch.platform.MixinContainer;"
+    ],
+    [
+     "Create TNT",
+     "2.2.0",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "CrNOBr",
+     "0.0.2",
+     "links",
+     ""
+    ],
+    [
+     "CurrencyFun",
+     "1.0.0-MC1.8.9",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Curse Client",
+     "0.9 Beta",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Custom Crosshair Mod",
+     "1.3.0-forge",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Custom Cursor",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Custom Cursor Mod",
+     "1.2.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Custom Loading Mod",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Custom Window Title",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "CustomCrosshair",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Customizable Player Models",
+     "0.6.28a",
+     "stubs",
+     "25 synthesized stub(s)"
+    ],
+    [
+     "CustomizedLore",
+     "2.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "CustomNPCs",
+     "1.8.9",
+     "stubs",
+     "133 synthesized stub(s)"
+    ],
+    [
+     "Cyvforge",
+     "1.13",
+     "stubs",
+     "14 synthesized stub(s)"
+    ],
+    [
+     "DamageTint",
+     "3.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Danker's Skyblock Mod",
+     "2.3.1",
+     "stubs",
+     "14 synthesized stub(s)"
+    ],
+    [
+     "Dark Utilities",
+     "1.0.0.21",
+     "stubs",
+     "31 synthesized stub(s)",
+     1,
+     1,
+     [
+      "[layer] model darkutils:item/default.json names missing texture missingno"
+     ]
+    ],
+    [
+     "Day Counter",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Deadmau5's Ears",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "DeathCoords",
+     "1.0.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Dial",
+     "0.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Diana",
+     "0.6-beta.1",
+     "stubs",
+     "13 synthesized stub(s)"
+    ],
+    [
+     "Dirt Tools and Armor",
+     "24.07.19",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "DisableBurningAnimation",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "DisableFrontView",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "DisableLightningFlash",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Dont Run With Scissors",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "DonutAntiESP",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "DPS Meter",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Dragon Mounts",
+     "r44-1.8.9",
+     "stubs",
+     "27 synthesized stub(s)"
+    ],
+    [
+     "Drama Generator: Ruby Edition Splash",
+     "2.0.2",
+     "links",
+     ""
+    ],
+    [
+     "DreamersDeluxe",
+     "1.2.0",
+     "gap_lib",
+     "org.spongepowered.asm.launch.platform.MixinPlatformManager.addContainer(Ljava.net.URI;)Lorg.spongepowered.asm.launch.platform.MixinContainer;"
+    ],
+    [
+     "Dungeons Guide Loader",
+     "4.0.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "e4mc Retro",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Ears",
+     "2.2.1-c",
+     "links",
+     ""
+    ],
+    [
+     "Easy Configs",
+     "1.2.0-1.8.9",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "EasyLAN",
+     "1.6",
+     "stubs",
+     "11 synthesized stub(s)"
+    ],
+    [
+     "EffectMC",
+     "3.1",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Enchant Reveal",
+     "1.0.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Ender Utilities",
+     "0.5.6",
+     "stubs",
+     "93 synthesized stub(s)"
+    ],
+    [
+     "Entity Alert",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Entity Crosshair",
+     "2.5.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "EntityCulling",
+     "6.5.0",
+     "obsolete",
+     "entity culling renderer optimisation; the game renders through a modern renderer on 1.21.1"
+    ],
+    [
+     "EntityGlow",
+     "1.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Environmental",
+     "0.0.5",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Epic Zoomer",
+     "1.2.4",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Essential Localizer",
+     "3.0",
+     "links",
+     ""
+    ],
+    [
+     "EuphoriaPatcher",
+     "1.11.7-r5.10.1-forgeLegacy",
+     "obsolete",
+     "companion of the shader renderer (Angelica / Iris); use a modern shader mod (Iris)"
+    ],
+    [
+     "EvergreenHUD",
+     "2.1.7",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "Example Mod",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Exit Confirmation",
+     "0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Extra Player Renderer",
+     "1.0.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "F3 + F4 Gamemode Switcher for Older Versions",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Factorization Miscellaneous Nonsense",
+     "@FZVERSION@",
+     "gap_shim",
+     "legacyconnector.v1_12_2.net.minecraft.network.Packet.<init>()V",
+     0,
+     8,
+     []
+    ],
+    [
+     "FakeNameEnhanced",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Fancy Warp Menu",
+     "2.0-beta.1+121",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "Farmetica",
+     "0.0.1",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Fast Blocks",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Fatigue+",
+     "0.1",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Favorita",
+     "0.5.1",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Finement",
+     "2.1.0",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "Fireball Detector",
+     "V0.2",
+     "links",
+     ""
+    ],
+    [
+     "Fireball Predictor",
+     "1.0.0",
+     "stubs",
+     "15 synthesized stub(s)"
+    ],
+    [
+     "Fireball Sound Mod",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Flat Drop",
+     "1.0.0",
+     "stubs",
+     "84 synthesized stub(s)"
+    ],
+    [
+     "FluidCam",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Fluxed-Core",
+     "2.0.3",
+     "stubs",
+     "15 synthesized stub(s)"
+    ],
+    [
+     "FoamFix",
+     "@VERSION@",
+     "obsolete",
+     "1.12 memory/performance patches to the 1.12 engine; not applicable to 1.21.1"
+    ],
+    [
+     "Food Expiry",
+     "1.2",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "forever",
+     "1.0",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "FOV Disabler",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "FPS Display",
+     "1.3.1",
+     "links",
+     ""
+    ],
+    [
+     "FPS Reducer",
+     "mc1.8.9-1.10.3",
+     "obsolete",
+     "lowers the frame rate while the window is unfocused; not a gameplay mod"
+    ],
+    [
+     "FPSMaster Mod",
+     "1.0.5-beta.2",
+     "stubs",
+     "73 synthesized stub(s)"
+    ],
+    [
+     "FramePacer",
+     "1.2.2",
+     "links",
+     ""
+    ],
+    [
+     "FreeCam by Zergatul",
+     "2.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Freef's Bible",
+     "1.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Freelook",
+     "0.1.6",
+     "links",
+     ""
+    ],
+    [
+     "Friendly Fire",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Frost Client",
+     "1.5.0 [1.8.9]",
+     "stubs",
+     "18 synthesized stub(s)"
+    ],
+    [
+     "Fullbright",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Fullbright Plus",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Gear Swapper",
+     "1.2.6",
+     "links",
+     "7 synthesized stub(s)",
+     0,
+     5,
+     []
+    ],
+    [
+     "GhostTap",
+     "1.0.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "GIF Explosions!",
+     "1.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "GlintColorizer",
+     "2.0.1",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Gravy's Reward Claim",
+     "1.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Great Scrollable Tooltips",
+     "1.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Grimoire of Gaia 3",
+     "1.0.0",
+     "stubs",
+     "67 synthesized stub(s)"
+    ],
+    [
+     "GtbStructures",
+     "1.2.1",
+     "stubs",
+     "39 synthesized stub(s)"
+    ],
+    [
+     "Guide-API",
+     "1.8.9-2.0.0-28",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "GuildBridge",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Health Vignette",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Heart System",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "HeightLimitMod",
+     "4.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Hide Armour",
+     "1.8.1",
+     "links",
+     ""
+    ],
+    [
+     "HighRise Client",
+     "1.0.0",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "HighTide's Hypixel SkyBlock Commands",
+     "0.0.6",
+     "links",
+     ""
+    ],
+    [
+     "Hitboxes",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "HitSpan",
+     "1.4.2",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Holdlook",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "Home Mod",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Horse Info",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Hot Shirtless Men",
+     "1.0.4.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Hotbar Auto Fill",
+     "1.0.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Hotbar Customized",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "HyBedWars",
+     "1.1.0",
+     "links",
+     "9 synthesized stub(s)"
+    ],
+    [
+     "HyBridge",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "HyChatter",
+     "1.0.0",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "HyCord",
+     "1.2.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "HyInfo",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "HyLobby",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "hyper's FOV changer",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "hyper's frame master",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Hypickle",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Hypixel - ToggleChat",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Hypixel Mod API",
+     "1.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Hysentials",
+     "1.4.0-beta1",
+     "gap_mod",
+     "org.spongepowered.asm.lib.tree.ClassNode.methods:Ljava.util.List;"
+    ],
+    [
+     "Hytools",
+     "1.8",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "IdleTweaks",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Immersive Craft",
+     "1.1.2",
+     "stubs",
+     "26 synthesized stub(s)"
+    ],
+    [
+     "Impact-Proof Boats",
+     "1.9",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Improving Minecraft",
+     "1.10.1",
+     "stubs",
+     "91 synthesized stub(s)",
+     19,
+     0,
+     [
+      "[layer] model imc:item/item_mob_spawner.json has missing parent block/mob_spawner_cage",
+      "[layer] blockstate imc:block_double_hay_slab.json names missing model hay"
+     ]
+    ],
+    [
+     "imsbridge",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "In-Game Account Switcher",
+     "D7.29 :P",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Infinity Water Bucket",
+     "2.0.0",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "IngameIME-PVP",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "InputMethodBlocker",
+     "1.5.0",
+     "links",
+     ""
+    ],
+    [
+     "Instant Auth",
+     "1.1.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Inventory Crafting",
+     "1.0.3",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Inventory HUD+",
+     "3.2.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "InviteHider",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Item Counter",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Item Scroller",
+     "0.7.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Js Macros",
+     "@VERSION@",
+     "stubs",
+     "45 synthesized stub(s)"
+    ],
+    [
+     "Jump Aura",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Keep Inventory",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Keyboard Wizard",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "LazyStats",
+     "1.0.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Left Hand Forge",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Legacy Armor Trims",
+     "1.0.2",
+     "links",
+     "9 synthesized stub(s)"
+    ],
+    [
+     "Legacy Chunk Borders",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Legacy Skulls",
+     "1.0.0+mc1.8.9",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "LegacyDoll",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Legendary Item",
+     "24.10.09",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Let's Encrypt Craft",
+     "@VERSION@",
+     "links",
+     ""
+    ],
+    [
+     "LetMeSpeak",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Loading Progress Bar",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Lol Cat Backport",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Lomka",
+     "1.0.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "LookAtIt",
+     "1.0.0",
+     "links",
+     "9 synthesized stub(s)"
+    ],
+    [
+     "LootBeams",
+     "1.0.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "LoTAS",
+     "2.1.3",
+     "stubs",
+     "57 synthesized stub(s)"
+    ],
+    [
+     "Low Health Warning",
+     "1.3.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Lucraft: Core",
+     "1.8.9-1.2.0",
+     "stubs",
+     "51 synthesized stub(s)"
+    ],
+    [
+     "Lumber Axe",
+     "1.0.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Lunar Armor HUD",
+     "2.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Lunar Block Overlay",
+     "2.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Lunar Keystrokes",
+     "3.1",
+     "links",
+     ""
+    ],
+    [
+     "Lunar Ping Display",
+     "1.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Mantle",
+     "0.11.0",
+     "stubs",
+     "11 synthesized stub(s)"
+    ],
+    [
+     "MattDahEpic Core",
+     "1.8.9-1.1.4",
+     "stubs",
+     "15 synthesized stub(s)",
+     0,
+     1,
+     []
+    ],
+    [
+     "mc_runtime_test",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "McMouser",
+     "1.0.3",
+     "links",
+     ""
+    ],
+    [
+     "McPacks - Fast Resource Pack Folders",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Mellow",
+     "7.1.4",
+     "gap_lib",
+     "org.spongepowered.asm.launch.platform.MixinPlatformManager.addContainer(Ljava.net.URI;)Lorg.spongepowered.asm.launch.platform.MixinContainer;"
+    ],
+    [
+     "MicroOptimizations",
+     "1.0.0",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "MinecraftCapes",
+     "1.1.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "MineGlot",
+     "1.0.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "MineLights",
+     "2.4.1",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "MineMenu",
+     "1.3.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Mineplant",
+     "1.0.1+1.8.9",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Mini HUD",
+     "0.4.2",
+     "links",
+     ""
+    ],
+    [
+     "Mint",
+     "1.1.5",
+     "gap_lib",
+     "com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService.createUserAuthentication(Lcom.mojang.authlib.Agent;)Lcom.mojang.authlib.UserAuthentication;"
+    ],
+    [
+     "MixinBooter",
+     "12.8",
+     "obsolete",
+     "1.12.2 mixin loader; NeoForge 1.21.1 ships its own Mixin"
+    ],
+    [
+     "MixinConBooter",
+     "1.3",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Mixmetica",
+     "2.1.1",
+     "links",
+     ""
+    ],
+    [
+     "MJRLegendsLib",
+     "1.8.9-1.1.4",
+     "stubs",
+     "28 synthesized stub(s)"
+    ],
+    [
+     "Mob Drop Ores",
+     "1.8.8-1.1",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Mob Health Bar",
+     "1.1.0",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Mod Config Visualizer",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Mod Tweaker 2",
+     "1.0.0",
+     "stubs",
+     "28 synthesized stub(s)"
+    ],
+    [
+     "Modern CPS",
+     "1.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Modern Keybinding",
+     "2.1.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Modern Sound",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "ModernF3",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Modifier Keybinds",
+     "1.1.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "More Bows: Artis",
+     "2.1.0",
+     "stubs",
+     "13 synthesized stub(s)"
+    ],
+    [
+     "More Swords 3",
+     "3.1.0.125",
+     "stubs",
+     "22 synthesized stub(s)"
+    ],
+    [
+     "MoreCosmetics",
+     "1.2",
+     "stubs",
+     "181 synthesized stub(s)"
+    ],
+    [
+     "Mounted Pearl",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "MPK Mod",
+     "2.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Multi Bind",
+     "1.0.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Multishot",
+     "3.1.4",
+     "links",
+     ""
+    ],
+    [
+     "MultithreadedChunkLoading",
+     "0.1.2",
+     "stubs",
+     "17 synthesized stub(s)"
+    ],
+    [
+     "MWE",
+     "4.11",
+     "stubs",
+     "42 synthesized stub(s)"
+    ],
+    [
+     "MysteryBlocks",
+     "1.0.4",
+     "stubs",
+     "46 synthesized stub(s)",
+     11,
+     105,
+     [
+      "[layer] model cb:block/dragon_egg_command_block.json uses missing texture minecraft:block/command_block (via #1)",
+      "[layer] model cb:entity/mini_statue.json names missing texture skin_picture"
+     ]
+    ],
+    [
+     "Nametag Mod",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Nautilus",
+     "0.0.16",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "NBTViewer",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Neat",
+     "GRADLE:VERSION-GRADLE:BUILD",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Nekorelay",
+     "0.0.24",
+     "links",
+     ""
+    ],
+    [
+     "Nick Detector",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Night Vision",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "NMOVE",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "No Blindness Mod",
+     "1.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "No Chat Hide",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "No Chunk Unload",
+     "1.2.1",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "No Double Eat",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "No Hostile Mobs",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "No Hurt Cam",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "No More Weather",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "No Need Overlay",
+     "1.0.11",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "No Realms Button",
+     "1.0-1.8.9",
+     "links",
+     ""
+    ],
+    [
+     "No Screen Shake",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "No Self Control",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "No Sign Gui",
+     "1.8.9",
+     "links",
+     ""
+    ],
+    [
+     "NoHurtCamFix",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "NoInvertMouse",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "NoParticles",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "NoRealms",
+     "1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "NoSnooper",
+     "1",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "NoSuperSecretSettings",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Not Enough Pets",
+     "2.4.1",
+     "stubs",
+     "37 synthesized stub(s)"
+    ],
+    [
+     "Not Enough Wands",
+     "1.3.1",
+     "stubs",
+     "14 synthesized stub(s)"
+    ],
+    [
+     "Not Enough Zombies",
+     "0.8.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Not So Essential",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "NotEnoughSpectators",
+     "1.1",
+     "stubs",
+     "28 synthesized stub(s)"
+    ],
+    [
+     "Nothirium",
+     "0.4.9-beta-2",
+     "obsolete",
+     "1.12 chunk renderer replacement; use a modern renderer mod"
+    ],
+    [
+     "NoTwitch",
+     "1",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "NoWorldborderTint",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Numerical Tab Ping",
+     "1.0.0 (1.8.9)",
+     "links",
+     ""
+    ],
+    [
+     "OldInput",
+     "1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Omni",
+     "1.2-OVERHAUL",
+     "links",
+     ""
+    ],
+    [
+     "omnicore",
+     "0.51.0",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "OnlyZoom",
+     "1.2.3",
+     "links",
+     ""
+    ],
+    [
+     "OofMod",
+     "4.2.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Open Auth Mod",
+     "2.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Optibye",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Options Enforcer",
+     "1.4",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Ore Control",
+     "0.3.1",
+     "links",
+     ""
+    ],
+    [
+     "Ore Tweaker",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "OreDictDumper",
+     "2.3.1",
+     "links",
+     ""
+    ],
+    [
+     "Organizer",
+     "2.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "OverflowAnimations",
+     "2.2.5",
+     "stubs",
+     "11 synthesized stub(s)"
+    ],
+    [
+     "OverflowParticles",
+     "1.0.2",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "Pack Display Mod",
+     "2.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Packs",
+     "1.1.2",
+     "links",
+     "9 synthesized stub(s)"
+    ],
+    [
+     "Packtils",
+     "V0.2",
+     "links",
+     ""
+    ],
+    [
+     "Painted Biomes",
+     "0.5.0",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Parkour Calculator",
+     "1.18.0",
+     "stubs",
+     "50 synthesized stub(s)"
+    ],
+    [
+     "Particle Culling",
+     "v1.4.3.1",
+     "obsolete",
+     "1.12.2 particle rendering optimisation; not applicable to 1.21.1"
+    ],
+    [
+     "Particle Shield",
+     "1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "ParticlesEnhanced",
+     "1.2.0",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "PassThrough",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Passthrough Signs",
+     "1.0.2",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Pebbles Begone",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Persistent Bits",
+     "0.2_exp",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Perspective Mod Redux",
+     "0.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Pets Mod",
+     "0.8.4+beta.3",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Phosphor Lighting Engine",
+     "0.2.9.4",
+     "obsolete",
+     "1.12.2 lighting engine rewrite; 1.21.1 has its own"
+    ],
+    [
+     "PikaLevels",
+     "1.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Ping Counter",
+     "1.9.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Ping Display",
+     "1.5",
+     "links",
+     ""
+    ],
+    [
+     "Ping!",
+     "3.0.5",
+     "stubs",
+     "23 synthesized stub(s)"
+    ],
+    [
+     "PingFix",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "PingItems",
+     "1.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "PipeBlocker",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "PISAN AntiCheat Alerts",
+     "1.0.0",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "pitdontwalkondeath",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Pixelated Enchants",
+     "0.2.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Player Compass",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "PlayerSizeMod",
+     "0.1.1",
+     "links",
+     ""
+    ],
+    [
+     "PlexMod",
+     "1.1.2",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Polished GUI",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "PolyBlur",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "PolyCrosshair",
+     "1.0.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "PolyHitbox",
+     "1.0.3",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "PolyNametag",
+     "1.0.10",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "PolySprint",
+     "1.0.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "PolyTime",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "PolyWeather",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Pong!",
+     "0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Popup Mod",
+     "1.0.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Pot Alert",
+     "1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Prac Fix",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Practice Mod",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Pro Trainer",
+     "1.0.2",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Punch To Deposit",
+     "1.0.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "PureScale Normal",
+     "1.4.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "PvPTime",
+     "1.0.7",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Quick MLG",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "QuickCapes",
+     "1.10",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "QuickConfig",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Quickjoin",
+     "3.0",
+     "links",
+     ""
+    ],
+    [
+     "Quit Confirm",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "QuoiCouMod",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "RadioMC",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Rainblow Mod",
+     "1.0.0",
+     "stubs",
+     "31 synthesized stub(s)"
+    ],
+    [
+     "RankSpoof",
+     "1.1.2",
+     "links",
+     ""
+    ],
+    [
+     "rawinputMod",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "RealmsFix Legacy Forge",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "RebornCore",
+     "1.6.0.58",
+     "stubs",
+     "26 synthesized stub(s)"
+    ],
+    [
+     "ReconnectButtonMod",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Red Core",
+     "0.7.1",
+     "links",
+     ""
+    ],
+    [
+     "REDACTION",
+     "1.3.9",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "RedFoxExpand",
+     "0.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Reflex AntiLag",
+     "2.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Reforged",
+     "0.7.4",
+     "stubs",
+     "32 synthesized stub(s)",
+     0,
+     18,
+     []
+    ],
+    [
+     "Reliquary",
+     "1.8.9-1.3.1.296",
+     "stubs",
+     "112 synthesized stub(s)",
+     0,
+     3,
+     []
+    ],
+    [
+     "RenderLib",
+     "1.4.5.5",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "Replay Mod",
+     "1.8.9-2.6.24",
+     "gap_lib",
+     "org.spongepowered.asm.launch.GlobalProperties.get(Ljava.lang.String;)Ljava.lang.Object;"
+    ],
+    [
+     "ReplayWho",
+     "1.0",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Report Plus",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "RequeueMod",
+     "1.0.9",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Resource Pack Organizer",
+     "1.0.3",
+     "stubs",
+     "11 synthesized stub(s)"
+    ],
+    [
+     "ResourceCounter",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Resourcify",
+     "1.6.2",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "RessourcePackCommand",
+     "1.0.0-1.8.9",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "RFTools",
+     "4.23beta40",
+     "stubs",
+     "36 synthesized stub(s)",
+     0,
+     2,
+     []
+    ],
+    [
+     "RFTools Dimensions",
+     "4.22beta32",
+     "stubs",
+     "70 synthesized stub(s)",
+     0,
+     1,
+     []
+    ],
+    [
+     "Rift Hearts",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "Roast Bot",
+     "1.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "SafeWalk",
+     "3.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Safra",
+     "1.0-SNAPSHOT",
+     "gap_lib",
+     "com.google.common.net.HostAndPort.getHostText()Ljava.lang.String;"
+    ],
+    [
+     "Scatha-Pro",
+     "1.3.2.1",
+     "gap_lib",
+     "org.spongepowered.asm.launch.platform.MixinPlatformManager.addContainer(Ljava.net.URI;)Lorg.spongepowered.asm.launch.platform.MixinContainer;"
+    ],
+    [
+     "Schematica Reloaded",
+     "1.0.2",
+     "stubs",
+     "70 synthesized stub(s)"
+    ],
+    [
+     "Screenshot Message Enhancer",
+     "2.5.2",
+     "links",
+     ""
+    ],
+    [
+     "SearchBar",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Secret Routes Mod",
+     "0.4.17",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "SecurityCraft",
+     "v1.8.12.1",
+     "stubs",
+     "78 synthesized stub(s)",
+     99,
+     6,
+     [
+      "[layer] model securitycraft:block/reinforcedstairsdarkoak_outer.json uses missing texture block/pplanks_big_oak (via #bottom)",
+      "[layer] model minecraft:block/cube.json uses undefined texture variable #down"
+     ]
+    ],
+    [
+     "Seed Protect",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "SeedCopy",
+     "2.0.0",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "SenpaiHUD",
+     "2.5",
+     "links",
+     ""
+    ],
+    [
+     "serverflared",
+     "0.0.0-legacy",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Serverlist Buffer Crash Fixer",
+     "1.1.0",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Serverlist Buffer Fixer",
+     "1.0.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "ServerLocalizer",
+     "0.4.6-beta",
+     "links",
+     ""
+    ],
+    [
+     "ServerRedirect",
+     "1.4.5",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Set Home",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Shoulder Check",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Shoulder Surfing",
+     "2.2.20",
+     "stubs",
+     "41 synthesized stub(s)"
+    ],
+    [
+     "Shy",
+     "1.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Simple Calculator",
+     "3.0",
+     "links",
+     ""
+    ],
+    [
+     "SimpleAutoSprint",
+     "1.1.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "SimpleCore API",
+     "1.2.5.2",
+     "stubs",
+     "19 synthesized stub(s)"
+    ],
+    [
+     "Simpler keybinds",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "SimpleTimeChanger",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "SimpleToggleSprint",
+     "2.3.0",
+     "gap_lib",
+     "org.spongepowered.asm.mixin.injection.modify.LocalVariableDiscriminator$Context.<init>(Lorg.objectweb.asm.Type;ZLorg.spongepowered.asm.mixin.injection.struct.Target;Lorg.objectweb.asm.tree.AbstractInsnNode;)V"
+    ],
+    [
+     "Skin Tweaks",
+     "1.0",
+     "gap_lib",
+     "com.sun.jna.Pointer.SIZE:I"
+    ],
+    [
+     "Skyblock Tweaks",
+     "1.0.6-BETA3",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Skyblock Utils",
+     "1.1.1",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "SkyblockAddons Unofficial",
+     "1.10.11+642",
+     "gap_lib",
+     "org.spongepowered.asm.lib.tree.ClassNode.methods:Ljava.util.List;"
+    ],
+    [
+     "SkyblockCollectionTracker",
+     "1.0.8-beta",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "SkyClient Updater",
+     "@VER",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "SkyClientCosmetics",
+     "1.2.4",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "SkyCofl",
+     "1.8.4",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "SkyGuide",
+     "1.3.0+oneconfig",
+     "links",
+     ""
+    ],
+    [
+     "SkyLake",
+     "0.5.0.1",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Skyquill",
+     "preview-1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Sleek",
+     "0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "slhbytixyq",
+     "2.2",
+     "links",
+     ""
+    ],
+    [
+     "Slice",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Smart Sprint",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Smart View",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "SmartLogin",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Smooth Sneaking Mod",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Smooth Third Person Camera (STPC)",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Snappy Tappy",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Sort Chest",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "SoundPort 1.8.9",
+     "0.9",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Spawn N' Warps",
+     "1.7.0.6",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Speed-Builder Helper",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "SpeedsterHeroes",
+     "1.8.9-1.1.0",
+     "stubs",
+     "48 synthesized stub(s)"
+    ],
+    [
+     "Steam Bridge",
+     "1.4+mc1.8.9",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Stop Minimizing on Focus Loss",
+     "0.1.0+1.8.9-forge",
+     "links",
+     ""
+    ],
+    [
+     "Storage Drawers",
+     "1.8.9-2.7.0",
+     "gap_mod",
+     "com.jaquadro.minecraft.chameleon.render.ChamRender.bakeFace(Llegacyconnector.v1_12_2.net.minecraft.util.EnumFacing;Llegacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;Llegacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureAtlasSprite;)V",
+     0,
+     1,
+     []
+    ],
+    [
+     "StreamlineCore",
+     "2.6.1.11",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "TabStats",
+     "1.3.0",
+     "stubs",
+     "15 synthesized stub(s)"
+    ],
+    [
+     "TapActions",
+     "0.2.1",
+     "links",
+     "9 synthesized stub(s)"
+    ],
+    [
+     "TechReborn",
+     "0.8.2.318",
+     "stubs",
+     "50 synthesized stub(s)",
+     5,
+     1,
+     [
+      "[layer] model techreborn:block/iron_fence_nsew.json has missing parent block/fence_nsew",
+      "[layer] model techreborn:block/iron_fence_nse.json has missing parent block/fence_nse"
+     ]
+    ],
+    [
+     "TelePacks",
+     "1.8.8-1.0.1",
+     "links",
+     "3 synthesized stub(s)",
+     0,
+     2,
+     []
+    ],
+    [
+     "Teletubbies",
+     "0.5.5",
+     "stubs",
+     "16 synthesized stub(s)",
+     0,
+     9,
+     []
+    ],
+    [
+     "Tell Me",
+     "0.3.0-pre.1",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Terder Keystrokes",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "textile",
+     "textile",
+     "links",
+     ""
+    ],
+    [
+     "TextMod",
+     "1.5",
+     "links",
+     ""
+    ],
+    [
+     "TextReplacer",
+     "1.0.3",
+     "links",
+     ""
+    ],
+    [
+     "textualizer",
+     "textualizer",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "The Middle Torch",
+     "2.0.4",
+     "links",
+     ""
+    ],
+    [
+     "The Rings of Power",
+     "24.07.19",
+     "stubs",
+     "22 synthesized stub(s)"
+    ],
+    [
+     "The Tool Tooltip Tool",
+     "0.3.0",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "ThreeByThreePickaxes",
+     "1.0.0",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Tier Tagger",
+     "3.0.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "TipTheScales",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Titanium Rewrite",
+     "V0.3.1",
+     "links",
+     ""
+    ],
+    [
+     "TNT Countdown",
+     "1.4.1-alpha",
+     "links",
+     ""
+    ],
+    [
+     "TNTimer",
+     "3.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Toggle Perspective Fixed",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Toggle Sneak&Sprint",
+     "1.1.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Toggle Sprint",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Tooltip Creator",
+     "TooltipCreator-1.8.9-1.1.8.5",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Tpa Teleport",
+     "1.0.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "TpSetHome",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Trade Refresh Legacy",
+     "1.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Tradecore",
+     "2.2.12-1.8.9",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Transformable Items",
+     "1.2",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "Uncrafted Mod",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Underp Hangables",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Unicode Fix",
+     "1.3.2",
+     "links",
+     ""
+    ],
+    [
+     "UniLib",
+     "1.2.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Universal Config",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "UnscrollifyHotbar",
+     "0.1",
+     "links",
+     ""
+    ],
+    [
+     "Username Highlight",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "VanillaHUD",
+     "2.2.12",
+     "gap_shim",
+     "legacyconnector.v1_12_2.net.minecraft.scoreboard.ScoreObjective.<init>(Llegacyconnector.v1_12_2.net.minecraft.scoreboard.Scoreboard;Ljava.lang.String;Llegacyconnector_synth.v1_12_2.net.minecraft.scoreboard.IScoreObjectiveCriteria;)V"
+    ],
+    [
+     "Vein Miner",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "ViaForge",
+     "4.4.0+4",
+     "links",
+     ""
+    ],
+    [
+     "View Lock",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Vignette Tweaks",
+     "0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Village Names",
+     "4.4.13",
+     "stubs",
+     "63 synthesized stub(s)",
+     0,
+     767,
+     []
+    ],
+    [
+     "Visbarrier",
+     "2.1.0",
+     "stubs",
+     "25 synthesized stub(s)"
+    ],
+    [
+     "Visible Barriers",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "VoxelDash",
+     "1.2.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "VoxelMap",
+     "1.8.9-1.17.1",
+     "stubs",
+     "39 synthesized stub(s)"
+    ],
+    [
+     "Voxyl",
+     "0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Warp Book",
+     "3.0.1",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "WaveyCapes",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "What Are We Looking At",
+     "1.1.4.168",
+     "links",
+     ""
+    ],
+    [
+     "Windows Titlebar Delete",
+     "2.0.1",
+     "links",
+     ""
+    ],
+    [
+     "WinnestClient",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Withered Foxy Jumpscare",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Working Full Bright",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "World Downloader",
+     "1.0.6",
+     "stubs",
+     "28 synthesized stub(s)"
+    ],
+    [
+     "World No Particles",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "World Stripper",
+     "1.5.1-1.8.9",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Xaero's Minimap",
+     "21.10.41",
+     "stubs",
+     "17 synthesized stub(s)"
+    ],
+    [
+     "Xaero's World Map",
+     "1.14.1.31",
+     "stubs",
+     "16 synthesized stub(s)"
+    ],
+    [
+     "Xample Mod",
+     "1.0.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "xCraft",
+     "2.1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "XibaoMod",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Yarr Cute Mob Models - Remake",
+     "1.0.11",
+     "stubs",
+     "22 synthesized stub(s)"
+    ],
+    [
+     "YDMs Weaponmaster",
+     "4.2.3",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "YedelMod",
+     "3.0.0",
+     "gap_lib",
+     "org.spongepowered.asm.launch.platform.MixinPlatformManager.addContainer(Ljava.net.URI;)Lorg.spongepowered.asm.launch.platform.MixinContainer;"
+    ],
+    [
+     "Yet another rich presence mod",
+     "1.8.9-1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Yeth's TPA",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "zmepeClient",
+     "1.5.4",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "Zombies Addon",
+     "4.9.4",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Zombies Helper + Tracker",
+     "5.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Zombies Utils",
+     "1.4.4",
+     "links",
+     ""
+    ],
+    [
+     "�4Name Pain",
+     "1.5.0",
+     "links",
+     "3 synthesized stub(s)"
+    ]
+   ],
+   "assets": {
+    "checked": 582,
+    "modsWithLayerProblems": 8,
+    "layerRefs": 248,
+    "modsWithOwnProblems": 22,
+    "ownRefs": 969
+   },
+   "source": "modrinth"
+  },
+  {
    "mc": "1.9.4",
    "date": "2026-12-21",
    "version": "0.6.0-nightly.1.5e75604",
