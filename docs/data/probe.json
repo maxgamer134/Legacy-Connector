@@ -125635,56 +125635,7 @@
     "neoforge": "21.1.258",
     "shim": "056f75367546"
    },
-   "mods": [
-    [
-     "betamoon",
-     "0.0.0-legacy",
-     "gap_mod",
-     "argo.jdom.JsonNodeFactories.aJsonString(Ljava.lang.String;)Largo.jdom.JsonStringNode;"
-    ],
-    [
-     "Better Coal Client+Patch+SRC",
-     "0.0.0-legacy",
-     "stubs",
-     "27 synthesized stub(s)"
-    ],
-    [
-     "BookAndQuill-2.1.1-RML",
-     "0.0.0-legacy",
-     "stubs",
-     "12 synthesized stub(s)"
-    ],
-    [
-     "EE",
-     "0.0.0-legacy",
-     "stubs",
-     "177 synthesized stub(s)"
-    ],
-    [
-     "FCBetterThanWolves",
-     "0.0.0-legacy",
-     "stubs",
-     "187 synthesized stub(s)"
-    ],
-    [
-     "FlopperMod [v1.0]",
-     "0.0.0-legacy",
-     "links",
-     "8 synthesized stub(s)"
-    ],
-    [
-     "mod RespectiveEffectiveness Server+Patch+SRC",
-     "0.0.0-legacy",
-     "stubs",
-     "71 synthesized stub(s)"
-    ],
-    [
-     "NetherStorage",
-     "0.0.0-legacy",
-     "stubs",
-     "12 synthesized stub(s)"
-    ]
-   ],
+   "mods": [],
    "assets": {
     "checked": 8,
     "modsWithLayerProblems": 0,
@@ -126447,6 +126398,96 @@
     "ownRefs": 0
    },
    "source": "modrinth"
+  },
+  {
+   "mc": "b1.7.3",
+   "date": "2026-12-21",
+   "version": "0.6.0-nightly.1.5e75604",
+   "counts": {
+    "links": 2,
+    "soft": 0,
+    "stubs": 5,
+    "gap_shim": 0,
+    "gap_mod": 1,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "obsolete": 0,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.0-nightly.1.5e75604",
+    "jars": 27,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "4bb275db8baf"
+   },
+   "mods": [
+    [
+     "betamoon",
+     "0.0.0-legacy",
+     "gap_mod",
+     "argo.jdom.JsonNodeFactories.aJsonString(Ljava.lang.String;)Largo.jdom.JsonStringNode;"
+    ],
+    [
+     "Better Coal Client+Patch+SRC",
+     "0.0.0-legacy",
+     "stubs",
+     "27 synthesized stub(s)"
+    ],
+    [
+     "BookAndQuill-2.4-RML",
+     "0.0.0-legacy",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "EE",
+     "0.0.0-legacy",
+     "stubs",
+     "175 synthesized stub(s)"
+    ],
+    [
+     "FCBetterThanWolves",
+     "0.0.0-legacy",
+     "stubs",
+     "183 synthesized stub(s)"
+    ],
+    [
+     "FlopperMod [v1.0]",
+     "0.0.0-legacy",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "mod RespectiveEffectiveness Server+Patch+SRC",
+     "0.0.0-legacy",
+     "stubs",
+     "71 synthesized stub(s)"
+    ],
+    [
+     "NetherStorage",
+     "0.0.0-legacy",
+     "stubs",
+     "12 synthesized stub(s)"
+    ]
+   ],
+   "assets": {
+    "checked": 8,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "modrinth",
+   "vs": {
+    "date": "2026-12-14",
+    "version": "0.5.8-nightly.43.9a40492",
+    "regressed": [],
+    "fixed": [],
+    "regressedCount": 0,
+    "fixedCount": 0
+   }
   }
  ]
 }

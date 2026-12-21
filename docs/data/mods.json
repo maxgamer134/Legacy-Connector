@@ -2839,6 +2839,15 @@
    "notes": "Automated check 0.4.9: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "betamoon",
+   "version": "0.0.0-legacy",
+   "mc": "b1.7.3",
+   "source": "probe",
+   "date": "2026-12-21",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.1.5e75604: needs code from another mod or API that is not available or does not match: argo.jdom.JsonNodeFactories.aJsonString(Ljava.lang.String;)Largo.jdom.JsonStringNode;."
+  },
+  {
    "name": "Better Achievements",
    "version": "",
    "mc": "1.7.10",
@@ -2909,6 +2918,15 @@
    "date": "2026-12-21",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (7 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Better Coal Client+Patch+SRC",
+   "version": "0.0.0-legacy",
+   "mc": "b1.7.3",
+   "source": "probe",
+   "date": "2026-12-21",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (15 classes). But 27 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Better Command",
@@ -3712,6 +3730,15 @@
    "date": "2026-12-21",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (72 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "BookAndQuill-2.4-RML",
+   "version": "0.0.0-legacy",
+   "mc": "b1.7.3",
+   "source": "probe",
+   "date": "2026-12-21",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (16 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Bookling Gear",
@@ -8185,9 +8212,9 @@
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
    "source": "probe",
-   "date": "2026-11-16",
+   "date": "2026-12-21",
    "status": "loads",
-   "notes": "Automated check 0.4.14+int125.7037761: translates offline and everything it uses exists (78 classes). But 177 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (78 classes). But 175 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "ee-v3.53-ModEqEx3.53scok",
@@ -10169,6 +10196,15 @@
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (3284 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "FCBetterThanWolves",
+   "version": "0.0.0-legacy",
+   "mc": "b1.7.3",
+   "source": "probe",
+   "date": "2026-12-21",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (106 classes). But 183 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "FeederHelmet",
    "version": "0.0.0-legacy",
    "mc": "1.12.2",
@@ -10385,6 +10421,15 @@
    "date": "2026-10-24",
    "status": "fails",
    "notes": "Fails during init: java.lang.NoSuchMethodError: 'void de.keridos.floodlights.compatability.ModCompatibility.hideNEIItems()'"
+  },
+  {
+   "name": "FlopperMod [v1.0]",
+   "version": "0.0.0-legacy",
+   "mc": "b1.7.3",
+   "source": "probe",
+   "date": "2026-12-21",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (4 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Fluidlogged API",
@@ -18247,6 +18292,15 @@
    "notes": "Automated check 0.4.14+int125.7037761: translates offline and everything it uses exists (47 classes). But 70 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "mod RespectiveEffectiveness Server+Patch+SRC",
+   "version": "0.0.0-legacy",
+   "mc": "b1.7.3",
+   "source": "probe",
+   "date": "2026-12-21",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (1 classes). But 71 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Mod Tweaker",
    "version": "2 0.12.0",
    "mc": "1.7.10",
@@ -20537,6 +20591,15 @@
    "date": "2026-12-21",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.1.5e75604: declares a mod that was not installed: simplecore. Everything else it uses links; the mod may still work without it."
+  },
+  {
+   "name": "NetherStorage",
+   "version": "0.0.0-legacy",
+   "mc": "b1.7.3",
+   "source": "probe",
+   "date": "2026-12-21",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (12 classes). But 12 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Never Enough Candy",
