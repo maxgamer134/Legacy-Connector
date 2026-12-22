@@ -8771,9 +8771,9 @@
    "version": "1.105.0",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-21",
-   "status": "fails",
-   "notes": "Automated check 0.6.0-nightly.1.5e75604: needs code from another mod or API that is not available or does not match: cc.tweaked.patch.framework.transform.RemapMethod.mcc$superMethodInsn(ILjava.lang.String;Ljava.lang.String;Ljava.lang.String;)V."
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1950 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "CC: Tweaked",
@@ -9747,9 +9747,9 @@
    "version": "2.2.1",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (99 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (99 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Classical Alchemy",
@@ -10372,9 +10372,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (148 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Listed by its coremod's mod container (no @Mod)."
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (148 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Listed by its coremod's mod container (no @Mod)."
   },
   {
    "name": "CodeChicken Lib",
@@ -15495,9 +15495,9 @@
    "version": "2.0.0",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (43 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (43 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "DonutAntiESP",
@@ -23640,9 +23640,9 @@
    "version": "1.1.0",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (160 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (160 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Grimoire of Gaia 3",
@@ -24802,9 +24802,9 @@
    "version": "1.0",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Horse Expert",
@@ -43585,9 +43585,9 @@
    "version": "1.3.6",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Purescale",

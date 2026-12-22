@@ -87150,314 +87150,7 @@
     "neoforge": "21.1.258",
     "shim": "4d351e532cc8"
    },
-   "mods": [
-    [
-     "Applied Energistics",
-     "rv.9.i",
-     "links",
-     ""
-    ],
-    [
-     "Auto Third Person",
-     "2.0.3",
-     "links",
-     ""
-    ],
-    [
-     "BC Builders",
-     "3.4.6.19",
-     "links",
-     ""
-    ],
-    [
-     "Binnie Core",
-     "1.5.0.6",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Block Helper",
-     "2.0.0-pre15",
-     "stubs",
-     "11 synthesized stub(s)"
-    ],
-    [
-     "BufferFix",
-     "1.0",
-     "links",
-     ""
-    ],
-    [
-     "CameraCraft",
-     "2.3",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "CC: Tweaked",
-     "1.105.0",
-     "links",
-     ""
-    ],
-    [
-     "CCTV",
-     "1.0",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Classic Utilities",
-     "2.2.1",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "ComputerCraft Turtles",
-     "1.5",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "CraftPresence",
-     "2.7.1",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Customizable Player Models",
-     "0.6.27a",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Dimensional Anchors",
-     "52.2.0",
-     "links",
-     ""
-    ],
-    [
-     "Dirt Tools and Armor",
-     "24.07.19",
-     "links",
-     ""
-    ],
-    [
-     "DonutAntiESP",
-     "2.0.0",
-     "links",
-     ""
-    ],
-    [
-     "Dragon Mounts Forge (WIP)",
-     "0.93",
-     "links",
-     ""
-    ],
-    [
-     "Drogtor",
-     "1.0",
-     "links",
-     ""
-    ],
-    [
-     "Entity Detector",
-     "1.2",
-     "links",
-     ""
-    ],
-    [
-     "ExtraButtons",
-     "1.4.7.0",
-     "links",
-     ""
-    ],
-    [
-     "Factorization Miscellaneous Nonsense",
-     "0.7.21",
-     "links",
-     "8 synthesized stub(s)"
-    ],
-    [
-     "Forestry for Minecraft",
-     "2.0.0.11",
-     "links",
-     ""
-    ],
-    [
-     "Grimoire of Gaia 2",
-     "1.1.0",
-     "links",
-     ""
-    ],
-    [
-     "Hopper",
-     "1.0",
-     "links",
-     ""
-    ],
-    [
-     "Immibis Core",
-     "52.4.6",
-     "links",
-     ""
-    ],
-    [
-     "Immibis's Microblocks (Check for incorrect installation)",
-     "52.1.2",
-     "links",
-     ""
-    ],
-    [
-     "Immibis's Peripherals",
-     "52.1.2",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "InfiniTubes",
-     "52.0.2",
-     "links",
-     ""
-    ],
-    [
-     "Legacy Custom Publish",
-     "1.0",
-     "links",
-     "8 synthesized stub(s)"
-    ],
-    [
-     "Legendary Item",
-     "24.10.09",
-     "links",
-     ""
-    ],
-    [
-     "Liquid XP",
-     "52.0.7",
-     "links",
-     ""
-    ],
-    [
-     "MiscPeripherals",
-     "3.1",
-     "links",
-     "3 synthesized stub(s)"
-    ],
-    [
-     "mod_SprintKey",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "MoreSwordMod",
-     "2.4.0",
-     "links",
-     ""
-    ],
-    [
-     "Mystcraft",
-     "0.10.1.00",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "OVM",
-     "0.6.1",
-     "links",
-     ""
-    ],
-    [
-     "PonySocks",
-     "0.3",
-     "links",
-     ""
-    ],
-    [
-     "RawInput Mod",
-     "1.0",
-     "links",
-     "3 synthesized stub(s)"
-    ],
-    [
-     "RedPower",
-     "2.0pr6",
-     "links",
-     ""
-    ],
-    [
-     "Resource Engineering",
-     "0.0.103",
-     "links",
-     ""
-    ],
-    [
-     "RP Compat",
-     "2.0pr6",
-     "links",
-     ""
-    ],
-    [
-     "RP Wiring",
-     "2.0pr6",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "RP World",
-     "2.0pr6",
-     "links",
-     "3 synthesized stub(s)"
-    ],
-    [
-     "rpcDrive",
-     "0.1.0",
-     "links",
-     ""
-    ],
-    [
-     "Sprintable",
-     "1.0.0",
-     "links",
-     ""
-    ],
-    [
-     "Sprinting Key",
-     "1.0",
-     "links",
-     ""
-    ],
-    [
-     "The Rings of Power",
-     "24.07.19",
-     "links",
-     ""
-    ],
-    [
-     "Tubestuff",
-     "52.3.2",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "UniLib",
-     "1.2.1",
-     "links",
-     ""
-    ],
-    [
-     "xCraft",
-     "2.1.0",
-     "links",
-     ""
-    ],
-    [
-     "XInput Mod",
-     "1.0",
-     "links",
-     ""
-    ]
-   ],
+   "mods": [],
    "assets": {
     "checked": 51,
     "modsWithLayerProblems": 0,
@@ -90585,6 +90278,366 @@
     "fixed": [],
     "regressedCount": 1,
     "fixedCount": 0
+   }
+  },
+  {
+   "mc": "1.4.7",
+   "date": "2026-12-22",
+   "version": "0.6.0-nightly.2.fd1384a",
+   "counts": {
+    "links": 49,
+    "soft": 0,
+    "stubs": 3,
+    "gap_shim": 0,
+    "gap_mod": 0,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "obsolete": 0,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.0-nightly.2.fd1384a",
+    "jars": 74,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "9d451f332302"
+   },
+   "mods": [
+    [
+     "Applied Energistics",
+     "rv.9.i",
+     "links",
+     ""
+    ],
+    [
+     "Auto Third Person",
+     "2.0.3",
+     "links",
+     ""
+    ],
+    [
+     "BC Builders",
+     "3.4.6.19",
+     "links",
+     ""
+    ],
+    [
+     "Binnie Core",
+     "1.5.0.6",
+     "stubs",
+     "88 synthesized stub(s)"
+    ],
+    [
+     "Block Helper",
+     "2.0.0-pre15",
+     "stubs",
+     "11 synthesized stub(s)"
+    ],
+    [
+     "BufferFix",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "CameraCraft",
+     "2.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "CC: Tweaked",
+     "1.105.0",
+     "links",
+     ""
+    ],
+    [
+     "CCTV",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Classic Utilities",
+     "2.2.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "CodeChicken Core",
+     "0.0.0-legacy",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "ComputerCraft Turtles",
+     "1.5",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "CraftPresence",
+     "2.7.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Customizable Player Models",
+     "0.6.28a",
+     "links",
+     ""
+    ],
+    [
+     "Dimensional Anchors",
+     "52.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Dirt Tools and Armor",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "DonutAntiESP",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Dragon Mounts Forge (WIP)",
+     "0.93",
+     "links",
+     ""
+    ],
+    [
+     "Drogtor",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Entity Detector",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "ExtraButtons",
+     "1.4.7.0",
+     "links",
+     ""
+    ],
+    [
+     "Factorization Miscellaneous Nonsense",
+     "0.7.21",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Grimoire of Gaia 2",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Hopper",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Immibis Core",
+     "52.4.6",
+     "links",
+     ""
+    ],
+    [
+     "Immibis's Microblocks (Check for incorrect installation)",
+     "52.1.2",
+     "links",
+     ""
+    ],
+    [
+     "Immibis's Peripherals",
+     "52.1.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "InfiniTubes",
+     "52.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Legacy Custom Publish",
+     "1.0",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "Legendary Item",
+     "24.10.09",
+     "links",
+     ""
+    ],
+    [
+     "Liquid XP",
+     "52.0.7",
+     "links",
+     ""
+    ],
+    [
+     "MiscPeripherals",
+     "3.1",
+     "stubs",
+     "17 synthesized stub(s)"
+    ],
+    [
+     "mod_SprintKey",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "MoreSwordMod",
+     "2.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Mystcraft",
+     "0.10.1.00",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "OVM",
+     "0.6.1",
+     "links",
+     ""
+    ],
+    [
+     "PonySocks",
+     "0.3",
+     "links",
+     ""
+    ],
+    [
+     "Purescale",
+     "1.3.6",
+     "links",
+     ""
+    ],
+    [
+     "RawInput Mod",
+     "1.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "RedPower",
+     "2.0pr6",
+     "links",
+     ""
+    ],
+    [
+     "Resource Engineering",
+     "0.0.103",
+     "links",
+     ""
+    ],
+    [
+     "RP Compat",
+     "2.0pr6",
+     "links",
+     ""
+    ],
+    [
+     "RP Wiring",
+     "2.0pr6",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "RP World",
+     "2.0pr6",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "rpcDrive",
+     "0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Sprintable",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Sprinting Key",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "The Rings of Power",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "Tubestuff",
+     "52.3.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "UniLib",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "xCraft",
+     "2.1.0",
+     "links",
+     ""
+    ],
+    [
+     "XInput Mod",
+     "1.0",
+     "links",
+     ""
+    ]
+   ],
+   "assets": {
+    "checked": 52,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "modrinth",
+   "vs": {
+    "date": "2026-12-21",
+    "version": "0.6.0-nightly.1.5e75604",
+    "regressed": [],
+    "fixed": [
+     [
+      "CC: Tweaked",
+      "gap_mod",
+      "links"
+     ]
+    ],
+    "regressedCount": 0,
+    "fixedCount": 1
    }
   },
   {
