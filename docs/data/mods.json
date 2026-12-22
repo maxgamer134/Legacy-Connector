@@ -446,6 +446,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (528 classes). But 11 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Actually Additions",
+   "version": "1.9.4-r45",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (480 classes). But 11 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Actually Unbreaking",
    "version": "1.12.2-0.5.2",
    "mc": "1.12.2",
@@ -552,6 +561,15 @@
    "name": "Additional Banners",
    "version": "1.3.0.23",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Additional Banners",
+   "version": "1.3.0.20",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -811,6 +829,15 @@
    "name": "Advanced Creative Tab 2",
    "version": "2.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: uses old Java or library code that no longer exists: com.google.gson.internal.LinkedTreeMap.<init>(Ljava.util.Comparator;)V."
+  },
+  {
+   "name": "Advanced Creative Tab 2",
+   "version": "2.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "fails",
@@ -2457,6 +2484,15 @@
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Apex Scaler",
+   "version": "1.8",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "ApexCore",
    "version": "1.10.0",
    "mc": "1.16.5",
@@ -3507,6 +3543,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "ASMC",
+   "version": "1.0.2",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "AsmodeusCore",
    "version": "1.0.5",
    "mc": "1.12.2",
@@ -3766,6 +3811,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (23 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Auto Ore Dictionary Converter",
+   "version": "1.9.4-1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (23 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Auto Play",
    "version": "1.0",
    "mc": "1.8.9",
@@ -3841,6 +3895,15 @@
    "name": "Auto Torch",
    "version": "1.12.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (521 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Auto Torch",
+   "version": "1.12.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -4048,6 +4111,15 @@
    "notes": "Automated check: translates offline and everything it uses exists (145 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Autoverse",
+   "version": "0.0.0-alpha.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (88 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "AutoWB",
    "version": "3.1",
    "mc": "1.8.9",
@@ -4192,6 +4264,15 @@
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/axes-are-weapons"
+  },
+  {
+   "name": "AzSpoof",
+   "version": "1.1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (14 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "AzureLib",
@@ -4433,6 +4514,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (9 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Bad Mobs",
+   "version": "1.2.0.16",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (9 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Bad Wither No Cookie! Reloaded",
    "version": "1.12.2-3.4.18",
    "mc": "1.12.2",
@@ -4486,6 +4576,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (49 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Baka Danmaku",
+   "version": "2.1.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (50 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Balanced Horse Armor Recipes",
@@ -4547,6 +4646,15 @@
    "name": "Balkon's WeaponMod: Legacy",
    "version": "1.26.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (116 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Balkon's WeaponMod: Legacy",
+   "version": "1.26.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -5944,6 +6052,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (39 classes). But 19 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Better Sprinting",
+   "version": "1.1.4b",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (39 classes). But 18 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Better Statistics Screen",
    "version": "2.2.2+1.19.2",
    "mc": "1.19.2",
@@ -6113,6 +6230,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Better Title Screen",
+   "version": "1.2c",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Better Trade Uses",
    "version": "1.0.0",
    "mc": "1.11.2",
@@ -6134,6 +6260,15 @@
    "name": "Better Trade Uses",
    "version": "1.0.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Better Trade Uses",
+   "version": "1.0.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -6859,6 +6994,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (563 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Biomes O' Plenty",
+   "version": "4.1.0.2066",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (557 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Blahaj",
    "version": "1.0",
    "mc": "1.7.10",
@@ -7131,6 +7275,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (854 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Resource check: 3 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. model bloodmagic:block/pillar_top.json names missing texture models/pillar_base_d; model bloodmagic:block/pillar_mid.json names missing texture models/pillar_mid_d."
+  },
+  {
+   "name": "Blood Magic: Alchemical Wizardry",
+   "version": "1.9.4-2.1.0-69",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (857 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Resource check: 3 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. model bloodmagic:block/pillar_top.json names missing texture models/pillar_base_d; model bloodmagic:block/pillar_mid.json names missing texture models/pillar_mid_d."
   },
   {
    "name": "Blood Magic: Alchemical Wizardry v1.3.3",
@@ -7523,6 +7676,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (96 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Bookshelf",
+   "version": "1.2.3.279",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (55 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Booze",
    "version": "1.6.4",
    "mc": "1.6.4",
@@ -7820,6 +7982,15 @@
    "name": "Bouncing Balls",
    "version": "2.0.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Bouncing Balls",
+   "version": "2.0.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -9294,6 +9465,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (52 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Chameleon",
+   "version": "1.10.2-2.3.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (52 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Champions",
    "version": "1.12.2-1.0.11.10",
    "mc": "1.12.2",
@@ -9342,6 +9522,15 @@
    "name": "ChaoticKarma",
    "version": "2.0.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (33 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "ChaoticKarma",
+   "version": "2.0.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -9644,6 +9833,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (54 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "ChickenChunks",
+   "version": "2.0.2.33",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (53 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Chimes",
    "version": "2.0.1",
    "mc": "1.20.1",
@@ -9840,6 +10038,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (143 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "ChocoCraft Plus",
+   "version": "4.5.10",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (143 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Chocolate Quest Repoured Mod",
    "version": "2.6.15B",
    "mc": "1.12.2",
@@ -9980,6 +10187,15 @@
    "name": "Chronos Backups",
    "version": "1.2.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1704 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Chronos Backups",
+   "version": "1.2.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -10654,6 +10870,15 @@
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (19 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Cobble Popper",
+   "version": "1.0.2",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (17 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "CobbleDollars",
    "version": "1.5.2+1.20.1",
    "mc": "1.20.1",
@@ -11259,6 +11484,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (24 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Combat Help",
+   "version": "1.0.3",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Comforts",
    "version": "1.4.1.3",
    "mc": "1.12.2",
@@ -11371,6 +11605,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (17 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Command Modification",
+   "version": "2.2.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Common Networking",
@@ -11616,6 +11859,15 @@
    "name": "ComputerCraft",
    "version": "1.80pr0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (565 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "ComputerCraft",
+   "version": "1.80pr0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -11990,6 +12242,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (33 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Control Panel Mod",
+   "version": "12v2",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (33 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Resource check: 8 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. blockstate controlpanel:unpowered_gauge_comparator.json names missing model comparator_lit_subtract; blockstate controlpanel:unpowered_gauge_comparator.json names missing model comparator_lit."
   },
   {
    "name": "CookedCarrots",
@@ -12383,6 +12644,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (73 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "CPSDisplay",
+   "version": "2.2.2",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (73 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Crabber's Delight",
    "version": "1.2.3",
    "mc": "1.20.1",
@@ -12453,6 +12723,15 @@
    "date": "2026-12-21",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (88 classes). But 20 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Craftable Creatures",
+   "version": "1.0.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (86 classes). But 15 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Craftable Gunpowder",
@@ -12706,6 +12985,15 @@
    "name": "CraftPresence",
    "version": "2.7.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (656 classes). 6 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "CraftPresence",
+   "version": "2.7.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -13720,6 +14008,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Creeper Confetti",
+   "version": "1.1.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Creeper Firework",
    "version": "1.2.0",
    "mc": "1.19.2",
@@ -13886,6 +14183,15 @@
    "name": "CrNOBr",
    "version": "0.0.2",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "CrNOBr",
+   "version": "0.0.2",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -14369,6 +14675,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Cushion Backport",
+   "version": "1.0.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Custom Crosshair Mod",
    "version": "1.3.0-forge",
    "mc": "1.8.9",
@@ -14426,6 +14741,15 @@
    "name": "Custom Cursor Mod",
    "version": "1.2.2",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Custom Cursor Mod",
+   "version": "1.2.2",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -14556,6 +14880,15 @@
    "name": "Custom Window Title",
    "version": "1.0.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Custom Window Title",
+   "version": "1.0.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -14743,6 +15076,15 @@
    "name": "CustomizedLore",
    "version": "3.0.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "CustomizedLore",
+   "version": "3.0.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -15130,6 +15472,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (109 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Dark Utilities",
+   "version": "1.1.3.67",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (71 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Darkerer",
@@ -15569,6 +15920,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: declares a mod that was not installed: eleccore. Everything else it uses links; the mod may still work without it."
   },
   {
+   "name": "DeepResonance",
+   "version": "1.2.0beta35",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: declares a mod that was not installed: ElecCore. Everything else it uses links; the mod may still work without it."
+  },
+  {
    "name": "Default Configs",
    "version": "1.3.0",
    "mc": "1.7.10",
@@ -15599,6 +15959,15 @@
    "name": "DefaultSkin",
    "version": "2.0.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "DefaultSkin",
+   "version": "2.0.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -16025,6 +16394,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Dirt Tools and Armor",
+   "version": "24.07.19",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "DisableBurningAnimation",
    "version": "1.1",
    "mc": "1.8.9",
@@ -16303,6 +16681,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (46 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "DonutAntiESP",
+   "version": "2.0.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (46 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Doomlike Dungeons",
    "version": "1.14.17",
    "mc": "1.12.2",
@@ -16555,6 +16942,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (84 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Dragon Mounts",
+   "version": "r46-1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (84 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Dragon Mounts Forge (WIP)",
    "version": "0.93",
    "mc": "1.4.7",
@@ -16639,6 +17035,15 @@
    "name": "Drama Generator: Ruby Edition Splash",
    "version": "2.0.2",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Drama Generator: Ruby Edition Splash",
+   "version": "2.0.2",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -17471,6 +17876,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (3668 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "e4mc Retro",
+   "version": "1.1.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (3668 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Ears",
    "version": "1.4.7",
    "mc": "1.7.10",
@@ -17510,6 +17924,15 @@
    "name": "Ears",
    "version": "2.2.1-c",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (248 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Ears",
+   "version": "2.2.1-c",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -17701,6 +18124,15 @@
    "name": "EasyLAN",
    "version": "1.6",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (58 classes). 5 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "EasyLAN",
+   "version": "1.6",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -18116,6 +18548,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Elytra Flight Toggle",
+   "version": "1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Elytra Mining",
    "version": "1.2.0",
    "mc": "1.7.10",
@@ -18414,6 +18855,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (40 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Enchanting Plus",
+   "version": "4.1.0.98",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (34 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Enchantment Descriptions",
    "version": "1.1.20",
    "mc": "1.12.2",
@@ -18485,6 +18935,15 @@
    "name": "Enchantment Descriptions",
    "version": "1.0.0.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Enchantment Descriptions",
+   "version": "1.0.0.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -18933,6 +19392,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (490 classes). But 18 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Ender Utilities",
+   "version": "0.6.5",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (325 classes). But 19 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Ender Zoo",
    "version": "1.3.3",
    "mc": "1.7.10",
@@ -19164,6 +19632,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (70 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "EnderStorage",
+   "version": "2.0.3.62",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (61 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "EnderTanks",
@@ -19599,6 +20076,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Environmental Creepers",
+   "version": "1.1.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Environmental Tech",
    "version": "1.10.2-0.10.6b",
    "mc": "1.10.2",
@@ -19606,6 +20092,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (224 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Environmental Tech",
+   "version": "1.9.4-0.9.6d",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (173 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Epic Death Screen",
@@ -20535,6 +21030,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (6 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Extra Player Renderer",
+   "version": "1.0.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (6 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Extra Recipe",
    "version": "4.0.3-7",
    "mc": "1.17.1",
@@ -20733,6 +21237,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (302 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Extreme Reactors",
+   "version": "0.4.5.13",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (296 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Extreme Sound Muffler",
@@ -22320,6 +22833,15 @@
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (14 classes). 6 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "forever",
+   "version": "1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "ForeverLoveSword",
    "version": "1.0",
    "mc": "1.6.4",
@@ -22846,6 +23368,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "FramePacer",
+   "version": "1.2.2",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Framework",
    "version": "0.7.15",
    "mc": "1.20.1",
@@ -23038,6 +23569,15 @@
    "name": "Friendly Fire",
    "version": "1.3.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Friendly Fire",
+   "version": "1.2.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -23794,6 +24334,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (44 classes). 7 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Gear Swapper",
+   "version": "1.2.6",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (44 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "GeckoLib",
@@ -24681,6 +25230,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (293 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Great Scrollable Tooltips",
+   "version": "1.4.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (177 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Greg Caves",
    "version": "1.3",
    "mc": "1.7.10",
@@ -25191,6 +25749,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (96 classes). 6 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Guide-API",
+   "version": "@VERSION@",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (94 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "GuideME",
@@ -26043,6 +26610,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Horse Info",
+   "version": "1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Horse Stonks",
    "version": "1.0.1",
    "mc": "1.17.1",
@@ -26257,6 +26833,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (24 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Hunger Strike",
+   "version": "1.0.7",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (24 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "HunterIllager",
    "version": "1.2",
    "mc": "1.12.2",
@@ -26428,6 +27013,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (51 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "I Can See Everything",
+   "version": "1.1.0.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (46 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "I Will Find You",
@@ -27005,6 +27599,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (208 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Immersive Craft",
+   "version": "1.1.7",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (141 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Immersive Engineering",
    "version": "0.12-98",
    "mc": "1.12.2",
@@ -27574,6 +28177,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (92 classes). 7 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Resource check: 17 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. blockstate imc:block_double_hardened_clay_slab_9.json names missing model hardened_clay_cyan; blockstate imc:block_double_hardened_clay_slab_8.json names missing model hardened_clay_silver."
   },
   {
+   "name": "Improving Minecraft",
+   "version": "1.11.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (92 classes). 7 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Resource check: 19 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. model imc:item/item_mob_spawner.json has missing parent block/mob_spawner_cage; blockstate imc:block_double_hay_slab.json names missing model hay."
+  },
+  {
    "name": "imsbridge",
    "version": "0.0.0-legacy",
    "mc": "1.8.9",
@@ -28106,6 +28718,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (13 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Infinity Water Bucket",
+   "version": "2.0.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (13 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Infinity with Mending",
    "version": "1.0.0",
    "mc": "1.12.2",
@@ -28271,6 +28892,15 @@
    "name": "InputMethodBlocker",
    "version": "1.5.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (6 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "InputMethodBlocker",
+   "version": "1.5.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -29142,6 +29772,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (20 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Item Scroller",
+   "version": "0.12.0-dev.20170317.003358",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (20 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Item Stages",
    "version": "2.0.51",
    "mc": "1.12.2",
@@ -29163,6 +29802,15 @@
    "name": "Item Transform Helper",
    "version": "1.10.2b",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (25 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Item Transform Helper",
+   "version": "1.9.4a",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -29936,6 +30584,15 @@
    "name": "JUST SHOW ME MY MAP!",
    "version": "1.1.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (4 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "JUST SHOW ME MY MAP!",
+   "version": "1.1.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -30846,6 +31503,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (9 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Legendary Item",
+   "version": "24.10.09",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Legendary Tooltips",
    "version": "1.1.9",
    "mc": "1.12.2",
@@ -31014,6 +31680,15 @@
    "name": "Let's Encrypt Craft",
    "version": "@VERSION@",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Let's Encrypt Craft",
+   "version": "@VERSION@",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -31453,6 +32128,15 @@
    "name": "Loading Progress Bar",
    "version": "1.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Loading Progress Bar",
+   "version": "1.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -31959,6 +32643,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (110 classes). But 10 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "LoTAS",
+   "version": "2.1.3",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (110 classes). But 10 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "LOTR Kings Addon",
    "version": "1.4.1W-serveronly",
    "mc": "1.7.10",
@@ -32235,6 +32928,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Lycanites Arctic Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
+  },
+  {
    "name": "Lycanites Demon Mobs",
    "version": "1.13.0.5 - MC 1.7.10",
    "mc": "1.7.10",
@@ -32269,6 +32971,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Lycanites Demon Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
   },
   {
    "name": "Lycanites Desert Mobs",
@@ -32307,6 +33018,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Lycanites Desert Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
+  },
+  {
    "name": "Lycanites Forest Mobs",
    "version": "1.13.0.5 - MC 1.7.10",
    "mc": "1.7.10",
@@ -32343,6 +33063,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Lycanites Forest Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
+  },
+  {
    "name": "Lycanites Freshwater Mobs",
    "version": "1.13.0.5 - MC 1.7.10",
    "mc": "1.7.10",
@@ -32368,6 +33097,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Lycanites Freshwater Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
   },
   {
    "name": "Lycanites Inferno Mobs",
@@ -32406,6 +33144,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Lycanites Inferno Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
+  },
+  {
    "name": "Lycanites Jungle Mobs",
    "version": "1.13.0.5 - MC 1.7.10",
    "mc": "1.7.10",
@@ -32440,6 +33187,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Lycanites Jungle Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
   },
   {
    "name": "Lycanites Mobs",
@@ -32478,6 +33234,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Lycanites Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
+  },
+  {
    "name": "Lycanites Mountain Mobs",
    "version": "1.13.0.5 - MC 1.7.10",
    "mc": "1.7.10",
@@ -32512,6 +33277,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Lycanites Mountain Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
   },
   {
    "name": "Lycanites Plains Mobs",
@@ -32550,6 +33324,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Lycanites Plains Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
+  },
+  {
    "name": "Lycanites Saltwater Mobs",
    "version": "1.13.0.5 - MC 1.7.10",
    "mc": "1.7.10",
@@ -32586,6 +33369,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Lycanites Saltwater Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
+  },
+  {
    "name": "Lycanites Shadow Mobs",
    "version": "1.13.0.5 - MC 1.7.10",
    "mc": "1.7.10",
@@ -32611,6 +33403,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Lycanites Shadow Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
   },
   {
    "name": "Lycanites Swamp Mobs",
@@ -32647,6 +33448,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (777 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Lycanites Swamp Mobs",
+   "version": "1.14.3.3 - MC 1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs Minecraft or Forge features the layer does not have yet: legacyconnector.v1_12_2.net.minecraft.pathfinding.WalkNodeProcessor.getPathNodeType(Llegacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;III)Llegacyconnector.v1_12_2.net.minecraft.pathfinding.PathNodeType; (static.instance mismatch)."
   },
   {
    "name": "m2paxel",
@@ -33929,6 +34739,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (101 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "MattDahEpic Core",
+   "version": "1.9.4-1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (95 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Matter Manipulator",
@@ -36132,6 +36951,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "MinecraftCapes",
+   "version": "1.1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "MineFactory",
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
@@ -36285,6 +37113,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (76 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "MineLights",
+   "version": "2.4.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (76 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "MineMenu",
    "version": "1.2.0",
    "mc": "1.7.10",
@@ -36423,6 +37260,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1037 classes). But 20 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "MineTogether",
+   "version": "unspecified",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (737 classes). But 16 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "MineTogetherServer",
    "version": "2.4.7",
    "mc": "1.12.2",
@@ -36448,6 +37294,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1037 classes). But 20 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "MineTogetherServer",
+   "version": "unspecified",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (737 classes). But 16 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "MineTraps",
@@ -36516,6 +37371,15 @@
    "name": "Mini HUD",
    "version": "0.10.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Mini HUD",
+   "version": "0.4.2",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -36642,6 +37506,15 @@
    "name": "MixinConBooter",
    "version": "1.3",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: uses old Java or library code that no longer exists: org.spongepowered.asm.launch.platform.MixinPlatformManager.addContainer(Lorg.spongepowered.asm.launch.platform.container.IContainerHandle;)Lorg.spongepowered.asm.launch.platform.MixinContainer;."
+  },
+  {
+   "name": "MixinConBooter",
+   "version": "1.3",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "fails",
@@ -36978,6 +37851,15 @@
    "name": "Mob Health Bar",
    "version": "1.1.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (90 classes). 6 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Mob Health Bar",
+   "version": "1.1.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -39245,6 +40127,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (107 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Much More Spiders V2",
+   "version": "0.7",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (107 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "muchmorechickens",
    "version": "1.5",
    "mc": "1.11.2",
@@ -39342,6 +40233,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (28 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Multishot",
+   "version": "3.1.5",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (25 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "MultithreadedChunkLoading",
@@ -40180,6 +41080,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Neat",
+   "version": "GRADLE:VERSION-GRADLE:BUILD",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Necronomicon",
    "version": "1.6.0",
    "mc": "1.20.1",
@@ -40236,6 +41145,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (252 classes). But 46 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "nei",
+   "version": "0.0.0-legacy",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (248 classes). But 24 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "NEI Addons",
@@ -40430,6 +41348,15 @@
    "name": "Nekorelay",
    "version": "0.0.24",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Nekorelay",
+   "version": "0.0.24",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -40934,6 +41861,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Night Vision",
+   "version": "1.0.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Nilcord",
    "version": "2.4.2.2+1.7.10+forge",
    "mc": "1.7.10",
@@ -41062,6 +41998,15 @@
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (19 classes). 6 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "No Chunk Unload",
+   "version": "1.2.1-1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (17 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "No Crop Trample",
    "version": "1",
    "mc": "1.17.1",
@@ -41093,6 +42038,15 @@
    "name": "No Double Eat",
    "version": "1.0.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Double Eat",
+   "version": "1.0.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -41560,6 +42514,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (69 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Not Enough Pets",
+   "version": "2.4.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (69 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Not Enough Resources",
    "version": "0.1.0.ManuallyBuilt",
    "mc": "1.7.10",
@@ -41612,6 +42575,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (71 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Not Enough Wands",
+   "version": "1.3.5",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (63 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Not Enough Zombies",
@@ -42279,6 +43251,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Omni",
+   "version": "1.2-OVERHAUL",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Omniconfig",
    "version": "1.0.1",
    "mc": "1.7.10",
@@ -42400,6 +43381,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "OnlyZoom",
+   "version": "1.2.3",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "OofMod",
    "version": "4.2.0",
    "mc": "1.8.9",
@@ -42430,6 +43420,15 @@
    "name": "Open Auth Mod",
    "version": "2.1.3",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Open Auth Mod",
+   "version": "2.1.3",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -42697,6 +43696,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Options Enforcer",
+   "version": "1.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Orbital Strike Cannon | DataPack | Mod | Plugin",
    "version": "1-V6.3",
    "mc": "1.17.1",
@@ -42743,6 +43751,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Ore Control",
+   "version": "0.3.2",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Ore Tweaker",
    "version": "1.0.2",
    "mc": "1.7.10",
@@ -42782,6 +43799,15 @@
    "name": "Ore Tweaker",
    "version": "1.0.2-1.10.2",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (9 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Ore Tweaker",
+   "version": "1.0.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -42838,6 +43864,15 @@
    "name": "OreDictDumper",
    "version": "3.3.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "OreDictDumper",
+   "version": "3.3.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -42919,6 +43954,15 @@
    "name": "Organizer",
    "version": "2.0.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Organizer",
+   "version": "2.0.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -43183,6 +44227,15 @@
    "name": "Painted Biomes",
    "version": "0.5.4",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (17 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Painted Biomes",
+   "version": "0.5.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -43548,6 +44601,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (10 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Passthrough Signs",
+   "version": "1.0.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "PatataAtomikaMod",
    "version": "1.0.0",
    "mc": "1.10.2",
@@ -43747,6 +44809,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Pebbles Begone",
+   "version": "1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Pehkui",
    "version": "3.8.2+1.17.1-forge",
    "mc": "1.17.1",
@@ -43831,6 +44902,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (6 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Perspective Mod Redux",
+   "version": "0.0.5",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (6 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Pet Transfer",
    "version": "1.17.1",
    "mc": "1.17.1",
@@ -43874,6 +44954,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (423 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Pets Mod",
+   "version": "0.7.9",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (415 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Phosphor Crash Fix",
@@ -44120,6 +45209,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Ping!",
+   "version": "3.0.9",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "PingDisplay",
    "version": "0.1",
    "mc": "1.7.10",
@@ -44195,6 +45293,15 @@
    "name": "PipeBlocker",
    "version": "1.2.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "PipeBlocker",
+   "version": "1.2.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -45835,6 +46942,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (20 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "PureScale Normal",
+   "version": "1.4.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (20 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Puzzles Lib",
    "version": "8.1.36",
    "mc": "1.20.1",
@@ -45906,6 +47022,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "PvPTime",
+   "version": "1.0.9",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Pylons",
@@ -46001,6 +47126,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: declares a mod that was not installed: AutoRegLib. Everything else it uses links; the mod may still work without it. Resource check: 3 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. blockstate quark:trapdoor_birch.json names missing model trapdoor_open; blockstate quark:trapdoor_birch.json names missing model trapdoor_top."
+  },
+  {
+   "name": "Quark",
+   "version": "beta-29",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (336 classes). The game was not started: this only shows the jar translates, not that it works. Resource check: 3 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. blockstate quark:trapdoor_birch.json names missing model trapdoor_open; blockstate quark:trapdoor_birch.json names missing model trapdoor_top."
   },
   {
    "name": "Quark Oddities",
@@ -46457,6 +47591,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Raw Input - Blessed Edition",
+   "version": "1.6.2",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Raw Ores Processing",
    "version": "1.6",
    "mc": "1.17.1",
@@ -46861,6 +48004,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (798 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Reborn Core",
+   "version": "2.6.2.15",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (309 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "reborncore-MCMultiPart",
    "version": "2.16.1.115",
    "mc": "1.11.2",
@@ -46877,6 +48029,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (798 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "reborncore-MCMultiPart",
+   "version": "2.6.2.15",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (309 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "RebornStorage",
@@ -47072,6 +48233,15 @@
    "name": "Red Core",
    "version": "0.7.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (78 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Red Core",
+   "version": "0.7.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -47340,6 +48510,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: declares a mod that was not installed: mcmultipart. Everything else it uses links; the mod may still work without it."
   },
   {
+   "name": "Refined Storage",
+   "version": "0.7.19",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (262 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Refined Storage Addons",
    "version": "0.4.5",
    "mc": "1.12.2",
@@ -47439,6 +48618,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (39 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Reflex AntiLag",
+   "version": "2.1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (39 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Reforged",
    "version": "0.7.4",
    "mc": "1.8.9",
@@ -47446,6 +48634,15 @@
    "date": "2026-12-21",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (84 classes). But 32 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Reforged",
+   "version": "0.7.9",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (102 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Regions Unexplored",
@@ -47740,6 +48937,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7472 classes). But 42 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Replay Mod",
+   "version": "1.9.4-2.6.24",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7472 classes). But 43 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "ReplayWho",
    "version": "1.0",
    "mc": "1.8.9",
@@ -47933,6 +49139,15 @@
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (16 classes). But 11 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Resource Pack Organizer",
+   "version": "1.0.3",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (16 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "ResourceCounter",
    "version": "1.0.0",
    "mc": "1.8.9",
@@ -48036,6 +49251,15 @@
    "date": "2026-12-21",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (10 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "RessourcePackCommand",
+   "version": "1.0.0-1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (10 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Retraining",
@@ -48145,6 +49369,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (991 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "RFTools",
+   "version": "5.07b",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (811 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "RFTools Control",
    "version": "2.0.2",
    "mc": "1.12.2",
@@ -48215,6 +49448,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (326 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "RFTools Dimensions",
+   "version": "4.30beta46",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (288 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "RFToolsBase",
@@ -48486,6 +49728,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (34 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Rocket Squids",
+   "version": "1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (34 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Roguelike Dungeons",
    "version": "1.6.6-GTNH",
    "mc": "1.7.10",
@@ -48739,6 +49990,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (27 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "RS Polymorph",
+   "version": "1.3.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (29 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "RSInfinityBooster",
@@ -49556,6 +50816,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (316 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "SecurityCraft",
+   "version": "v1.8.12",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (314 classes). The game was not started: this only shows the jar translates, not that it works. Resource check: 1 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. model securitycraft:item/secret_sign_item.json names missing texture item/sign."
+  },
+  {
    "name": "SecurityCraft v1.10.1",
    "version": "",
    "mc": "1.12.2",
@@ -49604,6 +50873,15 @@
    "name": "SeedCopy",
    "version": "3.0.6",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "SeedCopy",
+   "version": "3.0.6",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -49785,6 +51063,15 @@
    "name": "serverflared",
    "version": "0.0.0-legacy",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (1337 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "serverflared",
+   "version": "0.0.0-legacy",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -50085,6 +51372,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Shoulder Surfing",
+   "version": "2.9.6",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "ShowMeMyDPS",
    "version": "1.6-SNAPSHOT",
    "mc": "1.12.2",
@@ -50321,6 +51617,15 @@
    "nativeUrl": "https://modrinth.com/mod/day-counter"
   },
   {
+   "name": "Simple Generators",
+   "version": "1.9.4-0.6.2a",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (37 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Simple Magnets",
    "version": "1.1.12",
    "mc": "1.12.2",
@@ -50385,6 +51690,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (54 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Simple Quarry",
+   "version": "1.9.4_1.0.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (68 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Simple Recycling",
@@ -50701,6 +52015,15 @@
    "name": "Simpler keybinds",
    "version": "1.0.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Simpler keybinds",
+   "version": "1.0.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -51674,6 +52997,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (71 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Solar Flux Reborn",
+   "version": "1.9.4_0.7b",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (80 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Solar Village",
    "version": "1.2.0.27",
    "mc": "1.11.2",
@@ -51686,6 +53018,15 @@
    "name": "Solar Village",
    "version": "1.2.0.27",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Solar Village",
+   "version": "1.1.0.15",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -52318,6 +53659,15 @@
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (93 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/species"
+  },
+  {
+   "name": "SpectatorBoost",
+   "version": "1.0.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Spectrite Mod",
@@ -53124,6 +54474,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (248 classes). 5 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Storage Drawers",
+   "version": "1.10.2-3.7.10",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (249 classes). 5 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Storage Drawers Extras",
    "version": "@VERSION@",
    "mc": "1.12.2",
@@ -53412,6 +54771,15 @@
    "name": "Subterranean Waters",
    "version": "1.10.2-1.4.5",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Subterranean Waters",
+   "version": "1.9.4-1.4.5",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -54132,6 +55500,15 @@
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (494 classes). But 50 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works. Resource check: 5 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. model techreborn:block/iron_fence_nsew.json has missing parent block/fence_nsew; model techreborn:block/iron_fence_nse.json has missing parent block/fence_nse."
   },
   {
+   "name": "Tech Reborn",
+   "version": "2.1.19.241",
+   "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (565 classes). But 16 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Tech Reborn Mod Compatibility",
    "version": "1.0.0",
    "mc": "1.12.2",
@@ -54151,12 +55528,12 @@
   },
   {
    "name": "Tech Reborn",
-   "version": "2.1.19.241",
-   "mc": "1.10.2",
+   "version": "1.4.0.38",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (565 classes). But 16 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (553 classes). But 23 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "TecTech - Tec Technology!",
@@ -54216,6 +55593,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs code from another mod or API that is not available or does not match: com.mattdahepic.mdecore.helpers.PlayerHelper.getPlayerPosAsIntegerArray(Llegacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;)[I, com.mattdahepic.mdecore.helpers.TeleportHelper.transferPlayerToDimension(Llegacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP;ILlegacyconnector_synth.v1_12_2.net.minecraft.server.management.ServerConfigurationManager;)V."
   },
   {
+   "name": "TelePacks",
+   "version": "1.9.4-1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: needs code from another mod or API that is not available or does not match: com.mattdahepic.mdecore.helpers.PlayerHelper.getPlayerPosAsIntegerArray(Llegacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;)[I, com.mattdahepic.mdecore.helpers.TeleportHelper.transferPlayerToDimension(Llegacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP;ILlegacyconnector_synth.v1_12_2.net.minecraft.server.management.ServerConfigurationManager;)V."
+  },
+  {
    "name": "Teletubbies",
    "version": "0.5.4",
    "mc": "1.7.10",
@@ -54237,6 +55623,15 @@
    "name": "Teletubbies",
    "version": "2.0.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (87 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Teletubbies",
+   "version": "2.0.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -54286,6 +55681,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (67 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Tell Me",
+   "version": "0.3.0-pre.3",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (29 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Telomerase Addon",
@@ -54509,6 +55913,15 @@
    "name": "TESLA",
    "version": "1.2.1.50",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "TESLA",
+   "version": "1.2.1.49",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -55473,6 +56886,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (12 classes). 5 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "The Rings of Power",
+   "version": "24.07.19",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (14 classes). 5 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "The Spice of Life - Carrot Edition",
    "version": "2.2.3-carrot",
    "mc": "1.7.10",
@@ -56227,6 +57649,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: declares a mod that was not installed: mantle, tconstruct. Everything else it uses links; the mod may still work without it."
   },
   {
+   "name": "Tinkers' Addons",
+   "version": "1.0.2",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: declares a mod that was not installed: mantle, tconstruct. Everything else it uses links; the mod may still work without it."
+  },
+  {
    "name": "Tinkers' Complement",
    "version": "1.12.2-0.4.3",
    "mc": "1.12.2",
@@ -56624,6 +58055,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "TNTimer",
+   "version": "3.0.1",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "TNTUtils",
    "version": "1.2.4",
    "mc": "1.12.2",
@@ -56795,6 +58235,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (224 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Too Many Chickens Mod",
+   "version": "1.6",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (224 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Too Many Items",
    "version": "2011-07-01",
    "mc": "b1.7.3",
@@ -56921,6 +58370,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Tooltip Creator",
+   "version": "TooltipCreator-1.9.4-1.1.8.6",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "TooMuchLoot",
@@ -57109,6 +58567,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (184 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Tough As Nails",
+   "version": "1.1.1.66",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (184 classes). The game was not started: this only shows the jar translates, not that it works. Resource check: 2 model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. blockstate toughasnails:torch_new.json names missing model normal_torch_wall; blockstate toughasnails:torch_new.json names missing model normal_torch."
   },
   {
    "name": "Toughness bar",
@@ -57405,6 +58872,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Transformable Items",
+   "version": "1.2",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Translocator",
    "version": "1.3.1",
    "mc": "1.7.10",
@@ -57448,6 +58924,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (38 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Translocator",
+   "version": "2.0.1.24",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (34 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Translocators",
@@ -58140,6 +59625,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (6 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Uncrafted Mod",
+   "version": "2.2.0a",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Uncrafting Table",
    "version": "1.3.0",
    "mc": "1.17.1",
@@ -58226,6 +59720,15 @@
    "name": "Underp Hangables",
    "version": "1.0.2",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Underp Hangables",
+   "version": "1.0.2",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -58343,6 +59846,15 @@
    "name": "UniLib",
    "version": "1.2.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (855 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "UniLib",
+   "version": "1.2.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -58789,6 +60301,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (34 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "UsefulFood",
+   "version": "1.5.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (34 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Username Highlight",
    "version": "1.0",
    "mc": "1.8.9",
@@ -58882,6 +60403,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (42 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "V-Tweaks",
+   "version": "1.4.9",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (37 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Valhelsia Core",
    "version": "1.1.2",
    "mc": "1.20.1",
@@ -58917,6 +60447,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (173 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Valkyrie Lib",
+   "version": "1.9.4-0.9.14",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (143 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Valkyrien Skies 2",
@@ -59327,6 +60866,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (642 classes). But 13 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Village Names",
+   "version": "4.4.13",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (640 classes). But 13 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Village Spawn Point",
    "version": "4.1",
    "mc": "1.18.2",
@@ -59512,6 +61060,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (47 classes). But 25 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Visbarrier",
+   "version": "2.1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (47 classes). But 25 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Visible Barriers",
    "version": "1.1.1",
    "mc": "1.11.2",
@@ -59533,6 +61090,15 @@
    "name": "Visible Barriers",
    "version": "1.1.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Visible Barriers",
+   "version": "1.1.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -59634,6 +61200,15 @@
    "name": "Void Fog",
    "version": "1.0.2",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Void Fog",
+   "version": "1.0.2",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -60320,6 +61895,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (51 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "What Are We Looking At",
+   "version": "2.3.0.202",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (46 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "When Dungeons Arise",
    "version": "2.1.58-1.20.x",
    "mc": "1.20.1",
@@ -60699,6 +62283,15 @@
    "notes": "Automated check 0.6.0-nightly.1.5e75604: translates offline and everything it uses exists (318 classes). But 28 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "World Downloader",
+   "version": "1.0.0-1.9.4",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (297 classes). But 16 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "World No Particles",
    "version": "1.0.0",
    "mc": "1.8.9",
@@ -60765,6 +62358,15 @@
    "name": "World Stripper",
    "version": "1.5.1-1.10.2",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "World Stripper",
+   "version": "1.5.1-1.9.4",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -61228,6 +62830,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "xCraft",
+   "version": "2.1.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "XD's Library",
    "version": "7.4.1-forge-1.7.10",
    "mc": "1.7.10",
@@ -61536,6 +63147,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (87 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Yarr Cute Mob Models - Remake",
+   "version": "1.0.12",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (87 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "YDMs Weaponmaster",
    "version": "4.2.3",
    "mc": "1.17.1",
@@ -61629,6 +63249,15 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (101 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "YDMs Weaponmaster",
+   "version": "4.2.3",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (103 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "YedelMod",
@@ -61727,6 +63356,15 @@
    "name": "Yeth's TPA",
    "version": "1.0.1",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (15 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Yeth's TPA",
+   "version": "1.0.1",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
@@ -62165,6 +63803,15 @@
    "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (185 classes). But 13 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Zero CORE",
+   "version": "1.9.4-0.0.8.0",
+   "mc": "1.9.4",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (321 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Zero CORE 2",
    "version": "1.20.1-2.1.47",
    "mc": "1.20.1",
@@ -62446,6 +64093,15 @@
    "name": "�4Name Pain",
    "version": "1.5.0",
    "mc": "1.10.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.0-nightly.2.fd1384a: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "�4Name Pain",
+   "version": "1.5.0",
+   "mc": "1.9.4",
    "source": "probe",
    "date": "2026-12-22",
    "status": "loads",
