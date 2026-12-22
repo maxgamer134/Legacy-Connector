@@ -1,6 +1,2031 @@
 {
  "runs": [
   {
+   "mc": "1.10.2",
+   "date": "2026-12-22",
+   "version": "0.6.0-nightly.2.fd1384a",
+   "counts": {
+    "links": 272,
+    "soft": 0,
+    "stubs": 27,
+    "gap_shim": 0,
+    "gap_mod": 1,
+    "gap_lib": 4,
+    "gap_version": 0,
+    "obsolete": 10,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.0-nightly.2.fd1384a",
+    "jars": 389,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "9d451f332302"
+   },
+   "mods": [
+    [
+     "Actually Additions",
+     "1.10.2-r105",
+     "stubs",
+     "11 synthesized stub(s)"
+    ],
+    [
+     "Additional Banners",
+     "1.3.0.23",
+     "links",
+     ""
+    ],
+    [
+     "AdvanceBase",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Advanced Creative Tab 2",
+     "2.1",
+     "gap_lib",
+     "com.google.gson.internal.LinkedTreeMap.<init>(Ljava.util.Comparator;)V"
+    ],
+    [
+     "AI Improvements",
+     "0.0.1.4",
+     "links",
+     ""
+    ],
+    [
+     "Allomancy",
+     "2.2.1",
+     "links",
+     ""
+    ],
+    [
+     "ApocalypseDimension",
+     "1.2.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "AppleSkin",
+     "1.0.14",
+     "links",
+     ""
+    ],
+    [
+     "Aqua Munda",
+     "0.2.2beta",
+     "links",
+     "1 synthesized stub(s)",
+     0,
+     2,
+     []
+    ],
+    [
+     "Archive World Downloader",
+     "1.4.0+1.10.2",
+     "stubs",
+     "44 synthesized stub(s)"
+    ],
+    [
+     "ASMC",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Aurora",
+     "1.02-1.10.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Auto Ore Dictionary Converter",
+     "1.10.2-1.1.2",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Auto Torch",
+     "1.12.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "B.A.S.E",
+     "1.10.2-1.5.0",
+     "links",
+     "3 synthesized stub(s)",
+     0,
+     1,
+     []
+    ],
+    [
+     "Backslash Invite",
+     "1.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Bad Mobs",
+     "1.2.0.18",
+     "links",
+     ""
+    ],
+    [
+     "Baka Danmaku",
+     "2.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Balkon's WeaponMod: Legacy",
+     "1.26.0",
+     "links",
+     ""
+    ],
+    [
+     "Baubles Stuff",
+     "3.0.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Better Builder's Wands",
+     "0.11.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Better Command",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Better Gamemode",
+     "1.4.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Better Sprinting",
+     "1.1.7",
+     "stubs",
+     "19 synthesized stub(s)"
+    ],
+    [
+     "Better Than Mending",
+     "@VERSION@",
+     "links",
+     ""
+    ],
+    [
+     "Better Title Screen",
+     "1.2e",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Better Trade Uses",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "BetterBeacon",
+     "1.0.0",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Biomes O' Plenty",
+     "5.0.0.2290",
+     "links",
+     "3 synthesized stub(s)",
+     0,
+     8,
+     []
+    ],
+    [
+     "Blood Magic: Alchemical Wizardry",
+     "1.10.2-2.1.11-80",
+     "links",
+     "4 synthesized stub(s)",
+     3,
+     8,
+     [
+      "[layer] model bloodmagic:block/pillar_top.json names missing texture models/pillar_base_d",
+      "[layer] model bloodmagic:block/pillar_mid.json names missing texture models/pillar_mid_d"
+     ]
+    ],
+    [
+     "Bonfires",
+     "1.0.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Bookshelf",
+     "1.4.4.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Botania",
+     "r1.9-341",
+     "stubs",
+     "19 synthesized stub(s)"
+    ],
+    [
+     "Bouncing Balls",
+     "2.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Brandon's Core",
+     "2.1.14",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Buttons",
+     "1.10.2-0.0.3-3",
+     "links",
+     ""
+    ],
+    [
+     "Carbon Config Library",
+     "1.1.3",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Ceramics",
+     "1.10.2-1.1.6b",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "Chameleon",
+     "1.10.2-2.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Chance Cubes",
+     "1.10.2-3.1.1.221",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "ChaoticKarma",
+     "2.0.1",
+     "links",
+     ""
+    ],
+    [
+     "ChickenChunks",
+     "2.2.0.52",
+     "links",
+     ""
+    ],
+    [
+     "ChocoCraft Plus",
+     "4.5.10",
+     "links",
+     "3 synthesized stub(s)",
+     0,
+     2,
+     []
+    ],
+    [
+     "Chronos Backups",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Classic Oceans",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Clumps",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "CodeChicken Core",
+     "2.4.1.102",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "CodeChicken Lib",
+     "2.5.9.320",
+     "links",
+     "9 synthesized stub(s)"
+    ],
+    [
+     "com/wzz/forever",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Combat Help",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Command Modification",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "compatlayer",
+     "0.3.1",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "ComputerCraft",
+     "1.80pr0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Conquest Reforged",
+     "2.1.7",
+     "links",
+     "4 synthesized stub(s)",
+     8,
+     871,
+     [
+      "[layer] model conquest:item/sandstone_dark_arrowslit.json uses missing texture block/sandstone11 (via #side)",
+      "[layer] model conquest:block/darksandstone_slit.json names missing texture block/sandstone11"
+     ]
+    ],
+    [
+     "ContentTweaker",
+     "1.0.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Control Panel Mod",
+     "12v2",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Controlling",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Corpse Complex",
+     "1.0.0-bp1",
+     "links",
+     ""
+    ],
+    [
+     "Correlated",
+     "@VERSION@",
+     "stubs",
+     "17 synthesized stub(s)"
+    ],
+    [
+     "CPSDisplay",
+     "2.2.2",
+     "links",
+     ""
+    ],
+    [
+     "CraftPresence",
+     "2.7.1",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Crash Assistant",
+     "1.11.12",
+     "obsolete",
+     "1.7.10 JVM crash window (AWT); not applicable to 1.21.1"
+    ],
+    [
+     "Creeper Confetti",
+     "1.3",
+     "links",
+     ""
+    ],
+    [
+     "CrNOBr",
+     "0.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Crossroads",
+     "1.10.2-1.3.7",
+     "stubs",
+     "13 synthesized stub(s)",
+     0,
+     2,
+     []
+    ],
+    [
+     "CTD Core",
+     "1.2.3b",
+     "links",
+     ""
+    ],
+    [
+     "CTD Tweaks",
+     "1.7.6",
+     "links",
+     "",
+     0,
+     1,
+     []
+    ],
+    [
+     "CubicChunks",
+     "1.10.2-0.0.1094.0-SNAPSHOT",
+     "obsolete",
+     "1.12.2 world-height mod that replaces vanilla chunk storage, world generation and lighting with 3D cubes; cannot be translated onto 1.21.1 (use a native height/datapack approach)"
+    ],
+    [
+     "CubicGen",
+     "1.10.2-0.0.148.0-SNAPSHOT",
+     "stubs",
+     "22 synthesized stub(s)"
+    ],
+    [
+     "Cushion Backport",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Custom Cursor Mod",
+     "1.2.2",
+     "links",
+     ""
+    ],
+    [
+     "Custom Window Title",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Customizable Player Models",
+     "0.6.28a",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "CustomizedLore",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "CutePuppyMod",
+     "1.2",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Cyclic",
+     "1.10.30",
+     "stubs",
+     "17 synthesized stub(s)",
+     0,
+     44,
+     []
+    ],
+    [
+     "Damage Control",
+     "1.0.0.7",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Dark Utilities",
+     "1.1.8.finalrc2",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "DefaultSkin",
+     "2.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Dirt Tools and Armor",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "DonutAntiESP",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Draconic Evolution",
+     "2.1.8",
+     "stubs",
+     "12 synthesized stub(s)"
+    ],
+    [
+     "Dragon Mounts",
+     "r46-1.10.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Drama Generator: Ruby Edition Splash",
+     "2.0.2",
+     "links",
+     ""
+    ],
+    [
+     "e4mc Retro",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Ears",
+     "2.2.1-c",
+     "links",
+     ""
+    ],
+    [
+     "EasyLAN",
+     "1.6",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Elytra Flight Toggle",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Enchanting Plus",
+     "4.1.0.118",
+     "links",
+     ""
+    ],
+    [
+     "Enchantment Descriptions",
+     "1.0.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Ender Utilities",
+     "0.7.4",
+     "stubs",
+     "18 synthesized stub(s)"
+    ],
+    [
+     "Enderfuge",
+     "1.1.2",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "EnderStorage",
+     "2.2.1.106",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Enigma",
+     "0.0.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Environmental Creepers",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Environmental Tech",
+     "1.10.2-0.10.6b",
+     "links",
+     "2 synthesized stub(s)",
+     0,
+     27,
+     []
+    ],
+    [
+     "Erosion",
+     "2.1.2",
+     "links",
+     ""
+    ],
+    [
+     "ET Lunar",
+     "1.10.2-0.10.6a",
+     "links",
+     ""
+    ],
+    [
+     "EuphoriaPatcher",
+     "1.11.8-r5.10.1-forgeLegacy",
+     "obsolete",
+     "companion of the shader renderer (Angelica / Iris); use a modern shader mod (Iris)"
+    ],
+    [
+     "Extra Player Renderer",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Extreme Reactors",
+     "1.10.2-0.4.5.49",
+     "links",
+     "1 synthesized stub(s)",
+     0,
+     10,
+     []
+    ],
+    [
+     "F3 + F4 Gamemode Switcher for Older Versions",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Faucets and Filters",
+     "1.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Floocraft",
+     "1.8",
+     "links",
+     "",
+     0,
+     1,
+     []
+    ],
+    [
+     "FoamFix",
+     "@VERSION@",
+     "obsolete",
+     "1.12 memory/performance patches to the 1.12 engine; not applicable to 1.21.1"
+    ],
+    [
+     "Forge Creeper Heal",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Forge Microblocks",
+     "2.0.0.38",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "FPS Reducer",
+     "mc1.10.2-1.10.3",
+     "obsolete",
+     "lowers the frame rate while the window is unfocused; not a gameplay mod"
+    ],
+    [
+     "Fragile Torches",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "FramePacer",
+     "1.2.2",
+     "links",
+     ""
+    ],
+    [
+     "Freedom",
+     "1781",
+     "links",
+     ""
+    ],
+    [
+     "Freef's Bible",
+     "1.0",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Friendly Fire",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Gear Swapper",
+     "1.4.1",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "Get Ya' Barrels Here",
+     "0.0.1.0",
+     "links",
+     "",
+     0,
+     3,
+     []
+    ],
+    [
+     "Get Ya' Tanks Here",
+     "2.0.0.2",
+     "links",
+     "5 synthesized stub(s)",
+     0,
+     3,
+     []
+    ],
+    [
+     "Glass Hearts",
+     "1.10.2-1.0.0",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Glitch Core",
+     "@MOD_VERSION@",
+     "stubs",
+     "34 synthesized stub(s)"
+    ],
+    [
+     "Global Block Hardness",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Global XP",
+     "v1.4",
+     "links",
+     ""
+    ],
+    [
+     "Great Scrollable Tooltips",
+     "3.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Guide-API",
+     "@VERSION@",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Hammer Core",
+     "1.9.4.3",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Hardcore Wither",
+     "2.2.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "HarvestReader",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "HealerBed",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "HeroesExpansion",
+     "Beta-1.10.2-1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Horse Info",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Hotbar Auto Fill",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Hunger Strike",
+     "1.0.7",
+     "links",
+     ""
+    ],
+    [
+     "I Can See Everything",
+     "1.1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Immersive Craft",
+     "1.3.6",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Immersive Railroading",
+     "1.11.0",
+     "links",
+     ""
+    ],
+    [
+     "Improving Minecraft",
+     "1.12.1",
+     "links",
+     "7 synthesized stub(s)",
+     17,
+     0,
+     [
+      "[layer] blockstate imc:block_double_hardened_clay_slab_9.json names missing model hardened_clay_cyan",
+      "[layer] blockstate imc:block_double_hardened_clay_slab_8.json names missing model hardened_clay_silver"
+     ]
+    ],
+    [
+     "InControl",
+     "3.6.3",
+     "links",
+     ""
+    ],
+    [
+     "Infinity Water Bucket",
+     "2.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "InitialInventory",
+     "1.0.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "InputMethodBlocker",
+     "1.5.0",
+     "links",
+     ""
+    ],
+    [
+     "Interaction Wheel",
+     "1.2.6",
+     "links",
+     ""
+    ],
+    [
+     "Iron Age Furniture",
+     "0.4.0.110021",
+     "links",
+     "8 synthesized stub(s)",
+     0,
+     3533,
+     []
+    ],
+    [
+     "Item Scroller",
+     "0.12.0-dev.20170317.003358",
+     "links",
+     ""
+    ],
+    [
+     "Item Transform Helper",
+     "1.10.2b",
+     "links",
+     ""
+    ],
+    [
+     "Just Enough Dimensions",
+     "1.6.0-dev.20180130.235319",
+     "stubs",
+     "13 synthesized stub(s)"
+    ],
+    [
+     "JUST SHOW ME MY MAP!",
+     "1.1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Kingdom Keys Re:Coded",
+     "0.9.0.1",
+     "links",
+     "7 synthesized stub(s)",
+     0,
+     3,
+     []
+    ],
+    [
+     "LandOfSignals",
+     "1.5.1",
+     "links",
+     ""
+    ],
+    [
+     "Legendary Item",
+     "24.10.09",
+     "links",
+     ""
+    ],
+    [
+     "Let Your Friend Eating!",
+     "1.1.4",
+     "links",
+     ""
+    ],
+    [
+     "Let's Encrypt Craft",
+     "@VERSION@",
+     "links",
+     ""
+    ],
+    [
+     "Loading Progress Bar",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Loot Table Tweaker",
+     "1.0.0.8",
+     "links",
+     ""
+    ],
+    [
+     "LootChests",
+     "1.0.0.4",
+     "links",
+     ""
+    ],
+    [
+     "LootTweaker",
+     "0.0.6.6",
+     "stubs",
+     "12 synthesized stub(s)"
+    ],
+    [
+     "LoTAS",
+     "2.1.3",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Lucraft: Core",
+     "1.10.2-1.1.2",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "Lumber Axe",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Lycanites Arctic Mobs",
+     "1.17.1.2 - MC 1.10.2",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "MattDahEpic Core",
+     "1.10.2-1.5.1",
+     "links",
+     "1 synthesized stub(s)",
+     0,
+     1,
+     []
+    ],
+    [
+     "McJtyLib",
+     "2.5.3",
+     "links",
+     ""
+    ],
+    [
+     "McMouser",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "MekanismGenerators",
+     "9.2.4",
+     "links",
+     ""
+    ],
+    [
+     "MekanismTools",
+     "9.2.4",
+     "links",
+     ""
+    ],
+    [
+     "MekanismTweaks",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "MinecraftCapes",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "MineLights",
+     "2.4.1",
+     "links",
+     ""
+    ],
+    [
+     "MineMenu",
+     "1.4.5",
+     "links",
+     ""
+    ],
+    [
+     "MineTogether",
+     "unspecified",
+     "stubs",
+     "20 synthesized stub(s)"
+    ],
+    [
+     "Mini HUD",
+     "0.10.0",
+     "links",
+     ""
+    ],
+    [
+     "Mixin Compatibility",
+     "1.0-SNAPSHOT",
+     "obsolete",
+     "1.12.2 mixin loader shim bundling its own Mixin; NeoForge 1.21.1 ships its own Mixin"
+    ],
+    [
+     "MixinBooter",
+     "12.8",
+     "obsolete",
+     "1.12.2 mixin loader; NeoForge 1.21.1 ships its own Mixin"
+    ],
+    [
+     "MixinConBooter",
+     "1.3",
+     "gap_lib",
+     "org.spongepowered.asm.launch.platform.MixinPlatformManager.addContainer(Lorg.spongepowered.asm.launch.platform.container.IContainerHandle;)Lorg.spongepowered.asm.launch.platform.MixinContainer;"
+    ],
+    [
+     "MJRLegendsLib",
+     "1.10.2-1.1.8",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "MMD OreSpawn",
+     "4.1.8.110021",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "Mo' Glowstone",
+     "1.2.4",
+     "links",
+     ""
+    ],
+    [
+     "Mob Drop Ores",
+     "1.10.2-1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Mob Health Bar",
+     "1.1.0",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Mod Tweaker",
+     "2.0.13",
+     "stubs",
+     "60 synthesized stub(s)"
+    ],
+    [
+     "More Beautiful Buttons",
+     "1.10.2-1.7.0.16",
+     "links",
+     ""
+    ],
+    [
+     "More Loot Tables",
+     "0.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Mounted Pearl",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "MTLib",
+     "@VERSION@",
+     "stubs",
+     "19 synthesized stub(s)"
+    ],
+    [
+     "Much More Spiders V2",
+     "0.7",
+     "links",
+     ""
+    ],
+    [
+     "Multishot",
+     "3.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Mystical Agradditions",
+     "1.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Mystical Agriculture",
+     "1.5.10",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Neat",
+     "1.3-12",
+     "links",
+     ""
+    ],
+    [
+     "nei",
+     "0.0.0-legacy",
+     "stubs",
+     "46 synthesized stub(s)"
+    ],
+    [
+     "Nekorelay",
+     "0.0.24",
+     "links",
+     ""
+    ],
+    [
+     "Nice",
+     "0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Night Vision",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "No Double Eat",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "No Swim",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Not Enough Pets",
+     "2.4.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Not Enough Wands",
+     "1.5.5",
+     "links",
+     ""
+    ],
+    [
+     "Omni",
+     "1.2-OVERHAUL",
+     "links",
+     ""
+    ],
+    [
+     "Omniwand",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "OnlyZoom",
+     "1.2.3",
+     "links",
+     ""
+    ],
+    [
+     "Open Auth Mod",
+     "2.1.3",
+     "links",
+     ""
+    ],
+    [
+     "OpenComputers",
+     "1.7.5.245",
+     "stubs",
+     "120 synthesized stub(s)",
+     1,
+     1,
+     [
+      "[layer] model opencomputers:item/flat.json names missing texture missingno"
+     ]
+    ],
+    [
+     "Options Enforcer",
+     "1.4",
+     "links",
+     ""
+    ],
+    [
+     "Ore Control",
+     "0.4.2",
+     "links",
+     ""
+    ],
+    [
+     "Ore Tweaker",
+     "1.0.2-1.10.2",
+     "links",
+     ""
+    ],
+    [
+     "OreDictDumper",
+     "3.3.1",
+     "links",
+     ""
+    ],
+    [
+     "OreDictTips",
+     "1.0.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Organizer",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Painted Biomes",
+     "0.5.4",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Passthrough Signs",
+     "2.0.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "PatataAtomikaMod",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Pebbles Begone",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Persistent Bits",
+     "1.0.6",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Perspective Mod Redux",
+     "0.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Pets Mod",
+     "0.7.9",
+     "links",
+     ""
+    ],
+    [
+     "Phosphor Lighting Engine",
+     "0.2.9.3",
+     "obsolete",
+     "1.12.2 lighting engine rewrite; 1.21.1 has its own"
+    ],
+    [
+     "Ping!",
+     "3.0.9",
+     "links",
+     ""
+    ],
+    [
+     "PipeBlocker",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Pixelmon Go",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Placement Preview",
+     "0.3.3",
+     "links",
+     "8 synthesized stub(s)"
+    ],
+    [
+     "Player Stats 2",
+     "9r",
+     "links",
+     ""
+    ],
+    [
+     "Power Drop",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Pumpkin Spice Latte",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "PureScale Normal",
+     "1.4.0",
+     "links",
+     ""
+    ],
+    [
+     "PvPTime",
+     "2.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Ranged Pumps",
+     "0.3",
+     "links",
+     ""
+    ],
+    [
+     "Realistic Cobwebs Mod",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "RebornCore",
+     "2.13.6.142",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "RebornStorage",
+     "1.0.0",
+     "links",
+     "",
+     0,
+     1,
+     []
+    ],
+    [
+     "Red Core",
+     "0.7.1",
+     "links",
+     ""
+    ],
+    [
+     "Reflex AntiLag",
+     "2.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Reliquary",
+     "1.10.2-1.3.3.664",
+     "links",
+     "5 synthesized stub(s)",
+     0,
+     1,
+     []
+    ],
+    [
+     "Replay Mod",
+     "1.10.2-2.6.24",
+     "stubs",
+     "42 synthesized stub(s)"
+    ],
+    [
+     "Resource Engineering",
+     "1.10.2-0.0.1",
+     "links",
+     "",
+     0,
+     1,
+     []
+    ],
+    [
+     "RF Lux",
+     "0.1.1",
+     "links",
+     ""
+    ],
+    [
+     "RFTools",
+     "7.16",
+     "links",
+     ""
+    ],
+    [
+     "RFTools Control",
+     "1.7.0",
+     "links",
+     ""
+    ],
+    [
+     "RFTools Dimensions",
+     "5.05",
+     "links",
+     ""
+    ],
+    [
+     "Rocket Squids",
+     "1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "RS Polymorph",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Safra",
+     "1.0-SNAPSHOT",
+     "gap_lib",
+     "com.google.common.net.HostAndPort.getHostText()Ljava.lang.String;"
+    ],
+    [
+     "Santa's Decor",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Screenshot to Clipboard",
+     "1.12.2-1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "SecurityCraft",
+     "v1.8.12",
+     "links",
+     "",
+     0,
+     91,
+     []
+    ],
+    [
+     "SeedCopy",
+     "3.0.6",
+     "links",
+     ""
+    ],
+    [
+     "serverflared",
+     "0.0.0-legacy",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "ServerRedirect",
+     "1.4.5",
+     "links",
+     ""
+    ],
+    [
+     "Shoulder Surfing",
+     "2.9.6",
+     "links",
+     ""
+    ],
+    [
+     "Simple Quarry",
+     "1.10.2_1.0.2",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "SimpleCore API",
+     "1.4.5.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Simpler keybinds",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Sit",
+     "v1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Solar Flux Reborn",
+     "2.17r",
+     "links",
+     ""
+    ],
+    [
+     "Solar Village",
+     "1.2.0.27",
+     "links",
+     ""
+    ],
+    [
+     "SoundMuffler++",
+     "%MOD_VERSION%",
+     "links",
+     "",
+     0,
+     1,
+     []
+    ],
+    [
+     "Spawn Point Mod",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Spawner Imbuer",
+     "0.1",
+     "links",
+     ""
+    ],
+    [
+     "SpeedsterHeroes",
+     "1.10.2-1.1.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "Steve's Carts 2",
+     "2.2.0.86",
+     "stubs",
+     "12 synthesized stub(s)"
+    ],
+    [
+     "Storage Drawers",
+     "1.10.2-3.7.10",
+     "links",
+     "5 synthesized stub(s)",
+     0,
+     1,
+     []
+    ],
+    [
+     "Stuff A Sock In It",
+     "1.0.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Subterranean Waters",
+     "1.10.2-1.4.5",
+     "links",
+     ""
+    ],
+    [
+     "Surge",
+     "1.1.0.1",
+     "obsolete",
+     "1.12 performance patches to the 1.12 engine; not applicable to 1.21.1"
+    ],
+    [
+     "TechReborn",
+     "2.1.19.241",
+     "stubs",
+     "16 synthesized stub(s)",
+     0,
+     3,
+     []
+    ],
+    [
+     "TelePacks",
+     "1.10.2-1.0",
+     "gap_mod",
+     "com.mattdahepic.mdecore.helpers.PlayerHelper.getPlayerPosAsIntegerArray(Llegacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;)[I",
+     0,
+     2,
+     []
+    ],
+    [
+     "Teletubbies",
+     "2.0.0",
+     "links",
+     "2 synthesized stub(s)",
+     0,
+     6,
+     []
+    ],
+    [
+     "Tell Me",
+     "0.5.4",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "TESLA",
+     "1.2.1.50",
+     "links",
+     ""
+    ],
+    [
+     "TextureFix",
+     "4.0",
+     "obsolete",
+     "1.12 texture memory patches; not applicable to 1.21.1"
+    ],
+    [
+     "The Lost Cities",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "The Middle Torch",
+     "4.0.5",
+     "links",
+     ""
+    ],
+    [
+     "The Rings of Power",
+     "24.07.19",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "The Tool Tooltip Tool",
+     "0.4.1",
+     "links",
+     ""
+    ],
+    [
+     "The Vegan Option",
+     "0.2.3",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Thirsty Bottles",
+     "1.0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "TipTheScales",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "TNTimer",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Too Many Chickens Mod",
+     "1.6",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Tooltip Creator",
+     "TooltipCreator-1.10.2-1.2.2.1",
+     "links",
+     ""
+    ],
+    [
+     "TooMuchRain",
+     "%MOD_VERSION%",
+     "links",
+     ""
+    ],
+    [
+     "Torch Optimizer",
+     "1.10.2-2.4.8",
+     "links",
+     ""
+    ],
+    [
+     "Tough As Nails",
+     "1.1.1.66",
+     "links",
+     ""
+    ],
+    [
+     "Track API",
+     "1.3",
+     "links",
+     ""
+    ],
+    [
+     "Transformable Items",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "Translocator",
+     "2.1.4.55",
+     "links",
+     ""
+    ],
+    [
+     "Tropicraft",
+     "7.0.3.145",
+     "links",
+     "7 synthesized stub(s)",
+     0,
+     10,
+     []
+    ],
+    [
+     "Uncrafted Mod",
+     "2.2.0a",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Underp Hangables",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "UniLib",
+     "1.2.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "UniversalModCore",
+     "1.3.2",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "Unlimited Chisel Works",
+     "0.1.5-1.10",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "UsefulFood",
+     "1.5.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "V-Tweaks",
+     "1.4.9.9",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Valkyrie Lib",
+     "1.10.2-0.10.6",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "Village Names",
+     "4.4.13",
+     "stubs",
+     "13 synthesized stub(s)"
+    ],
+    [
+     "Visbarrier",
+     "2.1.0",
+     "stubs",
+     "25 synthesized stub(s)"
+    ],
+    [
+     "Visible Barriers",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Vivecraft Forge Extensions",
+     "0.1.1.4",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Void Fog",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Waddles",
+     "0.5.4",
+     "links",
+     ""
+    ],
+    [
+     "World Primer",
+     "0.5.0",
+     "links",
+     ""
+    ],
+    [
+     "World Stripper",
+     "1.5.1-1.10.2",
+     "links",
+     ""
+    ],
+    [
+     "World Utils",
+     "0.3.1",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "xCraft",
+     "2.1.0",
+     "links",
+     ""
+    ],
+    [
+     "XNet",
+     "1.5.0",
+     "links",
+     "",
+     0,
+     2,
+     []
+    ],
+    [
+     "Xtones",
+     "1.10.2-1.0.1-3",
+     "links",
+     ""
+    ],
+    [
+     "Yarr Cute Mob Models - Remake",
+     "1.0.14",
+     "links",
+     ""
+    ],
+    [
+     "YDMs Weaponmaster",
+     "4.2.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Yeth's TPA",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Zero CORE",
+     "1.10.2-0.1.2.2",
+     "stubs",
+     "13 synthesized stub(s)"
+    ],
+    [
+     "�3Map Maker's Tabs",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "�4Name Pain",
+     "1.5.0",
+     "links",
+     ""
+    ],
+    [
+     "�6Ore Core",
+     "1.3.4",
+     "links",
+     "",
+     0,
+     1,
+     []
+    ],
+    [
+     "�9Advanced Sticks",
+     "1.5.5",
+     "links",
+     "",
+     0,
+     2,
+     []
+    ],
+    [
+     "�9AS: �6Extra Resources Add-on",
+     "1.0.6",
+     "gap_lib",
+     "translation failed: org.objectweb.asm.MethodTooLargeException: Method too large: xxrexraptorxx/as_extraresources/main/ModRecipes.register ()V"
+    ],
+    [
+     "�9Tool-Upgrades Mod",
+     "1.2.3",
+     "links",
+     ""
+    ],
+    [
+     "�eCustomized Dungeon Loot",
+     "1.0.1",
+     "links",
+     ""
+    ]
+   ],
+   "assets": {
+    "checked": 303,
+    "modsWithLayerProblems": 4,
+    "layerRefs": 29,
+    "modsWithOwnProblems": 31,
+    "ownRefs": 4643
+   },
+   "source": "modrinth"
+  },
+  {
    "mc": "1.11.2",
    "date": "2026-12-21",
    "version": "0.6.0-nightly.1.5e75604",
