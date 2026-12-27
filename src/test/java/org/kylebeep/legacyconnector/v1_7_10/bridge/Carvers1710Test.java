@@ -118,4 +118,68 @@ class Carvers1710Test {
         assertEquals(3, MathHelper.calculateLogBaseTwo(8));
         assertEquals(-1, MathHelper.calculateLogBaseTwo(0));
     }
+
+    private static final class Seeded extends legacyconnector.v1_7_10.net.minecraft.world.World {
+        final long seed;
+        final BiomeGenBase biome;
+
+        Seeded(long seed, BiomeGenBase biome) {
+            super((net.minecraft.world.level.LevelAccessor) null);
+            this.seed = seed;
+            this.biome = biome;
+        }
+
+        @Override
+        public long getSeed() {
+            return seed;
+        }
+
+        @Override
+        public BiomeGenBase getBiomeGenForCoords(int x, int z) {
+            return biome;
+        }
+    }
+
+    /**
+     * What the original 1.7.10 classes carve out of the same 17x17 chunks (bedrock, stone, pockets of water, ground above): biome, carver, seed, blocks changed,
+     * lava among them, checksum over place and new block. Measured by running the original classes.
+     */
+    private static final java.util.List<String> ORIGINAL = java.util.List.of(
+            "plains ravine 1 72261 5327 24bf3976", "plains ravine -4172144997902289642 30775 814 76f30996", "plains ravine 20131125 88100 4403 7d430955",
+            "plains caves 1 140804 27301 fd1f2912", "plains caves -4172144997902289642 122556 13172 511a805a", "plains caves 20131125 109474 32242 d78ecbb9",
+            "desert ravine 1 68757 5327 ae73b9fd", "desert ravine -4172144997902289642 29063 814 aebf8c22", "desert ravine 20131125 86576 4403 1ac9a41e",
+            "desert caves 1 135160 27301 c7130654", "desert caves -4172144997902289642 119278 13172 c9864b4e", "desert caves 20131125 105323 32242 d79020ec");
+
+    private static Block ground(boolean desert, int chunkX, int x, int y) {
+        if (y == 0) return Blocks.bedrock;
+        if (y >= 60) return desert ? Blocks.sand : y == 63 ? Blocks.grass : Blocks.dirt;
+        if (y >= 40 && y < 44 && chunkX % 3 == 0 && x < 4) return Blocks.water;
+        return Blocks.stone;
+    }
+
+    @Test
+    void cavesAndRavinesLieWhereTheOriginalsLie() {
+        var measured = new java.util.ArrayList<String>();
+        for (boolean desert : new boolean[] {false, true}) for (boolean ravine : new boolean[] {true, false}) for (long seed : new long[] {1L, -4172144997902289642L, 20131125L}) {
+            var world = new Seeded(seed, desert ? BiomeGenBase.desert : BiomeGenBase.plains);
+            var carver = ravine ? new legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenRavine() : new legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenCaves();
+            var sum = new java.util.zip.CRC32();
+            int changed = 0, lava = 0;
+            for (int cx = -8; cx <= 8; cx++) for (int cz = -8; cz <= 8; cz++) {
+                var chunk = new Block[65536];
+                for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 0; y < 64; y++) chunk[x << 12 | z << 8 | y] = ground(desert, cx, x, y);
+                carver.generate(null, world, cx, cz, chunk);
+                for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 0; y < 64; y++) {
+                    var now = chunk[x << 12 | z << 8 | y];
+                    if (now == ground(desert, cx, x, y)) continue;
+                    int kind = now == null || now == Blocks.air ? 1 : now == Blocks.lava || now == Blocks.flowing_lava ? 2 : now == Blocks.grass ? 3 : 4;
+                    changed++;
+                    if (kind == 2) lava++;
+                    for (int part : new int[] {cx + 8, cz + 8, x, y, z, kind}) sum.update(part);
+                }
+            }
+            measured.add((desert ? "desert " : "plains ") + (ravine ? "ravine " : "caves ") + seed + " " + changed + " " + lava + " " + Long.toHexString(sum.getValue()));
+        }
+        assertEquals(String.join("\n", ORIGINAL), String.join("\n", measured));
+    }
 }

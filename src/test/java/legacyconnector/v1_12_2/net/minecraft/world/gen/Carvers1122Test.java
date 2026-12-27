@@ -120,4 +120,52 @@ class Carvers1122Test {
         assertEquals((float) Math.sin(10430 * Math.PI * 2 / 65536), MathHelper.sin(1F));
         assertEquals(net.minecraft.util.Mth.atan2(0.3, 0.7), MathHelper.atan2(0.3, 0.7));
     }
+
+    /**
+     * What the original 1.12.2 classes carve out of the same 17x17 chunks (bedrock, stone, pockets of water, ground above): biome, carver, seed, blocks changed,
+     * lava among them, checksum over place and new block. Measured by running the original classes.
+     */
+    private static final java.util.List<String> ORIGINAL = java.util.List.of(
+            "plains ravine 1 72210 5327 28d2822b", "plains ravine -4172144997902289642 30678 814 b102cd67", "plains ravine 20131125 88100 4403 7d430955",
+            "plains caves 1 140016 27301 b993919f", "plains caves -4172144997902289642 122337 13172 e22d15e9", "plains caves 20131125 108878 32242 9e525fc2",
+            "desert ravine 1 68757 5327 ae73b9fd", "desert ravine -4172144997902289642 29063 814 aebf8c22", "desert ravine 20131125 86576 4403 1ac9a41e",
+            "desert caves 1 140016 27301 b993919f", "desert caves -4172144997902289642 122337 13172 e22d15e9", "desert caves 20131125 108878 32242 9e525fc2");
+
+    private static legacyconnector.v1_12_2.net.minecraft.block.Block ground(boolean desert, int chunkX, int x, int y) {
+        if (y == 0) return Blocks.BEDROCK;
+        if (y >= 60) return desert ? Blocks.SAND : y == 63 ? Blocks.GRASS : Blocks.DIRT;
+        if (y >= 40 && y < 44 && chunkX % 3 == 0 && x < 4) return Blocks.WATER;
+        return Blocks.STONE;
+    }
+
+    @Test
+    void cavesAndRavinesLieWhereTheOriginalsLie() {
+        var measured = new java.util.ArrayList<String>();
+        for (boolean desert : new boolean[] {false, true}) for (boolean ravine : new boolean[] {true, false}) for (long seed : new long[] {1L, -4172144997902289642L, 20131125L}) {
+            var world = new OneBiome(desert ? Biomes.DESERT : Biomes.PLAINS) {
+                @Override
+                public long getSeed() {
+                    return seed;
+                }
+            };
+            var carver = ravine ? new MapGenRavine() : new MapGenCaves();
+            var sum = new java.util.zip.CRC32();
+            int changed = 0, lava = 0;
+            for (int cx = -8; cx <= 8; cx++) for (int cz = -8; cz <= 8; cz++) {
+                var chunk = new ChunkPrimer();
+                for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 0; y < 64; y++) chunk.setBlockState(x, y, z, ground(desert, cx, x, y).getDefaultState());
+                carver.generate(world, cx, cz, chunk);
+                for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 0; y < 64; y++) {
+                    var now = chunk.getBlockState(x, y, z).getBlock();
+                    if (now == ground(desert, cx, x, y)) continue;
+                    int kind = now == Blocks.AIR ? 1 : now == Blocks.LAVA || now == Blocks.FLOWING_LAVA ? 2 : now == Blocks.GRASS ? 3 : 4;
+                    changed++;
+                    if (kind == 2) lava++;
+                    for (int part : new int[] {cx + 8, cz + 8, x, y, z, kind}) sum.update(part);
+                }
+            }
+            measured.add((desert ? "desert " : "plains ") + (ravine ? "ravine " : "caves ") + seed + " " + changed + " " + lava + " " + Long.toHexString(sum.getValue()));
+        }
+        assertEquals(String.join("\n", ORIGINAL), String.join("\n", measured));
+    }
 }
