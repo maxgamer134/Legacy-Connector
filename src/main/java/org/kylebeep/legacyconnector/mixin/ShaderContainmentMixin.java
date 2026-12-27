@@ -2,7 +2,6 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
 import com.mojang.blaze3d.shaders.Program;
 import java.io.ByteArrayInputStream;
@@ -16,7 +15,10 @@ import net.minecraft.server.packs.resources.ResourceProvider;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
@@ -25,31 +27,36 @@ import org.spongepowered.asm.mixin.injection.At;
  * loading screen never completes). For such shaders the failing stage is replaced by a no-op program (vertex: position only; fragment: discard) so
  * the reload completes and only that effect is missing. A failed vertex stage also replaces the fragment stage (its inputs would not link).
  * Shaders of native mods and vanilla keep the vanilla behaviour.
+ *
+ * <p>A mod that caches linked programs calls the wrapped operation later, at the link step. So the wrapper reads the shader's name from the shader itself (a
+ * {@code @Local} has ended by then) and remembers a failed vertex stage there too.
  */
 @Mixin(ShaderInstance.class)
 public abstract class ShaderContainmentMixin {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/ShaderContainment");
     private static final String FALLBACK = "legacyconnector:no_op";
-    private static final ThreadLocal<Boolean> VERTEX_FAILED = new ThreadLocal<>();
     private static volatile Set<String> legacyNamespaces;
+
+    /** The path alone for the namespace {@code minecraft}; set before the stages are loaded. */
+    @Shadow @Final private String name;
+    @Unique private boolean legacyconnector$vertexFailed;
 
     @WrapOperation(method = "<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V", require = 0,
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderInstance;getOrCreate(Lnet/minecraft/server/packs/resources/ResourceProvider;Lcom/mojang/blaze3d/shaders/Program$Type;Ljava/lang/String;)Lcom/mojang/blaze3d/shaders/Program;"))
-    private static Program legacyconnector$containProgram(ResourceProvider provider, Program.Type type, String name, Operation<Program> original,
-                                                          @Local(argsOnly = true) ResourceLocation shader) {
-        if (!legacy(shader.getNamespace())) return original.call(provider, type, name);
+    private Program legacyconnector$containProgram(ResourceProvider provider, Program.Type type, String stage, Operation<Program> original) {
+        ResourceLocation shader = ResourceLocation.tryParse(name);
+        if (shader == null || !legacy(shader.getNamespace())) return original.call(provider, type, stage);
         boolean fragment = type == Program.Type.FRAGMENT;
-        boolean forced = fragment && Boolean.TRUE.equals(VERTEX_FAILED.get());
-        if (fragment) VERTEX_FAILED.remove();
+        boolean forced = fragment && legacyconnector$vertexFailed;
         if (!forced) {
             try {
-                return original.call(provider, type, name);
+                return original.call(provider, type, stage);
             } catch (Exception e) {
-                if (!fragment) VERTEX_FAILED.set(Boolean.TRUE);
+                if (!fragment) legacyconnector$vertexFailed = true;
                 String why = String.valueOf(e.getMessage()).replaceAll("\\s+", " ");
                 LOG.warn("Legacy Connector: core shader {} of a translated 1.20.1 mod cannot be loaded ({} stage {}: {}); replaced by a no-op so the resource reload completes",
-                        shader, type.getName(), name, why.length() > 200 ? why.substring(0, 200) : why);
-                LegacyProblems.record(LegacyProblems.Kind.SHADER_FALLBACK, shader.getNamespace(), shader + " (" + type.getName() + " " + name + ")", why);
+                        shader, type.getName(), stage, why.length() > 200 ? why.substring(0, 200) : why);
+                LegacyProblems.record(LegacyProblems.Kind.SHADER_FALLBACK, shader.getNamespace(), shader + " (" + type.getName() + " " + stage + ")", why);
             }
         }
         try {
