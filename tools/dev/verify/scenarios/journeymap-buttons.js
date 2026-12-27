@@ -8,7 +8,10 @@ var BM = (function () {
         if (!Hooks.onScreenMouseClickedPre(s, x, y, 0)) Hooks.onScreenMouseClickedPost(s, x, y, 0, s.mouseClicked(x, y, 0));
         if (mc.screen == s) s.mouseReleased(x, y, 0);
     }
-    function own() { return all(mc.screen.renderables).filter(function (w) { return Button.class.isInstance(w) && !Added.class.isInstance(w); }); }
+    /** Each of the map's buttons once: it puts them into its list twice itself. */
+    function own() {
+        return all(mc.screen.renderables).filter(function (w, i, list) { return Button.class.isInstance(w) && !Added.class.isInstance(w) && list.indexOf(w) == i; });
+    }
     function added(list) { return all(list).filter(function (w) { return Added.class.isInstance(w); }); }
     return {
         /** The greeting JourneyMap shows once in front of its map. */
@@ -25,7 +28,7 @@ var BM = (function () {
         /** Presses one of the map's own buttons. */
         zoom: function () {
             var hit = own().filter(function (w) { return w.visible && String(w.getMessage().getString()) == "Zoom In"; });
-            if (hit.length != 1) return "FOUND " + hit.length;
+            if (hit.length != 1) return "FOUND " + hit.length + " " + hit.map(function (w) { return w.getClass().getSimpleName() + "@" + w.getX() + "," + w.getY(); });
             var before = mc.screen.getZoom();
             click(hit[0]);
             return "ZOOMED " + (mc.screen.getZoom() > before);
