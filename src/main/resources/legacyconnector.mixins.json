@@ -732,7 +732,7 @@
     "ModelBakerImplAccessor",
     "DebugScreenOverlayDrawPathMixin",
     "AbstractContainerScreenSlotDecorationsMixin",
-    "ContainerScreenBackgroundEventMixin", "ContainerSlotDrawHooksMixin", "ScreenTransparentBackgroundEventMixin", "ScreenLegacyViewMixin",
+    "ContainerScreenBackgroundEventMixin", "ContainerLabelsMatrixLegacy1192Mixin", "ContainerSlotDrawHooksMixin", "ScreenTransparentBackgroundEventMixin", "ScreenLegacyViewMixin",
     "ItemRendererFillRectLegacy1192Mixin",
     "ModelManagerUnlistedAssetsMixin",
     "ModelManagerBakeView1165Mixin",
