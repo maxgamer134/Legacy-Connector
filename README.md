@@ -1,0 +1,208 @@
+# Proof pictures for KyleBeep/Legacy-Connector issue 751
+
+Every picture is a plain 3840x2160 screenshot from a real client (hidden window, real graphics card), Legacy Connector built from master `1893b99b38`,
+NeoForge 21.1.268, without performance mods. Nothing was drawn on or changed. 
+86 pictures.
+
+## 01 1.7.10 machines, screens and portals
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| HBM - two electricity poles joined by a wire.png | Two electricity poles, wired by a player; the wire hangs between them | Configure and retest HBM pylons | HBM-NTM-[1.0.27_X5687] |
+| RFTools - screen and controller placed.png | The screen and its controller as blocks | Configure and retest RFTools screens | rftools-4.23, mcjtylib-1.8.1 |
+| RFTools - screen controller window.png | The screen controller's own window, before scanning for screens | Configure and retest RFTools screens | rftools-4.23, mcjtylib-1.8.1 |
+| RFTools - screen window with a text module.png | The window of the screen with a text module put in | Configure and retest RFTools screens | rftools-4.23, mcjtylib-1.8.1 |
+| RFTools - text on the screen.png | The powered screen shows the text set in its text module | Configure and retest RFTools screens | rftools-4.23, mcjtylib-1.8.1 |
+| Thermal Expansion - cache and empty tank.png | A cache holding cobblestone and an empty portable tank | Configure and retest Thermal tanks; Configure and retest Thermal caches | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5 |
+| Thermal Expansion - cache and tank with water.png | The same cache, and the tank with water in it | Configure and retest Thermal tanks; Configure and retest Thermal caches | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5 |
+| Thermal Expansion - machines.png | The machines in a row | Verify machine item appearance in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Thermal Expansion - machine items.png | The machines as items | Verify machine item appearance in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Thermal Dynamics - ducts joined, close up.png | Ducts joined to each other and to machines | Verify duct connection rendering in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Thermal Dynamics - ducts joined.png | The same ducts from further away | Verify duct connection rendering in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Thermal Dynamics - duct items.png | The ducts as items | Verify duct connection rendering in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Thermal Expansion - blocks 1.png | 32 blocks of the mod side by side | Verify machine item appearance in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Thermal Expansion - blocks 2.png | 32 more blocks | Verify machine item appearance in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Thermal Expansion - blocks 1 after reloading resources.png | The same wall after F3+T | Verify machine item appearance in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Thermal Dynamics - blocks 1.png | 32 ducts side by side | Verify duct connection rendering in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Thermal Dynamics - blocks 2.png | More ducts | Verify duct connection rendering in a real client | CoFHCore-[1.7.10]3.1.4, ThermalFoundation-[1.7.10]1.2.6, ThermalExpansion-[1.7.10]4.1.5, ThermalDynamics-[1.7.10]1.2.1 |
+| Runic Dungeons - inside the dungeon.png | The player after going through the portal | Configure and retest the Runic Dungeons portal | RunicDungeons-1.1.7b |
+| Runic Dungeons - open portal.png | The open portal with its ring of runes | Configure and retest the Runic Dungeons portal | RunicDungeons-1.1.7b |
+| Runic Dungeons - brick pattern.png | The brick pattern on the floor before the portal is opened | Configure and retest the Runic Dungeons portal | RunicDungeons-1.1.7b |
+| Runic Dungeons - back home.png | The player after coming back | Configure and retest the Runic Dungeons portal | RunicDungeons-1.1.7b |
+
+## 02 1.7.10 anvils
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| Railcraft - renaming on the steel anvil.png | The anvil's window with a renamed item | Retest the Railcraft anvil flow with a real player | Railcraft_1.7.10-9.12.2.0 |
+| EnderIO - renaming on the dark steel anvil.png | The anvil's window with a renamed item | Retest the EnderIO anvil flow with a real player | EnderIO-1.7.10-2.3.0.429, EnderCore-1.7.10-0.2.0.39 |
+| EnderIO - upgrade on the dark steel anvil.png | The anvil's window with an upgrade | Retest the EnderIO anvil flow with a real player | EnderIO-1.7.10-2.3.0.429, EnderCore-1.7.10-0.2.0.39 |
+
+## 03 1.7.10 client mods
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| JourneyMap - full map.png | The full screen map; the red and blue wool shows at the player's place | Check JourneyMap map behavior | journeymap-1.7.10-5.1.4p2 |
+| JourneyMap - minimap.png | The player stands on red wool in the west and blue wool in the east; the small map shows both colours | Check JourneyMap map behavior | journeymap-1.7.10-5.1.4p2 |
+| Inventory Tweaks - before sorting.png | The player's scattered stacks | Check Inventory Tweaks sorting | InventoryTweaks-1.59 |
+| Inventory Tweaks - after sorting.png | The same stacks put together and in order | Check Inventory Tweaks sorting | InventoryTweaks-1.59 |
+| Inventory Tweaks - chest with its buttons.png | The sort buttons in a chest | Check Inventory Tweaks sorting | InventoryTweaks-1.59 |
+| Inventory Tweaks - sorted chest.png | The chest after the button was clicked | Check Inventory Tweaks sorting | InventoryTweaks-1.59 |
+| Decocraft - items.png | 54 props as items | Check Decocraft models | Decocraft-2.4.2 |
+| Decocraft - wall of props 1.png | 32 props side by side | Check Decocraft models | Decocraft-2.4.2 |
+| Decocraft - wall of props 2.png | 32 more props | Check Decocraft models | Decocraft-2.4.2 |
+| Decocraft - wall of props 3.png | 32 more props | Check Decocraft models | Decocraft-2.4.2 |
+| Decocraft - wall of props 1 after reloading resources.png | The same wall after F3+T | Check Decocraft models | Decocraft-2.4.2 |
+
+## 04 1.12.2 custom models
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| Applied Energistics 2 - machines.png | The machines placed | Retest Applied Energistics 2 custom model loading | appliedenergistics2-rv6-stable-7 |
+| Applied Energistics 2 - cables joined.png | Cables joined to machines and parts | Retest Applied Energistics 2 custom model loading | appliedenergistics2-rv6-stable-7 |
+| Applied Energistics 2 - single cables.png | Cables of different sizes, each on its own | Retest Applied Energistics 2 custom model loading | appliedenergistics2-rv6-stable-7 |
+| Applied Energistics 2 - blocks 1.png | 32 blocks side by side | Retest Applied Energistics 2 custom model loading | appliedenergistics2-rv6-stable-7 |
+| Applied Energistics 2 - blocks 2.png | 32 more blocks | Retest Applied Energistics 2 custom model loading | appliedenergistics2-rv6-stable-7 |
+| Applied Energistics 2 - blocks 3.png | More blocks | Retest Applied Energistics 2 custom model loading | appliedenergistics2-rv6-stable-7 |
+| Applied Energistics 2 - blocks 1 after reloading resources.png | The same wall after F3+T | Retest Applied Energistics 2 custom model loading | appliedenergistics2-rv6-stable-7 |
+| Industrial Foregoing - blocks 1.png | 32 blocks side by side | Retest Industrial Foregoing custom model loading | Forgelin, tesla-core-lib-1.12.2, industrialforegoing-1.12.2 |
+| Industrial Foregoing - blocks 2.png | 32 more blocks | Retest Industrial Foregoing custom model loading | Forgelin, tesla-core-lib-1.12.2, industrialforegoing-1.12.2 |
+| Industrial Foregoing - blocks 1 after reloading resources.png | The same wall after F3+T | Retest Industrial Foregoing custom model loading | Forgelin, tesla-core-lib-1.12.2, industrialforegoing-1.12.2 |
+| Industrial Foregoing - items.png | 54 items | Retest Industrial Foregoing custom model loading | Forgelin, tesla-core-lib-1.12.2, industrialforegoing-1.12.2 |
+| Extra Utilities 2 - blocks 1.png | 32 blocks side by side | Retest Extra Utilities 2 custom model loading | extrautils2-1.12-1.9.9 |
+| Extra Utilities 2 - blocks 2.png | 32 more blocks | Retest Extra Utilities 2 custom model loading | extrautils2-1.12-1.9.9 |
+| Extra Utilities 2 - blocks 3.png | 32 more blocks | Retest Extra Utilities 2 custom model loading | extrautils2-1.12-1.9.9 |
+| Extra Utilities 2 - blocks 1 after reloading resources.png | The same wall after F3+T | Retest Extra Utilities 2 custom model loading | extrautils2-1.12-1.9.9 |
+| Extra Utilities 2 - items.png | 54 items | Retest Extra Utilities 2 custom model loading | extrautils2-1.12-1.9.9 |
+
+## 05 1.20.1 ATM9 pinned mods
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| ATM9 mods - blocks 1.png | A row of blocks of the pinned mods | Use the exact version-pinned target list from Legacy-1.20.1-ATM9-Targets.md; Include the required native dependencies; Record the exact jars and versions tested; Verify that the set loads into a world; Run a gameplay smoke test in a real client; Verify that at least one custom model renders correctly after the reload | the pinned ATM9 1.20.1 set (list at the end) |
+| ATM9 mods - blocks 2.png | A row of blocks of the pinned mods | Use the exact version-pinned target list from Legacy-1.20.1-ATM9-Targets.md; Include the required native dependencies; Record the exact jars and versions tested; Verify that the set loads into a world; Run a gameplay smoke test in a real client; Verify that at least one custom model renders correctly after the reload | the pinned ATM9 1.20.1 set (list at the end) |
+| ATM9 mods - blocks 3.png | A row of blocks of the pinned mods | Use the exact version-pinned target list from Legacy-1.20.1-ATM9-Targets.md; Include the required native dependencies; Record the exact jars and versions tested; Verify that the set loads into a world; Run a gameplay smoke test in a real client; Verify that at least one custom model renders correctly after the reload | the pinned ATM9 1.20.1 set (list at the end) |
+| ATM9 mods - blocks 4.png | A row of blocks of the pinned mods | Use the exact version-pinned target list from Legacy-1.20.1-ATM9-Targets.md; Include the required native dependencies; Record the exact jars and versions tested; Verify that the set loads into a world; Run a gameplay smoke test in a real client; Verify that at least one custom model renders correctly after the reload | the pinned ATM9 1.20.1 set (list at the end) |
+| ATM9 mods - creatures.png | Creatures of the pinned mods | Verify that at least one custom entity renders correctly, where applicable | the pinned ATM9 1.20.1 set (list at the end) |
+| ATM9 mods - a mods own window.png | The window opened by a player | Open a mod screen using the same pinned set | the pinned ATM9 1.20.1 set (list at the end) |
+| ATM9 mods - blocks 1 after reloading resources.png | The same row after F3+T | Reload resources; Verify that at least one custom model renders correctly after the reload | the pinned ATM9 1.20.1 set (list at the end) |
+| ATM9 mods - blocks 3 after reloading resources.png | The same row after F3+T | Reload resources; Verify that at least one custom model renders correctly after the reload | the pinned ATM9 1.20.1 set (list at the end) |
+| ATM9 mods - blocks 4 after reloading resources.png | The same row after F3+T | Reload resources; Verify that at least one custom model renders correctly after the reload | the pinned ATM9 1.20.1 set (list at the end) |
+| Thermal - running dynamo.png | The Stirling Dynamo burning fuel | Run a gameplay smoke test in a real client; Open a mod screen using the same pinned set | the pinned ATM9 1.20.1 set (list at the end) |
+| Thermal - furnace has smelted three ingots.png | The Redstone Furnace, powered by that dynamo | Run a gameplay smoke test in a real client; Open a mod screen using the same pinned set | the pinned ATM9 1.20.1 set (list at the end) |
+| Thermal - furnace after leaving and joining again.png | The three ingots are still there | Run a gameplay smoke test in a real client | the pinned ATM9 1.20.1 set (list at the end) |
+
+## 06 1.18.2 custom models
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| 1.18.2 - custom block models.png | The blocks placed | Select representative mods using Forge 40 custom models; Verify model rendering in a real client | the 1.18.2 test set (list at the end) |
+| 1.18.2 - custom item models.png | The items in frames | Select representative mods using Forge 40 custom models; Verify model rendering in a real client | the 1.18.2 test set (list at the end) |
+| 1.18.2 - item models at night.png | The items in their frames in the dark | Select representative mods using Forge 40 custom models; Verify model rendering in a real client | the 1.18.2 test set (list at the end) |
+
+## 07 1.13.2 content
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| 1.13.2 - blocks.png | Blocks of 1.13.2 mods | Confirm that registered content displays correctly in a real client | embellishcraft-1.13.2, xercamusic-1.13.2, Waddles-1.13.2 |
+| 1.13.2 - penguin.png | A mod's creature | Confirm that registered content displays correctly in a real client | embellishcraft-1.13.2, xercamusic-1.13.2, Waddles-1.13.2 |
+| 1.13.2 - music sheet window.png | A mod's own window | Confirm that registered content displays correctly in a real client | embellishcraft-1.13.2, xercamusic-1.13.2, Waddles-1.13.2 |
+| 1.13.2 - after leaving and joining again.png | The blocks and the penguin are still there | Confirm that registered content displays correctly in a real client | embellishcraft-1.13.2, xercamusic-1.13.2, Waddles-1.13.2 |
+
+## 08 1.7.2 gameplay
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| BuildCraft - empty tank.png | The tank before filling | 1.7.2; Select representative mods; Run real-client gameplay checks | buildcraft-6.0.16 |
+| BuildCraft - full tank.png | The tank after filling | 1.7.2; Select representative mods; Run real-client gameplay checks | buildcraft-6.0.16 |
+| Mystcraft - linking book.png | The linking book opened in the Nether; its panel leads to the Overworld | 1.7.2; Record the results separately from the existing server results | mystcraft-1.7.2 |
+| Mystcraft - arrived through the book.png | Back in the Overworld after a click on the panel, in front of the gold block where the book was written | 1.7.2; Record the results separately from the existing server results | mystcraft-1.7.2 |
+
+## 09 1.6.4 Tinkers smeltery
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| Tinkers - smeltery.png | The built smeltery, running | Extend Tinkers' Construct gameplay regression coverage; Record the exact gameplay behaviors exercised | TConstruct_mc1.6.4_EX.30 |
+| Tinkers - smeltery window.png | The smeltery's window with ore put in to melt | Extend Tinkers' Construct gameplay regression coverage; Record the exact gameplay behaviors exercised | TConstruct_mc1.6.4_EX.30 |
+| Tinkers - smeltery burning.png | The controller's fire, close up | Extend Tinkers' Construct gameplay regression coverage; Record the exact gameplay behaviors exercised | TConstruct_mc1.6.4_EX.30 |
+| Tinkers - cast ingot.png | The iron ingot on the casting table, poured from the smeltery | Extend Tinkers' Construct gameplay regression coverage; Record the exact gameplay behaviors exercised | TConstruct_mc1.6.4_EX.30 |
+
+## 10 1.2.5 IndustrialCraft 2
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| IndustrialCraft 2 - machines.png | The machines placed | Add real-client gameplay evidence; Add save and reload evidence | industrialcraft-2-client_1.103 |
+| IndustrialCraft 2 - generator window.png | The generator burning fuel | Add real-client gameplay evidence; Add save and reload evidence | industrialcraft-2-client_1.103 |
+| IndustrialCraft 2 - macerator window.png | The macerator with ore in it, powered through the cable | Add real-client gameplay evidence; Add save and reload evidence | industrialcraft-2-client_1.103 |
+| IndustrialCraft 2 - dust made.png | The two dusts the macerator made from one ore, taken out by the player | Add real-client gameplay evidence; Add save and reload evidence | industrialcraft-2-client_1.103 |
+| IndustrialCraft 2 - after saving and joining again.png | The machines and their cable stand there as before | Add real-client gameplay evidence; Add save and reload evidence | industrialcraft-2-client_1.103 |
+
+## 11 Village homes (1.7.10)
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| Village home with a tall roof.png | Thaumcraft's banker home; each home keeps the look it was given | Run the `village1710-looks` real-client scenario; Verify Thaumcraft banker homes with different saved appearances; Verify that banker homes retain their appearance after chunk unload and revisit | Thaumcraft-1.7.10-4.2.3.5, Baubles-1.7.10 |
+| Village home with a low roof.png | A banker home in another village, with its other roof | Run the `village1710-looks` real-client scenario; Verify Thaumcraft banker homes with different saved appearances; Verify that banker homes retain their appearance after chunk unload and revisit | Thaumcraft-1.7.10-4.2.3.5, Baubles-1.7.10 |
+| Village home with a tall roof, seen again.png | The same home after the player went far away, its chunks were unloaded and loaded again; every block is as before | Run the `village1710-looks` real-client scenario; Verify Thaumcraft banker homes with different saved appearances; Verify that banker homes retain their appearance after chunk unload and revisit | Thaumcraft-1.7.10-4.2.3.5, Baubles-1.7.10 |
+
+## Mod files: the pinned ATM9 1.20.1 set
+
+- ScalableCatsForce-NeoForge-3.7.1
+- advgenerators-1.6.0.6-mc1.20.1.jar
+- bdlib-1.27.0.8-mc1.20.1.jar
+- bloodmagic-1.20.1-3.3.3-45.jar
+- blue_skies-1.20.1-1.3.31.jar
+- Botania-1.20.1-450-FORGE.jar
+- botarium-forge-1.20.1-2.3.4.jar
+- cfm-forge-1.20.1-7.0.0-pre36.jar
+- cofh_core-1.20.1-11.0.2.56.jar
+- constructionwand-1.20.1-2.11.jar
+- Delightful-1.20.1-3.7.6.jar
+- ensorcellation-1.20.1-5.0.2.24.jar
+- Exchangers-1.20.1-3.5.1.jar
+- GunpowderLib-1.20.2-2.2.2.jar
+- hyperbox-1.20.1-4.0.2.0.jar
+- item-filters-forge-2001.1.0-build.59.jar
+- lost_aether_content-1.20.1-1.2.3.jar
+- MobDespawnTimers-1.20.1-3.0.1.jar
+- MythicBotany-1.20.1-4.0.4.jar
+- nethersdelight-1.20.1-4.0.jar
+- noflyzone-1.20.1-1.1.0.jar
+- rebornstorage-1.20.1-5.0.7.jar
+- redstone_arsenal-1.20.1-8.0.1.24.jar
+- refinedpolymorph-0.1.1-1.20.1.jar
+- refinedstorageaddons-0.10.0.jar
+- Steam_Rails-1.6.13-alpha+forge-mc1.20.1.jar
+- structure_gel-1.20.1-2.16.2.jar
+- TConstruct-1.20.1-3.10.2.92.jar
+- thermal_cultivation-1.20.1-11.0.1.24.jar
+- thermal_dynamics-1.20.1-11.0.1.23.jar
+- thermal_expansion-1.20.1-11.0.1.29.jar
+- thermal_foundation-1.20.1-11.0.6.70.jar
+- thermal_innovation-1.20.1-11.0.1.23.jar
+- thermal_integration-1.20.1-11.0.1.27.jar
+- thermal_locomotion-1.20.1-11.0.1.19.jar
+- ThermalExtra-3.2.7-1.20.1.jar
+- aether-1.20.1-1.5.2-neoforge.jar
+- architectury-9.2.14-forge.jar
+- create-1.20.1-6.0.6.jar
+- curios-forge-5.14.1+1.20.1.jar
+- FarmersDelight-1.20.1-1.2.9.jar
+- LibX-1.20.1-5.0.14.jar
+- Mantle-1.20.1-1.11.79.jar
+- Patchouli-1.20.1-84.1-FORGE.jar
+- polymorph-forge-0.49.10+1.20.1.jar
+- refinedstorage-1.12.4.jar
+
+## Mod files: the 1.18.2 test set
+
+- BloodMagic-1.18.2
+- Patchouli-1.18.2
+- ImmersiveEngineering-1.18.2
+- blue_skies-1.18.2
+- structure_gel-1.18.2
+- FluxNetworks-1.18.2
+- artifacts-1.18.2
+- curios-forge-1.18.2
+- expandability
+- Mekanism-1.18.2
