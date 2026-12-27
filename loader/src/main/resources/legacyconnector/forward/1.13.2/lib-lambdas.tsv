@@ -1,7 +1,5 @@
 # 1.13.2 -> 1.14.4 (forward stage Y0): lambdas and method references of functional interfaces whose method changed its parameters. Same columns as
 # forward/1.20.1/lib-lambdas.tsv (Mc1201Migration.adaptLambda), in 1.21.1 host names.
-# LootCondition.testCondition(random, context): 1.14 asks a Predicate of the context
-net/minecraft/world/level/storage/loot/predicates/LootItemCondition	func_186618_a	(Ljava/util/Random;Lnet/minecraft/world/level/storage/loot/LootContext;)Z	test(Ljava/lang/Object;)Z	-	0:org/kylebeep/legacyconnector/v1_13_2/migrate/Calls1132.random,0:org/kylebeep/legacyconnector/v1_13_2/migrate/Calls1132.context
 # a block colour asks with a level reader; 1.14 hands the view a chunk is drawn from, which is none (Biomes O' Plenty, Futurepack: leaves and plants)
 net/minecraft/client/color/block/BlockColor	getColor	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;I)I	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;I)I	-,org/kylebeep/legacyconnector/v1_13_2/migrate/ClientWorld1132.reader,-,-
 # LootCondition.testCondition(random, context): 1.14 asks a Predicate of the context, 1.16 its type as well
