@@ -114,7 +114,7 @@ NeoForge 21.1.268, without performance mods. Nothing was drawn on or changed.
 | Picture | What it shows | Checklist line in #751 | Mod files |
 |---|---|---|---|
 | BuildCraft - empty tank.png | The tank before filling | 1.7.2; Select representative mods; Run real-client gameplay checks | buildcraft-6.0.16 |
-| BuildCraft - full tank.png | The tank after filling | 1.7.2; Select representative mods; Run real-client gameplay checks | buildcraft-6.0.16 |
+| BuildCraft - tank with water.png | The same tank after water was poured in | 1.7.2; Select representative mods; Run real-client gameplay checks | buildcraft-6.0.16 |
 | Mystcraft - linking book.png | The linking book opened in the Nether; its panel leads to the Overworld | 1.7.2; Record the results separately from the existing server results | mystcraft-1.7.2 |
 | Mystcraft - arrived through the book.png | Back in the Overworld after a click on the panel, in front of the gold block where the book was written | 1.7.2; Record the results separately from the existing server results | mystcraft-1.7.2 |
 
