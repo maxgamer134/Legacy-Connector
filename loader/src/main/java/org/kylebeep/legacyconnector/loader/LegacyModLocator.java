@@ -296,7 +296,10 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     // addPath marks its path located (and skips a path located before); addJarContent does not
                     if (!context.addLocated(path)) continue;
                     pipeline.addJarContent(OverlayJars.contents(path, original), ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR)
-                            .ifPresent(file -> SingleArchiveResources.record(file, path));
+                            .ifPresent(file -> {
+                                SingleArchiveResources.record(file, path);
+                                OriginalJarParent.name(file, original);
+                            });
                     served.put(path, original);
                     continue;
                 } catch (IOException | RuntimeException e) {
