@@ -20,11 +20,37 @@ public final class CollisionBoxes1122 {
     private static final ThreadLocal<Boolean> IN = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final java.util.concurrent.atomic.AtomicInteger FAILURES = new java.util.concurrent.atomic.AtomicInteger();
 
+    /** How often this thread has gathered shapes for the handlers. */
+    private static final ThreadLocal<int[]> ASKED = ThreadLocal.withInitial(() -> new int[1]);
+
     private CollisionBoxes1122() {}
+
+    /** Whether a handler of a 1.12.2 mod may change what this entity collides with. */
+    public static boolean asked(Entity entity) {
+        return entity != null && Hosted.ANY && MinecraftForge.EVENT_BUS.mcc$hasListeners(GetCollisionBoxesEvent.class) && !IN.get();
+    }
+
+    /** Whether a mod of 1.12.2's kind runs at all; read once, the mod list does not change. */
+    private static final class Hosted {
+        static final boolean ANY = org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.12.2");
+    }
+
+    static void gathered() {
+        ASKED.get()[0]++;
+    }
+
+    /** {@code way}'s answer if the handlers were asked during it, else {@code games}. */
+    public static <T> T withHandlers(java.util.function.Supplier<T> way, java.util.function.Supplier<T> games) {
+        int[] asked = ASKED.get();
+        int before = asked[0];
+        T answer = way.get();
+        return asked[0] == before ? games.get() : answer;
+    }
 
     /** The block shapes {@code Entity.collectColliders} uses for {@code entity} in {@code box} (already expanded by the movement). */
     public static Iterable<VoxelShape> blockCollisions(Entity entity, AABB box, Iterable<VoxelShape> shapes) {
-        if (entity == null || IN.get() || !MinecraftForge.EVENT_BUS.mcc$hasListeners(GetCollisionBoxesEvent.class)) return shapes;
+        if (!asked(entity)) return shapes;
+        gathered();
         var world = WorldBridge1122.wrap(entity.level());
         var legacy = world == null ? null : EntityBridge1122.wrap(entity);
         if (legacy == null) return shapes;
@@ -44,7 +70,7 @@ public final class CollisionBoxes1122 {
 
     /** An entity whose movement is zero: no block shapes are gathered, but 1.12 still posted the event for its box. */
     public static void atRest(Entity entity) {
-        if (entity == null || IN.get() || !MinecraftForge.EVENT_BUS.mcc$hasListeners(GetCollisionBoxesEvent.class)) return;
+        if (!asked(entity)) return;
         var world = WorldBridge1122.wrap(entity.level());
         var legacy = world == null ? null : EntityBridge1122.wrap(entity);
         if (legacy == null) return;

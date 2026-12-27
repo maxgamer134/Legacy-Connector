@@ -281,7 +281,7 @@
     "CompressionDecoderLimitMixin",
     "CompressionEncoderLimitMixin",
     "NonNullListClearMixin",
-    "Varint21FrameDecoderMixin",
+    "Varint21FrameDecoderMixin", "EntityCollisionsAsked1122Mixin",
     "Varint21LengthFieldPrependerMixin",
     "EntityGravityMixin",
     "EntityStepHeightMixin",
