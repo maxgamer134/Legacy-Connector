@@ -98,27 +98,11 @@ public class ItemBow extends Item {
         player.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.getObjectUseStats(this));
     }
 
-    /** The enchantments this bow's code knows nothing of (a modern mod's) act through the arrow's weapon, as on the game's bow. */
+    /** The enchantments this bow's code knows nothing of (a modern mod's). */
     private static void mcc$otherEnchantments(ItemStack stack, EntityArrow arrow) {
-        if (!(arrow.mcc$modern() instanceof net.minecraft.world.entity.projectile.AbstractArrow modern)
-                || !(modern.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        var weapon = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack).copy();
-        if (!mcc$keepOthers(weapon)) return;
-        modern.firedFromWeapon = weapon;
-        int pierced = net.minecraft.world.item.enchantment.EnchantmentHelper.getPiercingCount(level, weapon, modern.pickupItemStack);
-        if (pierced > 0) modern.setPierceLevel((byte) pierced);
-        net.minecraft.world.item.enchantment.EnchantmentHelper.onProjectileSpawned(level, weapon, modern, item -> modern.firedFromWeapon = null);
-    }
-
-    /** Takes the four enchantments {@link #onPlayerStoppedUsing} applies itself off the stack; false when no other is left. */
-    static boolean mcc$keepOthers(net.minecraft.world.item.ItemStack weapon) {
-        var all = weapon.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
-        if (all == null || all.isEmpty()) return false;
-        var rest = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(all);
-        rest.removeIf(e -> e.is(net.minecraft.world.item.enchantment.Enchantments.POWER) || e.is(net.minecraft.world.item.enchantment.Enchantments.PUNCH)
-                || e.is(net.minecraft.world.item.enchantment.Enchantments.FLAME) || e.is(net.minecraft.world.item.enchantment.Enchantments.INFINITY));
-        weapon.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS, rest.toImmutable());
-        return !rest.toImmutable().isEmpty();
+        if (arrow.mcc$modern() instanceof net.minecraft.world.entity.projectile.AbstractArrow modern) {
+            org.kylebeep.legacyconnector.core.entity.BowEnchantments.apply(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack), modern);
+        }
     }
 
     private static int mcc$level(legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment enchantment, ItemStack stack) {

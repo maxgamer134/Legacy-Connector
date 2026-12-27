@@ -68,7 +68,7 @@ public final class ArrowAmmo1710 {
     /**
      * The modern arrow a legacy bow's plain arrow should be: made from the arrow the shooter used up this tick, when that was not a plain
      * arrow; null to keep the plain one. Position, flight, damage, critical hit, fire, pickup rule and the layer's own data come from the plain
-     * arrow the bow set up.
+     * arrow the bow set up. It gets no weapon here: the bow's code has put Power and Punch on the plain arrow already, the weapon would add them again.
      */
     public static AbstractArrow special(AbstractArrow plain, net.minecraft.world.entity.Entity shooter) {
         if (!(shooter instanceof Player player)) return null;
@@ -80,7 +80,7 @@ public final class ArrowAmmo1710 {
         }
         ItemStack ammo = used.ammo();
         if (ammo.is(net.minecraft.world.item.Items.ARROW) || !(ammo.getItem() instanceof ArrowItem arrowItem)) return null;
-        AbstractArrow made = arrowItem.createArrow(player.level(), ammo, player, player.getMainHandItem());
+        AbstractArrow made = arrowItem.createArrow(player.level(), ammo, player, null);
         if (made == null) return null;
         made.moveTo(plain.getX(), plain.getY(), plain.getZ(), plain.getYRot(), plain.getXRot());
         made.setDeltaMovement(plain.getDeltaMovement());

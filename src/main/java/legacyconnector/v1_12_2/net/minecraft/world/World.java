@@ -2632,6 +2632,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         // a client level refuses addFreshEntity (the server sends entities), but 1.12's WorldClient.spawnEntity added client-side entities
         // (Techguns' flying gibs of its gore death effect)
         if (acc() instanceof Level l && l.isClientSide()) return org.kylebeep.legacyconnector.v1_12_2.bridge.WorldClient1122.spawnClientEntity(l, modern);
+        if (modern instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow) {
+            // a mod's own bow code: the enchantments it does not know
+            org.kylebeep.legacyconnector.core.entity.BowEnchantments.fromBowInUse(arrow, s -> s.getItem() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item i
+                    && i.legacy() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBow);
+        }
         if (modern instanceof net.minecraft.world.entity.item.FallingBlockEntity falling) {
             // 1.12's EntityFallingBlock took the block at its place on its first tick, or died when there was another one, and died at once when its
             // state was air; the modern entity does none of it (it turns air into sand)
