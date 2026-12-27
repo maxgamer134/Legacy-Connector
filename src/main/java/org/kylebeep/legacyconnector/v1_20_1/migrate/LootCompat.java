@@ -285,4 +285,10 @@ public final class LootCompat {
     public static LootItemCondition[] conditionArray(List<LootItemCondition> conditions) {
         return conditions == null ? new LootItemCondition[0] : conditions.toArray(new LootItemCondition[0]);
     }
+
+    /** A 1.21.1 list of loot functions as the array a 1.20.1 lambda takes. */
+    public static net.minecraft.world.level.storage.loot.functions.LootItemFunction[] functionArray(List<net.minecraft.world.level.storage.loot.functions.LootItemFunction> functions) {
+        return functions == null ? new net.minecraft.world.level.storage.loot.functions.LootItemFunction[0]
+                : functions.toArray(new net.minecraft.world.level.storage.loot.functions.LootItemFunction[0]);
+    }
 }

@@ -2534,6 +2534,7 @@ net/minecraft/client/renderer/texture/TextureAtlasSprite	$get$interpolationData	
 net/minecraft/client/renderer/texture/TextureAtlasSprite	$set$interpolationData	(Lorg/kylebeep/legacyconnector/v1_16_5/client/InterpolationData1165;)V	org/kylebeep/legacyconnector/v1_16_5/client/Sprites1165	setInterpolationData	-
 # rendering round 10 sprites: a 1.16 mod's own atlas stitched with 1.16's stitcher and sheet data (1.19.3: SpriteLoader and its preparations) (Atlases1165)
 net/minecraft/client/renderer/texture/Stitcher	registerSprite	(Lorg/kylebeep/legacyconnector/v1_16_5/client/SpriteInfo1165;)V	org/kylebeep/legacyconnector/v1_16_5/client/Atlases1165	registerSprite	-
+net/minecraft/client/renderer/texture/Stitcher	gatherSprites	(Lorg/kylebeep/legacyconnector/v1_16_5/client/SpriteLoader1165;)V	org/kylebeep/legacyconnector/v1_16_5/client/Atlases1165	gatherSprites	-
 net/minecraft/client/renderer/texture/MissingTextureAtlasSprite	info	()Lorg/kylebeep/legacyconnector/v1_16_5/client/SpriteInfo1165;	org/kylebeep/legacyconnector/v1_16_5/client/Atlases1165	missingInfo	()Lorg/kylebeep/legacyconnector/v1_16_5/client/SpriteInfo1165;
 # rendering GAP r24 (session mc1165-render): 1.16's RenderType$Type.state, read on RenderType since RenderType$Type became RenderType: the composite state of a composite type
 net/minecraft/client/renderer/RenderType	$get$state	()Lnet/minecraft/client/renderer/RenderType$CompositeState;	org/kylebeep/legacyconnector/v1_16_5/migrate/ClientCalls1165	renderTypeState

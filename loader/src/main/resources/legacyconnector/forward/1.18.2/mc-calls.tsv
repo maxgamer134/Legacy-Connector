@@ -743,7 +743,6 @@ net/minecraft/world/level/chunk/storage/ChunkStorage	read	(Lnet/minecraft/world/
 net/minecraft/world/level/storage/WorldData	endDragonFightData	()Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/v1_16_5/migrate/LevelStorage1165	endDragonFightData	-
 net/minecraft/world/entity/LivingEntity	calculateEntityAnimation	(Lnet/minecraft/world/entity/LivingEntity;Z)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	entityAnimation	-
 net/minecraft/util/HttpUtil	downloadTo	(Ljava/io/File;Ljava/lang/String;Ljava/util/Map;ILnet/minecraft/util/ProgressListener;Ljava/net/Proxy;)Ljava/util/concurrent/CompletableFuture;	org/kylebeep/legacyconnector/v1_16_5/migrate/HttpUtil1165	downloadTo	-
-net/minecraft/client/renderer/texture/Stitcher	gatherSprites	(Lorg/kylebeep/legacyconnector/v1_16_5/client/SpriteLoader1165;)V	org/kylebeep/legacyconnector/v1_16_5/client/Atlases1165	gatherSprites	-
 # BoatItem(Boat.Type, Properties): 1.19 added hasChest in front (the 1.16.5 stage row; a plain boat)
 net/minecraft/world/item/BoatItem	<init>	(Lnet/minecraft/world/entity/vehicle/Boat$Type;Lnet/minecraft/world/item/Item$Properties;)V	=args	false,0,1	(ZLnet/minecraft/world/entity/vehicle/Boat$Type;Lnet/minecraft/world/item/Item$Properties;)V
 # 1.18.2's GlowLichenConfiguration: the six-argument constructor (glow lichen as the placed block) and the public validDirections list

@@ -102,6 +102,7 @@ com/mojang/blaze3d/platform/GlStateManager$FogState	org/kylebeep/legacyconnector
 net/minecraft/client/renderer/texture/TextureAtlasSprite$Info	org/kylebeep/legacyconnector/v1_16_5/client/SpriteInfo1165	hand
 # 1.16's TextureAtlasSprite.InterpolationData (an inner class of the sprite; 1.19.3's in SpriteContents takes another shape): the stand-in 1.16 sprite classes subclass
 # rendering round 10 sprites: 1.16's Stitcher.ISpriteLoader (load(info, atlasWidth, atlasHeight, x, y); 1.19.3's loader takes an entry and a place)
+net/minecraft/client/renderer/texture/Stitcher$SpriteLoader	org/kylebeep/legacyconnector/v1_16_5/client/SpriteLoader1165	hand
 # round 10 worldgen: 1.16's badlands surface builder (a port of 1.16's, SurfaceBuilder.BADLANDS)
 # round 10 worldgen: 1.16 multi-noise climate point (1.18: Climate.ParameterPoint) and noise parameters (1.18: NormalNoise.NoiseParameters)
 # 1.16 world type editors (WorldPreset.PresetEditor; 1.19: PresetEditor of a data preset): a stand-in that links (Forge world types are not offered)

@@ -203,3 +203,5 @@ net/minecraft/world/entity/vehicle/Boat	setType	(Lnet/minecraft/world/entity/veh
 net/minecraft/world/level/Explosion	getPosition	()Lnet/minecraft/world/phys/Vec3;	center	()Lnet/minecraft/world/phys/Vec3;	-	-	-
 net/minecraft/world/level/Explosion	getSourceMob	()Lnet/minecraft/world/entity/LivingEntity;	getIndirectSourceEntity	()Lnet/minecraft/world/entity/LivingEntity;	-	-	-
 net/minecraft/world/level/block/state/BlockBehaviour	defaultMaterialColor	()Lnet/minecraft/world/level/material/MapColor;	defaultMapColor	()Lnet/minecraft/world/level/material/MapColor;	-	-	-
+# an option's tooltip written as a class (the lambda: lib-lambdas.tsv)
+net/minecraft/client/OptionInstance$TooltipSupplier	apply	(Ljava/lang/Object;)Ljava/lang/Object;	apply	(Ljava/lang/Object;)Lnet/minecraft/client/gui/components/Tooltip;	0	org/kylebeep/legacyconnector/v1_19_2/client/OptionTooltips1192.tooltip	-

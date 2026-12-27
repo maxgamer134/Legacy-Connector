@@ -31,6 +31,15 @@ public final class ClientWorld1132 {
         return colors.getColor(state, level instanceof BlockAndTintGetter tints ? tints : null, pos, tintIndex);
     }
 
+    /**
+     * The reader a 1.13 block colour is asked with. A chunk is drawn from a view that is no level reader today; its tints are the level's own, so the
+     * colour asks the level. An item's colour is asked without one, as in 1.13.
+     */
+    public static LevelReader reader(BlockAndTintGetter view) {
+        if (view == null || view instanceof LevelReader) return (LevelReader) view;
+        return net.minecraft.client.Minecraft.getInstance().level;
+    }
+
     /** {@code resourceManager.addReloadListener(listener)}: 1.13 also ran the listener at once; before the first reload there is nothing to read yet. */
     public static void addReloadListener(ReloadableResourceManager manager, ResourceManagerReloadListener listener) {
         ReloadListeners1201.register(manager, listener);

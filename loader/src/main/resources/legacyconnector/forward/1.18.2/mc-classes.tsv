@@ -196,7 +196,6 @@ net/minecraft/world/level/levelgen/feature/MineshaftFeature$Type	net/minecraft/w
 # (not TooltipAccessor: 1.17-1.19.2 answered a List, 1.16 an Optional; the 1.19.2 stage maps it to LegacyTooltipAccessor1192, Tombstone, FpsReducer)
 # (1.17 to 1.19.2: InterpolationData.uploadInterpolatedFrame takes the animation, 1.16's takes nothing)
 net/minecraft/client/renderer/texture/TextureAtlasSprite$InterpolationData	org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyInterpolationData1192	hand
-net/minecraft/client/renderer/texture/Stitcher$SpriteLoader	org/kylebeep/legacyconnector/v1_16_5/client/SpriteLoader1165	hand
 # 1.19 renamed the glow lichen feature and its configuration to multiface growth (the configuration gained the block it places: GlowLichen1182)
 net/minecraft/world/level/levelgen/feature/GlowLichenFeature	net/minecraft/world/level/levelgen/feature/MultifaceGrowthFeature	hand
 net/minecraft/world/level/levelgen/feature/configurations/GlowLichenConfiguration	net/minecraft/world/level/levelgen/feature/configurations/MultifaceGrowthConfiguration	hand

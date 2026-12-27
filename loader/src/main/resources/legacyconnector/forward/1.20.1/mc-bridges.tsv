@@ -81,6 +81,7 @@ net/minecraft/world/level/levelgen/structure/placement/StructurePlacementType	co
 net/minecraft/world/level/levelgen/structure/templatesystem/StructureProcessorType	codec	()Lcom/mojang/serialization/Codec;	codec	()Lcom/mojang/serialization/MapCodec;	-	EntityCompat.toMapCodec	-
 net/minecraft/world/level/levelgen/structure/templatesystem/RuleTestType	codec	()Lcom/mojang/serialization/Codec;	codec	()Lcom/mojang/serialization/MapCodec;	-	EntityCompat.toMapCodec	-
 net/minecraft/world/level/levelgen/structure/templatesystem/PosRuleTestType	codec	()Lcom/mojang/serialization/Codec;	codec	()Lcom/mojang/serialization/MapCodec;	-	EntityCompat.toMapCodec	-
+net/minecraft/world/level/levelgen/structure/templatesystem/rule/blockentity/RuleBlockEntityModifierType	codec	()Lcom/mojang/serialization/Codec;	codec	()Lcom/mojang/serialization/MapCodec;	-	EntityCompat.toMapCodec	-
 net/minecraft/world/level/levelgen/placement/PlacementModifierType	codec	()Lcom/mojang/serialization/Codec;	codec	()Lcom/mojang/serialization/MapCodec;	-	EntityCompat.toMapCodec	-
 net/minecraft/world/level/levelgen/feature/featuresize/FeatureSizeType	codec	()Lcom/mojang/serialization/Codec;	codec	()Lcom/mojang/serialization/MapCodec;	-	EntityCompat.toMapCodec	-
 net/minecraft/world/level/levelgen/feature/foliageplacers/FoliagePlacerType	codec	()Lcom/mojang/serialization/Codec;	codec	()Lcom/mojang/serialization/MapCodec;	-	EntityCompat.toMapCodec	-
