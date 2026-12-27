@@ -23,7 +23,7 @@ class Carvers1122Test {
         GameForTests.boot();
     }
 
-    private static final class OneBiome extends World {
+    private static class OneBiome extends World {
         final Biome biome;
 
         OneBiome(Biome biome) {
