@@ -60,6 +60,15 @@ class ReshapedLambdasTest {
         return false;
     }
 
+    /** A 1.13 block colour is asked with a level reader; the chunk hands a view that is none. */
+    @Test
+    void aBlockColourIsAskedWithAReader() {
+        String state = "(Lnet/minecraft/world/level/block/state/BlockState;", rest = "Lnet/minecraft/core/BlockPos;I)I";
+        var lambda = apply(LegacyVersion.V1_13_2, "net/minecraft/client/color/block/BlockColor", "getColor", state + "Lnet/minecraft/world/level/LevelReader;" + rest, null);
+        assertEquals(Type.getMethodType(state + "Lnet/minecraft/world/level/BlockAndTintGetter;" + rest), lambda.bsmArgs[0]);
+        assertTrue(calls(adapter(lambda), "org/kylebeep/legacyconnector/v1_13_2/migrate/ClientWorld1132", "reader"));
+    }
+
     @Test
     void aPackFinderIsHandedItsMap() {
         for (LegacyVersion version : new LegacyVersion[] {LegacyVersion.V1_14_4, LegacyVersion.V1_15_2}) {
