@@ -50,9 +50,9 @@ class LootCondition1132Test {
         make.maxStack = 1;
         n.methods.add(make);
         apply(n);
-        assertEquals("test", lambda.name);
-        assertEquals("(Ljava/lang/Object;)Z", ((Type) lambda.bsmArgs[0]).getDescriptor());
-        assertTrue(n.methods.stream().anyMatch(m -> m.name.startsWith("mcc$lambda$") && m.desc.equals("(Ljava/lang/Object;)Z")), "an adapter hands the random and the context on");
+        assertEquals("func_186618_a", lambda.name);
+        assertEquals(OLD, ((Type) lambda.bsmArgs[0]).getDescriptor());
+        assertEquals("()Lorg/kylebeep/legacyconnector/v1_13_2/migrate/OldLootCondition1132;", lambda.desc, "the layer's interface hands the random and the context on");
     }
 
     private static MethodNode always(int access, String name) {
