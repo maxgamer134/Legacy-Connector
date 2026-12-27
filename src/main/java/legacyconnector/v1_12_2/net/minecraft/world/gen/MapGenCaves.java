@@ -131,7 +131,8 @@ public class MapGenCaves extends MapGenBase {
             return true;
         }
         return (m.is(net.minecraft.world.level.block.Blocks.SAND) || m.is(net.minecraft.world.level.block.Blocks.RED_SAND)
-                || m.is(net.minecraft.world.level.block.Blocks.GRAVEL)) && !modern(above).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+                || m.is(net.minecraft.world.level.block.Blocks.GRAVEL)) && !isWater(above)
+                && above.getMaterial() != legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER;
     }
 
     @Override
@@ -158,7 +159,7 @@ public class MapGenCaves extends MapGenBase {
     }
 
     protected boolean isOceanBlock(ChunkPrimer data, int x, int y, int z, int chunkX, int chunkZ) {
-        return modern(data.getBlockState(x, y, z)).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+        return isWater(data.getBlockState(x, y, z));
     }
 
     private boolean isExceptionBiome(legacyconnector.v1_12_2.net.minecraft.world.biome.Biome biome) {
@@ -190,6 +191,12 @@ public class MapGenCaves extends MapGenBase {
                 }
             }
         }
+    }
+
+    /** The carvers look for the two water blocks, not for whatever a data pack calls water. */
+    static boolean isWater(IBlockState state) {
+        var block = state == null ? null : state.getBlock();
+        return block != null && (block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.FLOWING_WATER || block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.WATER);
     }
 
     /** The carvers compare blocks, whatever their state. */

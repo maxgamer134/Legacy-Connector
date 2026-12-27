@@ -137,7 +137,7 @@ public class MapGenRavine extends MapGenBase {
     }
 
     protected boolean isOceanBlock(ChunkPrimer data, int x, int y, int z, int chunkX, int chunkZ) {
-        return modern(data.getBlockState(x, y, z)).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+        return MapGenCaves.isWater(data.getBlockState(x, y, z));
     }
 
     private static boolean isExceptionBiome(Biome biome) {
