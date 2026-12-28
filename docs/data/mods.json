@@ -10671,9 +10671,9 @@
    "version": "1.105.0",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (1950 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (1950 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "CC: Tweaked",
@@ -11971,9 +11971,9 @@
    "version": "2.2.1",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (99 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (99 classes). 1 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Classical Alchemy",
@@ -12767,9 +12767,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (148 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Listed by its coremod's mod container (no @Mod)."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (148 classes). 3 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Listed by its coremod's mod container (no @Mod)."
   },
   {
    "name": "CodeChicken Core",
@@ -19256,6 +19256,15 @@
    "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (18 classes). 7 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Dinged",
+   "version": "2.0.0-experimental.14",
+   "mc": "1.4.7",
+   "source": "probe",
+   "date": "2026-12-28",
+   "status": "loads",
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (16 classes). 6 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Dirt Tools and Armor",
    "version": "24.07.19",
    "mc": "1.7.10",
@@ -19628,9 +19637,9 @@
    "version": "2.0.0",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (43 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (43 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "DonutAntiESP",
@@ -21078,6 +21087,15 @@
    "date": "2026-12-22",
    "status": "fails",
    "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs code from another mod or API that is not available or does not match: dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.AsyncSSLPrivateKeyMethod, dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.AsyncTask, dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.Buffer, dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.CertificateCallback, dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.CertificateCompressionAlgo (+10 more). 8 of them sit on the load path and stop the mod from loading: dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.AsyncTask (in ReferenceCountedOpenSslEngine$AsyncTaskDecorator), dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.Buffer (in OpenSsl), dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.CertificateVerifier (in OpenSslCertificateException), dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.Library (in OpenSsl), dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.ResultCallback (in ReferenceCountedOpenSslContext$AsyncPrivateKeyMethod$ResultCallbackListener)."
+  },
+  {
+   "name": "e4mc Retro",
+   "version": "1.1.1",
+   "mc": "1.4.7",
+   "source": "probe",
+   "date": "2026-12-28",
+   "status": "loads",
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (3679 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Listed by its coremod's mod container (no @Mod)."
   },
   {
    "name": "Early Game Shulker",
@@ -29690,9 +29708,9 @@
    "version": "1.1.0",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (160 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (160 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Grimoire of Gaia 3",
@@ -31077,9 +31095,9 @@
    "version": "1.0",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Horse Armor Craft",
@@ -50984,6 +51002,15 @@
    "notes": "Not loaded: install the 1.21.1 version of jei instead. The layer runs what old mods register with this mod on it. Listed by its coremod's mod container (no @Mod)."
   },
   {
+   "name": "Not Enough Items",
+   "version": "0.0.0-legacy",
+   "mc": "1.4.7",
+   "source": "probe",
+   "date": "2026-12-28",
+   "status": "native",
+   "notes": "Not loaded: install the 1.21.1 version of jei instead. The layer runs what old mods register with this mod on it. Listed by its coremod's mod container (no @Mod)."
+  },
+  {
    "name": "Not Enough Pets",
    "version": "2.4.1",
    "mc": "1.7.10",
@@ -56001,9 +56028,9 @@
    "version": "1.3.6",
    "mc": "1.4.7",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Purescale",

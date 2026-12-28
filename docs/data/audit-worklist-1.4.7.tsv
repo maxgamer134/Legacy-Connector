@@ -1,0 +1,149 @@
+kind	member	mods	sites	example mods	example sites
+override-never-called	v1_7_10:net/minecraft/entity/Entity.getTexture()Ljava/lang/String;	2	7	BC Builders, Binnie Core	buildcraft/core/EntityLaser.getTexture, binnie/core/fx/EntityBinnieFX.getTexture
+override-never-called	v1_7_10:net/minecraft/block/Block.getEnableStats()Z	2	2	Immibis Core, Immibis's Microblocks (Check for incorrect installation)	immibis/core/api/multipart/util/BlockMultipartBase.getEnableStats, immibis/core/api/multipart/util/BlockMultipartBase.getEnableStats
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getDepartMessage()Ljava/lang/String;	2	2	Factorization Miscellaneous Nonsense, Mystcraft	factorization/fzds/HammerWorldProvider.getDepartMessage, com/xcompwiz/mystcraft/world/WorldProviderMyst.getDepartMessage
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getWelcomeMessage()Ljava/lang/String;	2	2	Factorization Miscellaneous Nonsense, Mystcraft	factorization/fzds/HammerWorldProvider.getWelcomeMessage, com/xcompwiz/mystcraft/world/WorldProviderMyst.getWelcomeMessage
+override-never-called	v1_7_10:codechicken/nei/recipe/TemplateRecipeHandler.handleItemTooltip(Lcodechicken/nei/recipe/GuiRecipe;Lnet/minecraft/item/ItemStack;Ljava/util/List;I)Ljava/util/List;	1	3	Factorization Miscellaneous Nonsense	factorization/nei/NEI_SlagRecipeConfig.handleItemTooltip
+override-never-called	v1_6_4:net/minecraftforge/liquids/ILiquid.isMetaSensitive()Z	1	2	BC Builders	buildcraft/energy/BlockOilFlowing.isMetaSensitive
+override-never-called	v1_6_4:net/minecraftforge/liquids/ILiquid.stillLiquidId()I	1	2	BC Builders	buildcraft/energy/BlockOilFlowing.stillLiquidId
+override-never-called	v1_6_4:net/minecraftforge/liquids/ILiquid.stillLiquidMeta()I	1	2	BC Builders	buildcraft/energy/BlockOilFlowing.stillLiquidMeta
+override-never-called	v1_7_10:net/minecraft/inventory/Container.setPlayerIsPresent(Lnet/minecraft/entity/player/EntityPlayer;Z)V	1	2	Applied Energistics	appeng/me/container/ContainerCraftingMonitor.setPlayerIsPresent
+override-never-called	v1_7_10:net/minecraft/util/AxisAlignedBB.calculateXOffset(Lnet/minecraft/util/AxisAlignedBB;D)D	1	2	Factorization Miscellaneous Nonsense	factorization/fzds/MetaAxisAlignedBB.calculateXOffset
+override-never-called	v1_7_10:net/minecraft/util/AxisAlignedBB.calculateYOffset(Lnet/minecraft/util/AxisAlignedBB;D)D	1	2	Factorization Miscellaneous Nonsense	factorization/fzds/MetaAxisAlignedBB.calculateYOffset
+override-never-called	v1_7_10:net/minecraft/util/AxisAlignedBB.calculateZOffset(Lnet/minecraft/util/AxisAlignedBB;D)D	1	2	Factorization Miscellaneous Nonsense	factorization/fzds/MetaAxisAlignedBB.calculateZOffset
+override-never-called	v1_6_4:net/minecraft/network/INetworkManager.closeConnections()V	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/GenericProxyPlayer.closeConnections
+override-never-called	v1_6_4:net/minecraft/network/INetworkManager.getSocketAddress()Ljava/net/SocketAddress;	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/GenericProxyPlayer.getSocketAddress
+override-never-called	v1_6_4:net/minecraft/network/INetworkManager.networkShutdown(Ljava/lang/String;[Ljava/lang/Object;)V	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/GenericProxyPlayer.networkShutdown
+override-never-called	v1_6_4:net/minecraft/network/INetworkManager.packetSize()I	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/GenericProxyPlayer.packetSize
+override-never-called	v1_6_4:net/minecraft/network/INetworkManager.processReadPackets()V	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/GenericProxyPlayer.processReadPackets
+override-never-called	v1_6_4:net/minecraft/network/INetworkManager.serverShutdown()V	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/GenericProxyPlayer.serverShutdown
+override-never-called	v1_6_4:net/minecraft/network/INetworkManager.setNetHandler(Llegacyconnector/v1_7_10/net/minecraft/network/INetHandler;)V	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/GenericProxyPlayer.setNetHandler
+override-never-called	v1_7_10:codechicken/nei/recipe/TemplateRecipeHandler.hasOverlay(Lnet/minecraft/client/gui/inventory/GuiContainer;Lnet/minecraft/inventory/Container;I)Z	1	1	CameraCraft	de/take_weiland/CameraCraft/Common/nei/CameraCraftShapedRecipes.hasOverlay
+override-never-called	v1_7_10:cpw/mods/fml/common/eventhandler/Event.getListenerList()Lcpw/mods/fml/common/eventhandler/ListenerList;	1	1	Factorization Miscellaneous Nonsense	factorization/client/coremod/GuiKeyEvent.getListenerList
+override-never-called	v1_7_10:forestry/api/apiculture/IHiveDrop.getChance(Lnet/minecraft/world/World;III)I	1	1	Binnie Core	binnie/extrabees/gen/HiveDrop.getChance
+override-never-called	v1_7_10:forestry/api/apiculture/IHiveDrop.getPrincess(Lnet/minecraft/world/World;IIII)Lnet/minecraft/item/ItemStack;	1	1	Binnie Core	binnie/extrabees/gen/HiveDrop.getPrincess
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.addTooltip(Ljava/util/List;)V	1	1	Binnie Core	binnie/extrabees/electronics/BinnieCircuit.addTooltip
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.getLimit()I	1	1	Binnie Core	binnie/extrabees/electronics/BinnieCircuit.getLimit
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.getName()Ljava/lang/String;	1	1	Binnie Core	binnie/extrabees/electronics/BinnieCircuit.getName
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.getUID()Ljava/lang/String;	1	1	Binnie Core	binnie/extrabees/electronics/BinnieCircuit.getUID
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.requiresDiscovery()Z	1	1	Binnie Core	binnie/extrabees/electronics/BinnieCircuit.requiresDiscovery
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getDescription()Ljava/lang/String;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getDescription
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getLevel()Lforestry/api/genetics/IClassification$EnumClassLevel;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getLevel
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getMemberGroups()[Lforestry/api/genetics/IClassification;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getMemberGroups
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getMemberSpecies()[Lforestry/api/genetics/IAlleleSpecies;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getMemberSpecies
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getName()Ljava/lang/String;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getName
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getParent()Lforestry/api/genetics/IClassification;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getParent
+override-never-called	v1_7_10:forestry/api/genetics/IFlowerProvider.isAcceptedPollinatable(Lnet/minecraft/world/World;Lforestry/api/genetics/IPollinatable;)Z	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeFlowers.isAcceptedPollinatable
+override-never-called	v1_7_10:forestry/api/genetics/IMutation.isSecret()Z	1	1	Binnie Core	binnie/extrabees/genetics/ExtraBeeMutation.isSecret
+override-never-called	v1_7_10:net/minecraft/block/Block.getBlockBrightness(Lnet/minecraft/world/IBlockAccess;III)F	1	1	BC Builders	buildcraft/factory/BlockMachineRoot.getBlockBrightness
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/Render.doRenderShadowAndFire(Lnet/minecraft/entity/Entity;DDDFF)V	1	1	Applied Energistics	appeng/common/AppEngRenderItem.doRenderShadowAndFire
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderItem.renderItemIntoGUI(Lnet/minecraft/client/gui/FontRenderer;Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/item/ItemStack;II)V	1	1	Applied Energistics	appeng/common/AppEngRenderItem.renderItemIntoGUI
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.renderPlayer(Lnet/minecraft/entity/player/EntityPlayer;DDDFF)V	1	1	Classic Utilities	classic_utilities/forge/rendering/RenderPlayerModern.renderPlayer
+override-never-called	v1_7_10:net/minecraft/entity/EntityLivingBase.getSpeedModifier()F	1	1	Grimoire of Gaia 2	gaia/EntityGaiaWitch.getSpeedModifier
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.attackTargetEntityWithCurrentItem(Lnet/minecraft/entity/Entity;)V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.attackTargetEntityWithCurrentItem
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.closeScreen()V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.closeScreen
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.getExperiencePoints(Lnet/minecraft/entity/player/EntityPlayer;)I	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.getExperiencePoints
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.getItemInUseDuration()I	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.getItemInUseDuration
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.isBlocking()Z	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.isBlocking
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.isPlayer()Z	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.isPlayer
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.isPlayerFullyAsleep()Z	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.isPlayerFullyAsleep
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.joinEntityItemWithWorld(Lnet/minecraft/entity/item/EntityItem;)V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.joinEntityItemWithWorld
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.onCriticalHit(Lnet/minecraft/entity/Entity;)V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.onCriticalHit
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.onEnchantmentCritical(Lnet/minecraft/entity/Entity;)V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.onEnchantmentCritical
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.onItemUseFinish()V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.onItemUseFinish
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.preparePlayerToSpawn()V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.preparePlayerToSpawn
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.resetHeight()V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.resetHeight
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.shouldHeal()Z	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.shouldHeal
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.updateItemUse(Lnet/minecraft/item/ItemStack;I)V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.updateItemUse
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.xpBarCap()I	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.xpBarCap
+override-never-called	v1_7_10:net/minecraft/inventory/Container.getSlotFromInventory(Lnet/minecraft/inventory/IInventory;I)Lnet/minecraft/inventory/Slot;	1	1	Mystcraft	com/xcompwiz/mystcraft/inventory/ContainerBook.getSlotFromInventory
+override-never-called	v1_7_10:net/minecraft/util/MouseHelper.grabMouseCursor()V	1	1	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.grabMouseCursor
+override-never-called	v1_7_10:net/minecraft/util/MouseHelper.ungrabMouseCursor()V	1	1	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.ungrabMouseCursor
+override-never-called	v1_7_10:net/minecraft/world/chunk/storage/IChunkLoader.chunkTick()V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$2.chunkTick
+override-never-called	v1_7_10:net/minecraft/world/chunk/storage/IChunkLoader.loadChunk(Lnet/minecraft/world/World;II)Lnet/minecraft/world/chunk/Chunk;	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$2.loadChunk
+override-never-called	v1_7_10:net/minecraft/world/chunk/storage/IChunkLoader.saveChunk(Lnet/minecraft/world/World;Lnet/minecraft/world/chunk/Chunk;)V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$2.saveChunk
+override-never-called	v1_7_10:net/minecraft/world/chunk/storage/IChunkLoader.saveExtraChunkData(Lnet/minecraft/world/World;Lnet/minecraft/world/chunk/Chunk;)V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$2.saveExtraChunkData
+override-never-called	v1_7_10:net/minecraft/world/chunk/storage/IChunkLoader.saveExtraData()V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$2.saveExtraData
+override-never-called	v1_7_10:net/minecraft/world/storage/IPlayerFileData.getAvailablePlayerDat()[Ljava/lang/String;	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$1.getAvailablePlayerDat
+override-never-called	v1_7_10:net/minecraft/world/storage/IPlayerFileData.writePlayerData(Lnet/minecraft/entity/player/EntityPlayer;)V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$1.writePlayerData
+override-never-called	v1_7_10:net/minecraft/world/storage/ISaveHandler.checkSessionLock()V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.checkSessionLock
+override-never-called	v1_7_10:net/minecraft/world/storage/ISaveHandler.getMapFileFromName(Ljava/lang/String;)Ljava/io/File;	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.getMapFileFromName
+override-never-called	v1_7_10:net/minecraft/world/storage/ISaveHandler.getWorldDirectoryName()Ljava/lang/String;	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.getWorldDirectoryName
+field-read-never-updated	v1_6_4:net/minecraft/client/renderer/texturefx/TextureFX.anaglyphEnabled:Z	3	5	BC Builders, Binnie Core, Mystcraft	buildcraft/energy/render/TextureOilFlowFX.onTick, binnie/extrabees/platform/TextureLiquidsFX.onTick
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueYNeg:F	1	4	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-read-never-updated	v1_7_10:forestry/api/circuits/ChipsetManager.circuitRegistry:Lforestry/api/circuits/ICircuitRegistry;	1	3	Binnie Core	binnie/extrabees/electronics/ModuleElectronics.init
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoGrassXYZCNN:Z	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoGrassXYZCNP:Z	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoGrassXYZNNC:Z	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoGrassXYZPNC:Z	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-read-never-updated	v1_7_10:net/minecraft/inventory/InventoryLargeChest.lowerChest:Lnet/minecraft/inventory/IInventory;	1	2	CodeChicken Core	codechicken/core/inventory/InventoryUtils.inventoriesEqual
+field-read-never-updated	v1_7_10:net/minecraft/inventory/InventoryLargeChest.upperChest:Lnet/minecraft/inventory/IInventory;	1	2	CodeChicken Core	codechicken/core/inventory/InventoryUtils.inventoriesEqual
+field-read-never-updated	v1_6_4:net/minecraft/network/packet/Packet1Login.difficultySetting:B	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/HammerClientProxy.clientLogin
+field-read-never-updated	v1_6_4:net/minecraft/network/packet/Packet1Login.gameType:Llegacyconnector/v1_7_10/net/minecraft/world/WorldSettings$GameType;	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/HammerClientProxy.clientLogin
+field-read-never-updated	v1_6_4:net/minecraft/network/packet/Packet1Login.hardcoreMode:Z	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/HammerClientProxy.clientLogin
+field-read-never-updated	v1_6_4:net/minecraft/network/packet/Packet1Login.terrainType:Llegacyconnector/v1_7_10/net/minecraft/world/WorldType;	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/HammerClientProxy.clientLogin
+field-read-never-updated	v1_7_10:net/minecraft/block/BlockFalling.fallInstantly:Z	1	1	Tubestuff	immibis/tubestuff/BlockStorage.tryToFall
+field-read-never-updated	v1_7_10:net/minecraft/client/Minecraft.skipRenderWorld:Z	1	1	CCTV	dev/hangel/cctv_mod/CCTVPipRenderer.doPIPRenders
+field-read-never-updated	v1_7_10:net/minecraft/entity/EntityLivingBase.landMovementFactor:F	1	1	Dragon Mounts Forge (WIP)	info/ata4/minecraft/dragon/server/entity/EntityTameableDragon.<init>
+field-read-never-updated	v1_7_10:net/minecraft/entity/EntityLivingBase.skinUrl:Ljava/lang/String;	1	1	Dragon Mounts Forge (WIP)	info/ata4/minecraft/dragon/client/render/DragonRenderer.renderModel
+field-read-never-updated	v1_7_10:net/minecraft/world/World.editingBlocks:Z	1	1	RedPower	com/eloraam/redpower/core/RedPowerLib.updateIndirectNeighbors
+field-write-never-read	v1_7_10:net/minecraft/network/Packet.isChunkDataPacket:Z	11	45	Advanced Repulsion Systems, Applied Energistics, BC Builders	codechicken/core/packet/PacketCustom.toPacket, com/eloraam/redpower/core/Packet211TileDesc.<init>
+field-write-never-read	v1_7_10:net/minecraft/entity/Entity.riddenByEntity:Lnet/minecraft/entity/Entity;	1	2	ComputerCraft Turtles	dan200/turtle/shared/TileEntityTurtle.tryPlaceOnEntity
+field-write-never-read	v1_7_10:net/minecraft/entity/player/EntityPlayerMP.isChangingQuantityOnly:Z	1	2	Tubestuff	immibis/tubestuff/ContainerBlackHoleChest.slotClick
+field-write-never-read	v1_7_10:net/minecraft/world/World.findingSpawnPoint:Z	1	2	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.verifySpawn
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.memoryReserve:[B	1	1	Factorization Miscellaneous Nonsense	factorization/misc/MiscClientProxy.fixAchievements
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.thePlayer:Lnet/minecraft/client/entity/EntityClientPlayerMP;	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/HammerClientProxy.setWorldAndPlayer
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.theWorld:Lnet/minecraft/client/multiplayer/WorldClient;	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/HammerClientProxy.setWorldAndPlayer
+call-to-stub	v1_7_10:net/minecraftforge/client/MinecraftForgeClient.preloadTexture(Ljava/lang/String;)V  [empty body]	18	65	Applied Energistics, BC Builders, Binnie Core	de/take_weiland/CameraCraft/Client/CameraCraftClientProxy.registerClientStuff, dan200/computer/client/ComputerCraftProxyClient.load
+call-to-stub	v1_7_10:cpw/mods/fml/common/registry/LanguageRegistry.reloadLanguageTable()V  [empty body]	3	3	Block Helper, Sprintable, e4mc Retro	legacyconnector_extra/mod_blockhelper/root/mod_BlockHelper.load, link/e4mc/platform/E4mcModContainer.loadLocalizations
+call-to-stub	v1_7_10:org/lwjgl/input/Mouse.setGrabbed(Z)V  [empty body]	2	6	RawInput Mod, XInput Mod	com/attackishere/xinput/XInputGuiRenderer.tickEnd, com/ZXiao/rawinput/RawMouseHelper.grabMouseCursor
+call-to-stub	v1_6_4:cpw/mods/fml/relauncher/RelaunchClassLoader.registerTransformer(Ljava/lang/String;)V  [empty body]	2	2	Immibis Core, MiscPeripherals	immibis/core/ImmibisCore.<clinit>, miscperipherals/core/MiscPeripherals.onLoad
+call-to-stub	v1_7_10:net/minecraft/server/management/PlayerManager.removePlayer(Lnet/minecraft/entity/player/EntityPlayerMP;)V  [empty body]	2	2	Factorization Miscellaneous Nonsense, Mystcraft	factorization/fzds/PacketProxyingPlayer.endProxy, com/xcompwiz/mystcraft/linking/LinkController.teleportEntity
+call-to-stub	v1_7_10:codechicken/nei/api/API.addKeyBind(Ljava/lang/String;Ljava/lang/String;I)V  [empty body]	1	1	Block Helper	legacyconnector_extra/mod_blockhelper/mcp/mobius/waila/addons/nei/NEIHandler.register
+call-to-stub	v1_7_10:codechicken/nei/api/API.addSetRange(Ljava/lang/String;Lcodechicken/nei/MultiItemRange;)V  [empty body]	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/NEIMicroblocksConfig.loadConfig
+call-to-stub	v1_7_10:codechicken/nei/api/API.setMaxDamageException(II)V  [empty body]	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/NEIMicroblocksConfig.loadConfig
+call-to-stub	v1_7_10:net/minecraft/client/renderer/entity/Render.doRenderShadowAndFire(Lnet/minecraft/entity/Entity;DDDFF)V  [empty body]	1	1	Applied Energistics	appeng/common/AppEngRenderItem.doRenderShadowAndFire
+call-to-stub	v1_7_10:net/minecraft/world/gen/ChunkProviderServer.unloadChunksIfNotNearSpawn(II)V  [empty body]	1	1	Dimensional Anchors	immibis/chunkloader/porting/ChunkLoadInterface132.removeChunk
+reflection-phantom-field	v1_7_10:net/minecraft/entity/EntityLivingBase.bk|recentlyHit [field]	1	2	Liquid XP	immibis/lxp/CatalyzerTile.updateEntity
+call-to-constant-stub	v1_6_4:forward/Forward152.no()Z  [returns constant 0]	6	6	ComputerCraft Turtles, Hopper, MiscPeripherals	dan200/computer/shared/ContainerComputer.<init>, com/eloraam/redpower/base/BaseProxy.getClientGuiElement
+call-to-constant-stub	v1_6_4:forward/Forward152.empty()Ljava/lang/String;  [returns constant ]	2	4	BC Builders, Dimensional Anchors	buildcraft/core/BuildCraftConfiguration.save, immibis/chunkloader/DimensionalAnchors.setQuotaOverride
+call-to-constant-stub	v1_7_10:net/minecraft/client/ClientBrandRetriever.getClientModName()Ljava/lang/String;  [returns constant fml,forge]	2	4	Customizable Player Models, UniLib	com/tom/cpm/client/GuiImpl.drawScreen, com/gitlab/cdagaming/unilib/ModUtils.<clinit>
+call-to-constant-stub	v1_6_4:forward/Forward152.stoneId()I  [returns constant 1]	2	2	Applied Energistics, Resource Engineering	resourceengineering/common/core/handlers/WorldGenHandler.generateOre, appeng/common/AppEng.generate
+call-to-constant-stub	v1_7_10:org/lwjgl/input/Keyboard.isCreated()Z  [returns constant 1]	2	2	Dinged, UniLib	com/gitlab/cdagaming/unilib/utils/KeyUtils.onTick, dinged/EarlyReload.poll
+call-to-constant-stub	v1_6_4:facade/net/minecraft/network/NetHandlerPlayServer.packetSize(Llegacyconnector/v1_7_10/net/minecraft/network/NetHandlerPlayServer;)I  [returns constant 0]	1	1	Mystcraft	com/xcompwiz/mystcraft/tileentity/TileEntityLectern.updateEntity
+call-to-constant-stub	v1_6_4:forward/Forward152.zero()I  [returns constant 0]	1	1	Factorization Miscellaneous Nonsense	factorization/client/render/EntityWrathFlameFX.<init>
+call-to-constant-stub	v1_7_10:org/lwjgl/input/Mouse.getButtonCount()I  [returns constant 8]	1	1	Block Helper	legacyconnector_extra/mod_blockhelper/mcp/mobius/waila/gui/events/MouseEvent.<clinit>
+override-shim-only	v1_7_10:net/minecraft/world/chunk/IChunkProvider.chunkExists(II)Z	3	3	Factorization Miscellaneous Nonsense, MiscPeripherals, Mystcraft	factorization/fzds/HammerChunkProvider.chunkExists, miscperipherals/util/FakeWorld$3.chunkExists
+override-shim-only	v1_7_10:net/minecraft/inventory/Slot.isSlotInInventory(Lnet/minecraft/inventory/IInventory;I)Z	2	3	Applied Energistics, Mystcraft	appeng/slot/SlotME.isSlotInInventory, com/xcompwiz/mystcraft/inventory/SlotFiltered.isSlotInInventory
+override-shim-only	v1_6_4:net/minecraftforge/client/IRenderContextHandler.afterRenderContext()V	2	2	RP Wiring, RP World	com/eloraam/redpower/lighting/LightingProxyClient$1.afterRenderContext, com/eloraam/redpower/machine/MachineProxyClient$1.afterRenderContext
+override-shim-only	v1_6_4:net/minecraftforge/client/IRenderContextHandler.beforeRenderContext()V	2	2	RP Wiring, RP World	com/eloraam/redpower/lighting/LightingProxyClient$1.beforeRenderContext, com/eloraam/redpower/machine/MachineProxyClient$1.beforeRenderContext
+override-shim-only	v1_6_4:net/minecraft/network/INetworkManager.addToSendQueue(Llegacyconnector/v1_7_10/net/minecraft/network/Packet;)V	1	3	Factorization Miscellaneous Nonsense	factorization/fzds/InteractionProxyingPlayer.addToSendQueue
+override-shim-only	v1_7_10:net/minecraft/entity/Entity.getFlag(I)Z	1	1	MiscPeripherals	miscperipherals/util/FakePlayer.getFlag
+override-shim-only	v1_7_10:net/minecraft/entity/Entity.setFlag(IZ)V	1	1	MiscPeripherals	miscperipherals/util/FakePlayer.setFlag
+override-shim-only	v1_7_10:net/minecraft/entity/player/EntityPlayer.addToPlayerScore(Lnet/minecraft/entity/Entity;I)V	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.addToPlayerScore
+override-shim-only	v1_7_10:net/minecraft/entity/player/EntityPlayer.getItemInUse()Lnet/minecraft/item/ItemStack;	1	1	Tubestuff	immibis/tubestuff/EntityPlayerFakeTS.getItemInUse
+override-shim-only	v1_7_10:net/minecraft/item/Item.setUnlocalizedName(Ljava/lang/String;)Lnet/minecraft/item/Item;	1	1	Applied Energistics	appeng/common/AppEngItem.setUnlocalizedName
+override-shim-only	v1_7_10:net/minecraft/world/gen/structure/StructureVillagePieces$Village.getVillagerType(I)I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/gen/structure/ComponentVillageArchivistHouse.getVillagerType
+override-shim-only	v1_7_10:net/minecraft/world/storage/ISaveHandler.getSaveHandler()Lnet/minecraft/world/storage/IPlayerFileData;	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.getSaveHandler
+override-shim-only	v1_7_10:net/minecraft/world/storage/ISaveHandler.saveWorldInfo(Lnet/minecraft/world/storage/WorldInfo;)V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.saveWorldInfo
+field-write-self-read	v1_7_10:net/minecraft/entity/EntityLivingBase.skinUrl:Ljava/lang/String;	1	3	Classic Utilities	classic_utilities/forge/feature/SkinFixController.apply
+field-write-self-read	v1_7_10:net/minecraft/network/Packet.isChunkDataPacket:Z	1	3	Factorization Miscellaneous Nonsense	factorization/common/TileEntityCommon.getAuxillaryInfoPacket
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoBrightnessXYZNNN:I	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoBrightnessXYZNNP:I	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoBrightnessXYZPNN:I	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoBrightnessXYZPNP:I	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueScratchXYZNNN:F	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueScratchXYZNNP:F	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueScratchXYZPNN:F	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueScratchXYZPNP:F	1	2	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/Minecraft.skipRenderWorld:Z	1	1	Factorization Miscellaneous Nonsense	factorization/misc/MiscClientProxy.runCommand
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoBrightnessXYNN:I	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoBrightnessXYPN:I	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoBrightnessYZNN:I	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoBrightnessYZNP:I	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueScratchXYNN:F	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueScratchXYPN:F	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueScratchYZNN:F	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueScratchYZNP:F	1	1	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/entity/RenderManager.worldObj:Lnet/minecraft/world/World;	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/HammerClientProxy.setWorldAndPlayer
+field-write-self-read	v1_7_10:net/minecraftforge/event/entity/EntityEvent$CanUpdate.canUpdate:Z	1	1	Dimensional Anchors	immibis/chunkloader/porting/ChunkLoadInterface132.checkEntityUpdate
