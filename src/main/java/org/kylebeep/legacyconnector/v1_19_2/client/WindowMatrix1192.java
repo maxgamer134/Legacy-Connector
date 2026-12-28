@@ -20,6 +20,7 @@ public final class WindowMatrix1192 {
     static boolean inGameMatrix(String version) {
         if (version == null || !version.startsWith("1.")) return false;
         String[] parts = version.split("\\.");
+        if (parts.length < 2) return false;
         try {
             int minor = Integer.parseInt(parts[1]);
             return minor >= 13 && minor < 19 || minor == 19 && (parts.length < 3 || Integer.parseInt(parts[2]) < 4);
