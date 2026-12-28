@@ -188391,6 +188391,981 @@
    }
   },
   {
+   "mc": "1.20.1 Fabric",
+   "date": "2026-12-28",
+   "version": "0.6.3-nightly.3.47c93f0",
+   "counts": {
+    "links": 107,
+    "soft": 5,
+    "stubs": 0,
+    "gap_shim": 23,
+    "gap_mod": 12,
+    "gap_lib": 0,
+    "gap_version": 1,
+    "obsolete": 10,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.3-nightly.3.47c93f0",
+    "jars": 168,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "5b2464849be3"
+   },
+   "mods": [
+    [
+     "[Let's Do] WilderNature",
+     "1.0.6",
+     "gap_shim",
+     "com.mojang.blaze3d.systems.RenderSystem.disableTexture"
+    ],
+    [
+     "All The Fan Made Discs",
+     "0.5.6",
+     "links",
+     ""
+    ],
+    [
+     "Amarite",
+     "1.0.8",
+     "links",
+     ""
+    ],
+    [
+     "Amethyst Core",
+     "1.5.0+1.20.1",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Amethyst Imbuement",
+     "1.20.1-19.8",
+     "gap_shim",
+     "net.minecraft.world.item.FireworkRocketItem.setDuration"
+    ],
+    [
+     "Apocalypse",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Archeology Plus",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Architectury",
+     "9.2.14",
+     "gap_mod",
+     "org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRecordItem.BY_NAME"
+    ],
+    [
+     "Archon",
+     "0.8.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Archon Renewed",
+     "1.1.5",
+     "gap_shim",
+     "net.minecraft.world.entity.animal.horse.SkeletonHorse.equipArmor"
+    ],
+    [
+     "ArdaGrass",
+     "1.2-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "ArdaMaps",
+     "1.1.4+mc.1.20.1",
+     "gap_mod",
+     "com.duom.ardamaps.gui.widgets.SearchWidget.magicalSpecialHackyFocus"
+    ],
+    [
+     "ArdaRegions",
+     "2.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Armor Model API",
+     "1.0.0+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "AutoSlabs",
+     "1.1.3",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "AutoTag Convention",
+     "2.0.2+1.20",
+     "links",
+     ""
+    ],
+    [
+     "AzureLib Armor",
+     "2.0.14",
+     "links",
+     ""
+    ],
+    [
+     "Beacon Overhaul",
+     "1.8.4+1.20",
+     "links",
+     ""
+    ],
+    [
+     "Beneath the Wetlands",
+     "1.2",
+     "gap_mod",
+     "software.bernie.geckolib.animation.AnimationProcessor.getBone"
+    ],
+    [
+     "Bewitchment",
+     "1.20-10",
+     "gap_shim",
+     "net.minecraft.network.protocol.game.ClientboundPlayerChatPacket.<init>"
+    ],
+    [
+     "Bewitchment Tweaks",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "BitsAndChisels",
+     "2.7.3",
+     "links",
+     ""
+    ],
+    [
+     "Caracal mob",
+     "1.20-2.3.3",
+     "links",
+     ""
+    ],
+    [
+     "ChoiceTheorem's Overhauled Village",
+     "3.4.14",
+     "links",
+     ""
+    ],
+    [
+     "Chunk Save Fix",
+     "1.0.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Cloth Config v11",
+     "11.1.165",
+     "links",
+     ""
+    ],
+    [
+     "Clutter",
+     "1.20-0.6.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Cobblemon",
+     "1.5.2+1.20.1",
+     "gap_mod",
+     "com.cobblemon.mod.common.client.gui.dialogue.DialogueScreen.magicalSpecialHackyFocus"
+    ],
+    [
+     "CobbleMounts",
+     "1.3.1",
+     "gap_mod",
+     "com.cobblemon.mod.common.entity.pokemon.PokemonEntity.teleportToWithTicket"
+    ],
+    [
+     "Command Config Lib",
+     "0.1.0-beta.4",
+     "links",
+     ""
+    ],
+    [
+     "Common Network",
+     "1.0.6-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "CompleteConfig",
+     "2.5.2",
+     "links",
+     ""
+    ],
+    [
+     "Conjuring",
+     "1.0.29+1.20",
+     "links",
+     ""
+    ],
+    [
+     "ConquestReforged Fabric",
+     "1.7.0",
+     "gap_shim",
+     "net.minecraft.world.item.CreativeModeTab.getBackgroundSuffix"
+    ],
+    [
+     "Continuity",
+     "3.0.0+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Convenient Name Tags",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Couplings",
+     "1.9.5+1.20",
+     "links",
+     ""
+    ],
+    [
+     "Cozy Studios Core",
+     "2.9.3-1.20.1",
+     "gap_shim",
+     "net.minecraft.world.level.storage.loot.LootDataType.deserialize"
+    ],
+    [
+     "Crafting Pad",
+     "1.0.12",
+     "links",
+     ""
+    ],
+    [
+     "Create",
+     "6.0.8.1+build.1744-mc1.20.1",
+     "gap_shim",
+     "net.minecraft.world.level.Level.updateSnapshots"
+    ],
+    [
+     "Create Air Fabric",
+     "1.0+1.20.1-26",
+     "links",
+     ""
+    ],
+    [
+     "Create: Origins",
+     "1.5.0+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Create: Testosterone",
+     "2.0.5",
+     "gap_shim",
+     "net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.getMatchingFluidStacks"
+    ],
+    [
+     "Crop Growth Modifier",
+     "1.20.1-1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "CTOV - Gazebo compat",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "CTOV - Paladins & Priests compat",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "CTOV - Villagers Plus Compat",
+     "2.0",
+     "links",
+     ""
+    ],
+    [
+     "Daily Shop",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Dawn API",
+     "5.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Death Knights",
+     "1.0.0",
+     "gap_mod",
+     "elocindev.deathknights.enchant.DecayingEnchantment.operation"
+    ],
+    [
+     "Defile",
+     "1.0.2-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Diggus Maximus",
+     "1.5.9-1.20",
+     "links",
+     ""
+    ],
+    [
+     "Dinos",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Elysium Core",
+     "8.0.0-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Elytra recipe Vanilla edition",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Enchanted Shulkers",
+     "1.2.4",
+     "gap_shim",
+     "net.minecraft.network.Connection.setProtocol"
+    ],
+    [
+     "Entity Model Features",
+     "3.3.17",
+     "links",
+     ""
+    ],
+    [
+     "Entity Texture Features",
+     "7.2.11",
+     "gap_shim",
+     "net.minecraft.client.resources.SkinManager.textureManager"
+    ],
+    [
+     "Exp Ores",
+     "1.0.0+mc1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "fabric-permissions-api",
+     "0.3.1",
+     "links",
+     ""
+    ],
+    [
+     "FabricSkyBoxes",
+     "0.7.3+mc1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "fakerlib",
+     "0.1.5",
+     "links",
+     ""
+    ],
+    [
+     "Farmer's Delight",
+     "1.20.1-2.5.8+refabricated",
+     "gap_shim",
+     "net.minecraft.world.level.block.state.BlockState.canSustainPlant"
+    ],
+    [
+     "Forcemaster Class Mod",
+     "3.1.2+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Forgotten Graves",
+     "3.2.25+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Fzzy Config",
+     "0.7.7+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Fzzy Core",
+     "0.5.1+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Gear Core",
+     "0.3.8+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "GeckoLib 4",
+     "4.8.6",
+     "gap_mod",
+     "com.eliotlash.mclib.math.functions.Function.<init>"
+    ],
+    [
+     "Glass Armor",
+     "1.0.0+1.20.x",
+     "links",
+     ""
+    ],
+    [
+     "Grappling Hook Mod",
+     "1.99.0+1.20.1.beta.fabric",
+     "links",
+     ""
+    ],
+    [
+     "Gun Scaling",
+     "2.1.0",
+     "links",
+     ""
+    ],
+    [
+     "hisea",
+     "1.0.2",
+     "gap_shim",
+     "io.github.fabricators_of_create.porting_lib.entity.mixin.common.EntityMixin.findDimensionEntryPoint"
+    ],
+    [
+     "Icarus",
+     "2.14.1",
+     "links",
+     ""
+    ],
+    [
+     "Industrial Revolution",
+     "1.16.5-BETA",
+     "gap_shim",
+     "net.minecraft.client.gui.components.Button.<init>"
+    ],
+    [
+     "Infinite Banner Stack",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Just Enough Items",
+     "15.75.0.244",
+     "gap_version",
+     "Just Enough Items 15.75.0.244 needs Fabric Loader >=0.19.4, and Sinytra Connector stands in for 0.19.3: install an older version of it"
+    ],
+    [
+     "LambDynamicLights",
+     "4.4.0+1.20.1",
+     "gap_shim",
+     "net.minecraft.advancements.critereon.EnchantmentPredicate.containedIn"
+    ],
+    [
+     "Lavender",
+     "0.1.9+1.20",
+     "links",
+     ""
+    ],
+    [
+     "LiLaC",
+     "1.0.0-beta.3",
+     "links",
+     ""
+    ],
+    [
+     "Lithostitched",
+     "1.4.12",
+     "links",
+     ""
+    ],
+    [
+     "Lodestone",
+     "1.20.1-1.6.2.3f-fabric",
+     "obsolete",
+     ""
+    ],
+    [
+     "MezzConfig",
+     "0.7.6",
+     "links",
+     ""
+    ],
+    [
+     "MidnightLib",
+     "1.9.3",
+     "links",
+     ""
+    ],
+    [
+     "Minecraft Accelerated",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Mobs Attempt Parkour",
+     "0.5.2-1.20",
+     "links",
+     ""
+    ],
+    [
+     "ModernKeyBinding",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "More Geodes",
+     "1.9.3",
+     "gap_shim",
+     "net.minecraft.world.level.gameevent.GameEvent.getName"
+    ],
+    [
+     "More RPG Library",
+     "2.7.3+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Nebulus cherry blossem tree",
+     "1.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Necronomicon",
+     "1.6.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Nether's Delight Refabricated",
+     "1.20.1-4.1.1",
+     "gap_shim",
+     "net.minecraft.world.level.block.state.BlockState.canSustainPlant"
+    ],
+    [
+     "New Blåhaj",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Nitor",
+     "0.1.0",
+     "gap_shim",
+     "net.fabricmc.fabric.impl.client.rendering.FabricShaderProgram.rewriteAsId"
+    ],
+    [
+     "Origins",
+     "1.10.2+mc.1.20.x",
+     "links",
+     ""
+    ],
+    [
+     "oωo",
+     "0.11.2+1.20",
+     "gap_shim",
+     "net.minecraft.advancements.AdvancementProgress$Serializer"
+    ],
+    [
+     "PachouliButton",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Patchouli",
+     "1.20.1-85-FABRIC",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Path Under Fence Gates",
+     "1.4.0+mc1.20.x",
+     "links",
+     ""
+    ],
+    [
+     "Pehkui",
+     "3.8.3+1.14.4-1.21",
+     "gap_shim",
+     "net.minecraft.class_8710"
+    ],
+    [
+     "Pick Up Me Please!",
+     "1.0.3.1-1.20",
+     "links",
+     ""
+    ],
+    [
+     "Pick Your Poison",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Player Animator",
+     "1.0.2-rc1+1.20",
+     "links",
+     ""
+    ],
+    [
+     "Pocket Tools",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Pockets",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Polymorph",
+     "0.49.11+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Polymorphic Tom",
+     "1.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Polytone",
+     "1.20-3.5.26",
+     "gap_mod",
+     "net.mehvahdjukaar.polytone.fabric.PlatStuffImpl.registerParticleType"
+    ],
+    [
+     "Porting Lib",
+     "2.3.15+1.20.1",
+     "gap_shim",
+     "net.minecraft.core.RegistrySynchronization$NetworkedRegistryData"
+    ],
+    [
+     "Prominence Original Soundtrack",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Pufferfish's Attributes",
+     "0.8.4",
+     "links",
+     ""
+    ],
+    [
+     "Pufferfish's Skills",
+     "0.19.2",
+     "links",
+     ""
+    ],
+    [
+     "Puzzle",
+     "2.3.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Quick Shulker",
+     "1.4.0-1.20",
+     "links",
+     ""
+    ],
+    [
+     "Radiant Gear",
+     "2.1.6+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Ratatouille",
+     "1.0.9-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Recipe Book Delight",
+     "0.4.0+mc1.20.1",
+     "gap_shim",
+     "net.minecraft.client.RecipeBookCategories.RECIPE_BOOK_DELIGHT_COOKING_POT_MAIN"
+    ],
+    [
+     "Resourcefulconfig",
+     "2.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Runtime Resource Pack",
+     "0.8.1",
+     "links",
+     ""
+    ],
+    [
+     "S-Lib",
+     "4.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Simple Voice Chat",
+     "1.20.1-2.6.28",
+     "links",
+     ""
+    ],
+    [
+     "SimplySkills",
+     "1.7.2+1.20.1",
+     "gap_mod",
+     "net.spell_engine.api.spell.ParticleBatch"
+    ],
+    [
+     "SMWYG Fix",
+     "1.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Soulmaster",
+     "1.1.0",
+     "gap_mod",
+     "net.forcemaster_rpg.client.effect.ArcaneOverDriveRenderer"
+    ],
+    [
+     "SP-Backrooms Revamped",
+     "1.1.8",
+     "gap_shim",
+     "net.minecraft.client.renderer.LevelRenderer.prepareCullFrustum"
+    ],
+    [
+     "Spell Engine",
+     "1.10.10+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Spell Power Attribute",
+     "1.6.1+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Spelunker",
+     "1.5.3-mc1.20",
+     "links",
+     ""
+    ],
+    [
+     "Squish",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "TameableMinisheep",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "TameableMossbloom",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "TerraBlender",
+     "3.0.1.11",
+     "links",
+     ""
+    ],
+    [
+     "Testosterone Tweaks",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "The Man from the Fog",
+     "1.1.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "The Twilight Forest",
+     "1.4.7",
+     "obsolete",
+     ""
+    ],
+    [
+     "Time & Wind Custom Ticker",
+     "1.4.8+1.20-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Tom's Simple Storage Mod",
+     "1.7.1",
+     "links",
+     ""
+    ],
+    [
+     "Torches 'n' Trinkets",
+     "0.2.1-1.20.1-4",
+     "links",
+     ""
+    ],
+    [
+     "Traveler's Backpack",
+     "9.1.58",
+     "links",
+     ""
+    ],
+    [
+     "Tree Hollows",
+     "3.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Tridents 'n' Stuff",
+     "0.2.0+1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Trinkets",
+     "3.7.2",
+     "links",
+     ""
+    ],
+    [
+     "UMU Little Maid",
+     "3.11a",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Villager Pickup",
+     "1.1.2",
+     "links",
+     ""
+    ],
+    [
+     "Villagers: Far From Home",
+     "0.5.1",
+     "links",
+     ""
+    ],
+    [
+     "VillagersPlus",
+     "4.1.1+mc1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "VillagersTradingPlus",
+     "1.1.1+mc1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Vitality Fix",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Way2Way",
+     "0.0.6",
+     "links",
+     ""
+    ],
+    [
+     "Wearable lanterns",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Where Are My TMs?",
+     "2.1.2-hotfix",
+     "links",
+     ""
+    ],
+    [
+     "Wildlife",
+     "1.19.2-2.2",
+     "gap_mod",
+     "software.bernie.geckolib.animation.AnimationProcessor.getBone"
+    ],
+    [
+     "Windchimes",
+     "1.2.4+1.20",
+     "links",
+     ""
+    ],
+    [
+     "WorldEdit",
+     "7.2.15+6463-5ca4dff",
+     "obsolete",
+     ""
+    ],
+    [
+     "Zenith",
+     "1.2.5-1.20.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Zenith Attributes",
+     "0.2.10",
+     "obsolete",
+     ""
+    ],
+    [
+     "Zenith Attributes Renewed",
+     "1.1.0",
+     "gap_mod",
+     "io.github.fabricators_of_create.porting_lib.entity.mixin.common.EntityMixin.findDimensionEntryPoint"
+    ],
+    [
+     "Zenith Renewed",
+     "2.0.2",
+     "gap_shim",
+     "net.minecraft.world.item.Item.getAttributeModifiers"
+    ]
+   ],
+   "source": "modrinth"
+  },
+  {
    "mc": "1.3.2",
    "date": "2026-12-22",
    "version": "0.6.2-nightly.654.8e72a72",
