@@ -1,54 +1,49 @@
 package org.kylebeep.legacyconnector.loader;
 
-import cpw.mods.niofs.union.UnionFileSystem;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
-import java.util.Set;
 import java.util.Map;
+import java.util.Set;
+import java.util.zip.ZipFile;
 import net.neoforged.neoforgespi.locating.IModFile;
 
-/** Resource namespaces in the actual mounted filesystem of our single-path translated archives. */
+/** Resource namespaces of our translated archives, read from their file lists (a class-only translation: also the files it lists of the user's jar). */
 public final class SingleArchiveResources {
-    private record Entry(java.nio.file.FileSystem filesystem, Set<String> namespaces) {}
-    private static final Map<Object, Entry> ENTRIES = Collections.synchronizedMap(new IdentityHashMap<>());
+    private static final String[] ROOTS = {"assets/", "legacyconnector_raw/assets/"};
+    private static final Map<Object, Set<String>> ENTRIES = Collections.synchronizedMap(new IdentityHashMap<>());
     private SingleArchiveResources() {}
 
     static void record(IModFile file, Path path) {
-        try {
-            var reader = file.getDiscoveryAttributes().reader();
-            // This reader constructs SecureJar directly from our single-path JarContents.
-            if (reader == null || !reader.getClass().getName().equals("net.neoforged.fml.loading.moddiscovery.readers.JarModsDotTomlModFileReader")) return;
-            if (!Files.isRegularFile(path)) return;
-            Path root = file.getSecureJar().getRootPath();
-            // a class-only translation is filtered (the user's jar serves only its listed files): listing the root applies that filter
-            if (!(root.getFileSystem() instanceof UnionFileSystem union)
-                    || union.getFilesystemFilter() != null && !(union.getFilesystemFilter() instanceof OverlayJars.Filter)) return;
-            Set<String> namespaces = new java.util.HashSet<>();
-            collect(root.resolve("assets"), namespaces);
-            collect(root.resolve("legacyconnector_raw/assets"), namespaces);
-            ENTRIES.put(file, new Entry(union, Set.copyOf(namespaces)));
+        var reader = file.getDiscoveryAttributes().reader();
+        // This reader takes the contents we hand over as they are.
+        if (reader == null || !reader.getClass().getName().equals("net.neoforged.fml.loading.moddiscovery.readers.JarModsDotTomlModFileReader")) return;
+        if (!Files.isRegularFile(path)) return;
+        Set<String> namespaces = new HashSet<>();
+        try (ZipFile zip = new ZipFile(path.toFile())) {
+            for (var en = zip.entries(); en.hasMoreElements(); ) collect(en.nextElement().getName(), namespaces);
+            Map<String, OverlayJars.Listed> served = OverlayJars.served(zip);
+            if (served != null) for (String name : served.keySet()) collect(name, namespaces);
         } catch (IOException | RuntimeException e) {
-            // Unknown filesystems remain on the ordinary lookup path.
+            return; // unread archives remain on the ordinary lookup path
+        }
+        ENTRIES.put(file, Set.copyOf(namespaces));
+    }
+
+    private static void collect(String name, Set<String> namespaces) {
+        for (String root : ROOTS) {
+            if (!name.startsWith(root)) continue;
+            int end = name.indexOf('/', root.length());
+            if (end > root.length()) namespaces.add(name.substring(root.length(), end));
         }
     }
 
-    private static void collect(Path assets, Set<String> namespaces) throws IOException {
-        if (Files.notExists(assets)) return;
-        try (var dirs = Files.list(assets)) {
-            for (var it = dirs.iterator(); it.hasNext();) {
-                Path child = it.next();
-                if (Files.readAttributes(child, java.nio.file.attribute.BasicFileAttributes.class).isDirectory())
-                    namespaces.add(child.getFileName().toString());
-            }
-        }
-    }
-
-    /** Unknown or closed filesystems must always be probed by the caller. */
+    /** Files that were not recorded must always be probed by the caller. */
     public static boolean mayContain(Object file, String namespace) {
-        Entry entry = ENTRIES.get(file);
-        return entry == null || !entry.filesystem().isOpen() || entry.namespaces().contains(namespace);
+        Set<String> namespaces = ENTRIES.get(file);
+        return namespaces == null || namespaces.contains(namespace);
     }
 }

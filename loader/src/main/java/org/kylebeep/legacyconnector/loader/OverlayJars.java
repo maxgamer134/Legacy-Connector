@@ -1,9 +1,5 @@
 package org.kylebeep.legacyconnector.loader;
 
-import cpw.mods.jarhandling.JarContents;
-import cpw.mods.jarhandling.JarContentsBuilder;
-import cpw.mods.niofs.union.UnionFileSystemProvider;
-import cpw.mods.niofs.union.UnionPathFilter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +17,9 @@ import java.util.Set;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import net.neoforged.fml.jarcontents.CompositeJarContents;
+import net.neoforged.fml.jarcontents.JarContents;
+import net.neoforged.fml.jarcontents.JarFileContents;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
@@ -38,7 +37,7 @@ import org.objectweb.asm.Opcodes;
  * ({@link #findsOwnJar}) is kept whole, because it may open that file as a zip and expect every entry in it.
  *
  * <p>A file the translation only renamed (1.7.10's asset folders, written in lower case) is matched by content: the index names the
- * original's file, and {@link RenamedFiles} shows it under the new name.
+ * original's file, and {@link RenamedContents} shows it under the new name.
  *
  * <p>Validity: the cache key already holds the original's content digest; {@link #matches} also checks each listed file's size and CRC in
  * the original's central directory, so an original that changed without the digest store noticing makes the entry stale, as before.
@@ -305,7 +304,7 @@ public final class OverlayJars {
     /**
      * One mod read from both files: {@code translated} first, then the files of {@code original} its index lists (and their folders), nothing
      * else of the original (its classes, manifest and signature files stay hidden), then the files it lists under another name
-     * ({@link RenamedFiles}). Lookups are hash-set and hash-map checks.
+     * ({@link RenamedContents}). The translated jar's manifest answers: FML takes the first one it finds. Lookups are hash-set and hash-map checks.
      */
     public static JarContents contents(Path translated, Path original) throws IOException {
         Map<String, Listed> served = served(translated);
@@ -316,10 +315,23 @@ public final class OverlayJars {
             if (l.source().equals(name)) inPlace.add(name);
             else renamed.put(name, l.source());
         });
-        JarContentsBuilder builder = new JarContentsBuilder().pathFilter(new Filter(original, inPlace));
-        // always last: the view also serves the translation's manifest, which securejarhandler reads from the last base path (RenamedFiles.root)
-        builder.paths(translated, original, RenamedFiles.root(original, renamed, translated));
-        return builder.build();
+        JarFileContents ours = new JarFileContents(translated);
+        JarFileContents theirs;
+        try {
+            theirs = new JarFileContents(original);
+        } catch (IOException | RuntimeException e) {
+            ours.close();
+            throw e;
+        }
+        List<JarContents> parts = new ArrayList<>(List.of(ours, theirs));
+        List<JarContents.PathFilter> filters = new ArrayList<>();
+        filters.add(null); // the translated jar passes unfiltered
+        filters.add(Set.copyOf(inPlace)::contains);
+        if (!renamed.isEmpty()) {
+            parts.add(new RenamedContents(theirs, renamed));
+            filters.add(null);
+        }
+        return new CompositeJarContents(parts, filters);
     }
 
     /**
@@ -330,107 +342,9 @@ public final class OverlayJars {
     public static FileSystem fileSystem(Path translated, Path original) throws IOException {
         Map<String, Listed> served = served(translated);
         if (served == null) throw new IOException(translated + " is not a class-only translation");
-        Set<String> inPlace = new HashSet<>();
-        Map<String, String> renamed = new HashMap<>();
-        served.forEach((name, l) -> {
-            if (l.source().equals(name)) inPlace.add(name);
-            else renamed.put(name, l.source());
-        });
-        Path[] paths = renamed.isEmpty() ? new Path[] {translated, original}
-                : new Path[] {translated, original, RenamedFiles.root(original, renamed)};
-        return unionProvider().newFileSystem(new Filter(original, inPlace), paths);
-    }
-
-    private static volatile UnionFileSystemProvider union;
-
-    /** The provider of {@link #fileSystem} views ({@link ZipLikeUnion}). */
-    private static UnionFileSystemProvider unionProvider() {
-        UnionFileSystemProvider p = union;
-        if (p == null) union = p = new ZipLikeUnion();
-        return p;
-    }
-
-    /**
-     * The union filesystem as legacy code expects a jar's filesystem to behave (the JDK's zip filesystem): listing an absolute folder gives
-     * absolute paths. The union lists the children of {@code /data} as {@code data/x} where the zip filesystem gives {@code /data/x}, and
-     * code that takes {@code path.toString().indexOf("/data")} (Patchouli 1.16's book scan) then fails. Only these views use it; the game's
-     * own unions are left as they are.
-     */
-    static final class ZipLikeUnion extends UnionFileSystemProvider {
-        @Override
-        public java.nio.file.DirectoryStream<Path> newDirectoryStream(Path dir, java.nio.file.DirectoryStream.Filter<? super Path> filter)
-                throws IOException {
-            if (!dir.isAbsolute()) return super.newDirectoryStream(dir, filter);
-            java.nio.file.DirectoryStream<Path> in = super.newDirectoryStream(dir, p -> true);
-            return new java.nio.file.DirectoryStream<>() {
-                @Override
-                public java.util.Iterator<Path> iterator() {
-                    java.util.Iterator<Path> it = in.iterator();
-                    return new java.util.Iterator<>() {
-                        private Path next = advance();
-
-                        private Path advance() {
-                            while (it.hasNext()) {
-                                Path p = it.next();
-                                Path child = p.isAbsolute() || p.getFileName() == null ? p : dir.resolve(p.getFileName().toString());
-                                try {
-                                    if (filter.accept(child)) return child;
-                                } catch (IOException e) {
-                                    throw new java.io.UncheckedIOException(e);
-                                }
-                            }
-                            return null;
-                        }
-
-                        @Override
-                        public boolean hasNext() {
-                            return next != null;
-                        }
-
-                        @Override
-                        public Path next() {
-                            if (next == null) throw new java.util.NoSuchElementException();
-                            Path out = next;
-                            next = advance();
-                            return out;
-                        }
-                    };
-                }
-
-                @Override
-                public void close() throws IOException {
-                    in.close();
-                }
-            };
-        }
-    }
-
-    /** Hides every entry of the original that the translated jar's index does not list; the translated jar passes unfiltered. */
-    public static final class Filter implements UnionPathFilter {
-        private final Path original;
-        private final Set<String> files;
-        private final Set<String> dirs = new HashSet<>();
-
-        Filter(Path original, Set<String> files) {
-            this.original = original;
-            this.files = Set.copyOf(files);
-            dirs.add("/");
-            dirs.add("");
-            for (String f : files) {
-                for (int i = f.indexOf('/'); i >= 0; i = f.indexOf('/', i + 1)) dirs.add(f.substring(0, i + 1));
-            }
-        }
-
-        @Override
-        public boolean test(String entry, Path basePath) {
-            if (!original.equals(basePath)) return true;
-            return entry.endsWith("/") ? dirs.contains(entry) : files.contains(entry);
-        }
-
-        /** The user's jar this view reads from. */
-        public Path original() {
-            return original;
-        }
+        Map<String, String> sources = new HashMap<>();
+        served.forEach((name, l) -> sources.put(name, l.source()));
+        return RenamedFiles.joined(translated, original, sources);
     }
 
     /** Lines {@code translated TAB original} for the runtime ({@link LoaderFlags#OVERLAY_ORIGINALS}). */

@@ -887,7 +887,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 }
                 Set<String> nativePresent = new HashSet<>(LibraryBridges.installedModernIds());
                 for (LibraryBridges.Bridge b : bridges) if (b.legacyModId() != null) nativePresent.add(b.legacyModId().toLowerCase(java.util.Locale.ROOT));
-                nativePresent.addAll(Forge1201Holdbacks.developmentMods(net.neoforged.fml.loading.FMLLoader.isProduction(),
+                nativePresent.addAll(Forge1201Holdbacks.developmentMods(net.neoforged.fml.loading.FMLLoader.getCurrent().isProduction(),
                         org.kylebeep.legacyconnector.loader.transform.HostLibraries.classPath()));
                 Path nestedScan = gameDir.resolve(".legacyconnector").resolve("nested-mod-scan");
                 Map<LegacyJar, Forge1201Holdbacks.Missing> unmet = Forge1201Holdbacks.unmetRequiredDetails(legacy,
@@ -2443,7 +2443,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     /** "CLIENT" or "SERVER". Dist is read reflectively: its class is not on the loader's compile classpath. */
     private static String side() {
         try {
-            Object dist = net.neoforged.fml.loading.FMLLoader.class.getMethod("getDist").invoke(null);
+            Object dist = net.neoforged.fml.loading.FMLLoader.class.getMethod("getDist").invoke(net.neoforged.fml.loading.FMLLoader.getCurrentOrNull());
             return String.valueOf(dist).equals("CLIENT") ? "CLIENT" : "SERVER";
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             return "CLIENT";

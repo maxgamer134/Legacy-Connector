@@ -118,13 +118,13 @@ configurations {
 
 dependencies {
     compileOnly("net.neoforged.fancymodloader:loader:11.0.15") { transitive = false }
-    compileOnly "org.apache.maven:maven-artifact:3.8.5"
+    compileOnly "org.apache.maven:maven-artifact:3.9.9"
     // host 26.1.2 has neither: compileOnly("cpw.mods:securejarhandler:3.0.8") { transitive = false }
     // host 26.1.2 has neither: compileOnly("cpw.mods:modlauncher:11.0.5") { transitive = false }
     // the legacy-style early loading window (earlywindow/LegacySplashWindow) draws through FML's early display
     compileOnly("net.neoforged.fancymodloader:earlydisplay:11.0.15") { transitive = false }
-    compileOnly("org.lwjgl:lwjgl:3.3.3") { transitive = false }
-    compileOnly("org.lwjgl:lwjgl-opengl:3.3.3") { transitive = false }
+    compileOnly("org.lwjgl:lwjgl:3.4.1") { transitive = false }
+    compileOnly("org.lwjgl:lwjgl-opengl:3.4.1") { transitive = false }
     compileOnly "org.slf4j:slf4j-api:2.0.9"
     // the game ships log4j: CoremodLogQuiet shortens legacy coremods' diagnostic dumps
     compileOnly "org.apache.logging.log4j:log4j-core:2.22.1"
@@ -235,7 +235,7 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation "org.ow2.asm:asm-util:${asm_version}"
     testImplementation "com.google.code.gson:gson:2.10.1"
-    testImplementation("cpw.mods:securejarhandler:3.0.8") { transitive = false } // OverlayJarsTest reads a class-only translation through the union filesystem
+    testImplementation("net.neoforged.fancymodloader:loader:11.0.15") { transitive = false } // ClassOnlyTranslationTest reads a class-only translation as FML does
     testImplementation "com.electronwill.night-config:toml:3.8.3"
     testImplementation "com.electronwill.night-config:core:3.8.3"
     testImplementation "org.slf4j:slf4j-api:2.0.9"

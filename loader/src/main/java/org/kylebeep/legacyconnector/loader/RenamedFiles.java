@@ -42,11 +42,10 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Files of the user's jar under the names the translation gave them (class-only cache, docs/wiki/Development.md): a translation that only
- * renamed a file (1.7.10 asset folders written in lower case) leaves it out and lists {@code name -> original name}; this read-only
- * filesystem shows each listed file under its new name, read from the user's jar. It is the third base path of the mod's union filesystem
- * (after the translated jar and the user's jar), which treats it as a folder: resolves names against its root, lists folders and opens files.
- * Nothing is extracted or copied; the user's jar is opened read-only on the first read and kept open while the game runs.
+ * One translated mod as a filesystem (class-only cache, docs/wiki/Development.md): every file of the translated jar, then the files of the
+ * user's jar that the translation lists, under the names it gave them. For legacy code that opens a hosted mod's file by path; it behaves
+ * like the JDK's zip filesystem (listing an absolute folder gives absolute paths: Patchouli 1.16's book scan searches the path's text for
+ * {@code /data}). Read-only; nothing is extracted or copied; both jars are opened on the first read and stay open until the view is closed.
  */
 public final class RenamedFiles extends FileSystem {
     private static final String SCHEME = "legacyconnector-renamed";
@@ -55,18 +54,20 @@ public final class RenamedFiles extends FileSystem {
     private final Provider provider = new Provider();
     private final Path original;
     private final Map<String, String> files; // new name -> name in the user's jar
-    /** The translated jar whose manifest this view serves, or null (see {@link #root(Path, Map, Path)}). */
-    private final Path manifestOf;
+    private final Path translated;
+    private final Set<String> own; // names the translated jar answers itself
     private final Map<String, Set<String>> dirs = new HashMap<>(); // folder ("" = root) -> child names
     private final RPath root = new RPath(this, true, new String[0]);
     private volatile ZipFile zip;
+    private volatile ZipFile ownZip;
     private volatile boolean open = true;
 
-    private RenamedFiles(Path original, Map<String, String> files, Path manifestOf) {
+    private RenamedFiles(Path translated, Set<String> own, Path original, Map<String, String> listed) {
+        this.translated = translated;
         this.original = original;
-        this.manifestOf = manifestOf;
-        Map<String, String> all = new HashMap<>(files);
-        if (manifestOf != null) all.put(MANIFEST, MANIFEST);
+        this.own = own;
+        Map<String, String> all = new HashMap<>(listed);
+        for (String name : own) all.put(name, name);
         this.files = Map.copyOf(all);
         dirs.put("", new TreeSet<>());
         for (String name : this.files.keySet()) {
@@ -80,40 +81,24 @@ public final class RenamedFiles extends FileSystem {
         dirs.keySet().removeAll(this.files.keySet());
     }
 
-    /** The root folder of a view of {@code original} that shows each of {@code files}' values under its key. */
-    public static Path root(Path original, Map<String, String> files) {
-        return root(original, files, null);
-    }
-
-    // --- ATM8 client gaps
-    private static final String MANIFEST = "META-INF/MANIFEST.MF";
-
-    /**
-     * As {@link #root(Path, Map)}, also showing {@code manifestOf}'s manifest. Securejarhandler takes a union's manifest from its LAST base
-     * path that has one, and this view is the last: without it the user's jar answered, so a translated mod read as an untranslated one
-     * ({@code LegacyConnector-Legacy-Version} missing; a hosted 1.19.2 Create was taken for the modern Create, pack client run 33).
-     */
-    public static Path root(Path original, Map<String, String> files, Path manifestOf) {
-        RenamedFiles fs = new RenamedFiles(original, files, manifestOf);
-        OPEN.add(fs);
-        return fs.root;
-    }
-
-    private byte[] manifestBytes() throws IOException {
-        try (ZipFile z = new ZipFile(manifestOf.toFile())) {
-            ZipEntry entry = z.getEntry(MANIFEST);
-            if (entry == null) return new byte[0];
-            try (InputStream in = z.getInputStream(entry)) {
-                return in.readAllBytes();
+    /** A new view of both jars; {@code listed} are the user's jar's files, new name to its own name. The caller may close it. */
+    static FileSystem joined(Path translated, Path original, Map<String, String> listed) throws IOException {
+        Set<String> own = new java.util.HashSet<>();
+        try (ZipFile z = new ZipFile(translated.toFile())) {
+            for (var en = z.entries(); en.hasMoreElements(); ) {
+                ZipEntry entry = en.nextElement();
+                if (!entry.isDirectory()) own.add(entry.getName());
             }
         }
+        RenamedFiles fs = new RenamedFiles(translated, own, original, listed);
+        OPEN.add(fs);
+        return fs;
     }
-    // --- END ATM8 client gaps
 
     /** Closes every view (tests: the user's jar must not stay open). */
     public static void closeAll() {
         synchronized (OPEN) {
-            for (RenamedFiles fs : OPEN) {
+            for (RenamedFiles fs : List.copyOf(OPEN)) {
                 try {
                     fs.close();
                 } catch (IOException ignored) {
@@ -124,23 +109,24 @@ public final class RenamedFiles extends FileSystem {
         }
     }
 
-    private ZipFile zip() throws IOException {
+    private ZipFile zipOf(String name) throws IOException {
         if (!open) throw new ClosedFileSystemException();
-        ZipFile z = zip;
+        boolean ours = own.contains(name);
+        ZipFile z = ours ? ownZip : zip;
         if (z != null) return z;
         synchronized (this) {
-            if (zip == null) zip = new ZipFile(original.toFile());
-            return zip;
+            if (!open) throw new ClosedFileSystemException();
+            if (ours) return ownZip != null ? ownZip : (ownZip = new ZipFile(translated.toFile()));
+            return zip != null ? zip : (zip = new ZipFile(original.toFile()));
         }
     }
 
     private byte[] read(String name) throws IOException {
         String source = files.get(name);
         if (source == null) throw new NoSuchFileException(name);
-        if (manifestOf != null && MANIFEST.equals(name)) return manifestBytes();
-        ZipFile z = zip();
+        ZipFile z = zipOf(name);
         ZipEntry entry = z.getEntry(source);
-        if (entry == null) throw new NoSuchFileException(original + "!/" + source);
+        if (entry == null) throw new NoSuchFileException(z.getName() + "!/" + source);
         try (InputStream in = z.getInputStream(entry)) {
             return in.readAllBytes();
         }
@@ -150,8 +136,7 @@ public final class RenamedFiles extends FileSystem {
         if (dirs.containsKey(name)) return new Attributes(true, 0);
         String source = files.get(name);
         if (source == null) return null;
-        if (manifestOf != null && MANIFEST.equals(name)) return new Attributes(false, manifestBytes().length);
-        ZipEntry entry = zip().getEntry(source);
+        ZipEntry entry = zipOf(name).getEntry(source);
         return new Attributes(false, entry == null ? 0 : entry.getSize());
     }
 
@@ -170,9 +155,13 @@ public final class RenamedFiles extends FileSystem {
     @Override
     public synchronized void close() throws IOException {
         open = false;
-        ZipFile z = zip;
+        OPEN.remove(this);
+        ZipFile theirs = zip, ours = ownZip;
         zip = null;
-        if (z != null) z.close();
+        ownZip = null;
+        try (theirs; ours) {
+            // closes whichever was opened
+        }
     }
 
     @Override
@@ -229,7 +218,7 @@ public final class RenamedFiles extends FileSystem {
 
     @Override
     public String toString() {
-        return SCHEME + ":" + original;
+        return SCHEME + ":" + translated;
     }
 
     // ---- Path ----

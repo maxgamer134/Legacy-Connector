@@ -7,8 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import cpw.mods.jarhandling.JarContents;
-import cpw.mods.jarhandling.SecureJar;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URI;
@@ -25,6 +23,7 @@ import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import net.neoforged.fml.jarcontents.JarContents;
 import org.kylebeep.legacyconnector.loader.OverlayJars;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
@@ -80,10 +79,13 @@ class ClassOnlyTranslationTest {
             assertTrue(contents.findFile("examplemod/Dropped.class").isEmpty(), "a class the layer dropped stays hidden");
             assertTrue(contents.findFile("assets/examplemod/unused.txt").isEmpty(), "a file the layer did not take stays hidden");
             assertTrue(contents.findFile("META-INF/EXAMPLE.SF").isEmpty(), "the original's signature stays hidden");
-            assertEquals(Set.of("examplemod"), contents.getPackages());
-
-            SecureJar jar = SecureJar.from(contents);
-            Path root = jar.getRootPath();
+            Set<String> visited = new TreeSet<>();
+            contents.visitContent((name, resource) -> visited.add(name));
+            assertTrue(visited.contains(TEXTURE_NAME) && visited.contains("examplemod/ExampleMod.class"), "both files are walked");
+            assertFalse(visited.contains("examplemod/Dropped.class"), "what the index does not list is not walked");
+        }
+        try (var joined = OverlayJars.fileSystem(translated, original)) {
+            Path root = joined.getPath("/");
             assertArrayEquals(TEXTURE, Files.readAllBytes(root.resolve(TEXTURE_NAME)));
             Set<String> listed = new TreeSet<>();
             try (var files = Files.list(root.resolve("assets/examplemod"))) {
@@ -110,8 +112,6 @@ class ClassOnlyTranslationTest {
         try (JarContents contents = OverlayJars.contents(translated, original)) {
             assertEquals("1.20.1", contents.getManifest().getMainAttributes().getValue("LegacyConnector-Legacy-Version"),
                     "the union's manifest is the translation's (a translated mod must not read as an untranslated one)");
-            SecureJar jar = SecureJar.from(contents);
-            assertEquals("1.20.1", jar.moduleDataProvider().getManifest().getMainAttributes().getValue("LegacyConnector-Legacy-Version"));
             assertArrayEquals(TEXTURE, read(contents, TEXTURE_NAME), "files of the original are still served");
         } finally {
             org.kylebeep.legacyconnector.loader.RenamedFiles.closeAll();
@@ -149,7 +149,12 @@ class ClassOnlyTranslationTest {
             assertArrayEquals(gem, read(contents, newName), "the renamed texture, read from the user's jar");
             assertArrayEquals(TEXTURE, read(contents, TEXTURE_NAME));
             assertTrue(contents.findFile(oldName).isEmpty(), "the old name stays hidden");
-            Path root = SecureJar.from(contents).getRootPath();
+            Set<String> visited = new TreeSet<>();
+            contents.visitContent("assets/examplemod/textures/items", (name, resource) -> visited.add(name));
+            assertEquals(Set.of(newName), visited, "a folder walk finds the renamed file under its new name only");
+        }
+        try (var joined = OverlayJars.fileSystem(translated, original)) {
+            Path root = joined.getPath("/");
             assertArrayEquals(gem, Files.readAllBytes(root.resolve(newName)));
             Set<String> listed = new TreeSet<>();
             try (var files = Files.list(root.resolve("assets/examplemod/textures"))) {
@@ -261,7 +266,13 @@ class ClassOnlyTranslationTest {
 
     private static byte[] read(JarContents contents, String name) throws IOException {
         URI uri = contents.findFile(name).orElseThrow(() -> new AssertionError(name + " not found"));
-        return Files.readAllBytes(Path.of(uri));
+        byte[] bytes = contents.readFile(name);
+        var connection = uri.toURL().openConnection(); // the address a mod gets from getResource opens too
+        connection.setUseCaches(false);
+        try (var in = connection.getInputStream()) {
+            assertArrayEquals(bytes, in.readAllBytes(), name + " by its address");
+        }
+        return bytes;
     }
 
     private static byte[] clazz(String name, String marker) {
