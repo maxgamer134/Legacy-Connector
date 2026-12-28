@@ -902,6 +902,7 @@ public final class Forge1201Transformer {
                     byte[] data = c.getValue();
                     var info = peerInfo(mcp != null ? mcp.renameClass(data) : data, mapper, watched, this::peerMixinStandIns);
                     if (!selfCalls.renamed().isEmpty()) info.selfCallRenamed.addAll(selfCalls.renamedIn(c.getKey()));
+                    if (!selfCalls.undecided().isEmpty()) info.selfCallUndecided.putAll(selfCalls.undecidedIn(c.getKey()));
                     out.add(info);
                 } catch (RuntimeException ex) {
                     // reported when the jar itself is translated
@@ -1344,7 +1345,8 @@ public final class Forge1201Transformer {
         // (also a method another jar of the set renamed so: this jar's calls and overrides follow it; each peer lookup is a recorded question)
         final Map<String, org.kylebeep.legacyconnector.loader.shim.ClassInfo> setPeers0 = peers;
         SelfCallCollisions.Result selfCalls = SelfCallCollisions.apply(classes, srgIds(mcp), Forge1201Transformer::srgSideType,
-                setPeers0 == null ? null : setPeers0::get, oldGame(mcp));
+                setPeers0 == null ? null : setPeers0::get, oldGame(mcp),
+                () -> org.kylebeep.legacyconnector.loader.transform.mixin1201.Refmaps.parseNames(other));
         int hidden = HidingFields.apply(classes, srgFieldIds(mcp));
         if (hidden > 0) result.notes.add("Accesses to a game field moved past a field of the mod that has the same name once the SRG id is renamed: " + hidden);
         if (!selfCalls.renamed().isEmpty()) result.notes.add("Methods renamed with " + SelfCallCollisions.SUFFIX + " because a game method above the"

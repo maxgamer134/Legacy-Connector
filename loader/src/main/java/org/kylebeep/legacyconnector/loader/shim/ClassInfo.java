@@ -51,6 +51,11 @@ public final class ClassInfo {
      */
     public final java.util.Set<String> selfCallRenamed = new java.util.HashSet<>();
     /**
+     * The same for methods that are renamed only when none of these types of other jars declares a method of that name ({@code name+desc} to the types): the scan
+     * of one jar does not know them, a jar's translation asks the set.
+     */
+    public final Map<String, java.util.Set<String>> selfCallUndecided = new HashMap<>();
+    /**
      * For a mixin class of a peer jar: the classes it targets, and the methods it declares that are not {@code @Shadow} ({@code name+desc}). Those
      * members exist on the targets once Mixin has run, so another jar of the set calling them (an add-on calling KubeJS's {@code Player.kjs$getData()})
      * links. Empty for every other class.

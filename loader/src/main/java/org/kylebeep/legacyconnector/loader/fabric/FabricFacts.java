@@ -43,7 +43,7 @@ final class FabricFacts {
     private static String content(ClassInfo c) {
         return c.access + " " + c.superName + c.interfaces + new TreeMap<>(c.methods) + new TreeMap<>(c.fields) + java.util.Arrays.toString(c.originalSupers) + c.originalName
                 + new TreeMap<>(c.staticStandIns) + new TreeMap<>(c.instanceStandIns) + new TreeMap<>(c.reshapedInvokers) + new TreeMap<>(c.retypedAccessors) + c.accessorsGone + new TreeMap<>(c.renamedAccessors)
-                + new TreeSet<>(c.selfCallRenamed) + c.mixinTargets + new TreeSet<>(c.mixinMethods) + new TreeSet<>(c.defaultMethods);
+                + new TreeSet<>(c.selfCallRenamed) + new TreeMap<>(c.selfCallUndecided) + c.mixinTargets + new TreeSet<>(c.mixinMethods) + new TreeSet<>(c.defaultMethods);
     }
 
     /** Null when there is no such file or it is not whole. */

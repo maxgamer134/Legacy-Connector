@@ -403,13 +403,137 @@ class SelfCallCollisionsTest {
     }
 
     @Test
-    void aFamilyALambdaImplementsKeepsItsName() {
+    void aLambdaOfTheFamilyFollows() {
         Map<String, byte[]> classes = routingNodes();
         ClassNode maker = cls("mod/Maker", "java/lang/Object");
         maker.methods.add(method("node", "()Lmod/Node;", new InvokeDynamicInsnNode("getBlockPos", "()Lmod/Node;",
                 new Handle(Opcodes.H_INVOKESTATIC, "java/lang/invoke/LambdaMetafactory", "metafactory", "()V", false)), new InsnNode(Opcodes.ARETURN)));
         classes.put(maker.name, bytes(maker));
-        assertTrue(SelfCallCollisions.apply(classes, POS, Forge1201Transformer::srgSideType).renamed().isEmpty());
+        SelfCallCollisions.Result r = SelfCallCollisions.apply(classes, POS, Forge1201Transformer::srgSideType);
+        assertTrue(r.renamed().contains("mod/Node.getBlockPos" + POS_DESC));
+        assertEquals("getBlockPos$mod", lambda(classes.get("mod/Maker")).name);
+
+        // a lambda of another jar for that interface
+        org.kylebeep.legacyconnector.loader.shim.ClassInfo node = org.kylebeep.legacyconnector.loader.shim.ClassInfo.of(node(classes.get("mod/Node")));
+        node.selfCallRenamed.addAll(r.renamedIn("mod/Node"));
+        Map<String, byte[]> addon = new HashMap<>(Map.of("mod/Maker", bytes(maker)));
+        SelfCallCollisions.apply(addon, POS, Forge1201Transformer::srgSideType, Map.of("mod/Node", node)::get);
+        assertEquals("getBlockPos$mod", lambda(addon.get("mod/Maker")).name);
+    }
+
+    private static InvokeDynamicInsnNode lambda(byte[] b) {
+        return (InvokeDynamicInsnNode) java.util.Arrays.stream(node(b).methods.get(0).instructions.toArray()).filter(i -> i instanceof InvokeDynamicInsnNode)
+                .findFirst().orElseThrow();
+    }
+
+    /** MagicLib's mixin of malilib's text field ({@code @Inject(method = "setCursorPosition")}), in malilib's jar and in another. */
+    @Test
+    void mixinsOfTheClassFollow() {
+        for (boolean another : new boolean[] {false, true}) {
+            Map<String, byte[]> field = new HashMap<>();
+            ClassNode own = field("net/minecraft/client/gui/components/EditBox");
+            // a jar with SRG ids has more of them than such methods
+            own.methods.add(method("value", "()Ljava/lang/Object;", new VarInsnNode(Opcodes.ALOAD, 1), new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                    "net/minecraft/util/LazyLoadedValue", "m_179281_", "()Ljava/lang/Object;", false), new InsnNode(Opcodes.ARETURN)));
+            field.put(own.name, bytes(own));
+            Map<String, byte[]> classes = another ? new HashMap<>() : field;
+            ClassNode mixin = mixinOf(own.name);
+            classes.put(mixin.name, bytes(mixin));
+            Map<String, org.kylebeep.legacyconnector.loader.shim.ClassInfo> set = new HashMap<>();
+            if (another) {
+                SelfCallCollisions.Result r = separate(field);
+                var info = org.kylebeep.legacyconnector.loader.shim.ClassInfo.of(node(field.get(own.name)));
+                info.selfCallRenamed.addAll(r.renamedIn(own.name));
+                assertTrue(info.selfCallRenamed.contains("setCursorPosition(I)V"));
+                set.put(own.name, info);
+            }
+            SelfCallCollisions.apply(classes, BOX, Forge1201Transformer::srgSideType, set::get, boxGame(),
+                    () -> Map.of(mixin.name, Map.of("setCursorPosition(I)V", "Lnet/minecraft/client/gui/components/EditBox;m_94196_(I)V")));
+            ClassNode n = node(classes.get(mixin.name));
+            assertEquals(List.of("setCursorPosition$mod", "own", "game", "at", "callSetCursorPosition"), n.methods.stream().map(m -> m.name).toList());
+            assertEquals(List.of("setCursorPosition$mod"), text(n, 1, "method"));
+            assertEquals("setCursorPosition$mod", calls(n).get(0).name, "a call of the shadow");
+            assertEquals(List.of("setCursorPosition(I)V"), text(n, 2, "method"), "the refmap says it is the game's");
+            assertEquals("L" + own.name + ";setCursorPosition$mod(I)V", ((org.objectweb.asm.tree.AnnotationNode) text(n, 3, "at")).values.get(3));
+            assertEquals("setCursorPosition$mod", text(n, 4, "value"));
+        }
+    }
+
+    /** Ice and Fire's dread mobs: their own getScale(), and Citadel's IAnimatedEntity, which declares none. */
+    @Test
+    void aLibraryOfTheSetIsAskedWhetherItDeclaresTheMethod() {
+        for (String has : List.of("getAnimation", "setCursorPosition", "")) {
+            ClassNode own = field("net/minecraft/client/gui/components/EditBox");
+            own.interfaces.add("lib/Animated");
+            own.methods.add(method("value", "()Ljava/lang/Object;", new VarInsnNode(Opcodes.ALOAD, 1), new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                    "net/minecraft/util/LazyLoadedValue", "m_179281_", "()Ljava/lang/Object;", false), new InsnNode(Opcodes.ARETURN)));
+            Map<String, org.kylebeep.legacyconnector.loader.shim.ClassInfo> set = new HashMap<>();
+            ClassNode library = cls("lib/Animated", "java/lang/Object");
+            library.access |= Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT;
+            library.methods.add(new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, has, "(I)V", null, null));
+            if (!has.isEmpty()) set.put(library.name, org.kylebeep.legacyconnector.loader.shim.ClassInfo.of(library));
+            boolean separated = has.equals("getAnimation");
+
+            Map<String, byte[]> classes = new HashMap<>(Map.of(own.name, bytes(own)));
+            SelfCallCollisions.Result r = SelfCallCollisions.apply(classes, BOX, Forge1201Transformer::srgSideType, set::get, boxGame());
+            assertEquals(separated ? java.util.Set.of(own.name + ".setCursorPosition(I)V") : java.util.Set.of(), r.renamed(), has);
+
+            // the scan of the jar does not know the set; an add-on that calls the method decides the same way
+            Map<String, byte[]> scanned = new HashMap<>(Map.of(own.name, bytes(own)));
+            var info = org.kylebeep.legacyconnector.loader.shim.ClassInfo.of(own);
+            info.selfCallUndecided.putAll(separate(scanned).undecidedIn(own.name));
+            assertEquals(Map.of("setCursorPosition(I)V", java.util.Set.of("lib/Animated")), info.selfCallUndecided);
+            set.put(own.name, info);
+            ClassNode caller = cls("addon/Caller", "java/lang/Object");
+            caller.methods.add(method("call", "(L" + own.name + ";)V", new VarInsnNode(Opcodes.ALOAD, 1), new InsnNode(Opcodes.ICONST_0),
+                    new MethodInsnNode(Opcodes.INVOKEVIRTUAL, own.name, "setCursorPosition", "(I)V", false), new InsnNode(Opcodes.RETURN)));
+            Map<String, byte[]> addon = new HashMap<>(Map.of(caller.name, bytes(caller)));
+            SelfCallCollisions.apply(addon, BOX, Forge1201Transformer::srgSideType, set::get, boxGame());
+            assertEquals(separated ? "setCursorPosition$mod" : "setCursorPosition", calls(node(addon.get(caller.name))).get(0).name, has);
+        }
+    }
+
+    /** The game class is above a class of another jar; when that one declares the method, the mod's overrides it. */
+    @Test
+    void aGameClassAboveALibrarysClassCountsToo() {
+        for (String has : List.of("tick", "setCursorPosition")) {
+            ClassNode own = field("lib/BaseField");
+            own.methods.add(method("value", "()Ljava/lang/Object;", new VarInsnNode(Opcodes.ALOAD, 1), new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                    "net/minecraft/util/LazyLoadedValue", "m_179281_", "()Ljava/lang/Object;", false), new InsnNode(Opcodes.ARETURN)));
+            ClassNode library = cls("lib/BaseField", "net/minecraft/client/gui/components/EditBox");
+            library.methods.add(method(has, "(I)V", new InsnNode(Opcodes.RETURN)));
+            var set = Map.of(library.name, org.kylebeep.legacyconnector.loader.shim.ClassInfo.of(library));
+            SelfCallCollisions.Result r = SelfCallCollisions.apply(new HashMap<>(Map.of(own.name, bytes(own))), BOX, Forge1201Transformer::srgSideType, set::get, boxGame());
+            assertEquals(has.equals("tick") ? java.util.Set.of(own.name + ".setCursorPosition(I)V") : java.util.Set.of(), r.renamed(), has);
+        }
+    }
+
+    private static Object text(ClassNode n, int method, String key) {
+        var values = n.methods.get(method).visibleAnnotations.get(0).values;
+        return values.get(values.indexOf(key) + 1);
+    }
+
+    private static ClassNode mixinOf(String target) {
+        String at = "Lorg/spongepowered/asm/mixin/";
+        ClassNode n = cls("other/FieldMixin", "java/lang/Object");
+        n.visitAnnotation(at + "Mixin;", false).visit("targets", List.of(target.replace('/', '.')));
+        MethodNode shadow = method("setCursorPosition", "(I)V", new InsnNode(Opcodes.RETURN));
+        shadow.visitAnnotation(at + "Shadow;", true);
+        MethodNode own = method("own", "()V", new VarInsnNode(Opcodes.ALOAD, 0), new InsnNode(Opcodes.ICONST_0),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, n.name, "setCursorPosition", "(I)V", false), new InsnNode(Opcodes.RETURN));
+        own.visitAnnotation(at + "injection/Inject;", true).visit("method", List.of("setCursorPosition"));
+        MethodNode game = method("game", "()V", new InsnNode(Opcodes.RETURN));
+        game.visitAnnotation(at + "injection/Inject;", true).visit("method", List.of("setCursorPosition(I)V"));
+        MethodNode point = method("at", "()V", new InsnNode(Opcodes.RETURN));
+        var redirect = point.visitAnnotation(at + "injection/Redirect;", true);
+        redirect.visit("method", List.of("other"));
+        var where = redirect.visitAnnotation("at", at + "injection/At;");
+        where.visit("value", "INVOKE");
+        where.visit("target", "L" + target + ";setCursorPosition(I)V");
+        MethodNode invoker = method("callSetCursorPosition", "(I)V", new InsnNode(Opcodes.RETURN));
+        invoker.visitAnnotation(at + "gen/Invoker;", true);
+        n.methods.addAll(List.of(shadow, own, game, point, invoker));
+        return n;
     }
 
     private static final String POS_DESC = "()Lnet/minecraft/util/math/BlockPos;";
