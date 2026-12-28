@@ -477,7 +477,7 @@ public final class RenderTypes1165 {
     public static int glMode(RenderType type) {
         return switch (type.mode()) {
             case LINES, DEBUG_LINES -> 1;
-            case POINTS, DEBUG_LINE_STRIP -> 3;
+            case LINE_STRIP, DEBUG_LINE_STRIP -> 3;
             case TRIANGLES -> 4;
             case TRIANGLE_STRIP -> 5;
             case TRIANGLE_FAN -> 6;

@@ -3,6 +3,7 @@
 Joins the uses javac resolved against the old host (uses/HostUses.java) with member-moves.tsv."""
 import argparse
 import collections
+import difflib
 import gzip
 import os
 import re
@@ -33,6 +34,8 @@ def rules():
     """(kind, class, name) -> {descriptor or '': (new name or pattern, how, new descriptor)}; the manual table wins."""
     out = collections.defaultdict(dict)
     for r in read('member-moves.tsv'):
+        if r[0] == 'f' and r[7] != 'signature' and r[4] and r[2] != 'CODEC' and difflib.SequenceMatcher(None, r[2].lower(), r[4].lower()).ratio() < 0.6:
+            r[4], r[7] = '', 'gone'  # a field has no code to compare: a pair by type alone says nothing when the names differ too
         out[r[0], r[1], r[2]][r[3]] = (r[4], r[7], r[5])
     for r in read('member-moves-manual.tsv'):
         if len(r) >= 4:

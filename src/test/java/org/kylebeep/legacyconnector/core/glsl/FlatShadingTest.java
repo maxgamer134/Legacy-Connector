@@ -58,7 +58,7 @@ class FlatShadingTest {
     void connectedPrimitivesAreRewrittenInGlsOrder() {
         assertEquals(VertexFormat.Mode.TRIANGLES, FlatShading.independent(VertexFormat.Mode.TRIANGLE_STRIP));
         assertEquals(VertexFormat.Mode.TRIANGLES, FlatShading.independent(VertexFormat.Mode.TRIANGLE_FAN));
-        assertEquals(VertexFormat.Mode.LINES, FlatShading.independent(VertexFormat.Mode.POINTS));
+        assertEquals(VertexFormat.Mode.LINES, FlatShading.independent(VertexFormat.Mode.LINE_STRIP));
         assertEquals(VertexFormat.Mode.DEBUG_LINES, FlatShading.independent(VertexFormat.Mode.DEBUG_LINE_STRIP));
         assertNull(FlatShading.independent(VertexFormat.Mode.QUADS));
         assertNull(FlatShading.order(VertexFormat.Mode.TRIANGLES, 6));
@@ -67,7 +67,7 @@ class FlatShadingTest {
         assertArrayEquals(new int[] {0, 1, 2, 2, 1, 3, 2, 3, 4}, FlatShading.order(VertexFormat.Mode.TRIANGLE_STRIP, 5));
         assertArrayEquals(new int[] {0, 1, 2, 0, 2, 3, 0, 3, 4}, FlatShading.order(VertexFormat.Mode.TRIANGLE_FAN, 5));
         // a line strip a b c is written a a b b c c: segments (a a b b) and (b b c c)
-        assertArrayEquals(new int[] {0, 1, 2, 3, 2, 3, 4, 5}, FlatShading.order(VertexFormat.Mode.POINTS, 6));
+        assertArrayEquals(new int[] {0, 1, 2, 3, 2, 3, 4, 5}, FlatShading.order(VertexFormat.Mode.LINE_STRIP, 6));
         assertArrayEquals(new int[] {0, 1, 1, 2, 2, 3}, FlatShading.order(VertexFormat.Mode.DEBUG_LINE_STRIP, 4));
         assertEquals(0, FlatShading.order(VertexFormat.Mode.TRIANGLE_STRIP, 2).length, "no triangle");
     }
@@ -87,7 +87,7 @@ class FlatShadingTest {
 
     @Test
     void connectedPrimitivesAndFormatsWithoutColourStayAsTheyAre() {
-        for (VertexFormat.Mode mode : new VertexFormat.Mode[] {VertexFormat.Mode.TRIANGLE_STRIP, VertexFormat.Mode.TRIANGLE_FAN, VertexFormat.Mode.POINTS,
+        for (VertexFormat.Mode mode : new VertexFormat.Mode[] {VertexFormat.Mode.TRIANGLE_STRIP, VertexFormat.Mode.TRIANGLE_FAN, VertexFormat.Mode.LINE_STRIP,
                 VertexFormat.Mode.DEBUG_LINE_STRIP}) {
             ByteBuffer b = vertices(4);
             assertFalse(FlatShading.apply(b, 4, 12, 0, 4, mode), mode.name());

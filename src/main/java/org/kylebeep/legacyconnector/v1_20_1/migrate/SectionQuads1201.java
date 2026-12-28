@@ -62,8 +62,8 @@ public final class SectionQuads1201 {
 
     private static SectionRenderDispatcher.RenderSection section(SectionRenderDispatcher.CompiledSection compiled) {
         LevelRenderer renderer = Minecraft.getInstance().levelRenderer;
-        for (SectionRenderDispatcher.RenderSection s : renderer.visibleSections) if (s.sectionMesh.get() == compiled) return s;
-        if (renderer.viewArea != null) for (SectionRenderDispatcher.RenderSection s : renderer.viewArea.sections) if (s.sectionMesh.get() == compiled) return s;
+        for (SectionRenderDispatcher.RenderSection s : renderer.visibleSections) if (s.compiled.get() == compiled) return s;
+        if (renderer.viewArea != null) for (SectionRenderDispatcher.RenderSection s : renderer.viewArea.sections) if (s.compiled.get() == compiled) return s;
         return null;
     }
 

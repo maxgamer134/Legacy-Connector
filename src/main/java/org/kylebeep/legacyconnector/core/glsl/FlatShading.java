@@ -84,7 +84,7 @@ public final class FlatShading {
             case QUADS, LINES -> new int[] {4, 3};
             case TRIANGLES -> new int[] {3, 2};
             case DEBUG_LINES -> new int[] {2, 1};
-            case POINTS, DEBUG_LINE_STRIP, TRIANGLE_STRIP, TRIANGLE_FAN -> null;
+            case LINE_STRIP, DEBUG_LINE_STRIP, TRIANGLE_STRIP, TRIANGLE_FAN -> null;
         };
     }
 
@@ -92,7 +92,7 @@ public final class FlatShading {
     static VertexFormat.Mode independent(VertexFormat.Mode mode) {
         return switch (mode) {
             case TRIANGLE_STRIP, TRIANGLE_FAN -> VertexFormat.Mode.TRIANGLES;
-            case POINTS -> VertexFormat.Mode.LINES;
+            case LINE_STRIP -> VertexFormat.Mode.LINES;
             case DEBUG_LINE_STRIP -> VertexFormat.Mode.DEBUG_LINES;
             default -> null;
         };
@@ -128,7 +128,7 @@ public final class FlatShading {
                 }
                 return out;
             }
-            case POINTS -> {
+            case LINE_STRIP -> {
                 // written as v0, v0, v1, v1, ...: segment k is (2k, 2k + 1, 2k + 2, 2k + 3), the a, a, b, b of LINES
                 int segments = Math.max(0, vertexCount / 2 - 1);
                 int[] out = new int[segments * 4];

@@ -126,7 +126,7 @@ public final class BlockItem1165 {
 
     /** {@code props.drops = lootTable} (a block that drops another block's loot): the loot table of that name. */
     public static void setPropsDrops(BlockBehaviour.Properties props, Identifier lootTable) {
-        props.id = lootTable == null ? null : ResourceKey.create(Registries.LOOT_TABLE, lootTable);
+        props.drops = lootTable == null ? null : ResourceKey.create(Registries.LOOT_TABLE, lootTable);
     }
 
     /** 1.16's static {@code SoulFireBlock.canSurviveOnBlock(block)}: the block is a soul fire base (1.17 asks with the state below). */

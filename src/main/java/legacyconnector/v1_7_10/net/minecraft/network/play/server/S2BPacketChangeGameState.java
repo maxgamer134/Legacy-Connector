@@ -32,7 +32,7 @@ public class S2BPacketChangeGameState extends Packet {
             case 3 -> ClientboundGameEventPacket.CHANGE_GAME_MODE;
             case 4 -> ClientboundGameEventPacket.WIN_GAME;
             case 5 -> ClientboundGameEventPacket.DEMO_EVENT;
-            case 6 -> ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND;
+            case 6 -> ClientboundGameEventPacket.ARROW_HIT_PLAYER;
             case 7 -> ClientboundGameEventPacket.RAIN_LEVEL_CHANGE;
             case 8 -> ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE;
             default -> null;

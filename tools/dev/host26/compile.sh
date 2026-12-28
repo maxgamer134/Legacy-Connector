@@ -9,7 +9,8 @@ if [ "${FRESH:-}" = 1 ] || [ ! -s "$keep/cp.txt" ]; then
   while read -r f; do case "$f" in "$PWD"/loader/*) continue;; esac; n=$((n + 1)); cp -r "$f" "$keep/jars/$n-$(basename "$f")"; echo "$keep/jars/$n-$(basename "$f")" >> "$keep/cp.txt"; done < "$out/classpath.txt"
   cp "$out"/{sourcedirs,javacargs,testpath}.txt "$keep/"
 fi
-jdk=$(ls -d "$HOME"/.gradle/jdks/*25* /usr/lib/jvm/*25* 2>/dev/null | head -1); [ -x "$jdk/bin/javac" ] || jdk=$(dirname "$(dirname "$(find "$jdk" -name javac | head -1)")"); echo "JDK $jdk"
+jdk=$(dirname "$(dirname "$(ls "$HOME"/.gradle/jdks/*25*/bin/javac "$HOME"/.gradle/jdks/*25*/*/bin/javac 2>/dev/null | head -1)")")
+[ -x "$jdk/bin/javac" ] || { echo "no Java 25 found"; exit 1; }; echo "JDK $jdk"
 cp=$(tr '\n' ':' < "$keep/cp.txt")
 find loader/src/main/java -name '*.java' > "$out/loader.txt"
 rm -rf "$out/cl" "$out/cm"; mkdir -p "$out/cl" "$out/cm"

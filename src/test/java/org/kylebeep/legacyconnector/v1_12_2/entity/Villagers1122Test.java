@@ -137,7 +137,7 @@ class Villagers1122Test {
         villager.useRecipe(new MerchantRecipe(new ItemStack(Items.EMERALD), new ItemStack(Items.BREAD)));
         assertTrue(villager.getIsWillingToMate(false));
         var orb = (net.minecraft.world.entity.ExperienceOrb) level.entities.get(level.entities.size() - 1);
-        assertTrue(orb.DEFAULT_COUNT >= 8 && orb.DEFAULT_COUNT <= 11, "" + orb.DEFAULT_COUNT);
+        assertTrue(orb.value >= 8 && orb.value <= 11, "" + orb.value);
     }
 
     @Test

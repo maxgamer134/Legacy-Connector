@@ -105,7 +105,7 @@ public final class PlayerRendererClientB173 {
         model.rightSleeve.visible=event.getPlayer().isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE);
         model.rightArmPose=net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
         model.leftArmPose=net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
-        model.MODEL_Y_OFFSET=0;model.crouching=false;model.swimAmount=0;
+        model.attackTime=0;model.crouching=false;model.swimAmount=0;
         model.setupAnim(event.getPlayer(),0,0,0,0,0);model.rightArm.xRot=0;
         var texture=event.getPlayer().getSkin().body().texturePath();
         model.rightArm.render(event.getPoseStack(),event.getMultiBufferSource().getBuffer(RenderType.entitySolid(texture)),event.getPackedLight(),OverlayTexture.NO_OVERLAY);

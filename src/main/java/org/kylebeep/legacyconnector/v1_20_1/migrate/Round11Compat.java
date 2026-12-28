@@ -235,7 +235,7 @@ public final class Round11Compat {
 
     /** {@code BlockBehaviour.Properties.drops} (the loot table id set with {@code lootFrom}/{@code noLootTable}); a resource key in 1.21.1. */
     public static Identifier propsDrops(net.minecraft.world.level.block.state.BlockBehaviour.Properties props) {
-        return props.id == null ? null : props.id.identifier();
+        return props.drops == null ? null : props.drops.identifier();
     }
 
     /** The entry array of {@code CompositeEntryBase}'s constructor as the list 1.21.1 takes. */

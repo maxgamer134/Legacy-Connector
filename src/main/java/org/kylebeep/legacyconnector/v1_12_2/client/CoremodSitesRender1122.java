@@ -308,7 +308,7 @@ public final class CoremodSitesRender1122 {
         legacy.isSneak = modern.crouching;
         legacy.isChild = modern.young;
         legacy.isRiding = modern.riding;
-        legacy.swingProgress = modern.MODEL_Y_OFFSET;
+        legacy.swingProgress = modern.attackTime;
         legacy.leftArmPose = ClientEvents1122.legacyPose(modern.leftArmPose);
         legacy.rightArmPose = ClientEvents1122.legacyPose(modern.rightArmPose);
     }

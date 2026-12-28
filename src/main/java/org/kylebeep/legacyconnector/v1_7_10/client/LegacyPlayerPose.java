@@ -38,7 +38,7 @@ public final class LegacyPlayerPose {
                 m.isSneak = player.isCrouching();
                 m.isRiding = player.isPassenger() && (player.getVehicle() == null || player.getVehicle().shouldRiderSit());
                 m.isChild = false;
-                m.onGround = body.MODEL_Y_OFFSET;
+                m.onGround = body.attackTime;
                 HeldPose1710.apply(m, player);
                 m.heldItemLeft = player.getOffhandItem().isEmpty() ? 0 : 1;
             }
