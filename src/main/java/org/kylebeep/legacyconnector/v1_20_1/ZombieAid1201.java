@@ -6,7 +6,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.ZombieEven
 import legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.ZombieEvent$SummonAidEvent;
 import legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;

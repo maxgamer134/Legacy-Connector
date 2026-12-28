@@ -12,7 +12,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.effect.MobEffect;
@@ -69,7 +69,7 @@ class OwnAnswers1192Test {
     }
 
     static class LateEffect extends MobEffect implements LegacyEffectModifierMap {
-        final AttributeModifier modifier = new AttributeModifier(ResourceLocation.fromNamespaceAndPath("test", "late"), 0.5, AttributeModifier.Operation.ADD_VALUE);
+        final AttributeModifier modifier = new AttributeModifier(Identifier.fromNamespaceAndPath("test", "late"), 0.5, AttributeModifier.Operation.ADD_VALUE);
 
         LateEffect() {
             super(MobEffectCategory.BENEFICIAL, 0);

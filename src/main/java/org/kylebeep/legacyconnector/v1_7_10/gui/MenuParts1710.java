@@ -15,7 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.inventory.ResultSlot;
@@ -166,7 +166,7 @@ final class MenuParts1710 {
                 ? ((legacyconnector.v1_7_10.net.minecraft.inventory.Slot) view.inventorySlots.get(slotId)).getStack() : null;
         if (before != null) before = before.copy();
         Player p = modern(player);
-        ClickType[] types = ClickType.values();
+        ContainerInput[] types = ContainerInput.values();
         if (p == null || mode < 0 || mode >= types.length) return before;
         if (p.level().isClientSide) org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.clickOpenMenu(menu.containerId, slotId, button, types[mode]);
         else menu.clicked(slotId, button, types[mode], p);

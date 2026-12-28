@@ -11,9 +11,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.TransientCraftingContainer;
@@ -83,7 +83,7 @@ public final class LinkGaps1165 {
     }
 
     /** Forge 36's {@code ForgeHooks.canEntitySpawn(...)}: the position check event as -1 (deny), 0 (default) or 1 (allow). */
-    public static int canEntitySpawn(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, MobSpawnType type) {
+    public static int canEntitySpawn(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, EntitySpawnReason type) {
         return switch (Events1165.canEntitySpawn(mob, level, x, y, z, spawner, type)) {
             case ALLOW -> 1;
             case DENY -> -1;
@@ -200,7 +200,7 @@ public final class LinkGaps1165 {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static net.minecraft.resources.ResourceKey registryKeyById(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry registry, int id) {
-        net.minecraft.resources.ResourceLocation name = org.kylebeep.legacyconnector.v1_16_5.newbiome.LegacyBiomeIds1165.forgeGetKey(registry, id);
+        net.minecraft.resources.Identifier name = org.kylebeep.legacyconnector.v1_16_5.newbiome.LegacyBiomeIds1165.forgeGetKey(registry, id);
         return name == null ? null : net.minecraft.resources.ResourceKey.create((net.minecraft.resources.ResourceKey) registry.getRegistryKey(), name);
     }
 
@@ -218,7 +218,7 @@ public final class LinkGaps1165 {
     }
 
     /** {@code mooshroom.getMushroomType()} (1.19: getVariant). */
-    public static net.minecraft.world.entity.animal.MushroomCow.MushroomType mushroomType(net.minecraft.world.entity.animal.MushroomCow cow) {
+    public static net.minecraft.world.entity.animal.cow.MushroomCow.MushroomType mushroomType(net.minecraft.world.entity.animal.cow.MushroomCow cow) {
         return cow.getVariant();
     }
 
@@ -249,7 +249,7 @@ public final class LinkGaps1165 {
     // ---- batch 4 --------------------------------------------------------------------------------------------------------------------------------
 
     /** {@code new SPlaySoundPacket(id, source, pos, volume, pitch)} (1.16's ClientboundCustomSoundPacket; 1.19.3 folded it into the sound packet). */
-    public static ClientboundSoundPacket customSoundPacket(net.minecraft.resources.ResourceLocation id, SoundSource source, net.minecraft.world.phys.Vec3 pos,
+    public static ClientboundSoundPacket customSoundPacket(net.minecraft.resources.Identifier id, SoundSource source, net.minecraft.world.phys.Vec3 pos,
                                                            float volume, float pitch) {
         return soundPacket(SoundEvent.createVariableRangeEvent(id), source, pos.x, pos.y, pos.z, volume, pitch);
     }

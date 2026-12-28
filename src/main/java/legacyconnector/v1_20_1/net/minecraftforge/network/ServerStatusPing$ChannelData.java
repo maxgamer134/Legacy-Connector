@@ -1,20 +1,20 @@
 package legacyconnector.v1_20_1.net.minecraftforge.network;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Forge 1.20.1's {@code ServerStatusPing.ChannelData}: a channel's name, protocol version and whether the other side must have it. */
 public final class ServerStatusPing$ChannelData {
-    private final ResourceLocation channel;
+    private final Identifier channel;
     private final String version;
     private final boolean required;
 
-    public ServerStatusPing$ChannelData(ResourceLocation channel, String version, boolean required) {
+    public ServerStatusPing$ChannelData(Identifier channel, String version, boolean required) {
         this.channel = channel;
         this.version = version;
         this.required = required;
     }
 
-    public ResourceLocation channel() {
+    public Identifier channel() {
         return channel;
     }
 

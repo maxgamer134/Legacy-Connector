@@ -14,7 +14,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -50,7 +50,7 @@ public interface RegistryResourceAccess1192 {
             public <E> Map<ResourceKey<E>, EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> registryKey) {
                 FileToIdConverter files = FileToIdConverter.json(Registries.elementsDirPath(registryKey));
                 Map<ResourceKey<E>, EntryThunk<E>> out = new LinkedHashMap<>();
-                for (Map.Entry<ResourceLocation, Resource> e : files.listMatchingResources(manager).entrySet()) {
+                for (Map.Entry<Identifier, Resource> e : files.listMatchingResources(manager).entrySet()) {
                     out.put(ResourceKey.create(registryKey, files.fileToId(e.getKey())), thunk(e.getKey(), e.getValue()));
                 }
                 return out;
@@ -60,11 +60,11 @@ public interface RegistryResourceAccess1192 {
             public <E> Optional<EntryThunk<E>> getResource(ResourceKey<E> key) {
                 @SuppressWarnings({"unchecked", "rawtypes"})
                 ResourceKey<? extends Registry<E>> registry = (ResourceKey) ResourceKey.createRegistryKey(key.registry());
-                ResourceLocation file = FileToIdConverter.json(Registries.elementsDirPath(registry)).idToFile(key.location());
+                Identifier file = FileToIdConverter.json(Registries.elementsDirPath(registry)).idToFile(key.location());
                 return manager.getResource(file).map(r -> thunk(file, r));
             }
 
-            private <E> EntryThunk<E> thunk(ResourceLocation file, Resource resource) {
+            private <E> EntryThunk<E> thunk(Identifier file, Resource resource) {
                 return (ops, decoder) -> {
                     try (Reader reader = resource.openAsReader()) {
                         JsonElement json = JsonParser.parseReader(reader);

@@ -1620,7 +1620,7 @@ public final class Legacy1122BlockCore {
      * flowers) as the legacy plant type of its kind, so the soil's rule answers for it too.
      */
     @HostOverride
-    public net.neoforged.neoforge.common.util.TriState canSustainPlant(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+    public net.minecraft.util.TriState canSustainPlant(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
             net.minecraft.core.Direction facing, BlockState plant) {
         if (!sustainsPlants) return host.mcc$super$canSustainPlant(state, level, pos, facing, plant);
         legacyconnector.v1_12_2.net.minecraftforge.common.IPlantable plantable;
@@ -1633,10 +1633,10 @@ public final class Legacy1122BlockCore {
         }
         try {
             boolean ok = legacy.canSustainPlant(state(state), WorldBridge1122.access(level), pos(pos), facing(facing), plantable);
-            return ok ? net.neoforged.neoforge.common.util.TriState.TRUE : net.neoforged.neoforge.common.util.TriState.FALSE;
+            return ok ? net.minecraft.util.TriState.TRUE : net.minecraft.util.TriState.FALSE;
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("canSustainPlant", legacy, e, null);
-            return net.neoforged.neoforge.common.util.TriState.DEFAULT;
+            return net.minecraft.util.TriState.DEFAULT;
         }
     }
 

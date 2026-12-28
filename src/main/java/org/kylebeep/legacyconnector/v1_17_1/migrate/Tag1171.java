@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_17_1.migrate;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Minecraft 1.17's {@code net.minecraft.tags.Tag}: a set of registry values. 1.18 replaced it by {@code TagKey} (a name the registry resolves), so
@@ -46,20 +46,20 @@ public interface Tag1171<T> {
      * decoded or encoded (not when the codec is built: mods build theirs in static initializers, before any tags are loaded).
      */
     static <T> com.mojang.serialization.Codec<Tag1171<T>> codec(java.util.function.Supplier<TagCollection1171<T>> tags) {
-        return ResourceLocation.CODEC.flatXmap(
+        return Identifier.CODEC.flatXmap(
                 id -> {
                     Tag1171<T> tag = tags.get().getTag(id);
                     return tag != null ? com.mojang.serialization.DataResult.success(tag) : com.mojang.serialization.DataResult.error(() -> "Unknown tag: " + id);
                 },
                 tag -> {
-                    ResourceLocation id = tags.get().getId(tag);
+                    Identifier id = tags.get().getId(tag);
                     return id != null ? com.mojang.serialization.DataResult.success(id) : com.mojang.serialization.DataResult.error(() -> "Unknown tag");
                 });
     }
 
     /** 1.17's {@code Tag.Named} (and Forge 37's {@code Tags.IOptionalNamedTag}): a tag with its name. */
     interface Named<T> extends Tag1171<T> {
-        ResourceLocation getName();
+        Identifier getName();
 
         /** Forge 36's {@code Tags.IOptionalNamedTag.isDefaulted()}: no data pack defined the tag, so it holds only its defaults. */
         default boolean isDefaulted() {

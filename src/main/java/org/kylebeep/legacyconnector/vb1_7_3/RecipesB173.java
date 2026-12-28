@@ -23,7 +23,7 @@ import legacyconnector.vb1_7_3.net.minecraft.recipe.ShapedRecipe;
 import legacyconnector.vb1_7_3.net.minecraft.recipe.ShapelessRecipe;
 import legacyconnector.vb1_7_3.net.minecraft.recipe.SmeltingRecipeManager;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -101,7 +101,7 @@ public final class RecipesB173 {
     }
 
     /** The game's recipes in Beta's list, and the recipe each stands for. */
-    private static final Map<Object, ResourceLocation> GAME_CRAFTING = new java.util.IdentityHashMap<>();
+    private static final Map<Object, Identifier> GAME_CRAFTING = new java.util.IdentityHashMap<>();
     /** The game's results in the furnace map, by input id. Null until they are read. */
     private static Map<Integer, ItemStack> gameSmelting;
     private static boolean smeltingFilled;
@@ -264,11 +264,11 @@ public final class RecipesB173 {
     }
 
     /** The game's crafting recipes a mod took out of the list. */
-    static synchronized Set<ResourceLocation> removedCrafting() {
+    static synchronized Set<Identifier> removedCrafting() {
         if (!craftingFilled) return Set.of();
         Set<Object> listed = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         if (CraftingRecipeManager.INSTANCE.recipes != null) for (Object o : CraftingRecipeManager.INSTANCE.recipes.toArray()) listed.add(o);
-        Set<ResourceLocation> out = new java.util.TreeSet<>();
+        Set<Identifier> out = new java.util.TreeSet<>();
         GAME_CRAFTING.forEach((view, id) -> {
             if (!listed.contains(view)) out.add(id);
         });
@@ -294,9 +294,9 @@ public final class RecipesB173 {
 
     /** Files above the game's own that take the removed crafting recipes out. */
     public static void generateRemovals(Map<String, Supplier<byte[]>> out) {
-        Set<ResourceLocation> ids = removedCrafting();
+        Set<Identifier> ids = removedCrafting();
         byte[] bytes = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaRecipes1710.DISABLED.getBytes(StandardCharsets.UTF_8);
-        for (ResourceLocation id : ids) out.put("data/" + id.getNamespace() + "/recipe/" + id.getPath() + ".json", () -> bytes);
+        for (Identifier id : ids) out.put("data/" + id.getNamespace() + "/recipe/" + id.getPath() + ".json", () -> bytes);
         if (!ids.isEmpty()) LOG.info("b1.7.3 mods took {} of the game's crafting recipes out of the list: {}", ids.size(), ids);
     }
 
@@ -431,7 +431,7 @@ public final class RecipesB173 {
                 }
                 String ns = r.mod() != null ? r.mod().modernId : "legacyconnector";
                 var item = r.output() == null ? null : StacksB173.modernItem(r.output().itemId, r.output().getDamage());
-                var result = item == null ? ResourceLocation.fromNamespaceAndPath(ns, "grid") : BuiltInRegistries.ITEM.getKey(item);
+                var result = item == null ? Identifier.fromNamespaceAndPath(ns, "grid") : BuiltInRegistries.ITEM.getKey(item);
                 String base = "b173_" + r.kind() + "/" + result.getNamespace() + "_" + result.getPath();
                 String path = used.of(ns, base);
                 byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);

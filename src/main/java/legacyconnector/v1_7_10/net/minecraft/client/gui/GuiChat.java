@@ -147,7 +147,7 @@ public class GuiChat extends GuiScreen implements GuiYesNoCallback {
 
     /** Opens a link with the system; a test notes it instead. */
     public void mcc$open(java.net.URI link) {
-        net.minecraft.Util.getPlatform().openUri(link);
+        net.minecraft.util.Util.getPlatform().openUri(link);
     }
 
     private static org.slf4j.Logger mcc$log() {

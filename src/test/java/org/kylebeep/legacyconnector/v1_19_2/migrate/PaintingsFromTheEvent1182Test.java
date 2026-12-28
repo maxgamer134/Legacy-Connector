@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
@@ -32,7 +32,7 @@ class PaintingsFromTheEvent1182Test {
     @SuppressWarnings({"unchecked", "rawtypes"})
     void eachIsWrittenWithItsOwnPicture() {
         ForgeRegistryWrapper registry = new ForgeRegistryWrapper(Registries.PAINTING_VARIANT);
-        ResourceLocation poker = ResourceLocation.parse("paintingevent:poker"), boat = ResourceLocation.parse("paintingevent:boat");
+        Identifier poker = Identifier.parse("paintingevent:poker"), boat = Identifier.parse("paintingevent:boat");
         PaintingVariant first = RoundCompat.newPaintingVariant(32, 16), second = RoundCompat.newPaintingVariant(32, 16);
         registry.register(poker, first);
         registry.register(boat, second);
@@ -40,7 +40,7 @@ class PaintingsFromTheEvent1182Test {
         assertEquals(boat, WorldgenData1192.idOf(Registries.PAINTING_VARIANT, second));
         Map<String, Supplier<byte[]>> out = new HashMap<>();
         WorldgenData1192.files(out);
-        for (ResourceLocation id : new ResourceLocation[] {poker, boat}) {
+        for (Identifier id : new Identifier[] {poker, boat}) {
             Supplier<byte[]> file = out.get("data/paintingevent/painting_variant/" + id.getPath() + ".json");
             assertNotNull(file, id.toString());
             JsonObject json = JsonParser.parseString(new String(file.get(), StandardCharsets.UTF_8)).getAsJsonObject();

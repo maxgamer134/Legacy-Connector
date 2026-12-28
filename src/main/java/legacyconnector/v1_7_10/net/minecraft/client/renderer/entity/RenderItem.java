@@ -120,7 +120,7 @@ public class RenderItem extends Render {
     }
 
     /** As 1.7.10 drew an item that is no block in 3D: its icon, 16 by 16. */
-    private static void mcc$drawFlat(net.minecraft.client.gui.GuiGraphics gui, ItemStack stack, int x, int y) {
+    private static void mcc$drawFlat(net.minecraft.client.gui.GuiGraphicsExtractor gui, ItemStack stack, int x, int y) {
         var icon = stack.getIconIndex();
         if (icon == null) return;
         RenderContext.bindTexture(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap.locationBlocksTexture.mcc$modern());
@@ -243,7 +243,7 @@ public class RenderItem extends Render {
         var pose = RenderContext.pose();
         var buffers = RenderContext.buffers();
         if (pose == null || buffers == null) return;
-        var vc = buffers.getBuffer(net.minecraft.client.renderer.RenderType.glint());
+        var vc = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderType.glint());
         var last = pose.last();
         float x0 = x - 2, y0 = y - 2, x1 = x0 + 20, y1 = y0 + 20;
         vc.addVertex(last, x0, y1, zLevel).setUv(0.0F, 1.0F);

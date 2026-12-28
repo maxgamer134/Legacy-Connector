@@ -137,9 +137,9 @@ class MixinTargetCompatTest {
 
     @Test
     void anArmourTextureTextThatNamesNoLocationKeepsTheOriginal() {
-        Object original = net.minecraft.resources.ResourceLocation.parse("minecraft:textures/models/armor/iron_layer_1.png");
+        Object original = net.minecraft.resources.Identifier.parse("minecraft:textures/models/armor/iron_layer_1.png");
         assertEquals("minecraft:textures/models/armor/iron_layer_1.png", MixinTargetCompat.locationText(original));
-        assertEquals(net.minecraft.resources.ResourceLocation.parse("m:a.png"), MixinTargetCompat.textLocation("m:a.png", original));
+        assertEquals(net.minecraft.resources.Identifier.parse("m:a.png"), MixinTargetCompat.textLocation("m:a.png", original));
         assertEquals(original, MixinTargetCompat.textLocation("Not A Path", original));
         assertEquals(original, MixinTargetCompat.textLocation(null, original));
     }

@@ -2,14 +2,14 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.Map;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -79,7 +79,7 @@ public class LegacyEnchantment {
     }
 
     private static LegacyEnchantment view(Holder<Enchantment> holder) {
-        ResourceLocation id = holder.unwrapKey().map(ResourceKey::location).orElse(null);
+        Identifier id = holder.unwrapKey().map(ResourceKey::location).orElse(null);
         LegacyEnchantment e = LegacyEnchantmentViews.create(id);
         if (e == null) e = new LegacyEnchantment(Rarity.COMMON, categoryOf(id), new EquipmentSlot[0]);
         e.vanilla = holder;
@@ -119,7 +119,7 @@ public class LegacyEnchantment {
      * 1.20.1 did not have, have the mace's own: a mod that goes by the category alone offered Breach for a helmet. Any other (a data pack's) gets
      * {@code BREAKABLE}; what it applies to is still its own supported items ({@code canEnchant}).
      */
-    static LegacyEnchantmentCategory categoryOf(ResourceLocation id) {
+    static LegacyEnchantmentCategory categoryOf(Identifier id) {
         if (id == null || !id.getNamespace().equals("minecraft")) return LegacyEnchantmentCategory.BREAKABLE;
         return switch (id.getPath()) {
             case "protection", "fire_protection", "blast_protection", "projectile_protection" -> LegacyEnchantmentCategory.ARMOR;
@@ -149,7 +149,7 @@ public class LegacyEnchantment {
     }
 
     /** A stand-in for an enchantment that is known by id only (no registry yet): equal to every other stand-in and wrapper of the id. */
-    public static LegacyEnchantment ofId(ResourceLocation id) {
+    public static LegacyEnchantment ofId(Identifier id) {
         return BY_ID.computeIfAbsent(id, ById::new);
     }
 
@@ -157,7 +157,7 @@ public class LegacyEnchantment {
      * One stand-in per id: a mod that writes {@code Enchantments.X.rarity} or {@code slots} while it loads writes to this object, and the generated data
      * reads it back ({@link VanillaEnchantmentSetup}).
      */
-    private static final java.util.Map<ResourceLocation, ById> BY_ID = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<Identifier, ById> BY_ID = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The stand-ins handed out so far (the generated data pack reads their written rarity and slots). */
     static Iterable<LegacyEnchantment> standIns() {
@@ -171,10 +171,10 @@ public class LegacyEnchantment {
      * treasure, 1.20.1's costs, and for a vanilla id its 1.20.1 category (so a mod's item test still holds), for any other id no item.
      */
     static final class ById extends LegacyEnchantment {
-        private final ResourceLocation id;
+        private final Identifier id;
         private final ResourceKey<Enchantment> key;
 
-        ById(ResourceLocation id) {
+        ById(Identifier id) {
             super(Rarity.COMMON, categoryOf(id), new EquipmentSlot[0]);
             this.id = id;
             this.key = ResourceKey.create(Registries.ENCHANTMENT, id);
@@ -196,7 +196,7 @@ public class LegacyEnchantment {
         }
 
         @Override
-        public ResourceLocation wrappedId() {
+        public Identifier wrappedId() {
             return id;
         }
 
@@ -409,7 +409,7 @@ public class LegacyEnchantment {
 
     private boolean tagged(net.minecraft.tags.TagKey<Enchantment> tag) {
         if (PACK_BUILD.get()) {
-            ResourceLocation id = vanilla.unwrapKey().map(ResourceKey::location).orElse(null);
+            Identifier id = vanilla.unwrapKey().map(ResourceKey::location).orElse(null);
             return id != null && VanillaEnchantmentTags.contains(tag.location().getPath(), id.toString());
         }
         return vanilla.is(tag);
@@ -421,7 +421,7 @@ public class LegacyEnchantment {
     }
 
     /** Forge 36's {@code getTags()}: the ids of the enchantment tags this enchantment is in (none while no world has bound them). */
-    public java.util.Set<ResourceLocation> getTags() {
+    public java.util.Set<Identifier> getTags() {
         try {
             return holder().tags().map(net.minecraft.tags.TagKey::location).collect(java.util.stream.Collectors.toUnmodifiableSet());
         } catch (IllegalStateException e) {
@@ -449,21 +449,21 @@ public class LegacyEnchantment {
         if (vanilla == null || !(o instanceof LegacyEnchantment other)) return false;
         if (vanilla.equals(other.vanilla)) return true;
         // a stand-in taken by id while mods loaded (ById) is the same enchantment as the world's entry of that id
-        ResourceLocation id = wrappedId();
+        Identifier id = wrappedId();
         return id != null && id.equals(other.wrappedId());
     }
 
     @Override
     public int hashCode() {
         if (vanilla == null) return System.identityHashCode(this);
-        ResourceLocation id = wrappedId();
+        Identifier id = wrappedId();
         return id != null ? id.hashCode() : vanilla.hashCode();
     }
 
     // ------------------------------------------------------------------ bridge to 1.21.1
 
     /** The id of the data-driven entry this wraps (a vanilla or native enchantment), or null for an enchantment a mod registered itself. */
-    public ResourceLocation wrappedId() {
+    public Identifier wrappedId() {
         return vanilla == null ? null : vanilla.unwrapKey().map(ResourceKey::location).orElse(null);
     }
 
@@ -489,8 +489,8 @@ public class LegacyEnchantment {
     public Holder<Enchantment> holder() {
         if (vanilla != null) return vanilla;
         // a stand-in known by id only (a vanilla enchantment named before any registry existed) answers through that id
-        ResourceLocation wrapped = wrappedId();
-        ResourceLocation id = wrapped != null ? wrapped : LegacyEnchantments.idOf(this);
+        Identifier wrapped = wrappedId();
+        Identifier id = wrapped != null ? wrapped : LegacyEnchantments.idOf(this);
         if (id == null) throw new IllegalStateException("enchantment " + getClass().getName() + " is not registered");
         ResourceKey<Enchantment> key = ResourceKey.create(Registries.ENCHANTMENT, id);
         var live = MigrateContext.registries().registry(Registries.ENCHANTMENT);

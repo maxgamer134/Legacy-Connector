@@ -6,14 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** Blended geometry of old mods is drawn in the order it was given: 1.7.10 and 1.12.2 never sorted it by distance, today's types do. */
 class LegacyBlendOrderTest {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("testmod", "textures/entity/hull.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("testmod", "textures/entity/hull.png");
 
     @BeforeAll
     static void boot() throws Exception {

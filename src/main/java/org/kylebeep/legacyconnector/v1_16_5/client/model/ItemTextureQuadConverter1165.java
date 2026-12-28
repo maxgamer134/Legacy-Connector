@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client.model;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;

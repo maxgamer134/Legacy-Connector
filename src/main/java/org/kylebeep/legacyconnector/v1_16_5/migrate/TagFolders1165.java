@@ -20,7 +20,7 @@ public final class TagFolders1165 {
     private static final Map<String, String> OLD = new ConcurrentHashMap<>();
 
     /** The folder each registry was given, as given (Forge 36's {@code ForgeRegistry.getTagFolder()}). */
-    private static final Map<net.minecraft.resources.ResourceLocation, String> GIVEN = new ConcurrentHashMap<>();
+    private static final Map<net.minecraft.resources.Identifier, String> GIVEN = new ConcurrentHashMap<>();
 
     /** Records the folder a mod gave its registry; a folder that is already NeoForge's own (or none) is not read a second time. */
     public static void register(ResourceKey<? extends Registry<?>> registry, String folder) {

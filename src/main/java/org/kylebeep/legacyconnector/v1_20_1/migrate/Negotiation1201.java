@@ -16,7 +16,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.event.entity.player.PlayerNego
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import net.neoforged.neoforge.common.NeoForge;
@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class Negotiation1201 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Negotiation");
-    static final ConfigurationTask.Type TASK = new ConfigurationTask.Type(ResourceLocation.fromNamespaceAndPath("legacyconnector", "player_negotiation"));
+    static final ConfigurationTask.Type TASK = new ConfigurationTask.Type(Identifier.fromNamespaceAndPath("legacyconnector", "player_negotiation"));
     /** Connections asked already: a player sent back to the configuration phase does not log in again. */
     private static final Set<Connection> ASKED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 

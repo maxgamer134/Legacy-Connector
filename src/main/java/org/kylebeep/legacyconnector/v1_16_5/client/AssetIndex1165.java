@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import net.minecraft.client.resources.IndexedAssetSource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.16's {@code AssetIndex} (MCP {@code ResourceIndex}; forward stage A1, mc-classes.tsv): the launcher's asset objects by name. 1.21.1 dropped the
@@ -47,7 +47,7 @@ public class AssetIndex1165 {
     }
 
     /** The object file of {@code location}, or null when the index has none. */
-    public File getFile(ResourceLocation location) {
+    public File getFile(Identifier location) {
         return location == null ? null : file(location.getNamespace() + "/" + location.getPath());
     }
 
@@ -60,8 +60,8 @@ public class AssetIndex1165 {
      * 1.16's listing: the index's resources of {@code namespace} under {@code path/} whose path passes {@code filter}, metadata files left out
      * ({@code maxDepth} was not applied by 1.16 either).
      */
-    public Collection<ResourceLocation> getFiles(String path, String namespace, int maxDepth, Predicate<String> filter) {
-        List<ResourceLocation> out = new ArrayList<>();
+    public Collection<Identifier> getFiles(String path, String namespace, int maxDepth, Predicate<String> filter) {
+        List<Identifier> out = new ArrayList<>();
         if (root == null || namespace == null || path == null) return out;
         Path base = root.resolve(namespace);
         if (!Files.isDirectory(base)) return out;
@@ -69,7 +69,7 @@ public class AssetIndex1165 {
             files.filter(Files::isRegularFile).forEach(p -> {
                 String name = base.relativize(p).toString().replace('\\', '/');
                 if (name.endsWith(".mcmeta") || !name.startsWith(path + "/") || !filter.test(name)) return;
-                ResourceLocation location = ResourceLocation.tryBuild(namespace, name);
+                Identifier location = Identifier.tryBuild(namespace, name);
                 if (location != null) out.add(location);
             });
         } catch (IOException | RuntimeException e) {

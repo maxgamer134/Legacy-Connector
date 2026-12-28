@@ -29,7 +29,7 @@ public abstract class EntityShoulderRiding extends EntityTameable {
     /** Climbs onto the player's shoulder (the modern parrot does it itself for views). */
     public boolean setEntityOnShoulder(EntityPlayer player) {
         var m = mcc$entity;
-        if (m instanceof net.minecraft.world.entity.animal.ShoulderRidingEntity s && player != null
+        if (m instanceof net.minecraft.world.entity.animal.parrot.ShoulderRidingEntity s && player != null
                 && player.mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) {
             return s.setEntityOnShoulder(sp);
         }

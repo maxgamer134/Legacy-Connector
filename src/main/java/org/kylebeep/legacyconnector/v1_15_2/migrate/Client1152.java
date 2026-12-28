@@ -20,13 +20,13 @@ public final class Client1152 {
     }
 
     /** The 1.21.1 model property of a 1.15 getter ({@link Items1152#addProperty}). */
-    static synchronized void addProperty(net.minecraft.world.item.Item item, net.minecraft.resources.ResourceLocation id, LegacyItemProperty1152 getter) {
+    static synchronized void addProperty(net.minecraft.world.item.Item item, net.minecraft.resources.Identifier id, LegacyItemProperty1152 getter) {
         net.minecraft.client.renderer.item.ItemProperties.register(item, id,
                 (net.minecraft.client.renderer.item.ItemPropertyFunction) (stack, level, holder, seed) -> getter.call(stack, level, holder));
     }
 
     /** The game's model property of an item, as a 1.15 getter ({@link Items1152#getProperty}). */
-    static LegacyItemProperty1152 getProperty(net.minecraft.world.item.Item item, net.minecraft.resources.ResourceLocation id) {
+    static LegacyItemProperty1152 getProperty(net.minecraft.world.item.Item item, net.minecraft.resources.Identifier id) {
         var property = net.minecraft.client.renderer.item.ItemProperties.getProperty(new net.minecraft.world.item.ItemStack(item), id);
         if (property == null) return null;
         return (stack, level, holder) -> property.call(stack, level instanceof net.minecraft.client.multiplayer.ClientLevel client ? client : null, holder, 0);
@@ -141,7 +141,7 @@ public final class Client1152 {
         return new net.minecraft.client.resources.sounds.SimpleSoundInstance(sound, source, volume, pitch, net.minecraft.util.RandomSource.create(), x, y, z);
     }
 
-    public static net.minecraft.client.resources.sounds.SimpleSoundInstance fullSound(net.minecraft.resources.ResourceLocation sound,
+    public static net.minecraft.client.resources.sounds.SimpleSoundInstance fullSound(net.minecraft.resources.Identifier sound,
             net.minecraft.sounds.SoundSource source, float volume, float pitch, boolean looping, int delay,
             net.minecraft.client.resources.sounds.SoundInstance.Attenuation attenuation, float x, float y, float z, boolean relative) {
         return new net.minecraft.client.resources.sounds.SimpleSoundInstance(sound, source, volume, pitch, net.minecraft.util.RandomSource.create(), looping, delay,
@@ -213,7 +213,7 @@ public final class Client1152 {
 
     public static void handleChat(net.minecraft.client.gui.Gui gui, org.kylebeep.legacyconnector.v1_18_2.migrate.LegacyChatType1182 type,
                                   net.minecraft.network.chat.Component message) {
-        org.kylebeep.legacyconnector.v1_18_2.migrate.ChatHud1182.handleChat(gui, type, message, net.minecraft.Util.NIL_UUID);
+        org.kylebeep.legacyconnector.v1_18_2.migrate.ChatHud1182.handleChat(gui, type, message, net.minecraft.util.Util.NIL_UUID);
     }
 
     /** 1.15's item renderer call named no display context. */

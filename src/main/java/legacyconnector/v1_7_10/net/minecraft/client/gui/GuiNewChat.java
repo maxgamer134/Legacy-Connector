@@ -22,9 +22,9 @@ public class GuiNewChat extends Gui {
 
     private static final java.util.List<ChatLine> MCC_LINES = new org.kylebeep.legacyconnector.core.client.ChatLineList<>(() -> {
         var gui = net.minecraft.client.Minecraft.getInstance().gui;
-        return gui == null ? new java.util.ArrayList<net.minecraft.client.GuiMessage>() : gui.getChat().allMessages;
+        return gui == null ? new java.util.ArrayList<net.minecraft.client.multiplayer.chat.GuiMessage>() : gui.getChat().allMessages;
     }, m -> new ChatLine(m.addedTime(), IChatComponent.mcc$fromModern(m.content()), 0),
-            l -> new net.minecraft.client.GuiMessage(l.getUpdatedCounter(), mcc$text(l), null, net.minecraft.client.GuiMessageTag.system()),
+            l -> new net.minecraft.client.multiplayer.chat.GuiMessage(l.getUpdatedCounter(), mcc$text(l), null, net.minecraft.client.multiplayer.chat.GuiMessageTag.system()),
             () -> net.minecraft.client.Minecraft.getInstance().gui.getChat().refreshTrimmedMessages());
 
     public static java.util.List<ChatLine> mcc$get$chatLines(GuiNewChat chat) {
@@ -44,12 +44,12 @@ public class GuiNewChat extends Gui {
 
     private static final java.util.List<ChatLine> MCC_DRAWN = new org.kylebeep.legacyconnector.core.client.ChatLineList<>(() -> {
         var gui = net.minecraft.client.Minecraft.getInstance().gui;
-        return gui == null ? new java.util.ArrayList<net.minecraft.client.GuiMessage.Line>() : gui.getChat().trimmedMessages;
+        return gui == null ? new java.util.ArrayList<net.minecraft.client.multiplayer.chat.GuiMessage.Line>() : gui.getChat().trimmedMessages;
     }, l -> {
         var text = Component.empty();
         org.kylebeep.legacyconnector.core.client.ChatPieces.of(l.content()).forEach(text::append);
         return new ChatLine(l.addedTime(), IChatComponent.mcc$fromModern(text), 0);
-    }, l -> new net.minecraft.client.GuiMessage.Line(l.getUpdatedCounter(), mcc$text(l).getVisualOrderText(), null, true), () -> {});
+    }, l -> new net.minecraft.client.multiplayer.chat.GuiMessage.Line(l.getUpdatedCounter(), mcc$text(l).getVisualOrderText(), null, true), () -> {});
 
     public static java.util.List<ChatLine> mcc$get$field_146253_i(GuiNewChat chat) {
         return MCC_DRAWN;
@@ -125,7 +125,7 @@ public class GuiNewChat extends Gui {
         }
         Component text = mcc$line(message);
         if (id == 0) gui.getChat().addMessage(text);
-        else gui.getChat().addMessage(text, mcc$signature(id), net.minecraft.client.GuiMessageTag.system());
+        else gui.getChat().addMessage(text, mcc$signature(id), net.minecraft.client.multiplayer.chat.GuiMessageTag.system());
     }
 
     static Component mcc$line(IChatComponent message) {

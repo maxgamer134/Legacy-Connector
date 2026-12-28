@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.concurrent.Executor;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.SpriteLoader;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.client.EvenSprites;
 import org.kylebeep.legacyconnector.client.HoledSprites;
 import org.spongepowered.asm.mixin.Final;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class SpriteLoaderHoledSpritesMixin {
     @Shadow
     @Final
-    private ResourceLocation location;
+    private Identifier location;
 
     @ModifyVariable(method = "stitch", at = @At("HEAD"), argsOnly = true, require = 0)
     private List<SpriteContents> legacyconnector$holedSprites(List<SpriteContents> contents, List<SpriteContents> given, int mipLevel, Executor executor) {

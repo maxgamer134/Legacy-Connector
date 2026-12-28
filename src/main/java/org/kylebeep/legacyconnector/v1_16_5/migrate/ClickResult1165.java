@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.migrate;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -30,15 +30,15 @@ public final class ClickResult1165 {
     private ClickResult1165() {}
 
     /** Runs {@code click} (the 1.21.1 click) and answers what 1.16's {@code slotClick} returned for it. */
-    public static ItemStack around(AbstractContainerMenu menu, int slot, int button, ClickType type, Runnable click) {
+    public static ItemStack around(AbstractContainerMenu menu, int slot, int button, ContainerInput type, Runnable click) {
         boolean plain = menu != null && (button == 0 || button == 1) && !dragging(menu) && slot >= 0 && slot < menu.slots.size();
-        if (plain && type == ClickType.PICKUP) {
+        if (plain && type == ContainerInput.PICKUP) {
             ItemStack before = menu.getSlot(slot).getItem();
             ItemStack out = before.isEmpty() ? ItemStack.EMPTY : before.copy();
             click.run();
             return out;
         }
-        if (plain && type == ClickType.QUICK_MOVE) {
+        if (plain && type == ContainerInput.QUICK_MOVE) {
             ItemStack[] last = {ItemStack.EMPTY};
             ItemStack[] outer = RECORDING.get();
             RECORDING.set(last);

@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalLong;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.tags.BlockTags;
@@ -46,7 +46,7 @@ class GameMembers1171Test {
 
     private static DimensionType type(int minY, int height, int logical) {
         return DimensionTypes1165.create(OptionalLong.empty(), true, false, false, true, 2.0, true, true, false, false, true, minY, height, logical,
-                FuzzyOffsetBiomeZoomer1171.INSTANCE, ResourceLocation.withDefaultNamespace("infiniburn_end"), ResourceLocation.withDefaultNamespace("overworld"), 0.25F);
+                FuzzyOffsetBiomeZoomer1171.INSTANCE, Identifier.withDefaultNamespace("infiniburn_end"), Identifier.withDefaultNamespace("overworld"), 0.25F);
     }
 
     @Test
@@ -84,15 +84,15 @@ class GameMembers1171Test {
 
     @Test
     void fenceGatesLockTheirTextures() {
-        ResourceLocation open = ResourceLocation.parse("t:open"), closed = ResourceLocation.parse("t:closed"), wallOpen = ResourceLocation.parse("t:wall_open"),
-                wallClosed = ResourceLocation.parse("t:wall");
+        Identifier open = Identifier.parse("t:open"), closed = Identifier.parse("t:closed"), wallOpen = Identifier.parse("t:wall_open"),
+                wallClosed = Identifier.parse("t:wall");
         var variants = FenceGateModels1192.createFenceGate(Blocks.OAK_FENCE_GATE, open, closed, wallOpen, wallClosed).get().getAsJsonObject().getAsJsonObject("variants");
         assertEquals(16, variants.size());
         for (var e : variants.entrySet()) {
             String key = e.getKey();
             var v = e.getValue().getAsJsonObject();
             assertTrue(v.get("uvlock").getAsBoolean(), key);
-            ResourceLocation model = key.contains("in_wall=true") ? key.contains("open=true") ? wallOpen : wallClosed : key.contains("open=true") ? open : closed;
+            Identifier model = key.contains("in_wall=true") ? key.contains("open=true") ? wallOpen : wallClosed : key.contains("open=true") ? open : closed;
             assertEquals(model.toString(), v.get("model").getAsString(), key);
         }
     }
@@ -115,10 +115,10 @@ class GameMembers1171Test {
 
     @Test
     void tagHelpersAreFoundByTheirRegistry() {
-        assertSame(StaticTagHelper1171.BLOCKS, StaticTagHelper1171.All.get(ResourceLocation.parse("minecraft:block")));
+        assertSame(StaticTagHelper1171.BLOCKS, StaticTagHelper1171.All.get(Identifier.parse("minecraft:block")));
         assertEquals("tags/entity_types", StaticTagHelper1171.ENTITY_TYPES.getDirectory());
-        assertEquals("tags/enchantments", StaticTagHelper1171.All.get(ResourceLocation.parse("minecraft:enchantment")).getDirectory());
-        assertEquals(null, StaticTagHelper1171.All.get(ResourceLocation.parse("minecraft:sound_event")));
+        assertEquals("tags/enchantments", StaticTagHelper1171.All.get(Identifier.parse("minecraft:enchantment")).getDirectory());
+        assertEquals(null, StaticTagHelper1171.All.get(Identifier.parse("minecraft:sound_event")));
     }
 
     @Test

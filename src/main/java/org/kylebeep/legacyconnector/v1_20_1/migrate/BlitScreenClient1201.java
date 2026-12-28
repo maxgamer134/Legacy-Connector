@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexFormatElement;
 import java.io.IOException;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 /**
@@ -41,7 +41,7 @@ public final class BlitScreenClient1201 {
         shader = null; // a resource reload closes the previous program
         try {
             event.registerShader(new PositionTexColorNormalShaderClient1201.Blending(event.getResourceProvider(),
-                    ResourceLocation.fromNamespaceAndPath("legacyconnector", "blit_screen"), FORMAT), loaded -> shader = loaded);
+                    Identifier.fromNamespaceAndPath("legacyconnector", "blit_screen"), FORMAT), loaded -> shader = loaded);
         } catch (IOException | RuntimeException error) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("Could not load the 1.20.1 blit_screen shader", error);
         }

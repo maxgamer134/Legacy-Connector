@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.IOException;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 /** Alpha-tested depth-only GUI primitives need the fixed-function test after texture and vertex color. */
@@ -17,7 +17,7 @@ final class LegacyDepthMaskShader {
         shader = null; // A resource reload closes the previous program.
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                    ResourceLocation.fromNamespaceAndPath("legacyconnector", "depth_mask"), DefaultVertexFormat.NEW_ENTITY),
+                    Identifier.fromNamespaceAndPath("legacyconnector", "depth_mask"), DefaultVertexFormat.NEW_ENTITY),
                     loaded -> shader = loaded);
         } catch (IOException | RuntimeException error) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("Could not load GUI depth mask shader", error);

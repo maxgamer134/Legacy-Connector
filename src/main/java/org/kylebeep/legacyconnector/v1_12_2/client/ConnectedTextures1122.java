@@ -12,9 +12,9 @@ import java.util.Properties;
 import java.util.Set;
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
@@ -23,16 +23,16 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.WeightedBakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelProperty;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122;
 
@@ -48,7 +48,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122;
 final class ConnectedTextures1122 {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Models");
     private static final String FOLDER = "optifine/ctm/legacyconnector";
-    static final ResourceLocation SOURCE = ResourceLocation.fromNamespaceAndPath("legacyconnector", "connected_textures");
+    static final Identifier SOURCE = Identifier.fromNamespaceAndPath("legacyconnector", "connected_textures");
     private static final ModelProperty<Where> WHERE = new ModelProperty<>();
 
     private record Where(BlockAndTintGetter level, BlockPos pos, BlockState state) {}
@@ -91,7 +91,7 @@ final class ConnectedTextures1122 {
     }
 
     /** Wraps the baked models of legacy blocks that draw a texture with tiles. */
-    static void wrap(Map<ModelResourceLocation, BakedModel> models, java.util.function.Function<ResourceLocation, TextureAtlasSprite> sprites) {
+    static void wrap(Map<ModelResourceLocation, BakedModel> models, java.util.function.Function<Identifier, TextureAtlasSprite> sprites) {
         if (!listening) return;
         Map<TextureAtlasSprite, Rule> rules = rules(sprites);
         if (rules.isEmpty()) return;
@@ -116,15 +116,15 @@ final class ConnectedTextures1122 {
         LOG.info("1.12.2 connected textures: {} texture(s) with tiles, {} block model(s) draw them", rules.size(), wrapped);
     }
 
-    private static Map<TextureAtlasSprite, Rule> rules(java.util.function.Function<ResourceLocation, TextureAtlasSprite> sprites) {
+    private static Map<TextureAtlasSprite, Rule> rules(java.util.function.Function<Identifier, TextureAtlasSprite> sprites) {
         Map<TextureAtlasSprite, Rule> rules = new IdentityHashMap<>();
-        Map<ResourceLocation, Resource> files = Minecraft.getInstance().getResourceManager().listResources(FOLDER, id -> id.getPath().endsWith("/ctm.properties"));
+        Map<Identifier, Resource> files = Minecraft.getInstance().getResourceManager().listResources(FOLDER, id -> id.getPath().endsWith("/ctm.properties"));
         int bad = 0;
         for (var file : files.entrySet()) {
             try (Reader in = file.getValue().openAsReader()) {
                 Properties p = new Properties();
                 p.load(in);
-                ResourceLocation match = ResourceLocation.parse(p.getProperty("matchTiles", "").trim());
+                Identifier match = Identifier.parse(p.getProperty("matchTiles", "").trim());
                 TextureAtlasSprite sprite = sprite(sprites, match);
                 Rule rule = rule(p, file.getKey(), sprites);
                 if (sprite == null || rule == null) bad++;
@@ -137,12 +137,12 @@ final class ConnectedTextures1122 {
         return rules;
     }
 
-    private static TextureAtlasSprite sprite(java.util.function.Function<ResourceLocation, TextureAtlasSprite> sprites, ResourceLocation id) {
+    private static TextureAtlasSprite sprite(java.util.function.Function<Identifier, TextureAtlasSprite> sprites, Identifier id) {
         TextureAtlasSprite sprite = sprites.apply(id);
         return sprite != null && sprite.contents().name().equals(id) ? sprite : null;
     }
 
-    private static Rule rule(Properties p, ResourceLocation file, java.util.function.Function<ResourceLocation, TextureAtlasSprite> sprites) {
+    private static Rule rule(Properties p, Identifier file, java.util.function.Function<Identifier, TextureAtlasSprite> sprites) {
         boolean simple = Boolean.parseBoolean(p.getProperty("legacyconnectorSimple"));
         Method method = simple ? Method.SIMPLE : switch (p.getProperty("method", "")) {
             case "random" -> Method.RANDOM;

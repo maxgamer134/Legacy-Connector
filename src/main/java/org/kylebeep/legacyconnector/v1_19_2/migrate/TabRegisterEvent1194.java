@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.ModLoader;
@@ -19,9 +19,9 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * registry is filled and registers what mods made. The contents event of those versions is today's {@code BuildCreativeModeTabContentsEvent}.
  */
 public final class TabRegisterEvent1194 extends Event implements IModBusEvent {
-    private final Map<ResourceLocation, CreativeModeTab> tabs = new LinkedHashMap<>();
+    private final Map<Identifier, CreativeModeTab> tabs = new LinkedHashMap<>();
 
-    public CreativeModeTab registerCreativeModeTab(ResourceLocation name, Consumer<CreativeModeTab.Builder> configurator) {
+    public CreativeModeTab registerCreativeModeTab(Identifier name, Consumer<CreativeModeTab.Builder> configurator) {
         CreativeModeTab.Builder builder = CreativeModeTab.builder();
         configurator.accept(builder);
         CreativeModeTab tab = builder.build();
@@ -30,7 +30,7 @@ public final class TabRegisterEvent1194 extends Event implements IModBusEvent {
     }
 
     /** The overload that placed the tab among others (tabs or their ids): the game orders tabs by their registration now. */
-    public CreativeModeTab registerCreativeModeTab(ResourceLocation name, List<Object> beforeEntries, List<Object> afterEntries,
+    public CreativeModeTab registerCreativeModeTab(Identifier name, List<Object> beforeEntries, List<Object> afterEntries,
             Consumer<CreativeModeTab.Builder> configurator) {
         return registerCreativeModeTab(name, configurator);
     }
@@ -45,6 +45,6 @@ public final class TabRegisterEvent1194 extends Event implements IModBusEvent {
 
     /** 1.19.3/1.19.4's {@code CreativeModeTabs.<name>}: the game's tab itself. */
     public static CreativeModeTab vanillaTab(String field) {
-        return BuiltInRegistries.CREATIVE_MODE_TAB.get(ResourceLocation.withDefaultNamespace(field.toLowerCase(Locale.ROOT)));
+        return BuiltInRegistries.CREATIVE_MODE_TAB.get(Identifier.withDefaultNamespace(field.toLowerCase(Locale.ROOT)));
     }
 }

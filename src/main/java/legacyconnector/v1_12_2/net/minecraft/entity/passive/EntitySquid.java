@@ -27,8 +27,8 @@ public class EntitySquid extends EntityWaterMob {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.Squid mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.Squid m ? m : null;
+    protected net.minecraft.world.entity.animal.squid.Squid mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.squid.Squid m ? m : null;
     }
 
     /** Phantom: the strength of the squid's stroke, how fast its tentacles move and how fast it turns. */

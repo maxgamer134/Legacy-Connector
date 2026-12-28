@@ -10,7 +10,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -36,24 +36,24 @@ public final class WorldgenData1192 {
     }
 
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/1.19.2");
-    private static final Map<ResourceLocation, ConfiguredFeature<?, ?>> CONFIGURED = new LinkedHashMap<>();
-    private static final Map<ResourceLocation, PlacedFeature> PLACED = new LinkedHashMap<>();
+    private static final Map<Identifier, ConfiguredFeature<?, ?>> CONFIGURED = new LinkedHashMap<>();
+    private static final Map<Identifier, PlacedFeature> PLACED = new LinkedHashMap<>();
     /** The ids of the configured features made here, by object: a placed feature naming one refers to it by id instead of repeating it. */
-    private static final Map<ConfiguredFeature<?, ?>, ResourceLocation> CONFIGURED_IDS = new IdentityHashMap<>();
+    private static final Map<ConfiguredFeature<?, ?>, Identifier> CONFIGURED_IDS = new IdentityHashMap<>();
     private static boolean contributing;
     /** Ids already reported as not encodable (the pack is built again on every reload). */
-    private static final java.util.Set<ResourceLocation> WARNED = new java.util.HashSet<>();
+    private static final java.util.Set<Identifier> WARNED = new java.util.HashSet<>();
 
     /** 1.19.2 parsed the name as a resource location: {@code "ns:path"}, or a path of the {@code minecraft} namespace. */
-    static ResourceLocation id(String name) {
-        return ResourceLocation.parse(name);
+    static Identifier id(String name) {
+        return Identifier.parse(name);
     }
 
     /** The translated mod whose code registered each id (the id's namespace may be another mod's or {@code minecraft}). */
-    private static final Map<ResourceLocation, String> REGISTERED_BY = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, String> REGISTERED_BY = new java.util.concurrent.ConcurrentHashMap<>();
     private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
-    private static void noteRegistrar(ResourceLocation id) {
+    private static void noteRegistrar(Identifier id) {
         try {
             String mod = WALKER.walk(frames -> frames.map(f -> org.kylebeep.legacyconnector.v1_20_1.migrate.ModOwners1201.of(f.getDeclaringClass()))
                     .filter(java.util.Objects::nonNull).findFirst().orElse(null));
@@ -65,7 +65,7 @@ public final class WorldgenData1192 {
 
     /** The mod a loss of {@code id} is counted on: the mod whose code registered it, else the id's namespace. */
     /** Whether a mod of 1.17 or older made this biome: its features are its own objects ({@link #ownFeatures1165}; the order across biomes came with 1.18). */
-    public static boolean madeBy1165(ResourceLocation biome) {
+    public static boolean madeBy1165(Identifier biome) {
         try {
             String mod = lossOwner(biome);
             return org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.upTo1165(mod)
@@ -75,17 +75,17 @@ public final class WorldgenData1192 {
         }
     }
 
-    public static String lossOwner(ResourceLocation id) {
+    public static String lossOwner(Identifier id) {
         String mod = REGISTERED_BY.get(id);
         return mod != null ? mod : id.getNamespace();
     }
 
-    static void registeredByForTest(ResourceLocation id, String mod) {
+    static void registeredByForTest(Identifier id, String mod) {
         REGISTERED_BY.put(id, mod);
     }
 
     static synchronized Holder<ConfiguredFeature<?, ?>> configured(String name, ConfiguredFeature<?, ?> feature) {
-        ResourceLocation id = id(name);
+        Identifier id = id(name);
         noteRegistrar(id);
         CONFIGURED.put(id, feature);
         CONFIGURED_IDS.put(feature, id);
@@ -104,10 +104,10 @@ public final class WorldgenData1192 {
     private record Other(ResourceKey<? extends Registry<?>> registry, Object value) {
     }
 
-    private static final Map<ResourceLocation, Map<ResourceLocation, Other>> OTHER = new LinkedHashMap<>();
+    private static final Map<Identifier, Map<Identifier, Other>> OTHER = new LinkedHashMap<>();
 
     /** An object of a data driven registry other than features ({@link BuiltinRegistries1192}): a file of that registry's folder under {@code id}. */
-    static synchronized void other(ResourceKey<? extends Registry<?>> registry, ResourceLocation id, Object value) {
+    static synchronized void other(ResourceKey<? extends Registry<?>> registry, Identifier id, Object value) {
         noteRegistrar(id);
         OTHER.computeIfAbsent(registry.location(), r -> new LinkedHashMap<>()).put(id, new Other(registry, value));
         contribute();
@@ -122,24 +122,24 @@ public final class WorldgenData1192 {
     }
 
     /** The id a mod registered {@code value} under in code into {@code registry} (by identity), or null. */
-    public static synchronized ResourceLocation idOf(ResourceKey<? extends Registry<?>> registry, Object value) {
-        Map<ResourceLocation, Other> of = OTHER.get(registry.location());
+    public static synchronized Identifier idOf(ResourceKey<? extends Registry<?>> registry, Object value) {
+        Map<Identifier, Other> of = OTHER.get(registry.location());
         if (of == null || value == null) return null;
         for (var e : of.entrySet()) if (e.getValue().value() == value) return e.getKey();
         return null;
     }
 
     /** The object a mod registered in code into {@code registry} under {@code id}, or null. */
-    public static synchronized Object recordedValue(ResourceKey<? extends Registry<?>> registry, ResourceLocation id) {
-        Map<ResourceLocation, Other> of = OTHER.get(registry.location());
+    public static synchronized Object recordedValue(ResourceKey<? extends Registry<?>> registry, Identifier id) {
+        Map<Identifier, Other> of = OTHER.get(registry.location());
         Other o = of == null || id == null ? null : of.get(id);
         return o == null ? null : o.value();
     }
 
     /** What mods registered in code into a data driven registry (other than features), by id (1.17 structures get their structure sets from it). */
-    public static synchronized Map<ResourceLocation, Object> recorded(ResourceKey<? extends Registry<?>> registry) {
-        Map<ResourceLocation, Object> out = new LinkedHashMap<>();
-        Map<ResourceLocation, Other> of = OTHER.get(registry.location());
+    public static synchronized Map<Identifier, Object> recorded(ResourceKey<? extends Registry<?>> registry) {
+        Map<Identifier, Object> out = new LinkedHashMap<>();
+        Map<Identifier, Other> of = OTHER.get(registry.location());
         if (of != null) of.forEach((id, o) -> out.put(id, o.value()));
         return out;
     }
@@ -154,9 +154,9 @@ public final class WorldgenData1192 {
      * ({@link org.kylebeep.legacyconnector.v1_17_1.world.Features1171#placed}): a Fabric 1.16 mod adds its features to biomes by the configured
      * feature's id ({@code FabricBiomes1165}).
      */
-    static Map<ResourceLocation, PlacedFeature> withTwins(Map<ResourceLocation, PlacedFeature> placed, Map<ResourceLocation, ConfiguredFeature<?, ?>> configured,
-            java.util.function.Predicate<ResourceLocation> wanted) {
-        Map<ResourceLocation, PlacedFeature> out = new LinkedHashMap<>(placed);
+    static Map<Identifier, PlacedFeature> withTwins(Map<Identifier, PlacedFeature> placed, Map<Identifier, ConfiguredFeature<?, ?>> configured,
+            java.util.function.Predicate<Identifier> wanted) {
+        Map<Identifier, PlacedFeature> out = new LinkedHashMap<>(placed);
         for (var e : configured.entrySet()) {
             if (out.containsKey(e.getKey()) || !wanted.test(e.getKey())) continue;
             try {
@@ -187,7 +187,7 @@ public final class WorldgenData1192 {
             }
         }
         // biomes last: they name the carvers and features written before them
-        java.util.List<Map.Entry<ResourceLocation, Other>> biomes = new java.util.ArrayList<>();
+        java.util.List<Map.Entry<Identifier, Other>> biomes = new java.util.ArrayList<>();
         for (var registry : OTHER.values()) {
             for (var e : registry.entrySet()) {
                 if (e.getValue().registry().equals(Registries.BIOME)) {
@@ -223,7 +223,7 @@ public final class WorldgenData1192 {
      * ("Feature order cycle found"). A feature that cannot be written is left out, as in the biome's own written form.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static void ownFeatures1165(ResourceLocation biome, JsonObject json, net.minecraft.world.level.biome.Biome value) {
+    static void ownFeatures1165(Identifier biome, JsonObject json, net.minecraft.world.level.biome.Biome value) {
         com.google.gson.JsonArray steps = new com.google.gson.JsonArray();
         try {
             var features = value.getGenerationSettings().features();
@@ -256,7 +256,7 @@ public final class WorldgenData1192 {
      * A placed feature written the same as an earlier one gets a {@code legacyconnector:distinct} step naming its own id, so the two load as unequal
      * objects ({@link org.kylebeep.legacyconnector.core.worldgen.DistinctPlacement} says why vanilla's feature sorter needs that).
      */
-    static JsonElement distinct(ResourceLocation id, JsonElement json, java.util.Set<String> written) {
+    static JsonElement distinct(Identifier id, JsonElement json, java.util.Set<String> written) {
         if (written.add(json.toString())) return json;
         if (!json.isJsonObject() || !json.getAsJsonObject().has("placement") || !json.getAsJsonObject().get("placement").isJsonArray()) return json;
         JsonObject copy = json.getAsJsonObject().deepCopy();
@@ -272,7 +272,7 @@ public final class WorldgenData1192 {
      * as an object gets its id while the biome is built ({@link DirectHolders1192}), before every registry event (BOP's features, the layer's 1.17
      * random patch); whether it can be written is known only now.
      */
-    static void withoutUnwritten(ResourceLocation biome, JsonObject json, java.util.Set<String> unwritten) {
+    static void withoutUnwritten(Identifier biome, JsonObject json, java.util.Set<String> unwritten) {
         if (unwritten.isEmpty()) return;
         for (String field : new String[] {"features", "carvers"}) {
             JsonElement value = json.get(field);
@@ -280,7 +280,7 @@ public final class WorldgenData1192 {
         }
     }
 
-    private static JsonElement without(ResourceLocation biome, JsonElement value, java.util.Set<String> unwritten) {
+    private static JsonElement without(Identifier biome, JsonElement value, java.util.Set<String> unwritten) {
         if (value.isJsonArray()) {
             com.google.gson.JsonArray kept = new com.google.gson.JsonArray();
             for (JsonElement e : value.getAsJsonArray()) {
@@ -307,14 +307,14 @@ public final class WorldgenData1192 {
         return value;
     }
 
-    private static void left(ResourceLocation biome, String id) {
-        if (WARNED.add(ResourceLocation.parse(biome + "_" + id.replace(':', '_')))) {
+    private static void left(Identifier biome, String id) {
+        if (WARNED.add(Identifier.parse(biome + "_" + id.replace(':', '_')))) {
             LOG.warn("1.19.2 biome {}: {} cannot be written as data and is left out of the biome", biome, id);
         }
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static JsonElement encodeOther(ResourceLocation id, Other other) {
+    private static JsonElement encodeOther(Identifier id, Other other) {
         Codec codec = null;
         for (var data : RegistryDataLoader.WORLDGEN_REGISTRIES) if (data.key().equals(other.registry())) codec = data.elementCodec();
         for (var data : RegistryDataLoader.DIMENSION_REGISTRIES) if (data.key().equals(other.registry())) codec = data.elementCodec();
@@ -380,7 +380,7 @@ public final class WorldgenData1192 {
         return DataResult.error(() -> message);
     }
 
-    private static String path(ResourceLocation id, String folder) {
+    private static String path(Identifier id, String folder) {
         return "data/" + id.getNamespace() + "/worldgen/" + folder + "/" + id.getPath() + ".json";
     }
 
@@ -389,7 +389,7 @@ public final class WorldgenData1192 {
         out.put(path, () -> bytes);
     }
 
-    private static JsonElement encodeConfigured(ResourceLocation id, ConfiguredFeature<?, ?> feature) {
+    private static JsonElement encodeConfigured(Identifier id, ConfiguredFeature<?, ?> feature) {
         ConfiguredFeature<?, ?> adapted = org.kylebeep.legacyconnector.v1_16_5.world.TwinOres1165.adaptConfiguredFeature(feature);
         var result = encode(ConfiguredFeature.DIRECT_CODEC, adapted);
         if (result.error().isPresent()) {
@@ -405,7 +405,7 @@ public final class WorldgenData1192 {
     }
 
     /** A content loss counted on the mod (the problems report), once per entry. */
-    private static void loss(ResourceLocation id, String folder, String reason) {
+    private static void loss(Identifier id, String folder, String reason) {
         org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.DROPPED_DATA,
                 lossOwner(id), folder + "/" + id, reason);
     }
@@ -420,7 +420,7 @@ public final class WorldgenData1192 {
         if (message == null) return "";
         java.util.regex.Matcher m = UNREGISTERED_IN.matcher(message);
         if (!m.find()) return "";
-        ResourceLocation key = ResourceLocation.tryParse(m.group(1));
+        Identifier key = Identifier.tryParse(m.group(1));
         if (key == null) return "";
         try {
             var registry = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key);
@@ -450,8 +450,8 @@ public final class WorldgenData1192 {
         return o;
     }
 
-    private static JsonElement encodePlaced(ResourceLocation id, PlacedFeature feature) {
-        ResourceLocation configuredId = feature.feature().isBound() ? CONFIGURED_IDS.get(feature.feature().value()) : null;
+    private static JsonElement encodePlaced(Identifier id, PlacedFeature feature) {
+        Identifier configuredId = feature.feature().isBound() ? CONFIGURED_IDS.get(feature.feature().value()) : null;
         if (configuredId == null) {
             var key = feature.feature().unwrapKey();
             if (key.isPresent()) configuredId = key.get().location();

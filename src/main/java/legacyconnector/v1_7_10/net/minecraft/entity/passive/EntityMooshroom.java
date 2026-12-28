@@ -29,7 +29,7 @@ public class EntityMooshroom extends EntityCow implements legacyconnector.v1_7_1
     @Override
     public boolean isShearable(legacyconnector.v1_7_10.net.minecraft.item.ItemStack item, legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y,
             int z) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.MushroomCow m && !mcc$hosted()) return m.readyForShearing();
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.cow.MushroomCow m && !mcc$hosted()) return m.readyForShearing();
         return !isChild();
     }
 
@@ -37,7 +37,7 @@ public class EntityMooshroom extends EntityCow implements legacyconnector.v1_7_1
     public java.util.ArrayList<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> onSheared(legacyconnector.v1_7_10.net.minecraft.item.ItemStack item,
             legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int fortune) {
         java.util.ArrayList<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> drops = new java.util.ArrayList<>();
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.MushroomCow m && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.cow.MushroomCow m && !mcc$hosted()) {
             m.shear(net.minecraft.sounds.SoundSource.PLAYERS);
             return drops;
         }

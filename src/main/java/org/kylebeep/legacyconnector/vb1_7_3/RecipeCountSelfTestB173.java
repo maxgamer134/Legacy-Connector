@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.vb1_7_3;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -44,8 +44,8 @@ final class RecipeCountSelfTestB173 {
             var recipes = new ArrayList<RecipeHolder<CraftingRecipe>>(actual);
             var output = actual.getFirst().value().getResultItem(level.registryAccess()).copyWithCount(1);
             var milk = new ShapelessRecipe("", CraftingBookCategory.MISC, output, NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.MILK_BUCKET)));
-            recipes.add(new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "test_oversized_remainder"), new OversizedCraftingRecipe.Shapeless(milk, 4)));
-            recipes.add(new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "test_normal_output"), new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(Items.STICK, 4), NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.IRON_INGOT)))));
+            recipes.add(new RecipeHolder<>(Identifier.fromNamespaceAndPath("legacyconnector", "test_oversized_remainder"), new OversizedCraftingRecipe.Shapeless(milk, 4)));
+            recipes.add(new RecipeHolder<>(Identifier.fromNamespaceAndPath("legacyconnector", "test_normal_output"), new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(Items.STICK, 4), NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.IRON_INGOT)))));
             for (var holder : recipes) {
                 manager.replaceRecipes(List.of(holder));
                 for (boolean inventory : new boolean[] {false, true}) {

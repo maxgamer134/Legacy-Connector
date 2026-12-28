@@ -7,7 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.item.crafting.IRecipe;
 import legacyconnector.v1_7_10.net.minecraft.item.crafting.ShapedRecipes;
 import legacyconnector.v1_7_10.net.minecraft.item.crafting.ShapelessRecipes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.crossversion.CrossVersion;
 
 /**
@@ -15,11 +15,11 @@ import org.kylebeep.legacyconnector.core.crossversion.CrossVersion;
  * then, and holds the world's recipes once the book is read.
  */
 final class PageRecipes extends AbstractList<IRecipe> {
-    private final List<ResourceLocation> ids;
+    private final List<Identifier> ids;
     private List<IRecipe> recipes = List.of();
     private Object level;
 
-    PageRecipes(List<ResourceLocation> ids) {
+    PageRecipes(List<Identifier> ids) {
         this.ids = ids;
     }
 
@@ -47,7 +47,7 @@ final class PageRecipes extends AbstractList<IRecipe> {
             var level = net.minecraft.client.Minecraft.getInstance().level;
             if (level == null || page.level == level) return;
             List<IRecipe> out = new ArrayList<>();
-            for (ResourceLocation id : page.ids) {
+            for (Identifier id : page.ids) {
                 var recipe = level.getRecipeManager().byKey(id).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
                 if (!(recipe instanceof net.minecraft.world.item.crafting.CraftingRecipe)) continue;
                 List<ItemStack> inputs = new ArrayList<>();

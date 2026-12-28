@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 import legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart;
 import legacyconnector.v1_12_2.net.minecraftforge.common.IMinecartCollisionHandler;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

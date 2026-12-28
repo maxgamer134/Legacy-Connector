@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.Render;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager;
 import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -60,7 +60,7 @@ class EarlyRendererFactory1122Test {
     void aFactoryThatFailedBeforeTheAtlasIsAskedAgain() throws Exception {
         var stitched = StitchedAtlases.class.getDeclaredField("STITCHED");
         stitched.setAccessible(true);
-        var atlases = (Map<ResourceLocation, TextureAtlas>) stitched.get(null);
+        var atlases = (Map<Identifier, TextureAtlas>) stitched.get(null);
         var renderers = ClientRegistrations1122.class.getDeclaredField("ENTITY_RENDERERS");
         renderers.setAccessible(true);
         var registered = (Map<Class<?>, Object>) renderers.get(null);

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.fabric.v1_16_5;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import org.kylebeep.legacyconnector.v1_16_5.world.Structures1165;
@@ -19,20 +19,20 @@ import org.kylebeep.legacyconnector.v1_17_1.world.structure.Structures1171;
  * ({@code StructureFeature1171}), so the structure sets and structures come out of the same data pack path.
  */
 public final class LegacyFabricStructureBuilder<C extends FeatureConfiguration, S extends StructureFeature1171<C>> {
-    private final ResourceLocation id;
+    private final Identifier id;
     private final S structure;
     private GenerationStep.Decoration step;
     private StructureFeatureConfiguration1171 grid;
     private ConfiguredStructureFeature1171<?> flat;
     private boolean adjustsSurface;
 
-    private LegacyFabricStructureBuilder(ResourceLocation id, S structure) {
+    private LegacyFabricStructureBuilder(Identifier id, S structure) {
         this.id = id;
         this.structure = structure;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static LegacyFabricStructureBuilder create(ResourceLocation id, StructureFeature1171 structure) {
+    public static LegacyFabricStructureBuilder create(Identifier id, StructureFeature1171 structure) {
         return new LegacyFabricStructureBuilder(id, structure);
     }
 

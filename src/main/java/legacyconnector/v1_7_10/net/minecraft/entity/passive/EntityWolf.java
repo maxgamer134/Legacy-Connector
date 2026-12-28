@@ -85,12 +85,12 @@ public class EntityWolf extends EntityTameable {
     }
 
     public boolean isAngry() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) return w.isAngry();
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) return w.isAngry();
         return (dataWatcher.getWatchableObjectByte(16) & 2) != 0;
     }
 
     public void setAngry(boolean angry) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) {
             if (angry) w.startPersistentAngerTimer();
             else w.stopBeingAngry();
             return;
@@ -100,12 +100,12 @@ public class EntityWolf extends EntityTameable {
     }
 
     public int getCollarColor() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) return w.getCollarColor().getId();
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) return w.getCollarColor().getId();
         return dataWatcher.getWatchableObjectByte(20) & 15;
     }
 
     public void setCollarColor(int color) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) {
             org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess.setCollarColor(w, net.minecraft.world.item.DyeColor.byId(color & 15));
             return;
         }
@@ -114,12 +114,12 @@ public class EntityWolf extends EntityTameable {
 
     /** Begging: tilts its head at a player holding food (watcher slot 19; a modern wolf's own "interested" flag). */
     public void func_70918_i(boolean begging) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) w.setIsInterested(begging);
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) w.setIsInterested(begging);
         else dataWatcher.updateObject(19, (byte) (begging ? 1 : 0));
     }
 
     public boolean func_70922_bv() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) return w.isInterested();
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) return w.isInterested();
         return dataWatcher.getWatchableObjectByte(19) == 1;
     }
 
@@ -131,26 +131,26 @@ public class EntityWolf extends EntityTameable {
 
     /** The head tilt (radians) of a wolf begging for food. */
     public float getInterestedAngle(float partialTicks) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) return w.getHeadRollAngle(partialTicks);
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) return w.getHeadRollAngle(partialTicks);
         return (prevTilt + (tilt - prevTilt) * partialTicks) * 0.15F * (float) Math.PI;
     }
 
     /** The roll (radians) of a body part while the wolf shakes itself dry; {@code offset} delays the part. */
     public float getShakeAngle(float partialTicks, float offset) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) return w.getBodyRollAngle(partialTicks, offset);
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) return w.getBodyRollAngle(partialTicks, offset);
         float f = MathHelper.clamp_float((prevTimeWolfIsShaking + (timeWolfIsShaking - prevTimeWolfIsShaking) * partialTicks + offset) / 1.8F, 0.0F, 1.0F);
         return MathHelper.sin(f * (float) Math.PI) * MathHelper.sin(f * (float) Math.PI * 11.0F) * 0.15F * (float) Math.PI;
     }
 
     /** Whether the wolf is wet, from the water until it has shaken itself dry. */
     public boolean getWolfShaking() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) return w.getBodyRollAngle(1.0F, 0.0F) != 0.0F;
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) return w.getBodyRollAngle(1.0F, 0.0F) != 0.0F;
         return isWet;
     }
 
     /** How dark the wet fur is drawn (1 dry). */
     public float getShadingWhileShaking(float partialTicks) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) return w.getWetShade(partialTicks);
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w && !mcc$hosted()) return w.getWetShade(partialTicks);
         return 0.75F + (prevTimeWolfIsShaking + (timeWolfIsShaking - prevTimeWolfIsShaking) * partialTicks) / 2.0F * 0.25F;
     }
 

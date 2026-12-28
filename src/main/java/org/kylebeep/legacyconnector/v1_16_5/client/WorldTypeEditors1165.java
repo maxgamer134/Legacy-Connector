@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import org.kylebeep.legacyconnector.core.client.WorldTypeEditors;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.ForgeWorldType1165;
@@ -23,10 +23,10 @@ public final class WorldTypeEditors1165 {
         WorldTypeEditors.add(WorldTypeEditors1165::types, null);
     }
 
-    private static Map<ResourceLocation, WorldTypeEditors.Type> types() {
-        Map<ResourceLocation, WorldTypeEditors.Type> out = new HashMap<>();
+    private static Map<Identifier, WorldTypeEditors.Type> types() {
+        Map<Identifier, WorldTypeEditors.Type> out = new HashMap<>();
         for (ForgeWorldType1165 type : ForgeWorldType1165.all()) {
-            ResourceLocation id = Registries1165.worldTypeId(type);
+            Identifier id = Registries1165.worldTypeId(type);
             if (id == null || !(ForgeWorldType1165.editor(type) instanceof PresetEditor1165 editor)) continue;
             out.put(id, new WorldTypeEditors.Type(null,
                     (screen, context) -> editor.createEditScreen(screen, new WorldGenSettings(context.options(), context.selectedDimensions())), null));

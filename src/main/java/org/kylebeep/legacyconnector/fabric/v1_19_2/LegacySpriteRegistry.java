@@ -3,19 +3,19 @@ package org.kylebeep.legacyconnector.fabric.v1_19_2;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** {@code ClientSpriteRegistryCallback.Registry}. */
 public class LegacySpriteRegistry {
-    private final Map<ResourceLocation, TextureAtlasSprite> sprites;
-    private final Consumer<ResourceLocation> names;
+    private final Map<Identifier, TextureAtlasSprite> sprites;
+    private final Consumer<Identifier> names;
 
-    public LegacySpriteRegistry(Map<ResourceLocation, TextureAtlasSprite> sprites, Consumer<ResourceLocation> names) {
+    public LegacySpriteRegistry(Map<Identifier, TextureAtlasSprite> sprites, Consumer<Identifier> names) {
         this.sprites = sprites;
         this.names = names;
     }
 
-    public void register(ResourceLocation name) {
+    public void register(Identifier name) {
         names.accept(name);
     }
 

@@ -8,13 +8,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundPlaceGhostRecipePacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
-import net.minecraft.world.entity.animal.FrogVariant;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.animal.frog.FrogVariant;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ChunkPos;
@@ -52,8 +52,8 @@ public final class MemberGaps1201 {
 
     /** {@code new ClientboundPlaceGhostRecipePacket(containerId, recipe)}: only the recipe's id is sent. */
     public static ClientboundPlaceGhostRecipePacket newGhostRecipe(int container, Recipe<?> recipe) {
-        ResourceLocation id = RecipeCompat.getId(recipe);
-        if (id == null) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "unknown");
+        Identifier id = RecipeCompat.getId(recipe);
+        if (id == null) id = Identifier.fromNamespaceAndPath("legacyconnector", "unknown");
         return new ClientboundPlaceGhostRecipePacket(container, new RecipeHolder<>(id, recipe));
     }
 
@@ -96,12 +96,12 @@ public final class MemberGaps1201 {
     public static Holder<BannerPattern> bannerByHash(String code) {
         String path = code == null ? null : Round9Compat.patternPath(code);
         if (path == null) return null;
-        ResourceKey<BannerPattern> key = ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.withDefaultNamespace(path));
+        ResourceKey<BannerPattern> key = ResourceKey.create(Registries.BANNER_PATTERN, Identifier.withDefaultNamespace(path));
         return MigrateContext.registries().lookupOrThrow(Registries.BANNER_PATTERN).get(key).orElse(null);
     }
 
     /** The private field {@code BrushableBlockEntity.lootTable} (read through an access transformer): the table's id, null when it has none (left). */
-    public static ResourceLocation brushableLootTable(BrushableBlockEntity block) {
+    public static Identifier brushableLootTable(BrushableBlockEntity block) {
         try {
             return BrushableLoot.FIELD != null && BrushableLoot.FIELD.get(block) instanceof ResourceKey<?> key ? key.location() : null;
         } catch (IllegalAccessException e) {
@@ -109,7 +109,7 @@ public final class MemberGaps1201 {
         }
     }
 
-    public static void setBrushableLootTable(BrushableBlockEntity block, ResourceLocation id) {
+    public static void setBrushableLootTable(BrushableBlockEntity block, Identifier id) {
         if (BrushableLoot.FIELD == null) return;
         try {
             ResourceKey<LootTable> key = id == null ? null : ResourceKey.create(Registries.LOOT_TABLE, id);
@@ -125,19 +125,19 @@ public final class MemberGaps1201 {
     }
 
     /** {@code CatVariant.ALL_BLACK} and the others, keys like the frogs'. */
-    public static net.minecraft.world.entity.animal.CatVariant catVariantOf(ResourceKey<net.minecraft.world.entity.animal.CatVariant> key) {
+    public static net.minecraft.world.entity.animal.feline.CatVariant catVariantOf(ResourceKey<net.minecraft.world.entity.animal.feline.CatVariant> key) {
         return BuiltInRegistries.CAT_VARIANT.get(key);
     }
 
     /** {@code BossHealthOverlay.GUI_BARS_LOCATION}: the sheet 1.20.2 split into sprites, composed when it is first bound ({@code LegacyGuiSheets}). */
-    public static ResourceLocation guiBars() {
-        return ResourceLocation.withDefaultNamespace("textures/gui/bars.png");
+    public static Identifier guiBars() {
+        return Identifier.withDefaultNamespace("textures/gui/bars.png");
     }
 
     /** {@code ForgeRegistry.getKey(int)}, which answers a resource key: null for a free number. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static ResourceKey registryKeyById(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry registry, int id) {
-        ResourceLocation name = registry.getKey(id);
+        Identifier name = registry.getKey(id);
         return name == null ? null : ResourceKey.create(registry.getRegistryKey(), name);
     }
 
@@ -152,11 +152,11 @@ public final class MemberGaps1201 {
     }
 
     /** {@code AdvancementRewards.Builder.loot(id)}: a table was named by its id. */
-    public static net.minecraft.advancements.AdvancementRewards.Builder rewardLoot(ResourceLocation table) {
+    public static net.minecraft.advancements.AdvancementRewards.Builder rewardLoot(Identifier table) {
         return net.minecraft.advancements.AdvancementRewards.Builder.loot(ResourceKey.create(Registries.LOOT_TABLE, table));
     }
 
-    public static net.minecraft.advancements.AdvancementRewards.Builder addRewardLoot(net.minecraft.advancements.AdvancementRewards.Builder builder, ResourceLocation table) {
+    public static net.minecraft.advancements.AdvancementRewards.Builder addRewardLoot(net.minecraft.advancements.AdvancementRewards.Builder builder, Identifier table) {
         return builder.addLootTable(ResourceKey.create(Registries.LOOT_TABLE, table));
     }
 
@@ -175,7 +175,7 @@ public final class MemberGaps1201 {
     }
 
     /** {@code Frog.setVariant(variant)}: 1.21.1 takes its holder. */
-    public static void setFrogVariant(net.minecraft.world.entity.animal.frog.Frog frog, net.minecraft.world.entity.animal.FrogVariant variant) {
+    public static void setFrogVariant(net.minecraft.world.entity.animal.frog.Frog frog, net.minecraft.world.entity.animal.frog.FrogVariant variant) {
         frog.setVariant(net.minecraft.core.registries.BuiltInRegistries.FROG_VARIANT.wrapAsHolder(variant));
     }
 

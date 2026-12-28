@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -28,18 +28,18 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
  * wrote ({@code serializeRecipeData}); a subclass that overrides {@code serializeRecipeData} has its own JSON in {@link #serializeRecipe()}.
  */
 public class LegacyRecipeResult implements LegacyFinishedRecipe {
-    private final ResourceLocation id;
+    private final Identifier id;
     private final JsonObject recipe;
     private final RecipeSerializer<?> serializer;
     @Nullable
-    private final ResourceLocation advancementId;
+    private final Identifier advancementId;
     @Nullable
     private JsonObject advancement;
     @Nullable
     private net.minecraft.advancements.Advancement.Builder advancementBuilder;
 
     /** @param recipe the recipe as 1.21.1 encodes it ({@code Recipe.CODEC}) */
-    public LegacyRecipeResult(ResourceLocation id, JsonObject recipe, RecipeSerializer<?> serializer, @Nullable ResourceLocation advancementId,
+    public LegacyRecipeResult(Identifier id, JsonObject recipe, RecipeSerializer<?> serializer, @Nullable Identifier advancementId,
             @Nullable JsonObject advancement) {
         this.id = id;
         this.recipe = legacyShape(recipe);
@@ -49,8 +49,8 @@ public class LegacyRecipeResult implements LegacyFinishedRecipe {
     }
 
     /** 1.16.5 {@code SingleItemRecipeBuilder.Result} (stonecutting). */
-    public LegacyRecipeResult(ResourceLocation id, RecipeSerializer<?> serializer, String group, Ingredient ingredient, Item result, int count,
-            net.minecraft.advancements.Advancement.Builder advancement, ResourceLocation advancementId) {
+    public LegacyRecipeResult(Identifier id, RecipeSerializer<?> serializer, String group, Ingredient ingredient, Item result, int count,
+            net.minecraft.advancements.Advancement.Builder advancement, Identifier advancementId) {
         this(id, serializer, advancement, advancementId);
         group(group);
         recipe.add("ingredient", MiscCompat.ingredientToJson(ingredient));
@@ -59,8 +59,8 @@ public class LegacyRecipeResult implements LegacyFinishedRecipe {
     }
 
     /** 1.16.5 {@code ShapedRecipeBuilder.Result} (an inner class: the builder comes first). */
-    public LegacyRecipeResult(net.minecraft.data.recipes.ShapedRecipeBuilder builder, ResourceLocation id, Item result, int count, String group,
-            List<String> pattern, Map<Character, Ingredient> key, net.minecraft.advancements.Advancement.Builder advancement, ResourceLocation advancementId) {
+    public LegacyRecipeResult(net.minecraft.data.recipes.ShapedRecipeBuilder builder, Identifier id, Item result, int count, String group,
+            List<String> pattern, Map<Character, Ingredient> key, net.minecraft.advancements.Advancement.Builder advancement, Identifier advancementId) {
         this(id, RecipeSerializer.SHAPED_RECIPE, advancement, advancementId);
         group(group);
         JsonArray rows = new JsonArray();
@@ -73,8 +73,8 @@ public class LegacyRecipeResult implements LegacyFinishedRecipe {
     }
 
     /** 1.16.5 {@code ShapelessRecipeBuilder.Result}. */
-    public LegacyRecipeResult(ResourceLocation id, Item result, int count, String group, List<Ingredient> ingredients,
-            net.minecraft.advancements.Advancement.Builder advancement, ResourceLocation advancementId) {
+    public LegacyRecipeResult(Identifier id, Item result, int count, String group, List<Ingredient> ingredients,
+            net.minecraft.advancements.Advancement.Builder advancement, Identifier advancementId) {
         this(id, RecipeSerializer.SHAPELESS_RECIPE, advancement, advancementId);
         group(group);
         JsonArray list = new JsonArray();
@@ -84,8 +84,8 @@ public class LegacyRecipeResult implements LegacyFinishedRecipe {
     }
 
     /** 1.16.5 {@code CookingRecipeBuilder.Result} (smelting, blasting, smoking, campfire). */
-    public LegacyRecipeResult(ResourceLocation id, String group, Ingredient ingredient, Item result, float experience, int cookingTime,
-            net.minecraft.advancements.Advancement.Builder advancement, ResourceLocation advancementId, RecipeSerializer<?> serializer) {
+    public LegacyRecipeResult(Identifier id, String group, Ingredient ingredient, Item result, float experience, int cookingTime,
+            net.minecraft.advancements.Advancement.Builder advancement, Identifier advancementId, RecipeSerializer<?> serializer) {
         this(id, serializer, advancement, advancementId);
         group(group);
         recipe.add("ingredient", MiscCompat.ingredientToJson(ingredient));
@@ -94,14 +94,14 @@ public class LegacyRecipeResult implements LegacyFinishedRecipe {
         recipe.addProperty("cookingtime", cookingTime);
     }
 
-    private LegacyRecipeResult(ResourceLocation id, RecipeSerializer<?> serializer, @Nullable net.minecraft.advancements.Advancement.Builder advancement,
-            @Nullable ResourceLocation advancementId) {
+    private LegacyRecipeResult(Identifier id, RecipeSerializer<?> serializer, @Nullable net.minecraft.advancements.Advancement.Builder advancement,
+            @Nullable Identifier advancementId) {
         this.id = id;
         this.serializer = serializer;
         this.advancementId = advancementId;
         this.advancementBuilder = advancement;
         this.recipe = new JsonObject();
-        ResourceLocation type = serializer == null ? null : BuiltInRegistries.RECIPE_SERIALIZER.getKey(serializer);
+        Identifier type = serializer == null ? null : BuiltInRegistries.RECIPE_SERIALIZER.getKey(serializer);
         if (type != null) recipe.addProperty("type", type.toString());
     }
 
@@ -152,7 +152,7 @@ public class LegacyRecipeResult implements LegacyFinishedRecipe {
     }
 
     @Override
-    public ResourceLocation id() {
+    public Identifier id() {
         return id;
     }
 
@@ -173,7 +173,7 @@ public class LegacyRecipeResult implements LegacyFinishedRecipe {
 
     @Override
     @Nullable
-    public ResourceLocation getAdvancementId() {
+    public Identifier getAdvancementId() {
         return advancementId;
     }
 }

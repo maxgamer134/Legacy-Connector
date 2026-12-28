@@ -1235,7 +1235,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** Unlocks the recipes of these names in the recipe book. */
     public void unlockRecipes(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation[] ids) {
         if (ids == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        java.util.List<net.minecraft.resources.ResourceLocation> list = new java.util.ArrayList<>();
+        java.util.List<net.minecraft.resources.Identifier> list = new java.util.ArrayList<>();
         for (var id : ids) if (id != null) list.add(id.mcc$modern());
         sp.awardRecipesByKey(list);
     }
@@ -1290,7 +1290,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** Unlocks recipes in the player's recipe book (the modern recipes of the same names). */
     public void unlockRecipes(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> recipes) {
         if (recipes == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        java.util.List<net.minecraft.resources.ResourceLocation> ids = new java.util.ArrayList<>();
+        java.util.List<net.minecraft.resources.Identifier> ids = new java.util.ArrayList<>();
         for (var r : recipes) {
             if (r != null && r.getRegistryName() != null) ids.add(r.getRegistryName().mcc$modern());
         }
@@ -1514,7 +1514,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     @Override
     public boolean sendCommandFeedback() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server != null && server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SENDCOMMANDFEEDBACK);
+        return server != null && server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_SENDCOMMANDFEEDBACK);
     }
 
     /** How far a sleeping player's model moves along the bed, from the pillow to the feet; 0 awake. */

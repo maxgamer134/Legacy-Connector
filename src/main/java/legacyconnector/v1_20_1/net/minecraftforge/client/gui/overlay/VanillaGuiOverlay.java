@@ -3,7 +3,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.LayeredDraw;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
@@ -40,8 +40,8 @@ public enum VanillaGuiOverlay {
     RECORD_OVERLAY("record_overlay", vanilla()),
     SLEEP_FADE("sleep_fade", vanilla());
 
-    private final ResourceLocation id;
-    private final ResourceLocation layer;
+    private final Identifier id;
+    private final Identifier layer;
     private final NamedGuiOverlay type;
     /** Forge 1.20.1's renderer of this overlay; mods' mixins replace it (GlitchCore wraps FOOD_LEVEL to post its own events around it). */
     private IGuiOverlay overlay;
@@ -50,14 +50,14 @@ public enum VanillaGuiOverlay {
 
     /** Forge 1.20.1's constructor (mods' mixins inject into it): {@code id} was the overlay's name, the renderer is the vanilla one. */
     VanillaGuiOverlay(String id, IGuiOverlay overlay) {
-        this.id = ResourceLocation.withDefaultNamespace(id);
+        this.id = Identifier.withDefaultNamespace(id);
         this.layer = layerOf(name());
         this.overlay = overlay;
         this.original = overlay;
         this.type = new NamedGuiOverlay(this.id, overlay);
     }
 
-    private static ResourceLocation layerOf(String constant) {
+    private static Identifier layerOf(String constant) {
         return switch (constant) {
             case "VIGNETTE" -> VanillaGuiLayers.CAMERA_OVERLAYS;
             case "SPYGLASS" -> VanillaGuiLayers.CAMERA_OVERLAYS;
@@ -101,7 +101,7 @@ public enum VanillaGuiOverlay {
     private static IGuiOverlay vanilla() {
         return new IGuiOverlay() {
             @Override
-            public void render(ForgeGui gui, net.minecraft.client.gui.GuiGraphics graphics, float partialTick, int width, int height) {
+            public void render(ForgeGui gui, net.minecraft.client.gui.GuiGraphicsExtractor graphics, float partialTick, int width, int height) {
                 LayeredDraw.Layer layer = currentLayer;
                 if (layer != null) layer.render(graphics, currentDelta);
             }
@@ -135,7 +135,7 @@ public enum VanillaGuiOverlay {
         }
     }
 
-    public ResourceLocation id() {
+    public Identifier id() {
         return id;
     }
 
@@ -144,18 +144,18 @@ public enum VanillaGuiOverlay {
     }
 
     /** The NeoForge layer that draws this overlay. */
-    public ResourceLocation mcc$layer() {
+    public Identifier mcc$layer() {
         return layer;
     }
 
     /** The overlay a NeoForge layer id stands for (the first constant mapped to it), or null for a layer of a mod. */
-    public static VanillaGuiOverlay byLayer(ResourceLocation layer) {
+    public static VanillaGuiOverlay byLayer(Identifier layer) {
         for (VanillaGuiOverlay o : values()) if (o.layer.equals(layer)) return o;
         return null;
     }
 
     /** The overlay with Forge's id, or null. */
-    public static VanillaGuiOverlay mcc$byId(ResourceLocation id) {
+    public static VanillaGuiOverlay mcc$byId(Identifier id) {
         for (VanillaGuiOverlay o : values()) if (o.id.equals(id)) return o;
         return null;
     }
@@ -164,14 +164,14 @@ public enum VanillaGuiOverlay {
      * The overlay an event named {@code name} is about: a layer's own event, or the event of one overlay of the camera layer, which carries Forge's id
      * ({@code OverlayEvents1201}). The camera layer's own event is about none of its five; null too for a layer of a mod.
      */
-    public static VanillaGuiOverlay mcc$byEvent(ResourceLocation name) {
+    public static VanillaGuiOverlay mcc$byEvent(Identifier name) {
         VanillaGuiOverlay part = mcc$byId(name);
         if (part != null) return part;
         return name.equals(VanillaGuiLayers.CAMERA_OVERLAYS) ? null : byLayer(name);
     }
 
     /** The name of the event about this overlay: its layer's, or its own where it shares the camera layer. */
-    public ResourceLocation mcc$eventName() {
+    public Identifier mcc$eventName() {
         return layer.equals(VanillaGuiLayers.CAMERA_OVERLAYS) ? id : layer;
     }
 }

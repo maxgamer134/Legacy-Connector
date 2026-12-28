@@ -7,14 +7,14 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.RenderTypeGroup;
 import net.neoforged.neoforge.client.model.IModelBuilder;
 import net.neoforged.neoforge.client.model.SimpleModelState;
@@ -67,7 +67,7 @@ public final class Geometry1182 implements IUnbakedGeometry<Geometry1182> {
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, IGeometryBakingContext context) {
+    public void resolveParents(Function<Identifier, UnbakedModel> modelGetter, IGeometryBakingContext context) {
         if (legacy == null) return;
         try {
             // Forge 1.18.2 resolved a geometry's parent models while collecting its textures (atlases list their textures themselves since 1.19.3)
@@ -101,9 +101,9 @@ public final class Geometry1182 implements IUnbakedGeometry<Geometry1182> {
                 context.getTransforms(), overrides, particle, RenderTypeGroup.EMPTY).build();
     }
 
-    private static ResourceLocation location(IGeometryBakingContext context) {
-        ResourceLocation id = ResourceLocation.tryParse(context.getModelName());
-        return id != null ? id : ResourceLocation.fromNamespaceAndPath("legacyconnector", "unnamed_model");
+    private static Identifier location(IGeometryBakingContext context) {
+        Identifier id = Identifier.tryParse(context.getModelName());
+        return id != null ? id : Identifier.fromNamespaceAndPath("legacyconnector", "unnamed_model");
     }
 
     /** Forge 1.18.2's {@code IModelConfiguration} over NeoForge's baking context. */

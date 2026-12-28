@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_18_2.Registry1182;
@@ -22,7 +22,7 @@ class LateNamedRegistry1182Test {
     void aRegisterAskedForByClassMovesToTheRegistryMadeLater() {
         // what create(PartType.class, modid) answers while no registry is known for the class
         DeferredRegister<?> early = Registries1182.provisional(PartType.class, "projectred-transmission");
-        ResourceKey<net.minecraft.core.Registry<PartType>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("cb_multipart", "multipart_types"));
+        ResourceKey<net.minecraft.core.Registry<PartType>> key = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("cb_multipart", "multipart_types"));
         assertNotEquals(key, early.getRegistryKey());
         Registry1182.modRegistry(key, PartType.class);
         assertEquals(key, early.getRegistryKey());
@@ -36,7 +36,7 @@ class LateNamedRegistry1182Test {
     @Test
     void aRegistryMadeByClassGetsItsLegacyRegisterEvent() {
         // Mekanism fills its chemical registries' default entries in RegistryEvent.Register<Gas>: the registry must be typed for that event
-        ResourceKey<net.minecraft.core.Registry<ChemicalType>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("somemod", "chemical"));
+        ResourceKey<net.minecraft.core.Registry<ChemicalType>> key = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("somemod", "chemical"));
         DeferredRegister<ChemicalType> register = DeferredRegister.create(key, "somemod");
         try {
             Registries1182.makeRegistry(register, ChemicalType.class, legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder::new);
@@ -54,7 +54,7 @@ class LateNamedRegistry1182Test {
         // 1.16: the register is asked for by entry class, the registry named later; the owner fills its default entry in RegistryEvent.Register<type>
         @SuppressWarnings("unchecked")
         DeferredRegister<GasType> register = (DeferredRegister<GasType>) Registries1182.provisional(GasType.class, "somemod");
-        ResourceKey<net.minecraft.core.Registry<GasType>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("somemod", "gas"));
+        ResourceKey<net.minecraft.core.Registry<GasType>> key = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("somemod", "gas"));
         try {
             Registries1182.makeRegistry(register, "gas", legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder::new);
         } catch (NullPointerException | java.util.NoSuchElementException noModList) { // the second when another test left an empty mod list
@@ -70,7 +70,7 @@ class LateNamedRegistry1182Test {
     @Test
     void aRegistryMadeInTheNewRegistryEventGetsItsLegacyRegisterEvent() {
         // Silent Gear names and registers its stats in RegistryEvent.Register<ItemStat>: without the event every stat's getRegistryName() was null
-        ResourceLocation name = ResourceLocation.fromNamespaceAndPath("somemod", "stat");
+        Identifier name = Identifier.fromNamespaceAndPath("somemod", "stat");
         // newRegistryCreate makes NeoForge's registry (needs a running mod list, none in a unit test), then types it through this
         var builder = new legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder<StatType>().setName(name).setType(StatType.class);
         legacyconnector.v1_20_1.ForgeApi1201.typeForLegacyEvent(ResourceKey.createRegistryKey(name), builder);

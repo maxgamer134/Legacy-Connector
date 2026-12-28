@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
 /**
@@ -52,7 +52,7 @@ public final class BakeTextures {
     }
 
     /** The sprite of a reload's stitched atlases, the atlas's missing sprite when it has none of that name (1.21.1's own texture getter of the bake). */
-    public static TextureAtlasSprite stitched(java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.resources.model.AtlasSet.StitchResult> atlases,
+    public static TextureAtlasSprite stitched(java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.AtlasSet.StitchResult> atlases,
             Material material) {
         var atlas = atlases.get(material.atlasLocation());
         TextureAtlasSprite sprite = atlas.getSprite(material.texture());
@@ -76,20 +76,20 @@ public final class BakeTextures {
      * missing sprite, as 1.16's atlas answered it (a hash map lookup that found nothing; a mod asks for {@code getSprite(null)} to get the missing
      * sprite to compare quads with): 1.21.1's atlas keeps its sprites in an immutable map, which throws on a null key.
      */
-    public static TextureAtlasSprite atlasSprite(net.minecraft.client.renderer.texture.TextureAtlas atlas, net.minecraft.resources.ResourceLocation name) {
+    public static TextureAtlasSprite atlasSprite(net.minecraft.client.renderer.texture.TextureAtlas atlas, net.minecraft.resources.Identifier name) {
         return atlasSprite(atlas.location(), name, atlas::getSprite);
     }
 
-    static TextureAtlasSprite atlasSprite(net.minecraft.resources.ResourceLocation atlas, net.minecraft.resources.ResourceLocation name,
-            Function<net.minecraft.resources.ResourceLocation, TextureAtlasSprite> installed) {
+    static TextureAtlasSprite atlasSprite(net.minecraft.resources.Identifier atlas, net.minecraft.resources.Identifier name,
+            Function<net.minecraft.resources.Identifier, TextureAtlasSprite> installed) {
         if (name == null) name = net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation();
         Function<Material, TextureAtlasSprite> getter = CURRENT.get();
         return getter != null ? getter.apply(new Material(atlas, name)) : installed.apply(name);
     }
 
     /** {@code minecraft.getTextureAtlas(atlas)}: during a bake handler, the bake's sprites of that atlas. */
-    public static Function<net.minecraft.resources.ResourceLocation, TextureAtlasSprite> textureAtlas(net.minecraft.client.Minecraft minecraft,
-            net.minecraft.resources.ResourceLocation atlas) {
+    public static Function<net.minecraft.resources.Identifier, TextureAtlasSprite> textureAtlas(net.minecraft.client.Minecraft minecraft,
+            net.minecraft.resources.Identifier atlas) {
         Function<Material, TextureAtlasSprite> getter = CURRENT.get();
         return getter != null ? texture -> getter.apply(new Material(atlas, texture)) : minecraft.getTextureAtlas(atlas);
     }

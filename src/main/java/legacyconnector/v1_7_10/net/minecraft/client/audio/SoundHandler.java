@@ -56,10 +56,10 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
 
     /** An event of the modern sound manager seen as a legacy pool: every pick asks it for one of its (weighted) sounds. */
     private static final class ModernEvent extends SoundEventAccessorComposite {
-        private final net.minecraft.resources.ResourceLocation event;
+        private final net.minecraft.resources.Identifier event;
         private final RandomSource random = RandomSource.create();
 
-        ModernEvent(legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation location, net.minecraft.resources.ResourceLocation event, SoundCategory category) {
+        ModernEvent(legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation location, net.minecraft.resources.Identifier event, SoundCategory category) {
             super(location, 1.0D, 1.0D, category);
             this.event = event;
         }
@@ -74,7 +74,7 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
             WeighedSoundEvents events = net.minecraft.client.Minecraft.getInstance().getSoundManager().getSoundEvent(event);
             net.minecraft.client.resources.sounds.Sound sound = events == null ? null : events.getSound(random);
             if (sound == null || sound == net.minecraft.client.sounds.SoundManager.EMPTY_SOUND) return missing_sound;
-            net.minecraft.resources.ResourceLocation file = sound.getLocation();
+            net.minecraft.resources.Identifier file = sound.getLocation();
             return new SoundPoolEntry(new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(file.getNamespace(), "sounds/" + file.getPath() + ".ogg"),
                     sound.getPitch().sample(random), sound.getVolume().sample(random), sound.shouldStream());
         }
@@ -269,7 +269,7 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
     private static final class Simple extends SimpleSoundInstance {
         private final LegacySoundFiles.LegacyFile file;
 
-        Simple(net.minecraft.resources.ResourceLocation location, SoundSource source, float volume, float pitch, boolean looping, int delay,
+        Simple(net.minecraft.resources.Identifier location, SoundSource source, float volume, float pitch, boolean looping, int delay,
                 SoundInstance.Attenuation attenuation, double x, double y, double z, boolean relative, LegacySoundFiles.LegacyFile file) {
             super(location, source, volume, pitch, RandomSource.create(), looping, delay, attenuation, x, y, z, relative);
             this.file = file;

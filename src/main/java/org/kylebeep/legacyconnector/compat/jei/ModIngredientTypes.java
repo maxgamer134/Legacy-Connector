@@ -12,9 +12,9 @@ import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.registration.IModIngredientRegistration;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.TooltipFlag;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
@@ -120,8 +120,8 @@ final class ModIngredientTypes {
         }
 
         @Override
-        public ResourceLocation getResourceLocation(V ingredient) {
-            return ResourceLocation.fromNamespaceAndPath(sanitize(legacy.getModId(ingredient)), sanitize(legacy.getResourceId(ingredient)));
+        public Identifier getResourceLocation(V ingredient) {
+            return Identifier.fromNamespaceAndPath(sanitize(legacy.getModId(ingredient)), sanitize(legacy.getResourceId(ingredient)));
         }
 
         @Override
@@ -160,7 +160,7 @@ final class ModIngredientTypes {
         }
 
         @Override
-        public void render(GuiGraphics graphics, V ingredient) {
+        public void render(GuiGraphicsExtractor graphics, V ingredient) {
             RenderContext.beginGui(graphics);
             try {
                 legacy.render(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft(), 0, 0, ingredient);

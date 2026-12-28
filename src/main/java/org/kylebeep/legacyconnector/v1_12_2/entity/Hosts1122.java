@@ -14,7 +14,7 @@ import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -60,7 +60,7 @@ public final class Hosts1122 {
     }
 
     /** {@code translationKey}: the legacy entity name key ("entity.thaumcraft.Firebat.name"). */
-    public record Info(Class<?> legacyClass, ResourceLocation id, EntityType<?> type, Kind kind, String translationKey, String fallbackName,
+    public record Info(Class<?> legacyClass, Identifier id, EntityType<?> type, Kind kind, String translationKey, String fallbackName,
             java.util.function.Function<World, ? extends Entity> factory) {}
 
     private static final Map<Class<?>, Info> BY_CLASS = new ConcurrentHashMap<>();
@@ -134,10 +134,10 @@ public final class Hosts1122 {
         // (a namespace of its own stays as it is written: the language keys have it so)
         if ("minecraft".equals(ns)) ns = org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.owner(ns,
                 legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId());
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(UnitIds1122.modernModId(ns), modernPath);
+        Identifier id = Identifier.fromNamespaceAndPath(UnitIds1122.modernModId(ns), modernPath);
         String second = modernPath + "_" + Integer.toHexString(cls.getName().hashCode()); // the name while another entity has the first
         if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
-            id = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), second);
+            id = Identifier.fromNamespaceAndPath(id.getNamespace(), second);
         }
         EntityType.Builder<?> builder = builder(kind, categoryOf(cls))
                 .clientTrackingRange(Math.max(4, (entry.trackingRange + 15) / 16))
@@ -156,7 +156,7 @@ public final class Hosts1122 {
         String plain = "entity." + name + ".name", prefixed = "entity." + ns + "." + name + ".name";
         // built from the id, never asked of the type: EntityType caches its description id on first use from its registry key, and the type
         // is not registered yet here (it would keep the defaulted registry's fallback, entity.minecraft.pig, for good)
-        org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.entityType(net.minecraft.Util.makeDescriptionId("entity", id), ns, kind.living(),
+        org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.entityType(net.minecraft.util.Util.makeDescriptionId("entity", id), ns, kind.living(),
                 () -> java.util.List.of(key, plain, prefixed), org.kylebeep.legacyconnector.core.NameMappings.readableName(name));
         Info info = new Info(cls, id, type, kind, key, name, entry.mcc$factory);
         // indexed before the registry callbacks so the type's factory can already resolve its class
@@ -164,7 +164,7 @@ public final class Hosts1122 {
         BY_TYPE.put(type, info);
         LegacyRegistrar.register(BuiltInRegistries.ENTITY_TYPE, id, type);
         // a world saved while a newer version of the mod had the first name (UnitIds1122)
-        org.kylebeep.legacyconnector.core.MissingContent.alias(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Ids.modernModId(ns), second), id);
+        org.kylebeep.legacyconnector.core.MissingContent.alias(BuiltInRegistries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Ids.modernModId(ns), second), id);
         String regName = entry.getRegistryName().getNamespace() + ":" + entry.getRegistryName().getPath();
         EGG_TARGETS.put(regName, new Object[] {id, type, kind});
         registerSpawnEgg(entry.getEgg() != null ? entry.getEgg() : legacyconnector.v1_12_2.net.minecraft.entity.EntityList.ENTITY_EGGS.get(entry.getRegistryName()),
@@ -176,13 +176,13 @@ public final class Hosts1122 {
      * The modern type hosting the entity a world saved under {@code name}: {@code modid:name} since 1.11, {@code modid.name} before; null when no
      * installed mod registered it.
      */
-    public static ResourceLocation hostedType(String name) {
+    public static Identifier hostedType(String name) {
         Object[] target = EGG_TARGETS.get(name);
         String wanted = name.indexOf(':') < 0 ? name.replaceFirst("\\.", ":") : name;
         if (target == null) {
             for (var e : EGG_TARGETS.entrySet()) if (e.getKey().equalsIgnoreCase(wanted)) target = e.getValue();
         }
-        return target == null ? null : (ResourceLocation) target[0];
+        return target == null ? null : (Identifier) target[0];
     }
 
     /**
@@ -230,13 +230,13 @@ public final class Hosts1122 {
         if (name == null || egg == null) return;
         Object[] t = EGG_TARGETS.get(name.getNamespace() + ":" + name.getPath());
         if (t == null) return; // the entity registers later: register() reads the map
-        registerSpawnEgg(egg, (ResourceLocation) t[0], (EntityType<?>) t[1], (Kind) t[2]);
+        registerSpawnEgg(egg, (Identifier) t[0], (EntityType<?>) t[1], (Kind) t[2]);
     }
 
-    private static final Set<ResourceLocation> EGG_ITEMS = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> EGG_ITEMS = ConcurrentHashMap.newKeySet();
 
     /** The ids of the spawn egg items made for entries that registered egg colours (their models are generated). */
-    public static Set<ResourceLocation> spawnEggIds() {
+    public static Set<Identifier> spawnEggIds() {
         return Set.copyOf(EGG_ITEMS);
     }
 
@@ -245,10 +245,10 @@ public final class Hosts1122 {
      * the modern spawn egg item of its type, so creative mode lists it and pick-block on the entity gives it.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void registerSpawnEgg(legacyconnector.v1_12_2.net.minecraft.entity.EntityList.EntityEggInfo egg, ResourceLocation id, EntityType<?> type, Kind kind) {
+    private static void registerSpawnEgg(legacyconnector.v1_12_2.net.minecraft.entity.EntityList.EntityEggInfo egg, Identifier id, EntityType<?> type, Kind kind) {
         if (egg == null || !kind.living()) return;
         try {
-            ResourceLocation eggId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_spawn_egg");
+            Identifier eggId = Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_spawn_egg");
             if (BuiltInRegistries.ITEM.containsKey(eggId)) return;
             // named as 1.12's one spawn egg item was: "Spawn <entity name>" (the mod's own translation of the entity), not an item key no lang file has
             var item = new net.neoforged.neoforge.common.DeferredSpawnEggItem(() -> (EntityType) type, egg.primaryColor, egg.secondaryColor,
@@ -260,7 +260,7 @@ public final class Hosts1122 {
                 }
             };
             LegacyRegistrar.register(BuiltInRegistries.ITEM, eggId, item);
-            org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.computed(net.minecraft.Util.makeDescriptionId("item", eggId),
+            org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.computed(net.minecraft.util.Util.makeDescriptionId("item", eggId),
                     () -> item.getName(net.minecraft.world.item.ItemStack.EMPTY).getString());
             EGG_ITEMS.add(eggId);
         } catch (RuntimeException | LinkageError e) {
@@ -282,7 +282,7 @@ public final class Hosts1122 {
     public static synchronized void registerFallbacks() {
         if (!FALLBACK.isEmpty()) return;
         for (Kind kind : Kind.values()) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy1122_" + kind.name().toLowerCase(java.util.Locale.ROOT));
+            Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", "legacy1122_" + kind.name().toLowerCase(java.util.Locale.ROOT));
             EntityType<?> type = builder(kind, kind == Kind.MONSTER ? MobCategory.MONSTER : MobCategory.MISC)
                     .noSave().clientTrackingRange(8).updateInterval(kind == Kind.ENTITY || kind == Kind.ITEM ? 10 : 3).build(id.toString());
             FALLBACK.put(kind, type);
@@ -595,7 +595,7 @@ public final class Hosts1122 {
             event.register(mobType, SpawnPlaces1122.of(cls), net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (t, level, reason, pos, random) -> (!monster || level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL)
                             && (!SpawnPlaces1122.onGround(cls) || net.minecraft.world.entity.Mob.checkMobSpawnRules(t, level, reason, pos, random))
-                            && (reason != net.minecraft.world.entity.MobSpawnType.NATURAL || SpawnPlaces1122.belowOwnCap(t, level)),
+                            && (reason != net.minecraft.world.entity.EntitySpawnReason.NATURAL || SpawnPlaces1122.belowOwnCap(t, level)),
                     net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
     }

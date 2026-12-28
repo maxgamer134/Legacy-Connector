@@ -71,7 +71,7 @@ public class GuiScreenResourcePacks extends GuiScreen {
     protected void actionPerformed(GuiButton button) {
         if (!button.enabled) return;
         if (button.id == 2) {
-            net.minecraft.Util.getPlatform().openFile(mc.getResourcePackRepository().getDirResourcepacks());
+            net.minecraft.util.Util.getPlatform().openFile(mc.getResourcePackRepository().getDirResourcepacks());
         } else if (button.id == 1) {
             List chosen = new ArrayList();
             for (Object entry : field_146969_h) if (entry instanceof ResourcePackListEntryFound found) chosen.add(0, found.func_148318_i());

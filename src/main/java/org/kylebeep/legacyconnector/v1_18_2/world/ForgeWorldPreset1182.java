@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_18_2.world;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
 /**
@@ -50,7 +50,7 @@ public class ForgeWorldPreset1182 {
 
     /** Forge 40: {@code generator.<namespace>.<path>} of the registry name (a mod overrides it for its own key). */
     public String getTranslationKey() {
-        ResourceLocation name = org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.getRegistryName(this);
+        Identifier name = org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.getRegistryName(this);
         return name == null ? "generator.unnamed" : "generator." + name.getNamespace() + "." + name.getPath();
     }
 

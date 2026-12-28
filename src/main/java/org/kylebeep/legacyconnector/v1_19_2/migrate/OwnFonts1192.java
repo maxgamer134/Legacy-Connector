@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
@@ -14,7 +14,7 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201;
 
 /**
  * The {@code draw} and {@code drawShadow} methods 1.19.2's {@code Font} had and that a mod's font has as its own (one that never draws a shadow, one that
- * glows). The game drew its texts through them (a text field: {@code drawShadow(pose, text, x, y, color)}); since 1.20 {@code GuiGraphics} calls
+ * glows). The game drew its texts through them (a text field: {@code drawShadow(pose, text, x, y, color)}); since 1.20 {@code GuiGraphicsExtractor} calls
  * {@code drawInBatch} itself, so a font with its own is asked there and in the layer's helpers. Render thread only.
  */
 public final class OwnFonts1192 {
@@ -62,8 +62,8 @@ public final class OwnFonts1192 {
         return true;
     }
 
-    /** A text {@code GuiGraphics} is about to draw: the font's own method draws it at once, after what waits in the batch, as 1.19.2 did; null when it has none. */
-    public static Integer ofGraphics(GuiGraphics graphics, Font font, Class<?> textType, Object text, float x, float y, int color, boolean shadow) {
+    /** A text {@code GuiGraphicsExtractor} is about to draw: the font's own method draws it at once, after what waits in the batch, as 1.19.2 did; null when it has none. */
+    public static Integer ofGraphics(GuiGraphicsExtractor graphics, Font font, Class<?> textType, Object text, float x, float y, int color, boolean shadow) {
         if (own(font, shadow ? "drawShadow" : "draw", PoseStack.class, textType, float.class, float.class, int.class) == null) return null;
         graphics.flush();
         return ask(font, textType, graphics.pose(), text, x, y, color, shadow);

@@ -112,7 +112,7 @@ public final class Client1165 {
 
             @Override
             public void renderHelmetOverlay(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.player.Player player,
-                    net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.DeltaTracker partial) {
+                    net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker partial) {
                 if (overlay == null || overlayFailed) return;
                 graphics.flush(); // the mod draws at once: what the HUD queued before belongs under it
                 try {
@@ -235,7 +235,7 @@ public final class Client1165 {
 
                     @Override
                     public boolean renderInventoryText(net.minecraft.world.effect.MobEffectInstance instance,
-                            net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> screen, net.minecraft.client.gui.GuiGraphics graphics,
+                            net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> screen, net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                             int x, int y, int blitOffset) {
                         if (inventory && !ownIcon) {
                             org.kylebeep.legacyconnector.v1_16_5.client.BlockItemClient1165.renderInventoryEffect(instance, screen,
@@ -247,7 +247,7 @@ public final class Client1165 {
                     /** {@code x} is where the game draws its icon; the old game drew it at +6, +7 of the panel's corner and gave the methods the corner. */
                     @Override
                     public boolean renderInventoryIcon(net.minecraft.world.effect.MobEffectInstance instance,
-                            net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> screen, net.minecraft.client.gui.GuiGraphics graphics,
+                            net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> screen, net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                             int x, int y, int blitOffset) {
                         if (ownIcon) indexedIcon(effect, graphics, x, y + 7, 1.0F);
                         if (inventory && ownIcon) {
@@ -259,7 +259,7 @@ public final class Client1165 {
 
                     @Override
                     public boolean renderGuiIcon(net.minecraft.world.effect.MobEffectInstance instance, net.minecraft.client.gui.Gui gui,
-                            net.minecraft.client.gui.GuiGraphics graphics, int x, int y, float z, float alpha) {
+                            net.minecraft.client.gui.GuiGraphicsExtractor graphics, int x, int y, float z, float alpha) {
                         if (ownIcon) indexedIcon(effect, graphics, x + 3, y + 3, alpha);
                         if (hud) {
                             if (ownIcon) graphics.setColor(1.0F, 1.0F, 1.0F, alpha); // 1.13 had set it for its own icon, an ending effect blinks
@@ -277,7 +277,7 @@ public final class Client1165 {
     }
 
     /** 1.13.2 drew the cell of the bound texture that the effect names before it called the effect's own drawing. */
-    private static void indexedIcon(net.minecraft.world.effect.MobEffect effect, net.minecraft.client.gui.GuiGraphics graphics, int x, int y, float alpha) {
+    private static void indexedIcon(net.minecraft.world.effect.MobEffect effect, net.minecraft.client.gui.GuiGraphicsExtractor graphics, int x, int y, float alpha) {
         try {
             org.kylebeep.legacyconnector.v1_13_2.client.EffectIcons1132.draw(effect, graphics, x, y, alpha);
         } catch (RuntimeException | LinkageError ex) {

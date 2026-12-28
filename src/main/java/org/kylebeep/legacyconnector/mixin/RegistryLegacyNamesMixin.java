@@ -6,7 +6,7 @@ import net.minecraft.core.DefaultedMappedRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,10 +25,10 @@ public interface RegistryLegacyNamesMixin {
         @SuppressWarnings("unchecked")
         Registry<T> self = (Registry<T>) (Object) this;
         if (!(self instanceof DefaultedMappedRegistry<T> defaulted) || !Forge1201Runtime.needed()) return;
-        cir.setReturnValue(ResourceLocation.CODEC.flatXmap(
+        cir.setReturnValue(Identifier.CODEC.flatXmap(
                 id -> DataResult.success(defaulted.get(id)),
                 value -> {
-                    ResourceLocation key = defaulted.getKey(value);
+                    Identifier key = defaulted.getKey(value);
                     return key == null ? DataResult.error(() -> "Unknown registry element " + value) : DataResult.success(key);
                 }));
     }
@@ -39,7 +39,7 @@ public interface RegistryLegacyNamesMixin {
         @SuppressWarnings("unchecked")
         Registry<T> self = (Registry<T>) (Object) this;
         if (!(self instanceof DefaultedMappedRegistry<T> defaulted) || !Forge1201Runtime.needed()) return;
-        cir.setReturnValue(ResourceLocation.CODEC.flatXmap(
+        cir.setReturnValue(Identifier.CODEC.flatXmap(
                 id -> DataResult.success(defaulted.getHolder(id).<Holder<T>>map(h -> h).orElseGet(() -> defaulted.getHolderOrThrow(ResourceKey.create(defaulted.key(), defaulted.getDefaultKey())))),
                 holder -> holder.unwrapKey().map(k -> DataResult.success(k.location())).orElseGet(() -> DataResult.error(() -> "Unregistered holder " + holder))));
     }

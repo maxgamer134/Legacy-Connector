@@ -12,7 +12,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -22,8 +22,8 @@ import org.junit.jupiter.api.Test;
 class RegistryCreateCallback1201Test {
     @Test
     void createCallbackSlaveMapsAreReadableOnThePublicHandle() {
-        ResourceKey<Registry<String>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lctest", "soft_things"));
-        ResourceLocation mapName = ResourceLocation.fromNamespaceAndPath("lctest", "by_item");
+        ResourceKey<Registry<String>> key = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("lctest", "soft_things"));
+        Identifier mapName = Identifier.fromNamespaceAndPath("lctest", "by_item");
         Map<String, String> side = new java.util.IdentityHashMap<>();
         AtomicInteger runs = new AtomicInteger();
         RegistryBuilder<String> builder = new RegistryBuilder<String>().onCreate((owner, stage) -> {

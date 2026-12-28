@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.junit.jupiter.api.BeforeAll;
@@ -39,7 +39,7 @@ class RecipeCollections1201Test {
     }
 
     private static RecipeHolder holder(String id, Recipe recipe) {
-        return new RecipeHolder(ResourceLocation.fromNamespaceAndPath("test", id), recipe);
+        return new RecipeHolder(Identifier.fromNamespaceAndPath("test", id), recipe);
     }
 
     @Test

@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_12_2.client.OwnSpriteTicks1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,7 +17,7 @@ public abstract class SpriteOwnTicker1122Mixin {
     public abstract SpriteContents contents();
 
     @Shadow
-    public abstract ResourceLocation atlasLocation();
+    public abstract Identifier atlasLocation();
 
     @Inject(method = "createTicker()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite$Ticker;", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$ownTicks1122(CallbackInfoReturnable<TextureAtlasSprite.Ticker> cir) {

@@ -29,7 +29,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -310,7 +310,7 @@ class ItemTagKeys1201Test {
     @Test
     void nativeModifiersKeepTheirIdWhenAModAddsOne() {
         ItemStack stack = new ItemStack(Items.STICK);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("example", "reach");
+        Identifier id = Identifier.fromNamespaceAndPath("example", "reach");
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY.withModifierAdded(Attributes.LUCK,
                 new AttributeModifier(id, 2, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.HAND));
         CompoundTag tag = ItemStackNbt.getTag(stack);
@@ -540,7 +540,7 @@ class ItemTagKeys1201Test {
     @TestFactory
     java.util.stream.Stream<DynamicTest> aCopyMadeInTheWorldHasTheComponents() {
         return java.util.Arrays.stream(WAITING).map(w -> DynamicTest.dynamicTest(w[0], () -> {
-            var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(w[0]));
+            var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.withDefaultNamespace(w[0]));
             ItemStack result = writtenWithoutAWorld(item, w[1]);
             ItemStack early = result.copy();
             ItemStackNbt.unshareCopy(result, early); // what the mixin does

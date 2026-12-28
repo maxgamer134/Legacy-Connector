@@ -79,7 +79,7 @@ public class NetworkEvent extends Event {
      */
     public static class GatherLoginPayloadsEvent extends NetworkEvent {
         /** One payload a listener added: Forge's {@code NetworkRegistry.LoginPayload}. */
-        public record Gathered(net.minecraft.network.FriendlyByteBuf data, net.minecraft.resources.ResourceLocation channel, String context, boolean needsResponse) {}
+        public record Gathered(net.minecraft.network.FriendlyByteBuf data, net.minecraft.resources.Identifier channel, String context, boolean needsResponse) {}
 
         private final java.util.List<Gathered> collected;
         private final boolean isLocal;
@@ -95,12 +95,12 @@ public class NetworkEvent extends Event {
         }
 
         /** {@code add(payload, channel, context)}: a login payload to send to the connecting client on {@code channel}. */
-        public void add(net.minecraft.network.FriendlyByteBuf payload, net.minecraft.resources.ResourceLocation channel, String context) {
+        public void add(net.minecraft.network.FriendlyByteBuf payload, net.minecraft.resources.Identifier channel, String context) {
             add(payload, channel, context, true);
         }
 
         /** Forge 1.20.1's form: with {@code needsResponse} the server waits for the client's acknowledgement of this payload before play starts. */
-        public void add(net.minecraft.network.FriendlyByteBuf payload, net.minecraft.resources.ResourceLocation channel, String context, boolean needsResponse) {
+        public void add(net.minecraft.network.FriendlyByteBuf payload, net.minecraft.resources.Identifier channel, String context, boolean needsResponse) {
             collected.add(new Gathered(payload, channel, context, needsResponse));
         }
 
@@ -168,16 +168,16 @@ public class NetworkEvent extends Event {
 
     public static class PacketDispatcher {
         /** Forge's own login handshake channel. */
-        private static final net.minecraft.resources.ResourceLocation FML_HANDSHAKE = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fml", "handshake");
-        private static final java.util.Set<net.minecraft.resources.ResourceLocation> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        private static final net.minecraft.resources.Identifier FML_HANDSHAKE = net.minecraft.resources.Identifier.fromNamespaceAndPath("fml", "handshake");
+        private static final java.util.Set<net.minecraft.resources.Identifier> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-        private final java.util.function.BiConsumer<net.minecraft.resources.ResourceLocation, net.minecraft.network.FriendlyByteBuf> sink;
+        private final java.util.function.BiConsumer<net.minecraft.resources.Identifier, net.minecraft.network.FriendlyByteBuf> sink;
 
-        public PacketDispatcher(java.util.function.BiConsumer<net.minecraft.resources.ResourceLocation, net.minecraft.network.FriendlyByteBuf> sink) {
+        public PacketDispatcher(java.util.function.BiConsumer<net.minecraft.resources.Identifier, net.minecraft.network.FriendlyByteBuf> sink) {
             this.sink = sink;
         }
 
-        public void sendPacket(net.minecraft.resources.ResourceLocation channel, net.minecraft.network.FriendlyByteBuf buffer) {
+        public void sendPacket(net.minecraft.resources.Identifier channel, net.minecraft.network.FriendlyByteBuf buffer) {
             sink.accept(channel, buffer);
         }
 

@@ -10,7 +10,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.common.crafting.conditions.ICo
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,16 +22,16 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt;
  * (the data converter leaves it alone) and its serializer parses it with these.
  */
 public final class CraftingHelper {
-    private static final Map<ResourceLocation, IIngredientSerializer<?>> INGREDIENTS = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, IConditionSerializer<?>> CONDITIONS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, IIngredientSerializer<?>> INGREDIENTS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, IConditionSerializer<?>> CONDITIONS = new ConcurrentHashMap<>();
     // Forge's field names: libraries read the maps reflectively (SuperMartijn642's Core Lib asks for "conditions"); the same map objects
-    private static final Map<ResourceLocation, IIngredientSerializer<?>> ingredients = INGREDIENTS;
-    private static final Map<ResourceLocation, IConditionSerializer<?>> conditions = CONDITIONS;
+    private static final Map<Identifier, IIngredientSerializer<?>> ingredients = INGREDIENTS;
+    private static final Map<Identifier, IConditionSerializer<?>> conditions = CONDITIONS;
 
     private CraftingHelper() {
     }
 
-    public static <T extends net.minecraft.world.item.crafting.Ingredient> IIngredientSerializer<T> register(ResourceLocation key, IIngredientSerializer<T> serializer) {
+    public static <T extends net.minecraft.world.item.crafting.Ingredient> IIngredientSerializer<T> register(Identifier key, IIngredientSerializer<T> serializer) {
         INGREDIENTS.put(key, serializer);
         registerType(key, typeFor(serializer));
         return serializer;
@@ -40,7 +40,7 @@ public final class CraftingHelper {
     // ---- custom ingredient types (AbstractIngredient subclasses) ----------------------------------------------------------------
 
     private static final Map<IIngredientSerializer<?>, net.neoforged.neoforge.common.crafting.IngredientType<AbstractIngredient.Bridge>> TYPES = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, net.neoforged.neoforge.common.crafting.IngredientType<?>> PENDING_TYPES = new ConcurrentHashMap<>();
+    private static final Map<Identifier, net.neoforged.neoforge.common.crafting.IngredientType<?>> PENDING_TYPES = new ConcurrentHashMap<>();
 
     /** The NeoForge ingredient type of a 1.20.1 serializer: its JSON and network forms, read and written by the serializer. */
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -108,11 +108,11 @@ public final class CraftingHelper {
      * registry key" when read). {@code registerLate} registers into a frozen registry, like the condition codecs.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void registerType(ResourceLocation key, net.neoforged.neoforge.common.crafting.IngredientType<?> type) {
+    private static void registerType(Identifier key, net.neoforged.neoforge.common.crafting.IngredientType<?> type) {
         registerType((net.minecraft.core.Registry) net.neoforged.neoforge.registries.NeoForgeRegistries.INGREDIENT_TYPES, key, type);
     }
 
-    static <V> void registerType(net.minecraft.core.Registry<V> registry, ResourceLocation key, V type) {
+    static <V> void registerType(net.minecraft.core.Registry<V> registry, Identifier key, V type) {
         try {
             if (registry.containsKey(key)) {
                 PENDING_TYPES.remove(key);
@@ -126,7 +126,7 @@ public final class CraftingHelper {
     }
 
     /** Called when NeoForge opens the ingredient type registry: types a mod registered earlier than that. */
-    public static void flushTypes(java.util.function.BiConsumer<ResourceLocation, net.neoforged.neoforge.common.crafting.IngredientType<?>> sink) {
+    public static void flushTypes(java.util.function.BiConsumer<Identifier, net.neoforged.neoforge.common.crafting.IngredientType<?>> sink) {
         flush(PENDING_TYPES, net.neoforged.neoforge.registries.NeoForgeRegistries.INGREDIENT_TYPES::containsKey, sink);
     }
 
@@ -134,8 +134,8 @@ public final class CraftingHelper {
      * Registers what was parked, except ids the registry already holds: a mod that registers a type early (parked) and again once the registry is open (its
      * own register event handler, which may run before the layer's) registered the same id twice ("Adding duplicate key", the game stops at registry init).
      */
-    static <V> void flush(Map<ResourceLocation, V> pending, java.util.function.Predicate<ResourceLocation> registered,
-            java.util.function.BiConsumer<ResourceLocation, V> sink) {
+    static <V> void flush(Map<Identifier, V> pending, java.util.function.Predicate<Identifier> registered,
+            java.util.function.BiConsumer<Identifier, V> sink) {
         pending.forEach((key, value) -> {
             if (!registered.test(key)) sink.accept(key, value);
         });
@@ -143,11 +143,11 @@ public final class CraftingHelper {
     }
 
     /** Forge 1.20.1's key of its vanilla ingredient serializer ({@code VanillaIngredientSerializer} was registered as {@code minecraft:item}). */
-    static final ResourceLocation VANILLA = ResourceLocation.withDefaultNamespace("item");
+    static final Identifier VANILLA = Identifier.withDefaultNamespace("item");
 
     /**
      * {@code CraftingHelper.write(buffer, ingredient)}, in Forge 1.20.1's form: {@code -1}, the serializer's key, then what the serializer writes. Mods read
-     * it back with {@code Ingredient.fromNetwork} or, after reading the marker and key themselves, {@link #getIngredient(ResourceLocation,
+     * it back with {@code Ingredient.fromNetwork} or, after reading the marker and key themselves, {@link #getIngredient(Identifier,
      * net.minecraft.network.FriendlyByteBuf)}. A plain ingredient goes under {@code minecraft:item} as its matching items (the layer's
      * {@code Ingredient.toNetwork} form).
      */
@@ -171,7 +171,7 @@ public final class CraftingHelper {
         net.minecraft.world.item.crafting.Ingredient owner = bridge != null && bridge.owner() != null ? bridge.owner() : ingredient;
         IIngredientSerializer serializer = bridge != null && bridge.serializer != null ? bridge.serializer : serializerOf(owner);
         if (serializer == null || serializer instanceof VanillaIngredientSerializer) return false;
-        ResourceLocation key = getID(serializer);
+        Identifier key = getID(serializer);
         if (key == null) return false;
         buffer.writeVarInt(-1);
         buffer.writeResourceLocation(key);
@@ -244,7 +244,7 @@ public final class CraftingHelper {
      * {@code CraftingHelper.getIngredient(type, buffer)}: the network form a serializer wrote, read by the serializer registered under {@code type}
      * ({@code minecraft:item}: the plain form {@link #write} sends).
      */
-    public static net.minecraft.world.item.crafting.Ingredient getIngredient(ResourceLocation type, net.minecraft.network.FriendlyByteBuf buffer) {
+    public static net.minecraft.world.item.crafting.Ingredient getIngredient(Identifier type, net.minecraft.network.FriendlyByteBuf buffer) {
         IIngredientSerializer<?> serializer = INGREDIENTS.get(type);
         if (serializer == null || serializer instanceof VanillaIngredientSerializer) {
             if (VANILLA.equals(type)) return org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.ingredientFromNetwork(buffer);
@@ -254,18 +254,18 @@ public final class CraftingHelper {
     }
 
     /** The 1.20.1 serializer a mod registered under {@code key}, or null (layer use: {@code MiscCompat.ingredientFromJson}). */
-    public static IIngredientSerializer<?> mcc$serializer(ResourceLocation key) {
+    public static IIngredientSerializer<?> mcc$serializer(Identifier key) {
         return key == null ? null : INGREDIENTS.get(key);
     }
 
-    public static ResourceLocation getID(IIngredientSerializer<?> serializer) {
+    public static Identifier getID(IIngredientSerializer<?> serializer) {
         // Forge's nested Serializer of its own ingredient (PartialNBTIngredient.Serializer.INSTANCE): the id of the serializer it answers through
         if (serializer instanceof ForwardingIngredientSerializer<?> f) serializer = f.delegate();
         for (var e : INGREDIENTS.entrySet()) if (e.getValue() == serializer) return e.getKey();
         return null;
     }
 
-    private static final Map<ResourceLocation, com.mojang.serialization.MapCodec<? extends ICondition>> PENDING_CONDITIONS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, com.mojang.serialization.MapCodec<? extends ICondition>> PENDING_CONDITIONS = new ConcurrentHashMap<>();
 
     public static <T extends ICondition> IConditionSerializer<T> register(IConditionSerializer<T> serializer) {
         CONDITIONS.put(serializer.getID(), serializer);
@@ -274,7 +274,7 @@ public final class CraftingHelper {
     }
 
     /** Registers a condition codec under an id now, or when NeoForge opens the condition serializer registry (a library bridge uses it too). */
-    public static void registerConditionCodec(ResourceLocation id, com.mojang.serialization.MapCodec<? extends ICondition> codec) {
+    public static void registerConditionCodec(Identifier id, com.mojang.serialization.MapCodec<? extends ICondition> codec) {
         try {
             org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate((net.minecraft.core.Registry) net.neoforged.neoforge.registries.NeoForgeRegistries.CONDITION_SERIALIZERS, id, (Object) codec);
             PENDING_CONDITIONS.remove(id);
@@ -284,7 +284,7 @@ public final class CraftingHelper {
     }
 
     /** Called when NeoForge opens the condition serializer registry: serializers a mod registered earlier than that. */
-    public static void flushConditions(java.util.function.BiConsumer<ResourceLocation, com.mojang.serialization.MapCodec<? extends ICondition>> sink) {
+    public static void flushConditions(java.util.function.BiConsumer<Identifier, com.mojang.serialization.MapCodec<? extends ICondition>> sink) {
         flush(PENDING_CONDITIONS, net.neoforged.neoforge.registries.NeoForgeRegistries.CONDITION_SERIALIZERS::containsKey, sink);
     }
 
@@ -327,7 +327,7 @@ public final class CraftingHelper {
 
     /** {@code codec()} of a 1.20.1 {@code ICondition} implementation: the codec of the serializer registered under its id. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static com.mojang.serialization.MapCodec conditionCodecOf(ResourceLocation id) {
+    public static com.mojang.serialization.MapCodec conditionCodecOf(Identifier id) {
         IConditionSerializer s = CONDITIONS.get(id);
         if (s == null) throw new IllegalStateException("No condition serializer registered for " + id);
         return conditionCodec(s);
@@ -336,7 +336,7 @@ public final class CraftingHelper {
     private static final ClassValue<java.util.Optional<java.lang.invoke.MethodHandle>> CONDITION_ID = new ClassValue<>() {
         @Override
         protected java.util.Optional<java.lang.invoke.MethodHandle> computeValue(Class<?> type) {
-            return java.util.Optional.ofNullable(own(type, "getID", ResourceLocation.class));
+            return java.util.Optional.ofNullable(own(type, "getID", Identifier.class));
         }
     };
 
@@ -348,9 +348,9 @@ public final class CraftingHelper {
     public static com.mojang.serialization.MapCodec conditionCodecOfCondition(Object condition) {
         java.lang.invoke.MethodHandle getId = CONDITION_ID.get(condition.getClass()).orElse(null);
         if (getId == null) throw new IllegalStateException("Condition " + condition.getClass().getName() + " has no getID()");
-        ResourceLocation id;
+        Identifier id;
         try {
-            id = (ResourceLocation) org.kylebeep.legacyconnector.util.OwnMethods.invoke(getId, condition);
+            id = (Identifier) org.kylebeep.legacyconnector.util.OwnMethods.invoke(getId, condition);
         } catch (RuntimeException e) {
             throw new IllegalStateException("Condition " + condition.getClass().getName() + ": getID() failed", e);
         }
@@ -359,7 +359,7 @@ public final class CraftingHelper {
 
     /** {@code getItem(name, disallowsAirInRecipe)}: the item of a recipe's item name; an unknown name (or air, when not allowed) is a syntax error. */
     public static Item getItem(String itemName, boolean disallowsAirInRecipe) {
-        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(itemName)).orElseThrow(() -> new JsonSyntaxException("Unknown item '" + itemName + "'"));
+        Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(itemName)).orElseThrow(() -> new JsonSyntaxException("Unknown item '" + itemName + "'"));
         if (disallowsAirInRecipe && item == Items.AIR) throw new JsonSyntaxException("Invalid item: " + itemName);
         return item;
     }
@@ -372,7 +372,7 @@ public final class CraftingHelper {
     public static ItemStack getItemStack(JsonObject json, boolean readNBT, boolean disallowsAirInRecipe) {
         // the data converter writes the 1.21 stack form ({id, count, components}) for the shaped-recipe shape of a mod's own recipe type: both forms are read
         String itemName = net.minecraft.util.GsonHelper.getAsString(json, json.has("item") ? "item" : "id");
-        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(itemName)).orElseThrow(() -> new JsonSyntaxException("Unknown item '" + itemName + "'"));
+        Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(itemName)).orElseThrow(() -> new JsonSyntaxException("Unknown item '" + itemName + "'"));
         if (disallowsAirInRecipe && item == Items.AIR) throw new JsonSyntaxException("Invalid item: " + itemName);
         ItemStack stack = new ItemStack(item, net.minecraft.util.GsonHelper.getAsInt(json, "count", 1));
         if (readNBT && json.has("nbt")) ItemStackNbt.setTag(stack, getNBT(json.get("nbt")));

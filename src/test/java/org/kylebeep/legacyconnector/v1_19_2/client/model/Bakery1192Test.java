@@ -6,12 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -38,17 +38,17 @@ class Bakery1192Test {
         }
 
         @Override
-        public UnbakedModel getModel(ResourceLocation location) {
+        public UnbakedModel getModel(Identifier location) {
             return null;
         }
 
         @Override
-        public BakedModel bake(ResourceLocation location, ModelState state) {
+        public BakedModel bake(Identifier location, ModelState state) {
             return null;
         }
 
         @Override
-        public BakedModel bake(ResourceLocation location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+        public BakedModel bake(Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
             return null;
         }
 

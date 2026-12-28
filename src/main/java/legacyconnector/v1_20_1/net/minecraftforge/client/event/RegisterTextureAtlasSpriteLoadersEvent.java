@@ -2,7 +2,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.client.event;
 
 import legacyconnector.v1_20_1.net.minecraftforge.client.textures.ITextureAtlasSpriteLoader;
 import legacyconnector.v1_20_1.net.minecraftforge.client.textures.TextureAtlasSpriteLoaderManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.event.IModBusEvent;
@@ -19,7 +19,7 @@ public class RegisterTextureAtlasSpriteLoadersEvent extends Event implements IMo
     }
 
     public void register(String name, ITextureAtlasSpriteLoader loader) {
-        ResourceLocation key = ResourceLocation.fromNamespaceAndPath(namespace != null ? namespace : legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
+        Identifier key = Identifier.fromNamespaceAndPath(namespace != null ? namespace : legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
         if (!TextureAtlasSpriteLoaderManager.mcc$register(key, loader)) {
             throw new IllegalStateException("Duplicate texture atlas sprite loader registration " + key);
         }

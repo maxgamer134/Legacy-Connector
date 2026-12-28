@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import java.io.File;
 import java.util.Optional;
 import java.util.function.Consumer;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.players.GameProfileCache;

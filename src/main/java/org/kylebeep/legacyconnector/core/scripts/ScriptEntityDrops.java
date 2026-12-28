@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -23,22 +23,22 @@ public final class ScriptEntityDrops {
     /** {@code kind}: clear, remove, add, addPlayer, function ({@code item}: the drop function's {@link ScriptFunctions} key). */
     public record Change(String entity, String kind, String item, int min, int max, float chance) {}
 
-    private static volatile Map<ResourceLocation, List<Change>> byEntity = Map.of();
+    private static volatile Map<Identifier, List<Change>> byEntity = Map.of();
 
     private ScriptEntityDrops() {}
 
     /** Replaces the changes (each script run sets them anew). */
     public static void set(List<Change> changes) {
-        Map<ResourceLocation, List<Change>> map = new HashMap<>();
+        Map<Identifier, List<Change>> map = new HashMap<>();
         for (Change c : changes) {
-            ResourceLocation id = ResourceLocation.tryParse(c.entity());
+            Identifier id = Identifier.tryParse(c.entity());
             if (id != null) map.computeIfAbsent(id, k -> new ArrayList<>()).add(c);
         }
         byEntity = Map.copyOf(map);
     }
 
     public static void onLivingDrops(LivingDropsEvent event) {
-        Map<ResourceLocation, List<Change>> map = byEntity;
+        Map<Identifier, List<Change>> map = byEntity;
         if (map.isEmpty()) return;
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide()) return;
@@ -85,7 +85,7 @@ public final class ScriptEntityDrops {
     }
 
     private static Item item(String id) {
-        ResourceLocation key = id == null ? null : ResourceLocation.tryParse(id);
+        Identifier key = id == null ? null : Identifier.tryParse(id);
         return key == null ? Items.AIR : BuiltInRegistries.ITEM.get(key);
     }
 }

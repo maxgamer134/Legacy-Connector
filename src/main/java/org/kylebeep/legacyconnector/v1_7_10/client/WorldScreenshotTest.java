@@ -16,9 +16,9 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -309,7 +309,7 @@ public final class WorldScreenshotTest {
             if (!type.isEmpty()) {
                 // "void": vanilla's flat preset "The Void" (air, a small stone platform at spawn), for block and mob checks with no terrain
                 boolean voidWorld = type.equals("void");
-                var wanted = ResourceLocation.parse(voidWorld ? "minecraft:flat" : type);
+                var wanted = Identifier.parse(voidWorld ? "minecraft:flat" : type);
                 boolean found = false;
                 var all = new ArrayList<>(state.getNormalPresetList());
                 all.addAll(state.getAltPresetList());
@@ -689,10 +689,10 @@ public final class WorldScreenshotTest {
         List<String> onlyBlocks = java.util.Arrays.asList(Flags.SHOT_BLOCKS.get("").split(","));
         if (onlyBlocks.size() == 1 && onlyBlocks.get(0).isEmpty()) onlyBlocks = List.of();
         List<String> mods = new ArrayList<>();
-        Map<String, List<ResourceLocation>> blocks = new LinkedHashMap<>();
+        Map<String, List<Identifier>> blocks = new LinkedHashMap<>();
         for (var e : inIdOrder(BuiltInRegistries.BLOCK)) {
             if (!(e.getValue() instanceof LegacyBlockAdapter a0) || a0.isFlattenedMember()) continue;
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             if (!modsProp.isEmpty() && !java.util.Arrays.asList(modsProp.split(",")).contains(id.getNamespace())) continue;
             if (!onlyBlocks.isEmpty() && !onlyBlocks.contains(id.toString())) continue;
             blocks.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>()).add(id);
@@ -703,9 +703,9 @@ public final class WorldScreenshotTest {
         skip.remove("");
         java.util.Set<String> skipBlocks = new java.util.HashSet<>(java.util.Arrays.asList(Flags.SHOT_SKIP_BLOCKS.get("").split(",")));
         if (!mods1201.isEmpty()) {
-            Map<String, List<ResourceLocation>> all = new LinkedHashMap<>();
+            Map<String, List<Identifier>> all = new LinkedHashMap<>();
             for (var e : inIdOrder(BuiltInRegistries.BLOCK)) {
-                ResourceLocation id = e.getKey().location();
+                Identifier id = e.getKey().location();
                 if (!mods1201.contains(id.getNamespace()) || e.getValue().defaultBlockState().isAir()) continue;
                 // a block without an item is technical (a mod's render or placeholder block, a fluid's block): only the mod's own code places it, with the
                 // data its block entity needs; set bare, a mod's render block crashed the server on its first update packet (a null list it fills on use)
@@ -722,7 +722,7 @@ public final class WorldScreenshotTest {
         // the held item (a pack's starting kit) covered part of every later shot: the hand is not drawn from here on
         add(run(mc -> mc.gameRenderer.setRenderHand(false)));
         for (var entry : blocks.entrySet()) {
-            List<ResourceLocation> ids = entry.getValue();
+            List<Identifier> ids = entry.getValue();
             for (int start = 0, part = 0; start < Math.min(ids.size(), perModBlocks); start += 12, part++) {
                 int from = start;
                 int to = Math.min(Math.min(ids.size(), perModBlocks), start + 12);
@@ -731,18 +731,18 @@ public final class WorldScreenshotTest {
             }
         }
         // items in the inventory
-        Map<String, List<ResourceLocation>> items = new LinkedHashMap<>();
+        Map<String, List<Identifier>> items = new LinkedHashMap<>();
         for (var item : ItemBridge.modItems()) {
             for (var modern : item.mcc$variants.values()) {
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+                Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                 if (!modsProp.isEmpty() && !java.util.Arrays.asList(modsProp.split(",")).contains(id.getNamespace())) continue;
                 items.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>()).add(id);
             }
         }
         if (!mods1201.isEmpty()) {
-            Map<String, List<ResourceLocation>> all = new LinkedHashMap<>();
+            Map<String, List<Identifier>> all = new LinkedHashMap<>();
             for (var e : inIdOrder(BuiltInRegistries.ITEM)) {
-                ResourceLocation id = e.getKey().location();
+                Identifier id = e.getKey().location();
                 if (!mods1201.contains(id.getNamespace()) || skip.contains(id.getNamespace()) || skip.contains(id.toString())) continue;
                 if (!modsProp.isEmpty() && !java.util.Arrays.asList(modsProp.split(",")).contains(id.getNamespace())) continue;
                 all.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>()).add(id);
@@ -751,10 +751,10 @@ public final class WorldScreenshotTest {
             LOG.info("Forge 1.20.1 mods with items to show: {} of {}", all.size(), mods1201.size());
         }
         for (var entry : items.entrySet()) {
-            List<ResourceLocation> ids = entry.getValue();
+            List<Identifier> ids = entry.getValue();
             int cap = Math.min(ids.size(), perModItems);
             for (int start = 0, part = 0; start < cap; start += CHEST_SLOTS, part++) {
-                List<ResourceLocation> chunk = ids.subList(start, Math.min(cap, start + CHEST_SLOTS));
+                List<Identifier> chunk = ids.subList(start, Math.min(cap, start + CHEST_SLOTS));
                 add(command("gamemode creative"), command("clear @s"), command("tp @s " + CHEST_X + ".0 " + CHEST_Y + " " + (CHEST_Z - 2) + ".0 0 30"), wait(20),
                         run(mc -> fillDoubleChest(mc, chunk)), wait(20), run(WorldScreenshotTest::openDoubleChest), wait(15),
                         shot("items_" + entry.getKey() + "_" + part), run(mc -> {
@@ -846,13 +846,13 @@ public final class WorldScreenshotTest {
     }
 
     /** Ids from a property; "namespace:all" stands for up to {@code perMod} of that mod's entries spread over its registry. */
-    private static <T> List<ResourceLocation> expand(Flags property, net.minecraft.core.Registry<T> registry, int perMod, boolean legacyBlocksOnly) {
-        List<ResourceLocation> out = new ArrayList<>();
+    private static <T> List<Identifier> expand(Flags property, net.minecraft.core.Registry<T> registry, int perMod, boolean legacyBlocksOnly) {
+        List<Identifier> out = new ArrayList<>();
         for (String part : property.get("").split(",")) {
             if (part.isEmpty()) continue;
             if (part.endsWith(":all")) {
                 String ns = part.substring(0, part.length() - 4);
-                List<ResourceLocation> all = new ArrayList<>();
+                List<Identifier> all = new ArrayList<>();
                 for (var e : inIdOrder(registry)) {
                     if (!e.getKey().location().getNamespace().equals(ns)) continue;
                     if (legacyBlocksOnly && !(e.getValue() instanceof LegacyBlockAdapter a0 && !a0.isFlattenedMember())) continue;
@@ -862,18 +862,18 @@ public final class WorldScreenshotTest {
                 for (int i = 0, n = 0; i < all.size() && n < perMod; i += step, n++) out.add(all.get(i));
                 LOG.info("Gallery entries of {}: {}", ns, all);
             } else {
-                ResourceLocation id = ResourceLocation.tryParse(part);
+                Identifier id = Identifier.tryParse(part);
                 if (id != null && registry.containsKey(id)) out.add(id);
             }
         }
         return out;
     }
 
-    private static List<ResourceLocation> idList(Flags property) {
-        List<ResourceLocation> out = new ArrayList<>();
+    private static List<Identifier> idList(Flags property) {
+        List<Identifier> out = new ArrayList<>();
         for (String part : property.get("").split(",")) {
             if (part.isEmpty()) continue;
-            ResourceLocation id = ResourceLocation.tryParse(part);
+            Identifier id = Identifier.tryParse(part);
             if (id != null) out.add(id);
         }
         return out;
@@ -884,9 +884,9 @@ public final class WorldScreenshotTest {
      * legacy items in the inventory beside JEI, and legacy entities beside vanilla ones. SHOW / SHOWITEMS / SHOWENT give the ids.
      */
     private static void queueGalleryScenario() {
-        List<ResourceLocation> blocks = expand(Flags.SHOT_BLOCKS, BuiltInRegistries.BLOCK, 4, true);
-        List<ResourceLocation> items = expand(Flags.SHOT_ITEMS, BuiltInRegistries.ITEM, 6, false);
-        List<ResourceLocation> entities = expand(Flags.SHOT_ENTITIES, BuiltInRegistries.ENTITY_TYPE, 8, false);
+        List<Identifier> blocks = expand(Flags.SHOT_BLOCKS, BuiltInRegistries.BLOCK, 4, true);
+        List<Identifier> items = expand(Flags.SHOT_ITEMS, BuiltInRegistries.ITEM, 6, false);
+        List<Identifier> entities = expand(Flags.SHOT_ENTITIES, BuiltInRegistries.ENTITY_TYPE, 8, false);
         String[] modern = {"minecraft:diamond_block", "minecraft:crafting_table", "minecraft:furnace", "minecraft:enchanting_table", "minecraft:bookshelf",
                 "minecraft:beacon", "minecraft:lantern", "minecraft:oak_log", "minecraft:copper_block", "minecraft:amethyst_block", "minecraft:target", "minecraft:honey_block"};
         int y = 150;
@@ -920,7 +920,7 @@ public final class WorldScreenshotTest {
         }
         if (!items.isEmpty()) {
             add(command("gamemode survival"), command("clear @s"));
-            for (ResourceLocation id : items) add(command("give @s " + id + " 1"));
+            for (Identifier id : items) add(command("give @s " + id + " 1"));
             add(hideGui(false), wait(20), run(mc -> mc.setScreen(new InventoryScreen(mc.player))), wait(30), shot("gallery_inventory"), run(mc -> mc.setScreen(null)));
         }
         if (!entities.isEmpty()) {
@@ -952,9 +952,9 @@ public final class WorldScreenshotTest {
         });
         String modsProp = Flags.SHOT_MODS.get("");
         int cap = intProp(Flags.SHOT_BLOCKS_PER_MOD, 24);
-        Map<String, List<ResourceLocation>> byMod = new LinkedHashMap<>();
+        Map<String, List<Identifier>> byMod = new LinkedHashMap<>();
         for (var e : inIdOrder(BuiltInRegistries.ENTITY_TYPE)) {
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             if (id.getNamespace().equals("minecraft")) continue;
             if (!modsProp.isEmpty() && !java.util.Arrays.asList(modsProp.split(",")).contains(id.getNamespace())) continue;
             var list = byMod.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>());
@@ -962,9 +962,9 @@ public final class WorldScreenshotTest {
         }
         add(waitForWorld(), wait(40), command("gamemode creative"), command("difficulty normal"), command("time set noon"), command("gamerule doMobSpawning false"), command("tp @s 0 200 0"), waitForTerrain(100));
         for (var entry : byMod.entrySet()) {
-            List<ResourceLocation> ids = entry.getValue();
+            List<Identifier> ids = entry.getValue();
             for (int start = 0, part = 0; start < ids.size(); start += 12, part++) {
-                List<ResourceLocation> batch = ids.subList(start, Math.min(ids.size(), start + 12));
+                List<Identifier> batch = ids.subList(start, Math.min(ids.size(), start + 12));
                 String name = "entities_" + entry.getKey() + "_" + part;
                 add(command("kill @e[type=!player]"), wait(10), run(mc -> {
                     var c = mc.player.connection;
@@ -1059,7 +1059,7 @@ public final class WorldScreenshotTest {
         List<Object[]> targets = new ArrayList<>();
         for (var e : inIdOrder(BuiltInRegistries.BLOCK)) {
             if (!(e.getValue() instanceof LegacyBlockAdapter adapter) || adapter.isFlattenedMember()) continue;
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             if (!modsProp.isEmpty() && !java.util.Arrays.asList(modsProp.split(",")).contains(id.getNamespace())) continue;
             var only = idList(Flags.SHOT_BLOCKS);
             if (!only.isEmpty() && !only.contains(id)) continue;
@@ -1080,7 +1080,7 @@ public final class WorldScreenshotTest {
         }
         add(waitForWorld(), wait(40), command("gamemode creative"), command("time set noon"), command("tp @s 0 150 0"), waitForTerrain(100));
         for (Object[] target : targets) {
-            ResourceLocation id = (ResourceLocation) target[0];
+            Identifier id = (Identifier) target[0];
             int meta = (Integer) target[1];
             String state = id + "[meta=" + meta + "]";
             add(run(mc -> {
@@ -1169,12 +1169,12 @@ public final class WorldScreenshotTest {
      * A double chest facing north at ({@code CHEST_X}, {@code CHEST_Y}, {@code CHEST_Z}) and the block east of it (facing north, the "left" half
      * connects east), filled with one of each item: the first 27 in the east half (type=right, the upper rows of the chest screen), the rest in the west half.
      */
-    private static void fillDoubleChest(Minecraft mc, List<ResourceLocation> ids) {
+    private static void fillDoubleChest(Minecraft mc, List<Identifier> ids) {
         LOG.info("Chest items: {}", ids);
         // the creative tab's stack of each item, as for the armor stands (a bare one of an item built from stack data shows nothing or a missing model)
         Map<net.minecraft.world.item.Item, net.minecraft.world.item.ItemStack> listed = tabStacks(mc);
         List<net.minecraft.world.item.ItemStack> stacks = new ArrayList<>();
-        for (ResourceLocation id : ids) {
+        for (Identifier id : ids) {
             var item = BuiltInRegistries.ITEM.get(id);
             stacks.add(listed.getOrDefault(item, new net.minecraft.world.item.ItemStack(item)));
         }
@@ -1392,14 +1392,14 @@ public final class WorldScreenshotTest {
         mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
     }
 
-    private static void buildShowcase(Minecraft mc, List<ResourceLocation> ids) {
+    private static void buildShowcase(Minecraft mc, List<Identifier> ids) {
         BlockPos base = mc.player.blockPosition();
         int x0 = base.getX() - 6;
         int y = 150;
         int z0 = base.getZ() + 8;
         var conn = mc.player.connection;
         LOG.info("Showcase blocks (rows of six, front row first): {}", ids);
-        for (ResourceLocation id : ids) {
+        for (Identifier id : ids) {
             try {
                 var b = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, id);
                 if (b instanceof LegacyBlockAdapter adapter && adapter.legacy() instanceof legacyconnector.v1_7_10.net.minecraft.block.Block lb) {

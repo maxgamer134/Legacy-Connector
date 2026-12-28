@@ -39,13 +39,13 @@ class SpawnGround1122Test {
 
     @Test
     void someKindsNeverAskedTheGround() {
-        assertTrue(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.monster.Zombie.class));
+        assertTrue(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.monster.zombie.Zombie.class));
         assertTrue(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.monster.Slime.class));
         assertTrue(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.monster.Guardian.class));
-        assertFalse(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.monster.ZombifiedPiglin.class));
+        assertFalse(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.monster.zombie.ZombifiedPiglin.class));
         assertFalse(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.monster.MagmaCube.class));
-        assertFalse(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.animal.Squid.class));
-        assertFalse(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.animal.Ocelot.class));
+        assertFalse(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.animal.squid.Squid.class));
+        assertFalse(ForgeEvents1122.asksTheGround(net.minecraft.world.entity.animal.feline.Ocelot.class));
     }
 
     /** Lying down asks what keeps the sleeper asleep: a hammock allows the day, and may refuse the night. */

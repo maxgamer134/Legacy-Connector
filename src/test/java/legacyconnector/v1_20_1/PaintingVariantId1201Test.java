@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.junit.jupiter.api.BeforeAll;
@@ -43,15 +43,15 @@ class PaintingVariantId1201Test {
         addEntries.setAccessible(true);
         addEntries.invoke(register, event);
 
-        PaintingVariant sunrise = registry.get(ResourceLocation.fromNamespaceAndPath("m", "sunrise"));
-        PaintingVariant pride = registry.get(ResourceLocation.fromNamespaceAndPath("m", "pride"));
-        assertEquals(ResourceLocation.fromNamespaceAndPath("m", "sunrise"), sunrise.assetId());
-        assertEquals(ResourceLocation.fromNamespaceAndPath("m", "pride"), pride.assetId());
+        PaintingVariant sunrise = registry.get(Identifier.fromNamespaceAndPath("m", "sunrise"));
+        PaintingVariant pride = registry.get(Identifier.fromNamespaceAndPath("m", "pride"));
+        assertEquals(Identifier.fromNamespaceAndPath("m", "sunrise"), sunrise.assetId());
+        assertEquals(Identifier.fromNamespaceAndPath("m", "pride"), pride.assetId());
         assertNotEquals(sunrise, pride);
     }
 
     @Test
     void aVariantMadeElsewhereKeepsThePlaceholder() {
-        assertEquals(ResourceLocation.withDefaultNamespace("kebab"), RoundCompat.newPaintingVariant(32, 16).assetId());
+        assertEquals(Identifier.withDefaultNamespace("kebab"), RoundCompat.newPaintingVariant(32, 16).assetId());
     }
 }

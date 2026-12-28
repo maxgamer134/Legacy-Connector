@@ -18,7 +18,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -59,12 +59,12 @@ public final class UnreadHosted {
 
     private UnreadHosted() {}
 
-    private static ResourceLocation hosted(CompoundTag tag, Predicate<String> isHosted) {
-        ResourceLocation id = ResourceLocation.tryParse(tag.getString("id"));
+    private static Identifier hosted(CompoundTag tag, Predicate<String> isHosted) {
+        Identifier id = Identifier.tryParse(tag.getString("id"));
         return id != null && isHosted.test(id.getNamespace()) ? id : null;
     }
 
-    private static void report(ResourceLocation id, String where) {
+    private static void report(Identifier id, String where) {
         LegacyProblems.record(LegacyProblems.Kind.NBT_FAILURE, id.getNamespace(), id + " " + where, "could not be loaded; its saved data is kept");
         LoggerFactory.getLogger("LegacyConnector/SavedData").warn("{} at {} could not be loaded (see above); its saved data is kept as it is", id, where);
     }
@@ -128,7 +128,7 @@ public final class UnreadHosted {
     }
 
     private static BlockEntity fresh(BlockPos pos, BlockState state, CompoundTag tag, Predicate<String> isHosted) {
-        ResourceLocation id = hosted(tag, isHosted);
+        Identifier id = hosted(tag, isHosted);
         if (id == null) return null;
         var type = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(id).orElse(null);
         if (type == null || !type.isValid(state)) return null;
@@ -146,7 +146,7 @@ public final class UnreadHosted {
         BlockEntity fresh = fresh(pos, state, tag, isHosted);
         if (!(fresh instanceof Holder)) return null;
         ((Holder) fresh).legacyconnector$keep(tag.copy(), null);
-        report(ResourceLocation.parse(tag.getString("id")), pos.toShortString());
+        report(Identifier.parse(tag.getString("id")), pos.toShortString());
         return fresh;
     }
 
@@ -239,7 +239,7 @@ public final class UnreadHosted {
                 return loaded;
             }
         }
-        ResourceLocation id = hosted(tag, isHosted);
+        Identifier id = hosted(tag, isHosted);
         if (id == null || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id)) return loaded;
         Entity marker = EntityType.MARKER.create(level);
         if (marker == null) return loaded;

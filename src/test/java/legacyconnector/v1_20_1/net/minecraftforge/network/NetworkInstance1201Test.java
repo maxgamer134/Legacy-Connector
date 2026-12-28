@@ -8,7 +8,7 @@ import java.lang.reflect.Method;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import legacyconnector.v1_20_1.net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
  * (Pixelmon 9: its channel stayed null, so its packet registration threw and the rest of its setup, its config included, never ran).
  */
 class NetworkInstance1201Test {
-    private static NetworkInstance create(ResourceLocation id) throws ReflectiveOperationException {
-        Method m = NetworkRegistry.class.getDeclaredMethod("createInstance", ResourceLocation.class, Supplier.class, Predicate.class, Predicate.class);
+    private static NetworkInstance create(Identifier id) throws ReflectiveOperationException {
+        Method m = NetworkRegistry.class.getDeclaredMethod("createInstance", Identifier.class, Supplier.class, Predicate.class, Predicate.class);
         m.setAccessible(true);
         Supplier<String> version = () -> "9";
         Predicate<String> any = v -> true;
@@ -26,7 +26,7 @@ class NetworkInstance1201Test {
 
     @Test
     void aReflectiveCreateInstanceGivesAnInstanceWithARawChannel() throws ReflectiveOperationException {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "own_copy");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "own_copy");
         NetworkInstance instance = create(id);
         assertEquals(id, instance.getChannelName());
         assertEquals("9", instance.networkProtocolVersion().get());
@@ -38,7 +38,7 @@ class NetworkInstance1201Test {
 
     @Test
     void aNameASimpleChannelCarriesGetsNoSecondTransport() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "taken");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "taken");
         new SimpleChannel(id, () -> "1", v -> true, v -> true);
         NetworkInstance instance = new NetworkInstance(id, () -> "1", v -> true, v -> true);
         assertNull(instance.raw());

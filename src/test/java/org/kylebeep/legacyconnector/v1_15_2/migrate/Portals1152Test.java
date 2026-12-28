@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import net.minecraft.BlockUtil;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.pattern.BlockPattern;

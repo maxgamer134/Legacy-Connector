@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.core.entity;
 
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.phys.Vec3;
 
 /**

@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.Screen;
@@ -94,13 +94,13 @@ public final class OriginalInventoryScreenB173 {
         var value=ACTIVE.get(screen);return value==null||value.failed?null:value.gui;
     }
     public static boolean usingOriginal(Screen screen){return active(screen);}
-    public static boolean renderOriginal(InventoryScreen screen,GuiGraphics graphics,float partial,int mouseX,int mouseY){return render(screen,graphics,partial,mouseX,mouseY);}
+    public static boolean renderOriginal(InventoryScreen screen,GuiGraphicsExtractor graphics,float partial,int mouseX,int mouseY){return render(screen,graphics,partial,mouseX,mouseY);}
     public static boolean containsModernControl(Screen screen,double x,double y){return screen instanceof InventoryScreen inventory&&controlsContain(inventory,x,y);}
     public static void clear(Screen screen){var value=ACTIVE.remove(screen);if(value!=null)value.restore();}
     public static void clearAll(){for(var value:ACTIVE.values())value.restore();ACTIVE.clear();}
     public static void prepare(Screen screen){var value=ACTIVE.get(screen);if(value!=null)value.prepare();}
     public static boolean hideLabels(InventoryScreen screen){var value=ACTIVE.get(screen);return value!=null&&!value.failed&&value.rendered;}
-    public static boolean render(InventoryScreen screen,GuiGraphics graphics,float partial,int mouseX,int mouseY){
+    public static boolean render(InventoryScreen screen,GuiGraphicsExtractor graphics,float partial,int mouseX,int mouseY){
         var value=ACTIVE.get(screen);return value!=null&&value.draw(graphics,partial,mouseX,mouseY);
     }
     public static boolean controlsContain(InventoryScreen screen,double x,double y){
@@ -223,7 +223,7 @@ public final class OriginalInventoryScreenB173 {
         releaseMask&=~(1<<button);return captured;
     }
     private void cancelDrag(){drag=null;}
-    private boolean draw(GuiGraphics g,float partial,int mouseX,int mouseY){
+    private boolean draw(GuiGraphicsExtractor g,float partial,int mouseX,int mouseY){
         InventoryScreen screen=owner.get();if(screen==null||failed)return false;
         if(screen.width<379&&screen.getRecipeBookComponent().isVisible())return false;
         prepare();if(failed)return false;
@@ -233,7 +233,7 @@ public final class OriginalInventoryScreenB173 {
         gui.width=screen.width;gui.height=screen.height;legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$set$world(minecraft,view.world);
         legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$set$player(minecraft,view);
         // A separate pose stack contains even an original renderer that fails before balancing GL push/pop.
-        GuiGraphics originalGraphics=new GuiGraphics(Minecraft.getInstance(),g.bufferSource());
+        GuiGraphicsExtractor originalGraphics=new GuiGraphicsExtractor(Minecraft.getInstance(),g.bufferSource());
         originalGraphics.pose().last().pose().set(g.pose().last().pose());
         originalGraphics.pose().last().normal().set(g.pose().last().normal());
         g.flush();g.enableScissor(screen.getGuiLeft(),screen.getGuiTop(),screen.getGuiLeft()+screen.getXSize(),screen.getGuiTop()+screen.getYSize());

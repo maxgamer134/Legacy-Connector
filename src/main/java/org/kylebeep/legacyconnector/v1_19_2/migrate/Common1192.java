@@ -22,7 +22,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -260,8 +260,8 @@ public final class Common1192 {
     }
 
     /** {@code StructureTemplatePool.getFallback()}: the fallback pool's id (a holder since 1.19.3); {@code minecraft:empty} for an unregistered one. */
-    public static ResourceLocation poolFallback(StructureTemplatePool pool) {
-        return pool.getFallback().unwrapKey().map(ResourceKey::location).orElse(ResourceLocation.withDefaultNamespace("empty"));
+    public static Identifier poolFallback(StructureTemplatePool pool) {
+        return pool.getFallback().unwrapKey().map(ResourceKey::location).orElse(Identifier.withDefaultNamespace("empty"));
     }
 
     /**

@@ -5,7 +5,7 @@ import legacyconnector.v1_7_10.net.minecraft.block.BlockRailBase;
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;

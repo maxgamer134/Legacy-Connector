@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 1.20.1's event for attaching capability providers to block entities, entities, stacks and levels. The runtime fires it once per object
@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class AttachCapabilitiesEvent<T> extends legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.GenericEvent<T> {
     private final T object;
-    private final Map<ResourceLocation, ICapabilityProvider> caps = new LinkedHashMap<>();
+    private final Map<Identifier, ICapabilityProvider> caps = new LinkedHashMap<>();
 
     public AttachCapabilitiesEvent(T object) {
         this.object = object;
@@ -36,12 +36,12 @@ public class AttachCapabilitiesEvent<T> extends legacyconnector.v1_20_1.net.mine
         return object;
     }
 
-    public void addCapability(ResourceLocation key, ICapabilityProvider cap) {
+    public void addCapability(Identifier key, ICapabilityProvider cap) {
         if (caps.containsKey(key)) throw new IllegalStateException("Duplicate Capability Key: " + key + " " + cap);
         caps.put(key, legacyconnector.v1_20_1.Caps1201.asProvider(cap));
     }
 
-    public Map<ResourceLocation, ICapabilityProvider> getCapabilities() {
+    public Map<Identifier, ICapabilityProvider> getCapabilities() {
         return Collections.unmodifiableMap(caps);
     }
 

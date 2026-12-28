@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
  * {@code EntityRenderDispatcher.playerRenderers} as a mixin of 1.17 to 1.20.1 shadows it: keyed by the skin model's name ("default", "slim"), where 1.21.1

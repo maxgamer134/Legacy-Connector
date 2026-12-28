@@ -14,7 +14,7 @@ public final class GameHookHudB173 {
         var options=new legacyconnector.vb1_7_3.net.minecraft.client.option.GameOptions();options.guiScale=context.scale();
         var scaler=new ScreenScaler(options,context.width(),context.height());
         try(var renderer=RendererContextB173.open(path->MobTexturesB173.resolve(null,path.replace("%blur%","").replace("%clamp%","")),(draw,texture)->{},new RendererContextB173.Extras(){
-            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f matrix,net.minecraft.resources.ResourceLocation texture,RendererContextB173.Style style){
+            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f matrix,net.minecraft.resources.Identifier texture,RendererContextB173.Style style){
                 if(vertices.size()!=4)return;var command=capture.op("quad");if(command==null)return;
                 var points=new ListTag();for(var vertex:vertices){var point=new CompoundTag();point.putDouble("x",vertex.x());point.putDouble("y",vertex.y());point.putDouble("z",vertex.z());point.putDouble("u",vertex.u());point.putDouble("v",vertex.v());point.putInt("color",vertex.argb());points.add(point);}
                 command.put("vertices",points);putMatrix(command,"matrix",matrix);command.putString("texture",texture.toString());command.putInt("color",RendererContextB173.argb());command.put("style",style(style));

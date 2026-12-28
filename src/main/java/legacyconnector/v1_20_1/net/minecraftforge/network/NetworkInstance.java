@@ -2,7 +2,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.network;
 
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge's per-channel record behind a {@code SimpleChannel}. Mods reach it through {@code NetworkRegistry.findTarget} (GeckoLib 3 reuses an existing
@@ -11,12 +11,12 @@ import net.minecraft.resources.ResourceLocation;
  * channel's raw packets, as Forge's did: they go to an {@link legacyconnector.v1_20_1.net.minecraftforge.network.event.EventNetworkChannel} of the name.
  */
 public class NetworkInstance {
-    private final ResourceLocation channelName;
+    private final Identifier channelName;
     private final Supplier<String> networkProtocolVersion;
     private final Predicate<String> clientAcceptedVersions;
     private final Predicate<String> serverAcceptedVersions;
 
-    public NetworkInstance(ResourceLocation channelName, Supplier<String> networkProtocolVersion, Predicate<String> clientAcceptedVersions,
+    public NetworkInstance(Identifier channelName, Supplier<String> networkProtocolVersion, Predicate<String> clientAcceptedVersions,
             Predicate<String> serverAcceptedVersions) {
         this.channelName = channelName;
         this.networkProtocolVersion = networkProtocolVersion;
@@ -68,7 +68,7 @@ public class NetworkInstance {
         return net.neoforged.neoforge.network.registration.NetworkRegistry.hasChannel(manager, null, ChannelIds.payloadId(channelName));
     }
 
-    public ResourceLocation getChannelName() {
+    public Identifier getChannelName() {
         return channelName;
     }
 

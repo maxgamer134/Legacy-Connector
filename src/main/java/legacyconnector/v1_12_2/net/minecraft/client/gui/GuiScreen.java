@@ -299,7 +299,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         var gui = RenderContext.gui();
         if (gui == null) return;
         gui.setColor(0.25F, 0.25F, 0.25F, 1.0F);
-        gui.blit(net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/block/dirt.png"), 0, 0, 0.0F, (float) tint, width, height, 32, 32);
+        gui.blit(net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/dirt.png"), 0, 0, 0.0F, (float) tint, width, height, 32, 32);
         gui.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
@@ -316,7 +316,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         if (id != 31102009) return;
         java.net.URI link = clickedLinkURI;
         clickedLinkURI = null;
-        if (result && link != null) net.minecraft.Util.getPlatform().openUri(link);
+        if (result && link != null) net.minecraft.util.Util.getPlatform().openUri(link);
         legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(this);
     }
 

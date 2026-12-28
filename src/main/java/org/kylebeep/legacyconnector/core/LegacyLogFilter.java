@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.core;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Filter;
 import org.apache.logging.log4j.core.LogEvent;
@@ -54,7 +54,7 @@ public final class LegacyLogFilter extends AbstractFilter {
         if (!text.startsWith(FAILED)) return Filter.Result.NEUTRAL;
         int end = text.indexOf('}', FAILED.length());
         if (end < 0) return Filter.Result.NEUTRAL;
-        ResourceLocation id = ResourceLocation.tryParse(text.substring(FAILED.length(), end));
+        Identifier id = Identifier.tryParse(text.substring(FAILED.length(), end));
         if (id == null) return Filter.Result.NEUTRAL;
         var block = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, id);
         return block instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost

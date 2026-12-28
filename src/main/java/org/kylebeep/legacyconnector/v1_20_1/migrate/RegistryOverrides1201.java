@@ -10,7 +10,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -66,7 +66,7 @@ public final class RegistryOverrides1201 {
      * the replacement has no holder of its own.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static boolean take(MappedRegistry registry, ResourceLocation id, Object value) {
+    public static boolean take(MappedRegistry registry, Identifier id, Object value) {
         if (!org.kylebeep.legacyconnector.core.LegacyConfig.registryOverrides() || registry.frozen || registry.key().equals(Registries.TRIGGER_TYPE)) return false;
         ResourceKey key = ResourceKey.create(registry.key(), id);
         try {
@@ -179,7 +179,7 @@ public final class RegistryOverrides1201 {
         });
         if (value instanceof BlockItem blockItem) {
             for (Block b : freed) {
-                ResourceLocation name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b);
+                Identifier name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b);
                 if (name != null && name.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(blockItem.getBlock()))) map.put(b, blockItem);
             }
         }

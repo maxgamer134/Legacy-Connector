@@ -20,7 +20,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -80,15 +80,15 @@ public final class MissingEggs1201 {
         Set<EntityType<?>> known = eggTypes();
         Map<String, Set<String>> itemPaths = new HashMap<>();
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            ResourceLocation id = entry.getKey().location();
+            Identifier id = entry.getKey().location();
             if (isEgg(id.getPath(), entry.getValue() instanceof SpawnEggItem)) itemPaths.computeIfAbsent(id.getNamespace(), k -> new HashSet<>()).add(id.getPath());
         }
         Map<String, Leftovers> leftovers = new HashMap<>();
         wanted.sort(Comparator.comparing(BuiltInRegistries.ENTITY_TYPE::getKey)); // the same order in every game
         for (EntityType<?> type : wanted) {
-            ResourceLocation mob = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            Identifier mob = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (known.contains(type) || eggOf(mob.getPath(), itemPaths.getOrDefault(mob.getNamespace(), Set.of())) != null) continue;
-            ResourceLocation id = mob.withSuffix("_spawn_egg");
+            Identifier id = mob.withSuffix("_spawn_egg");
             if (BuiltInRegistries.ITEM.containsKey(id)) continue;
             Leftovers own = leftovers.computeIfAbsent(mob.getNamespace(), Leftovers::of);
             Egg egg = new Egg(type, id, eggOf(mob.getPath(), own.names), eggOf(mob.getPath(), own.models.keySet()), own);
@@ -214,7 +214,7 @@ public final class MissingEggs1201 {
 
     private static final class Egg extends DeferredSpawnEggItem {
         private final EntityType<?> type;
-        private final ResourceLocation id;
+        private final Identifier id;
         /** The file name of the mod's own model for the egg, or null. */
         private final String model;
         private final String nameKey;
@@ -222,7 +222,7 @@ public final class MissingEggs1201 {
         private final int[] colors;
 
         @SuppressWarnings("unchecked")
-        Egg(EntityType<?> type, ResourceLocation id, String name, String model, Leftovers own) {
+        Egg(EntityType<?> type, Identifier id, String name, String model, Leftovers own) {
             super(() -> (EntityType<? extends Mob>) type, 0, 0, HostProperties.item());
             this.type = type;
             this.id = id;
@@ -232,7 +232,7 @@ public final class MissingEggs1201 {
             // a picture of the mod's own is drawn as it is
             this.colors = model != null && !own.models.get(model) ? new int[] {0xFFFFFF, 0xFFFFFF}
                     : org.kylebeep.legacyconnector.v1_7_10.entity.LegacySpawnEggs.madeColors(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
-            if (nameKey == null) org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.computed(net.minecraft.Util.makeDescriptionId("item", id), () -> madeName().getString());
+            if (nameKey == null) org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.computed(net.minecraft.util.Util.makeDescriptionId("item", id), () -> madeName().getString());
         }
 
         @Override

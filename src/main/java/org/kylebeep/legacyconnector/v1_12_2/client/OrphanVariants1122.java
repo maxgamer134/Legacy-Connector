@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Models of blockstate files no block owns. In 1.12 a mod could ask for {@code new ModelResourceLocation("botania:jadedamaranthus", "normal")}
@@ -50,7 +50,7 @@ public final class OrphanVariants1122 {
             if (variant == null) return null;
             String model = string(variant, "model");
             if (model == null) return null;
-            ResourceLocation parent = parentOf(ns, model);
+            Identifier parent = parentOf(ns, model);
             if (parent == null) return null;
             JsonObject json = new JsonObject();
             json.addProperty("parent", parent.toString());
@@ -239,7 +239,7 @@ public final class OrphanVariants1122 {
             if (variant == null) return null;
             String model = string(variant, "model");
             if (model == null) return null;
-            ResourceLocation parent = parentOf(ns, model);
+            Identifier parent = parentOf(ns, model);
             if (parent == null) return null;
             Map<String, String> merged = new java.util.LinkedHashMap<>();
             if (variant.has("textures") && variant.get("textures").isJsonObject()) {
@@ -259,7 +259,7 @@ public final class OrphanVariants1122 {
     }
 
     /** The display views of the variant's Forge {@code "transform"} on a model, as a model file's {@code "display"}; null when it has none. */
-    static JsonObject display(ResourceLocation parent, JsonObject variant) {
+    static JsonObject display(Identifier parent, JsonObject variant) {
         if (!variant.has("transform")) return null;
         JsonObject model = new JsonObject();
         model.addProperty("parent", parent.toString());
@@ -268,15 +268,15 @@ public final class OrphanVariants1122 {
     }
 
     /** The modern model location of a legacy variant's model name, or null for the ones code draws. */
-    private static ResourceLocation parentOf(String ns, String model) {
-        if (model.equals("builtin/generated") || model.equals("minecraft:builtin/generated") || model.equals("item/generated")) return ResourceLocation.withDefaultNamespace("item/generated");
+    private static Identifier parentOf(String ns, String model) {
+        if (model.equals("builtin/generated") || model.equals("minecraft:builtin/generated") || model.equals("item/generated")) return Identifier.withDefaultNamespace("item/generated");
         if (model.contains("builtin/")) return null;
         int colon = model.indexOf(':');
         String modelNs = colon < 0 ? ns : org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(model.substring(0, colon));
         String name = colon < 0 ? model : model.substring(colon + 1);
         var resources = Minecraft.getInstance().getResourceManager();
         for (String candidate : new String[] {"block/" + name, name, "item/" + name}) {
-            var id = ResourceLocation.fromNamespaceAndPath(modelNs, candidate);
+            var id = Identifier.fromNamespaceAndPath(modelNs, candidate);
             if (resources.getResource(id.withPrefix("models/").withSuffix(".json")).isPresent()) return id;
         }
         return null;

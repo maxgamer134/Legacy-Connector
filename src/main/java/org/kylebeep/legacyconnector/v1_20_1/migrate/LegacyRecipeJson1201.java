@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The recipe JSON a legacy (1.16.5-1.20.1) mod's hook on {@code RecipeManager.apply} reads and edits, in its own version's shape.
@@ -34,15 +34,15 @@ public final class LegacyRecipeJson1201 {
     private static final boolean ENABLED = !"false".equals(org.kylebeep.legacyconnector.core.flags.Flags.LEGACY_RECIPE_VIEW.get());
 
     /** The recipes in the legacy shape, with the real map and what each entry looked like when the hook got it. */
-    public static final class View extends HashMap<ResourceLocation, JsonElement> {
-        private final Map<ResourceLocation, JsonElement> real;
-        private final Map<ResourceLocation, Long> before = new HashMap<>();
+    public static final class View extends HashMap<Identifier, JsonElement> {
+        private final Map<Identifier, JsonElement> real;
+        private final Map<Identifier, Long> before = new HashMap<>();
         private boolean committed;
 
-        View(Map<ResourceLocation, JsonElement> real, boolean legacyTags) {
+        View(Map<Identifier, JsonElement> real, boolean legacyTags) {
             super(Math.max(16, real.size() * 4 / 3 + 1));
             this.real = real;
-            for (Map.Entry<ResourceLocation, JsonElement> e : real.entrySet()) {
+            for (Map.Entry<Identifier, JsonElement> e : real.entrySet()) {
                 JsonElement legacy = toLegacy(e.getValue(), null, legacyTags);
                 put(e.getKey(), legacy);
                 before.put(e.getKey(), fingerprint(legacy));
@@ -54,7 +54,7 @@ public final class LegacyRecipeJson1201 {
             if (committed) return;
             committed = true;
             real.keySet().removeIf(id -> !containsKey(id));
-            for (Map.Entry<ResourceLocation, JsonElement> e : entrySet()) {
+            for (Map.Entry<Identifier, JsonElement> e : entrySet()) {
                 Long was = before.get(e.getKey());
                 if (was != null && was == fingerprint(e.getValue())) continue;
                 settle(e.getValue(), real.get(e.getKey()), null);
@@ -64,7 +64,7 @@ public final class LegacyRecipeJson1201 {
     }
 
     /** Called on entry of a legacy recipe hook with its recipe map: the map it works on from there. */
-    public static Map<ResourceLocation, JsonElement> enter(Map<ResourceLocation, JsonElement> recipes) {
+    public static Map<Identifier, JsonElement> enter(Map<Identifier, JsonElement> recipes) {
         return enter(recipes, null);
     }
 
@@ -87,7 +87,7 @@ public final class LegacyRecipeJson1201 {
     }
 
     /** {@link #enter(Map)} for a hook in class {@code owner} (internal name; the loader passes it). */
-    public static Map<ResourceLocation, JsonElement> enter(Map<ResourceLocation, JsonElement> recipes, String owner) {
+    public static Map<Identifier, JsonElement> enter(Map<Identifier, JsonElement> recipes, String owner) {
         if (recipes == null || recipes instanceof View || !ENABLED) return recipes;
         try {
             return new View(recipes, legacyTags(owner));
@@ -248,7 +248,7 @@ public final class LegacyRecipeJson1201 {
     }
 
     /** An entry the hook added or changed, converted the way the loader converts a legacy jar's recipe file. */
-    static JsonElement toModern(ResourceLocation id, JsonElement legacy) {
+    static JsonElement toModern(Identifier id, JsonElement legacy) {
         lookUp();
         if (convert == null || legacy == null) return legacy;
         String path = "data/" + id.getNamespace() + "/recipes/" + id.getPath() + ".json";

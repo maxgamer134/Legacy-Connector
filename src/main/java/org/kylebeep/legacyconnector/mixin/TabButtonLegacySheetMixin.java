@@ -2,9 +2,9 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.TabButton;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.TabButtonCompat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(TabButton.class)
 abstract class TabButtonLegacySheetMixin {
     @WrapOperation(method = "renderWidget", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"))
-    private void legacyconnector$legacySheet(GuiGraphics g, ResourceLocation sprite, int x, int y, int width, int height, Operation<Void> original) {
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/Identifier;IIII)V"))
+    private void legacyconnector$legacySheet(GuiGraphicsExtractor g, Identifier sprite, int x, int y, int width, int height, Operation<Void> original) {
         if (!TabButtonCompat.drawLegacy((TabButton) (Object) this, g, x, y, width, height)) original.call(g, sprite, x, y, width, height);
     }
 }

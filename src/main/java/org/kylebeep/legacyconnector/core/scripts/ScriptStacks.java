@@ -22,7 +22,7 @@ import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -187,7 +187,7 @@ public final class ScriptStacks {
         }
         if (out == null || out.isEmpty() || out.is(Items.BARRIER)) {
             String id = ItemLookup.modernId(name, meta, version);
-            ResourceLocation key = id == null ? null : ResourceLocation.tryParse(id);
+            Identifier key = id == null ? null : Identifier.tryParse(id);
             Item item = key == null ? Items.AIR : BuiltInRegistries.ITEM.get(key);
             if (item == Items.AIR) return null;
             out = new ItemStack(item);
@@ -256,7 +256,7 @@ public final class ScriptStacks {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag e = list.getCompound(i);
             String name = e.contains("id", Tag.TAG_STRING) ? e.getString("id") : VANILLA_ENCHANTMENTS.get((int) e.getShort("id"));
-            ResourceLocation id = name == null ? null : ResourceLocation.tryParse(name.indexOf(':') < 0 ? "minecraft:" + name : name);
+            Identifier id = name == null ? null : Identifier.tryParse(name.indexOf(':') < 0 ? "minecraft:" + name : name);
             var holder = id == null ? java.util.Optional.<net.minecraft.core.Holder.Reference<net.minecraft.world.item.enchantment.Enchantment>>empty()
                     : registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id));
             if (holder.isEmpty()) return;
@@ -291,7 +291,7 @@ public final class ScriptStacks {
         CompoundTag data = null;
         for (var entry : stack.getComponentsPatch().entrySet()) {
             DataComponentType<?> type = entry.getKey();
-            ResourceLocation typeId = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
+            Identifier typeId = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
             if (typeId == null) continue;
             if (entry.getValue().isEmpty()) {
                 result.add("!" + typeId, new JsonObject());
@@ -367,7 +367,7 @@ public final class ScriptStacks {
             f = null;
         }
         if (f == null || f == Fluids.EMPTY) {
-            ResourceLocation id = ResourceLocation.tryParse(liquid.indexOf(':') < 0 ? "minecraft:" + liquid.toLowerCase(Locale.ROOT) : liquid);
+            Identifier id = Identifier.tryParse(liquid.indexOf(':') < 0 ? "minecraft:" + liquid.toLowerCase(Locale.ROOT) : liquid);
             if (id != null && BuiltInRegistries.FLUID.containsKey(id)) f = BuiltInRegistries.FLUID.get(id);
         }
         if (f == null || f == Fluids.EMPTY) return null;

@@ -7,7 +7,7 @@ import java.util.UUID;
 /**
  * Game profile (de)serialisation in the 1.7.10 layout: {@code Name} and {@code Id} strings and the {@code Properties}
  * (skin textures). 1.7.10 profiles could miss either the id or the name; authlib 6 rejects null for both, so a missing id
- * becomes {@link net.minecraft.Util#NIL_UUID} and a missing name the empty string, as modern resolvable profiles do, and
+ * becomes {@link net.minecraft.util.Util#NIL_UUID} and a missing name the empty string, as modern resolvable profiles do, and
  * neither is written back.
  */
 public class NBTUtil {
@@ -23,7 +23,7 @@ public class NBTUtil {
         }
         GameProfile profile;
         try {
-            profile = new GameProfile(uuid != null ? uuid : net.minecraft.Util.NIL_UUID, name != null ? name : "");
+            profile = new GameProfile(uuid != null ? uuid : net.minecraft.util.Util.NIL_UUID, name != null ? name : "");
         } catch (RuntimeException e) {
             return null;
         }
@@ -45,7 +45,7 @@ public class NBTUtil {
     public static void writeGameProfileToNBT(NBTTagCompound tag, GameProfile profile) {
         if (profile == null) return;
         if (profile.getName() != null && !profile.getName().isEmpty()) tag.setString("Name", profile.getName());
-        if (profile.getId() != null && !net.minecraft.Util.NIL_UUID.equals(profile.getId())) tag.setString("Id", profile.getId().toString());
+        if (profile.getId() != null && !net.minecraft.util.Util.NIL_UUID.equals(profile.getId())) tag.setString("Id", profile.getId().toString());
         if (!profile.getProperties().isEmpty()) {
             NBTTagCompound properties = new NBTTagCompound();
             for (String key : profile.getProperties().keySet()) {

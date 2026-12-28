@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.IOException;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 /**
@@ -21,7 +21,7 @@ public final class CoreShaders1165 {
         positionTexLightmapColor = null; // a resource reload closes the previous program
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                    ResourceLocation.fromNamespaceAndPath("legacyconnector", "position_tex_lightmap_color"), DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR),
+                    Identifier.fromNamespaceAndPath("legacyconnector", "position_tex_lightmap_color"), DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR),
                     loaded -> positionTexLightmapColor = loaded);
         } catch (IOException | RuntimeException error) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("Could not load the position_tex_lightmap_color shader", error);

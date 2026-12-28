@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.trading.MerchantOffers;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ClientOffers1201;
 import org.spongepowered.asm.mixin.Mixin;

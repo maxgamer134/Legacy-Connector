@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ProblemReporter;
@@ -74,8 +74,8 @@ public final class Loot1165 {
         };
     }
 
-    public static ValidationContext validationContext(LootContextParamSet params, Function<ResourceLocation, LootItemCondition> conditions,
-            Function<ResourceLocation, LootTable> tables) {
+    public static ValidationContext validationContext(LootContextParamSet params, Function<Identifier, LootItemCondition> conditions,
+            Function<Identifier, LootTable> tables) {
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         ProblemReporter.Collector problems = new ProblemReporter.Collector();
         return server == null ? new ValidationContext(problems, params) : new ValidationContext(problems, params, server.reloadableRegistries().lookup());

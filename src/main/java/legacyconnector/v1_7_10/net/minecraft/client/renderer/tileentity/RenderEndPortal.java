@@ -5,7 +5,7 @@ import java.util.Random;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityEndPortal;
 import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import org.kylebeep.legacyconnector.core.client.PortalFaces;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;

@@ -55,7 +55,7 @@ class Chat1192Test {
         assertTrue(message.isSystem());
         assertEquals("Saved the game", message.signedContent());
         assertEquals(line, message.decoratedContent());
-        assertEquals(net.minecraft.Util.NIL_UUID, LegacyMessageSigner1192.of(message).profileId());
+        assertEquals(net.minecraft.util.Util.NIL_UUID, LegacyMessageSigner1192.of(message).profileId());
     }
 
     @Test

@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.world.item.Items;
@@ -36,13 +36,13 @@ class OptionalTagDefaults1165Test {
         OptionalTagDefaults1165.clear();
     }
 
-    private static final ResourceLocation TAG = ResourceLocation.parse("mymod:fuels");
+    private static final Identifier TAG = Identifier.parse("mymod:fuels");
 
     @Test
     void anUndefinedOptionalTagTakesItsDefaults() {
         Supplier<Object> stick = () -> Items.STICK;
         OptionalTagDefaults1165.add(Registries.ITEM, TAG, Set.of(stick));
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> loaded = new HashMap<>();
+        Map<Identifier, List<TagLoader.EntryWithSource>> loaded = new HashMap<>();
         OptionalTagDefaults1165.addMissing(Registries.tagsDirPath(Registries.ITEM), loaded, ArrayList::new);
         List<TagLoader.EntryWithSource> entries = loaded.get(TAG);
         assertEquals(1, entries.size());
@@ -53,7 +53,7 @@ class OptionalTagDefaults1165Test {
     @Test
     void aTagTheDataDefinesKeepsTheData() {
         OptionalTagDefaults1165.add(Registries.ITEM, TAG, Set.of((Supplier<Object>) () -> Items.STICK));
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> loaded = new HashMap<>();
+        Map<Identifier, List<TagLoader.EntryWithSource>> loaded = new HashMap<>();
         loaded.put(TAG, new ArrayList<>());
         OptionalTagDefaults1165.addMissing(Registries.tagsDirPath(Registries.ITEM), loaded, ArrayList::new);
         assertTrue(loaded.get(TAG).isEmpty(), "an empty data tag stays empty");
@@ -62,7 +62,7 @@ class OptionalTagDefaults1165Test {
     @Test
     void otherRegistriesAreUntouched() {
         OptionalTagDefaults1165.add(Registries.ITEM, TAG, Set.of((Supplier<Object>) () -> Items.STICK));
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> loaded = new HashMap<>();
+        Map<Identifier, List<TagLoader.EntryWithSource>> loaded = new HashMap<>();
         OptionalTagDefaults1165.addMissing(Registries.tagsDirPath(Registries.BLOCK), loaded, ArrayList::new);
         assertTrue(loaded.isEmpty());
     }

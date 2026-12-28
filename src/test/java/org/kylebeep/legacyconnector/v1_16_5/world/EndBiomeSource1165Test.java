@@ -14,7 +14,7 @@ import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
@@ -27,7 +27,7 @@ import org.kylebeep.legacyconnector.v1_18_2.world.BiomeCategory1182;
 
 /** The end's biome source in 1.16's shape, which mods' mixins move to. */
 class EndBiomeSource1165Test {
-    private static final ResourceLocation POISE = ResourceLocation.fromNamespaceAndPath("test", "poise_forest"), FOREST = ResourceLocation.fromNamespaceAndPath("test", "forest");
+    private static final Identifier POISE = Identifier.fromNamespaceAndPath("test", "poise_forest"), FOREST = Identifier.fromNamespaceAndPath("test", "forest");
 
     @BeforeAll
     static void bootstrap() {

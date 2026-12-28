@@ -18,7 +18,7 @@ public final class ClientMisc1192 {
         static {
             java.lang.invoke.MethodHandle h = null;
             try {
-                var c = net.neoforged.neoforge.client.model.DynamicFluidContainerModel.class.getDeclaredConstructor(
+                var c = net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel.class.getDeclaredConstructor(
                         net.minecraft.world.level.material.Fluid.class, boolean.class, boolean.class, boolean.class);
                 c.setAccessible(true);
                 h = java.lang.invoke.MethodHandles.lookup().unreflectConstructor(c);
@@ -34,12 +34,12 @@ public final class ClientMisc1192 {
      * builds one), private in NeoForge 21.1 with the same parameters. The model's own loader builds it from JSON only, so the constructor is called
      * reflectively; an IllegalAccessError here failed the whole first resource reload.
      */
-    public static net.neoforged.neoforge.client.model.DynamicFluidContainerModel newDynamicFluidContainerModel(net.minecraft.world.level.material.Fluid fluid,
+    public static net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel newDynamicFluidContainerModel(net.minecraft.world.level.material.Fluid fluid,
             boolean flipGas, boolean coverIsMask, boolean applyFluidLuminosity) {
         java.lang.invoke.MethodHandle ctor = FluidContainerModelCtor.HANDLE;
         if (ctor == null) throw new IllegalStateException("DynamicFluidContainerModel constructor not reachable");
         try {
-            return (net.neoforged.neoforge.client.model.DynamicFluidContainerModel) ctor.invoke(fluid, flipGas, coverIsMask, applyFluidLuminosity);
+            return (net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel) ctor.invoke(fluid, flipGas, coverIsMask, applyFluidLuminosity);
         } catch (RuntimeException | Error e) {
             throw e;
         } catch (Throwable t) {
@@ -161,19 +161,19 @@ public final class ClientMisc1192 {
         return info.region();
     }
 
-    private static net.minecraft.resources.ResourceLocation[] parrotLocations;
+    private static net.minecraft.resources.Identifier[] parrotLocations;
 
     /**
      * {@code ParrotRenderer.PARROT_LOCATIONS} (forward/1.19.2/mc-fields.tsv): the textures indexed by parrot variant id in 1.19.2; since
      * 1.19.3 {@code ParrotRenderer.getVariantTexture(Parrot.Variant)} answers them. One array, as the 1.19.2 field was one.
      */
-    public static net.minecraft.resources.ResourceLocation[] parrotLocations() {
+    public static net.minecraft.resources.Identifier[] parrotLocations() {
         var a = parrotLocations;
         if (a == null) {
-            var variants = net.minecraft.world.entity.animal.Parrot.Variant.values();
+            var variants = net.minecraft.world.entity.animal.parrot.Parrot.Variant.values();
             int size = 0;
             for (var v : variants) size = Math.max(size, v.getId() + 1);
-            a = new net.minecraft.resources.ResourceLocation[size];
+            a = new net.minecraft.resources.Identifier[size];
             for (var v : variants) a[v.getId()] = net.minecraft.client.renderer.entity.ParrotRenderer.getVariantTexture(v);
             parrotLocations = a;
         }

@@ -316,7 +316,7 @@ public final class Render1144 {
     }
 
     /** {@code layer.bindTexture(location)}: the texture the next draw samples. */
-    public static void layerBindTexture(Object layer, net.minecraft.resources.ResourceLocation location) {
+    public static void layerBindTexture(Object layer, net.minecraft.resources.Identifier location) {
         net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(location).bind();
         com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, location);
     }
@@ -397,7 +397,7 @@ public final class Render1144 {
     /** {@code renderer.bindTexture(entity)}: the entity's own texture for the next draw; false when it has none. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean bindEntityTexture(net.minecraft.client.renderer.entity.EntityRenderer renderer, net.minecraft.world.entity.Entity entity) {
-        net.minecraft.resources.ResourceLocation location = renderer.getTextureLocation(entity);
+        net.minecraft.resources.Identifier location = renderer.getTextureLocation(entity);
         if (location == null) return false;
         layerBindTexture(renderer, location);
         return true;
@@ -423,9 +423,9 @@ public final class Render1144 {
     }
 
     /** {@code BlockEntityRenderer.BREAKING_LOCATIONS}: the ten breaking stages. The destroy stage is always -1 here ({@link #blockEntityRender}). */
-    public static net.minecraft.resources.ResourceLocation[] breakingLocations() {
-        net.minecraft.resources.ResourceLocation[] out = new net.minecraft.resources.ResourceLocation[10];
-        for (int i = 0; i < out.length; i++) out[i] = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/block/destroy_stage_" + i + ".png");
+    public static net.minecraft.resources.Identifier[] breakingLocations() {
+        net.minecraft.resources.Identifier[] out = new net.minecraft.resources.Identifier[10];
+        for (int i = 0; i < out.length; i++) out[i] = net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/destroy_stage_" + i + ".png");
         return out;
     }
 

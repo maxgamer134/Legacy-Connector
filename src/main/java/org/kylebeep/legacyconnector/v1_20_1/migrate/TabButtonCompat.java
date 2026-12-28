@@ -1,8 +1,8 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.TabButton;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * {@code TabButton.TEXTURE_LOCATION} of 1.20.1: the sheet tab buttons were drawn from ({@code textures/gui/tab_button.png}, four 130x24 states). A mod swaps
@@ -12,24 +12,24 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class TabButtonCompat {
     /** The 1.20.1 value of the field. */
-    public static final ResourceLocation DEFAULT = ResourceLocation.withDefaultNamespace("textures/gui/tab_button.png");
-    private static volatile ResourceLocation current = DEFAULT;
+    public static final Identifier DEFAULT = Identifier.withDefaultNamespace("textures/gui/tab_button.png");
+    private static volatile Identifier current = DEFAULT;
 
     private TabButtonCompat() {}
 
     /** The accessor's getter. */
-    public static ResourceLocation textureLocation() {
+    public static Identifier textureLocation() {
         return current;
     }
 
     /** The accessor's setter ({@code @Mutable}: the field was final). */
-    public static void textureLocation(ResourceLocation location) {
+    public static void textureLocation(Identifier location) {
         current = location == null ? DEFAULT : location;
     }
 
     /** Draws the button from a mod's sheet; false when none is set (the caller draws the sprite). */
-    public static boolean drawLegacy(TabButton button, GuiGraphics g, int x, int y, int width, int height) {
-        ResourceLocation sheet = current;
+    public static boolean drawLegacy(TabButton button, GuiGraphicsExtractor g, int x, int y, int width, int height) {
+        Identifier sheet = current;
         if (DEFAULT.equals(sheet)) return false;
         blitNineSliced(g, sheet, x, y, width, height, 2, 2, 2, 0, 130, 24, 0, textureY(button));
         return true;
@@ -43,8 +43,8 @@ public final class TabButtonCompat {
         return row * 24;
     }
 
-    /** 1.20.1 {@code GuiGraphics.blitNineSliced} (a 256x256 sheet): corners as they are, edges and centre repeated. */
-    static void blitNineSliced(GuiGraphics g, ResourceLocation tex, int x, int y, int width, int height, int left, int top, int right, int bottom,
+    /** 1.20.1 {@code GuiGraphicsExtractor.blitNineSliced} (a 256x256 sheet): corners as they are, edges and centre repeated. */
+    static void blitNineSliced(GuiGraphicsExtractor g, Identifier tex, int x, int y, int width, int height, int left, int top, int right, int bottom,
             int sliceWidth, int sliceHeight, int u, int v) {
         left = Math.min(left, width / 2);
         right = Math.min(right, width / 2);
@@ -73,8 +73,8 @@ public final class TabButtonCompat {
         }
     }
 
-    /** 1.20.1 {@code GuiGraphics.blitRepeating}: the span is split into {@code ceil(span / source)} near-equal parts ({@code slices}), each drawn from the region's start. */
-    private static void blitRepeating(GuiGraphics g, ResourceLocation tex, int x, int y, int width, int height, int u, int v, int srcWidth, int srcHeight) {
+    /** 1.20.1 {@code GuiGraphicsExtractor.blitRepeating}: the span is split into {@code ceil(span / source)} near-equal parts ({@code slices}), each drawn from the region's start. */
+    private static void blitRepeating(GuiGraphicsExtractor g, Identifier tex, int x, int y, int width, int height, int u, int v, int srcWidth, int srcHeight) {
         int[] columns = slices(width, srcWidth);
         int[] rows = slices(height, srcHeight);
         int cx = x;
@@ -88,7 +88,7 @@ public final class TabButtonCompat {
         }
     }
 
-    /** 1.20.1 {@code GuiGraphics.slices}: {@code target} in {@code ceil(target / total)} parts by Mojang's {@code Divisor}. */
+    /** 1.20.1 {@code GuiGraphicsExtractor.slices}: {@code target} in {@code ceil(target / total)} parts by Mojang's {@code Divisor}. */
     static int[] slices(int target, int total) {
         if (target <= 0 || total <= 0) return new int[0];
         int parts = Math.floorDiv(target + total - 1, total);

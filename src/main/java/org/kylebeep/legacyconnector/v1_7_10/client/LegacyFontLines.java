@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 import com.mojang.datafixers.util.Either;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.FormattedCharSequence;
@@ -113,7 +113,7 @@ public final class LegacyFontLines {
         }
 
         @Override
-        public void renderImage(Font font, int x, int y, GuiGraphics graphics) {
+        public void renderImage(Font font, int x, int y, GuiGraphicsExtractor graphics) {
             var legacy = legacyFont();
             if (legacy == null) {
                 graphics.drawString(font, LegacyText.stripLine(text), x, y, -1, true);

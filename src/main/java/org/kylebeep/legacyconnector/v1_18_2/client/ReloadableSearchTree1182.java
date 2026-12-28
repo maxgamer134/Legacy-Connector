@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 import net.minecraft.client.searchtree.IntersectionIterator;
 import net.minecraft.client.searchtree.MergingUniqueIterator;
 import net.minecraft.client.searchtree.SuffixArray;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * {@code ReloadableSearchTree} of Minecraft 1.13 to 1.18.2: the {@link ReloadableIdSearchTree1182} that also finds values by their text (the lines of an
@@ -18,7 +18,7 @@ public class ReloadableSearchTree1182<T> extends ReloadableIdSearchTree1182<T> {
     public SuffixArray<T> tree = new SuffixArray<>();
     public final Function<T, Stream<String>> filler;
 
-    public ReloadableSearchTree1182(Function<T, Stream<String>> filler, Function<T, Stream<ResourceLocation>> idGetter) {
+    public ReloadableSearchTree1182(Function<T, Stream<String>> filler, Function<T, Stream<Identifier>> idGetter) {
         super(idGetter);
         this.filler = filler;
     }

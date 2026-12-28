@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(ShaderInstance.class)
 public abstract class ShaderInstanceNoFormat1201Mixin {
-    @WrapOperation(method = "<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V", require = 0,
+    @WrapOperation(method = "<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/Identifier;Lcom/mojang/blaze3d/vertex/VertexFormat;)V", require = 0,
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;getElementAttributeNames()Ljava/util/List;"))
     private List<String> legacyconnector$noFormatNoAttributes(VertexFormat format, Operation<List<String>> original) {
         return format == null ? List.of() : original.call(format);

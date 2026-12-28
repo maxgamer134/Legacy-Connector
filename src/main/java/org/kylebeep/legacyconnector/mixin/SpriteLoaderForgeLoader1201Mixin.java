@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.Stitcher;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.ForgeSpriteLoaders1201;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,9 +26,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class SpriteLoaderForgeLoader1201Mixin {
     @Shadow
     @Final
-    private ResourceLocation location;
+    private Identifier location;
 
-    @ModifyExpressionValue(method = "loadAndStitch(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/ResourceLocation;ILjava/util/concurrent/Executor;Ljava/util/Collection;)Ljava/util/concurrent/CompletableFuture;",
+    @ModifyExpressionValue(method = "loadAndStitch(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/Identifier;ILjava/util/concurrent/Executor;Ljava/util/Collection;)Ljava/util/concurrent/CompletableFuture;",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/atlas/SpriteResourceLoader;create(Ljava/util/Collection;)Lnet/minecraft/client/renderer/texture/atlas/SpriteResourceLoader;"),
             require = 0)
     private SpriteResourceLoader legacyconnector$forgeSpriteLoaders(SpriteResourceLoader original) {
@@ -41,7 +41,7 @@ public abstract class SpriteLoaderForgeLoader1201Mixin {
     }
 
     @Inject(method = "getStitchedSprites", at = @At("RETURN"), require = 0)
-    private void legacyconnector$forgeMakeSprite(Stitcher<SpriteContents> stitcher, int x, int y, CallbackInfoReturnable<Map<ResourceLocation, TextureAtlasSprite>> cir) {
+    private void legacyconnector$forgeMakeSprite(Stitcher<SpriteContents> stitcher, int x, int y, CallbackInfoReturnable<Map<Identifier, TextureAtlasSprite>> cir) {
         ForgeSpriteLoaders1201.makeSprites(this.location, cir.getReturnValue(), x, y);
     }
 }

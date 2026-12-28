@@ -6,7 +6,7 @@ import java.util.List;
 import legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.GenericEvent;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.MissingMappingsEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 1.18.2's {@code RegistryEvent.MissingMappings<T>}: "registry entries from an old save are gone". Mods listened on either bus; the layer's
@@ -23,7 +23,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class MissingMappings1182<T> extends GenericEvent<T> implements net.neoforged.fml.event.IModBusEvent,
         MissingMappingLists1182<MissingMappings1182.Mapping<T>> {
-    private final ResourceLocation name;
+    private final Identifier name;
     private final IForgeRegistry<T> registry;
     private final ImmutableList<Mapping<T>> mappings;
 
@@ -34,7 +34,7 @@ public class MissingMappings1182<T> extends GenericEvent<T> implements net.neofo
         this.mappings = ImmutableList.of();
     }
 
-    public MissingMappings1182(Class<T> type, ResourceLocation name, IForgeRegistry<T> registry, Collection<Mapping<T>> missed) {
+    public MissingMappings1182(Class<T> type, Identifier name, IForgeRegistry<T> registry, Collection<Mapping<T>> missed) {
         super(type);
         this.name = name;
         this.registry = registry;
@@ -51,7 +51,7 @@ public class MissingMappings1182<T> extends GenericEvent<T> implements net.neofo
         IForgeRegistry<Object> registry = (IForgeRegistry<Object>) event.getRegistry();
         ImmutableList.Builder<Mapping<Object>> out = ImmutableList.builder();
         for (MissingMappingsEvent.Mapping<Object> m : all) out.add(new Mapping<>(registry, m));
-        ResourceLocation name = event.getKey() == null ? null : event.getKey().location();
+        Identifier name = event.getKey() == null ? null : event.getKey().location();
         return new MissingMappings1182(type == null ? Object.class : type, name, registry, out.build());
     }
 
@@ -68,7 +68,7 @@ public class MissingMappings1182<T> extends GenericEvent<T> implements net.neofo
         return new MissingMappings1182(getGenericType() instanceof Class<?> c ? c : Object.class, name, registry, mappings);
     }
 
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return name;
     }
 
@@ -96,14 +96,14 @@ public class MissingMappings1182<T> extends GenericEvent<T> implements net.neofo
     /** Forge 1.18.2's {@code MissingMappings.Mapping}: the name and id are public fields. */
     public static class Mapping<T> implements Comparable<Mapping<T>> {
         public final IForgeRegistry<T> registry;
-        public final ResourceLocation key;
+        public final Identifier key;
         public final int id;
         /** The 1.20.1 mapping this one acts on ({@code null}: a mapping a mod built itself, which acts on nothing). */
         private final MissingMappingsEvent.Mapping<T> to;
         private Action action = Action.DEFAULT;
         private T target;
 
-        public Mapping(IForgeRegistry<T> registry, ResourceLocation key, int id) {
+        public Mapping(IForgeRegistry<T> registry, Identifier key, int id) {
             this.registry = registry;
             this.key = key;
             this.id = id;

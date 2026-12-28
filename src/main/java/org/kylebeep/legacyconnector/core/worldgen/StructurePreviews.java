@@ -11,7 +11,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
@@ -102,10 +102,10 @@ public final class StructurePreviews {
         try {
             if (!rest(server::isRunning, WAIT_MS)) return;
             var todo = new java.util.ArrayDeque<>(LegacyStructureClasses.placeable().entrySet());
-            Map<ResourceLocation, Integer> tries = new java.util.HashMap<>();
-            for (Map.Entry<ResourceLocation, String> e; (e = todo.poll()) != null; ) {
+            Map<Identifier, Integer> tries = new java.util.HashMap<>();
+            for (Map.Entry<Identifier, String> e; (e = todo.poll()) != null; ) {
                 if (!server.isRunning()) return;
-                ResourceLocation id = e.getKey();
+                Identifier id = e.getKey();
                 if (before.contains(id.toString()) || LegacyStructureFiles.present(server, id)) continue;
                 if (!waitForRoom(server)) return;
                 long begun = System.nanoTime();
@@ -294,13 +294,13 @@ public final class StructurePreviews {
         return new PreviewGround(level, y -> y >= SURFACE ? air : y >= SURFACE - 16 ? top : stone, biome, biomes);
     }
 
-    private static Result build(PreviewGround ground, ServerLevel level, ResourceLocation id, String className, boolean[] failed) {
+    private static Result build(PreviewGround ground, ServerLevel level, Identifier id, String className, boolean[] failed) {
         BlockPos at = Land.CENTER.getBlockAt(8, SURFACE, 8);
         return build(new Land(level, ground), id, land -> LegacyStructureClasses.place(land, className, at, id.hashCode(), failed), failed);
     }
 
     /** {@code place}: the mod's own call. */
-    static Result build(Land land, ResourceLocation id, java.util.function.Consumer<Land> place, boolean[] failed) {
+    static Result build(Land land, Identifier id, java.util.function.Consumer<Land> place, boolean[] failed) {
         Result[] result = {Result.NOTHING};
         try {
             RegionChunks.previewing(land, () -> {

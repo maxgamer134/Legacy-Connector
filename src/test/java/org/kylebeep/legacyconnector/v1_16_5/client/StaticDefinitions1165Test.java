@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,16 +22,16 @@ class StaticDefinitions1165Test {
 
     @Test
     void modEntriesLoadOnceAndTheGameOnesAreNotLoadedAgain() {
-        ResourceLocation frame = ResourceLocation.withDefaultNamespace("item_frame");
-        ResourceLocation mine = ResourceLocation.fromNamespaceAndPath("examplemod", "fake_lamp");
+        Identifier frame = Identifier.withDefaultNamespace("item_frame");
+        Identifier mine = Identifier.fromNamespaceAndPath("examplemod", "fake_lamp");
         StateDefinition<Block, BlockState> definition = Blocks.REDSTONE_LAMP.getStateDefinition();
-        Map<ResourceLocation, StateDefinition<Block, BlockState>> game = Map.of(frame, Blocks.AIR.getStateDefinition());
-        Map<ResourceLocation, StateDefinition<Block, BlockState>> mods = RemovedFields1165.staticDefinitions();
+        Map<Identifier, StateDefinition<Block, BlockState>> game = Map.of(frame, Blocks.AIR.getStateDefinition());
+        Map<Identifier, StateDefinition<Block, BlockState>> mods = RemovedFields1165.staticDefinitions();
         // a mod's copy of the map: the game's entries plus its own
         mods.put(frame, Blocks.AIR.getStateDefinition());
         mods.put(mine, definition);
         try {
-            Map<ResourceLocation, StateDefinition<Block, BlockState>> loaded = new LinkedHashMap<>();
+            Map<Identifier, StateDefinition<Block, BlockState>> loaded = new LinkedHashMap<>();
             StaticDefinitions1165.loadModDefinitions(game, loaded::put);
             assertEquals(List.of(mine), List.copyOf(loaded.keySet()));
             assertEquals(definition, loaded.get(mine));

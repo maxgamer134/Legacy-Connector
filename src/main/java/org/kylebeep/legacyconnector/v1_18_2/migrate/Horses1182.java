@@ -5,7 +5,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201;
 
 /**
@@ -34,12 +34,12 @@ public final class Horses1182 {
      * override): the rolls of the game class the mod's horse extends, through the mod's own roll methods. An {@code AbstractHorse} rolls nothing.
      */
     public static void randomizeAttributes(AbstractHorse horse) {
-        boolean all = horse instanceof net.minecraft.world.entity.animal.horse.Horse;
-        if (all || horse instanceof net.minecraft.world.entity.animal.horse.AbstractChestedHorse) {
+        boolean all = horse instanceof net.minecraft.world.entity.animal.equine.Horse;
+        if (all || horse instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse) {
             roll(horse, Attributes.MAX_HEALTH, ownRoll(horse, "generateRandomMaxHealth", float.class, () -> generateRandomMaxHealth(horse)));
         }
         if (all) roll(horse, Attributes.MOVEMENT_SPEED, ownRoll(horse, "generateRandomSpeed", double.class, () -> generateRandomSpeed(horse)));
-        if (all || horse instanceof net.minecraft.world.entity.animal.horse.SkeletonHorse || horse instanceof net.minecraft.world.entity.animal.horse.ZombieHorse) {
+        if (all || horse instanceof net.minecraft.world.entity.animal.equine.SkeletonHorse || horse instanceof net.minecraft.world.entity.animal.equine.ZombieHorse) {
             roll(horse, Attributes.JUMP_STRENGTH, ownRoll(horse, "generateRandomJumpStrength", double.class, () -> generateRandomJumpStrength(horse)));
         }
     }

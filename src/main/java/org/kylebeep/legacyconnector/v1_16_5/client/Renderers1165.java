@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -14,7 +14,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -159,7 +159,7 @@ public final class Renderers1165 {
     public static void renderToolTip(Screen screen, com.mojang.blaze3d.vertex.PoseStack pose, List<? extends FormattedCharSequence> lines, int x, int y, Font font) {
         if (lines == null || lines.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        GuiGraphics g = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        GuiGraphicsExtractor g = new GuiGraphicsExtractor(mc, mc.renderBuffers().bufferSource());
         g.pose().last().pose().mul(pose.last().pose());
         g.renderTooltip(font, (List<FormattedCharSequence>) lines, x, y);
         g.flush();

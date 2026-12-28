@@ -18,8 +18,8 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
         this.modern = modern;
     }
 
-    private static net.minecraft.resources.ResourceLocation id(UUID id) {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "modifier/" + id);
+    private static net.minecraft.resources.Identifier id(UUID id) {
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "modifier/" + id);
     }
 
     private static final UUID BASE_ATTACK_DAMAGE = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
@@ -30,7 +30,7 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
      * item's attribute modifiers) and the vanilla base attack damage/speed ids the item adapter maps the legacy weapon UUIDs to. Mods compare it
      * (TF2 skips the weapon's own attack speed modifier by UUID: with another id every rocket launcher's fire rate came out negative).
      */
-    static UUID uuidOf(net.minecraft.resources.ResourceLocation id) {
+    static UUID uuidOf(net.minecraft.resources.Identifier id) {
         String path = id.getPath();
         if (id.getNamespace().equals("minecraft")) {
             if (path.equals("base_attack_damage")) return BASE_ATTACK_DAMAGE;
@@ -72,7 +72,7 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
         return removed;
     }
 
-    private static final java.util.Set<net.minecraft.resources.ResourceLocation> STRAYS = java.util.Set.of(id(BASE_ATTACK_DAMAGE), id(BASE_ATTACK_SPEED),
+    private static final java.util.Set<net.minecraft.resources.Identifier> STRAYS = java.util.Set.of(id(BASE_ATTACK_DAMAGE), id(BASE_ATTACK_SPEED),
             id(UUID.nameUUIDFromBytes("minecraft:base_attack_damage".getBytes())), id(UUID.nameUUIDFromBytes("minecraft:base_attack_speed".getBytes())));
 
     /** The applied modern modifier standing for this legacy UUID (own id first, then item-sourced ids), or null. */

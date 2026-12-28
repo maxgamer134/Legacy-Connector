@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 /**
@@ -12,30 +12,30 @@ import net.minecraft.server.packs.resources.ResourceManager;
  * emulated renderer draws by texture location, so each id used this way gets a location backed by that GL texture.
  */
 public final class RawGlTextures {
-    private static final Map<Integer, ResourceLocation> BY_ID = new ConcurrentHashMap<>();
+    private static final Map<Integer, Identifier> BY_ID = new ConcurrentHashMap<>();
 
     private RawGlTextures() {}
 
     /** A GL texture id that belongs to a known location: binding the id by number draws with that location again. */
-    public static void remember(int glId, ResourceLocation rl) {
+    public static void remember(int glId, Identifier rl) {
         BY_ID.putIfAbsent(glId, rl);
     }
 
     /** The location drawing with the given GL texture (render thread). */
-    public static ResourceLocation location(int glId) {
-        ResourceLocation known = BY_ID.get(glId);
+    public static Identifier location(int glId) {
+        Identifier known = BY_ID.get(glId);
         // GL reuses freed ids: the font sheet's id, freed by a resource reload, came back as DragonAPI's ChromatiCraft Lexicon
         // background and the remembered location drew the font atlas over the book. A location counts only while its texture
         // still has this id.
         if (known != null && currentId(known) == glId) return known;
-        ResourceLocation rl = ResourceLocation.fromNamespaceAndPath("legacyconnector", "gl/" + glId);
+        Identifier rl = Identifier.fromNamespaceAndPath("legacyconnector", "gl/" + glId);
         var textures = Minecraft.getInstance().getTextureManager();
         if (!(textures.getTexture(rl, null) instanceof Raw)) textures.register(rl, new Raw(glId));
         BY_ID.put(glId, rl);
         return rl;
     }
 
-    private static int currentId(ResourceLocation rl) {
+    private static int currentId(Identifier rl) {
         AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(rl, null);
         if (texture == null) return -1;
         if (texture instanceof Raw raw) return raw.rawId;

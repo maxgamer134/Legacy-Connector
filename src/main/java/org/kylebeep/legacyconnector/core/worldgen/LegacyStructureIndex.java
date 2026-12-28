@@ -23,7 +23,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -47,7 +47,7 @@ public final class LegacyStructureIndex extends SavedData {
     private static boolean registered;
 
     /** Structure id to the block positions (x and z, y 0) of the middle of each recorded build. */
-    private final Map<ResourceLocation, Set<Long>> origins = new HashMap<>();
+    private final Map<Identifier, Set<Long>> origins = new HashMap<>();
 
     public static SavedData.Factory<LegacyStructureIndex> factory() {
         return new SavedData.Factory<>(LegacyStructureIndex::new, LegacyStructureIndex::load, null);
@@ -74,7 +74,7 @@ public final class LegacyStructureIndex extends SavedData {
         LegacyStructureIndex index = new LegacyStructureIndex();
         CompoundTag all = tag.getCompound("structures");
         for (String key : all.getAllKeys()) {
-            ResourceLocation id = ResourceLocation.tryParse(key);
+            Identifier id = Identifier.tryParse(key);
             if (id == null) continue;
             Set<Long> set = new HashSet<>();
             for (long l : all.getLongArray(key)) set.add(l);
@@ -92,7 +92,7 @@ public final class LegacyStructureIndex extends SavedData {
     }
 
     /** A build of {@code structure} was recorded around this block position. */
-    static void record(ServerLevel level, ResourceLocation structure, int x, int z) {
+    static void record(ServerLevel level, Identifier structure, int x, int z) {
         try {
             LegacyStructureIndex index = OPEN.get(level);
             if (index == null) {
@@ -111,7 +111,7 @@ public final class LegacyStructureIndex extends SavedData {
         }
     }
 
-    synchronized long nearest(ResourceLocation structure, int x, int z) {
+    synchronized long nearest(Identifier structure, int x, int z) {
         Set<Long> set = origins.get(structure);
         if (set == null || set.isEmpty()) return Long.MIN_VALUE;
         long best = Long.MIN_VALUE;
@@ -153,11 +153,11 @@ public final class LegacyStructureIndex extends SavedData {
     }
 
     /** The structures asked for when this index can answer for all of them: one id, or a tag of recorded structures only. */
-    private static Set<ResourceLocation> asked(CommandSourceStack source, ResourceOrTagKeyArgument.Result<Structure> arg, boolean modDimension) {
+    private static Set<Identifier> asked(CommandSourceStack source, ResourceOrTagKeyArgument.Result<Structure> arg, boolean modDimension) {
         var key = arg.unwrap();
         if (key.left().isPresent()) return Set.of(LegacyStructureNames.current(key.left().get().location()));
         var tag = source.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(key.right().orElseThrow());
-        Set<ResourceLocation> ids = new HashSet<>();
+        Set<Identifier> ids = new HashSet<>();
         if (tag.isPresent()) {
             for (var holder : tag.get()) {
                 if (!allRecorded(holder.value(), modDimension)) return Set.of();
@@ -174,10 +174,10 @@ public final class LegacyStructureIndex extends SavedData {
         LegacyStructureIndex index = of(source.getLevel());
         long found = Long.MIN_VALUE;
         double nearest = Double.MAX_VALUE;
-        ResourceLocation which = null;
+        Identifier which = null;
         boolean modDimension = LegacyStructureRegistry.runsOldGenerator(source.getLevel());
-        Set<ResourceLocation> asked = asked(source, arg, modDimension);
-        for (ResourceLocation id : asked) {
+        Set<Identifier> asked = asked(source, arg, modDimension);
+        for (Identifier id : asked) {
             long at = index.nearest(id, here.getX(), here.getZ());
             if (at == Long.MIN_VALUE) continue;
             double dx = BlockPos.getX(at) - (double) here.getX(), dz = BlockPos.getZ(at) - (double) here.getZ();
@@ -200,7 +200,7 @@ public final class LegacyStructureIndex extends SavedData {
             // no chunk of this dimension has a start of these: the game would read forty thousand of them to say so
             var structures = source.registryAccess().registryOrThrow(Registries.STRUCTURE);
             boolean all = true;
-            for (ResourceLocation id : asked) all &= allRecorded(structures.get(id), true);
+            for (Identifier id : asked) all &= allRecorded(structures.get(id), true);
             if (all) throw NOT_FOUND.create(arg.asPrintable());
         }
         return original.run(ctx);

@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.entity.player.Player;
 
@@ -14,11 +14,11 @@ import net.minecraft.world.entity.player.Player;
 public interface LegacyClientPacketRegistry extends LegacyPacketRegistry {
     LegacyClientPacketRegistry INSTANCE = new Impl();
 
-    boolean canServerReceive(ResourceLocation id);
+    boolean canServerReceive(Identifier id);
 
     void sendToServer(Packet<?> packet, GenericFutureListener<? extends Future<? super Void>> listener);
 
-    default void sendToServer(ResourceLocation id, FriendlyByteBuf buf, GenericFutureListener<? extends Future<? super Void>> listener) {
+    default void sendToServer(Identifier id, FriendlyByteBuf buf, GenericFutureListener<? extends Future<? super Void>> listener) {
         sendToServer(toPacket(id, buf), listener);
     }
 
@@ -26,7 +26,7 @@ public interface LegacyClientPacketRegistry extends LegacyPacketRegistry {
         sendToServer(packet, null);
     }
 
-    default void sendToServer(ResourceLocation id, FriendlyByteBuf buf) {
+    default void sendToServer(Identifier id, FriendlyByteBuf buf) {
         sendToServer(id, buf, null);
     }
 
@@ -47,22 +47,22 @@ public interface LegacyClientPacketRegistry extends LegacyPacketRegistry {
         }
 
         @Override
-        public Packet<?> toPacket(ResourceLocation id, FriendlyByteBuf buf) {
+        public Packet<?> toPacket(Identifier id, FriendlyByteBuf buf) {
             return FabricClientNetworking.createC2SPacket(id, buf);
         }
 
         @Override
-        public void register(ResourceLocation id, LegacyPacketConsumer consumer) {
+        public void register(Identifier id, LegacyPacketConsumer consumer) {
             FabricClientNetworking.registerGlobalReceiver(id, (client, connection, buf, sender) -> consumer.accept(new Context(client), buf));
         }
 
         @Override
-        public void unregister(ResourceLocation id) {
+        public void unregister(Identifier id) {
             FabricClientNetworking.unregisterGlobalReceiver(id);
         }
 
         @Override
-        public boolean canServerReceive(ResourceLocation id) {
+        public boolean canServerReceive(Identifier id) {
             return FabricClientNetworking.canSend(id);
         }
 

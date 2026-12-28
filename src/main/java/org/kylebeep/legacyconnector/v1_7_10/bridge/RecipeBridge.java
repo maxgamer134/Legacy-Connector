@@ -27,7 +27,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapedOreRecipe;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapelessOreRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import org.kylebeep.legacyconnector.core.pack.SmeltingContent;
 import org.kylebeep.legacyconnector.core.data.CompatComponents;
@@ -73,34 +73,34 @@ public final class RecipeBridge {
     private static final List<Spec> RECIPES = new ArrayList<>();
     private static final Set<String> TAG_NAMES = new LinkedHashSet<>();
     /** The id each live recipe got in the last generated pack, by source (replaced as a whole on every generation). */
-    private static volatile Map<Object, ResourceLocation> idOf = Map.of();
-    private static volatile Set<ResourceLocation> bridgedIds = Set.of();
+    private static volatile Map<Object, Identifier> idOf = Map.of();
+    private static volatile Set<Identifier> bridgedIds = Set.of();
 
     /** True for the id of a recipe this bridge generated from a legacy registration. */
-    public static boolean isBridged(ResourceLocation id) {
+    public static boolean isBridged(Identifier id) {
         return bridgedIds.contains(id);
     }
 
     /** The id a legacy recipe object got in the last generated pack, or null. */
-    public static ResourceLocation idOf(Object source) {
+    public static Identifier idOf(Object source) {
         return idOf.get(source);
     }
 
     /** The position of every translated crafting recipe in the legacy recipe list, by id. */
-    public static Map<ResourceLocation, Integer> listOrder() {
-        Map<ResourceLocation, Integer> out = new java.util.HashMap<>();
-        Map<Object, ResourceLocation> ids = idOf;
+    public static Map<Identifier, Integer> listOrder() {
+        Map<Identifier, Integer> out = new java.util.HashMap<>();
+        Map<Object, Identifier> ids = idOf;
         int n = 0;
         for (Object recipe : CraftingManager.getInstance().mcc$snapshot()) {
             n++;
-            ResourceLocation id = ids.get(recipe);
+            Identifier id = ids.get(recipe);
             if (id != null) out.putIfAbsent(id, n);
         }
         return out;
     }
 
     /** The JSON text generated for each id in the last pack (the pack's own bytes), to tell a recipe a data pack or KubeJS changed from the translation. */
-    private static volatile Map<ResourceLocation, byte[]> jsonOf = Map.of();
+    private static volatile Map<Identifier, byte[]> jsonOf = Map.of();
     /** {@link #state()} as the last generation saw it. */
     private static long generatedState;
 
@@ -331,8 +331,8 @@ public final class RecipeBridge {
         Set<Object> crafting = liveCrafting();
         Map<?, ?> smelting = FurnaceRecipes.smelting().getSmeltingList();
         Set<SmeltingContent.Entry> smelts = SmeltingContent.set(smeltingEntries(smelting));
-        Map<Object, ResourceLocation> ids = new IdentityHashMap<>();
-        Map<ResourceLocation, byte[]> jsons = new java.util.HashMap<>();
+        Map<Object, Identifier> ids = new IdentityHashMap<>();
+        Map<Identifier, byte[]> jsons = new java.util.HashMap<>();
         var used = new org.kylebeep.legacyconnector.core.pack.UniqueNames();
         int removed = 0;
         var cooking = org.kylebeep.legacyconnector.compat.backport.BackportCooking.open(); // null without a back-port mod's smoker and blast furnace
@@ -373,7 +373,7 @@ public final class RecipeBridge {
                 out.put("data/" + ns + "/recipe/" + path + ".json", () -> bytes);
                 if (spec instanceof Smelting) keepModernSmelt(out, json);
                 if (cooking != null && spec instanceof Smelting s) cooking.furnace(out, ns, path, s.input, s.output, s.xp, json, RecipeBridge::cooked);
-                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns, path);
+                Identifier id = Identifier.fromNamespaceAndPath(ns, path);
                 ids.put(source, id);
                 jsons.put(id, bytes);
             } catch (RuntimeException e) {
@@ -407,7 +407,7 @@ public final class RecipeBridge {
                 case Custom c -> CUSTOM.get(c.index).getRecipeOutput();
             };
             if (output != null && output.getItem() != null) {
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(output.mcc$modern().getItem());
+                Identifier id = BuiltInRegistries.ITEM.getKey(output.mcc$modern().getItem());
                 item = id.getNamespace().equals(ns) ? id.getPath() : id.getNamespace() + "/" + id.getPath();
             }
         } catch (RuntimeException | LinkageError ignored) {
@@ -461,7 +461,7 @@ public final class RecipeBridge {
 
     private static final Replacement UNCHANGED = new Replacement(null);
     private static volatile Object replacementsOwner;
-    private static final Map<ResourceLocation, Replacement> REPLACEMENTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, Replacement> REPLACEMENTS = new java.util.concurrent.ConcurrentHashMap<>();
     static {
         org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> {
             REPLACEMENTS.clear();
@@ -476,7 +476,7 @@ public final class RecipeBridge {
      * there too. Compared once per recipe and data pack reload.
      */
     public static Replacement replacementOf(Object source) {
-        ResourceLocation id = idOf.get(source);
+        Identifier id = idOf.get(source);
         if (id == null) return null;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
@@ -489,7 +489,7 @@ public final class RecipeBridge {
         return r == UNCHANGED ? null : r;
     }
 
-    private static Replacement compare(net.minecraft.server.MinecraftServer server, ResourceLocation id) {
+    private static Replacement compare(net.minecraft.server.MinecraftServer server, Identifier id) {
         var holder = server.getRecipeManager().byKey(id);
         if (holder.isEmpty()) return new Replacement(null);
         byte[] generated = jsonOf.get(id);
@@ -726,7 +726,7 @@ public final class RecipeBridge {
             org.kylebeep.legacyconnector.v1_6_4.bridge.VanillaReplacements.widen(ids);
             // a mod ore's deepslate variant is that ore: recipes take it
             for (String id : new ArrayList<>(ids)) {
-                var ore = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+                var ore = BuiltInRegistries.ITEM.get(Identifier.parse(id));
                 var twin = TwinOreItems1710.twinItem(ore);
                 if (twin == null) twin = org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.deepslateOreItem(ore);
                 if (twin != null) ids.add(BuiltInRegistries.ITEM.getKey(twin).toString());
@@ -817,8 +817,8 @@ public final class RecipeBridge {
             }
         }
         oreGroundTags(items, blockTags, oreItems, oreNamesOf);
-        items.tags().forEach((tag, ids) -> putTag(out, "item", ResourceLocation.parse(tag), ids));
-        blockTags.tags().forEach((tag, ids) -> putTag(out, "block", ResourceLocation.parse(tag), ids));
+        items.tags().forEach((tag, ids) -> putTag(out, "item", Identifier.parse(tag), ids));
+        blockTags.tags().forEach((tag, ids) -> putTag(out, "block", Identifier.parse(tag), ids));
     }
 
     /**
@@ -865,7 +865,7 @@ public final class RecipeBridge {
         Map<String, Set<String>> soft = new LinkedHashMap<>();
         for (String id : oreItems) {
             if (stone.contains(id) || deepslate.contains(id)) continue;
-            var key = ResourceLocation.tryParse(id);
+            var key = Identifier.tryParse(id);
             if (key == null || key.getNamespace().equals("minecraft")) continue;
             List<String> texts = new ArrayList<>(oreNamesOf.getOrDefault(id, Set.of()));
             texts.add(key.getPath());
@@ -915,7 +915,7 @@ public final class RecipeBridge {
         return out;
     }
 
-    private static void putTag(Map<String, Supplier<byte[]>> out, String kind, ResourceLocation tag, Set<String> ids) {
+    private static void putTag(Map<String, Supplier<byte[]>> out, String kind, Identifier tag, Set<String> ids) {
         org.kylebeep.legacyconnector.core.tags.TagFiles.add(out, kind, tag.toString(), ids);
     }
 

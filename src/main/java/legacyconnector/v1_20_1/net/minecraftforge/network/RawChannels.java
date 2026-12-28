@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The channels a mod can address by name ({@code NetworkDirection.buildPacket(Pair.of(buffer, index), channelName)}): every {@code SimpleChannel} and
@@ -35,19 +35,19 @@ public final class RawChannels {
         byte[] wireBytes();
 
         /** The channel's name as the mod gave it (the payload type's id may differ: {@link ChannelIds}). */
-        ResourceLocation channel();
+        Identifier channel();
     }
 
-    private static final Map<ResourceLocation, Factory> FACTORIES = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, WireFactory> WIRE = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Factory> FACTORIES = new ConcurrentHashMap<>();
+    private static final Map<Identifier, WireFactory> WIRE = new ConcurrentHashMap<>();
 
     private RawChannels() {}
 
-    public static void register(ResourceLocation name, Factory factory) {
+    public static void register(Identifier name, Factory factory) {
         FACTORIES.put(name, factory);
     }
 
-    public static void registerWire(ResourceLocation name, WireFactory factory) {
+    public static void registerWire(Identifier name, WireFactory factory) {
         WIRE.put(name, factory);
     }
 
@@ -55,7 +55,7 @@ public final class RawChannels {
      * The payload of a known channel built from a buffer that holds a whole packet's bytes (Forge's raw login payloads and their answers; for a
      * {@code SimpleChannel} the message index first), or null when no channel of that name exists on this side. The buffer is not read.
      */
-    public static CustomPacketPayload fromWire(ResourceLocation name, FriendlyByteBuf data) {
+    public static CustomPacketPayload fromWire(Identifier name, FriendlyByteBuf data) {
         byte[] bytes = new byte[data.readableBytes()];
         data.getBytes(data.readerIndex(), bytes);
         return fromWire(name, bytes);
@@ -65,7 +65,7 @@ public final class RawChannels {
      * The payload of a known channel built from a packet's whole bytes, or null when no channel of that name exists on this side or NeoForge refused it
      * (the caller's raw envelope can still be sent).
      */
-    public static CustomPacketPayload fromWire(ResourceLocation name, byte[] wire) {
+    public static CustomPacketPayload fromWire(Identifier name, byte[] wire) {
         WireFactory f = name == null || ChannelIds.refused(name) ? null : WIRE.get(name);
         return f == null ? null : f.payload(wire);
     }
@@ -76,7 +76,7 @@ public final class RawChannels {
     }
 
     /** {@code NetworkDirection.buildPacket}: the packet of a channel this layer knows; a channel nobody registered gets a packet that is {@code null} (it cannot be encoded). */
-    public static ICustomPacket<Packet<?>> build(NetworkDirection direction, FriendlyByteBuf data, int index, ResourceLocation channel) {
+    public static ICustomPacket<Packet<?>> build(NetworkDirection direction, FriendlyByteBuf data, int index, Identifier channel) {
         Factory f = FACTORIES.get(channel);
         CustomPacketPayload payload = f == null ? null : f.payload(data, index);
         // a refused channel's payload type cannot be sent: the raw envelope can, and the other side drops it with a line
@@ -88,7 +88,7 @@ public final class RawChannels {
     }
 
     /** What {@code buildPacket} returns: Forge mixed ICustomPacket into the vanilla payload packet; here it holds it ({@link #getThis}). */
-    private record RawPacket(Packet<?> packet, FriendlyByteBuf data, int index, ResourceLocation name) implements ICustomPacket<Packet<?>> {
+    private record RawPacket(Packet<?> packet, FriendlyByteBuf data, int index, Identifier name) implements ICustomPacket<Packet<?>> {
         @Override
         public FriendlyByteBuf getInternalData() {
             return data;
@@ -100,7 +100,7 @@ public final class RawChannels {
         }
 
         @Override
-        public ResourceLocation getName() {
+        public Identifier getName() {
             return name;
         }
 

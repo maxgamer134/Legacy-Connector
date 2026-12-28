@@ -201,7 +201,7 @@ public abstract class GuiScrollingList {
         } else {
             var saved = RenderContext.argb();
             gui.setColor(0.125F, 0.125F, 0.125F, 1.0F);
-            gui.blit(net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/block/dirt.png"), left, top, right - left, bottom - top, left,
+            gui.blit(net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/dirt.png"), left, top, right - left, bottom - top, left,
                     top + (int) scrollDistance, right - left, bottom - top, 32, 32);
             gui.setColor((saved >> 16 & 255) / 255.0F, (saved >> 8 & 255) / 255.0F, (saved & 255) / 255.0F, (saved >>> 24) / 255.0F);
         }

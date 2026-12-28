@@ -68,7 +68,7 @@ public final class MoreCreepsGameplaySelfTestB173 {
         }
     }
     private static void ray(Context c,boolean playerFire)throws ReflectiveOperationException {
-        var target=new net.minecraft.world.entity.npc.Villager(net.minecraft.world.entity.EntityType.VILLAGER,c.level);target.setNoAi(true);target.setPos(c.origin.getX()+.5,c.origin.getY(),c.origin.getZ()+.5);require(c.level.addFreshEntity(target),"ray victim enters query sections");
+        var target=new net.minecraft.world.entity.npc.villager.Villager(net.minecraft.world.entity.EntityType.VILLAGER,c.level);target.setNoAi(true);target.setPos(c.origin.getX()+.5,c.origin.getY(),c.origin.getZ()+.5);require(c.level.addFreshEntity(target),"ray victim enters query sections");
         var shooter=playerFire?null:c.victim("CREEPSEntityFloob");if(shooter!=null){shooter.setPosition(c.player.getX(),c.player.getY(),c.player.getZ());((LegacyB173Animal)shooter.mcc$modern).flushView();}
         Entity projectile;try(var scope=EntityViewsB173.callbackScope()){projectile=c.projectile("CREEPSEntityRay",playerFire?(LivingEntity)EntityViewsB173.wrap(c.player):shooter,target);}
         float health=target.getHealth();int damage=(int)number(projectile,"damage");c.tick(projectile);
@@ -76,7 +76,7 @@ public final class MoreCreepsGameplaySelfTestB173 {
         require(target.getLastHurtByMob()==(playerFire?c.player:shooter.mcc$modern),"actual Ray preserves exact original shooter as native living damage attribution: "+(playerFire?"player":"Floob"));
     }
     private static void rocketSplash(Context c)throws ReflectiveOperationException {
-        var target=new net.minecraft.world.entity.animal.Cow(net.minecraft.world.entity.EntityType.COW,c.level);target.setNoAi(true);target.setPos(c.origin.getX()+.5,c.origin.getY(),c.origin.getZ()+.5);target.setHealth(5);target.setDeltaMovement(0,0,0);require(c.level.addFreshEntity(target),"rocket splash victim enters loaded query sections");
+        var target=new net.minecraft.world.entity.animal.cow.Cow(net.minecraft.world.entity.EntityType.COW,c.level);target.setNoAi(true);target.setPos(c.origin.getX()+.5,c.origin.getY(),c.origin.getZ()+.5);target.setHealth(5);target.setDeltaMovement(0,0,0);require(c.level.addFreshEntity(target),"rocket splash victim enters loaded query sections");
         var mod=c.registration.mod().instance;var count=field(mod,"rocketcount");int previousCount=count.getInt(null);
         var achievement=(legacyconnector.vb1_7_3.net.minecraft.achievement.Achievement)field(mod,"achieverocketrampage").get(null);
         var nativeAchievement=c.level.getServer().getAdvancements().get(AdvancementsB173.idOf(achievement));require(nativeAchievement!=null,"original RocketRampage achievement is loaded");c.player.getAdvancements().revoke(nativeAchievement,AdvancementsB173.CRITERION);

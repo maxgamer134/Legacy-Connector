@@ -8,11 +8,11 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.SharedConstants;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -68,7 +68,7 @@ class RecipeBuilders1201Test {
 
         assertEquals(1, out.size());
         LegacyRecipeResult r = (LegacyRecipeResult) out.get(0);
-        assertEquals(ResourceLocation.parse("pack:oak_stairs_copy"), r.getId());
+        assertEquals(Identifier.parse("pack:oak_stairs_copy"), r.getId());
         JsonObject json = r.serializeRecipe();
         assertEquals("minecraft:crafting_shaped", json.get("type").getAsString());
         assertEquals("minecraft:oak_stairs", json.getAsJsonObject("result").get("item").getAsString());
@@ -89,7 +89,7 @@ class RecipeBuilders1201Test {
         RecipeBuilders1201.unlockedBy(b, "has_log", InventoryChangeTrigger.TriggerInstance.hasItems(Items.OAK_LOG).triggerInstance());
         List<Object> out = new ArrayList<>();
 
-        RecipeBuilders1201.save(b, out::add, ResourceLocation.parse("pack:charcoal_blasting"));
+        RecipeBuilders1201.save(b, out::add, Identifier.parse("pack:charcoal_blasting"));
 
         JsonObject json = ((LegacyRecipeResult) out.get(0)).serializeRecipe();
         assertEquals("minecraft:blasting", json.get("type").getAsString());
@@ -114,9 +114,9 @@ class RecipeBuilders1201Test {
     /** 1.16.5's {@code ShapedRecipeBuilder.Result} constructor (a mod's subclass calls it): the recipe 1.16.5 wrote, type, pattern, key and result. */
     @Test
     void a1165ShapedResultWritesTheRecipe1165Wrote() {
-        LegacyRecipeResult r = new LegacyRecipeResult(null, ResourceLocation.parse("mod:stairs"), Items.OAK_STAIRS, 4, "stairs",
+        LegacyRecipeResult r = new LegacyRecipeResult(null, Identifier.parse("mod:stairs"), Items.OAK_STAIRS, 4, "stairs",
                 List.of("#  ", "## ", "###"), java.util.Map.of('#', Ingredient.of(Items.OAK_PLANKS)), net.minecraft.advancements.Advancement.Builder.advancement(),
-                ResourceLocation.parse("mod:recipes/stairs"));
+                Identifier.parse("mod:recipes/stairs"));
 
         JsonObject json = r.serializeRecipe();
 
@@ -126,15 +126,15 @@ class RecipeBuilders1201Test {
         assertTrue(json.getAsJsonObject("key").get("#").toString().contains("minecraft:oak_planks"), json.toString());
         assertEquals("minecraft:oak_stairs", json.getAsJsonObject("result").get("item").getAsString());
         assertEquals(4, json.getAsJsonObject("result").get("count").getAsInt());
-        assertEquals(ResourceLocation.parse("mod:stairs"), r.getId());
+        assertEquals(Identifier.parse("mod:stairs"), r.getId());
         assertEquals(RecipeSerializer.SHAPED_RECIPE, r.getType());
     }
 
     /** A 1.16.5 subclass that writes its own fields (an NBT result) has them in the recipe JSON, after the result's own. */
     @Test
     void a1165SubclassWritingItsOwnFieldsHasThemInTheRecipe() {
-        LegacyRecipeResult r = new LegacyRecipeResult(ResourceLocation.parse("mod:planks"), Items.OAK_PLANKS, 4, "", List.of(Ingredient.of(Items.OAK_LOG)),
-                net.minecraft.advancements.Advancement.Builder.advancement(), ResourceLocation.parse("mod:recipes/planks")) {
+        LegacyRecipeResult r = new LegacyRecipeResult(Identifier.parse("mod:planks"), Items.OAK_PLANKS, 4, "", List.of(Ingredient.of(Items.OAK_LOG)),
+                net.minecraft.advancements.Advancement.Builder.advancement(), Identifier.parse("mod:recipes/planks")) {
             @Override
             public void serializeRecipeData(JsonObject json) {
                 super.serializeRecipeData(json);
@@ -153,11 +153,11 @@ class RecipeBuilders1201Test {
     /** 1.16.5's cooking and stonecutting results: the result is the item id, beside experience and time or the count. */
     @Test
     void a1165CookingAndStonecuttingResultWriteTheirFields() {
-        JsonObject cooking = new LegacyRecipeResult(ResourceLocation.parse("mod:glass"), "", Ingredient.of(Items.SAND), Items.GLASS, 0.1F, 200,
-                net.minecraft.advancements.Advancement.Builder.advancement(), ResourceLocation.parse("mod:recipes/glass"), RecipeSerializer.SMELTING_RECIPE)
+        JsonObject cooking = new LegacyRecipeResult(Identifier.parse("mod:glass"), "", Ingredient.of(Items.SAND), Items.GLASS, 0.1F, 200,
+                net.minecraft.advancements.Advancement.Builder.advancement(), Identifier.parse("mod:recipes/glass"), RecipeSerializer.SMELTING_RECIPE)
                 .serializeRecipe();
-        JsonObject cutting = new LegacyRecipeResult(ResourceLocation.parse("mod:slab"), RecipeSerializer.STONECUTTER, "", Ingredient.of(Items.STONE),
-                Items.STONE_SLAB, 2, net.minecraft.advancements.Advancement.Builder.advancement(), ResourceLocation.parse("mod:recipes/slab"))
+        JsonObject cutting = new LegacyRecipeResult(Identifier.parse("mod:slab"), RecipeSerializer.STONECUTTER, "", Ingredient.of(Items.STONE),
+                Items.STONE_SLAB, 2, net.minecraft.advancements.Advancement.Builder.advancement(), Identifier.parse("mod:recipes/slab"))
                 .serializeRecipe();
 
         assertEquals("minecraft:smelting", cooking.get("type").getAsString(), cooking.toString());

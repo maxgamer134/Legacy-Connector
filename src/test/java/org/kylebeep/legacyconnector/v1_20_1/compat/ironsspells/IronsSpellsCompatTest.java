@@ -29,7 +29,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
@@ -61,7 +61,7 @@ class IronsSpellsCompatTest {
         Bootstrap.bootStrap();
         // the one component the container tests store
         var types = (net.minecraft.core.MappedRegistry<net.minecraft.core.component.DataComponentType<?>>) BuiltInRegistries.DATA_COMPONENT_TYPE;
-        ResourceLocation id = ComponentRegistry.SPELL_CONTAINER.getId();
+        Identifier id = ComponentRegistry.SPELL_CONTAINER.getId();
         if (!types.containsKey(id)) {
             types.unfreeze();
             net.minecraft.core.Registry.register(types, id, net.minecraft.core.component.DataComponentType.<ISpellContainer>builder()
@@ -195,8 +195,8 @@ class IronsSpellsCompatTest {
     @Test
     void everyEntryOfAMultimapBecomesAContainer() {
         Multimap<Attribute, AttributeModifier> map = ImmutableMultimap.of(
-                Attributes.LUCK.value(), new AttributeModifier(ResourceLocation.parse("a:b"), 1, AttributeModifier.Operation.ADD_VALUE),
-                Attributes.ARMOR.value(), new AttributeModifier(ResourceLocation.parse("a:c"), 2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                Attributes.LUCK.value(), new AttributeModifier(Identifier.parse("a:b"), 1, AttributeModifier.Operation.ADD_VALUE),
+                Attributes.ARMOR.value(), new AttributeModifier(Identifier.parse("a:c"), 2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         AttributeContainer[] all = IronsSpellsCompat.containers(IronsSpellsCompat.entries(map));
         assertEquals(2, all.length);
         assertEquals(new AttributeContainer(Attributes.LUCK, 1, AttributeModifier.Operation.ADD_VALUE), all[0]);
@@ -232,7 +232,7 @@ class IronsSpellsCompatTest {
 
     @Test
     void aSchoolMadeWithLazyOptionalsAnswersItsAttributes() {
-        SchoolType school = new SchoolType(ResourceLocation.parse("a:school"), ItemTags.PLANKS, Component.literal("s"),
+        SchoolType school = new SchoolType(Identifier.parse("a:school"), ItemTags.PLANKS, Component.literal("s"),
                 IronsSpellsCompat.attribute(LazyOptional.of(Attributes.LUCK::value)), IronsSpellsCompat.attribute(LazyOptional.of(Attributes.ARMOR::value)),
                 IronsSpellsCompat.sound(LazyOptional.of(() -> SoundEvents.ANVIL_LAND)), DamageTypes.MAGIC);
         assertSame(Attributes.LUCK.value(), IronsSpellsCompat.powerAttribute(school).get());
@@ -243,7 +243,7 @@ class IronsSpellsCompatTest {
     /** A 1.20.1 school may have no resistance attribute: {@code getResistanceFor} asks the entity's attribute map, which must answer "none" and not throw. */
     @Test
     void aSchoolWithoutAResistanceHasAHolderNoMapContains() {
-        SchoolType school = new SchoolType(ResourceLocation.parse("a:plain"), ItemTags.PLANKS, Component.literal("s"),
+        SchoolType school = new SchoolType(Identifier.parse("a:plain"), ItemTags.PLANKS, Component.literal("s"),
                 IronsSpellsCompat.attribute(LazyOptional.of(Attributes.LUCK::value)), IronsSpellsCompat.attribute(LazyOptional.empty()),
                 IronsSpellsCompat.sound(LazyOptional.of(() -> SoundEvents.ANVIL_LAND)), DamageTypes.MAGIC);
         assertEquals(null, IronsSpellsCompat.resistanceAttribute(school).get());
@@ -271,6 +271,6 @@ class IronsSpellsCompatTest {
 
     @Test
     void theModifierUuidIsTheOneOfItsId() {
-        assertEquals(UUID.nameUUIDFromBytes("irons_spellbooks:config".getBytes()), AttributeHelper.uuidFromId(ResourceLocation.parse("irons_spellbooks:config")));
+        assertEquals(UUID.nameUUIDFromBytes("irons_spellbooks:config".getBytes()), AttributeHelper.uuidFromId(Identifier.parse("irons_spellbooks:config")));
     }
 }

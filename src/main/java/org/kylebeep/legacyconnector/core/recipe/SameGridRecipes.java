@@ -12,7 +12,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -59,15 +59,15 @@ public final class SameGridRecipes {
     private static final int BEHIND_VANILLA = 5;
     private static final int NOT_VANILLA = 10;
     private static final int LAST_OF_ALL = 20;
-    private static final List<Predicate<ResourceLocation>> LAST = new CopyOnWriteArrayList<>();
+    private static final List<Predicate<Identifier>> LAST = new CopyOnWriteArrayList<>();
     private static final Set<String> LOGGED = java.util.Collections.synchronizedSet(new HashSet<>());
     /** Legacy recipes that go after a recipe of the game, a modern mod or a data pack. */
-    private static volatile Set<ResourceLocation> behind = Set.of();
+    private static volatile Set<Identifier> behind = Set.of();
 
     private SameGridRecipes() {}
 
     /** Recipes that go last among those with the same grid (public API: {@code LegacyRecipes.vanillaFirst}). */
-    public static void putLast(Predicate<ResourceLocation> recipes) {
+    public static void putLast(Predicate<Identifier> recipes) {
         LAST.add(recipes);
     }
 
@@ -87,23 +87,23 @@ public final class SameGridRecipes {
     }
 
     /** Whether the legacy recipe of this id goes after a modern one that takes a grid of its: legacy crafting code then asks the game first. */
-    public static boolean isBehind(ResourceLocation id) {
+    public static boolean isBehind(Identifier id) {
         return id != null && behind.contains(id);
     }
 
-    /** {@link #isBehind(ResourceLocation)} for a registered 1.12.2 recipe. */
+    /** {@link #isBehind(Identifier)} for a registered 1.12.2 recipe. */
     public static boolean isBehind1122(legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe recipe) {
-        Set<ResourceLocation> now = behind;
+        Set<Identifier> now = behind;
         if (now.isEmpty() || recipe == null || recipe.getRegistryName() == null) return false;
-        for (ResourceLocation id : ids1122(recipe.getRegistryName())) if (now.contains(id)) return true;
+        for (Identifier id : ids1122(recipe.getRegistryName())) if (now.contains(id)) return true;
         return false;
     }
 
     /** The ids a 1.12.2 recipe can have in the game: made in code (RecipeBridge1122), or a file of the mod's jar. */
-    private static List<ResourceLocation> ids1122(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
+    private static List<Identifier> ids1122(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
         String ns = org.kylebeep.legacyconnector.core.Ids.modernModId(name.getNamespace());
         String path = org.kylebeep.legacyconnector.core.Ids.normalizePath(name.getPath());
-        return List.of(ResourceLocation.fromNamespaceAndPath(ns, path.replace('/', '_') + "_code"), ResourceLocation.fromNamespaceAndPath(ns, path));
+        return List.of(Identifier.fromNamespaceAndPath(ns, path.replace('/', '_') + "_code"), Identifier.fromNamespaceAndPath(ns, path));
     }
 
     /** @param versions the legacy version of the mod that owns a namespace */
@@ -136,10 +136,10 @@ public final class SameGridRecipes {
         for (RecipeHolder<?> h : manager.getOrderedRecipes()) if (h.value().getType() != RecipeType.CRAFTING) all.add(h);
         manager.replaceRecipes(all);
 
-        Set<ResourceLocation> second = new HashSet<>();
+        Set<Identifier> second = new HashSet<>();
         int asBefore = 0;
         for (EqualGrids.Clash c : plan.clashes()) {
-            if (c.first().family() == null) second.add(ResourceLocation.parse(c.second().id()));
+            if (c.first().family() == null) second.add(Identifier.parse(c.second().id()));
             // a large pack has tens of thousands of these, and nothing about them is new to its player: counted, each one only in the debug log
             if (c.left() == EqualGrids.Left.AS_BEFORE) {
                 asBefore++;
@@ -169,8 +169,8 @@ public final class SameGridRecipes {
     private static final class Reader {
         private final Map<Ingredient, EqualGrids.Cell> cells = new HashMap<>();
         private final Map<EqualGrids.Key, ItemStack> stacks = new HashMap<>();
-        private final Map<ResourceLocation, Integer> places1710 = RecipeBridge.listOrder();
-        private final Map<ResourceLocation, Integer> places1122 = new HashMap<>();
+        private final Map<Identifier, Integer> places1710 = RecipeBridge.listOrder();
+        private final Map<Identifier, Integer> places1122 = new HashMap<>();
         private final Map<String, Optional<LegacyVersion>> versions = new HashMap<>();
         private final Function<String, Optional<LegacyVersion>> lookup;
         private final Set<Item> old1710 = OldItems.of1710();
@@ -182,11 +182,11 @@ public final class SameGridRecipes {
             for (var recipe : Registries1122.RECIPES.getValues()) {
                 n++;
                 if (recipe.getRegistryName() == null) continue;
-                for (ResourceLocation id : ids1122(recipe.getRegistryName())) places1122.putIfAbsent(id, n);
+                for (Identifier id : ids1122(recipe.getRegistryName())) places1122.putIfAbsent(id, n);
             }
         }
 
-        private Optional<LegacyVersion> version(ResourceLocation id) {
+        private Optional<LegacyVersion> version(Identifier id) {
             return versions.computeIfAbsent(id.getNamespace(), lookup);
         }
 
@@ -209,7 +209,7 @@ public final class SameGridRecipes {
                 modernOnly |= c.items().stream().noneMatch(item -> old1710.contains(item) || isLegacy((Item) item));
                 had1122 &= c.items().stream().anyMatch(old1122::contains);
             }
-            ResourceLocation id = holder.id();
+            Identifier id = holder.id();
             EqualGrids.Key result = key(made);
             stacks.putIfAbsent(result, made.copyWithCount(1));
 
@@ -262,10 +262,10 @@ public final class SameGridRecipes {
             Ingredient in = DataComponentPatch.EMPTY.equals(x.from().data()) && !isLegacy(from.getItem()) ? Ingredient.of(from.getItem())
                     : DataComponentIngredient.of(from.getComponentsPatch().isEmpty(), from);
             net.minecraft.core.NonNullList<Ingredient> list = net.minecraft.core.NonNullList.withSize(x.give(), in);
-            ResourceLocation item = BuiltInRegistries.ITEM.getKey(to.getItem());
+            Identifier item = BuiltInRegistries.ITEM.getKey(to.getItem());
             String path = PREFIX + item.getNamespace() + "/" + item.getPath();
             int n = names.merge(path, 1, Integer::sum);
-            return new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", n == 1 ? path : path + "_" + n),
+            return new RecipeHolder<>(Identifier.fromNamespaceAndPath("legacyconnector", n == 1 ? path : path + "_" + n),
                     new ShapelessRecipe("", CraftingBookCategory.MISC, to, list));
         }
     }

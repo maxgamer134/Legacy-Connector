@@ -26,7 +26,7 @@ public abstract class BlockPlacer1171 {
     }
 
     String typeName() {
-        net.minecraft.resources.ResourceLocation key = BlockPlacerType1171.key(type());
+        net.minecraft.resources.Identifier key = BlockPlacerType1171.key(type());
         return key != null ? key.toString() : getClass().getName();
     }
 

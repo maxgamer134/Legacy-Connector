@@ -25,8 +25,8 @@ public class EntityDonkey extends AbstractChestHorse {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.horse.Donkey mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.horse.Donkey m ? m : null;
+    protected net.minecraft.world.entity.animal.equine.Donkey mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.equine.Donkey m ? m : null;
     }
 
     @Override

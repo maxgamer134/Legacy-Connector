@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import javax.annotation.Nullable;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,7 @@ public abstract class LegacyWarningScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         // 1.21.1's Screen.render draws the background first, then the widgets; the text goes between, as 1.20.1 drew it before super.render
         renderBackground(graphics, mouseX, mouseY, partialTick);
         renderTitle(graphics);
@@ -65,7 +65,7 @@ public abstract class LegacyWarningScreen extends Screen {
         }
     }
 
-    protected void renderTitle(GuiGraphics graphics) {
+    protected void renderTitle(GuiGraphicsExtractor graphics) {
         graphics.drawString(font, title, 25, 30, 0xFFFFFF);
     }
 

@@ -65,19 +65,19 @@ public class GuiNewChat extends Gui {
         if (!displayOnly && updateCounter == net.minecraft.client.Minecraft.getInstance().gui.getGuiTicks()) {
             org.kylebeep.legacyconnector.v1_12_2.client.Chat1122.gamePart(() -> {
                 if (signature == null) chat().addMessage(chatComponent.mcc$modern());
-                else chat().addMessage(chatComponent.mcc$modern(), signature, net.minecraft.client.GuiMessageTag.system());
+                else chat().addMessage(chatComponent.mcc$modern(), signature, net.minecraft.client.multiplayer.chat.GuiMessageTag.system());
             });
             return;
         }
-        var message = new net.minecraft.client.GuiMessage(updateCounter, chatComponent.mcc$modern(), signature, net.minecraft.client.GuiMessageTag.system());
+        var message = new net.minecraft.client.multiplayer.chat.GuiMessage(updateCounter, chatComponent.mcc$modern(), signature, net.minecraft.client.multiplayer.chat.GuiMessageTag.system());
         mcc$add("addMessageToDisplayQueue", message);
         if (!displayOnly) mcc$add("addMessageToQueue", message);
     }
 
     /** One of the modern chat's two private lists of messages. */
-    private static void mcc$add(String method, net.minecraft.client.GuiMessage message) {
+    private static void mcc$add(String method, net.minecraft.client.multiplayer.chat.GuiMessage message) {
         try {
-            var m = net.minecraft.client.gui.components.ChatComponent.class.getDeclaredMethod(method, net.minecraft.client.GuiMessage.class);
+            var m = net.minecraft.client.gui.components.ChatComponent.class.getDeclaredMethod(method, net.minecraft.client.multiplayer.chat.GuiMessage.class);
             m.setAccessible(true);
             org.kylebeep.legacyconnector.v1_12_2.client.Chat1122.gamePart(() -> {
                 try {
@@ -203,17 +203,17 @@ public class GuiNewChat extends Gui {
         static final java.util.List<ChatLine> LINES = new org.kylebeep.legacyconnector.core.client.ChatLineList<>(() -> {
             org.kylebeep.legacyconnector.v1_12_2.client.Chat1122.settle();
             var gui = net.minecraft.client.Minecraft.getInstance().gui;
-            return gui == null ? new java.util.ArrayList<net.minecraft.client.GuiMessage>() : gui.getChat().allMessages;
+            return gui == null ? new java.util.ArrayList<net.minecraft.client.multiplayer.chat.GuiMessage>() : gui.getChat().allMessages;
         }, m -> new ChatLine(m.addedTime(), org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.legacy(m.content()), 0),
-                l -> new net.minecraft.client.GuiMessage(l.getUpdatedCounter(), mcc$text(l), null, net.minecraft.client.GuiMessageTag.system()),
+                l -> new net.minecraft.client.multiplayer.chat.GuiMessage(l.getUpdatedCounter(), mcc$text(l), null, net.minecraft.client.multiplayer.chat.GuiMessageTag.system()),
                 () -> net.minecraft.client.Minecraft.getInstance().gui.getChat().refreshTrimmedMessages());
 
         static final java.util.List<ChatLine> DRAWN = new org.kylebeep.legacyconnector.core.client.ChatLineList<>(() -> {
             org.kylebeep.legacyconnector.v1_12_2.client.Chat1122.settle();
             var gui = net.minecraft.client.Minecraft.getInstance().gui;
-            return gui == null ? new java.util.ArrayList<net.minecraft.client.GuiMessage.Line>() : gui.getChat().trimmedMessages;
+            return gui == null ? new java.util.ArrayList<net.minecraft.client.multiplayer.chat.GuiMessage.Line>() : gui.getChat().trimmedMessages;
         }, l -> new ChatLine(l.addedTime(), org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.legacy(org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.component(l.content())), 0),
-                l -> new net.minecraft.client.GuiMessage.Line(l.getUpdatedCounter(), mcc$text(l).getVisualOrderText(), null, true), () -> {});
+                l -> new net.minecraft.client.multiplayer.chat.GuiMessage.Line(l.getUpdatedCounter(), mcc$text(l).getVisualOrderText(), null, true), () -> {});
     }
 
     private static net.minecraft.network.chat.Component mcc$text(ChatLine line) {

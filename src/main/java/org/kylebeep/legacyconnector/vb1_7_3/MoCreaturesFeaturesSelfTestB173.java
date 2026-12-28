@@ -100,8 +100,8 @@ public final class MoCreaturesFeaturesSelfTestB173 {
         var stacks=new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack[27];stacks[0]=new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack(264,5,0);var chest=(legacyconnector.vb1_7_3.net.minecraft.inventory.Inventory)c.type("AnimalChest").getConstructor(stacks.getClass(),String.class).newInstance(stacks,"Horse chest");
         require(chest.size()==27&&chest.removeStack(0,2).count==2&&stacks[0].count==3,"original AnimalChest splits mutable inventory");put(horse.legacy(),"localstack",stacks);put(horse.legacy(),"chestedhorse",true);
         c.player.setItemInHand(InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE_SHOVEL));require(horse.mobInteract(c.player,InteractionHand.MAIN_HAND).consumesAction()&&c.player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu&&c.player.containerMenu.slots.size()==63,"original horse chest interaction opens native27-slot menu");
-        c.player.containerMenu.clicked(0,0,net.minecraft.world.inventory.ClickType.PICKUP,c.player);require(stacks[0]==null&&c.player.containerMenu.getCarried().getCount()==3,"native chest pickup mutates original horse inventory");
-        c.player.containerMenu.clicked(1,0,net.minecraft.world.inventory.ClickType.PICKUP,c.player);require(stacks[1]!=null&&stacks[1].count==3&&c.player.containerMenu.getCarried().isEmpty(),"native chest insertion mutates original horse inventory");c.player.closeContainer();
+        c.player.containerMenu.clicked(0,0,net.minecraft.world.inventory.ContainerInput.PICKUP,c.player);require(stacks[0]==null&&c.player.containerMenu.getCarried().getCount()==3,"native chest pickup mutates original horse inventory");
+        c.player.containerMenu.clicked(1,0,net.minecraft.world.inventory.ContainerInput.PICKUP,c.player);require(stacks[1]!=null&&stacks[1].count==3&&c.player.containerMenu.getCarried().isEmpty(),"native chest insertion mutates original horse inventory");c.player.closeContainer();
         var tag=new net.minecraft.nbt.CompoundTag();require(horse.save(tag),"horse chest saves");var restored=(LegacyB173Animal)net.minecraft.world.entity.EntityType.loadEntityRecursive(tag,c.level,e->e);require(restored!=null,"horse chest registry reload");c.entities.add(restored);var loaded=(legacyconnector.vb1_7_3.net.minecraft.item.ItemStack[])get(restored.legacy(),"localstack");require((Boolean)get(restored.legacy(),"chestedhorse")&&loaded[1]!=null&&loaded[1].count==3,"original horse chest contents persist");
     }
     private static void rides(Context c)throws ReflectiveOperationException {
@@ -233,7 +233,7 @@ private static void originalDolphinReproduction(Context c)throws ReflectiveOpera
         try{call(bear.legacy(),"destroyDrops",new Class<?>[]{legacyconnector.vb1_7_3.net.minecraft.entity.Entity.class,double.class},bear.legacy(),4D);EntityViewsB173.flush();require(fresh.isRemoved()&&!old.isRemoved(),"original predator drop cleanup reads native item age and removes only age below50");}finally{setting.values.clear();setting.values.putAll(saved);}
     }
     private static void ratArrow(Context c)throws ReflectiveOperationException {
-        var rat=c.spawn("EntityRat");var neighbor=c.spawn("EntityRat");var arrow=new net.minecraft.world.entity.projectile.Arrow(net.minecraft.world.entity.EntityType.ARROW,c.level);arrow.setOwner(c.player);arrow.setPos(c.origin.getX(),c.origin.getY(),c.origin.getZ());c.entities.add(arrow);
+        var rat=c.spawn("EntityRat");var neighbor=c.spawn("EntityRat");var arrow=new net.minecraft.world.entity.projectile.arrow.Arrow(net.minecraft.world.entity.EntityType.ARROW,c.level);arrow.setOwner(c.player);arrow.setPos(c.origin.getX(),c.origin.getY(),c.origin.getZ());c.entities.add(arrow);
         var view=EntityViewsB173.wrap(arrow);require(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity&&((legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity)view).owner.mcc$modern==c.player,"native arrow view preserves typed original shooter");
         require(rat.legacy().damage(view,1),"original rat arrow-damage callback accepted");EntityViewsB173.flush();
         require(((legacyconnector.vb1_7_3.net.minecraft.entity.MobEntity)rat.legacy()).target==view&&((legacyconnector.vb1_7_3.net.minecraft.entity.MobEntity)neighbor.legacy()).target.mcc$modern==c.player,"original struck rat retains arrow target while nearby pack recruits arrow owner");
@@ -266,7 +266,7 @@ private static void originalDolphinReproduction(Context c)throws ReflectiveOpera
     }
     private static void bunnyQueries(Context c)throws ReflectiveOperationException {
         var bunny=c.spawn("EntityBunny");
-        var nearby=new net.minecraft.world.entity.animal.Cow(net.minecraft.world.entity.EntityType.COW,c.level);nearby.setNoAi(true);
+        var nearby=new net.minecraft.world.entity.animal.cow.Cow(net.minecraft.world.entity.EntityType.COW,c.level);nearby.setNoAi(true);
         nearby.setPos(bunny.getX()+8,bunny.getY(),bunny.getZ());require(c.level.addFreshEntity(nearby),"wide-query native Cow enters query sections");c.entities.add(nearby);
         var wideBox=bunny.legacy().boundingBox.expand(16,16,16);var nearBox=bunny.legacy().boundingBox.expand(1,1,1);
         var wide=c.world.getEntities(bunny.legacy(),wideBox);require(wide.contains(EntityViewsB173.wrap(nearby)),"wide original query sees native Cow");

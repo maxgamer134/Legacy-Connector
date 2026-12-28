@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 

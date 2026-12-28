@@ -18,9 +18,9 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.extensions.IExtendableRecipeCategory;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.IExtendableCraftingRecipeCategory;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -96,9 +96,9 @@ public final class JeiCraftingExtensions {
         }
 
         @Override
-        public Optional<ResourceLocation> getRegistryName(RecipeHolder<CraftingRecipe> holder) {
+        public Optional<Identifier> getRegistryName(RecipeHolder<CraftingRecipe> holder) {
             Object ext = legacy(holder);
-            ResourceLocation name = ext instanceof ICraftingCategoryExtension e ? e.getRegistryName() : null;
+            Identifier name = ext instanceof ICraftingCategoryExtension e ? e.getRegistryName() : null;
             return Optional.of(name != null ? name : holder.id());
         }
 
@@ -117,7 +117,7 @@ public final class JeiCraftingExtensions {
         }
 
         @Override
-        public void drawInfo(RecipeHolder<CraftingRecipe> holder, int width, int height, GuiGraphics graphics, double mouseX, double mouseY) {
+        public void drawInfo(RecipeHolder<CraftingRecipe> holder, int width, int height, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
             if (legacy(holder) instanceof ICraftingCategoryExtension e) e.drawInfo(width, height, graphics, mouseX, mouseY);
         }
 

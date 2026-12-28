@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -33,7 +33,7 @@ class SimpleChannelEncodeOnceTest {
     }
 
     private static SimpleChannel channel(String path) {
-        SimpleChannel c = new SimpleChannel(ResourceLocation.fromNamespaceAndPath("encodeonce", path), () -> "1", v -> true, v -> true);
+        SimpleChannel c = new SimpleChannel(Identifier.fromNamespaceAndPath("encodeonce", path), () -> "1", v -> true, v -> true);
         c.registerMessage(3, Carrier.class, Carrier::encode, Carrier::decode, (m, ctx) -> {});
         return c;
     }

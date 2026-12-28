@@ -10,7 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
@@ -22,16 +22,16 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 public final class Pools1192 {
     private Pools1192() {}
 
-    private static final Map<StructureTemplatePool, ResourceLocation> NAMES = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<StructureTemplatePool, Identifier> NAMES = Collections.synchronizedMap(new WeakHashMap<>());
 
     /** Empty stand-ins of the game's own pools, by id ({@link #placeholder}). */
-    private static final Map<ResourceLocation, StructureTemplatePool> PLACEHOLDERS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, StructureTemplatePool> PLACEHOLDERS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * An empty pool named {@code id}, standing for one of the game's own pools that a 1.19.2 mod reads from the built-in registry before a world exists
      * (the pool is the world's data in 1.21.1). One per id; it falls back to the empty pool.
      */
-    static StructureTemplatePool placeholder(ResourceLocation id) {
+    static StructureTemplatePool placeholder(Identifier id) {
         return PLACEHOLDERS.computeIfAbsent(id, k -> {
             StructureTemplatePool pool = new StructureTemplatePool(fallback(net.minecraft.data.worldgen.Pools.EMPTY.location()), List.<Pair<StructurePoolElement, Integer>>of());
             NAMES.put(pool, k);
@@ -44,19 +44,19 @@ public final class Pools1192 {
         return pool instanceof StructureTemplatePool && PLACEHOLDERS.containsValue(pool);
     }
 
-    private static Holder<StructureTemplatePool> fallback(ResourceLocation id) {
+    private static Holder<StructureTemplatePool> fallback(Identifier id) {
         // no fallback name (a copy of a pool whose fallback the mod read as null): the empty pool, 1.18.2's own default for village pools
         if (id == null) id = net.minecraft.data.worldgen.Pools.EMPTY.location();
         return BuiltinRegistries1192.reference(ResourceKey.create(Registries.TEMPLATE_POOL, id));
     }
 
     /** A mod pool subclass's {@code super(name, fallback, ...)}: the fallback as 1.21.1's holder (the name has no place in 1.21.1's pool). */
-    public static Holder<StructureTemplatePool> fallbackHolder(ResourceLocation id) {
+    public static Holder<StructureTemplatePool> fallbackHolder(Identifier id) {
         return fallback(id);
     }
 
     /** {@code new StructureTemplatePool(name, fallback, elements, projection)}. */
-    public static StructureTemplatePool newPool(ResourceLocation name, ResourceLocation fallback,
+    public static StructureTemplatePool newPool(Identifier name, Identifier fallback,
             List<Pair<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer>> elements, StructureTemplatePool.Projection projection) {
         StructureTemplatePool pool = new StructureTemplatePool(fallback(fallback), elements, projection);
         NAMES.put(pool, name);
@@ -64,7 +64,7 @@ public final class Pools1192 {
     }
 
     /** {@code new StructureTemplatePool(name, fallback, elements)}. */
-    public static StructureTemplatePool newPool(ResourceLocation name, ResourceLocation fallback, List<Pair<StructurePoolElement, Integer>> elements) {
+    public static StructureTemplatePool newPool(Identifier name, Identifier fallback, List<Pair<StructurePoolElement, Integer>> elements) {
         StructureTemplatePool pool = new StructureTemplatePool(fallback(fallback), elements);
         NAMES.put(pool, name);
         return pool;
@@ -75,25 +75,25 @@ public final class Pools1192 {
      * it), so {@code getName()} and {@code Pools.register(pool)} work for subclasses as for pools the layer made.
      */
     public static void named(Object pool, Object name) {
-        if (pool instanceof StructureTemplatePool p && name instanceof ResourceLocation id) NAMES.put(p, id);
+        if (pool instanceof StructureTemplatePool p && name instanceof Identifier id) NAMES.put(p, id);
     }
 
     /**
      * {@code StructureTemplatePool.getName()}: the name the pool was made with (by the layer or a subclass's super call); for a pool of the world's
      * data, its key in the template pool registry; the empty pool's name as the last answer (1.19.2 never answered null).
      */
-    public static ResourceLocation getName(StructureTemplatePool pool) {
-        ResourceLocation name = NAMES.get(pool);
+    public static Identifier getName(StructureTemplatePool pool) {
+        Identifier name = NAMES.get(pool);
         if (name != null || pool == null) return name;
         try {
             var registry = BuiltinRegistries1192.registry("TEMPLATE_POOL");
             @SuppressWarnings({"unchecked", "rawtypes"})
-            ResourceLocation key = registry == null ? null : ((net.minecraft.core.Registry) registry).getKey(pool);
+            Identifier key = registry == null ? null : ((net.minecraft.core.Registry) registry).getKey(pool);
             if (key != null) return key;
         } catch (RuntimeException e) {
             // no registry reachable yet: the fallback below
         }
-        ResourceLocation vanilla = BuiltinRegistries1192.vanillaName(pool); // one of the game's pools read before a world
+        Identifier vanilla = BuiltinRegistries1192.vanillaName(pool); // one of the game's pools read before a world
         if (vanilla != null) return vanilla;
         return net.minecraft.data.worldgen.Pools.EMPTY.location();
     }
@@ -128,7 +128,7 @@ public final class Pools1192 {
     /** {@code Pools.register(pool)}: registers the pool under its own name. */
     @SuppressWarnings("unchecked")
     public static Holder<StructureTemplatePool> register(StructureTemplatePool pool) {
-        ResourceLocation name = NAMES.get(pool);
+        Identifier name = NAMES.get(pool);
         if (name == null) throw new IllegalStateException("Legacy Connector: a template pool without a 1.19.2 name cannot be registered by name");
         return BuiltinRegistries1192.register((Registry<StructureTemplatePool>) BuiltinRegistries1192.registry("TEMPLATE_POOL"), name, pool);
     }
@@ -207,7 +207,7 @@ public final class Pools1192 {
 
     /** The game's pools handed out before a world (copies, or placeholders), with the elements each had then, by identity. */
     private static final Map<StructureTemplatePool, java.util.Set<StructurePoolElement>> HANDED_OUT = Collections.synchronizedMap(new java.util.IdentityHashMap<>());
-    private static final Map<StructureTemplatePool, ResourceLocation> HANDED_OUT_IDS = Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+    private static final Map<StructureTemplatePool, Identifier> HANDED_OUT_IDS = Collections.synchronizedMap(new java.util.IdentityHashMap<>());
     private static boolean collected;
 
     /**
@@ -216,7 +216,7 @@ public final class Pools1192 {
      * pool of the world is data loaded later. What the pool holds beyond its elements now is added to the world's pool of that id at server start,
      * as {@link #registerOrOverride} does for a copy put back.
      */
-    static void handedOut(StructureTemplatePool pool, ResourceLocation id) {
+    static void handedOut(StructureTemplatePool pool, Identifier id) {
         java.util.Set<StructurePoolElement> now = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (Pair<StructurePoolElement, Integer> e : rawTemplates(pool)) now.add(e.getFirst());
         HANDED_OUT.putIfAbsent(pool, now);
@@ -242,7 +242,7 @@ public final class Pools1192 {
         }
         for (StructureTemplatePool pool : pools) {
             java.util.Set<StructurePoolElement> before = HANDED_OUT.get(pool);
-            ResourceLocation id = HANDED_OUT_IDS.get(pool);
+            Identifier id = HANDED_OUT_IDS.get(pool);
             int added = 0;
             for (Pair<StructurePoolElement, Integer> e : rawTemplates(pool)) {
                 if (before.contains(e.getFirst())) continue;

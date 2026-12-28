@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 
 /**
@@ -18,7 +18,7 @@ public final class AccessoryModifiers {
     private AccessoryModifiers() {}
 
     /** A modifier id as the UUID the legacy code expects (and gets back from {@link #id}). */
-    public static UUID uuid(ResourceLocation id) {
+    public static UUID uuid(Identifier id) {
         String path = id.getPath();
         if (path.startsWith("modifier/")) {
             try {
@@ -31,7 +31,7 @@ public final class AccessoryModifiers {
     }
 
     /** The modifier id for a legacy UUID: the one {@code new AttributeModifier(uuid, ...)} gets, so a modifier added as an object is found again by its UUID. */
-    public static ResourceLocation id(UUID uuid) {
+    public static Identifier id(UUID uuid) {
         return HolderCompat.modifierId(uuid);
     }
 

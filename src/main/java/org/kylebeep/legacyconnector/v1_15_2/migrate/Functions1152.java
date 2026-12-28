@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerFunctionManager;
 import org.kylebeep.legacyconnector.mixin.FunctionLibraryFunctionsAccess;
 import org.kylebeep.legacyconnector.mixin.FunctionManagerLibraryAccess;
@@ -13,7 +13,7 @@ public final class Functions1152 {
     private Functions1152() {}
 
     /** {@code manager.getFunctions()} and the field {@code functions}. */
-    public static Map<ResourceLocation, CommandFunction<CommandSourceStack>> functions(ServerFunctionManager manager) {
+    public static Map<Identifier, CommandFunction<CommandSourceStack>> functions(ServerFunctionManager manager) {
         return ((FunctionManagerLibraryAccess) manager).legacyconnector$library().getFunctions();
     }
 
@@ -21,6 +21,6 @@ public final class Functions1152 {
     @SuppressWarnings("unchecked")
     public static void setFunctions(ServerFunctionManager manager, Map<?, ?> functions) {
         ((FunctionLibraryFunctionsAccess) ((FunctionManagerLibraryAccess) manager).legacyconnector$library())
-                .legacyconnector$setFunctions((Map<ResourceLocation, CommandFunction<CommandSourceStack>>) functions);
+                .legacyconnector$setFunctions((Map<Identifier, CommandFunction<CommandSourceStack>>) functions);
     }
 }

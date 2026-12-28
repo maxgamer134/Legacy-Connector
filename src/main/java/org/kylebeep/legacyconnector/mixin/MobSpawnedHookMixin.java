@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Mob.class)
 public abstract class MobSpawnedHookMixin {
     @Inject(method = "finalizeSpawn", at = @At("RETURN"), require = 0)
-    private void legacyconnector$coremodSpawnedLiving(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, SpawnGroupData data,
+    private void legacyconnector$coremodSpawnedLiving(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason type, SpawnGroupData data,
             CallbackInfoReturnable<SpawnGroupData> cir) {
         if (CoremodSitesMobs.SPAWNED_LIVING.site().listed()) CoremodSitesMobs.spawned(CoremodSitesMobs.SPAWNED_LIVING, (Mob) (Object) this, level);
     }

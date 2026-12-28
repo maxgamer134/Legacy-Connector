@@ -16,7 +16,7 @@ import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  * when every payload it waits for has been acknowledged (Forge 36/47 {@code tickServer}: done when {@code sentMessages} is empty).
  */
 class LoginExchange1201Test {
-    private static final ResourceLocation HANDSHAKE = ResourceLocation.fromNamespaceAndPath("fml", "handshake");
+    private static final Identifier HANDSHAKE = Identifier.fromNamespaceAndPath("fml", "handshake");
 
     /** A login message with an index field the channel sets (Forge's IntSupplier). */
     public static final class Sync implements java.util.function.IntSupplier {
@@ -64,7 +64,7 @@ class LoginExchange1201Test {
                 });
     }
 
-    private static boolean ours(ResourceLocation id, String namespace) {
+    private static boolean ours(Identifier id, String namespace) {
         return id.getNamespace().equals(namespace);
     }
 
@@ -72,7 +72,7 @@ class LoginExchange1201Test {
     void theServerWaitsForEveryAnswerItAskedFor() {
         String ns = "lcexchange_wait";
         List<Sync> made = new ArrayList<>();
-        SimpleChannel ch = new SimpleChannel(ResourceLocation.fromNamespaceAndPath(ns, "simple"), () -> "1", v -> true, v -> true);
+        SimpleChannel ch = new SimpleChannel(Identifier.fromNamespaceAndPath(ns, "simple"), () -> "1", v -> true, v -> true);
         ch.messageBuilder(Sync.class, 3)
                 .encoder((m, b) -> b.writeInt(m.value))
                 .decoder(b -> new Sync(b.readInt()))
@@ -85,10 +85,10 @@ class LoginExchange1201Test {
                 })
                 .consumerNetworkThread(HandshakeHandler.indexFirst((handler, msg, ctx) -> {}))
                 .add();
-        EventNetworkChannel ev = new EventNetworkChannel(ResourceLocation.fromNamespaceAndPath(ns, "event"));
+        EventNetworkChannel ev = new EventNetworkChannel(Identifier.fromNamespaceAndPath(ns, "event"));
         ev.<NetworkEvent.GatherLoginPayloadsEvent>addGatherListener(e -> {
-            e.add(new FriendlyByteBuf(Unpooled.wrappedBuffer(new byte[] {7})), ResourceLocation.fromNamespaceAndPath(ns, "event"), "asks");
-            e.add(new FriendlyByteBuf(Unpooled.wrappedBuffer(new byte[] {8})), ResourceLocation.fromNamespaceAndPath(ns, "event"), "tells", false);
+            e.add(new FriendlyByteBuf(Unpooled.wrappedBuffer(new byte[] {7})), Identifier.fromNamespaceAndPath(ns, "event"), "asks");
+            e.add(new FriendlyByteBuf(Unpooled.wrappedBuffer(new byte[] {8})), Identifier.fromNamespaceAndPath(ns, "event"), "tells", false);
         });
 
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -101,7 +101,7 @@ class LoginExchange1201Test {
         assertEquals(4, sent.size());
         LoginExchange.Wrapped first = (LoginExchange.Wrapped) sent.get(0);
         assertEquals(0, first.index());
-        assertEquals(ResourceLocation.fromNamespaceAndPath(ns, "simple"), first.channel());
+        assertEquals(Identifier.fromNamespaceAndPath(ns, "simple"), first.channel());
         assertArrayEquals(new byte[] {3, 0, 0, 0, 1}, first.data(), "Forge's wire format: message index, then the mod's encoding");
         assertEquals(0, made.get(0).loginIndex, "the server's copy gets its index before it is encoded");
         assertEquals(1, made.get(1).loginIndex);
@@ -113,7 +113,7 @@ class LoginExchange1201Test {
         List<CustomPacketPayload> replies = new ArrayList<>();
         IPayloadContext fromClient = context(connection, PacketFlow.SERVERBOUND, replies);
         // the client's answer to message 1, decoded with that index; its consumer (indexFirst) acknowledges it
-        LoginExchange.handle(new LoginExchange.Wrapped(1, ResourceLocation.fromNamespaceAndPath(ns, "simple"), new byte[] {3, 0, 0, 0, 9}), fromClient);
+        LoginExchange.handle(new LoginExchange.Wrapped(1, Identifier.fromNamespaceAndPath(ns, "simple"), new byte[] {3, 0, 0, 0, 9}), fromClient);
         // a raw channel's answer: Forge's C2SAcknowledge on the handshake channel
         LoginExchange.handle(new LoginExchange.Wrapped(0, HANDSHAKE, new byte[] {99}), fromClient);
         assertEquals(Set.of(2), LoginExchange.awaiting(connection));
@@ -129,13 +129,13 @@ class LoginExchange1201Test {
     void anAnswerGoesBackUnderItsPayloadsIndex() {
         String ns = "lcexchange_answer";
         List<Integer> seen = new ArrayList<>();
-        EventNetworkChannel ev = new EventNetworkChannel(ResourceLocation.fromNamespaceAndPath(ns, "raw"));
+        EventNetworkChannel ev = new EventNetworkChannel(Identifier.fromNamespaceAndPath(ns, "raw"));
         ev.<NetworkEvent.LoginPayloadEvent>addListener(e -> {
             seen.add(e.getLoginIndex());
             seen.add((int) e.getPayload().readByte());
             e.getSource().get().getPacketDispatcher().sendPacket(HANDSHAKE, new FriendlyByteBuf(Unpooled.wrappedBuffer(new byte[] {99})));
         });
-        SimpleChannel ch = new SimpleChannel(ResourceLocation.fromNamespaceAndPath(ns, "simple"), () -> "1", v -> true, v -> true);
+        SimpleChannel ch = new SimpleChannel(Identifier.fromNamespaceAndPath(ns, "simple"), () -> "1", v -> true, v -> true);
         ch.messageBuilder(Sync.class, 0).encoder((m, b) -> b.writeInt(m.value)).decoder(b -> new Sync(b.readInt()))
                 .loginIndex(Sync::getAsInt, (m, i) -> m.loginIndex = i)
                 .consumerNetworkThread((Sync m, Supplier<NetworkEvent.Context> c) -> {
@@ -146,8 +146,8 @@ class LoginExchange1201Test {
 
         List<CustomPacketPayload> replies = new ArrayList<>();
         IPayloadContext fromServer = context(new Connection(PacketFlow.CLIENTBOUND), PacketFlow.CLIENTBOUND, replies);
-        LoginExchange.handle(new LoginExchange.Wrapped(5, ResourceLocation.fromNamespaceAndPath(ns, "raw"), new byte[] {42}), fromServer);
-        LoginExchange.handle(new LoginExchange.Wrapped(6, ResourceLocation.fromNamespaceAndPath(ns, "simple"), new byte[] {0, 0, 0, 0, 3}), fromServer);
+        LoginExchange.handle(new LoginExchange.Wrapped(5, Identifier.fromNamespaceAndPath(ns, "raw"), new byte[] {42}), fromServer);
+        LoginExchange.handle(new LoginExchange.Wrapped(6, Identifier.fromNamespaceAndPath(ns, "simple"), new byte[] {0, 0, 0, 0, 3}), fromServer);
 
         assertEquals(List.of(5, 42, 6), seen);
         assertEquals(2, replies.size());
@@ -157,15 +157,15 @@ class LoginExchange1201Test {
         assertArrayEquals(new byte[] {99}, ack.data());
         LoginExchange.Wrapped reply = (LoginExchange.Wrapped) replies.get(1);
         assertEquals(6, reply.index());
-        assertEquals(ResourceLocation.fromNamespaceAndPath(ns, "simple"), reply.channel());
+        assertEquals(Identifier.fromNamespaceAndPath(ns, "simple"), reply.channel());
         assertArrayEquals(new byte[] {1}, reply.data());
     }
 
     @Test
     void anUnansweredPayloadDisconnectsTheClientAfterTheTimeout() {
         String ns = "lcexchange_timeout";
-        EventNetworkChannel ev = new EventNetworkChannel(ResourceLocation.fromNamespaceAndPath(ns, "raw"));
-        ev.<NetworkEvent.GatherLoginPayloadsEvent>addGatherListener(e -> e.add(new FriendlyByteBuf(Unpooled.buffer()), ResourceLocation.fromNamespaceAndPath(ns, "raw"), "x"));
+        EventNetworkChannel ev = new EventNetworkChannel(Identifier.fromNamespaceAndPath(ns, "raw"));
+        ev.<NetworkEvent.GatherLoginPayloadsEvent>addGatherListener(e -> e.add(new FriendlyByteBuf(Unpooled.buffer()), Identifier.fromNamespaceAndPath(ns, "raw"), "x"));
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         int[] finished = {0};
         List<Runnable> timeouts = new ArrayList<>();
@@ -214,8 +214,8 @@ class LoginExchange1201Test {
         // a mod's payload whose writer fails (here a linkage error, as a call to an inaccessible member throws) is left out; the other payloads go
         // out and the login goes on, instead of the configuration task never finishing
         String ns = "lcexchange_broken";
-        ResourceLocation bad = ResourceLocation.fromNamespaceAndPath(ns, "bad");
-        ResourceLocation good = ResourceLocation.fromNamespaceAndPath(ns, "good");
+        Identifier bad = Identifier.fromNamespaceAndPath(ns, "bad");
+        Identifier good = Identifier.fromNamespaceAndPath(ns, "good");
         LoginExchange.source(new LoginExchange.Source() {
             @Override
             public boolean active() {

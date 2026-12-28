@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 class FluidFolderBlockstate1122Test {
@@ -22,7 +22,7 @@ class FluidFolderBlockstate1122Test {
         return new Fluid(name, new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("example:blocks/test_still"),
                 new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("example:blocks/test_flow"));
     }
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("example", "testfluid");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("example", "testfluid");
     private static String contents(Map<String, Supplier<byte[]>> files, String key) {
         return new String(files.get(key).get(), StandardCharsets.UTF_8);
     }
@@ -47,7 +47,7 @@ class FluidFolderBlockstate1122Test {
             var original = JsonParser.parseString(java.nio.file.Files.readString(path)).getAsJsonObject();
             Map<String, Supplier<byte[]>> out = new HashMap<>();
             assertTrue(FluidFolderBlockstate1122.write(original, fluid(name),
-                    ResourceLocation.fromNamespaceAndPath("contenttweaker", name), out), name);
+                    Identifier.fromNamespaceAndPath("contenttweaker", name), out), name);
         }
     }
 

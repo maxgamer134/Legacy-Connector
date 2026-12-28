@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -89,9 +89,9 @@ class WorldgenRows1165Test {
         var plains = StructureFeatures1165.field("VILLAGE_PLAINS");
         assertSame(plains, StructureFeatures1165.field("VILLAGE_PLAINS"));
         assertSame(StructureFeature1171.VILLAGE, plains.feature);
-        assertEquals(ResourceLocation.withDefaultNamespace("village_plains"), StructureFeatures1165.structureOf(plains));
-        assertEquals(ResourceLocation.withDefaultNamespace("shipwreck_beached"), StructureFeatures1165.structureOf(StructureFeatures1165.field("SHIPWRECH_BEACHED")));
-        assertEquals(ResourceLocation.withDefaultNamespace("fortress"), StructureFeatures1165.structureOf(StructureFeatures1165.field("NETHER_BRIDGE")));
+        assertEquals(Identifier.withDefaultNamespace("village_plains"), StructureFeatures1165.structureOf(plains));
+        assertEquals(Identifier.withDefaultNamespace("shipwreck_beached"), StructureFeatures1165.structureOf(StructureFeatures1165.field("SHIPWRECH_BEACHED")));
+        assertEquals(Identifier.withDefaultNamespace("fortress"), StructureFeatures1165.structureOf(StructureFeatures1165.field("NETHER_BRIDGE")));
         assertNull(StructureFeatures1165.structureOf(new Object()));
     }
 
@@ -120,17 +120,17 @@ class WorldgenRows1165Test {
                 lookup.lookupOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_CARVER));
         BiomeMembers1165.addDefaultOverworldLandStructures(builder);
         // 1.16.5: mineshaft and stronghold, joined to those structures' biome tags once the biome built in code has an id
-        assertEquals(List.of(ResourceLocation.withDefaultNamespace("mineshaft"), ResourceLocation.withDefaultNamespace("stronghold")),
+        assertEquals(List.of(Identifier.withDefaultNamespace("mineshaft"), Identifier.withDefaultNamespace("stronghold")),
                 BiomeTerrain1165.pendingStarts(builder));
         var mesa = new net.minecraft.world.level.biome.BiomeGenerationSettings.Builder(
                 lookup.lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE),
                 lookup.lookupOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_CARVER));
         BiomeMembers1165.addDefaultOverworldLandMesaStructures(mesa);
-        assertEquals(List.of(ResourceLocation.withDefaultNamespace("mineshaft_mesa"), ResourceLocation.withDefaultNamespace("stronghold")),
+        assertEquals(List.of(Identifier.withDefaultNamespace("mineshaft_mesa"), Identifier.withDefaultNamespace("stronghold")),
                 BiomeTerrain1165.pendingStarts(mesa));
         // the reverse lookup's constant for a vanilla structure
-        assertSame(StructureFeatures1165.field("STRONGHOLD"), StructureFeatures1165.constantFor(ResourceLocation.withDefaultNamespace("stronghold")));
-        assertNull(StructureFeatures1165.constantFor(ResourceLocation.withDefaultNamespace("trial_chambers")));
+        assertSame(StructureFeatures1165.field("STRONGHOLD"), StructureFeatures1165.constantFor(Identifier.withDefaultNamespace("stronghold")));
+        assertNull(StructureFeatures1165.constantFor(Identifier.withDefaultNamespace("trial_chambers")));
     }
 
     @Test
@@ -210,7 +210,7 @@ class WorldgenRows1165Test {
         var codec = com.mojang.serialization.Codec.INT.fieldOf("height").xmap(TestPlacer::new, p -> p.height).codec();
         var type = new org.kylebeep.legacyconnector.v1_17_1.world.BlockPlacerType1171<>(codec);
         net.minecraft.core.Registry.register((net.minecraft.core.Registry) ((legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper<?>) org.kylebeep.legacyconnector.v1_17_1.world.BlockPlacerType1171.registry()).mcc$registry(),
-                ResourceLocation.fromNamespaceAndPath("mod", "test_placer"), type);
+                Identifier.fromNamespaceAndPath("mod", "test_placer"), type);
         TestPlacer.TYPE = type;
         var json = org.kylebeep.legacyconnector.v1_17_1.world.BlockPlacer1171.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, new TestPlacer(7))
                 .getOrThrow();

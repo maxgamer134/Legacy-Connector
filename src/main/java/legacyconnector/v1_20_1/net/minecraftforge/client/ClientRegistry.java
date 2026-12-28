@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.ArrayUtils;
 
 /**
@@ -16,7 +16,7 @@ import org.apache.commons.lang3.ArrayUtils;
  */
 public final class ClientRegistry {
     private static final List<KeyMapping> PENDING = new ArrayList<>();
-    private static final Map<Class<?>, ResourceLocation> SHADERS = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Identifier> SHADERS = new ConcurrentHashMap<>();
     private static boolean eventDone;
 
     private ClientRegistry() {}
@@ -44,11 +44,11 @@ public final class ClientRegistry {
     }
 
     /** {@code registerEntityShader}: the spectator shader of an entity class (kept; 1.21.1 asks the entity renderer instead). */
-    public static void registerEntityShader(Class<?> entityClass, ResourceLocation shader) {
+    public static void registerEntityShader(Class<?> entityClass, Identifier shader) {
         SHADERS.put(entityClass, shader);
     }
 
-    public static ResourceLocation getEntityShader(Class<?> entityClass) {
+    public static Identifier getEntityShader(Class<?> entityClass) {
         return SHADERS.get(entityClass);
     }
 }

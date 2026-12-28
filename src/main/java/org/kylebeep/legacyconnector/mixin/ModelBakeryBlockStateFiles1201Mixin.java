@@ -10,7 +10,7 @@ import net.minecraft.client.resources.model.BlockStateModelLoader;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ModelBakeryCompat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -24,22 +24,22 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ModelBakery.class)
 public abstract class ModelBakeryBlockStateFiles1201Mixin implements ModelBakeryCompat.BlockStateFiles {
     @Unique
-    private Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>> legacyconnector$blockStateFiles;
+    private Map<Identifier, List<BlockStateModelLoader.LoadedJson>> legacyconnector$blockStateFiles;
     @Unique
     private boolean legacyconnector$blockStateFilesGone;
     @Unique
-    private SoftReference<Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>>> legacyconnector$readAgain;
+    private SoftReference<Map<Identifier, List<BlockStateModelLoader.LoadedJson>>> legacyconnector$readAgain;
 
     @WrapOperation(method = "<init>", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/resources/model/ModelBakery;registerModel(Lnet/minecraft/client/resources/model/ModelResourceLocation;Lnet/minecraft/client/resources/model/UnbakedModel;)V"))
     private void legacyconnector$keepBlockStateFiles(ModelBakery bakery, ModelResourceLocation location, UnbakedModel model, Operation<Void> original,
-            @Local(argsOnly = true, ordinal = 1) Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>> files) {
+            @Local(argsOnly = true, ordinal = 1) Map<Identifier, List<BlockStateModelLoader.LoadedJson>> files) {
         this.legacyconnector$blockStateFiles = files;
         original.call(bakery, location, model);
     }
 
     @Override
-    public Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>> legacyconnector$blockStateResources() {
+    public Map<Identifier, List<BlockStateModelLoader.LoadedJson>> legacyconnector$blockStateResources() {
         var files = this.legacyconnector$blockStateFiles;
         if (files != null) return files;
         if (!this.legacyconnector$blockStateFilesGone) return Map.of();

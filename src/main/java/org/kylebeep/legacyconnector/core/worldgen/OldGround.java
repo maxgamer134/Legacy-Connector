@@ -8,7 +8,7 @@ import java.util.stream.IntStream;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -277,7 +277,7 @@ public final class OldGround {
             this.ground = ground;
             boolean clear = true;
             for (Part part : Part.values()) {
-                var name = ResourceLocation.withDefaultNamespace(land + "/" + part.name().toLowerCase(java.util.Locale.ROOT));
+                var name = Identifier.withDefaultNamespace(land + "/" + part.name().toLowerCase(java.util.Locale.ROOT));
                 // a router's functions are rebuilt from the inside as they are visited: the registered one is compared in the same form
                 var f = functions.get(ResourceKey.create(Registries.DENSITY_FUNCTION, name));
                 clear &= part == Part.JAGGEDNESS && f.isEmpty() || f.isPresent() && parts.putIfAbsent(f.get().value().mapAll(d -> d), part) == null;

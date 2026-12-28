@@ -1,18 +1,18 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.StateSwitchingButton;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The picture of a 1.20.1 {@code StateSwitchingButton}: a region of a texture, moved by {@code xDiff} when the button is on and by {@code yDiff} under the
  * mouse. 1.21.1's button has four sprites instead and lost the fields; a translated mod's button (a recipe book's filter, page and tab buttons) keeps its
  * region here ({@code StateSwitchingButtonSheet1201Mixin} holds it and draws it), and subclasses that draw themselves read the old fields from it.
  */
-public record StateSheet1201(ResourceLocation texture, int x, int y, int xDiff, int yDiff) {
+public record StateSheet1201(Identifier texture, int x, int y, int xDiff, int yDiff) {
     /** The game's own sheet lost all regions but the book itself to sprites; this one has them back at their places ({@code LegacySplitSheets}). */
-    private static final ResourceLocation BOOK = ResourceLocation.withDefaultNamespace("textures/gui/recipe_book.png");
-    static final ResourceLocation WHOLE_BOOK = ResourceLocation.withDefaultNamespace("textures/gui/legacy_recipe_book.png");
+    private static final Identifier BOOK = Identifier.withDefaultNamespace("textures/gui/recipe_book.png");
+    static final Identifier WHOLE_BOOK = Identifier.withDefaultNamespace("textures/gui/legacy_recipe_book.png");
     /** The fields of a button no texture was given yet. */
     private static final StateSheet1201 NONE = new StateSheet1201(null, 0, 0, 0, 0);
 
@@ -33,17 +33,17 @@ public record StateSheet1201(ResourceLocation texture, int x, int y, int xDiff, 
     }
 
     /** {@code button.initTextureValues(x, y, xDiff, yDiff, texture)}. */
-    public static void init(StateSwitchingButton button, int x, int y, int xDiff, int yDiff, ResourceLocation texture) {
+    public static void init(StateSwitchingButton button, int x, int y, int xDiff, int yDiff, Identifier texture) {
         set(button, new StateSheet1201(whole(texture), x, y, xDiff, yDiff));
     }
 
     /** The texture with all regions 1.20.1's had: the recipe book's put together again, any other as it is. Also {@code RecipeBookComponent.RECIPE_BOOK_LOCATION}. */
-    public static ResourceLocation whole(ResourceLocation texture) {
+    public static Identifier whole(Identifier texture) {
         return BOOK.equals(texture) ? WHOLE_BOOK : texture;
     }
 
     /** 1.20.1's {@code renderWidget}: false when the button has no texture (nothing drawn). */
-    public boolean draw(GuiGraphics graphics, StateSwitchingButton button) {
+    public boolean draw(GuiGraphicsExtractor graphics, StateSwitchingButton button) {
         if (texture == null) return false;
         com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
         graphics.blit(texture, button.getX(), button.getY(), u(button.isStateTriggered()), v(button.isHoveredOrFocused()), button.getWidth(), button.getHeight());
@@ -61,7 +61,7 @@ public record StateSheet1201(ResourceLocation texture, int x, int y, int xDiff, 
 
     // ---- the protected fields, read and written by subclasses
 
-    public static ResourceLocation getTexture(StateSwitchingButton button) {
+    public static Identifier getTexture(StateSwitchingButton button) {
         return of(button).texture;
     }
 
@@ -81,7 +81,7 @@ public record StateSheet1201(ResourceLocation texture, int x, int y, int xDiff, 
         return of(button).yDiff;
     }
 
-    public static void setTexture(StateSwitchingButton button, ResourceLocation texture) {
+    public static void setTexture(StateSwitchingButton button, Identifier texture) {
         StateSheet1201 s = of(button);
         set(button, new StateSheet1201(whole(texture), s.x, s.y, s.xDiff, s.yDiff));
     }

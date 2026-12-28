@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /**
  * 1.20.1's {@code Entity.getPortalWaitTime()}: the ticks an entity stands in a nether portal before it travels (players 80, 1 in creative; other

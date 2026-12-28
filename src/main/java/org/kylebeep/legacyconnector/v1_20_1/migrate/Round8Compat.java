@@ -2,10 +2,10 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -97,14 +97,14 @@ public final class Round8Compat {
     }
 
     /** The background of an advancement is optional in {@code new DisplayInfo(...)}. */
-    public static java.util.Optional<net.minecraft.resources.ResourceLocation> optionalLocation(net.minecraft.resources.ResourceLocation location) {
+    public static java.util.Optional<net.minecraft.resources.Identifier> optionalLocation(net.minecraft.resources.Identifier location) {
         return java.util.Optional.ofNullable(location);
     }
 
     /** {@code new EnterBlockTrigger.TriggerInstance(player, block, state)}: each part is optional now, the block a holder. */
-    public static net.minecraft.advancements.critereon.EnterBlockTrigger.TriggerInstance newEnterBlock(ContextAwarePredicate player,
-            net.minecraft.world.level.block.Block block, net.minecraft.advancements.critereon.StatePropertiesPredicate state) {
-        return new net.minecraft.advancements.critereon.EnterBlockTrigger.TriggerInstance(Optional.ofNullable(player),
+    public static net.minecraft.advancements.criterion.EnterBlockTrigger.TriggerInstance newEnterBlock(ContextAwarePredicate player,
+            net.minecraft.world.level.block.Block block, net.minecraft.advancements.criterion.StatePropertiesPredicate state) {
+        return new net.minecraft.advancements.criterion.EnterBlockTrigger.TriggerInstance(Optional.ofNullable(player),
                 Optional.ofNullable(block).map(net.minecraft.core.registries.BuiltInRegistries.BLOCK::wrapAsHolder), Optional.ofNullable(state));
     }
 }

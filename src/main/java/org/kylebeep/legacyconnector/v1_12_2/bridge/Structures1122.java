@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.12.2 structure names ("Village", "Stronghold", "Mineshaft", "Temple", "Fortress", "Monument", "Mansion", "EndCity") answered
@@ -35,7 +35,7 @@ public final class Structures1122 {
         var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> out = new java.util.ArrayList<>();
         for (String id : ids) {
-            registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, ResourceLocation.withDefaultNamespace(id)))
+            registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, Identifier.withDefaultNamespace(id)))
                     .ifPresent(out::add);
         }
         return out.isEmpty() ? null : net.minecraft.core.HolderSet.direct(out);
@@ -47,7 +47,7 @@ public final class Structures1122 {
     }
 
     /** The 1.12.2 name of a vanilla structure, null for any other. */
-    public static String nameOf(ResourceLocation id) {
+    public static String nameOf(Identifier id) {
         if (!"minecraft".equals(id.getNamespace())) return null;
         for (var entry : NAMES.entrySet()) if (entry.getValue().contains(id.getPath())) return entry.getKey();
         return null;

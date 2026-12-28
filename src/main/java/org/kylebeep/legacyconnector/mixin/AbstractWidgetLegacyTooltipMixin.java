@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyTooltipUpdater;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AbstractWidget.class)
 public abstract class AbstractWidgetLegacyTooltipMixin {
     @Inject(method = "render", at = @At("TAIL"), require = 0)
-    private void legacyconnector$legacyUpdateTooltip(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void legacyconnector$legacyUpdateTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (this instanceof LegacyTooltipUpdater updater && ((AbstractWidget) (Object) this).visible) updater.updateTooltip();
     }
 }

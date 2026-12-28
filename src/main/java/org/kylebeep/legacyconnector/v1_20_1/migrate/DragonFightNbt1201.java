@@ -12,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.world.level.dimension.end.EndDragonFight;
+import net.minecraft.world.level.dimension.end.EnderDragonFight;
 
 /**
  * The dragon fight's saved form up to 1.19.4, a {@link CompoundTag} ({@code EndDragonFight(level, seed, tag)}, {@code saveData()}), where 1.20+ keeps a
@@ -23,14 +23,14 @@ public final class DragonFightNbt1201 {
     private static final Set<String> GAME_KEYS =
             Set.of("NeedsStateScanning", "DragonKilled", "PreviouslyKilled", "IsRespawning", "Dragon", "ExitPortalLocation", "Gateways");
     /** The mods' keys of a record; weak keys compare by identity (two worlds may hold equal records). */
-    private static final Map<EndDragonFight.Data, CompoundTag> ADDED = new MapMaker().weakKeys().makeMap();
+    private static final Map<EnderDragonFight.Data, CompoundTag> ADDED = new MapMaker().weakKeys().makeMap();
 
     private DragonFightNbt1201() {}
 
     /** The old tag of a record, with the mods' keys; a world that never saved a fight has an empty tag, as in the old versions. */
-    public static CompoundTag toTag(EndDragonFight.Data data) {
+    public static CompoundTag toTag(EnderDragonFight.Data data) {
         CompoundTag tag = new CompoundTag();
-        if (data == null || data == EndDragonFight.Data.DEFAULT) return tag;
+        if (data == null || data == EnderDragonFight.Data.DEFAULT) return tag;
         tag.putBoolean("NeedsStateScanning", data.needsStateScanning());
         tag.putBoolean("DragonKilled", data.dragonKilled());
         tag.putBoolean("PreviouslyKilled", data.previouslyKilled());
@@ -54,7 +54,7 @@ public final class DragonFightNbt1201 {
     }
 
     /** The record of an old tag; no {@code DragonKilled} means a world from before the fight was saved, read as killed (as the old versions did). */
-    public static EndDragonFight.Data toData(CompoundTag tag) {
+    public static EnderDragonFight.Data toData(CompoundTag tag) {
         boolean known = tag != null && tag.contains("DragonKilled", Tag.TAG_ANY_NUMERIC);
         boolean scan = tag == null || !tag.contains("NeedsStateScanning") || tag.getBoolean("NeedsStateScanning");
         Optional<UUID> dragon = known && tag.hasUUID("Dragon") ? Optional.of(tag.getUUID("Dragon")) : Optional.empty();
@@ -69,15 +69,15 @@ public final class DragonFightNbt1201 {
             for (Tag t : tag.getList("Gateways", Tag.TAG_INT)) list.add(((IntTag) t).getAsInt());
             gateways = Optional.of(list);
         }
-        EndDragonFight.Data data = new EndDragonFight.Data(scan, !known || tag.getBoolean("DragonKilled"), !known || tag.getBoolean("PreviouslyKilled"),
+        EnderDragonFight.Data data = new EnderDragonFight.Data(scan, !known || tag.getBoolean("DragonKilled"), !known || tag.getBoolean("PreviouslyKilled"),
                 known && tag.getBoolean("IsRespawning"), dragon, portal, gateways);
         keepAdded(data, tag);
         return data;
     }
 
     /** Remembers the keys of {@code tag} the game does not know for {@code data}. */
-    public static void keepAdded(EndDragonFight.Data data, CompoundTag tag) {
-        if (data == null || data == EndDragonFight.Data.DEFAULT || tag == null) return;
+    public static void keepAdded(EnderDragonFight.Data data, CompoundTag tag) {
+        if (data == null || data == EnderDragonFight.Data.DEFAULT || tag == null) return;
         CompoundTag added = new CompoundTag();
         for (String key : tag.getAllKeys()) if (!GAME_KEYS.contains(key)) added.put(key, tag.get(key).copy());
         if (added.isEmpty()) ADDED.remove(data);
@@ -85,14 +85,14 @@ public final class DragonFightNbt1201 {
     }
 
     /** Writes the mods' keys of {@code data} into the tag the game wrote for it. */
-    public static void writeAdded(EndDragonFight.Data data, CompoundTag saved) {
+    public static void writeAdded(EnderDragonFight.Data data, CompoundTag saved) {
         CompoundTag added = data == null ? null : ADDED.get(data);
         if (added != null) for (String key : added.getAllKeys()) if (!saved.contains(key)) saved.put(key, added.get(key).copy());
     }
 
     /** {@code retOld} of the {@code saveData} row: the tag an old hook of {@code saveData()} gets as the return value. */
     public static Object savedTag(Object data) {
-        return data instanceof EndDragonFight.Data d ? toTag(d) : null;
+        return data instanceof EnderDragonFight.Data d ? toTag(d) : null;
     }
 
     /**
@@ -101,12 +101,12 @@ public final class DragonFightNbt1201 {
      */
     public static Object savedData(Object tag, Object original) {
         if (!(tag instanceof CompoundTag t)) return original;
-        if (original instanceof EndDragonFight.Data d) keepAdded(d, t);
+        if (original instanceof EnderDragonFight.Data d) keepAdded(d, t);
         return toData(t);
     }
 
-    /** 1.18.2's {@code EndDragonFight.gateways} was a {@code List} (an {@code ObjectArrayList} since 1.19): the fight's own list. */
-    public static List<Integer> gateways(EndDragonFight fight) {
+    /** 1.18.2's {@code EnderDragonFight.gateways} was a {@code List} (an {@code ObjectArrayList} since 1.19): the fight's own list. */
+    public static List<Integer> gateways(EnderDragonFight fight) {
         return fight.gateways;
     }
 }

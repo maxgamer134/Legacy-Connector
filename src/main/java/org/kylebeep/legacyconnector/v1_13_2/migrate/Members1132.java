@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
@@ -117,7 +117,7 @@ public final class Members1132 {
     }
 
     /** {@code EntityType.create(world, id)}: null for an unknown id. */
-    public static Entity create(Level level, ResourceLocation id) {
+    public static Entity create(Level level, Identifier id) {
         return BuiltInRegistries.ENTITY_TYPE.getOptional(id).map(type -> type.create(level)).orElse(null);
     }
 
@@ -172,7 +172,7 @@ public final class Members1132 {
     }
 
     /** {@code recipeManager.getRecipe(id)}: null for an unknown one. */
-    public static Recipe<?> byId(RecipeManager manager, ResourceLocation id) {
+    public static Recipe<?> byId(RecipeManager manager, Identifier id) {
         return manager.byKey(id).<Recipe<?>>map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
     }
 
@@ -198,7 +198,7 @@ public final class Members1132 {
         return Component.translatable(key);
     }
 
-    public static EntityType<net.minecraft.world.entity.animal.Cow> cow() {
+    public static EntityType<net.minecraft.world.entity.animal.cow.Cow> cow() {
         return EntityType.COW;
     }
 
@@ -251,16 +251,16 @@ public final class Members1132 {
     }
 
     /** {@code registry.register(id, value)}. */
-    public static void register(net.minecraft.core.Registry<Object> registry, net.minecraft.resources.ResourceLocation id, Object value) {
+    public static void register(net.minecraft.core.Registry<Object> registry, net.minecraft.resources.Identifier id, Object value) {
         org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate(registry, id, value);
     }
 
-    private static final java.util.Map<net.minecraft.core.particles.ParticleType<?>, net.minecraft.resources.ResourceLocation> PARTICLE_IDS =
+    private static final java.util.Map<net.minecraft.core.particles.ParticleType<?>, net.minecraft.resources.Identifier> PARTICLE_IDS =
             java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
 
     /** {@code new ParticleType(id, alwaysShow, deserializer)}. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static net.minecraft.core.particles.ParticleType<?> particle(net.minecraft.resources.ResourceLocation id, boolean always,
+    public static net.minecraft.core.particles.ParticleType<?> particle(net.minecraft.resources.Identifier id, boolean always,
             org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyParticleDeserializer deserializer) {
         net.minecraft.core.particles.ParticleType<?> type = org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyParticle1152.of(always, deserializer);
         PARTICLE_IDS.put(type, id);
@@ -270,14 +270,14 @@ public final class Members1132 {
     /** What a mod's own subclass was made with. */
     public static void particleMade(Object made, Object id, Object deserializer) {
         var type = (net.minecraft.core.particles.ParticleType<?>) made;
-        PARTICLE_IDS.put(type, (net.minecraft.resources.ResourceLocation) id);
+        PARTICLE_IDS.put(type, (net.minecraft.resources.Identifier) id);
         org.kylebeep.legacyconnector.v1_20_1.migrate.ApiCompat.rememberParticleDeserializer(type,
                 (org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyParticleDeserializer<?>) deserializer);
     }
 
     /** {@code type.getId()}. */
-    public static net.minecraft.resources.ResourceLocation particleId(net.minecraft.core.particles.ParticleType<?> type) {
-        net.minecraft.resources.ResourceLocation id = PARTICLE_IDS.get(type);
+    public static net.minecraft.resources.Identifier particleId(net.minecraft.core.particles.ParticleType<?> type) {
+        net.minecraft.resources.Identifier id = PARTICLE_IDS.get(type);
         return id != null ? id : net.minecraft.core.registries.BuiltInRegistries.PARTICLE_TYPE.getKey(type);
     }
 }

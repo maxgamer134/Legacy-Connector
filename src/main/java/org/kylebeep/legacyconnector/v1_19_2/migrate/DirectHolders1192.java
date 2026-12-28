@@ -7,7 +7,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
@@ -93,7 +93,7 @@ public final class DirectHolders1192 {
             return null;
         }
         int n = COUNTERS.merge(owner + "/" + what, 1, Integer::sum);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "generated/" + owner + "/" + what + "_" + n);
+        Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", "generated/" + owner + "/" + what + "_" + n);
         Holder<T> ref = BuiltinRegistries1192.register((Registry<T>) BuiltinRegistries1192.standIn(registry), ResourceKey.create((ResourceKey) registry, id),
                 value);
         NAMED.put(value, ref);
@@ -121,7 +121,7 @@ public final class DirectHolders1192 {
     private static String owner() {
         try {
             String ns = net.neoforged.fml.ModLoadingContext.get().getActiveNamespace();
-            if (ns != null && !ns.isEmpty() && ResourceLocation.isValidNamespace(ns)) return ns;
+            if (ns != null && !ns.isEmpty() && Identifier.isValidNamespace(ns)) return ns;
         } catch (RuntimeException | LinkageError ignored) {
             // no mod loading context (a unit test)
         }

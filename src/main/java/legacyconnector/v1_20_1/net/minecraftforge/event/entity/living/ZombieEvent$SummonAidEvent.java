@@ -1,7 +1,7 @@
 package legacyconnector.v1_20_1.net.minecraftforge.event.entity.living;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 
 /** Forge 1.20.1's reinforcement event; posted by {@code ZombieAid1201} (see {@link ZombieEvent}). */

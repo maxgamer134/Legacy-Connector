@@ -394,7 +394,7 @@ class RegistryOverride1122Test {
         assertSame(second, Registries1122.ENTITIES.getValue(new ResourceLocation("minecraft:lcbarewisp")));
 
         GameNamed1122.aliases();
-        var old = net.minecraft.resources.ResourceLocation.parse("minecraft:lcbarewisp");
+        var old = net.minecraft.resources.Identifier.parse("minecraft:lcbarewisp");
         assertSame(secondInfo.type(), BuiltInRegistries.ENTITY_TYPE.get(old)); // spawners, /summon
         assertEquals(secondInfo.id(), org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.hostedType("minecraft:lcbarewisp")); // mobs of an original world
     }
@@ -408,7 +408,7 @@ class RegistryOverride1122Test {
         assertNull(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(OwnZombie.class));
         assertEquals(before, BuiltInRegistries.ENTITY_TYPE.size());
         GameNamed1122.aliases();
-        assertSame(net.minecraft.world.entity.EntityType.ZOMBIE, BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("minecraft:zombie")));
+        assertSame(net.minecraft.world.entity.EntityType.ZOMBIE, BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.Identifier.parse("minecraft:zombie")));
     }
 
     /** A mod's own registry entry. */

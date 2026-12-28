@@ -6,10 +6,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 
@@ -80,19 +80,19 @@ public final class ArmorCompat {
      * material is made. A valid name keeps its id; any other is split at its first {@code ':'} as the 1.20.1 renderer did, lower case, with every
      * character an id cannot hold made {@code _}.
      */
-    static ResourceLocation layerId(String name) {
-        ResourceLocation id = ResourceLocation.tryParse(name);
+    static Identifier layerId(String name) {
+        Identifier id = Identifier.tryParse(name);
         if (id != null) return id;
         int colon = name.indexOf(':');
         String namespace = colon < 0 ? "" : clean(name.substring(0, colon), true);
         String path = clean(colon < 0 ? name : name.substring(colon + 1), false);
-        return ResourceLocation.fromNamespaceAndPath(namespace.isEmpty() ? "minecraft" : namespace, path.isEmpty() ? "unnamed" : path);
+        return Identifier.fromNamespaceAndPath(namespace.isEmpty() ? "minecraft" : namespace, path.isEmpty() ? "unnamed" : path);
     }
 
     private static String clean(String s, boolean namespace) {
         StringBuilder b = new StringBuilder(s.length());
         for (char c : s.toLowerCase(java.util.Locale.ROOT).toCharArray()) {
-            b.append(namespace ? (ResourceLocation.validNamespaceChar(c) ? c : '_') : (ResourceLocation.validPathChar(c) ? c : '_'));
+            b.append(namespace ? (Identifier.validNamespaceChar(c) ? c : '_') : (Identifier.validPathChar(c) ? c : '_'));
         }
         return b.toString();
     }

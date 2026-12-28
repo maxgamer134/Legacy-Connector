@@ -53,7 +53,7 @@ public final class GameRecipes1122 {
      * The game's recipe behind an entry; {@code recipe} is null for a special one, which may be several now (fireworks) or none (banner patterns are the
      * loom's).
      */
-    private record Game(List<net.minecraft.resources.ResourceLocation> ids, ModernCrafting.Recipe recipe) {}
+    private record Game(List<net.minecraft.resources.Identifier> ids, ModernCrafting.Recipe recipe) {}
 
     private static final Map<IRecipe, Game> GAME = Collections.synchronizedMap(new IdentityHashMap<>());
     /** By registry name, in 1.12's order. */
@@ -88,8 +88,8 @@ public final class GameRecipes1122 {
                 }
                 var name = new ResourceLocation("minecraft", path);
                 entry.setRegistryName(name);
-                List<net.minecraft.resources.ResourceLocation> ids = new ArrayList<>();
-                if (!now.equals("-")) for (String id : now.split(",")) ids.add(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id));
+                List<net.minecraft.resources.Identifier> ids = new ArrayList<>();
+                if (!now.equals("-")) for (String id : now.split(",")) ids.add(net.minecraft.resources.Identifier.withDefaultNamespace(id));
                 GAME.put(entry, new Game(ids, recipe));
                 made.put(name, entry);
             } catch (RuntimeException | LinkageError e) {

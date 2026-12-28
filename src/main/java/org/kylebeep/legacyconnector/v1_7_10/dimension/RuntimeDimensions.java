@@ -10,7 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -32,8 +32,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class RuntimeDimensions {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
-    public static final ResourceLocation TYPE_SKY = ResourceLocation.fromNamespaceAndPath("legacyconnector", "runtime_sky");
-    public static final ResourceLocation TYPE_NO_SKY = ResourceLocation.fromNamespaceAndPath("legacyconnector", "runtime_no_sky");
+    public static final Identifier TYPE_SKY = Identifier.fromNamespaceAndPath("legacyconnector", "runtime_sky");
+    public static final Identifier TYPE_NO_SKY = Identifier.fromNamespaceAndPath("legacyconnector", "runtime_no_sky");
     private static final Set<Integer> FAILED = ConcurrentHashMap.newKeySet();
 
     static {
@@ -81,7 +81,7 @@ public final class RuntimeDimensions {
         var biomeRegistry = registries.registryOrThrow(Registries.BIOME);
         List<Holder<Biome>> biomes = new ArrayList<>();
         for (String biome : LegacyBiomeSource.allBiomeIds()) {
-            biomeRegistry.getHolder(ResourceKey.create(Registries.BIOME, ResourceLocation.parse(biome))).ifPresent(biomes::add);
+            biomeRegistry.getHolder(ResourceKey.create(Registries.BIOME, Identifier.parse(biome))).ifPresent(biomes::add);
         }
         var generator = new LegacyChunkGenerator(id, new LegacyBiomeSource(id, HolderSet.direct(biomes)));
         ServerLevel level = RuntimeLevels.add(server, key, new LevelStem(type, generator));
@@ -97,7 +97,7 @@ public final class RuntimeDimensions {
      */
     public static ServerLevel createVoid(MinecraftServer server, String name) {
         ResourceKey<net.minecraft.world.level.Level> key = ResourceKey.create(Registries.DIMENSION,
-                ResourceLocation.fromNamespaceAndPath("legacyconnector", name));
+                Identifier.fromNamespaceAndPath("legacyconnector", name));
         ServerLevel existing = server.getLevel(key);
         if (existing != null) return existing;
         try {

@@ -9,7 +9,7 @@ import legacyconnector.vb1_7_3.net.minecraft.item.ItemStack;
 import legacyconnector.vb1_7_3.net.minecraft.src.IReach;
 import legacyconnector.vb1_7_3.net.minecraft.src.IReachBlock;
 import legacyconnector.vb1_7_3.net.minecraft.src.IReachEntity;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -18,7 +18,7 @@ import org.kylebeep.legacyconnector.core.LegacyModLocks;
 
 /** Original held-item reach, expressed as an owned transient contribution to native interaction attributes. */
 public final class ReachB173 {
-    static final ResourceLocation MODIFIER=ResourceLocation.fromNamespaceAndPath("legacyconnector","b173_held_item_reach");
+    static final Identifier MODIFIER=Identifier.fromNamespaceAndPath("legacyconnector","b173_held_item_reach");
     enum Kind { BOTH,BLOCK,ENTITY }
     record Handler(Object callback,Kind kind) {}
     record Desired(Float block,Float entity) {}

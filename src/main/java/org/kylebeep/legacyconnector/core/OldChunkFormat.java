@@ -19,7 +19,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -57,14 +57,14 @@ public final class OldChunkFormat {
 
     private final int dataVersion;
     private final ToIntFunction<BlockState> numbers;
-    private final ToIntFunction<ResourceLocation> biomes;
+    private final ToIntFunction<Identifier> biomes;
 
     /**
      * @param dataVersion the version the old game wrote beside {@code Level}, 0 for 1.7.10, which wrote {@code V:1} in it
      * @param numbers     the block's number and its metadata, {@code number << 4 | metadata}
      * @param biomes      the biome's number; -1 (saved as 255) for "not decided", which made the old chunk ask the biome provider
      */
-    public OldChunkFormat(int dataVersion, ToIntFunction<BlockState> numbers, ToIntFunction<ResourceLocation> biomes) {
+    public OldChunkFormat(int dataVersion, ToIntFunction<BlockState> numbers, ToIntFunction<Identifier> biomes) {
         this.dataVersion = dataVersion;
         this.numbers = numbers;
         this.biomes = biomes;
@@ -281,7 +281,7 @@ public final class OldChunkFormat {
         if (palette.isEmpty()) return out;
         int[] number = new int[palette.size()];
         for (int i = 0; i < number.length; i++) {
-            ResourceLocation id = ResourceLocation.tryParse(palette.getString(i));
+            Identifier id = Identifier.tryParse(palette.getString(i));
             number[i] = id == null ? -1 : biomes.applyAsInt(id);
         }
         int[] places = places(container, number.length, 64, 1);

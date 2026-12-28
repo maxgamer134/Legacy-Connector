@@ -45,7 +45,7 @@ public final class Caps1201 {
         /** With no provider that saves: what was read for missing mods, written again. */
         net.minecraft.nbt.CompoundTag absent;
         /** The providers the event's listeners attached, by their names (Forge's dispatcher keys). */
-        Map<net.minecraft.resources.ResourceLocation, ICapabilityProvider> byKey = Map.of();
+        Map<net.minecraft.resources.Identifier, ICapabilityProvider> byKey = Map.of();
         /** What the event's listeners asked to be told when the object goes ({@code event.addListener(lazy::invalidate)}). */
         List<Runnable> listeners = List.of();
         /** The default item handler of a hosted container block entity, and the sided ones of a furnace (up, down, the sides), as Forge kept them in it. */
@@ -204,7 +204,7 @@ public final class Caps1201 {
     private static <T> LazyOptional<T> defaultContainerHandler(Object recv, Capability<T> cap, Direction side) {
         if (cap != (Object) legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER
                 || !(recv instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity be) || be.isRemoved()) return null;
-        net.minecraft.resources.ResourceLocation type = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
+        net.minecraft.resources.Identifier type = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
         if (type == null || "minecraft".equals(type.getNamespace())) return null;
         Attached held = record(be);
         if (side != null && be instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace) {
@@ -239,7 +239,7 @@ public final class Caps1201 {
      * answered.
      */
     public static CapabilityDispatcher gather(Object object, ICapabilityProvider parent) {
-        Map<net.minecraft.resources.ResourceLocation, ICapabilityProvider> caps = Map.of();
+        Map<net.minecraft.resources.Identifier, ICapabilityProvider> caps = Map.of();
         List<Runnable> listeners = List.of();
         Attached a = record(object);
         if (a != null) {

@@ -20,7 +20,7 @@ import legacyconnector.v1_12_2.net.minecraft.inventory.SlotMerchantResult;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.FurnaceResultSlot;
 import net.minecraft.world.inventory.MerchantResultSlot;
 import net.minecraft.world.inventory.ResultSlot;
@@ -250,7 +250,7 @@ public final class RecipeTransfer1122 {
             keep(bag, menu.getSlot(index).safeTake(count, Integer.MAX_VALUE, player));
             return;
         }
-        menu.clicked(index, 0, ClickType.PICKUP, player);
+        menu.clicked(index, 0, ContainerInput.PICKUP, player);
         ItemStack taken = menu.getCarried();
         menu.setCarried(ItemStack.EMPTY);
         if (taken.isEmpty()) return;
@@ -262,7 +262,7 @@ public final class RecipeTransfer1122 {
     private static ItemStack putIn(Player player, AbstractContainerMenu menu, int index, ItemStack stack, boolean byClicks) {
         if (!byClicks) return menu.getSlot(index).safeInsert(stack);
         menu.setCarried(stack);
-        menu.clicked(index, 0, ClickType.PICKUP, player);
+        menu.clicked(index, 0, ContainerInput.PICKUP, player);
         ItemStack rest = menu.getCarried();
         menu.setCarried(ItemStack.EMPTY);
         return rest;

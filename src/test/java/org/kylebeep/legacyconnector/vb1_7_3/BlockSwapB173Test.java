@@ -98,7 +98,7 @@ class BlockSwapB173Test {
             org.junit.jupiter.api.Assertions.assertNotNull(swap);
             assertTrue(swap.stepped());
             assertFalse(swap.uses());
-            org.junit.jupiter.api.Assertions.assertSame(swap, VanillaSwapB173.of(state.setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7)));
+            org.junit.jupiter.api.Assertions.assertSame(swap, VanillaSwapB173.of(state.setValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE, 7)));
             org.junit.jupiter.api.Assertions.assertNull(VanillaSwapB173.of(net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState()));
             var drops = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
             LegacyB173Block.dropsOf(Block.BLOCKS[60], 0, 1.0F, new java.util.Random(1), drops);

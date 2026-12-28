@@ -63,10 +63,10 @@ class RegisterOrder1201Test {
         var key = Registries.PAINTING_VARIANT;
         Consumer<Event> mod = RegisterOrder1201.ordered(e -> {
             RegisterEvent re = (RegisterEvent) e;
-            legacyconnector.v1_20_1.ForgeApi1201.registerEventValue(re, key, net.minecraft.resources.ResourceLocation.parse("eventmod:crow"),
+            legacyconnector.v1_20_1.ForgeApi1201.registerEventValue(re, key, net.minecraft.resources.Identifier.parse("eventmod:crow"),
                     () -> org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.newPaintingVariant(64, 64));
             legacyconnector.v1_20_1.ForgeApi1201.registerEventHelper(re, key, h -> ((RegisterEvent.RegisterHelper) h).register(
-                    net.minecraft.resources.ResourceLocation.parse("eventmod:owl"),
+                    net.minecraft.resources.Identifier.parse("eventmod:owl"),
                     org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.newPaintingVariant(16, 32)));
         });
         for (var k : List.of(Registries.BLOCK, Registries.ITEM, Registries.BLOCK_ENTITY_TYPE)) mod.accept(RegisterOrder1201.newEvent(k));
@@ -88,10 +88,10 @@ class RegisterOrder1201Test {
         var key = Registries.BANNER_PATTERN;
         Consumer<Event> mod = RegisterOrder1201.ordered(e -> {
             RegisterEvent re = (RegisterEvent) e;
-            legacyconnector.v1_20_1.ForgeApi1201.registerEventValue(re, key, net.minecraft.resources.ResourceLocation.parse("eventmod:gear"),
+            legacyconnector.v1_20_1.ForgeApi1201.registerEventValue(re, key, net.minecraft.resources.Identifier.parse("eventmod:gear"),
                     () -> org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.newBannerPattern("eventmod_gear"));
             legacyconnector.v1_20_1.ForgeApi1201.registerEventHelper(re, key, h -> ((RegisterEvent.RegisterHelper) h).register(
-                    net.minecraft.resources.ResourceLocation.parse("eventmod:leaf"),
+                    net.minecraft.resources.Identifier.parse("eventmod:leaf"),
                     org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.newBannerPattern("lf")));
         });
         for (var k : List.of(Registries.BLOCK, Registries.ITEM, Registries.BLOCK_ENTITY_TYPE)) mod.accept(RegisterOrder1201.newEvent(k));
@@ -197,13 +197,13 @@ class RegisterOrder1201Test {
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void aConsumerThatRegisteredSomethingIsNotKept() throws ReflectiveOperationException {
-        var key = net.minecraft.resources.ResourceKey.<Object>createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("lctest", "things"));
+        var key = net.minecraft.resources.ResourceKey.<Object>createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("lctest", "things"));
         var registry = new net.minecraft.core.MappedRegistry<Object>(key, com.mojang.serialization.Lifecycle.stable());
         var ctor = RegisterEvent.class.getDeclaredConstructor(net.minecraft.resources.ResourceKey.class, net.minecraft.core.Registry.class);
         ctor.setAccessible(true);
         RegisterEvent event = ctor.newInstance(key, registry);
         legacyconnector.v1_20_1.ForgeApi1201.registerEventHelper(event, key,
-                helper -> ((RegisterEvent.RegisterHelper<Object>) helper).register(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("lctest", "thing"), new Object()));
+                helper -> ((RegisterEvent.RegisterHelper<Object>) helper).register(net.minecraft.resources.Identifier.fromNamespaceAndPath("lctest", "thing"), new Object()));
         assertEquals(1, registry.size());
         assertEquals(0, RegisterOrder1201.lateCount());
     }

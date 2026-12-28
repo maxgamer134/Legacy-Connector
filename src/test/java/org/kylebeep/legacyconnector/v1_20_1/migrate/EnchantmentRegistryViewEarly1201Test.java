@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +25,7 @@ class EnchantmentRegistryViewEarly1201Test {
 
     @Test
     void theKeyOfAHeldEnchantmentNeedsNoRegistry() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("minecraft", "sharpness");
+        Identifier id = Identifier.fromNamespaceAndPath("minecraft", "sharpness");
         LegacyEnchantment e = LegacyEnchantment.ofId(id);
         @SuppressWarnings({"unchecked", "rawtypes"})
         net.minecraft.core.Registry<Object> view = (net.minecraft.core.Registry) HolderCompat.enchantmentRegistry(); // erased, as translated code calls it
@@ -39,7 +39,7 @@ class EnchantmentRegistryViewEarly1201Test {
         @SuppressWarnings({"unchecked", "rawtypes"})
         net.minecraft.core.Registry<Object> view = (net.minecraft.core.Registry) HolderCompat.enchantmentRegistry();
         com.mojang.serialization.Codec<Object> codec = view.byNameCodec();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("minecraft", "unbreaking");
+        Identifier id = Identifier.fromNamespaceAndPath("minecraft", "unbreaking");
         var decoded = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonPrimitive(id.toString()));
         Object e = decoded.getOrThrow();
         assertEquals(id, view.getKey(e));

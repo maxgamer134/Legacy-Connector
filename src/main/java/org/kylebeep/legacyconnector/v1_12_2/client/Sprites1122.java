@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.kylebeep.legacyconnector.v1_12_2.UnitIds1122;
 
@@ -16,20 +16,20 @@ import org.kylebeep.legacyconnector.v1_12_2.UnitIds1122;
  * Sprites a mod registers in other folders are added to the block atlas by {@link #contribute}.
  */
 public final class Sprites1122 {
-    private static final ResourceLocation FORGE_WHITE = ResourceLocation.fromNamespaceAndPath("legacyconnector", "forge_white");
+    private static final Identifier FORGE_WHITE = Identifier.fromNamespaceAndPath("legacyconnector", "forge_white");
     /** Sprites registered through TextureMap.registerSprite outside the folders the atlas already scans. */
-    private static final Set<ResourceLocation> EXTRA = ConcurrentHashMap.newKeySet();
-    private static final Map<String, ResourceLocation> NAMES = new ConcurrentHashMap<>();
+    private static final Set<Identifier> EXTRA = ConcurrentHashMap.newKeySet();
+    private static final Map<String, Identifier> NAMES = new ConcurrentHashMap<>();
 
     private Sprites1122() {}
 
     /** The modern sprite id of a legacy sprite name ("mod:blocks/x", "minecraft:items/apple", "x" = minecraft:x). */
-    public static ResourceLocation modernName(String legacy) {
-        if (legacy == null) return ResourceLocation.withDefaultNamespace("missingno");
+    public static Identifier modernName(String legacy) {
+        if (legacy == null) return Identifier.withDefaultNamespace("missingno");
         return NAMES.computeIfAbsent(legacy, Sprites1122::computeName);
     }
 
-    private static ResourceLocation computeName(String legacy) {
+    private static Identifier computeName(String legacy) {
         int colon = legacy.indexOf(':');
         String ns = colon < 0 ? "minecraft" : UnitIds1122.namespace(legacy.substring(0, colon));
         String path = colon < 0 ? legacy : legacy.substring(colon + 1);
@@ -39,17 +39,17 @@ public final class Sprites1122 {
             // Forge's ModelLoader.White is a generated opaque-white atlas sprite. OBJ
             // materials also refer to the same white texture as builtin/white.
             if (path.equals("white") || path.equals("builtin/white")) return FORGE_WHITE;
-            if (path.equals("missingno")) return ResourceLocation.withDefaultNamespace("missingno");
+            if (path.equals("missingno")) return Identifier.withDefaultNamespace("missingno");
             // already a modern name (a legacy sprite made for a modern one)
             // In 1.12 paths are relative to textures/. Mods can stitch a font, GUI or any other named folder.
             if (path.contains("/") && !path.startsWith("blocks/") && !path.startsWith("items/")) {
-                return ResourceLocation.withDefaultNamespace(Ids.normalizePath(path));
+                return Identifier.withDefaultNamespace(Ids.normalizePath(path));
             }
             String modern = org.kylebeep.legacyconnector.v1_7_10.Assets1710.texture(path, !path.startsWith("items/"));
             int c = modern.indexOf(':');
-            return ResourceLocation.fromNamespaceAndPath(modern.substring(0, c), modern.substring(c + 1));
+            return Identifier.fromNamespaceAndPath(modern.substring(0, c), modern.substring(c + 1));
         }
-        return ResourceLocation.fromNamespaceAndPath(ns, Ids.normalizePath(path));
+        return Identifier.fromNamespaceAndPath(ns, Ids.normalizePath(path));
     }
 
     /** The block atlas, or null before the client has one. */
@@ -67,9 +67,9 @@ public final class Sprites1122 {
      * The block atlas sprites of the bake in progress: models are baked while the reload runs, before the atlas is uploaded (the first load has no
      * atlas to ask, a later one only the previous build's). A legacy model baked then reads its sprites' uvs from here.
      */
-    private static volatile java.util.function.Function<ResourceLocation, TextureAtlasSprite> baking;
+    private static volatile java.util.function.Function<Identifier, TextureAtlasSprite> baking;
 
-    public static void setBaking(java.util.function.Function<ResourceLocation, TextureAtlasSprite> getter) {
+    public static void setBaking(java.util.function.Function<Identifier, TextureAtlasSprite> getter) {
         baking = getter;
     }
 
@@ -94,7 +94,7 @@ public final class Sprites1122 {
 
     /** Remembers a sprite a mod registered, so the next atlas build includes it. */
     public static void register(String legacy) {
-        ResourceLocation id = modernName(legacy);
+        Identifier id = modernName(legacy);
         String p = id.getPath();
         if (p.startsWith("blocks/") || p.startsWith("items/") || p.startsWith("block/") || p.startsWith("item/") || p.equals("missingno")) return;
         EXTRA.add(id);
@@ -116,7 +116,7 @@ public final class Sprites1122 {
             tiles.addProperty("type", ConnectedTextures1122.SOURCE.toString());
             sources.add(tiles);
         }
-        for (ResourceLocation id : EXTRA) {
+        for (Identifier id : EXTRA) {
             if (id.equals(FORGE_WHITE)) continue;
             com.google.gson.JsonObject single = new com.google.gson.JsonObject();
             single.addProperty("type", "single");

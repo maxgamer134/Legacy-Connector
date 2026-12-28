@@ -320,7 +320,7 @@ public final class Loot1122 {
 
     /** Stage all legacy edits and publish only after successful dispatch and reconstruction. */
     public static net.minecraft.world.level.storage.loot.LootTable mcc$applyLegacyEvent(
-            net.minecraft.world.level.storage.loot.LootTable original, net.minecraft.resources.ResourceLocation nativeName,
+            net.minecraft.world.level.storage.loot.LootTable original, net.minecraft.resources.Identifier nativeName,
             java.util.function.Predicate<legacyconnector.v1_12_2.net.minecraftforge.event.LootTableLoadEvent> dispatch) {
         var names = LootPoolProvenance1122.names(original);
         var source = legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable.mcc$stagedView(original, "minecraft".equals(nativeName.getNamespace()), names);

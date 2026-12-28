@@ -155,7 +155,7 @@ class RenamedMembers189RuntimeTest {
 
     @Test
     void anEventWithoutSoundsAnswersTheMissingSound() {
-        var event = new net.minecraft.client.sounds.WeighedSoundEvents(net.minecraft.resources.ResourceLocation.parse("test:none"), null);
+        var event = new net.minecraft.client.sounds.WeighedSoundEvents(net.minecraft.resources.Identifier.parse("test:none"), null);
         var accessor = legacyconnector.v1_12_2.net.minecraft.client.audio.SoundEventAccessor.mcc$of(null, event);
         assertSame(legacyconnector.v1_12_2.net.minecraft.client.audio.SoundHandler.MISSING_SOUND, accessor.cloneEntry());
     }

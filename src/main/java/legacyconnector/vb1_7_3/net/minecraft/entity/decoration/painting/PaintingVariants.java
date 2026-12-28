@@ -13,5 +13,5 @@ public enum PaintingVariants {
     public final String id;
     public final int width,height,textureOffsetX,textureOffsetY;
     PaintingVariants(String id,int width,int height,int x,int y){this.id=id;this.width=width;this.height=height;textureOffsetX=x;textureOffsetY=y;}
-    public net.minecraft.resources.ResourceLocation mcc$id(){return net.minecraft.resources.ResourceLocation.withDefaultNamespace(name().toLowerCase(java.util.Locale.ROOT));}
+    public net.minecraft.resources.Identifier mcc$id(){return net.minecraft.resources.Identifier.withDefaultNamespace(name().toLowerCase(java.util.Locale.ROOT));}
 }

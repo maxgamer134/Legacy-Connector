@@ -292,12 +292,12 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
     public void setPlayerLocation(double x, double y, double z, float yaw, float pitch, java.util.Set<?> relativeSet) {
         var m = modern();
         if (m == null) return;
-        java.util.Set<net.minecraft.world.entity.RelativeMovement> relative = java.util.EnumSet.noneOf(net.minecraft.world.entity.RelativeMovement.class);
+        java.util.Set<net.minecraft.world.entity.Relative> relative = java.util.EnumSet.noneOf(net.minecraft.world.entity.Relative.class);
         if (relativeSet != null) {
             for (Object o : relativeSet) {
                 if (o instanceof Enum<?> e) {
                     try {
-                        relative.add(net.minecraft.world.entity.RelativeMovement.valueOf(e.name()));
+                        relative.add(net.minecraft.world.entity.Relative.valueOf(e.name()));
                     } catch (IllegalArgumentException ignored) {
                         // not a movement flag
                     }
@@ -405,7 +405,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
         var m = h.modern();
         long now = mcc$get$networkTickCount(h);
         try {
-            return m == null || KEEP_ALIVE_TIME == null ? now : now - (net.minecraft.Util.getMillis() - KEEP_ALIVE_TIME.getLong(m)) / 50L;
+            return m == null || KEEP_ALIVE_TIME == null ? now : now - (net.minecraft.util.Util.getMillis() - KEEP_ALIVE_TIME.getLong(m)) / 50L;
         } catch (IllegalAccessException e) {
             return now;
         }
@@ -416,7 +416,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
         var m = h.modern();
         long ago = Math.max(0L, Math.min(14_000L, (mcc$get$networkTickCount(h) - tick) * 50L));
         try {
-            if (m != null && KEEP_ALIVE_TIME != null) KEEP_ALIVE_TIME.setLong(m, net.minecraft.Util.getMillis() - ago);
+            if (m != null && KEEP_ALIVE_TIME != null) KEEP_ALIVE_TIME.setLong(m, net.minecraft.util.Util.getMillis() - ago);
         } catch (IllegalAccessException e) {
             // the time stays
         }

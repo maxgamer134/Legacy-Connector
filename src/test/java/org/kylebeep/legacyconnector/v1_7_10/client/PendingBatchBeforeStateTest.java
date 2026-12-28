@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import java.util.LinkedHashMap;
 import net.irisshaders.iris.layer.BufferSourceWrapper;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.junit.jupiter.api.Test;
 
 /** What is batched is drawn before a legacy state change, also by a source that keeps everything for one draw (Iris's, even without a shader pack). */

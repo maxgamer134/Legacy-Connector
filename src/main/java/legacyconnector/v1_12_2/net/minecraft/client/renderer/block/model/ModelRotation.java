@@ -108,7 +108,7 @@ public enum ModelRotation implements IModelState, ITransformation {
     }
 
     /** The modern block model rotation with the same quarter turns. */
-    public net.minecraft.client.resources.model.BlockModelRotation mcc$modern() {
-        return net.minecraft.client.resources.model.BlockModelRotation.by(quartersX * 90, quartersY * 90);
+    public net.minecraft.client.renderer.block.dispatch.BlockModelRotation mcc$modern() {
+        return net.minecraft.client.renderer.block.dispatch.BlockModelRotation.by(quartersX * 90, quartersY * 90);
     }
 }

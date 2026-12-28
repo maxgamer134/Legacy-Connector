@@ -45,20 +45,20 @@ final class VanillaRecipes {
         return items.isEmpty() ? net.minecraft.world.item.crafting.Ingredient.EMPTY : net.minecraft.world.item.crafting.Ingredient.of(items.toArray(new net.minecraft.world.item.Item[0]));
     }
 
-    private static net.minecraft.resources.ResourceLocation idOf(IRecipeWrapper w, String kind, int n) {
+    private static net.minecraft.resources.Identifier idOf(IRecipeWrapper w, String kind, int n) {
         if (w instanceof legacyconnector.v1_12_2.mezz.jei.api.recipe.wrapper.ICraftingRecipeWrapper c) {
             try {
                 var name = c.getRegistryName();
                 if (name != null) {
                     String ns = name.getResourceDomain().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_");
                     String path = name.getResourcePath().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_./-]", "_");
-                    return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "jei1122/" + kind + "/" + ns + "/" + path);
+                    return net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "jei1122/" + kind + "/" + ns + "/" + path);
                 }
             } catch (RuntimeException | LinkageError e) {
                 // numbered below
             }
         }
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "jei1122/" + kind + "/" + n);
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "jei1122/" + kind + "/" + n);
     }
 
     /** A plugin's recipe in the vanilla crafting category as the modern crafting recipe JEI shows (shaped when the wrapper says so). */

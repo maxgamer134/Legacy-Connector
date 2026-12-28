@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -24,15 +24,15 @@ public final class CreativeTabBridge1122 {
     private CreativeTabBridge1122() {}
 
     /** Registers a modern tab for every mod-created legacy tab; runs at the end of legacy loading. */
-    private static final java.util.Map<CreativeTabs, ResourceLocation> TAB_IDS = new java.util.IdentityHashMap<>();
+    private static final java.util.Map<CreativeTabs, Identifier> TAB_IDS = new java.util.IdentityHashMap<>();
 
     /** The id of the modern creative tab of a legacy custom tab, or null for vanilla tabs and tabs not registered (yet). */
-    public static synchronized ResourceLocation modernTabId(CreativeTabs tab) {
+    public static synchronized Identifier modernTabId(CreativeTabs tab) {
         return TAB_IDS.get(tab);
     }
 
     /** Whether this modern tab id is the tab of a legacy custom tab (its contents are the legacy tab's listing). */
-    public static synchronized boolean isLegacyTab(ResourceLocation id) {
+    public static synchronized boolean isLegacyTab(Identifier id) {
         return id != null && TAB_IDS.containsValue(id);
     }
 
@@ -47,7 +47,7 @@ public final class CreativeTabBridge1122 {
     private static void registerTab(CreativeTabs tab) {
         if (tab.getTabIndex() < VANILLA_TABS) return;
         String label = label(tab);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy12_" + Ids.normalizePath(label).replace('/', '_').replace('.', '_'));
+        Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", "legacy12_" + Ids.normalizePath(label).replace('/', '_').replace('.', '_'));
         synchronized (CreativeTabBridge1122.class) {
             TAB_IDS.put(tab, id);
         }

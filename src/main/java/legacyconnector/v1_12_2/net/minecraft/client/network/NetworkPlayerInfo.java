@@ -58,7 +58,7 @@ public class NetworkPlayerInfo {
         return modern;
     }
 
-    private static ResourceLocation legacy(net.minecraft.resources.ResourceLocation id) {
+    private static ResourceLocation legacy(net.minecraft.resources.Identifier id) {
         return id == null ? null : new ResourceLocation(id.getNamespace(), id.getPath());
     }
 
@@ -213,7 +213,7 @@ public class NetworkPlayerInfo {
 
     /** "slim" or "default" (the arm width of the skin's model). */
     public String getSkinType() {
-        return mcc$modern().getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default";
+        return mcc$modern().getSkin().model() == net.minecraft.world.entity.player.PlayerSkin.Model.SLIM ? "slim" : "default";
     }
 
     /** The player's skin (the default skin for its UUID while it downloads or when there is none). */

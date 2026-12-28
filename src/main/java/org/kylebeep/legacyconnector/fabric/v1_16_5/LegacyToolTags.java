@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.fabric.v1_16_5;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.kylebeep.legacyconnector.fabric.v1_20_1.FabricConventionTags;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.ToolType1165;
@@ -23,7 +23,7 @@ public final class LegacyToolTags {
     private LegacyToolTags() {}
 
     private static Tag1171<Item> tag(String name) {
-        return NamedTag1171.of(FabricConventionTags.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("fabric", name)));
+        return NamedTag1171.of(FabricConventionTags.create(Registries.ITEM, Identifier.fromNamespaceAndPath("fabric", name)));
     }
 
     /** The tool type of a tool tag; null for swords, shears and tags of other mods, whose blocks have no mining tag in 1.21.1. */

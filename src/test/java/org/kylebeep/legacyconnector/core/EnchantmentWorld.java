@@ -12,7 +12,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -36,7 +36,7 @@ public final class EnchantmentWorld {
     }
 
     public static ResourceKey<Enchantment> key(String id) {
-        return ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(id));
+        return ResourceKey.create(Registries.ENCHANTMENT, Identifier.parse(id));
     }
 
     public EnchantmentWorld join() {

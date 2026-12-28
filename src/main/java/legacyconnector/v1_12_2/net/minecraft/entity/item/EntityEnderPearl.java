@@ -38,7 +38,7 @@ public class EntityEnderPearl extends EntityThrowable {
                 var t = thrower.mcc$entity;
                 if (t instanceof net.minecraft.server.level.ServerPlayer sp) {
                     if (sp.connection != null && sp.level() == mcc$entity.level() && !sp.isSleeping()) {
-                        if (rand.nextFloat() < 0.05F && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) {
+                        if (rand.nextFloat() < 0.05F && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOMOBSPAWNING)) {
                             var mite = net.minecraft.world.entity.EntityType.ENDERMITE.create(mcc$entity.level());
                             if (mite != null) {
                                 mite.moveTo(t.getX(), t.getY(), t.getZ(), t.getYRot(), t.getXRot());

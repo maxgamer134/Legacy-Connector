@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_18_2.world;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import org.kylebeep.legacyconnector.core.worldgen.SeededChunkGenerator;
@@ -20,21 +20,21 @@ import org.slf4j.LoggerFactory;
 public final class WorldPresetGenerator1182 extends SeededChunkGenerator {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/1.18.2");
 
-    public static final MapCodec<WorldPresetGenerator1182> CODEC = ResourceLocation.CODEC.fieldOf("world_preset")
+    public static final MapCodec<WorldPresetGenerator1182> CODEC = Identifier.CODEC.fieldOf("world_preset")
             .xmap(WorldPresetGenerator1182::new, g -> g.preset);
 
     /** The biome source's codec: the world type, like the generator's. */
-    public static final MapCodec<BiomeSource> SOURCE_CODEC = ResourceLocation.CODEC.fieldOf("world_preset").xmap(
+    public static final MapCodec<BiomeSource> SOURCE_CODEC = Identifier.CODEC.fieldOf("world_preset").xmap(
             id -> new WorldPresetGenerator1182(id).biomeSource, s -> ((WorldPresetGenerator1182) ((Source) s).owner()).preset);
 
-    private final ResourceLocation preset;
+    private final Identifier preset;
 
-    public WorldPresetGenerator1182(ResourceLocation preset) {
+    public WorldPresetGenerator1182(Identifier preset) {
         super(new Source(SOURCE_CODEC));
         this.preset = preset;
     }
 
-    public ResourceLocation preset() {
+    public Identifier preset() {
         return preset;
     }
 

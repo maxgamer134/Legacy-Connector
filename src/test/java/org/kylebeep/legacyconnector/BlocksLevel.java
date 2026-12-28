@@ -209,13 +209,13 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         var data = (net.minecraft.world.level.storage.WritableLevelData) java.lang.reflect.Proxy.newProxyInstance(BlocksLevel.class.getClassLoader(),
                 new Class<?>[] {net.minecraft.world.level.storage.ServerLevelData.class}, (p, m, a) -> m.getReturnType() == long.class ? (Object) 0L
                         : m.getReturnType() == int.class ? (Object) 0 : m.getReturnType() == boolean.class ? (Object) false
-                        : m.getReturnType() == net.minecraft.world.level.GameRules.class ? new net.minecraft.world.level.GameRules()
+                        : m.getReturnType() == net.minecraft.world.level.gamerules.GameRules.class ? new net.minecraft.world.level.gamerules.GameRules()
                         : m.getReturnType() == net.minecraft.world.Difficulty.class ? net.minecraft.world.Difficulty.NORMAL : null);
         Allocated.set(this, net.minecraft.world.level.Level.class, "levelData", data);
         var wolves = new net.minecraft.core.MappedRegistry<>(net.minecraft.core.registries.Registries.WOLF_VARIANT, com.mojang.serialization.Lifecycle.stable());
-        net.minecraft.core.Registry.register(wolves, net.minecraft.world.entity.animal.WolfVariants.DEFAULT, new net.minecraft.world.entity.animal.WolfVariant(
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("a"), net.minecraft.resources.ResourceLocation.withDefaultNamespace("b"),
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("c"), net.minecraft.core.HolderSet.empty()));
+        net.minecraft.core.Registry.register(wolves, net.minecraft.world.entity.animal.wolf.WolfVariants.DEFAULT, new net.minecraft.world.entity.animal.wolf.WolfVariant(
+                net.minecraft.resources.Identifier.withDefaultNamespace("a"), net.minecraft.resources.Identifier.withDefaultNamespace("b"),
+                net.minecraft.resources.Identifier.withDefaultNamespace("c"), net.minecraft.core.HolderSet.empty()));
         var all = new java.util.ArrayList<net.minecraft.core.Registry<?>>();
         net.minecraft.core.registries.BuiltInRegistries.REGISTRY.forEach(all::add);
         all.add(wolves.freeze());

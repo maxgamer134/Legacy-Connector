@@ -438,7 +438,7 @@ public final class Redirects1102 {
     }
 
     /** The horses by their old number; made on use, as no static initialiser of a helper may touch a game class. */
-    private static java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.animal.horse.AbstractHorse>> horses() {
+    private static java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.animal.equine.AbstractHorse>> horses() {
         return java.util.List.of(net.minecraft.world.entity.EntityType.HORSE, net.minecraft.world.entity.EntityType.DONKEY,
                 net.minecraft.world.entity.EntityType.MULE, net.minecraft.world.entity.EntityType.ZOMBIE_HORSE,
                 net.minecraft.world.entity.EntityType.SKELETON_HORSE);
@@ -469,13 +469,13 @@ public final class Redirects1102 {
     /** {@code horse.isChested()}: a donkey or mule that carries a chest (1.11 moved it to the chested horses as hasChest). */
     public static boolean isChested(Object horse) {
         if (horse instanceof legacyconnector.v1_12_2.net.minecraft.entity.passive.AbstractChestHorse c) return c.hasChest();
-        return chested(horse) instanceof net.minecraft.world.entity.animal.horse.AbstractChestedHorse c && c.hasChest();
+        return chested(horse) instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse c && c.hasChest();
     }
 
     /** {@code horse.setChested(chested)}: 1.10.2 kept the flag of a horse that cannot carry a chest too, but never showed it. */
     public static void setChested(Object horse, boolean chested) {
         if (horse instanceof legacyconnector.v1_12_2.net.minecraft.entity.passive.AbstractChestHorse c) c.setChested(chested);
-        else if (chested(horse) instanceof net.minecraft.world.entity.animal.horse.AbstractChestedHorse c) c.setChest(chested);
+        else if (chested(horse) instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse c) c.setChest(chested);
     }
 
     private static net.minecraft.world.entity.Entity chested(Object horse) {

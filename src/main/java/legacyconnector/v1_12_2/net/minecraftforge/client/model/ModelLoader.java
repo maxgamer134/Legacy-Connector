@@ -164,8 +164,8 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
      * Every extra item model any item registered (ModelBakery.registerItemVariants), as modern model ids: the model written for a blockstate variant
      * (Forge asked the blockstate file first and the model file only when it had no such variant), else "namespace:item/path".
      */
-    public static synchronized java.util.Map<String, net.minecraft.resources.ResourceLocation> mcc$allItemVariantModels() {
-        java.util.Map<String, net.minecraft.resources.ResourceLocation> out = new java.util.LinkedHashMap<>();
+    public static synchronized java.util.Map<String, net.minecraft.resources.Identifier> mcc$allItemVariantModels() {
+        java.util.Map<String, net.minecraft.resources.Identifier> out = new java.util.LinkedHashMap<>();
         for (var set : VARIANTS.values()) {
             for (ResourceLocation v : set) {
                 var written = v instanceof ModelResourceLocation ? org.kylebeep.legacyconnector.v1_12_2.Assets1122.variantModel(v.toString()) : null;
@@ -176,7 +176,7 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
                 String path = v.getPath().toLowerCase(java.util.Locale.ROOT);
                 String ns = org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(v.getNamespace().toLowerCase(java.util.Locale.ROOT));
                 try {
-                    out.put(v.toString(), net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ns, path.startsWith("item/") || path.startsWith("block/") ? path : "item/" + path));
+                    out.put(v.toString(), net.minecraft.resources.Identifier.fromNamespaceAndPath(ns, path.startsWith("item/") || path.startsWith("block/") ? path : "item/" + path));
                 } catch (RuntimeException e) {
                     // not a valid model name
                 }
@@ -190,8 +190,8 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
      * Energistics' memory card: "models/item/builtin/memory_card") has none and is put in its place after the baking; asked for it too, the game
      * reported a missing file. A name with neither a file nor a loader stays: that model is missing, and 1.12.2 reported it as well.
      */
-    public static java.util.Set<net.minecraft.resources.ResourceLocation> mcc$itemVariantFiles(net.minecraft.server.packs.resources.ResourceManager resources) {
-        java.util.Set<net.minecraft.resources.ResourceLocation> out = new java.util.LinkedHashSet<>();
+    public static java.util.Set<net.minecraft.resources.Identifier> mcc$itemVariantFiles(net.minecraft.server.packs.resources.ResourceManager resources) {
+        java.util.Set<net.minecraft.resources.Identifier> out = new java.util.LinkedHashSet<>();
         for (var model : mcc$allItemVariantModels().values()) {
             boolean file = resources.getResource(model.withPath("models/" + model.getPath() + ".json")).isPresent();
             if (file || ModelLoaderRegistry.mcc$loaderFor(new ResourceLocation(model.getNamespace(), "models/" + model.getPath())) == null) out.add(model);

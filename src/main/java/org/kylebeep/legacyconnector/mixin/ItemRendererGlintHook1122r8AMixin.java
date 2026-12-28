@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122;
@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ItemRenderer.class)
 public abstract class ItemRendererGlintHook1122r8AMixin {
     @WrapOperation(method = {"getFoilBuffer", "getFoilBufferDirect", "getCompassFoilBuffer"}, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/MultiBufferSource;getBuffer(Lnet/minecraft/client/renderer/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"),
+            target = "Lnet/minecraft/client/renderer/MultiBufferSource;getBuffer(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"),
             require = 0)
     private static VertexConsumer legacyconnector$coremodGlintTint(MultiBufferSource source, RenderType type, Operation<VertexConsumer> original) {
         if (CoremodSitesR8A1122.GLINT_TINT.listed()) {

@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory;
 import legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.ZombieEvent;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import org.kylebeep.legacyconnector.core.entity.ZombieAid;
 
 /** {@code ZombieEvent.SummonAidEvent} of 1.12.2 mods for the game's own zombies; a mod's zombie posts it from its legacy class. */

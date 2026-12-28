@@ -17,7 +17,7 @@ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.util.RegistryNamespaced;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import org.kylebeep.legacyconnector.core.Ids;
@@ -608,7 +608,7 @@ public final class ItemBridge {
         // a mod passing its own id gets its own namespace too (a copy next to another version's copy has its own, LegacyModRecord.modernId)
         String namespace = owner != null && (modId == null || modId.equalsIgnoreCase(owner.record().legacyId)) ? owner.record().modernId
                 : byPackage != null ? byPackage.modernId : Ids.modernModId(domain);
-        ResourceLocation derivedBase = ResourceLocation.fromNamespaceAndPath(namespace, Ids.normalizePath(name).replace('/', '_'));
+        Identifier derivedBase = Identifier.fromNamespaceAndPath(namespace, Ids.normalizePath(name).replace('/', '_'));
         String legacyName = domain + ":" + name;
         String shared = item instanceof ItemBlock ? name : BlockBridge.ownInSharedDomain(owner, domain, name, BY_NAME::containsKey);
         if (!shared.equals(name)) {
@@ -619,13 +619,13 @@ public final class ItemBridge {
         // its item blocks itself and registers them with registerItem.
         if (item instanceof ItemBlock ib && ib.mcc$block() != null && ib.mcc$block().mcc$modern != null
                 && !BLOCK_ITEMS.containsKey(ib.mcc$block()) && legacyName.equalsIgnoreCase(String.valueOf(BlockBridge.nameOf(ib.mcc$block())))) {
-            ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey((net.minecraft.world.level.block.Block) ib.mcc$block().mcc$modern);
+            Identifier blockId = BuiltInRegistries.BLOCK.getKey((net.minecraft.world.level.block.Block) ib.mcc$block().mcc$modern);
             registerBlockItem(ib, ib.mcc$block(), blockId, legacyName);
             return;
         }
         // a mapping list, or for a numbered id the item's own name, gives an unreadable name a readable one (blocks.names,
         // core/NameMappings); the derived ids stay aliases. After the item block case: that one takes its block's id.
-        ResourceLocation base = org.kylebeep.legacyconnector.core.NameMappings.mappedOrOwnName(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
+        Identifier base = org.kylebeep.legacyconnector.core.NameMappings.mappedOrOwnName(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
                 derivedBase, domain, () -> BlockBridge.ownName(item.getUnlocalizedName()),
                 () -> org.kylebeep.legacyconnector.core.NameMappings.formerNameOfKey(item.getUnlocalizedName()), BlockBridge::idTaken, derivedBase.getPath(), name);
         index(legacyName, takeId(), item);
@@ -826,14 +826,14 @@ public final class ItemBridge {
         for (Item item : new ArrayList<>(MOD_ITEMS)) {
             if (item.mcc$variants.size() < 2) continue;
             net.minecraft.world.item.Item first = item.mcc$variants.get(0);
-            ResourceLocation base = first == null ? null : BuiltInRegistries.ITEM.getKey(first);
+            Identifier base = first == null ? null : BuiltInRegistries.ITEM.getKey(first);
             if (base == null) continue;
             String baseName = null;
             boolean asked = false;
             for (var e : item.mcc$variants.entrySet()) {
                 int meta = e.getKey();
                 if (meta == 0) continue;
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(e.getValue());
+                Identifier id = BuiltInRegistries.ITEM.getKey(e.getValue());
                 if (id == null || !id.getPath().equals(base.getPath() + "_" + meta)) continue; // named already
                 String derived = org.kylebeep.legacyconnector.core.NameMappings.derived(
                         org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM, base).getPath() + "_" + meta;
@@ -845,7 +845,7 @@ public final class ItemBridge {
                 String name = learnableName(item, meta);
                 if (name == null || name.equals(baseName) || name.equals(base.getPath())) continue;
                 for (String c : new String[] {name, base.getPath() + "_" + name}) {
-                    if (c.length() > 96 || BlockBridge.idTaken(ResourceLocation.fromNamespaceAndPath(base.getNamespace(), c))
+                    if (c.length() > 96 || BlockBridge.idTaken(Identifier.fromNamespaceAndPath(base.getNamespace(), c))
                             || org.kylebeep.legacyconnector.core.LearnedNames.used(base.getNamespace(), c)) continue;
                     if (org.kylebeep.legacyconnector.core.LearnedNames.learn(base.getNamespace(), derived, c)) learned++;
                     break;
@@ -1001,8 +1001,8 @@ public final class ItemBridge {
         if (!todo.isEmpty()) LOG.debug("Late subtype discovery: {} item(s), {} more item variant(s)", todo.size(), BuiltInRegistries.ITEM.size() - before);
     }
 
-    public static synchronized void registerBlockItem(ItemBlock item, Block block, ResourceLocation requestedId, String legacyName) {
-        ResourceLocation blockId = requestedId;
+    public static synchronized void registerBlockItem(ItemBlock item, Block block, Identifier requestedId, String legacyName) {
+        Identifier blockId = requestedId;
         if (blockId == null || blockId.equals(BuiltInRegistries.BLOCK.getDefaultKey())) {
             // the block's modern twin is not in the block registry (getKey answers the default, air): every such item would
             // register as minecraft:air and be dropped as a duplicate. Use the legacy name the item is registered by.
@@ -1010,7 +1010,7 @@ public final class ItemBridge {
             LOG.warn("Block item {} ({}) of block {} has no registered modern block; registering it as {}", legacyName, item.getClass().getName(),
                     block == null ? null : block.getClass().getName(), blockId);
         }
-        final ResourceLocation id = blockId;
+        final Identifier id = blockId;
         index(legacyName, takeId(), item);
         MOD_ITEMS.add(item);
         BLOCK_ITEMS.put(block, item);
@@ -1049,7 +1049,7 @@ public final class ItemBridge {
     }
 
     /** The id of an item's damage variant: its own name (English name, else name key; core/NameMappings), {@code <base>_<meta>} only without one. */
-    private static ResourceLocation variantId(Item item, ResourceLocation base, int meta) {
+    private static Identifier variantId(Item item, Identifier base, int meta) {
         // a subtype of numbered content takes the English name of that damage value (core/NameMappings)
         return org.kylebeep.legacyconnector.core.NameMappings.subtype(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM, base, meta, null,
                 () -> BlockBridge.subtypeOwnName(item, meta),
@@ -1057,8 +1057,8 @@ public final class ItemBridge {
     }
 
     /** The id the layer gave an item's damage variant before any mapping ({@code <derived base>_<meta>}): an alias of the mapped one. */
-    private static ResourceLocation derivedVariant(ResourceLocation derivedBase, int meta) {
-        return meta == 0 ? derivedBase : ResourceLocation.fromNamespaceAndPath(derivedBase.getNamespace(), derivedBase.getPath() + "_" + meta);
+    private static Identifier derivedVariant(Identifier derivedBase, int meta) {
+        return meta == 0 ? derivedBase : Identifier.fromNamespaceAndPath(derivedBase.getNamespace(), derivedBase.getPath() + "_" + meta);
     }
 
     /**
@@ -1145,7 +1145,7 @@ public final class ItemBridge {
                         default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
                     };
                     modifiers.add(entry.getValue(), new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_armor_attr_" + armorType + "_" + n++),
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "legacy_armor_attr_" + armorType + "_" + n++),
                             m.getAmount(), op), group);
                     any = true;
                 }
@@ -1309,7 +1309,7 @@ public final class ItemBridge {
                     net.minecraft.world.entity.EquipmentSlotGroup.FEET}[armor.armorType];
             modifiers.add(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
                     new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_armor_" + armor.armorType),
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "legacy_armor_" + armor.armorType),
                             armor.damageReduceAmount, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE), group);
             anyModifier = true;
         }
@@ -1663,7 +1663,7 @@ public final class ItemBridge {
         if (standIn != null) return standIn;
         Object[] reverse = vanillaReverse(modern);
         if (reverse != null) return (Item) reverse[0];
-        ResourceLocation rl = BuiltInRegistries.ITEM.getKey(modern);
+        Identifier rl = BuiltInRegistries.ITEM.getKey(modern);
         String name = rl.toString();
         Item existing = BY_NAME.get(name);
         if (existing != null) return existing;
@@ -1717,7 +1717,7 @@ public final class ItemBridge {
      */
     static boolean sharesNumber(net.minecraft.world.level.block.Block modern) {
         if (!(modern.asItem() instanceof net.minecraft.world.item.BlockItem item) || item.getBlock() != modern) return false;
-        ResourceLocation name = BuiltInRegistries.BLOCK.getKey(modern);
+        Identifier name = BuiltInRegistries.BLOCK.getKey(modern);
         return name.equals(BuiltInRegistries.ITEM.getKey(item)) && !BlockBridge.oldName(name.toString())
                 && VanillaEquivalents.legacyItem(item) == null && vanillaReverse(item) == null;
     }
@@ -1960,7 +1960,7 @@ public final class ItemBridge {
         if (nbt.hasKey("mcc:legacy")) item = byName(nbt.getString("mcc:legacy"));
         // "minecraft:air": a stack of size 0 written before its item was kept (see writeLegacyNBT); the numeric id still names it
         if (item == null && nbt.hasKey("mcc:item") && !"minecraft:air".equals(nbt.getString("mcc:item"))) {
-            ResourceLocation rl = ResourceLocation.tryParse(nbt.getString("mcc:item"));
+            Identifier rl = Identifier.tryParse(nbt.getString("mcc:item"));
             if (rl != null && BuiltInRegistries.ITEM.containsKey(rl)) item = legacyOfModern(org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, rl));
         }
         if (item == null && nbt.getTagId("id") == 8) item = byName(nbt.getString("id"));
@@ -1983,7 +1983,7 @@ public final class ItemBridge {
      */
     private static net.minecraft.world.item.Item sameLook(Item item, ItemStack stack, NBTTagCompound nbt) {
         if (nbt.getByte("Count") <= 0 || !nbt.hasKey("mcc:item")) return null;
-        ResourceLocation id = ResourceLocation.tryParse(nbt.getString("mcc:item"));
+        Identifier id = Identifier.tryParse(nbt.getString("mcc:item"));
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return null;
         var was = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
         if (was == Items.AIR || was == ItemStack.mcc$toModern(stack).getItem() || legacyOfModern(was) != item) return null;
@@ -2005,7 +2005,7 @@ public final class ItemBridge {
         if (content != null) return byName(content);
         Block b = BlockBridge.byName(full);
         if (b != null) return fromBlock(b);
-        ResourceLocation rl = ResourceLocation.tryParse(full.toLowerCase(java.util.Locale.ROOT));
+        Identifier rl = Identifier.tryParse(full.toLowerCase(java.util.Locale.ROOT));
         if (rl != null && BuiltInRegistries.ITEM.containsKey(rl)) return legacyOfModern(org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, rl));
         return null;
     }

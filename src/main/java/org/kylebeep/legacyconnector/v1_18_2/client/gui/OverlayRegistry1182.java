@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
@@ -87,7 +87,7 @@ public final class OverlayRegistry1182 {
     }
 
     /** True when a mod disabled the vanilla element standing for this NeoForge layer. */
-    static synchronized boolean disabled(ResourceLocation layer) {
+    static synchronized boolean disabled(Identifier layer) {
         IIngameOverlay1182 element = ForgeIngameGui1182.elementOf(layer);
         return element != null && disabled(element);
     }
@@ -103,7 +103,7 @@ public final class OverlayRegistry1182 {
     }
 
     private static IIngameOverlay1182 relative(IIngameOverlay1182 other, String displayName, IIngameOverlay1182 overlay, boolean above) {
-        ResourceLocation layer = ForgeIngameGui1182.layerOf(other);
+        Identifier layer = ForgeIngameGui1182.layerOf(other);
         if (layer != null) return add((above ? "above:" : "below:") + layer, above ? -1 : 0, displayName, overlay);
         // next to another mod's overlay: in its slot, right before or after it
         for (Map.Entry<String, List<OverlayEntry>> slot : SLOTS.entrySet()) {
@@ -127,7 +127,7 @@ public final class OverlayRegistry1182 {
     /** Registers the slot layers (the layer's {@code RegisterGuiLayersEvent} listener). */
     public static void registerLayers(RegisterGuiLayersEvent e) {
         e.registerBelowAll(id(BOTTOM), (g, d) -> render(BOTTOM, g, d));
-        for (ResourceLocation layer : ForgeIngameGui1182.vanillaLayers()) {
+        for (Identifier layer : ForgeIngameGui1182.vanillaLayers()) {
             String below = "below:" + layer;
             String above = "above:" + layer;
             e.registerBelow(layer, id("below_" + layer.getPath()), (g, d) -> render(below, g, d));
@@ -136,11 +136,11 @@ public final class OverlayRegistry1182 {
         e.registerAboveAll(id(TOP), (g, d) -> render(TOP, g, d));
     }
 
-    private static ResourceLocation id(String name) {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "overlays1182_" + name);
+    private static Identifier id(String name) {
+        return Identifier.fromNamespaceAndPath("legacyconnector", "overlays1182_" + name);
     }
 
-    private static void render(String slot, GuiGraphics graphics, DeltaTracker delta) {
+    private static void render(String slot, GuiGraphicsExtractor graphics, DeltaTracker delta) {
         List<OverlayEntry> list = SLOTS.get(slot);
         if (list == null || list.isEmpty() || !org.kylebeep.legacyconnector.core.client.HudShown.now()) return;
         Minecraft mc = Minecraft.getInstance();

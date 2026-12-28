@@ -17,7 +17,7 @@ import net.minecraft.data.recipes.SingleItemRecipeBuilder;
 import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.minecraft.data.recipes.SmithingTrimRecipeBuilder;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
@@ -53,7 +53,7 @@ public final class RecipeBuilders1201 {
         builder.save(output(out), id);
     }
 
-    public static void save(RecipeBuilder builder, Consumer<Object> out, ResourceLocation id) {
+    public static void save(RecipeBuilder builder, Consumer<Object> out, Identifier id) {
         builder.save(output(out), id);
     }
 
@@ -61,11 +61,11 @@ public final class RecipeBuilders1201 {
         builder.save(output(out), id);
     }
 
-    public static void save(SmithingTransformRecipeBuilder builder, Consumer<Object> out, ResourceLocation id) {
+    public static void save(SmithingTransformRecipeBuilder builder, Consumer<Object> out, Identifier id) {
         builder.save(output(out), id);
     }
 
-    public static void save(SmithingTrimRecipeBuilder builder, Consumer<Object> out, ResourceLocation id) {
+    public static void save(SmithingTrimRecipeBuilder builder, Consumer<Object> out, Identifier id) {
         builder.save(output(out), id);
     }
 
@@ -79,13 +79,13 @@ public final class RecipeBuilders1201 {
             }
 
             @Override
-            public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+            public void accept(Identifier id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
                 out.accept(result(id, recipe, advancement));
             }
         };
     }
 
-    static LegacyRecipeResult result(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
+    static LegacyRecipeResult result(Identifier id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
         RegistryOps<com.google.gson.JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, MigrateContext.registries());
         JsonObject json = Recipe.CODEC.encodeStart(ops, recipe).getOrThrow().getAsJsonObject();
         JsonObject adv = advancement == null ? null : Advancement.CODEC.encodeStart(ops, advancement.value()).getOrThrow().getAsJsonObject();

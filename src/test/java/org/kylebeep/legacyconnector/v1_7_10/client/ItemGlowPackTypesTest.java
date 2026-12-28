@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  * (the beacon beam program cut a faint glow into dots, the hand program shaded it away).
  */
 class ItemGlowPackTypesTest {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("testmod", "textures/items/blade.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("testmod", "textures/items/blade.png");
 
     @BeforeAll
     static void boot() throws Exception {

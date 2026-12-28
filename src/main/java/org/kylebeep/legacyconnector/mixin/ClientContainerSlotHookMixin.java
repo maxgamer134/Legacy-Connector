@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @CoremodHook
 @Mixin(AbstractContainerScreen.class)
 public abstract class ClientContainerSlotHookMixin {
-    private static final String CONTENTS = "renderSlotContents(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/inventory/Slot;Ljava/lang/String;)V";
+    private static final String CONTENTS = "renderSlotContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/inventory/Slot;Ljava/lang/String;)V";
 
     @Shadow
     protected Slot hoveredSlot;
@@ -36,36 +36,36 @@ public abstract class ClientContainerSlotHookMixin {
         return (AbstractContainerScreen<?>) (Object) this;
     }
 
-    @Inject(method = "renderSlot(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;)V", at = @At("HEAD"), require = 0)
-    private void legacyconnector$coremodSlotDrawStart(GuiGraphics graphics, Slot slot, CallbackInfo ci) {
+    @Inject(method = "renderSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;)V", at = @At("HEAD"), require = 0)
+    private void legacyconnector$coremodSlotDrawStart(GuiGraphicsExtractor graphics, Slot slot, CallbackInfo ci) {
         if (CoremodSitesClient.SLOT_DRAW_START.listed()) CoremodSitesClient.slotDrawn(CoremodSitesClient.SLOT_DRAW_START, legacyconnector$screen(), graphics, slot);
     }
 
-    @Inject(method = "renderSlot(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;)V", at = @At("RETURN"), require = 0)
-    private void legacyconnector$coremodSlotDrawEnd(GuiGraphics graphics, Slot slot, CallbackInfo ci) {
+    @Inject(method = "renderSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;)V", at = @At("RETURN"), require = 0)
+    private void legacyconnector$coremodSlotDrawEnd(GuiGraphicsExtractor graphics, Slot slot, CallbackInfo ci) {
         if (CoremodSitesClient.SLOT_DRAW_END.listed()) CoremodSitesClient.slotDrawn(CoremodSitesClient.SLOT_DRAW_END, legacyconnector$screen(), graphics, slot);
     }
 
-    @WrapOperation(method = CONTENTS, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItem(Lnet/minecraft/world/item/ItemStack;III)V"),
+    @WrapOperation(method = CONTENTS, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderItem(Lnet/minecraft/world/item/ItemStack;III)V"),
             require = 0)
-    private void legacyconnector$coremodSlotStackItem(GuiGraphics graphics, ItemStack stack, int x, int y, int seed, Operation<Void> original,
+    private void legacyconnector$coremodSlotStackItem(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int seed, Operation<Void> original,
             @Local(argsOnly = true) Slot slot) {
         if (CoremodSitesClient.SLOT_STACK_ITEM.listed()) stack = CoremodSitesClient.slotStack(CoremodSitesClient.SLOT_STACK_ITEM, legacyconnector$screen(), stack, slot);
         if (!stack.isEmpty()) original.call(graphics, stack, x, y, seed);
     }
 
-    @WrapOperation(method = CONTENTS, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderFakeItem(Lnet/minecraft/world/item/ItemStack;III)V"),
+    @WrapOperation(method = CONTENTS, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderFakeItem(Lnet/minecraft/world/item/ItemStack;III)V"),
             require = 0)
-    private void legacyconnector$coremodSlotStackFakeItem(GuiGraphics graphics, ItemStack stack, int x, int y, int seed, Operation<Void> original,
+    private void legacyconnector$coremodSlotStackFakeItem(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int seed, Operation<Void> original,
             @Local(argsOnly = true) Slot slot) {
         if (CoremodSitesClient.SLOT_STACK_ITEM.listed()) stack = CoremodSitesClient.slotStack(CoremodSitesClient.SLOT_STACK_ITEM, legacyconnector$screen(), stack, slot);
         if (!stack.isEmpty()) original.call(graphics, stack, x, y, seed);
     }
 
     @WrapOperation(method = CONTENTS, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"),
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"),
             require = 0)
-    private void legacyconnector$coremodSlotStackOverlay(GuiGraphics graphics, Font font, ItemStack stack, int x, int y, String text, Operation<Void> original,
+    private void legacyconnector$coremodSlotStackOverlay(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y, String text, Operation<Void> original,
             @Local(argsOnly = true) Slot slot) {
         if (CoremodSitesClient.SLOT_STACK_OVERLAY.listed()) stack = CoremodSitesClient.slotStack(CoremodSitesClient.SLOT_STACK_OVERLAY, legacyconnector$screen(), stack, slot);
         if (!stack.isEmpty()) original.call(graphics, font, stack, x, y, text);

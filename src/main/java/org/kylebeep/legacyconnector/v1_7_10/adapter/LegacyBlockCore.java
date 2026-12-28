@@ -2107,7 +2107,7 @@ public final class LegacyBlockCore {
     }
 
     @HostOverride
-    public net.neoforged.neoforge.common.util.TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing,
+    public net.minecraft.util.TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing,
             BlockState plant) {
         if (!bound.sustainsPlants) return host.mcc$super$canSustainPlant(state, level, pos, facing, plant);
         legacyconnector.v1_7_10.net.minecraftforge.common.IPlantable plantable;
@@ -2122,10 +2122,10 @@ public final class LegacyBlockCore {
         try {
             boolean ok = legacy.canSustainPlant(BlockAccessView.of(level), pos.getX(), pos.getY(), pos.getZ(),
                     legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.getOrientation(facing.get3DDataValue()), plantable);
-            return ok ? net.neoforged.neoforge.common.util.TriState.TRUE : net.neoforged.neoforge.common.util.TriState.FALSE;
+            return ok ? net.minecraft.util.TriState.TRUE : net.minecraft.util.TriState.FALSE;
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("canSustainPlant", legacy, e, null);
-            return net.neoforged.neoforge.common.util.TriState.DEFAULT;
+            return net.minecraft.util.TriState.DEFAULT;
         }
     }
 

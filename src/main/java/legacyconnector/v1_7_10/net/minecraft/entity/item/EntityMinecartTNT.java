@@ -7,7 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.util.DamageSource;
 import legacyconnector.v1_7_10.net.minecraft.world.Explosion;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
-import net.minecraft.world.entity.vehicle.MinecartTNT;
+import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
 
 /**
  * The TNT minecart: primed by an activator rail (80 ticks), it explodes when the fuse runs out, when it crashes into something

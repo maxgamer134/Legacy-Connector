@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class VanillaItemCoverageB173Test {
         }return items;
     }
     private static void mapping(int id,int meta,String expected){
-        var key=ResourceLocation.withDefaultNamespace(expected);
+        var key=Identifier.withDefaultNamespace(expected);
         assertTrue(BuiltInRegistries.ITEM.containsKey(key),"Native registry item "+key);
         var item=VanillaB173.modernItem(id,meta);
         assertNotNull(item,"Missing Beta item "+id+":"+meta);assertNotSame(Items.AIR,item);

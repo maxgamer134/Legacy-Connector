@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -28,7 +28,7 @@ class StrayWeaponModifiers1122Test {
     }
 
     private static AttributeModifier modifier(String id, double amount) {
-        return new AttributeModifier(ResourceLocation.parse(id), amount, Operation.ADD_VALUE);
+        return new AttributeModifier(Identifier.parse(id), amount, Operation.ADD_VALUE);
     }
 
     @Test
@@ -45,7 +45,7 @@ class StrayWeaponModifiers1122Test {
         assertEquals(2, AttributeView1122.removeStrayCopies(player));
         assertEquals(4.0 + 1.0 - 2.4, speed.getValue(), 1.0E-9);
         assertTrue(speed.hasModifier(Item.BASE_ATTACK_SPEED_ID), "the held weapon's own");
-        assertFalse(speed.hasModifier(ResourceLocation.parse("legacyconnector:modifier/2b9ec2c2-bf9a-3727-b32d-263c40afbf4b")));
+        assertFalse(speed.hasModifier(Identifier.parse("legacyconnector:modifier/2b9ec2c2-bf9a-3727-b32d-263c40afbf4b")));
         assertEquals(0, AttributeView1122.removeStrayCopies(player));
     }
 }

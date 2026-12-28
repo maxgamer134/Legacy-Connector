@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.compat;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -21,7 +21,7 @@ public final class FarmersDelightForgeTags {
     private FarmersDelightForgeTags() {}
 
     private static <T> TagKey<T> tag(ResourceKey<? extends Registry<T>> registry, String namespace, String path) {
-        return TagKey.create(registry, ResourceLocation.fromNamespaceAndPath(namespace, path));
+        return TagKey.create(registry, Identifier.fromNamespaceAndPath(namespace, path));
     }
 
     /** {@code forge:mineable/knife} */

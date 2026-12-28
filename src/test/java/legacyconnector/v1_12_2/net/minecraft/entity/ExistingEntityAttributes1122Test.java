@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import net.minecraft.world.entity.ai.attributes.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -24,9 +24,9 @@ class ExistingEntityAttributes1122Test {
             getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(.2);
         }
     }
-    private static net.minecraft.world.entity.animal.Cow nativeCow()throws Exception{
+    private static net.minecraft.world.entity.animal.cow.Cow nativeCow()throws Exception{
         var unsafeField=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");unsafeField.setAccessible(true);
-        var cow=(net.minecraft.world.entity.animal.Cow)((sun.misc.Unsafe)unsafeField.get(null)).allocateInstance(net.minecraft.world.entity.animal.Cow.class);
+        var cow=(net.minecraft.world.entity.animal.cow.Cow)((sun.misc.Unsafe)unsafeField.get(null)).allocateInstance(net.minecraft.world.entity.animal.cow.Cow.class);
         var attributes=net.minecraft.world.entity.LivingEntity.class.getDeclaredField("attributes");attributes.setAccessible(true);
         attributes.set(cow,new AttributeMap(AttributeSupplier.builder()
                 .add(Attributes.MAX_HEALTH,10).add(Attributes.MOVEMENT_SPEED,.2).build()));
@@ -36,7 +36,7 @@ class ExistingEntityAttributes1122Test {
     @Test void existingNativeViewKeepsForeignAttributesAndLaterExplicitWritesStayLive()throws Exception{
         var cow=nativeCow();var max=cow.getAttribute(Attributes.MAX_HEALTH);var speed=cow.getAttribute(Attributes.MOVEMENT_SPEED);
         max.setBaseValue(100);speed.setBaseValue(.37);
-        var foreign=new AttributeModifier(ResourceLocation.parse("fixture:health"),5,AttributeModifier.Operation.ADD_VALUE);max.addTransientModifier(foreign);
+        var foreign=new AttributeModifier(Identifier.parse("fixture:health"),5,AttributeModifier.Operation.ADD_VALUE);max.addTransientModifier(foreign);
         var field=org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.class.getDeclaredField("VIEW_BINDING");field.setAccessible(true);
         var binding=(ThreadLocal<net.minecraft.world.entity.Entity>)field.get(null);var previous=binding.get();Defaults.initialized=0;
         try{

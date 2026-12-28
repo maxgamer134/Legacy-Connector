@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +44,7 @@ public abstract class SheepShearedLegacy1201Mixin extends Animal implements Shea
     @Unique
     private static boolean legacyconnector$legacyPath() {
         byte b = legacyconnector$path;
-        if (b == 0) legacyconnector$path = b = LegacyHookTargets.hooked("net/minecraft/world/entity/animal/Sheep", "onSheared", "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)Ljava/util/List;") ? (byte) 2 : (byte) 1;
+        if (b == 0) legacyconnector$path = b = LegacyHookTargets.hooked("net/minecraft/world/entity/animal/sheep/Sheep", "onSheared", "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)Ljava/util/List;") ? (byte) 2 : (byte) 1;
         return b == 2;
     }
 

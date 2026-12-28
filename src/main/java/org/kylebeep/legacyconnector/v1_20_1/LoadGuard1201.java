@@ -426,8 +426,8 @@ public final class LoadGuard1201 {
      * A 1.18.2 handler reading the mob's own level there (Sophisticated Backpacks asks it for the local difficulty) loads a chunk synchronously from a
      * world generation thread, which waits for the very chunk being generated: the world never finished loading.
      */
-    static boolean specialSpawnPosted(String source, net.minecraft.world.entity.MobSpawnType type) {
-        if (type != net.minecraft.world.entity.MobSpawnType.STRUCTURE) return true;
+    static boolean specialSpawnPosted(String source, net.minecraft.world.entity.EntitySpawnReason type) {
+        if (type != net.minecraft.world.entity.EntitySpawnReason.STRUCTURE) return true;
         return !(source.startsWith("1.16") || source.startsWith("1.17") || source.startsWith("1.18")
                 || source.equals("1.19") || source.equals("1.19.1") || source.equals("1.19.2"));
     }

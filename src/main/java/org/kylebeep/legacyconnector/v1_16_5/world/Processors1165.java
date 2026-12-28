@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTest;
@@ -31,14 +31,14 @@ public final class Processors1165 {
 
     /**
      * 1.16's {@code StructureProcessorType.register(name, codec)}: the codec as the map codec of a native processor type, registered in the game's
-     * structure processor registry under the id 1.16 gave it: {@code Registry.register(registry, name, value)} made {@code new ResourceLocation(name)},
+     * structure processor registry under the id 1.16 gave it: {@code Registry.register(registry, name, value)} made {@code new Identifier(name)},
      * so a bare name is in the vanilla namespace (Create 0.3's schematic processor is {@code minecraft:schematic}), and data packs and saved
      * processor lists name it so. A name that is taken returns the type already there (a second registration fails on 1.21.1; a vanilla type is
      * never replaced).
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static <P extends StructureProcessor> StructureProcessorType<P> register(String name, Codec<P> codec) {
-        ResourceLocation id = ResourceLocation.parse(name);
+        Identifier id = Identifier.parse(name);
         StructureProcessorType<?> existing = BuiltInRegistries.STRUCTURE_PROCESSOR.get(id);
         if (existing != null) {
             LOG.warn("1.16 structure processor type {} is registered twice; the first registration stays", id);

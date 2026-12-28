@@ -54,7 +54,7 @@ public class RealmsServer extends ValueObject {
     }
 
     static String mcc$id(java.util.UUID id) {
-        return id == null || id.equals(net.minecraft.Util.NIL_UUID) ? "" : com.mojang.util.UndashedUuid.toString(id);
+        return id == null || id.equals(net.minecraft.util.Util.NIL_UUID) ? "" : com.mojang.util.UndashedUuid.toString(id);
     }
 
     public static RealmsServer parse(com.google.gson.JsonObject json) {

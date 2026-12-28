@@ -40,14 +40,14 @@ public class EntityLargeFireball extends EntityFireball {
             applyEnchantments(mcc$get$shootingEntity(this), result.entityHit);
         }
         var level = mcc$entity.level();
-        boolean grief = level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+        boolean grief = level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_MOBGRIEFING);
         level.explode(mcc$entity, mcc$x(), mcc$y(), mcc$z(), explosionPower, grief, grief ? net.minecraft.world.level.Level.ExplosionInteraction.MOB
                 : net.minecraft.world.level.Level.ExplosionInteraction.NONE);
         setDead();
     }
 
-    private net.minecraft.world.entity.projectile.LargeFireball mcc$ball() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.LargeFireball b ? b : null;
+    private net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball mcc$ball() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball b ? b : null;
     }
 
     @Override

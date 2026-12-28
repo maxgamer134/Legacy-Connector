@@ -32,8 +32,8 @@ public final class LootRanges1165 {
      * 1.16's {@code RandomIntGenerator.CONSTANT}, {@code UNIFORM} and {@code BINOMIAL} (ids of the three range types; the interface became
      * {@code NumberProvider} in 1.17, without them): the id of the same 1.21.1 number provider type.
      */
-    public static net.minecraft.resources.ResourceLocation typeId(String name) {
-        return net.minecraft.resources.ResourceLocation.withDefaultNamespace(name.toLowerCase(java.util.Locale.ROOT));
+    public static net.minecraft.resources.Identifier typeId(String name) {
+        return net.minecraft.resources.Identifier.withDefaultNamespace(name.toLowerCase(java.util.Locale.ROOT));
     }
 
     /** The map a mod's {@code RandomRanges.GENERATORS} reads and writes. */

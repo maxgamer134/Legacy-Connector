@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.TreeSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.lwjgl.opengl.GL20;
@@ -45,7 +45,7 @@ public final class LegacyProgramShader extends ShaderInstance {
     /** The texture units of the mod's sampler uniforms, as of {@link #sentVersion}. */
     private final Map<String, Integer> samplerUnits = new HashMap<>();
 
-    private LegacyProgramShader(ResourceProvider provider, ResourceLocation name, VertexFormat format, LegacyPrograms.Program program,
+    private LegacyProgramShader(ResourceProvider provider, Identifier name, VertexFormat format, LegacyPrograms.Program program,
             GlslTranslator.Linked linked) throws IOException {
         super(provider, name, format);
         this.program = program;
@@ -78,16 +78,16 @@ public final class LegacyProgramShader extends ShaderInstance {
         String samplers = l.usesSampler0() ? "[{\"name\":\"Sampler0\"}]" : "[]";
         String json = "{\"vertex\":\"legacyconnector:" + name + "\",\"fragment\":\"legacyconnector:" + name + "\",\"samplers\":" + samplers
                 + ",\"uniforms\":[" + uniforms + "]}";
-        Map<ResourceLocation, byte[]> files = new HashMap<>();
-        files.put(ResourceLocation.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".json"), json.getBytes(StandardCharsets.UTF_8));
-        files.put(ResourceLocation.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".vsh"), vs.getBytes(StandardCharsets.UTF_8));
-        files.put(ResourceLocation.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".fsh"), fs.getBytes(StandardCharsets.UTF_8));
+        Map<Identifier, byte[]> files = new HashMap<>();
+        files.put(Identifier.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".json"), json.getBytes(StandardCharsets.UTF_8));
+        files.put(Identifier.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".vsh"), vs.getBytes(StandardCharsets.UTF_8));
+        files.put(Identifier.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".fsh"), fs.getBytes(StandardCharsets.UTF_8));
         var pack = Minecraft.getInstance().getVanillaPackResources();
         ResourceProvider provider = rl -> {
             byte[] b = files.get(rl);
             return b == null ? Optional.empty() : Optional.of(new Resource(pack, () -> new ByteArrayInputStream(b)));
         };
-        return new LegacyProgramShader(provider, ResourceLocation.fromNamespaceAndPath("legacyconnector", name), format, p, l);
+        return new LegacyProgramShader(provider, Identifier.fromNamespaceAndPath("legacyconnector", name), format, p, l);
     }
 
     /** The fixed-function alpha test of the next draws: the reference alpha has to be above, negative for no test. */
@@ -219,7 +219,7 @@ public final class LegacyProgramShader extends ShaderInstance {
     private static int textureId(Object tex, int unit) {
         // a name that is no texture (deleted since) is an error to bind on the core profile
         if (tex instanceof Integer i) return i != 0 && org.lwjgl.opengl.GL11.glIsTexture(i) ? i : 0;
-        if (tex instanceof ResourceLocation rl) {
+        if (tex instanceof Identifier rl) {
             var t = Minecraft.getInstance().getTextureManager().getTexture(rl);
             return t == null ? 0 : t.getId();
         }

@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import java.util.Locale;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 
@@ -17,6 +17,6 @@ public final class RemovedTags1192 {
 
     /** {@code BlockTags.NAME} of a removed tag: {@code minecraft:name}. */
     public static TagKey<Block> blockTag(String field) {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.withDefaultNamespace(field.toLowerCase(Locale.ROOT)));
+        return TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace(field.toLowerCase(Locale.ROOT)));
     }
 }

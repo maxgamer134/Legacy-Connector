@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
@@ -23,9 +23,9 @@ public abstract class SelectWorldScreenHook1122r8CMixin extends Screen {
         super(title);
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V",
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
             shift = At.Shift.AFTER), require = 0)
-    private void legacyconnector$coremodR8cWorldListDrawn(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void legacyconnector$coremodR8cWorldListDrawn(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (CoremodSitesR8C1122.WORLD_LIST_DRAWN.listed()) CoremodSitesR8C1122.worldListDrawn(graphics, this.width, this.height);
     }
 }

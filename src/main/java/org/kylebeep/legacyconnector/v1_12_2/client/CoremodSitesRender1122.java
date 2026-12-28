@@ -5,7 +5,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.model.ModelPlayer;
 import legacyconnector.v1_12_2.net.minecraft.client.model.ModelRenderer;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -260,7 +260,7 @@ public final class CoremodSitesRender1122 {
     /** The legacy player renderer of a modern player's skin model (null before the legacy render manager exists). */
     public static RenderPlayer playerRenderer(AbstractClientPlayer player) {
         try {
-            boolean slim = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+            boolean slim = player.getSkin().model() == net.minecraft.world.entity.player.PlayerSkin.Model.SLIM;
             return RenderManager.mcc$instance().getSkinMap().get(slim ? "slim" : "default");
         } catch (RuntimeException | LinkageError e) {
             failed("player renderer", e);
@@ -616,7 +616,7 @@ public final class CoremodSitesRender1122 {
     private static boolean capeAsking;
 
     /** AbstractClientPlayer.getSkin: the skin with the cape a hook answers (the same skin when none does). */
-    public static net.minecraft.client.resources.PlayerSkin cape(AbstractClientPlayer player, net.minecraft.client.resources.PlayerSkin skin) {
+    public static net.minecraft.world.entity.player.PlayerSkin cape(AbstractClientPlayer player, net.minecraft.world.entity.player.PlayerSkin skin) {
         if (skin == null || capeAsking || !CAPE.active()) return skin;
         capeAsking = true;
         try {
@@ -625,7 +625,7 @@ public final class CoremodSitesRender1122 {
             if (answer == null || !(answer[0] instanceof legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation rl)) return skin;
             var texture = rl.mcc$modern();
             if (texture.equals(skin.capeTexture())) return skin;
-            return new net.minecraft.client.resources.PlayerSkin(skin.texture(), skin.textureUrl(), texture, skin.elytraTexture(), skin.model(), skin.secure());
+            return new net.minecraft.world.entity.player.PlayerSkin(skin.texture(), skin.textureUrl(), texture, skin.elytraTexture(), skin.model(), skin.secure());
         } catch (RuntimeException | LinkageError e) {
             failed("player cape", e);
             return skin;
@@ -712,7 +712,7 @@ public final class CoremodSitesRender1122 {
     }
 
     /** GuiGraphics.renderItem, start: the GUI item hooks (effect hooks only for 1.12.2's renderItemAndEffectIntoGUI). */
-    public static void guiItem(net.minecraft.client.gui.GuiGraphics gui, net.minecraft.world.entity.LivingEntity holder, net.minecraft.world.level.Level level,
+    public static void guiItem(net.minecraft.client.gui.GuiGraphicsExtractor gui, net.minecraft.world.entity.LivingEntity holder, net.minecraft.world.level.Level level,
             net.minecraft.world.item.ItemStack stack, int x, int y, int seed) {
         boolean effect = !plainGuiItem && GUI_ITEM.listed() && GUI_ITEM.active();
         boolean model = GUI_ITEM_MODEL.listed() && GUI_ITEM_MODEL.active();
@@ -741,7 +741,7 @@ public final class CoremodSitesRender1122 {
     }
 
     /** GuiGraphics.renderItemDecorations, start: the slot overlay hooks. */
-    public static void slotOverlay(net.minecraft.client.gui.GuiGraphics gui, net.minecraft.world.item.ItemStack stack, int x, int y, String text) {
+    public static void slotOverlay(net.minecraft.client.gui.GuiGraphicsExtractor gui, net.minecraft.world.item.ItemStack stack, int x, int y, String text) {
         if (!SLOT_OVERLAY.active() || stack.isEmpty()) return;
         RenderContext.beginGui(gui);
         try {
@@ -754,7 +754,7 @@ public final class CoremodSitesRender1122 {
     }
 
     /** GuiGraphics.renderItemDecorations, after the durability bar and before the cooldown shade: the hooks draw their own bars. */
-    public static void slotAfterBar(net.minecraft.client.gui.GuiGraphics gui, net.minecraft.world.item.ItemStack stack, int x, int y) {
+    public static void slotAfterBar(net.minecraft.client.gui.GuiGraphicsExtractor gui, net.minecraft.world.item.ItemStack stack, int x, int y) {
         if (!SLOT_AFTER_BAR.active() || stack.isEmpty()) return;
         RenderContext.beginGui(gui);
         try {
@@ -767,7 +767,7 @@ public final class CoremodSitesRender1122 {
     }
 
     /** GuiGraphics.renderItemDecorations, the count text: the width a hook answered after drawing it itself, or null for vanilla's text. */
-    public static Integer slotCountText(net.minecraft.client.gui.GuiGraphics gui, String text, int x, int y, int color) {
+    public static Integer slotCountText(net.minecraft.client.gui.GuiGraphicsExtractor gui, String text, int x, int y, int color) {
         if (!SLOT_COUNT_TEXT.active()) return null;
         RenderContext.beginGui(gui);
         try {

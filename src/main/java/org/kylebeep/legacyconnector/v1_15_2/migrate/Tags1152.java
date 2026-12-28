@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagLoader;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
@@ -88,7 +88,7 @@ public final class Tags1152 {
         return builder.add(new LegacyTagValues1152(values), SOURCE);
     }
 
-    public static TagBuilder1182 addTag(TagBuilder1182 builder, ResourceLocation id) {
+    public static TagBuilder1182 addTag(TagBuilder1182 builder, Identifier id) {
         return builder.addTag(id, SOURCE);
     }
 
@@ -98,7 +98,7 @@ public final class Tags1152 {
 
     /** {@code builder.build(id)}: a named tag of the values given so far; an entry that names another tag needs a collection to read it from. */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Tag1171 build(TagBuilder1182 builder, ResourceLocation id) {
+    public static Tag1171 build(TagBuilder1182 builder, Identifier id) {
         Set<Object> values = new LinkedHashSet<>();
         for (TagLoader.EntryWithSource entry : builder) if (entry.entry() instanceof LegacyTagEntry1152 own) own.build(values);
         return new LegacyTag1152<>(id) {
@@ -117,7 +117,7 @@ public final class Tags1152 {
     }
 
     /** {@code new TagCollection(idToValue, folder, ordered, name)}: a collection of a registry of the mod's own, not a subclass of it. */
-    public static <T> TagCollection1171<T> newCollection(Function<ResourceLocation, Optional<T>> idToValue, String directory, boolean ordered, String name) {
+    public static <T> TagCollection1171<T> newCollection(Function<Identifier, Optional<T>> idToValue, String directory, boolean ordered, String name) {
         return new LegacyTagCollection1152<>(idToValue, directory, ordered, name);
     }
 

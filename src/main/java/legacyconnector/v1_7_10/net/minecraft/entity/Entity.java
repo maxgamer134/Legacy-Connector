@@ -1291,7 +1291,7 @@ public abstract class Entity implements ICommandSender {
             // Modern step height is an attribute; a transient modifier makes the entity's value the assigned one (Gem boots, ...).
             var attr = living.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT);
             if (attr != null) {
-                var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_step_height");
+                var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "legacy_step_height");
                 double wanted = v - attr.getBaseValue();
                 var old = attr.getModifier(id);
                 if (old != null && old.amount() == wanted) return;

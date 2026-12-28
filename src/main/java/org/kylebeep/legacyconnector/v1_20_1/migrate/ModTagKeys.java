@@ -9,7 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Item tag keys of a mod whose native build keeps the value in a data component: 1.20.1 code that reads or writes the key reads and writes the component, so
@@ -38,13 +38,13 @@ public final class ModTagKeys {
 
     /** The key is the component; nothing happens without the native build, whose component is missing then. */
     public static void add(String key, String component, Form form) {
-        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(ResourceLocation.parse(component));
+        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(Identifier.parse(component));
         if (type != null) ItemTagKeys.add(key, type, form.now, form.old);
     }
 
     /** An earlier name of a key, which the 1.20.1 build still read: a value written under it reaches the component; {@code renamed} is {@code old, new} fields. */
     public static void addEarlier(String key, String component, String... renamed) {
-        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(ResourceLocation.parse(component));
+        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(Identifier.parse(component));
         if (type == null) return;
         ItemTagKeys.add(key, type, t -> {
             if (!(t instanceof CompoundTag c) || renamed.length == 0) return t;

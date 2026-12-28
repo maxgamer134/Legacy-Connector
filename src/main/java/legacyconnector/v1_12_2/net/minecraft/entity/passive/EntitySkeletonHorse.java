@@ -25,8 +25,8 @@ public class EntitySkeletonHorse extends AbstractHorse {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.horse.SkeletonHorse mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.horse.SkeletonHorse m ? m : null;
+    protected net.minecraft.world.entity.animal.equine.SkeletonHorse mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.equine.SkeletonHorse m ? m : null;
     }
 
     /** Phantom: how long the skeleton trap has been waiting (it disappears after 18000 ticks). */

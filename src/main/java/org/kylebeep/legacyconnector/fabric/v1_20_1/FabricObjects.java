@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.RemovedCalls1201;
@@ -15,7 +15,7 @@ public final class FabricObjects {
     private FabricObjects() {}
 
     /** {@code FabricBlockSettings.drops(lootTableId)}: a loot table is named by a registry key now. */
-    public static FabricBlockSettings drops(FabricBlockSettings settings, ResourceLocation table) {
+    public static FabricBlockSettings drops(FabricBlockSettings settings, Identifier table) {
         return settings.drops(table == null ? null : ResourceKey.create(Registries.LOOT_TABLE, table));
     }
 
@@ -36,12 +36,12 @@ public final class FabricObjects {
     }
 
     /** {@code getLootTableId()}: a registry key now; null when the block's own table is used. */
-    public static ResourceLocation getLootTableId(Object properties) {
+    public static Identifier getLootTableId(Object properties) {
         ResourceKey<LootTable> table = ((BlockBehaviour.Properties) properties).drops;
         return table == null ? null : table.location();
     }
 
-    public static void setLootTableId(Object properties, ResourceLocation table) {
+    public static void setLootTableId(Object properties, Identifier table) {
         ((BlockBehaviour.Properties) properties).drops = table == null ? null : ResourceKey.create(Registries.LOOT_TABLE, table);
     }
 }

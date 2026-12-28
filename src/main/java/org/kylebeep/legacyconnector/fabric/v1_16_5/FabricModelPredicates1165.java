@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.fabric.v1_16_5;
 
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 /**
@@ -12,11 +12,11 @@ import net.minecraft.world.item.Item;
 public final class FabricModelPredicates1165 {
     private FabricModelPredicates1165() {}
 
-    public static void register(Item item, ResourceLocation id, ItemPropertyFunction function) {
+    public static void register(Item item, Identifier id, ItemPropertyFunction function) {
         ItemProperties.register(item, id, function);
     }
 
-    public static void register(ResourceLocation id, ItemPropertyFunction function) {
+    public static void register(Identifier id, ItemPropertyFunction function) {
         ItemProperties.registerGeneric(id, function);
     }
 }

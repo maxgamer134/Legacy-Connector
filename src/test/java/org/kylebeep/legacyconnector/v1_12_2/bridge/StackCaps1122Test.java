@@ -17,7 +17,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilit
 import legacyconnector.v1_12_2.net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,7 +86,7 @@ class StackCaps1122Test {
         TestComponents.bindForgeCaps1122();
         items = OpenItemRegistry.open();
         bag = new Bag();
-        modernBag = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("testmod", "capability_bag"),
+        modernBag = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("testmod", "capability_bag"),
                 new Legacy1122Item(bag, 0, new net.minecraft.world.item.Item.Properties()));
         variants().put(bag, java.util.Map.of(0, modernBag));
     }

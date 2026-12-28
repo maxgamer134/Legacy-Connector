@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.ZombieAttackGoal;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 
 /**
  * Stands in for 1.20.1's {@code ZombieAttackGoal}, which mods' zombies extend to widen {@code getAttackReachSqr(target)} or to add to

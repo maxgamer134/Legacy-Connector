@@ -19,18 +19,18 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The Gson instances legacy 1.20.1 code builds ({@code new GsonBuilder()...create()}, {@code new Gson()}; mc-calls.tsv redirects both here). They also
  * read the vanilla enum constants 1.21.1 renamed by their old names ({@link LegacyGson1201#RENAMED_ENUMS}).
  *
- * <p>A Forge 1.20.1 game ran on SRG names, so a mod whose own Gson wrote a game object reflectively (a {@code ResourceLocation} in a config POJO)
+ * <p>A Forge 1.20.1 game ran on SRG names, so a mod whose own Gson wrote a game object reflectively (a {@code Identifier} in a config POJO)
  * wrote its fields as {@code {"f_135804_": "mod", "f_135805_": "name"}}; such files ship in packs. 1.21.1 runs on Mojang names and Gson's
  * reflective adapter found none of those keys: the object came back with null fields (a null namespace, an NPE in {@code hashCode}). The layer
  * adds one {@link TypeAdapterFactory} to these instances that, for a {@code net.minecraft} type Gson would otherwise read by reflection, renames
  * SRG field keys to the Mojang names before reading ({@code srg-mojang.tsv}, the loader's 1.20.1 table; SRG ids are globally unique). A
- * {@code ResourceLocation} is built through its factory and also read from the string form. A type the mod gave its own adapter, and every
+ * {@code Identifier} is built through its factory and also read from the string form. A type the mod gave its own adapter, and every
  * non-game type, is left to the mod's Gson as it was; writing is unchanged.</p>
  */
 public final class LegacyGson {
@@ -108,10 +108,10 @@ public final class LegacyGson {
         return out;
     }
 
-    /** A ResourceLocation from its namespace and path, or null when they do not make one. */
-    static ResourceLocation location(String namespace, String path) {
+    /** A Identifier from its namespace and path, or null when they do not make one. */
+    static Identifier location(String namespace, String path) {
         if (path == null) return null;
-        return namespace == null ? ResourceLocation.tryParse(path) : ResourceLocation.tryBuild(namespace, path);
+        return namespace == null ? Identifier.tryParse(path) : Identifier.tryBuild(namespace, path);
     }
 
     private static final class SrgFieldsFactory implements TypeAdapterFactory {
@@ -123,9 +123,9 @@ public final class LegacyGson {
             // the mod's own adapter (or one of Gson's) answers as it did; only the reflective one met the SRG names
             if (delegate == null || !delegate.getClass().getName().startsWith(REFLECTIVE)) return null;
             TypeAdapter<JsonElement> tree = gson.getAdapter(JsonElement.class);
-            if (raw == ResourceLocation.class) {
+            if (raw == Identifier.class) {
                 @SuppressWarnings("unchecked")
-                TypeAdapter<T> location = (TypeAdapter<T>) new LocationAdapter((TypeAdapter<ResourceLocation>) delegate, tree);
+                TypeAdapter<T> location = (TypeAdapter<T>) new LocationAdapter((TypeAdapter<Identifier>) delegate, tree);
                 return location;
             }
             return new TypeAdapter<T>() {
@@ -147,29 +147,29 @@ public final class LegacyGson {
         }
     }
 
-    /** A ResourceLocation: {@code {"namespace", "path"}}, the SRG-named object of 1.20.1, or {@code "mod:name"}. */
-    private static final class LocationAdapter extends TypeAdapter<ResourceLocation> {
-        private final TypeAdapter<ResourceLocation> delegate;
+    /** A Identifier: {@code {"namespace", "path"}}, the SRG-named object of 1.20.1, or {@code "mod:name"}. */
+    private static final class LocationAdapter extends TypeAdapter<Identifier> {
+        private final TypeAdapter<Identifier> delegate;
         private final TypeAdapter<JsonElement> tree;
 
-        LocationAdapter(TypeAdapter<ResourceLocation> delegate, TypeAdapter<JsonElement> tree) {
+        LocationAdapter(TypeAdapter<Identifier> delegate, TypeAdapter<JsonElement> tree) {
             this.delegate = delegate;
             this.tree = tree;
         }
 
         @Override
-        public void write(JsonWriter out, ResourceLocation value) throws IOException {
+        public void write(JsonWriter out, Identifier value) throws IOException {
             delegate.write(out, value);
         }
 
         @Override
-        public ResourceLocation read(JsonReader in) throws IOException {
+        public Identifier read(JsonReader in) throws IOException {
             JsonElement e = tree.read(in);
             if (e == null || e.isJsonNull()) return null;
-            if (e.isJsonPrimitive()) return ResourceLocation.tryParse(e.getAsString());
+            if (e.isJsonPrimitive()) return Identifier.tryParse(e.getAsString());
             if (!e.isJsonObject()) return null;
             JsonObject o = e.getAsJsonObject();
-            // the SRG ids of ResourceLocation.namespace / path are known without the table
+            // the SRG ids of Identifier.namespace / path are known without the table
             String namespace = string(o, "namespace"), path = string(o, "path");
             if (namespace == null) namespace = string(o, "f_135804_");
             if (path == null) path = string(o, "f_135805_");

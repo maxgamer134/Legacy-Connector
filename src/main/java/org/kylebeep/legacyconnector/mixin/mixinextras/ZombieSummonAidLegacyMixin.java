@@ -10,7 +10,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.core.entity.ZombieAid;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,7 +28,7 @@ public abstract class ZombieSummonAidLegacyMixin extends Monster {
         super(type, level);
     }
 
-    @Inject(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/Zombie;getTarget()Lnet/minecraft/world/entity/LivingEntity;"),
+    @Inject(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/zombie/Zombie;getTarget()Lnet/minecraft/world/entity/LivingEntity;"),
             cancellable = true, require = 0)
     private void legacyconnector$askLegacySummonAid(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir,
             @Share("legacyconnector$legacyAid") LocalRef<ZombieAid.Answer> answer) {
@@ -55,7 +55,7 @@ public abstract class ZombieSummonAidLegacyMixin extends Monster {
     }
 
     @ModifyExpressionValue(method = "hurt", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"), require = 0)
+            target = "Lnet/minecraft/world/level/gamerules/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"), require = 0)
     private boolean legacyconnector$legacyAllowedRule(boolean original, @Share("legacyconnector$legacyAid") LocalRef<ZombieAid.Answer> answer) {
         return original || answer.get() == ZombieAid.Answer.ALLOW;
     }

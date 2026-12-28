@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.neoforged.bus.api.IEventBus;
@@ -132,8 +132,8 @@ public final class FixedFunctionPrograms {
         synchronized (PROGRAMS) {
             name = "legacy_ff_" + a.signature() + "_" + (counter++);
         }
-        ResourceLocation json = ResourceLocation.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".json");
-        ResourceLocation vsh = ResourceLocation.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".vsh");
+        Identifier json = Identifier.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".json");
+        Identifier vsh = Identifier.fromNamespaceAndPath("legacyconnector", "shaders/core/" + name + ".vsh");
         byte[] jsonBytes = FixedFunctionSource.json("legacyconnector:" + name, a).getBytes(StandardCharsets.UTF_8);
         byte[] vshBytes = FixedFunctionSource.vertex(a).getBytes(StandardCharsets.UTF_8);
         var pack = Minecraft.getInstance().getVanillaPackResources();
@@ -143,7 +143,7 @@ public final class FixedFunctionPrograms {
             return Optional.of(new Resource(pack, () -> new ByteArrayInputStream(b)));
         };
         try {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", name);
+            Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", name);
             ShaderInstance made = UniformCache.ON ? new UniformCache.Program(provider, id, format) : new ShaderInstance(provider, id, format);
             synchronized (PROGRAMS) {
                 PROGRAMS.put(format, made);
@@ -164,7 +164,7 @@ public final class FixedFunctionPrograms {
      * while those are not loaded yet (a legacy mod drawing during the first resource load, such as a "generating" overlay its pack listing shows),
      * from the vanilla pack and then this jar, so the program is made the same way at any time and a format is never given up for that.
      */
-    static Optional<Resource> fallback(ResourceProvider resources, net.minecraft.server.packs.PackResources vanilla, ResourceLocation rl) {
+    static Optional<Resource> fallback(ResourceProvider resources, net.minecraft.server.packs.PackResources vanilla, Identifier rl) {
         Optional<Resource> found = Optional.empty();
         try {
             found = resources.getResource(rl);

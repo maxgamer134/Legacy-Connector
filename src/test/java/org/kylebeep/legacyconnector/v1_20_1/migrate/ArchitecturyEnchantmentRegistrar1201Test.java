@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.lang.reflect.Method;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -28,31 +28,31 @@ class ArchitecturyEnchantmentRegistrar1201Test {
 
     /** Stands in for Architectury's {@code Registrar} (not on this module's compile path): only the method names and the argument matter. */
     interface Registrar {
-        Object get(ResourceLocation id);
+        Object get(Identifier id);
 
-        boolean contains(ResourceLocation id);
+        boolean contains(Identifier id);
 
-        Object delegate(ResourceLocation id);
+        Object delegate(Identifier id);
     }
 
     private static Method method(String name) throws NoSuchMethodException {
-        return Registrar.class.getMethod(name, ResourceLocation.class);
+        return Registrar.class.getMethod(name, Identifier.class);
     }
 
     @Test
     void aVanillaIdTheLegacyRegistryLacksAnswersItsStandIn() throws Exception {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("minecraft", "unbreaking");
+        Identifier id = Identifier.fromNamespaceAndPath("minecraft", "unbreaking");
         assertSame(LegacyEnchantment.ofId(id), ArchitecturyRegistryCompat.vanillaFallback(method("get"), new Object[] {id}, null));
         assertEquals(Boolean.TRUE, ArchitecturyRegistryCompat.vanillaFallback(method("contains"), new Object[] {id}, Boolean.FALSE));
     }
 
     @Test
     void anUnknownIdStaysAbsentAndAFoundEntryIsKept() throws Exception {
-        ResourceLocation unknown = ResourceLocation.fromNamespaceAndPath("examplemod", "nothing");
+        Identifier unknown = Identifier.fromNamespaceAndPath("examplemod", "nothing");
         assertNull(ArchitecturyRegistryCompat.vanillaFallback(method("get"), new Object[] {unknown}, null));
         assertEquals(Boolean.FALSE, ArchitecturyRegistryCompat.vanillaFallback(method("contains"), new Object[] {unknown}, Boolean.FALSE));
         Object own = new Object();
-        ResourceLocation vanilla = ResourceLocation.fromNamespaceAndPath("minecraft", "looting");
+        Identifier vanilla = Identifier.fromNamespaceAndPath("minecraft", "looting");
         assertSame(own, ArchitecturyRegistryCompat.vanillaFallback(method("get"), new Object[] {vanilla}, own));
         assertNull(ArchitecturyRegistryCompat.vanillaFallback(method("delegate"), new Object[] {vanilla}, null));
     }

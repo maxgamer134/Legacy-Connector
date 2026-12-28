@@ -13,7 +13,7 @@ import legacyconnector.v1_7_10.net.minecraft.entity.monster.IMob;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -55,7 +55,7 @@ public final class LegacyHosts {
     }
 
     /** {@code translationKey}: the legacy entity name key ("entity.Thaumcraft.Firebat.name"). */
-    public record Info(Class<?> legacyClass, ResourceLocation id, EntityType<?> type, Kind kind, String translationKey, String fallbackName) {}
+    public record Info(Class<?> legacyClass, Identifier id, EntityType<?> type, Kind kind, String translationKey, String fallbackName) {}
 
     private static final Map<Class<?>, Info> BY_CLASS = new ConcurrentHashMap<>();
     private static final Map<EntityType<?>, Info> BY_TYPE = new ConcurrentHashMap<>();
@@ -149,9 +149,9 @@ public final class LegacyHosts {
         }
         registerFallbacks();
         Kind kind = kindOf(cls);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(modId, Ids.normalizePath(name).replace('/', '_'));
+        Identifier id = Identifier.fromNamespaceAndPath(modId, Ids.normalizePath(name).replace('/', '_'));
         if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
-            id = ResourceLocation.fromNamespaceAndPath(modId, id.getPath() + "_" + Integer.toHexString(cls.getName().hashCode()));
+            id = Identifier.fromNamespaceAndPath(modId, id.getPath() + "_" + Integer.toHexString(cls.getName().hashCode()));
         }
         EntityType.Builder<?> builder = builder(kind, categoryOf(cls))
                 .clientTrackingRange(Math.max(4, (trackingRange + 15) / 16))
@@ -161,7 +161,7 @@ public final class LegacyHosts {
         Info info = new Info(cls, id, type, kind, "entity." + legacyName + ".name", name);
         // the modern type's description id (entity.mymod.foobar: vanilla code, other mods' lists) shows the mod's own name for it, unless it is one name for
         // many. Built from the id: the type caches its description id on first use and is not registered yet
-        String key = net.minecraft.Util.makeDescriptionId("entity", id), plain = "entity." + name + ".name";
+        String key = net.minecraft.util.Util.makeDescriptionId("entity", id), plain = "entity." + name + ".name";
         org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.entityType(key, modId, kind.living(), () -> java.util.List.of(info.translationKey(), plain),
                 org.kylebeep.legacyconnector.core.NameMappings.readableName(name));
         // Indexed before the registry callbacks so the type's factory can already resolve its class.
@@ -261,7 +261,7 @@ public final class LegacyHosts {
     public static synchronized void registerFallbacks() {
         if (!FALLBACK.isEmpty()) return;
         for (Kind kind : Kind.values()) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_" + kind.name().toLowerCase(java.util.Locale.ROOT));
+            Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_" + kind.name().toLowerCase(java.util.Locale.ROOT));
             EntityType<?> type = builder(kind, kind == Kind.MONSTER ? MobCategory.MONSTER : MobCategory.MISC)
                     .noSave().clientTrackingRange(8).updateInterval(kind == Kind.ITEM ? 20 : kind == Kind.ENTITY ? 10 : 3).build(id.toString());
             FALLBACK.put(kind, type);

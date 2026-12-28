@@ -8,18 +8,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 class UnlistedAssets1192Test {
-    private static final ResourceLocation LISTED = ResourceLocation.fromNamespaceAndPath("mod", "models/block/listed.json");
-    private static final ResourceLocation OVERRIDDEN = ResourceLocation.fromNamespaceAndPath("mod", "models/block/template.json");
-    private static final ResourceLocation UNLISTED = ResourceLocation.fromNamespaceAndPath("mod", "models/block/generated.json");
-    private static final ResourceLocation ABSENT = ResourceLocation.fromNamespaceAndPath("mod", "models/block/absent.json");
+    private static final Identifier LISTED = Identifier.fromNamespaceAndPath("mod", "models/block/listed.json");
+    private static final Identifier OVERRIDDEN = Identifier.fromNamespaceAndPath("mod", "models/block/template.json");
+    private static final Identifier UNLISTED = Identifier.fromNamespaceAndPath("mod", "models/block/generated.json");
+    private static final Identifier ABSENT = Identifier.fromNamespaceAndPath("mod", "models/block/absent.json");
 
     @Test
     void aFileAnUnlistedPackHasIsReadByIdAndEverythingElseIsTheListedEntry() {
-        Map<ResourceLocation, String> listed = new HashMap<>(Map.of(LISTED, "jar", OVERRIDDEN, "jar template"));
+        Map<Identifier, String> listed = new HashMap<>(Map.of(LISTED, "jar", OVERRIDDEN, "jar template"));
         AtomicInteger loads = new AtomicInteger();
         UnlistedAssets1192.Fallback<String> map = new UnlistedAssets1192.Fallback<>(listed, file -> {
             loads.incrementAndGet();

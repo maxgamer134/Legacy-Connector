@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -14,15 +14,15 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 /**
  * The boundary between 1.20.1's model locations and 1.21.1's.
  *
- * <p>In Forge 1.20.1 {@code ModelResourceLocation extends ResourceLocation} (path plus variant); in 1.21.1 it is an unrelated record ({@code id},
- * {@code variant}). Translated code sees {@link LegacyModelResourceLocation}, a ResourceLocation subclass that carries the variant (the loader maps the class
- * name), so it keeps compiling-shape: model locations passed as ResourceLocations, kept in {@code Map<ResourceLocation, ...>}, cast back and forth. Only calls into
+ * <p>In Forge 1.20.1 {@code ModelResourceLocation extends Identifier} (path plus variant); in 1.21.1 it is an unrelated record ({@code id},
+ * {@code variant}). Translated code sees {@link LegacyModelResourceLocation}, a Identifier subclass that carries the variant (the loader maps the class
+ * name), so it keeps compiling-shape: model locations passed as ResourceLocations, kept in {@code Map<Identifier, ...>}, cast back and forth. Only calls into
  * the modern game convert (the call rewrite rows in {@code mc-calls.tsv} / {@code forge-call-rewrites.tsv} / {@code mc-fields.tsv} lead here).
  *
  * <p>Mapping, both directions:
  * <ul>
  *   <li>legacy key with a variant {@code ns:path#variant}  &lt;-&gt;  record {@code (ns:path, variant)};</li>
- *   <li>plain {@link ResourceLocation} key  &lt;-&gt;  record {@code (id, "standalone")}: 1.21.1 registers models through
+ *   <li>plain {@link Identifier} key  &lt;-&gt;  record {@code (id, "standalone")}: 1.21.1 registers models through
  *       {@code ModelEvent.RegisterAdditional} as {@code ModelResourceLocation.standalone(id)}; in 1.20.1 those were plain locations in the same map. A plain
  *       key that finds no standalone model falls back to the {@code "inventory"} variant for lookups (never for writes).</li>
  * </ul>
@@ -53,20 +53,20 @@ public final class ModelLocationCompat {
     }
 
     /** {@code bakery.getBakedTopLevelModels()}: keyed by location up to 1.20.1; a live view. */
-    public static Map<ResourceLocation, BakedModel> bakedTopLevelModels(net.minecraft.client.resources.model.ModelBakery bakery) {
+    public static Map<Identifier, BakedModel> bakedTopLevelModels(net.minecraft.client.resources.model.ModelBakery bakery) {
         return new LegacyModelMap(bakery.getBakedTopLevelModels());
     }
 
     /** A read of {@code bakery.topLevelModels}, keyed by location up to 1.20.1; writes put the record as key. */
-    public static Map<ResourceLocation, Object> topLevelModels(net.minecraft.client.resources.model.ModelBakery bakery) {
+    public static Map<Identifier, Object> topLevelModels(net.minecraft.client.resources.model.ModelBakery bakery) {
         return ModelMapView1201.of(bakery.topLevelModels);
     }
 
     /** The record for a key a legacy mod uses (a legacy model location, a plain location = standalone model, or already a record). */
     public static ModelResourceLocation modern(Object key) {
-        if (key instanceof LegacyModelResourceLocation l) return new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(l.getNamespace(), l.getPath()), l.getVariant());
+        if (key instanceof LegacyModelResourceLocation l) return new ModelResourceLocation(Identifier.fromNamespaceAndPath(l.getNamespace(), l.getPath()), l.getVariant());
         if (key instanceof ModelResourceLocation m) return m;
-        if (key instanceof ResourceLocation r) return ModelResourceLocation.standalone(plain(r));
+        if (key instanceof Identifier r) return ModelResourceLocation.standalone(plain(r));
         return null;
     }
 
@@ -77,12 +77,12 @@ public final class ModelLocationCompat {
         return side != null ? side : m;
     }
 
-    private static ResourceLocation plain(ResourceLocation r) {
-        return r.getClass() == ResourceLocation.class ? r : ResourceLocation.fromNamespaceAndPath(r.getNamespace(), r.getPath());
+    private static Identifier plain(Identifier r) {
+        return r.getClass() == Identifier.class ? r : Identifier.fromNamespaceAndPath(r.getNamespace(), r.getPath());
     }
 
     /** The key legacy code sees for a record: a plain location for a standalone model, a legacy model location otherwise. */
-    public static ResourceLocation legacy(ModelResourceLocation m) {
+    public static Identifier legacy(ModelResourceLocation m) {
         if (m == null) return null;
         if (ModelResourceLocation.STANDALONE_VARIANT.equals(m.variant())) {
             ModelResourceLocation named = SIDE_LOADED_BACK.get(m);
@@ -110,11 +110,11 @@ public final class ModelLocationCompat {
     // ---- calls into the modern game -------------------------------------------------------------------------------------------------------
 
     /** {@code ModelEvent.ModifyBakingResult.getModels()} and {@code BakingCompleted.getModels()}. */
-    public static Map<ResourceLocation, BakedModel> models(ModelEvent.ModifyBakingResult event) {
+    public static Map<Identifier, BakedModel> models(ModelEvent.ModifyBakingResult event) {
         return new LegacyModelMap(event.getModels());
     }
 
-    public static Map<ResourceLocation, BakedModel> models(ModelEvent.BakingCompleted event) {
+    public static Map<Identifier, BakedModel> models(ModelEvent.BakingCompleted event) {
         // --- ATM8 client gaps: NeoForge hands out a read-only view; Forge 1.19.2/1.20.1 gave the model manager's own map, which mods added models to
         // (a cable's dynamic model): the bakery's top-level map is that map (ModelManager.bakedRegistry), so writes reach getModel as they did
         Map<ModelResourceLocation, BakedModel> live = event.getModelBakery() == null ? null : event.getModelBakery().getBakedTopLevelModels();
@@ -122,8 +122,8 @@ public final class ModelLocationCompat {
         return new LegacyModelMap(live != null ? live : event.getModels(), BakedStateModels1201::markWritten);
     }
 
-    /** {@code ModelEvent.RegisterAdditional.register(ResourceLocation)}. */
-    public static void registerAdditional(ModelEvent.RegisterAdditional event, ResourceLocation model) {
+    /** {@code ModelEvent.RegisterAdditional.register(Identifier)}. */
+    public static void registerAdditional(ModelEvent.RegisterAdditional event, Identifier model) {
         if (model instanceof LegacyModelResourceLocation l) {
             ModelResourceLocation named = modern(l);
             if (!"inventory".equals(l.getVariant())) {
@@ -131,7 +131,7 @@ public final class ModelLocationCompat {
                 ModelBakeryCompat.askForBlockState(named);
                 return;
             }
-            ModelResourceLocation standalone = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(l.getNamespace(), "item/" + l.getPath()));
+            ModelResourceLocation standalone = ModelResourceLocation.standalone(Identifier.fromNamespaceAndPath(l.getNamespace(), "item/" + l.getPath()));
             SIDE_LOADED.put(named, standalone);
             SIDE_LOADED_BACK.put(standalone, named);
             event.register(standalone);
@@ -148,10 +148,10 @@ public final class ModelLocationCompat {
         return side != null && model == manager.getMissingModel() ? manager.getModel(side) : model;
     }
 
-    /** {@code ModelManager.getModel(ResourceLocation)} (Forge): a standalone model, else the inventory variant of the location. */
-    public static BakedModel getModel(ModelManager manager, ResourceLocation id) {
+    /** {@code ModelManager.getModel(Identifier)} (Forge): a standalone model, else the inventory variant of the location. */
+    public static BakedModel getModel(ModelManager manager, Identifier id) {
         if (id instanceof LegacyModelResourceLocation l) return manager.getModel(modern(l));
-        ResourceLocation plain = plain(id);
+        Identifier plain = plain(id);
         BakedModel standalone = manager.getModel(ModelResourceLocation.standalone(plain));
         if (standalone != null && standalone != manager.getMissingModel()) return standalone;
         return manager.getModel(ModelResourceLocation.inventory(plain));
@@ -161,7 +161,7 @@ public final class ModelLocationCompat {
         return legacyLocation(BlockModelShaper.stateToModelLocation(state));
     }
 
-    public static LegacyModelResourceLocation stateToModelLocation(ResourceLocation id, BlockState state) {
+    public static LegacyModelResourceLocation stateToModelLocation(Identifier id, BlockState state) {
         return legacyLocation(BlockModelShaper.stateToModelLocation(plain(id), state));
     }
 
@@ -187,8 +187,8 @@ public final class ModelLocationCompat {
      * {@code ModelBakery.unbakedCache} read by reflection (1.20.1 and older): the unbaked models by location, block state variants and item models
      * included (a model location was a location then). 1.21.1 keeps those in {@code topLevelModels}; a read-only view answers both.
      */
-    public static Map<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel> unbakedView(net.minecraft.client.resources.model.ModelBakery bakery) {
-        Map<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel> files = bakery.unbakedCache;
+    public static Map<Identifier, net.minecraft.client.resources.model.UnbakedModel> unbakedView(net.minecraft.client.resources.model.ModelBakery bakery) {
+        Map<Identifier, net.minecraft.client.resources.model.UnbakedModel> files = bakery.unbakedCache;
         Map<ModelResourceLocation, net.minecraft.client.resources.model.UnbakedModel> top = bakery.topLevelModels;
         return new java.util.AbstractMap<>() {
             @Override
@@ -203,8 +203,8 @@ public final class ModelLocationCompat {
             }
 
             @Override
-            public java.util.Set<Entry<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel>> entrySet() {
-                java.util.Set<Entry<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel>> all = new java.util.LinkedHashSet<>(files.entrySet());
+            public java.util.Set<Entry<Identifier, net.minecraft.client.resources.model.UnbakedModel>> entrySet() {
+                java.util.Set<Entry<Identifier, net.minecraft.client.resources.model.UnbakedModel>> all = new java.util.LinkedHashSet<>(files.entrySet());
                 top.forEach((k, v) -> all.add(Map.entry(legacy(k), v)));
                 return java.util.Collections.unmodifiableSet(all);
             }

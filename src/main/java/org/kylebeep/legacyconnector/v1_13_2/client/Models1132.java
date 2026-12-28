@@ -6,12 +6,12 @@ import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.HostState1144;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.IModelState1144;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.ItemLayerModel1144;
@@ -28,7 +28,7 @@ public final class Models1132 {
 
     /** A mod's model with the Forge 25 {@code bake}. */
     public interface OldBake {
-        BakedModel bake(Function<ResourceLocation, UnbakedModel> models, Function<ResourceLocation, TextureAtlasSprite> sprites, IModelState1144 state,
+        BakedModel bake(Function<Identifier, UnbakedModel> models, Function<Identifier, TextureAtlasSprite> sprites, IModelState1144 state,
                 boolean uvLock, VertexFormat format);
     }
 
@@ -41,7 +41,7 @@ public final class Models1132 {
     }
 
     /** {@code model.bake(models, sprites, state, uvLock, format)} on any model. */
-    public static BakedModel callBake(UnbakedModel model, Function<ResourceLocation, UnbakedModel> models, Function<ResourceLocation, TextureAtlasSprite> sprites,
+    public static BakedModel callBake(UnbakedModel model, Function<Identifier, UnbakedModel> models, Function<Identifier, TextureAtlasSprite> sprites,
             IModelState1144 state, boolean uvLock, VertexFormat format) {
         if (model instanceof OldBake old) return old.bake(models, sprites, state, uvLock, format);
         State host = new State(state, uvLock);
@@ -52,13 +52,13 @@ public final class Models1132 {
     }
 
     /** The same on Forge's own item layer model. */
-    public static BakedModel callBake(ItemLayerModel1144 model, Function<ResourceLocation, UnbakedModel> models, Function<ResourceLocation, TextureAtlasSprite> sprites,
+    public static BakedModel callBake(ItemLayerModel1144 model, Function<Identifier, UnbakedModel> models, Function<Identifier, TextureAtlasSprite> sprites,
             IModelState1144 state, boolean uvLock, VertexFormat format) {
         return callBake((UnbakedModel) model, models, sprites, state, uvLock, format);
     }
 
     /** {@code ModelLoader.defaultModelGetter()}. */
-    public static Function<ResourceLocation, UnbakedModel> defaultModelGetter() {
+    public static Function<Identifier, UnbakedModel> defaultModelGetter() {
         return location -> Bakery1192.getModel(bakery(), location);
     }
 

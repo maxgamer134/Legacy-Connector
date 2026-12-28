@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.StateSwitchingButton;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.StateSheet1201;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,7 +26,7 @@ public abstract class StateSwitchingButtonSheet1201Mixin implements StateSheet12
     }
 
     @Inject(method = "renderWidget", at = @At("HEAD"), cancellable = true, require = 0)
-    private void legacyconnector$drawSheet(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void legacyconnector$drawSheet(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (legacyconnector$sheet != null && legacyconnector$sheet.draw(graphics, (StateSwitchingButton) (Object) this)) ci.cancel();
     }
 }

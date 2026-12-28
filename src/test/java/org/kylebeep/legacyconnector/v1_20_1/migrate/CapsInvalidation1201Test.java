@@ -14,7 +14,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilit
 import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
 import legacyconnector.v1_20_1.net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.NeoForge;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -39,7 +39,7 @@ class CapsInvalidation1201Test {
         NeoForge.EVENT_BUS.start();
         NeoForge.EVENT_BUS.addListener((AttachCapabilitiesEvent<?> event) -> {
             if (!(event.getObject() instanceof Machine m)) return;
-            event.addCapability(ResourceLocation.fromNamespaceAndPath("test", "attached"), new ICapabilityProvider() {
+            event.addCapability(Identifier.fromNamespaceAndPath("test", "attached"), new ICapabilityProvider() {
                 @Override
                 public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
                     return m.attached.cast();

@@ -162,7 +162,7 @@ public final class ClientEvents1710 {
             if (!render || e.getType() != net.minecraft.world.level.material.FogType.NONE) return;
             if (e.getCamera().getEntity() instanceof net.minecraft.world.entity.LivingEntity l
                     && (l.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS) || l.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS))) return;
-            int mode = e.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY ? -1 : 0;
+            int mode = e.getMode() == net.minecraft.client.renderer.fog.FogRenderer.FogMode.FOG_SKY ? -1 : 0;
             float far = Minecraft.getInstance().gameRenderer.getRenderDistance();
             MinecraftForge.EVENT_BUS.post(new EntityViewRenderEvent.RenderFogEvent(living, e.getPartialTick(), mode, far));
             boolean changed = false;

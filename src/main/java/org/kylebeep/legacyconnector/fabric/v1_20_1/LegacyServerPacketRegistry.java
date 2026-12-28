@@ -4,7 +4,7 @@ import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.thread.BlockableEventLoop;
@@ -14,11 +14,11 @@ import net.minecraft.world.entity.player.Player;
 public interface LegacyServerPacketRegistry extends LegacyPacketRegistry {
     LegacyServerPacketRegistry INSTANCE = new Impl();
 
-    boolean canPlayerReceive(Player player, ResourceLocation id);
+    boolean canPlayerReceive(Player player, Identifier id);
 
     void sendToPlayer(Player player, Packet<?> packet, GenericFutureListener<? extends Future<? super Void>> listener);
 
-    default void sendToPlayer(Player player, ResourceLocation id, FriendlyByteBuf buf, GenericFutureListener<? extends Future<? super Void>> listener) {
+    default void sendToPlayer(Player player, Identifier id, FriendlyByteBuf buf, GenericFutureListener<? extends Future<? super Void>> listener) {
         sendToPlayer(player, toPacket(id, buf), listener);
     }
 
@@ -26,7 +26,7 @@ public interface LegacyServerPacketRegistry extends LegacyPacketRegistry {
         sendToPlayer(player, packet, null);
     }
 
-    default void sendToPlayer(Player player, ResourceLocation id, FriendlyByteBuf buf) {
+    default void sendToPlayer(Player player, Identifier id, FriendlyByteBuf buf) {
         sendToPlayer(player, id, buf, null);
     }
 
@@ -47,22 +47,22 @@ public interface LegacyServerPacketRegistry extends LegacyPacketRegistry {
         }
 
         @Override
-        public Packet<?> toPacket(ResourceLocation id, FriendlyByteBuf buf) {
+        public Packet<?> toPacket(Identifier id, FriendlyByteBuf buf) {
             return FabricNetworking.createS2CPacket(id, buf);
         }
 
         @Override
-        public void register(ResourceLocation id, LegacyPacketConsumer consumer) {
+        public void register(Identifier id, LegacyPacketConsumer consumer) {
             FabricNetworking.registerGlobalReceiver(id, (server, player, connection, buf, sender) -> consumer.accept(new Context(server, player), buf));
         }
 
         @Override
-        public void unregister(ResourceLocation id) {
+        public void unregister(Identifier id) {
             FabricNetworking.unregisterGlobalReceiver(id);
         }
 
         @Override
-        public boolean canPlayerReceive(Player player, ResourceLocation id) {
+        public boolean canPlayerReceive(Player player, Identifier id) {
             return player instanceof ServerPlayer server && FabricNetworking.canSend(server, id);
         }
 

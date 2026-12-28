@@ -11,7 +11,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
  * a pack's gear unification: a lead gear recipe of one mod whose result the unifier points at the preferred mod's lead gear.
  */
 class LegacyRecipeJson1201Test {
-    private static ResourceLocation id(String s) {
-        return ResourceLocation.parse(s);
+    private static Identifier id(String s) {
+        return Identifier.parse(s);
     }
 
     private static JsonObject json(String s) {
@@ -34,13 +34,13 @@ class LegacyRecipeJson1201Test {
 
     @Test
     void theHookSeesItsOwnShapeAndItsEditComesBackInTheNewOne() {
-        Map<ResourceLocation, JsonElement> real = new HashMap<>();
+        Map<Identifier, JsonElement> real = new HashMap<>();
         real.put(id("thermal:parts/lead_gear"), json(GEAR));
         JsonObject plain = json(PLAIN);
         real.put(id("minecraft:torch_test"), plain);
         real.put(id("minecraft:gone"), json(PLAIN));
 
-        Map<ResourceLocation, JsonElement> view = LegacyRecipeJson1201.enter(real);
+        Map<Identifier, JsonElement> view = LegacyRecipeJson1201.enter(real);
         assertNotSame(real, view);
         JsonObject gear = view.get(id("thermal:parts/lead_gear")).getAsJsonObject();
         assertEquals("thermal:lead_gear", gear.getAsJsonObject("result").get("item").getAsString(), "a 1.20.1 result names its item under \"item\"");
@@ -78,10 +78,10 @@ class LegacyRecipeJson1201Test {
      */
     @Test
     void anAliasedResultShowsBothKeysAndTheEditOfItemWins() {
-        Map<ResourceLocation, JsonElement> real = new HashMap<>();
+        Map<Identifier, JsonElement> real = new HashMap<>();
         real.put(id("thermal:parts/lead_gear"), json("{\"type\":\"minecraft:crafting_shaped\",\"key\":{\"#\":{\"tag\":\"c:ingots/lead\"}},"
                 + "\"pattern\":[\"#\"],\"result\":{\"id\":\"thermal:lead_gear\",\"count\":1,\"item\":\"thermal:lead_gear\"}}"));
-        Map<ResourceLocation, JsonElement> view = LegacyRecipeJson1201.enter(real);
+        Map<Identifier, JsonElement> view = LegacyRecipeJson1201.enter(real);
         JsonObject result = view.get(id("thermal:parts/lead_gear")).getAsJsonObject().getAsJsonObject("result");
         assertEquals("thermal:lead_gear", result.get("id").getAsString(), "readable by a codec that knows only id");
         result.addProperty("item", "alltheores:lead_gear");
@@ -94,10 +94,10 @@ class LegacyRecipeJson1201Test {
     /** The same aliased result, edited through "id" (a hook that builds stacks the 1.21.1 way): that edit wins and "item" follows. */
     @Test
     void anAliasedResultEditedThroughIdKeepsBothKeysEqual() {
-        Map<ResourceLocation, JsonElement> real = new HashMap<>();
+        Map<Identifier, JsonElement> real = new HashMap<>();
         real.put(id("thermal:parts/lead_gear"), json("{\"type\":\"minecraft:crafting_shaped\",\"key\":{\"#\":{\"tag\":\"c:ingots/lead\"}},"
                 + "\"pattern\":[\"#\"],\"result\":{\"id\":\"thermal:lead_gear\",\"count\":1,\"item\":\"thermal:lead_gear\"}}"));
-        Map<ResourceLocation, JsonElement> view = LegacyRecipeJson1201.enter(real);
+        Map<Identifier, JsonElement> view = LegacyRecipeJson1201.enter(real);
         view.get(id("thermal:parts/lead_gear")).getAsJsonObject().getAsJsonObject("result").addProperty("id", "alltheores:lead_gear");
         LegacyRecipeJson1201.exit(view);
         JsonObject back = real.get(id("thermal:parts/lead_gear")).getAsJsonObject().getAsJsonObject("result");
@@ -112,15 +112,15 @@ class LegacyRecipeJson1201Test {
     @Test
     void aHookRegisteredForModernTagsSeesTheConvertedTags() {
         LegacyRecipeJson1201.modernTagsFor("com/example/scripts/");
-        Map<ResourceLocation, JsonElement> real = new HashMap<>();
+        Map<Identifier, JsonElement> real = new HashMap<>();
         real.put(id("bees:centrifuge/comb"), json("{\"type\":\"bees:centrifuge\",\"outputs\":[{\"item\":{\"tag\":\"c:pollen\"},\"chance\":20}]}"));
 
-        Map<ResourceLocation, JsonElement> scripts = LegacyRecipeJson1201.enter(real, "com/example/scripts/mixin/RecipeManagerMixin");
+        Map<Identifier, JsonElement> scripts = LegacyRecipeJson1201.enter(real, "com/example/scripts/mixin/RecipeManagerMixin");
         JsonObject seen = scripts.get(id("bees:centrifuge/comb")).getAsJsonObject().getAsJsonArray("outputs").get(0).getAsJsonObject();
         assertEquals("c:pollen", seen.getAsJsonObject("item").get("tag").getAsString());
         LegacyRecipeJson1201.exit(scripts);
 
-        Map<ResourceLocation, JsonElement> other = LegacyRecipeJson1201.enter(real, "com/example/unifier/mixin/RecipeManagerMixin");
+        Map<Identifier, JsonElement> other = LegacyRecipeJson1201.enter(real, "com/example/unifier/mixin/RecipeManagerMixin");
         JsonObject legacy = other.get(id("bees:centrifuge/comb")).getAsJsonObject().getAsJsonArray("outputs").get(0).getAsJsonObject();
         assertEquals("forge:pollen", legacy.getAsJsonObject("item").get("tag").getAsString());
         LegacyRecipeJson1201.exit(other);
@@ -155,10 +155,10 @@ class LegacyRecipeJson1201Test {
     @Test
     void aStackOfALegacyModThatSaidIdIsReadableUnderIdAndAnEditOfIdWins() {
         // Ad Astra 1.19.2's compressing output {"id": ..., "count": 1}, read by a codec that knows only "id"
-        Map<ResourceLocation, JsonElement> real = new HashMap<>();
+        Map<Identifier, JsonElement> real = new HashMap<>();
         real.put(id("ad_astra:compressing/desh_plate"), json("{\"type\":\"ad_astra:compressing\",\"input\":{\"tag\":\"c:ingots/desh\"},"
                 + "\"output\":{\"id\":\"ad_astra:desh_plate\",\"count\":1},\"cookTime\":200}"));
-        Map<ResourceLocation, JsonElement> view = LegacyRecipeJson1201.enter(real);
+        Map<Identifier, JsonElement> view = LegacyRecipeJson1201.enter(real);
         JsonObject output = view.get(id("ad_astra:compressing/desh_plate")).getAsJsonObject().getAsJsonObject("output");
         assertEquals("ad_astra:desh_plate", output.get("id").getAsString());
         assertEquals("ad_astra:desh_plate", output.get("item").getAsString());
@@ -173,10 +173,10 @@ class LegacyRecipeJson1201Test {
     @Test
     void aStackTheHookBuiltAnewUnderItemGoesBackUnderId() {
         // a unifier that replaces the output object with its own {"item": ..., "count": n}
-        Map<ResourceLocation, JsonElement> real = new HashMap<>();
+        Map<Identifier, JsonElement> real = new HashMap<>();
         real.put(id("ad_astra:compressing/iron_plate"), json("{\"type\":\"ad_astra:compressing\",\"input\":{\"tag\":\"c:ingots/iron\"},"
                 + "\"output\":{\"id\":\"ad_astra:iron_plate\",\"count\":1},\"cookTime\":200}"));
-        Map<ResourceLocation, JsonElement> view = LegacyRecipeJson1201.enter(real);
+        Map<Identifier, JsonElement> view = LegacyRecipeJson1201.enter(real);
         view.get(id("ad_astra:compressing/iron_plate")).getAsJsonObject().add("output", json("{\"item\":\"lctest:iron_plate\",\"count\":1}"));
         LegacyRecipeJson1201.exit(view);
         JsonObject back = real.get(id("ad_astra:compressing/iron_plate")).getAsJsonObject().getAsJsonObject("output");

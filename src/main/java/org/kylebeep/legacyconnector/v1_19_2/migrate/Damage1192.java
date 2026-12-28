@@ -18,7 +18,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
@@ -29,11 +29,11 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
-import net.minecraft.world.entity.projectile.Fireball;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.Fireball;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
-import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.level.Explosion;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext;
@@ -103,7 +103,7 @@ public final class Damage1192 {
         ResourceKey<DamageType> vanilla = VANILLA_IDS.get(msgId);
         if (vanilla != null) return vanilla;
         // the first source with an id decides its key: a mod makes the same source again per hit, outside its constructor (no active mod then)
-        return MOD_KEYS.computeIfAbsent(msgId, id -> ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(namespace(), path(id))));
+        return MOD_KEYS.computeIfAbsent(msgId, id -> ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(namespace(), path(id))));
     }
 
     private static final Map<String, ResourceKey<DamageType>> MOD_KEYS = new ConcurrentHashMap<>();
@@ -111,14 +111,14 @@ public final class Damage1192 {
     /** The namespace of the mod whose code runs now (its constructor or a registry event), else the layer's own. */
     static String namespace() {
         String ns = Tabs1192.activeNamespace();
-        return ns == null || ns.equals("minecraft") || !ResourceLocation.isValidNamespace(ns) ? "legacyconnector" : ns;
+        return ns == null || ns.equals("minecraft") || !Identifier.isValidNamespace(ns) ? "legacyconnector" : ns;
     }
 
     /** A message id as a resource path. */
     static String path(String msgId) {
         if (msgId == null || msgId.isEmpty()) return "unnamed";
         StringBuilder b = new StringBuilder(msgId.length());
-        for (char ch : msgId.toLowerCase(Locale.ROOT).toCharArray()) b.append(ResourceLocation.validPathChar(ch) ? ch : '_');
+        for (char ch : msgId.toLowerCase(Locale.ROOT).toCharArray()) b.append(Identifier.validPathChar(ch) ? ch : '_');
         return b.toString();
     }
 
@@ -172,7 +172,7 @@ public final class Damage1192 {
         if (type != PackType.SERVER_DATA) return;
         Map<TagKey<DamageType>, List<String>> tagged = new TreeMap<>(java.util.Comparator.comparing(t -> t.location().toString()));
         for (var e : OWN.entrySet()) {
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             byte[] json = typeJson(e.getValue()).toString().getBytes(StandardCharsets.UTF_8);
             out.put("data/" + id.getNamespace() + "/damage_type/" + id.getPath() + ".json", () -> json);
             for (var t : TAGS) if (t.getValue().test(e.getValue())) tagged.computeIfAbsent(t.getKey(), k -> new ArrayList<>()).add(id.toString());
@@ -184,7 +184,7 @@ public final class Damage1192 {
             e.getValue().stream().sorted().forEach(values::add);
             tag.add("values", values);
             byte[] json = tag.toString().getBytes(StandardCharsets.UTF_8);
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             out.put("data/" + id.getNamespace() + "/tags/damage_type/" + id.getPath() + ".json", () -> json);
         }
     }

@@ -65,7 +65,7 @@ public final class Features1165 {
 
     /** Forge's {@code forge:dirt} as the layer renames it ({@code DataConverter1201.mapTag}): what mods added to it. 1.21.1 puts nothing of its own there. */
     private static final net.minecraft.tags.TagKey<Block> FORGE_DIRT = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "dirt"));
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("c", "dirt"));
 
     /**
      * 1.16's {@code Feature.isDirt(Block)}: dirt, grass, podzol, coarse dirt or mycelium (1.18: the dirt tag). Forge 31 to 36 asked its own dirt tag

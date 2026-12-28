@@ -1,8 +1,8 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** A page button that can run 1.20.1's draw (PageButtonDrawLegacy1201Mixin). */
 public interface LegacyPageDraw1201 {
-    void legacyconnector$drawPage(GuiGraphics graphics, int mouseX, int mouseY, float partialTick);
+    void legacyconnector$drawPage(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick);
 }

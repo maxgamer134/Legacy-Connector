@@ -12,7 +12,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
@@ -67,7 +67,7 @@ class BlockAnswers1182Test {
     }
 
     private static BlockBehaviour.OffsetType of(String id) {
-        return BlockAnswers1182.offsetOf(BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(id)));
+        return BlockAnswers1182.offsetOf(BuiltInRegistries.BLOCK.get(Identifier.withDefaultNamespace(id)));
     }
 
     @Test
@@ -81,7 +81,7 @@ class BlockAnswers1182Test {
     @Test
     void theLootTableIsTheOneNamed() {
         Block torch = new Block(BlockBehaviour.Properties.of());
-        BlockAnswers1182.loot(torch, ResourceLocation.fromNamespaceAndPath("mod", "blocks/torch"));
+        BlockAnswers1182.loot(torch, Identifier.fromNamespaceAndPath("mod", "blocks/torch"));
         assertEquals("mod:blocks/torch", torch.getLootTable().location().toString());
     }
 

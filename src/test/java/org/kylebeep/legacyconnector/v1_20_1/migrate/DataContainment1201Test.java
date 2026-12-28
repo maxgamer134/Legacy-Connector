@@ -35,7 +35,7 @@ class DataContainment1201Test {
     /** A 1.17 mod's copy of a vanilla biome does not decode: the versions below it are offered, the nearest first, and none above it. */
     @Test
     void theVersionsBelowABrokenOneAreOffered() {
-        var file = net.minecraft.resources.ResourceLocation.withDefaultNamespace("worldgen/biome/ocean.json");
+        var file = net.minecraft.resources.Identifier.withDefaultNamespace("worldgen/biome/ocean.json");
         var vanilla = resource("vanilla");
         var lower = resource("mod/lower");
         var ships = resource("mod/ships");
@@ -43,7 +43,7 @@ class DataContainment1201Test {
         var rm = (net.minecraft.server.packs.resources.ResourceManager) proxy(net.minecraft.server.packs.resources.ResourceManager.class,
                 (p, m, a) -> m.getName().equals("getResourceStack") && file.equals(a[0]) ? List.of(vanilla, lower, ships, user) : List.of());
         var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("ocean"));
+                net.minecraft.resources.Identifier.withDefaultNamespace("ocean"));
         assertEquals(List.of(lower, vanilla), DataContainment1201.below(rm, key, ships));
         assertTrue(DataContainment1201.below(rm, key, vanilla).isEmpty());
     }

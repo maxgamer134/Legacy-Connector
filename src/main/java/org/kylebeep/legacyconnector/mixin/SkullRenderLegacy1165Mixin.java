@@ -3,9 +3,9 @@ package org.kylebeep.legacyconnector.mixin;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
-import net.minecraft.client.model.SkullModelBase;
+import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -35,7 +35,7 @@ public abstract class SkullRenderLegacy1165Mixin {
     private static SkullModelBase lc$drawModel;
     private static RenderType lc$drawType;
 
-    @Inject(method = "getRenderType(Lnet/minecraft/world/level/block/SkullBlock$Type;Lnet/minecraft/world/item/component/ResolvableProfile;)Lnet/minecraft/client/renderer/RenderType;",
+    @Inject(method = "getRenderType(Lnet/minecraft/world/level/block/SkullBlock$Type;Lnet/minecraft/world/item/component/ResolvableProfile;)Lnet/minecraft/client/renderer/rendertype/RenderType;",
             at = @At("HEAD"))
     private static void lc$rememberType(SkullBlock.Type type, @Nullable ResolvableProfile profile, CallbackInfoReturnable<RenderType> cir) {
         if (lc$drawType != null) return;   // the 1.16 method's own getRenderType call
@@ -47,7 +47,7 @@ public abstract class SkullRenderLegacy1165Mixin {
     private static RenderType lc$answer;
     private static boolean lc$asking;
 
-    @Inject(method = "getRenderType(Lnet/minecraft/world/level/block/SkullBlock$Type;Lnet/minecraft/world/item/component/ResolvableProfile;)Lnet/minecraft/client/renderer/RenderType;",
+    @Inject(method = "getRenderType(Lnet/minecraft/world/level/block/SkullBlock$Type;Lnet/minecraft/world/item/component/ResolvableProfile;)Lnet/minecraft/client/renderer/rendertype/RenderType;",
             at = @At("RETURN"), cancellable = true)
     private static void lc$askOldMethod(SkullBlock.Type type, @Nullable ResolvableProfile profile, CallbackInfoReturnable<RenderType> cir) {
         if (lc$asking) return;   // the old method was called itself: its injections ran
@@ -63,7 +63,7 @@ public abstract class SkullRenderLegacy1165Mixin {
         }
     }
 
-    @Inject(method = "renderSkull(Lnet/minecraft/core/Direction;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/SkullModelBase;Lnet/minecraft/client/renderer/RenderType;)V",
+    @Inject(method = "renderSkull(Lnet/minecraft/core/Direction;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/SkullModelBase;Lnet/minecraft/client/renderer/rendertype/RenderType;)V",
             at = @At("HEAD"), cancellable = true)
     private static void lc$legacyDraw(@Nullable Direction direction, float yRot, float animation, PoseStack pose, MultiBufferSource buffers, int light,
             SkullModelBase model, RenderType renderType, CallbackInfo ci) {

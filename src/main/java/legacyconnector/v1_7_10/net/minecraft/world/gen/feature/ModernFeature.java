@@ -8,7 +8,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
@@ -50,7 +50,7 @@ final class ModernFeature {
     static boolean place(World world, String id, Random random, int x, int y, int z) {
         if (!(world.mcc$level() instanceof WorldGenLevel level)) return false;
         var server = level.getLevel();
-        var feature = server.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).get(ResourceLocation.withDefaultNamespace(id));
+        var feature = server.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).get(Identifier.withDefaultNamespace(id));
         if (feature == null) return false;
         return feature.place(level, server.getChunkSource().getGenerator(), org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(random), new BlockPos(x, y, z));
     }

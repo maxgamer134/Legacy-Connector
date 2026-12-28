@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_6_4.bridge;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
@@ -16,8 +16,8 @@ class EntitySheets147Test {
 
     @Test
     void theGamesSkinsHaveASprite() {
-        assertEquals(ResourceLocation.withDefaultNamespace("entity/blaze"), EntitySheets147.sprite("/mob/fire.png"));
-        assertEquals(ResourceLocation.withDefaultNamespace("entity/creeper/creeper"), EntitySheets147.sprite("/mob/creeper.png"));
+        assertEquals(Identifier.withDefaultNamespace("entity/blaze"), EntitySheets147.sprite("/mob/fire.png"));
+        assertEquals(Identifier.withDefaultNamespace("entity/creeper/creeper"), EntitySheets147.sprite("/mob/creeper.png"));
     }
 
     @Test

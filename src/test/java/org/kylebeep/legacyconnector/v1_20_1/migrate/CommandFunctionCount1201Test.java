@@ -15,7 +15,7 @@ import net.minecraft.commands.execution.tasks.CallFunction;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.commands.functions.InstantiatedFunction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -47,7 +47,7 @@ class CommandFunctionCount1201Test {
     }
 
     private static InstantiatedFunction<CommandSourceStack> function(String name, String... lines) throws Exception {
-        return CommandFunction.fromLines(ResourceLocation.fromNamespaceAndPath("test", name), dispatcher, source, List.of(lines)).instantiate(null, dispatcher);
+        return CommandFunction.fromLines(Identifier.fromNamespaceAndPath("test", name), dispatcher, source, List.of(lines)).instantiate(null, dispatcher);
     }
 
     private static int run(InstantiatedFunction<CommandSourceStack> function, int chainLimit) {

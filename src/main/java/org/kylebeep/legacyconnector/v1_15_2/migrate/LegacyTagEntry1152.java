@@ -10,7 +10,7 @@ import java.util.function.Function;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -47,8 +47,8 @@ public abstract class LegacyTagEntry1152 extends LegacyTagEntry1182 {
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T> boolean build(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements, Consumer<T> out) {
-        Function<ResourceLocation, Tag1171<Object>> plain = id -> plain(tags.apply(id));
+    public <T> boolean build(Function<Identifier, Tag1171<T>> tags, Function<Identifier, T> elements, Consumer<T> out) {
+        Function<Identifier, Tag1171<Object>> plain = id -> plain(tags.apply(id));
         if (!canBuild(plain)) return false;
         List<Object> values = new ArrayList<>();
         build(values);
@@ -60,10 +60,10 @@ public abstract class LegacyTagEntry1152 extends LegacyTagEntry1182 {
     }
 
     @Override
-    public void visitOptionalDependencies(Consumer<ResourceLocation> visitor) {
-        List<ResourceLocation> asked = new ArrayList<>();
+    public void visitOptionalDependencies(Consumer<Identifier> visitor) {
+        List<Identifier> asked = new ArrayList<>();
         try {
-            canBuild((Function<ResourceLocation, Tag1171<Object>>) id -> {
+            canBuild((Function<Identifier, Tag1171<Object>>) id -> {
                 asked.add(id);
                 return null;
             });
@@ -75,7 +75,7 @@ public abstract class LegacyTagEntry1152 extends LegacyTagEntry1182 {
 
     @Override
     public void serializeTo(JsonArray json) {
-        serializeTo(json, (Function<Object, ResourceLocation>) LegacyTagEntry1152::idOf);
+        serializeTo(json, (Function<Object, Identifier>) LegacyTagEntry1152::idOf);
     }
 
     private static <T> Tag1171<Object> plain(Tag1171<T> tag) {
@@ -98,7 +98,7 @@ public abstract class LegacyTagEntry1152 extends LegacyTagEntry1182 {
 
     /** The id of a registered value, or null. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static ResourceLocation idOf(Object value) {
+    static Identifier idOf(Object value) {
         Registry registry = registryOf(value);
         return registry == null ? null : registry.getKey(value);
     }

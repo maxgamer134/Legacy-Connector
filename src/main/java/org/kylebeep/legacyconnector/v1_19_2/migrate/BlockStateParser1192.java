@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,7 +40,7 @@ public class BlockStateParser1192 {
         var lookup = BuiltInRegistries.BLOCK.asLookup();
         if (forTesting && reader.canRead() && reader.peek() == '#') {
             reader.skip();
-            tag = TagKey.create(Registries.BLOCK, ResourceLocation.read(reader));
+            tag = TagKey.create(Registries.BLOCK, Identifier.read(reader));
             if (reader.canRead() && reader.peek() == '[') readVagueProperties();
             if (allowNbt && reader.canRead() && reader.peek() == '{') nbt = new TagParser(reader).readStruct();
         } else if (forTesting) {
@@ -77,7 +77,7 @@ public class BlockStateParser1192 {
     }
 
     /** 1.16/1.17's {@code getTag()} (stage A2 renames it here: its type became {@code TagKey} in 1.18): the tag's id, or null. */
-    public ResourceLocation getTagId() {
+    public Identifier getTagId() {
         return tag == null ? null : tag.location();
     }
 

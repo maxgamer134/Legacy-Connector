@@ -13,7 +13,7 @@ import legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
@@ -188,7 +188,7 @@ public class MobSpawnerBaseLogic {
     /** The legacy name of the mob a vanilla spawner block (a view's host) is set to; null when it names none. */
     private String hostEntityName() {
         String id = host.getSpawner().save(new net.minecraft.nbt.CompoundTag()).getCompound("SpawnData").getCompound("entity").getString("id");
-        ResourceLocation rl = id.isEmpty() ? null : ResourceLocation.tryParse(id);
+        Identifier rl = id.isEmpty() ? null : Identifier.tryParse(id);
         if (rl == null) return null;
         if ("minecraft".equals(rl.getNamespace())) {
             for (var e : VANILLA.entrySet()) if (e.getValue().equals(rl.getPath()) && !e.getKey().equals("Minecart")) return e.getKey();
@@ -220,7 +220,7 @@ public class MobSpawnerBaseLogic {
         // never BuiltInRegistries.ENTITY_TYPE.get(id): the registry is defaulted and answers a pig for any id it does not know
         String vanilla = VANILLA.get(name);
         if (vanilla != null) {
-            var found = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.withDefaultNamespace(vanilla));
+            var found = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(vanilla));
             if (found.isPresent()) return found.get();
         }
         Class<?> cls = EntityList.stringToClassMapping.get(name);
@@ -229,13 +229,13 @@ public class MobSpawnerBaseLogic {
             if (info != null) return info.type();
         }
         // a modern id (mods that write "minecraft:zombie" or "modid:name") or a differently cased legacy name
-        ResourceLocation id = name.indexOf(':') >= 0 ? ResourceLocation.tryParse(name) : null;
+        Identifier id = name.indexOf(':') >= 0 ? Identifier.tryParse(name) : null;
         if (id != null) {
             var found = BuiltInRegistries.ENTITY_TYPE.getOptional(id);
             if (found.isPresent()) return found.get();
         }
         for (var e : VANILLA.entrySet()) {
-            if (e.getKey().equalsIgnoreCase(name)) return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.withDefaultNamespace(e.getValue())).orElse(null);
+            if (e.getKey().equalsIgnoreCase(name)) return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(e.getValue())).orElse(null);
         }
         for (var e : EntityList.stringToClassMapping.entrySet()) {
             if (e.getKey().equalsIgnoreCase(name)) {

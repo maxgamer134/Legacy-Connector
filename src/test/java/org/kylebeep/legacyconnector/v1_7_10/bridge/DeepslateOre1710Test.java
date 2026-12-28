@@ -86,7 +86,7 @@ class DeepslateOre1710Test {
             LegacyBlockAdapter adapter = LegacyBlockAdapter.create(block);
             block.mcc$modern = adapter.block();
             net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("hearthtest", cube ? "apatite" : "hearth"), adapter.block());
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("hearthtest", cube ? "apatite" : "hearth"), adapter.block());
             BlockBridge.considerHiddenOre(block, "hearthtest");
             assertEquals(cube, adapter.deepVariant() != null);
         }

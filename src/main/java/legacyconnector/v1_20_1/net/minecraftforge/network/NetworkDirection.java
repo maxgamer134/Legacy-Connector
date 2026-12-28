@@ -42,7 +42,7 @@ public enum NetworkDirection {
      */
     @SuppressWarnings("unchecked")
     public <T extends ICustomPacket<?>> T buildPacket(org.apache.commons.lang3.tuple.Pair<net.minecraft.network.FriendlyByteBuf, Integer> packetData,
-            net.minecraft.resources.ResourceLocation channelName) {
+            net.minecraft.resources.Identifier channelName) {
         return (T) RawChannels.build(this, packetData.getLeft(), packetData.getRight() == null ? 0 : packetData.getRight(), channelName);
     }
 }

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

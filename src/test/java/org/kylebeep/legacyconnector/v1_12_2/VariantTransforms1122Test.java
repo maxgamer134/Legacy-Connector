@@ -13,7 +13,7 @@ import com.mojang.math.Transformation;
 import java.util.Map;
 import java.util.Optional;
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.ForgeBlockStateV1;
-import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.neoforged.neoforge.common.util.TransformationHelper;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;

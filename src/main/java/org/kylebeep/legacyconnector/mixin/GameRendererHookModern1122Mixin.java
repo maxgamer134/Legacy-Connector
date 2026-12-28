@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesModern1122;
@@ -27,8 +27,8 @@ public abstract class GameRendererHookModern1122Mixin {
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/Gui;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"), require = 0)
-    private void legacyconnector$coremodModernGuiPass(Gui gui, GuiGraphics graphics, DeltaTracker deltaTracker, Operation<Void> original) {
+            target = "Lnet/minecraft/client/gui/Gui;render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"), require = 0)
+    private void legacyconnector$coremodModernGuiPass(Gui gui, GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, Operation<Void> original) {
         if (CoremodSitesModern1122.Client.OVERLAY_START.listed()) CoremodSitesModern1122.Client.overlay(CoremodSitesModern1122.Client.OVERLAY_START, graphics);
         original.call(gui, graphics, deltaTracker);
         if (CoremodSitesModern1122.Client.OVERLAY_END.listed()) CoremodSitesModern1122.Client.overlay(CoremodSitesModern1122.Client.OVERLAY_END, graphics);

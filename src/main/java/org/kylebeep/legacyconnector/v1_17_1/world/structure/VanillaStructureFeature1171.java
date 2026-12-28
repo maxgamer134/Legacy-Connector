@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -35,8 +35,8 @@ import org.kylebeep.legacyconnector.v1_18_2.world.structure.ShipwreckConfigurati
 public class VanillaStructureFeature1171 extends StructureFeature1171<FeatureConfiguration> {
     private final String name;
     /** The view's 1.21.1 structures in the order given (the first valid one places). */
-    private final java.util.List<ResourceLocation> structureOrder;
-    private final Set<ResourceLocation> structures;
+    private final java.util.List<Identifier> structureOrder;
+    private final Set<Identifier> structures;
 
     VanillaStructureFeature1171(String name, String... structures) {
         this(NoneFeatureConfiguration.CODEC, name, structures);
@@ -47,12 +47,12 @@ public class VanillaStructureFeature1171 extends StructureFeature1171<FeatureCon
     protected VanillaStructureFeature1171(Codec<? extends FeatureConfiguration> codec, String name, String... structures) {
         super((Codec) codec);
         this.name = name;
-        this.structures = java.util.Arrays.stream(structures).map(ResourceLocation::withDefaultNamespace).collect(Collectors.toUnmodifiableSet());
-        this.structureOrder = java.util.Arrays.stream(structures).map(ResourceLocation::withDefaultNamespace).toList();
+        this.structures = java.util.Arrays.stream(structures).map(Identifier::withDefaultNamespace).collect(Collectors.toUnmodifiableSet());
+        this.structureOrder = java.util.Arrays.stream(structures).map(Identifier::withDefaultNamespace).toList();
     }
 
     /** The ids of the 1.21.1 structures this feature became (none for a mod's own structure of this class). */
-    public Set<ResourceLocation> structures() {
+    public Set<Identifier> structures() {
         return structures;
     }
 
@@ -70,13 +70,13 @@ public class VanillaStructureFeature1171 extends StructureFeature1171<FeatureCon
     @Override
     public ConfiguredStructureFeature1171<FeatureConfiguration> configured(FeatureConfiguration config) {
         ConfiguredStructureFeature1171<FeatureConfiguration> configured = super.configured(config);
-        ResourceLocation structure = structureFor(config);
+        Identifier structure = structureFor(config);
         if (structure != null) org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165.standsFor(configured, structure);
         return configured;
     }
 
     /** The 1.21.1 structure an old configuration of this vanilla feature describes, or null (a pool of the mod's own, a mod's own structure). */
-    private ResourceLocation structureFor(FeatureConfiguration config) {
+    private Identifier structureFor(FeatureConfiguration config) {
         if (!isVanillaView()) return null;
         String of = switch (config) {
             case MineshaftConfiguration1182 c -> c.type == net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure.Type.MESA ? "mineshaft_mesa" : "mineshaft";
@@ -89,7 +89,7 @@ public class VanillaStructureFeature1171 extends StructureFeature1171<FeatureCon
             case JigsawConfiguration1182 c -> "";
             default -> structureOrder.size() == 1 ? structureOrder.get(0).getPath() : "";
         };
-        ResourceLocation id = ResourceLocation.withDefaultNamespace(of.isEmpty() ? "none" : of);
+        Identifier id = Identifier.withDefaultNamespace(of.isEmpty() ? "none" : of);
         return structures.contains(id) ? id : null;
     }
 
@@ -128,7 +128,7 @@ public class VanillaStructureFeature1171 extends StructureFeature1171<FeatureCon
         if (state == null) return StructureStart1171.INVALID_START;
         LevelHeightAccessor heights = heights(generator);
         var registry = registries.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
-        for (ResourceLocation id : structureOrder) {
+        for (Identifier id : structureOrder) {
             Structure structure = registry.get(id);
             if (structure == null) continue;
             net.minecraft.core.HolderSet<Biome> biomes = structure.biomes();

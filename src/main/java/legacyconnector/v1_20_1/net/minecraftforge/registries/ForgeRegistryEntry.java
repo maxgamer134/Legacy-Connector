@@ -1,6 +1,6 @@
 package legacyconnector.v1_20_1.net.minecraftforge.registries;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 1.18.2's base class of registry entries (gone since Forge 41). 1.18.2 mods still extend it for the entries of their own registries; the
@@ -8,13 +8,13 @@ import net.minecraft.resources.ResourceLocation;
  * argument is erased to {@code Object}, as {@code IForgeRegistryEntry} is in the translated mods.
  */
 public abstract class ForgeRegistryEntry<V> {
-    private ResourceLocation registryName;
+    private Identifier registryName;
 
     public final V setRegistryName(String name) {
         return setRegistryName(org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.withPrefixPublic(name));
     }
 
-    public final V setRegistryName(ResourceLocation name) {
+    public final V setRegistryName(Identifier name) {
         if (registryName != null) throw new IllegalStateException("Attempted to set registry name with existing registry name! New: " + name + " Old: " + registryName);
         registryName = name;
         @SuppressWarnings("unchecked")
@@ -23,10 +23,10 @@ public abstract class ForgeRegistryEntry<V> {
     }
 
     public final V setRegistryName(String namespace, String path) {
-        return setRegistryName(ResourceLocation.fromNamespaceAndPath(namespace, path));
+        return setRegistryName(Identifier.fromNamespaceAndPath(namespace, path));
     }
 
-    public final ResourceLocation getRegistryName() {
+    public final Identifier getRegistryName() {
         return registryName;
     }
 

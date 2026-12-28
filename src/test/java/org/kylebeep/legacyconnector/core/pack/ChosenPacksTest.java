@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PathPackResources;
@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ChosenPacksTest {
-    private static final ResourceLocation SHEET = ResourceLocation.fromNamespaceAndPath("testmod", "textures/connected/border.png");
+    private static final Identifier SHEET = Identifier.fromNamespaceAndPath("testmod", "textures/connected/border.png");
     @TempDir
     Path dir;
 

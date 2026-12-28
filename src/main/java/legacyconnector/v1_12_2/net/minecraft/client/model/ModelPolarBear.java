@@ -41,7 +41,7 @@ public class ModelPolarBear extends ModelQuadruped {
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entityIn) {
         super.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entityIn);
         float partial = entityIn == null ? 0.0F : ageInTicks - (float) Entity.mcc$get$ticksExisted(entityIn);
-        float stand = entityIn != null && entityIn.mcc$entity instanceof net.minecraft.world.entity.animal.PolarBear bear ? bear.getStandingAnimationScale(partial) : 0.0F;
+        float stand = entityIn != null && entityIn.mcc$entity instanceof net.minecraft.world.entity.animal.polarbear.PolarBear bear ? bear.getStandingAnimationScale(partial) : 0.0F;
         stand = stand * stand;
         float rest = 1.0F - stand;
         body.rotateAngleX = ((float) Math.PI / 2F) - stand * (float) Math.PI * 0.35F;

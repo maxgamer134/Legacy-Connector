@@ -5,7 +5,7 @@ import java.util.Map;
 
 import legacyconnector.vb1_7_3.net.minecraft.block.Block;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -117,7 +117,7 @@ public final class BlocksB173 {
     }
 
     private static void put(Map<net.minecraft.world.level.block.Block, int[]> r, String path, int id, int meta) {
-        ResourceLocation rl = ResourceLocation.withDefaultNamespace(path);
+        Identifier rl = Identifier.withDefaultNamespace(path);
         if (BuiltInRegistries.BLOCK.containsKey(rl)) r.put(org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, rl), new int[] {id, meta});
     }
 }

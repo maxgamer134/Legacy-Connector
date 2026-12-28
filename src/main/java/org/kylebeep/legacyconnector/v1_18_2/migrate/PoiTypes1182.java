@@ -42,7 +42,7 @@ public final class PoiTypes1182 {
      * {@code GameData.init} of Forge 36 and 40; none since Forge 41). 1.21.1 has no such type, so the default entry is {@link #none()}: the id is the
      * old one, the entry null. Its number was 0, which is another type's here: -1 is answered, which reads back as null.
      */
-    private static final net.minecraft.resources.ResourceLocation UNEMPLOYED = net.minecraft.resources.ResourceLocation.withDefaultNamespace("unemployed");
+    private static final net.minecraft.resources.Identifier UNEMPLOYED = net.minecraft.resources.Identifier.withDefaultNamespace("unemployed");
 
     private static final class Views {
         static final net.minecraft.core.DefaultedRegistry<?> VANILLA = org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultedView(

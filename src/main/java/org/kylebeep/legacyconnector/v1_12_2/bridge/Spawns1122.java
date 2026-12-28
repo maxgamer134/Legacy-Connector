@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureType;
 import legacyconnector.v1_12_2.net.minecraft.world.biome.Biome;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122;
 import org.kylebeep.legacyconnector.v1_12_2.entity.VanillaEntities1122;
@@ -58,7 +58,7 @@ public final class Spawns1122 {
             BASELINE.put(biome, baseline);
             FILLING.set(Boolean.TRUE);
             try {
-                List<ResourceLocation> modern = BiomeBridge1122.modernIds(biome);
+                List<Identifier> modern = BiomeBridge1122.modernIds(biome);
                 var settings = modern.isEmpty() ? null : mobSettings(modern.get(0));
                 for (EnumCreatureType type : EnumCreatureType.values()) {
                     List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
@@ -90,7 +90,7 @@ public final class Spawns1122 {
     }
 
     /** A vanilla biome's spawn settings as the game's own registries define them (built once). */
-    private static net.minecraft.world.level.biome.MobSpawnSettings mobSettings(ResourceLocation id) {
+    private static net.minecraft.world.level.biome.MobSpawnSettings mobSettings(Identifier id) {
         var biomes = vanillaBiomes;
         if (biomes == null) {
             synchronized (Spawns1122.class) {
@@ -138,7 +138,7 @@ public final class Spawns1122 {
         Map<ChangeKey, Set<String>> changes = new LinkedHashMap<>();
         Map<Biome, Map<EnumCreatureType, Set<Entry>>> packed = new IdentityHashMap<>();
         for (Biome biome : Registries1122.BIOMES.getValues()) {
-            List<ResourceLocation> modern = BiomeBridge1122.modernIds(biome);
+            List<Identifier> modern = BiomeBridge1122.modernIds(biome);
             if (modern.isEmpty()) continue;
             for (EnumCreatureType type : EnumCreatureType.values()) {
                 List<Biome.SpawnListEntry> list;
@@ -165,7 +165,7 @@ public final class Spawns1122 {
                     int min = Math.max(1, e.min());
                     AddKey key = new AddKey(et, info != null, type, e.weight(), min, Math.max(min, e.max()));
                     Set<String> biomes = adds.computeIfAbsent(key, k -> new LinkedHashSet<>());
-                    for (ResourceLocation id : modern) biomes.add(id.toString());
+                    for (Identifier id : modern) biomes.add(id.toString());
                 }
                 // vanilla entries a mod removed (a class no longer listed at all) or gave another weight or group size
                 for (Entry e : baseline) {
@@ -177,11 +177,11 @@ public final class Spawns1122 {
                         List<org.kylebeep.legacyconnector.core.worldgen.LegacySpawnListModifier.Group> groups = new ArrayList<>();
                         for (Entry m : mine) groups.add(org.kylebeep.legacyconnector.core.worldgen.LegacySpawnListModifier.Group.of(m.weight(), m.min(), m.max()));
                         Set<String> biomes = changes.computeIfAbsent(new ChangeKey(et, mobCategory(type), groups), k -> new LinkedHashSet<>());
-                        for (ResourceLocation id : modern) biomes.add(id.toString());
+                        for (Identifier id : modern) biomes.add(id.toString());
                         continue;
                     }
                     Set<String> biomes = removes.computeIfAbsent(et, k -> new LinkedHashSet<>());
-                    for (ResourceLocation id : modern) biomes.add(id.toString());
+                    for (Identifier id : modern) biomes.add(id.toString());
                 }
             }
         }
@@ -189,7 +189,7 @@ public final class Spawns1122 {
         for (var entry : adds.entrySet()) {
             AddKey k = entry.getKey();
             if (k.modEntity()) adoptCategory(k.type(), k.creature());
-            ResourceLocation typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(k.type());
+            Identifier typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(k.type());
             JsonObject json = new JsonObject();
             json.addProperty("type", "neoforge:add_spawns");
             // a tag (the biomes plus the common tags of the vanilla ones) so the pack's modded biomes get the mob too (#155)
@@ -206,7 +206,7 @@ public final class Spawns1122 {
         }
         int r = 0;
         for (var entry : removes.entrySet()) {
-            ResourceLocation typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entry.getKey());
+            Identifier typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entry.getKey());
             JsonObject json = new JsonObject();
             json.addProperty("type", "neoforge:remove_spawns");
             json.add("biomes", array(entry.getValue()));
@@ -279,7 +279,7 @@ public final class Spawns1122 {
         int count = 0;
         try {
             for (Biome biome : Registries1122.BIOMES.getValues()) {
-                List<ResourceLocation> modern = BiomeBridge1122.modernIds(biome);
+                List<Identifier> modern = BiomeBridge1122.modernIds(biome);
                 if (modern.isEmpty()) continue;
                 var packedLists = packed.get(biome);
                 for (EnumCreatureType type : EnumCreatureType.values()) {
@@ -298,7 +298,7 @@ public final class Spawns1122 {
                         Hosts1122.Info info = Hosts1122.info(old.cls());
                         EntityType<?> et = info != null ? info.type() : VanillaEntities1122.mcc$modernTypeOf(old.cls());
                         if (et == null) continue;
-                        for (ResourceLocation id : modern) late(out, id, mobCategory(type)).gone.add(et);
+                        for (Identifier id : modern) late(out, id, mobCategory(type)).gone.add(et);
                         count++;
                     }
                     for (Entry entry : now) {
@@ -311,7 +311,7 @@ public final class Spawns1122 {
                         if (info != null) adoptCategory(et, type);
                         int min = Math.max(1, entry.min());
                         var data = new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(et, entry.weight(), min, Math.max(min, entry.max()));
-                        for (ResourceLocation id : modern) {
+                        for (Identifier id : modern) {
                             late(out, id, category).add(data);
                         }
                         count++;
@@ -326,7 +326,7 @@ public final class Spawns1122 {
     }
 
     private static Late late(Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>, Map<net.minecraft.world.entity.MobCategory, Late>> out,
-            ResourceLocation biome, net.minecraft.world.entity.MobCategory category) {
+            Identifier biome, net.minecraft.world.entity.MobCategory category) {
         return out.computeIfAbsent(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, biome),
                 k -> new java.util.EnumMap<>(net.minecraft.world.entity.MobCategory.class)).computeIfAbsent(category, k -> new Late());
     }

@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Up to 1.20.1 a screen bound its texture ({@code RenderSystem.setShaderTexture(0, texture)}) and then drew with it, so a mod's injector right after
@@ -14,10 +14,10 @@ public final class LegacyShaderTexture1201 {
     private LegacyShaderTexture1201() {}
 
     private static int stamp;
-    private static ResourceLocation last;
+    private static Identifier last;
 
     /** {@code RenderSystem.setShaderTexture(unit, texture)} from legacy code: binds it and remembers unit 0's. */
-    public static void setShaderTexture(int unit, ResourceLocation texture) {
+    public static void setShaderTexture(int unit, Identifier texture) {
         RenderSystem.setShaderTexture(unit, texture);
         if (unit == 0 && texture != null) {
             last = texture;
@@ -31,7 +31,7 @@ public final class LegacyShaderTexture1201 {
     }
 
     /** The texture legacy code bound to unit 0 since {@code mark}, or null when it bound none. */
-    public static ResourceLocation since(int mark) {
+    public static Identifier since(int mark) {
         return stamp != mark ? last : null;
     }
 }

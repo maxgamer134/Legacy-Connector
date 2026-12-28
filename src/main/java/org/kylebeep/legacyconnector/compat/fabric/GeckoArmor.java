@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.compat.fabric;
 import java.lang.reflect.Method;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -63,9 +63,9 @@ public final class GeckoArmor {
         return model == null ? fallback : (HumanoidModel<LivingEntity>) model;
     }
 
-    private static ResourceLocation texture(Method method, Item item, LivingEntity entity, ItemStack stack, EquipmentSlot slot, ResourceLocation fallback) {
+    private static Identifier texture(Method method, Item item, LivingEntity entity, ItemStack stack, EquipmentSlot slot, Identifier fallback) {
         Object texture = call(method, item, entity, stack, slot, fallback);
-        return texture == null ? fallback : (ResourceLocation) texture;
+        return texture == null ? fallback : (Identifier) texture;
     }
 
     private static Object call(Method method, Item item, Object... args) {

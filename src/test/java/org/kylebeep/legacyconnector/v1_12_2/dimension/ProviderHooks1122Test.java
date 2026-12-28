@@ -31,7 +31,7 @@ class ProviderHooks1122Test {
     @Test
     void theOldStructureNamesAreFound() {
         java.util.function.Function<String, String> name =
-                id -> org.kylebeep.legacyconnector.v1_12_2.bridge.Structures1122.nameOf(net.minecraft.resources.ResourceLocation.parse(id));
+                id -> org.kylebeep.legacyconnector.v1_12_2.bridge.Structures1122.nameOf(net.minecraft.resources.Identifier.parse(id));
         assertEquals("Stronghold", name.apply("minecraft:stronghold"));
         assertEquals("Village", name.apply("minecraft:village_plains"));
         assertNull(name.apply("minecraft:trial_chambers"));

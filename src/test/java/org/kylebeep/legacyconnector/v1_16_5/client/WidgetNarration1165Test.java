@@ -13,7 +13,7 @@ class WidgetNarration1165Test {
     private static AbstractWidget widget() {
         return new AbstractWidget(0, 0, 10, 10, Component.empty()) {
             @Override
-            protected void renderWidget(net.minecraft.client.gui.GuiGraphics g, int x, int y, float t) {}
+            protected void renderWidget(net.minecraft.client.gui.GuiGraphicsExtractor g, int x, int y, float t) {}
 
             @Override
             protected void updateWidgetNarration(NarrationElementOutput out) {}
@@ -24,9 +24,9 @@ class WidgetNarration1165Test {
     void queueNarrationSetsTheTimeAfterTheDelay() {
         AbstractWidget w = widget();
         assertEquals(Long.MAX_VALUE, ScreenFields1165.nextNarration(w)); // nothing queued
-        long before = net.minecraft.Util.getMillis();
+        long before = net.minecraft.util.Util.getMillis();
         ScreenFields1165.queueNarration(w, 500);
         long at = ScreenFields1165.nextNarration(w);
-        assertTrue(at >= before + 500 && at <= net.minecraft.Util.getMillis() + 500, "queued at " + at);
+        assertTrue(at >= before + 500 && at <= net.minecraft.util.Util.getMillis() + 500, "queued at " + at);
     }
 }

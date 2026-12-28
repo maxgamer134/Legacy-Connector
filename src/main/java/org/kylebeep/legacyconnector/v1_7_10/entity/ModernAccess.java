@@ -56,19 +56,19 @@ public final class ModernAccess {
     }
 
     private static final class Wolves {
-        static final Method SET_COLLAR_COLOR = find(net.minecraft.world.entity.animal.Wolf.class, "setCollarColor", net.minecraft.world.item.DyeColor.class);
+        static final Method SET_COLLAR_COLOR = find(net.minecraft.world.entity.animal.wolf.Wolf.class, "setCollarColor", net.minecraft.world.item.DyeColor.class);
     }
 
-    public static void setCollarColor(net.minecraft.world.entity.animal.Wolf wolf, net.minecraft.world.item.DyeColor color) {
+    public static void setCollarColor(net.minecraft.world.entity.animal.wolf.Wolf wolf, net.minecraft.world.item.DyeColor color) {
         if (Wolves.SET_COLLAR_COLOR != null) call(Wolves.SET_COLLAR_COLOR, wolf, null, color);
     }
 
     private static final class Pigs {
-        static final java.lang.reflect.Field STEERING = findField(net.minecraft.world.entity.animal.Pig.class, "steering");
+        static final java.lang.reflect.Field STEERING = findField(net.minecraft.world.entity.animal.pig.Pig.class, "steering");
     }
 
     /** Puts a saddle on a pig or takes it off without a sound or a drop (the game's own method only puts it on). */
-    public static void setSaddled(net.minecraft.world.entity.animal.Pig pig, boolean saddled) {
+    public static void setSaddled(net.minecraft.world.entity.animal.pig.Pig pig, boolean saddled) {
         try {
             if (Pigs.STEERING != null && Pigs.STEERING.get(pig) instanceof net.minecraft.world.entity.ItemBasedSteering steering) steering.setSaddle(saddled);
         } catch (IllegalAccessException e) {
@@ -77,15 +77,15 @@ public final class ModernAccess {
     }
 
     private static final class Horses {
-        static final Method SET_TYPE_VARIANT = find(net.minecraft.world.entity.animal.horse.Horse.class, "setTypeVariant", int.class);
+        static final Method SET_TYPE_VARIANT = find(net.minecraft.world.entity.animal.equine.Horse.class, "setTypeVariant", int.class);
     }
 
     /** A horse's coat colour and markings as one value (colour | markings << 8, as 1.7.10 stored it). */
-    public static void setHorseTypeVariant(net.minecraft.world.entity.animal.horse.Horse horse, int variant) {
+    public static void setHorseTypeVariant(net.minecraft.world.entity.animal.equine.Horse horse, int variant) {
         if (Horses.SET_TYPE_VARIANT != null) {
             call(Horses.SET_TYPE_VARIANT, horse, null, variant);
         } else {
-            horse.setVariant(net.minecraft.world.entity.animal.horse.Variant.byId(variant & 255));
+            horse.setVariant(net.minecraft.world.entity.animal.equine.Variant.byId(variant & 255));
         }
     }
 
@@ -157,11 +157,11 @@ public final class ModernAccess {
     }
 
     private static final class Zombies {
-        static final Method START_CONVERTING = find(net.minecraft.world.entity.monster.ZombieVillager.class, "startConverting", java.util.UUID.class, int.class);
+        static final Method START_CONVERTING = find(net.minecraft.world.entity.monster.zombie.ZombieVillager.class, "startConverting", java.util.UUID.class, int.class);
     }
 
     /** Starts curing a zombie villager (it turns back into a villager after {@code ticks}). */
-    public static void startZombieConversion(net.minecraft.world.entity.monster.ZombieVillager zombie, int ticks) {
+    public static void startZombieConversion(net.minecraft.world.entity.monster.zombie.ZombieVillager zombie, int ticks) {
         call(Zombies.START_CONVERTING, zombie, null, null, ticks);
     }
 

@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_16_5.client;
 
-import net.minecraft.client.model.SkullModel;
+import net.minecraft.client.model.object.skull.SkullModel;
 import net.minecraft.client.model.geom.ModelPart;
 
 /**

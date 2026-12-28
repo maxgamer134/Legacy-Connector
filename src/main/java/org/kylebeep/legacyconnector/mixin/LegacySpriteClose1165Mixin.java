@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import java.util.Map;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_16_5.client.Sprites1165;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(TextureAtlas.class)
 public abstract class LegacySpriteClose1165Mixin {
     @Shadow
-    public Map<ResourceLocation, TextureAtlasSprite> texturesByName;
+    public Map<Identifier, TextureAtlasSprite> texturesByName;
 
     @Inject(method = "clearTextureData()V", at = @At("HEAD"), require = 0)
     private void legacyconnector$closeInterpolation(CallbackInfo ci) {

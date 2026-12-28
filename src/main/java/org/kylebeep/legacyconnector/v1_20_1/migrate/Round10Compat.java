@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.Map;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -91,7 +91,7 @@ public final class Round10Compat {
     // ---- small constructors and factories -----------------------------------------------------------------------------------------------------
 
     /** {@code SmithingTemplateItem.createArmorTrimTemplate(ResourceKey<TrimPattern>)}: 1.21.1 takes feature flags after it (none here). */
-    public static net.minecraft.world.item.SmithingTemplateItem armorTrimTemplate(net.minecraft.resources.ResourceKey<net.minecraft.world.item.armortrim.TrimPattern> pattern) {
+    public static net.minecraft.world.item.SmithingTemplateItem armorTrimTemplate(net.minecraft.resources.ResourceKey<net.minecraft.world.item.equipment.trim.TrimPattern> pattern) {
         return net.minecraft.world.item.SmithingTemplateItem.createArmorTrimTemplate(pattern);
     }
 
@@ -105,7 +105,7 @@ public final class Round10Compat {
      * ones itself); the one predicate of 1.20.1 is that list's only entry, none when null.
      */
     public static net.minecraft.commands.arguments.selector.EntitySelector newEntitySelector(int maxResults, boolean includesEntities, boolean worldLimited,
-            java.util.function.Predicate<net.minecraft.world.entity.Entity> predicate, net.minecraft.advancements.critereon.MinMaxBounds.Doubles range,
+            java.util.function.Predicate<net.minecraft.world.entity.Entity> predicate, net.minecraft.advancements.criterion.MinMaxBounds.Doubles range,
             java.util.function.Function<net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3> position, net.minecraft.world.phys.AABB aabb,
             java.util.function.BiConsumer<net.minecraft.world.phys.Vec3, java.util.List<? extends net.minecraft.world.entity.Entity>> order, boolean currentEntity,
             String playerName, java.util.UUID entityUUID, net.minecraft.world.entity.EntityType<?> type, boolean usesSelector) {
@@ -250,24 +250,24 @@ public final class Round10Compat {
     }
 
     /** {@code level.getModelDataManager()} (Forge's extension of {@code BlockAndTintGetter}): the client level's manager, null for other getters (they hold no model data). */
-    public static net.neoforged.neoforge.client.model.data.ModelDataManager modelDataManager(net.minecraft.world.level.BlockGetter getter) {
+    public static net.neoforged.neoforge.model.data.ModelDataManager modelDataManager(net.minecraft.world.level.BlockGetter getter) {
         return getter instanceof net.minecraft.client.multiplayer.ClientLevel level ? level.getModelDataManager() : null;
     }
 
-    public static net.neoforged.neoforge.client.model.data.ModelDataManager modelDataManager(net.minecraft.world.level.BlockAndTintGetter getter) {
+    public static net.neoforged.neoforge.model.data.ModelDataManager modelDataManager(net.minecraft.client.renderer.block.BlockAndTintGetter getter) {
         return modelDataManager((net.minecraft.world.level.BlockGetter) getter);
     }
 
     /** {@code InventoryMenu.TEXTURE_EMPTY_SLOTS}: the empty-slot icons of boots, leggings, chestplate and helmet. */
-    public static net.minecraft.resources.ResourceLocation[] emptySlotTextures() {
-        return new net.minecraft.resources.ResourceLocation[] {net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS,
+    public static net.minecraft.resources.Identifier[] emptySlotTextures() {
+        return new net.minecraft.resources.Identifier[] {net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS,
                 net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
                 net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_HELMET};
     }
 
     /** {@code ProjectileUtil.getMobArrow(shooter, arrow, velocity)}: 1.21.1 takes the enchantments from the weapon it is given (none here), 1.20.1 from the shooter. */
-    public static net.minecraft.world.entity.projectile.AbstractArrow mobArrow(net.minecraft.world.entity.LivingEntity shooter, net.minecraft.world.item.ItemStack arrow, float velocity) {
-        net.minecraft.world.entity.projectile.AbstractArrow made = net.minecraft.world.entity.projectile.ProjectileUtil.getMobArrow(shooter, arrow, velocity, null);
+    public static net.minecraft.world.entity.projectile.arrow.AbstractArrow mobArrow(net.minecraft.world.entity.LivingEntity shooter, net.minecraft.world.item.ItemStack arrow, float velocity) {
+        net.minecraft.world.entity.projectile.arrow.AbstractArrow made = net.minecraft.world.entity.projectile.ProjectileUtil.getMobArrow(shooter, arrow, velocity, null);
         Round16Compat.shootersEnchantments(made, shooter);
         return made;
     }

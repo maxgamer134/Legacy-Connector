@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
@@ -36,7 +36,7 @@ final class NativeRendererExtrasB173 {
                     }finally{pose.popPose();}
                 }
                 @Override public void quad(java.util.List<RendererContextB173.Vertex> vertices,Matrix4f transform,
-                        ResourceLocation texture,RendererContextB173.Style style){
+                        Identifier texture,RendererContextB173.Style style){
                     drawQuad(vertices,transform,texture,style,pose,NativeRendererExtrasB173::spriteBounds);
                 }
                 @Override public int width(String text){return Minecraft.getInstance().font.width(text);}
@@ -58,13 +58,13 @@ final class NativeRendererExtrasB173 {
                 @Override public float pitch(){return Minecraft.getInstance().gameRenderer.getMainCamera().getXRot();}
             };
     }
-    private static SpriteQuadBindingB173.Bounds spriteBounds(ResourceLocation id){
+    private static SpriteQuadBindingB173.Bounds spriteBounds(Identifier id){
         var sprite=Minecraft.getInstance().getTextureAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).apply(id);
         if(!sprite.contents().name().equals(id))return null;
         return new SpriteQuadBindingB173.Bounds(sprite.getU0(),sprite.getU1(),sprite.getV0(),sprite.getV1());
     }
-    static void drawQuad(java.util.List<RendererContextB173.Vertex> vertices,Matrix4f transform,ResourceLocation texture,
-            RendererContextB173.Style style,PoseStack pose,java.util.function.Function<ResourceLocation,SpriteQuadBindingB173.Bounds> sprites){
+    static void drawQuad(java.util.List<RendererContextB173.Vertex> vertices,Matrix4f transform,Identifier texture,
+            RendererContextB173.Style style,PoseStack pose,java.util.function.Function<Identifier,SpriteQuadBindingB173.Bounds> sprites){
         if(vertices.size()!=4)throw new IllegalArgumentException("Beta quad needs four vertices");
         // Atlas cells cannot reproduce standalone texture wrapping outside the local sprite.
         boolean atlasSafe=style.texture2d()&&SpriteQuadBindingB173.normalized(vertices,style.textureMatrix());

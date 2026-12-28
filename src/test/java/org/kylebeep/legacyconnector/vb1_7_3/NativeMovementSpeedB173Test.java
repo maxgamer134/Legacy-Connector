@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.vb1_7_3;
 
 import static org.junit.jupiter.api.Assertions.*;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeAll;
@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeAll;
 class NativeMovementSpeedB173Test {
     @BeforeAll static void bootstrap(){org.kylebeep.legacyconnector.GameForTests.boot();}
     private static AttributeInstance attribute(){return new AttributeInstance(Holder.direct(new RangedAttribute("fixture",.2,0,1024)),ignored->{});}
-    private static AttributeModifier foreign(String name,double amount,AttributeModifier.Operation operation){return new AttributeModifier(ResourceLocation.fromNamespaceAndPath("fixture",name),amount,operation);}
+    private static AttributeModifier foreign(String name,double amount,AttributeModifier.Operation operation){return new AttributeModifier(Identifier.fromNamespaceAndPath("fixture",name),amount,operation);}
     @Test void fieldStunAndRestorationPreserveForeignAttributeState(){
         var attribute=attribute();var add=foreign("add",.1,AttributeModifier.Operation.ADD_VALUE);
         var base=foreign("base",.5,AttributeModifier.Operation.ADD_MULTIPLIED_BASE);

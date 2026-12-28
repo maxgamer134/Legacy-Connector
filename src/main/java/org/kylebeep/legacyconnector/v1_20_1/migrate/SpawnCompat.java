@@ -7,7 +7,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.DifficultyInstance;
@@ -25,7 +25,7 @@ public final class SpawnCompat {
             Mob mob,
             ServerLevelAccessor level,
             DifficultyInstance difficulty,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnType,
             SpawnGroupData groupData,
             CompoundTag tag
     ) {

@@ -82,7 +82,7 @@ public final class ClientCompat {
      */
     public static com.mojang.blaze3d.platform.NativeImage processLegacySkin(com.mojang.blaze3d.platform.NativeImage image) {
         var texture = new net.minecraft.client.renderer.texture.HttpTexture(null, "a legacy mod's skin image",
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("missingno"), true, null);
+                net.minecraft.resources.Identifier.withDefaultNamespace("missingno"), true, null);
         return ((org.kylebeep.legacyconnector.mixin.HttpTextureLegacySkinAccess) texture).legacyconnector$processLegacySkin(image);
     }
 
@@ -101,23 +101,23 @@ public final class ClientCompat {
 
     /** 1.20.1 color arguments (floats) to the packed ARGB int of 1.21.1. */
     public static int packColor(float r, float g, float b, float a) {
-        return net.minecraft.util.FastColor.ARGB32.colorFromFloat(a, r, g, b);
+        return net.minecraft.util.ARGB.ARGB32.colorFromFloat(a, r, g, b);
     }
 
     public static float colorR(int argb) {
-        return net.minecraft.util.FastColor.ARGB32.red(argb) / 255.0F;
+        return net.minecraft.util.ARGB.ARGB32.red(argb) / 255.0F;
     }
 
     public static float colorG(int argb) {
-        return net.minecraft.util.FastColor.ARGB32.green(argb) / 255.0F;
+        return net.minecraft.util.ARGB.ARGB32.green(argb) / 255.0F;
     }
 
     public static float colorB(int argb) {
-        return net.minecraft.util.FastColor.ARGB32.blue(argb) / 255.0F;
+        return net.minecraft.util.ARGB.ARGB32.blue(argb) / 255.0F;
     }
 
     public static float colorA(int argb) {
-        return net.minecraft.util.FastColor.ARGB32.alpha(argb) / 255.0F;
+        return net.minecraft.util.ARGB.ARGB32.alpha(argb) / 255.0F;
     }
 
     public static void renderPart(net.minecraft.client.model.geom.ModelPart part, PoseStack ps, com.mojang.blaze3d.vertex.VertexConsumer vc, int light, int overlay,
@@ -149,12 +149,12 @@ public final class ClientCompat {
 
     /** {@code ColorableAgeableListModel.setColor(r, g, b)} (a wolf model's tint, darker while wet): 1.21.1 takes one packed opaque colour. */
     public static void modelColor(net.minecraft.client.model.ColorableAgeableListModel<?> model, float r, float g, float b) {
-        model.setColor(net.minecraft.util.FastColor.ARGB32.colorFromFloat(1.0F, r, g, b));
+        model.setColor(net.minecraft.util.ARGB.ARGB32.colorFromFloat(1.0F, r, g, b));
     }
 
     /** {@code ColorableHierarchicalModel.setColor(r, g, b)} (the tadpole's and tropical fish's kind of model), as {@link #modelColor}. */
     public static void hierarchicalModelColor(net.minecraft.client.model.ColorableHierarchicalModel<?> model, float r, float g, float b) {
-        model.setColor(net.minecraft.util.FastColor.ARGB32.colorFromFloat(1.0F, r, g, b));
+        model.setColor(net.minecraft.util.ARGB.ARGB32.colorFromFloat(1.0F, r, g, b));
     }
 
     private static java.lang.reflect.Method pingInfo;
@@ -165,13 +165,13 @@ public final class ClientCompat {
      * ({@code ClientHooksPingInfoLegacy1201Mixin}, private static), so other mods' hooks of it draw; NeoForge itself draws nothing there.
      */
     public static void drawForgePingInfo(net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen screen, net.minecraft.client.multiplayer.ServerData server,
-            net.minecraft.client.gui.GuiGraphics graphics, int x, int y, int width, int relativeMouseX, int relativeMouseY) {
+            net.minecraft.client.gui.GuiGraphicsExtractor graphics, int x, int y, int width, int relativeMouseX, int relativeMouseY) {
         if (pingInfoFailed) return;
         try {
             java.lang.reflect.Method m = pingInfo;
             if (m == null) {
                 m = net.neoforged.neoforge.client.ClientHooks.class.getDeclaredMethod("drawForgePingInfo", net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen.class,
-                        net.minecraft.client.multiplayer.ServerData.class, net.minecraft.client.gui.GuiGraphics.class, int.class, int.class, int.class, int.class, int.class);
+                        net.minecraft.client.multiplayer.ServerData.class, net.minecraft.client.gui.GuiGraphicsExtractor.class, int.class, int.class, int.class, int.class, int.class);
                 m.setAccessible(true);
                 pingInfo = m;
             }
@@ -182,7 +182,7 @@ public final class ClientCompat {
     }
 
     /** The same call made on a {@code WolfModel} (the helper's receiver is the call's owner). */
-    public static void wolfModelColor(net.minecraft.client.model.WolfModel<?> model, float r, float g, float b) {
+    public static void wolfModelColor(net.minecraft.client.model.animal.wolf.WolfModel<?> model, float r, float g, float b) {
         modelColor(model, r, g, b);
     }
 
@@ -231,8 +231,8 @@ public final class ClientCompat {
      * batches are drawn in that order. The builders' own memory is used, as it was then.
      */
     public static net.minecraft.client.renderer.MultiBufferSource.BufferSource immediateWithBuffers(
-            java.util.Map<net.minecraft.client.renderer.RenderType, CompatBufferBuilder> layers, CompatBufferBuilder fallback) {
-        java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder> fixed = new java.util.LinkedHashMap<>();
+            java.util.Map<net.minecraft.client.renderer.rendertype.RenderType, CompatBufferBuilder> layers, CompatBufferBuilder fallback) {
+        java.util.SequencedMap<net.minecraft.client.renderer.rendertype.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder> fixed = new java.util.LinkedHashMap<>();
         layers.forEach((type, builder) -> fixed.put(type, memory(builder, type.bufferSize())));
         return net.minecraft.client.renderer.MultiBufferSource.immediateWithBuffers(fixed, memory(fallback, 256));
     }
@@ -244,14 +244,14 @@ public final class ClientCompat {
     }
 
     /** {@code DefaultPlayerSkin.getDefaultSkin(UUID)}: the skin texture of the default skin for that id. */
-    public static net.minecraft.resources.ResourceLocation getDefaultSkin(java.util.UUID id) {
+    public static net.minecraft.resources.Identifier getDefaultSkin(java.util.UUID id) {
         return net.minecraft.client.resources.DefaultPlayerSkin.get(id).texture();
     }
 
     /** {@code new DefaultPlayerSkin.SkinType(texture, model)}: the record is {@code PlayerSkin} now; the default skins have no url, cape or elytra and count as secure. */
-    public static net.minecraft.client.resources.PlayerSkin newDefaultSkin(net.minecraft.resources.ResourceLocation texture,
-            net.minecraft.client.resources.PlayerSkin.Model model) {
-        return new net.minecraft.client.resources.PlayerSkin(texture, null, null, null, model, true);
+    public static net.minecraft.world.entity.player.PlayerSkin newDefaultSkin(net.minecraft.resources.Identifier texture,
+            net.minecraft.world.entity.player.PlayerSkin.Model model) {
+        return new net.minecraft.world.entity.player.PlayerSkin(texture, null, null, null, model, true);
     }
 
     private static volatile ModelViewStack modelView;
@@ -339,7 +339,7 @@ public final class ClientCompat {
     }
 
     /** 1.20.1 {@code LevelRenderer.renderChunkLayer}: it gave the shader the top pose of the stack as model view matrix, which 1.21.1 takes itself. */
-    public static void renderChunkLayer(net.minecraft.client.renderer.LevelRenderer renderer, net.minecraft.client.renderer.RenderType type, PoseStack pose,
+    public static void renderChunkLayer(net.minecraft.client.renderer.LevelRenderer renderer, net.minecraft.client.renderer.rendertype.RenderType type, PoseStack pose,
             double x, double y, double z, Matrix4f projection) {
         renderer.renderSectionLayer(type, x, y, z, pose.last().pose(), projection);
     }
@@ -348,20 +348,20 @@ public final class ClientCompat {
     private static final ClassValue<java.util.Optional<java.lang.invoke.MethodHandle>> OWN_BACKGROUND = new ClassValue<>() {
         @Override
         protected java.util.Optional<java.lang.invoke.MethodHandle> computeValue(Class<?> type) {
-            var own = OwnMethods1201.nearest(type, OwnMethods1201::belowTheGame, "renderBackground", void.class, net.minecraft.client.gui.GuiGraphics.class);
+            var own = OwnMethods1201.nearest(type, OwnMethods1201::belowTheGame, "renderBackground", void.class, net.minecraft.client.gui.GuiGraphicsExtractor.class);
             return own == null ? java.util.Optional.empty() : java.util.Optional.of(own.handle());
         }
     };
 
     /** {@code screen.renderBackground(GuiGraphics)}, called on a type above the screen's own class: the screen's own method, else the game's. */
-    public static void renderBackground(net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.GuiGraphics graphics) {
+    public static void renderBackground(net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         var own = OWN_BACKGROUND.get(screen.getClass());
         if (own.isEmpty()) background(screen, graphics);
         else OwnMethods1201.invoke(own.get(), screen, graphics);
     }
 
     /** {@code super.renderBackground(GuiGraphics)}: 1.21.1's screens draw their background themselves before {@code render}. */
-    public static void background(net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.GuiGraphics graphics) {
+    public static void background(net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         if (gated(screen.getClass())) {
             // 1.20.1 drew the background right here: a mod that draws its panel after this call and then calls super.render (which only drew the widgets)
             // would get 1.21.1's blur laid over its own panel if the background came at the start of Screen.render instead
@@ -390,7 +390,7 @@ public final class ClientCompat {
             for (Class<?> k = t; k != null && k != net.minecraft.client.gui.screens.Screen.class; k = k.getSuperclass()) {
                 if (k.getName().startsWith("net.minecraft.")) return false;
                 try {
-                    k.getDeclaredMethod("renderBackground", net.minecraft.client.gui.GuiGraphics.class, int.class, int.class, float.class);
+                    k.getDeclaredMethod("renderBackground", net.minecraft.client.gui.GuiGraphicsExtractor.class, int.class, int.class, float.class);
                     return true;
                 } catch (NoSuchMethodException e) {
                     // keep walking up
@@ -410,17 +410,17 @@ public final class ClientCompat {
         return DRAWING_NOW.get() || BACKGROUND_REQUESTED.remove(screen) != null;
     }
 
-    public static net.minecraft.resources.ResourceLocation skinTexture(net.minecraft.client.player.AbstractClientPlayer player) {
+    public static net.minecraft.resources.Identifier skinTexture(net.minecraft.client.player.AbstractClientPlayer player) {
         return player.getSkin().texture();
     }
 
     /** {@code ItemProperties.register} with a clamped function, closed in 1.21.1: the open form takes it as it is. */
-    public static void registerItemProperty(net.minecraft.world.item.Item item, net.minecraft.resources.ResourceLocation id,
+    public static void registerItemProperty(net.minecraft.world.item.Item item, net.minecraft.resources.Identifier id,
             net.minecraft.client.renderer.item.ClampedItemPropertyFunction function) {
         net.minecraft.client.renderer.item.ItemProperties.register(item, id, (net.minecraft.client.renderer.item.ItemPropertyFunction) function);
     }
 
-    public static net.minecraft.client.renderer.item.ItemPropertyFunction itemProperty(net.minecraft.world.item.Item item, net.minecraft.resources.ResourceLocation name) {
+    public static net.minecraft.client.renderer.item.ItemPropertyFunction itemProperty(net.minecraft.world.item.Item item, net.minecraft.resources.Identifier name) {
         return net.minecraft.client.renderer.item.ItemProperties.getProperty(item.getDefaultInstance(), name);
     }
 
@@ -484,8 +484,8 @@ public final class ClientCompat {
     }
 
     /** {@code EntityRenderersEvent.AddLayers.getSkin(String)} named the player model "default" or "slim"; 1.21.1 takes {@code PlayerSkin.Model}. */
-    public static net.minecraft.client.resources.PlayerSkin.Model skinModel(String name) {
-        return "slim".equals(name) ? net.minecraft.client.resources.PlayerSkin.Model.SLIM : net.minecraft.client.resources.PlayerSkin.Model.WIDE;
+    public static net.minecraft.world.entity.player.PlayerSkin.Model skinModel(String name) {
+        return "slim".equals(name) ? net.minecraft.world.entity.player.PlayerSkin.Model.SLIM : net.minecraft.world.entity.player.PlayerSkin.Model.WIDE;
     }
 
     /** {@code EntityRenderersEvent.AddLayers.getSkin("default" | "slim")}: the player renderer of that model. */
@@ -502,7 +502,7 @@ public final class ClientCompat {
     /** A player renderer key in 1.20.1's terms: the model's name, or the name itself when a mod added it by name. */
     static String skinName(Object key) {
         if (key instanceof String name) return name;
-        return key == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default";
+        return key == net.minecraft.world.entity.player.PlayerSkin.Model.SLIM ? "slim" : "default";
     }
 
     /** {@code EntityRenderDispatcher.getSkinMap()}: keyed by the model names "default" and "slim" in 1.20.1, by {@code PlayerSkin.Model} in 1.21.1 (a mod's lambda cast the key to String, #320). */
@@ -517,7 +517,7 @@ public final class ClientCompat {
     }
 
     /** {@code AddLayers.getSkins()} as it is in 1.21.1 (the models), for code that was adapted to read them. */
-    public static java.util.Set<net.minecraft.client.resources.PlayerSkin.Model> getSkinModels(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
+    public static java.util.Set<net.minecraft.world.entity.player.PlayerSkin.Model> getSkinModels(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
         return event.getSkins();
     }
 
@@ -596,7 +596,7 @@ public final class ClientCompat {
     public static <S extends net.minecraft.client.renderer.texture.atlas.SpriteSource>
             net.minecraft.client.renderer.texture.atlas.SpriteSourceType registerSpriteSource(
                     String id, com.mojang.serialization.Codec<S> codec) {
-        var location = net.minecraft.resources.ResourceLocation.parse(id);
+        var location = net.minecraft.resources.Identifier.parse(id);
         // The old dispatch flattened MapCodec wrappers and stored other codecs under "value".
         var mapCodec = codec instanceof com.mojang.serialization.MapCodec.MapCodecCodec<S> m
                 ? m.codec() : codec.fieldOf("value");
@@ -614,7 +614,7 @@ public final class ClientCompat {
 
     public static net.minecraft.client.model.geom.builders.LayerDefinition wolfBodyLayer() {
         return net.minecraft.client.model.geom.builders.LayerDefinition.create(
-                net.minecraft.client.model.WolfModel.createMeshDefinition(net.minecraft.client.model.geom.builders.CubeDeformation.NONE), 64, 32);
+                net.minecraft.client.model.animal.wolf.WolfModel.createMeshDefinition(net.minecraft.client.model.geom.builders.CubeDeformation.NONE), 64, 32);
     }
 
     /**
@@ -660,12 +660,12 @@ public final class ClientCompat {
      * {@code Screen.width} as a tooltip hook of up to 1.19.2 reads it, whose method moved to {@code GuiGraphics}: the game gave each screen the window's
      * scaled size when it was opened and resized.
      */
-    public static int guiWidth(net.minecraft.client.gui.GuiGraphics graphics) {
+    public static int guiWidth(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         return graphics.guiWidth();
     }
 
     /** {@code Screen.height}, see {@link #guiWidth}. */
-    public static int guiHeight(net.minecraft.client.gui.GuiGraphics graphics) {
+    public static int guiHeight(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         return graphics.guiHeight();
     }
 }

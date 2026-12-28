@@ -270,11 +270,11 @@ public final class Misc1152 {
     }
 
     /** 1.15's {@code projectile.owner} field (a living entity; 1.16 keeps any entity as the owner). */
-    public static net.minecraft.world.entity.LivingEntity projectileOwner(net.minecraft.world.entity.projectile.AbstractHurtingProjectile projectile) {
+    public static net.minecraft.world.entity.LivingEntity projectileOwner(net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile projectile) {
         return projectile.getOwner() instanceof net.minecraft.world.entity.LivingEntity living ? living : null;
     }
 
-    public static void setProjectileOwner(net.minecraft.world.entity.projectile.AbstractHurtingProjectile projectile, net.minecraft.world.entity.LivingEntity owner) {
+    public static void setProjectileOwner(net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile projectile, net.minecraft.world.entity.LivingEntity owner) {
         writeOwner(projectile, owner);
     }
 
@@ -285,16 +285,16 @@ public final class Misc1152 {
     }
 
     /** {@code AbstractArrow.setOwner}, which cleared the owner for null in 1.14 and 1.15. A mod's override runs first. */
-    public static void setArrowOwner(net.minecraft.world.entity.projectile.AbstractArrow arrow, net.minecraft.world.entity.Entity owner) {
+    public static void setArrowOwner(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow, net.minecraft.world.entity.Entity owner) {
         writeOwner(arrow, owner);
     }
 
     /** 1.14's and 1.15's public field {@code AbstractArrow.ownerUUID} (MCP {@code shootingEntity}); in the projectile since 1.16. */
-    public static java.util.UUID arrowOwnerUuid(net.minecraft.world.entity.projectile.AbstractArrow arrow) {
+    public static java.util.UUID arrowOwnerUuid(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
         return arrow.ownerUUID;
     }
 
-    public static void setArrowOwnerUuid(net.minecraft.world.entity.projectile.AbstractArrow arrow, java.util.UUID owner) {
+    public static void setArrowOwnerUuid(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow, java.util.UUID owner) {
         arrow.ownerUUID = owner;
         arrow.cachedOwner = null; // looked up again by the new id
     }
@@ -365,7 +365,7 @@ public final class Misc1152 {
      * accepts stands in for it (the caller places the block entity with the real one).
      */
     public static net.minecraft.world.level.block.entity.BlockEntity loadBlockEntityStatic(net.minecraft.nbt.CompoundTag tag) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("id"));
+        net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(tag.getString("id"));
         net.minecraft.world.level.block.entity.BlockEntityType<?> type = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.get(id);
         if (type == null) return null;
         for (net.minecraft.world.level.block.Block block : type.getValidBlocks()) {
@@ -382,7 +382,7 @@ public final class Misc1152 {
     }
 
     /** 1.14's and 1.15's {@code DamageSource.fireball(projectile, owner)}: any hurting projectile (1.16: fireballs only, wither skulls got their own). */
-    public static net.minecraft.world.damagesource.DamageSource fireball(net.minecraft.world.entity.projectile.AbstractHurtingProjectile projectile,
+    public static net.minecraft.world.damagesource.DamageSource fireball(net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile projectile,
             net.minecraft.world.entity.Entity owner) {
         return org.kylebeep.legacyconnector.v1_19_2.migrate.Damage1192.fireball(projectile, owner);
     }
@@ -420,7 +420,7 @@ public final class Misc1152 {
 
     public static void sendMessage(net.minecraft.server.level.ServerPlayer player, net.minecraft.network.chat.Component message,
                                    org.kylebeep.legacyconnector.v1_18_2.migrate.LegacyChatType1182 type) {
-        org.kylebeep.legacyconnector.v1_18_2.migrate.Chat1182.sendMessage(player, message, type, net.minecraft.Util.NIL_UUID);
+        org.kylebeep.legacyconnector.v1_18_2.migrate.Chat1182.sendMessage(player, message, type, net.minecraft.util.Util.NIL_UUID);
     }
 
     public static net.minecraft.world.level.Explosion explode(net.minecraft.world.level.Level level, net.minecraft.world.entity.Entity source,
@@ -469,8 +469,8 @@ public final class Misc1152 {
         return new net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket(new net.minecraft.world.level.ChunkPos(x, z));
     }
 
-    public static net.minecraft.advancements.critereon.RecipeUnlockedTrigger.TriggerInstance recipeUnlocked(net.minecraft.resources.ResourceLocation recipe) {
-        return new net.minecraft.advancements.critereon.RecipeUnlockedTrigger.TriggerInstance(java.util.Optional.empty(), recipe);
+    public static net.minecraft.advancements.criterion.RecipeUnlockedTrigger.TriggerInstance recipeUnlocked(net.minecraft.resources.Identifier recipe) {
+        return new net.minecraft.advancements.criterion.RecipeUnlockedTrigger.TriggerInstance(java.util.Optional.empty(), recipe);
     }
 
     public static void serverWarn(net.minecraft.server.MinecraftServer server, String message) {
@@ -484,7 +484,7 @@ public final class Misc1152 {
 
     /** {@code registry.register(id, value)}. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Object register(net.minecraft.core.WritableRegistry registry, net.minecraft.resources.ResourceLocation id, Object value) {
+    public static Object register(net.minecraft.core.WritableRegistry registry, net.minecraft.resources.Identifier id, Object value) {
         return net.minecraft.core.Registry.register((net.minecraft.core.Registry) registry, id, value);
     }
 

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.api.LegacyApi;
 import org.kylebeep.legacyconnector.api.LegacyVersion;
@@ -93,7 +93,7 @@ public final class OreViews {
     private static volatile Field iconString;
 
     /** The texture name ({@code setTextureName}) of a 1.4.7 to 1.7.10 item; later versions name textures in model files, not in code. */
-    public static Optional<ResourceLocation> iconOf(ItemStack stack) {
+    public static Optional<Identifier> iconOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return Optional.empty();
         LegacyVersion version = LegacyApi.versionOf(stack).orElse(null);
         if (version == null || !shimFamily(version)) return Optional.empty();
@@ -108,7 +108,7 @@ public final class OreViews {
             }
             Object name = f.get(legacy.getItem());
             if (!(name instanceof String s) || s.isBlank()) return Optional.empty();
-            return Optional.ofNullable(ResourceLocation.tryParse(s.indexOf(':') < 0 ? "minecraft:" + s.toLowerCase(java.util.Locale.ROOT) : s));
+            return Optional.ofNullable(Identifier.tryParse(s.indexOf(':') < 0 ? "minecraft:" + s.toLowerCase(java.util.Locale.ROOT) : s));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             return Optional.empty();
         }

@@ -57,7 +57,7 @@ public final class ClientMembers1152 {
     }
 
     /** 1.15's {@code guiMessage.getMessage()}: a text; a line of the trimmed list answers its characters without their style. */
-    public static Component message(net.minecraft.client.GuiMessage line) {
+    public static Component message(net.minecraft.client.multiplayer.chat.GuiMessage line) {
         Object content = org.kylebeep.legacyconnector.v1_18_2.migrate.ChatHud1182.getMessage(line);
         if (content instanceof Component text) return text;
         StringBuilder out = new StringBuilder();
@@ -78,6 +78,6 @@ public final class ClientMembers1152 {
     /** {@code itemModelShaper.getParticleIcon(stack)} (until 1.17). */
     public static net.minecraft.client.renderer.texture.TextureAtlasSprite particleIcon(net.minecraft.client.renderer.ItemModelShaper shaper,
             net.minecraft.world.item.ItemStack stack) {
-        return shaper.getItemModel(stack).getParticleIcon(net.neoforged.neoforge.client.model.data.ModelData.EMPTY);
+        return shaper.getItemModel(stack).getParticleIcon(net.neoforged.neoforge.model.data.ModelData.EMPTY);
     }
 }

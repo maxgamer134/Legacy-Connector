@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import java.util.function.Function;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.FontSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -11,5 +11,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(Font.class)
 public interface FontAccess {
     @Accessor("fonts")
-    Function<ResourceLocation, FontSet> legacyconnector$fonts();
+    Function<Identifier, FontSet> legacyconnector$fonts();
 }

@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -46,7 +46,7 @@ public class LegacyDimensionType1152 {
     private volatile net.minecraft.network.FriendlyByteBuf data;
     private volatile boolean modSkyLight = true;
     /** The dimensions mods registered, in their order. */
-    private static final Map<ResourceLocation, LegacyDimensionType1152> OF_MODS = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>());
+    private static final Map<Identifier, LegacyDimensionType1152> OF_MODS = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>());
 
     protected LegacyDimensionType1152(ResourceKey<Level> key, int id, String fileSuffix) {
         this.key = key;
@@ -55,7 +55,7 @@ public class LegacyDimensionType1152 {
     }
 
     private static ResourceKey<Level> vanilla(String name) {
-        return ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace(name));
     }
 
     private static LegacyDimensionType1152 register(ResourceKey<Level> key, int id, String suffix) {
@@ -109,7 +109,7 @@ public class LegacyDimensionType1152 {
     }
 
     /** Forge 1.15: the registry name of the type (the dimension's id). */
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return key.location();
     }
 
@@ -129,7 +129,7 @@ public class LegacyDimensionType1152 {
     }
 
     /** Forge 1.15's {@code DimensionManager.registerDimension}: the type of {@code name}, made by {@code dimension}. */
-    public static LegacyDimensionType1152 registerMod(ResourceLocation name, org.kylebeep.legacyconnector.v1_15_2.world.LegacyModDimension1152 dimension,
+    public static LegacyDimensionType1152 registerMod(Identifier name, org.kylebeep.legacyconnector.v1_15_2.world.LegacyModDimension1152 dimension,
             net.minecraft.network.FriendlyByteBuf data, boolean hasSkyLight) {
         LegacyDimensionType1152 type = of(ResourceKey.create(Registries.DIMENSION, name));
         if (type.isVanilla()) throw new IllegalArgumentException("Dimension " + name + " is the game's");
@@ -170,7 +170,7 @@ public class LegacyDimensionType1152 {
         return !OF_MODS.isEmpty();
     }
 
-    public static Map<ResourceLocation, LegacyDimensionType1152> ofMods() {
+    public static Map<Identifier, LegacyDimensionType1152> ofMods() {
         synchronized (OF_MODS) {
             return new java.util.LinkedHashMap<>(OF_MODS);
         }
@@ -191,7 +191,7 @@ public class LegacyDimensionType1152 {
     }
 
     /** 1.15: the registered type of that name, or null. Vanilla's three answer always; another one when the server has the level. */
-    public static LegacyDimensionType1152 getByName(ResourceLocation name) {
+    public static LegacyDimensionType1152 getByName(Identifier name) {
         if (name == null) return null;
         ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, name);
         LegacyDimensionType1152 t = BY_KEY.get(key);
@@ -201,7 +201,7 @@ public class LegacyDimensionType1152 {
         return null;
     }
 
-    public static ResourceLocation getName(LegacyDimensionType1152 type) {
+    public static Identifier getName(LegacyDimensionType1152 type) {
         return type == null ? null : type.key.location();
     }
 

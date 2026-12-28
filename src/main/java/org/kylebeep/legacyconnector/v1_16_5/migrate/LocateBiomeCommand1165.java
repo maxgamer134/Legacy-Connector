@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
@@ -42,7 +42,7 @@ public final class LocateBiomeCommand1165 {
     private static final int VERTICAL_STEP = 64;
 
     /** {@code LocateBiomeCommand.locateBiome(source, biomeId)}: the nearest biome of that id, reported as 1.16 did; 1 on success. */
-    public static int locateBiome(CommandSourceStack source, ResourceLocation biomeId) throws CommandSyntaxException {
+    public static int locateBiome(CommandSourceStack source, Identifier biomeId) throws CommandSyntaxException {
         ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, biomeId);
         if (source.registryAccess().registryOrThrow(Registries.BIOME).getHolder(key).isEmpty()) throw ERROR_INVALID_BIOME.create(biomeId);
         BlockPos origin = BlockPos.containing(source.getPosition());
@@ -64,7 +64,7 @@ public final class LocateBiomeCommand1165 {
 
     private static final class Suggestions {
         /** 1.16's {@code SuggestionProviders.AVAILABLE_BIOMES}: the biome ids of the registry, registered under 1.16's name once. */
-        static final SuggestionProvider<CommandSourceStack> AVAILABLE_BIOMES = SuggestionProviders.register(ResourceLocation.withDefaultNamespace("available_biomes"),
+        static final SuggestionProvider<CommandSourceStack> AVAILABLE_BIOMES = SuggestionProviders.register(Identifier.withDefaultNamespace("available_biomes"),
                 (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().registryAccess().registryOrThrow(Registries.BIOME).keySet(), builder));
     }
 

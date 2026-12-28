@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.neoforge.client.textures.SpriteContentsConstructor;
@@ -51,11 +51,11 @@ public final class ForgeSpriteLoaders1201 {
         if (base == null || !TextureAtlasSpriteLoaderManager.mcc$any() && CLIENT_SETUP.isDone()) return base;
         return new SpriteResourceLoader() {
             @Override
-            public SpriteContents loadSprite(ResourceLocation location, Resource resource, SpriteContentsConstructor constructor) {
+            public SpriteContents loadSprite(Identifier location, Resource resource, SpriteContentsConstructor constructor) {
                 ForgeTextureMetadata forge = forgeMetadata(location, resource);
                 ITextureAtlasSpriteLoader loader = forge.getLoader();
                 if (loader == null && !CLIENT_SETUP.isDone()) {
-                    ResourceLocation name = loaderName(resource);
+                    Identifier name = loaderName(resource);
                     if (name != null) {
                         // named a loader nobody has registered yet: Forge 36 mods register theirs in client setup, which 1.21.1 runs beside the
                         // first atlas load; asked at stitch, once setup is done (makeSprites)
@@ -116,11 +116,11 @@ public final class ForgeSpriteLoaders1201 {
     }
 
     /** A texture that named a loader nobody had registered while it loaded: the name, and what a Forge 36 {@code load} needs besides its place. */
-    private record Late(ResourceLocation name, Resource resource, AnimationMetadataSection animation) {}
+    private record Late(Identifier name, Resource resource, AnimationMetadataSection animation) {}
 
     private static final Map<SpriteContents, Late> LATE = Collections.synchronizedMap(new WeakHashMap<>());
 
-    private static ResourceLocation loaderName(Resource resource) {
+    private static Identifier loaderName(Resource resource) {
         try {
             return ForgeTextureMetadata.mcc$loaderName(resource);
         } catch (IOException | RuntimeException e) {
@@ -172,7 +172,7 @@ public final class ForgeSpriteLoaders1201 {
      * the atlas size, the sprite's place, the mip levels and the texture's image, and that sprite takes the stitched one's place. The stitched contents
      * are closed unless the loader's sprite kept their image; a loader that answers null or throws leaves the texture as it is.
      */
-    private static TextureAtlasSprite make1165(ResourceLocation atlas, TextureAtlasSprite sprite, Pending1165 pending, int atlasWidth, int atlasHeight,
+    private static TextureAtlasSprite make1165(Identifier atlas, TextureAtlasSprite sprite, Pending1165 pending, int atlasWidth, int atlasHeight,
             int mip) {
         SpriteContents contents = sprite.contents();
         var info = new org.kylebeep.legacyconnector.v1_16_5.client.SpriteInfo1165(contents.name(), contents.width(), contents.height(),
@@ -192,7 +192,7 @@ public final class ForgeSpriteLoaders1201 {
      * size and 0, 0 as the place (what a loader passes on to the sprite constructor, which keeps none of them). The texture's image stays the contents'
      * image; the sprite's {@code upload} writes it at each upload ({@link #uploading}).
      */
-    static LegacyAtlasSprite1192 loadWith1192(ITextureAtlasSpriteLoader loader, ResourceLocation id, ResourceManager resources, Resource resource,
+    static LegacyAtlasSprite1192 loadWith1192(ITextureAtlasSpriteLoader loader, Identifier id, ResourceManager resources, Resource resource,
             FrameSize frameSize, NativeImage image, AnimationMetadataSection animation) {
         LegacySpriteInfo1192 info = new LegacySpriteInfo1192(id, frameSize.width(), frameSize.height(), animation);
         TextureAtlasSprite sprite = loader.load(null, resources, info, resource, frameSize.width(), frameSize.height(), 0, 0, 0, image);
@@ -220,7 +220,7 @@ public final class ForgeSpriteLoaders1201 {
         }
     }
 
-    private static ForgeTextureMetadata forgeMetadata(ResourceLocation location, Resource resource) {
+    private static ForgeTextureMetadata forgeMetadata(Identifier location, Resource resource) {
         try {
             return ForgeTextureMetadata.forResource(resource);
         } catch (IOException | RuntimeException e) {
@@ -234,7 +234,7 @@ public final class ForgeSpriteLoaders1201 {
     }
 
     /** Replaces the sprites whose contents a legacy loader made by that loader's {@code makeSprite}. */
-    public static void makeSprites(ResourceLocation atlas, Map<ResourceLocation, TextureAtlasSprite> sprites, int atlasWidth, int atlasHeight) {
+    public static void makeSprites(Identifier atlas, Map<Identifier, TextureAtlasSprite> sprites, int atlasWidth, int atlasHeight) {
         if (sprites == null || MADE.isEmpty() && LOADERS_1165.isEmpty() && LATE.isEmpty()) return;
         int mip = MIP.get();
         sprites.replaceAll((id, sprite) -> {
@@ -265,7 +265,7 @@ public final class ForgeSpriteLoaders1201 {
         });
     }
 
-    private static void failed(ResourceLocation id, ITextureAtlasSpriteLoader loader, Throwable e) {
+    private static void failed(Identifier id, ITextureAtlasSpriteLoader loader, Throwable e) {
         String key = loader.getClass().getName();
         if (!FAILED.add(key)) return;
         LOG.error("Legacy sprite loader {} failed on {} (logged once; the texture loads as a plain sprite)", key, id, e);

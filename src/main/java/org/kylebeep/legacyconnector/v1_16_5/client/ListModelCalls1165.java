@@ -31,6 +31,6 @@ public final class ListModelCalls1165 {
     public static void renderToBuffer(Object model, com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int overlay,
             float red, float green, float blue, float alpha) {
         ((net.minecraft.client.model.Model) model).renderToBuffer(pose, buffer, light, overlay,
-                net.minecraft.util.FastColor.ARGB32.colorFromFloat(alpha, red, green, blue));
+                net.minecraft.util.ARGB.ARGB32.colorFromFloat(alpha, red, green, blue));
     }
 }

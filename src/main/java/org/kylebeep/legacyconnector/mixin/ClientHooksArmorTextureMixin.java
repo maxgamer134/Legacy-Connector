@@ -1,10 +1,10 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ArmorCompat;
@@ -24,13 +24,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ClientHooksArmorTextureMixin {
     @Inject(method = "getArmorTexture", at = @At("HEAD"), cancellable = true, require = 0)
     private static void legacyconnector$legacyArmorTexture(Entity entity, ItemStack armor, ArmorMaterial.Layer layer, boolean innerModel, EquipmentSlot slot,
-            CallbackInfoReturnable<ResourceLocation> cir) {
+            CallbackInfoReturnable<Identifier> cir) {
         ArmorPieceDrawn.note(armor.getItem(), innerModel);
         String type = null;
         if (armor.getItem() instanceof ArmorItem a && ArmorCompat.isOverlay(a.getMaterial().value(), layer)) type = "overlay";
         String custom = Round7ClientCompat.legacyArmorTexture(armor.getItem(), armor, entity, slot, type);
         if (custom != null) {
-            ResourceLocation id = ResourceLocation.tryParse(custom);
+            Identifier id = Identifier.tryParse(custom);
             if (id != null) cir.setReturnValue(id);
         }
     }

@@ -21,7 +21,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -308,11 +308,11 @@ public final class Tabs1192 {
     }
 
     /** The id a mod's tab is registered with: {@code <mod>:<label in lower case>}, made unique. */
-    static ResourceLocation tabId(@Nullable String owner, String label, Set<ResourceLocation> taken) {
-        String ns = owner == null || !ResourceLocation.isValidNamespace(owner) ? "legacyconnector" : owner;
+    static Identifier tabId(@Nullable String owner, String label, Set<Identifier> taken) {
+        String ns = owner == null || !Identifier.isValidNamespace(owner) ? "legacyconnector" : owner;
         String path = sanitize(label);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns, path);
-        for (int i = 2; taken.contains(id); i++) id = ResourceLocation.fromNamespaceAndPath(ns, path + "_" + i);
+        Identifier id = Identifier.fromNamespaceAndPath(ns, path);
+        for (int i = 2; taken.contains(id); i++) id = Identifier.fromNamespaceAndPath(ns, path + "_" + i);
         taken.add(id);
         return id;
     }
@@ -320,7 +320,7 @@ public final class Tabs1192 {
     static String sanitize(String label) {
         String s = label == null ? "" : label.toLowerCase(Locale.ROOT);
         StringBuilder b = new StringBuilder(s.length());
-        for (char c : s.toCharArray()) b.append(ResourceLocation.validPathChar(c) ? c : '_');
+        for (char c : s.toCharArray()) b.append(Identifier.validPathChar(c) ? c : '_');
         return b.isEmpty() ? "tab" : b.toString();
     }
 
@@ -345,14 +345,14 @@ public final class Tabs1192 {
 
     static void onRegister(RegisterEvent event) {
         if (!event.getRegistryKey().equals(Registries.CREATIVE_MODE_TAB)) return;
-        Set<ResourceLocation> taken = new HashSet<>();
+        Set<Identifier> taken = new HashSet<>();
         List<LegacyCreativeModeTab1192> tabs;
         synchronized (TABS) {
             tabs = new ArrayList<>(TABS);
         }
         for (LegacyCreativeModeTab1192 tab : tabs) {
             if (tab.modern != null) continue;
-            ResourceLocation id = tab.ownId != null && taken.add(tab.ownId) ? tab.ownId : tabId(tab.owner, tab.langId, taken);
+            Identifier id = tab.ownId != null && taken.add(tab.ownId) ? tab.ownId : tabId(tab.owner, tab.langId, taken);
             event.register(Registries.CREATIVE_MODE_TAB, id, () -> {
                 tab.modern = build(tab, id, FMLEnvironment.dist.isClient());
                 return tab.modern;
@@ -365,7 +365,7 @@ public final class Tabs1192 {
      * The 1.21.1 tab of a 1.19.2 one. Old Minecraft asked a tab for its title, icon and panel on the client only (a mod's answer may use client classes), so
      * nothing of the mod's tab is called here on a dedicated server: the title is made from the label. On the client the title is asked when it is drawn.
      */
-    static CreativeModeTab build(LegacyCreativeModeTab1192 tab, ResourceLocation id, boolean client) {
+    static CreativeModeTab build(LegacyCreativeModeTab1192 tab, Identifier id, boolean client) {
         Component fallback = Component.translatable("itemGroup." + tab.langId);
         Component title = client ? new org.kylebeep.legacyconnector.core.LiveTitle(fallback, tab::getDisplayName) : fallback;
         CreativeModeTab.Builder b = CreativeModeTab.builder().title(title).icon(() -> icon(tab))
@@ -467,7 +467,7 @@ public final class Tabs1192 {
                 // only the mods' items: vanilla's own are already in the 1.21.1 tab
                 NonNullList<ItemStack> list = NonNullList.create();
                 for (Item item : BuiltInRegistries.ITEM) {
-                    ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+                    Identifier id = BuiltInRegistries.ITEM.getKey(item);
                     if (id == null || id.getNamespace().equals("minecraft")) continue;
                     try {
                         dispatchFill(item, source, list);

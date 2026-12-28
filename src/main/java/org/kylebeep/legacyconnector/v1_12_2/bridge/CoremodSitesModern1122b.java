@@ -205,7 +205,7 @@ public final class CoremodSitesModern1122b {
     private static final ThreadLocal<Boolean> IN_BOAT = new ThreadLocal<>();
 
     /** {@link #BOAT_UPDATED}: runs the hooks and answers the boat's out-of-control ticks as they left them. */
-    public static float boatUpdated(net.minecraft.world.entity.vehicle.Boat boat, net.minecraft.world.entity.vehicle.Boat.Status status, float outOfControl) {
+    public static float boatUpdated(net.minecraft.world.entity.vehicle.boat.Boat boat, net.minecraft.world.entity.vehicle.boat.AbstractBoat.Status status, float outOfControl) {
         if (!BOAT_UPDATED.listed() || IN_BOAT.get() != null || !BOAT_UPDATED.active()) return outOfControl;
         IN_BOAT.set(Boolean.TRUE);
         try {

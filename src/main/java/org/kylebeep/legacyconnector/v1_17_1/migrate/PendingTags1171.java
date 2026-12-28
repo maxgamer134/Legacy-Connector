@@ -5,7 +5,7 @@ import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.kylebeep.legacyconnector.core.event.GuardedReloadListeners;
 
@@ -19,14 +19,14 @@ final class PendingTags1171 {
     }
 
     /** The loaded tags of {@code registry} by name; empty before the first reload or before this reload's tags are loaded. */
-    static <T> Map<ResourceLocation, Collection<Holder<T>>> of(ResourceKey<? extends Registry<T>> registry) {
+    static <T> Map<Identifier, Collection<Holder<T>>> of(ResourceKey<? extends Registry<T>> registry) {
         return of(GuardedReloadListeners.reloadContext(), registry);
     }
 
-    static <T> Map<ResourceLocation, Collection<Holder<T>>> of(ICondition.IContext context, ResourceKey<? extends Registry<T>> registry) {
+    static <T> Map<Identifier, Collection<Holder<T>>> of(ICondition.IContext context, ResourceKey<? extends Registry<T>> registry) {
         if (context == null) return Map.of();
         try {
-            Map<ResourceLocation, Collection<Holder<T>>> tags = context.getAllTags(registry);
+            Map<Identifier, Collection<Holder<T>>> tags = context.getAllTags(registry);
             return tags != null ? tags : Map.of();
         } catch (RuntimeException e) {
             return Map.of(); // "Tags have not been loaded yet": asked before the tag loader finished
@@ -34,7 +34,7 @@ final class PendingTags1171 {
     }
 
     /** Whether {@code value} is in the loaded tag, or null when this reload loaded no tag of that name. */
-    static <T> Boolean contains(ResourceKey<? extends Registry<T>> registry, ResourceLocation name, T value) {
+    static <T> Boolean contains(ResourceKey<? extends Registry<T>> registry, Identifier name, T value) {
         Collection<Holder<T>> holders = of(registry).get(name);
         if (holders == null) return null;
         for (Holder<T> h : holders) if (h.isBound() && h.value() == value) return true;

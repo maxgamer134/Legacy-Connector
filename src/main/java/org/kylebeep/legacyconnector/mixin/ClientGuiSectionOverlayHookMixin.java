@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui;
@@ -21,13 +21,13 @@ import net.minecraft.client.gui.components.DebugScreenOverlay;
 @CoremodHook
 @Mixin({DebugScreenOverlay.class, ChatComponent.class, BossHealthOverlay.class})
 public abstract class ClientGuiSectionOverlayHookMixin {
-    @WrapOperation(method = {"render(Lnet/minecraft/client/gui/GuiGraphics;)V", "render(Lnet/minecraft/client/gui/GuiGraphics;IIIZ)V"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"), require = 0)
-    private void legacyconnector$coremodOverlaySection(ProfilerFiller profiler, String name, Operation<Void> original, @Local(argsOnly = true) GuiGraphics graphics) {
+    @WrapOperation(method = {"render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIZ)V"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"), require = 0)
+    private void legacyconnector$coremodOverlaySection(ProfilerFiller profiler, String name, Operation<Void> original, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
         if (!CoremodSitesClientGui.PROFILE.listed()) {
             original.call(profiler, name);
             return;
         }
-        GuiGraphics previous = CoremodSitesClientGui.guiSection(graphics);
+        GuiGraphicsExtractor previous = CoremodSitesClientGui.guiSection(graphics);
         try {
             original.call(profiler, name);
         } finally {

@@ -144,7 +144,7 @@ public class PathPackResources extends net.minecraft.server.packs.PathPackResour
 
     @Override
     public net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> getResource(net.minecraft.server.packs.PackType type,
-            net.minecraft.resources.ResourceLocation location) {
+            net.minecraft.resources.Identifier location) {
         if (!readsThroughLegacy()) {
             String path = location.getPath();
             String plain = withoutEmptyParts(path);
@@ -196,7 +196,7 @@ public class PathPackResources extends net.minecraft.server.packs.PathPackResour
             files.filter(java.nio.file.Files::isRegularFile).forEach(file -> {
                 String rel = root.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
                 if (rel.endsWith(".mcmeta")) return;
-                net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryBuild(namespace, rel);
+                net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryBuild(namespace, rel);
                 if (id == null) {
                     LOGGER.warn("Invalid path in pack: {}:{}, ignoring", namespace, rel);
                     return;
@@ -218,7 +218,7 @@ public class PathPackResources extends net.minecraft.server.packs.PathPackResour
         try (java.util.stream.Stream<Path> dirs = java.nio.file.Files.list(root)) {
             dirs.filter(java.nio.file.Files::isDirectory).forEach(dir -> {
                 String name = dir.getFileName().toString().replace(dir.getFileSystem().getSeparator(), "");
-                if (net.minecraft.resources.ResourceLocation.isValidNamespace(name)) out.add(name);
+                if (net.minecraft.resources.Identifier.isValidNamespace(name)) out.add(name);
             });
         } catch (java.io.IOException | RuntimeException e) {
             LOGGER.warn("Failed to list namespaces of pack {}", packId(), e);
@@ -227,7 +227,7 @@ public class PathPackResources extends net.minecraft.server.packs.PathPackResour
     }
 
     /** Forge 1.20.1's split of a location into path elements: the pack type's folder, the namespace, then the path's parts. */
-    private static String[] getPathFromLocation(net.minecraft.server.packs.PackType type, net.minecraft.resources.ResourceLocation location) {
+    private static String[] getPathFromLocation(net.minecraft.server.packs.PackType type, net.minecraft.resources.Identifier location) {
         String[] parts = location.getPath().split("/");
         String[] result = new String[parts.length + 2];
         result[0] = type.getDirectory();

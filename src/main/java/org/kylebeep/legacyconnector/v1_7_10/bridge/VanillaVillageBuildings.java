@@ -9,7 +9,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureBoundi
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
@@ -44,7 +44,7 @@ public final class VanillaVillageBuildings {
             "large_field", new String[] {"plains/houses/plains_large_farm_1", "desert/houses/desert_large_farm_1"},
             "field", new String[] {"plains/houses/plains_farm_1", "desert/houses/desert_farm_1"},
             "church", new String[] {"plains/houses/plains_temple_3", "desert/houses/desert_temple_1"});
-    private static final ResourceLocation ENTRANCE = ResourceLocation.withDefaultNamespace("building_entrance");
+    private static final Identifier ENTRANCE = Identifier.withDefaultNamespace("building_entrance");
     private static final Map<String, Optional<Building>> CACHE = new ConcurrentHashMap<>();
 
     static {
@@ -64,7 +64,7 @@ public final class VanillaVillageBuildings {
         return CACHE.computeIfAbsent(name, n -> {
             var server = ServerLifecycleHooks.getCurrentServer();
             if (server == null) return Optional.empty();
-            return server.getStructureManager().get(ResourceLocation.withDefaultNamespace("village/" + n)).map(t -> {
+            return server.getStructureManager().get(Identifier.withDefaultNamespace("village/" + n)).map(t -> {
                 Direction entrance = Direction.NORTH;
                 int y = 0;
                 for (var info : t.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW)) {

@@ -74,18 +74,18 @@ public final class ConfiguredSurfaceBuilder1165 {
      * by that name, else the default builder with grass.
      */
     public static final com.mojang.serialization.Codec<java.util.function.Supplier<ConfiguredSurfaceBuilder1165>> CODEC =
-            net.minecraft.resources.ResourceLocation.CODEC.<java.util.function.Supplier<ConfiguredSurfaceBuilder1165>>xmap(
+            net.minecraft.resources.Identifier.CODEC.<java.util.function.Supplier<ConfiguredSurfaceBuilder1165>>xmap(
                     ConfiguredSurfaceBuilder1165::supplierOf, ConfiguredSurfaceBuilder1165::idOf);
 
-    private static java.util.function.Supplier<ConfiguredSurfaceBuilder1165> supplierOf(net.minecraft.resources.ResourceLocation id) {
+    private static java.util.function.Supplier<ConfiguredSurfaceBuilder1165> supplierOf(net.minecraft.resources.Identifier id) {
         ConfiguredSurfaceBuilder1165 named = named(id.getPath());
         return () -> named;
     }
 
-    private static net.minecraft.resources.ResourceLocation idOf(java.util.function.Supplier<ConfiguredSurfaceBuilder1165> supplier) {
+    private static net.minecraft.resources.Identifier idOf(java.util.function.Supplier<ConfiguredSurfaceBuilder1165> supplier) {
         // a vanilla name as it is; a mod's own configured builder (named by its builder object) as a valid path
         String name = supplier.get().name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_./-]", "_");
-        return net.minecraft.resources.ResourceLocation.withDefaultNamespace(name);
+        return net.minecraft.resources.Identifier.withDefaultNamespace(name);
     }
 
     /** 1.16 {@code initNoise(seed)}: seeds the builder's own noise before {@link #apply}. */

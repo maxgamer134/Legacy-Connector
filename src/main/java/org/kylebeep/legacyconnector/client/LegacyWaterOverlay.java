@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
@@ -22,7 +22,7 @@ import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
 public final class LegacyWaterOverlay {
     private LegacyWaterOverlay() {}
 
-    private static final ResourceLocation UNDERWATER = ResourceLocation.withDefaultNamespace("textures/misc/underwater.png");
+    private static final Identifier UNDERWATER = Identifier.withDefaultNamespace("textures/misc/underwater.png");
     /** ItemRenderer.renderWaterOverlayTexture (1.12.2), renderWarpedTextureOverlay (1.7.10): the alpha of the colour. */
     private static final float ALPHA = 0.5F;
 

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.ModelLoaderRegistry1144;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ModelBakery.class)
 public abstract class ModelBakeryLoaders1144Mixin {
     @Inject(method = "getModel", at = @At("HEAD"), cancellable = true, require = 0)
-    private void legacyconnector$customLoaders(ResourceLocation location, CallbackInfoReturnable<UnbakedModel> cir) {
+    private void legacyconnector$customLoaders(Identifier location, CallbackInfoReturnable<UnbakedModel> cir) {
         ModelBakery bakery = (ModelBakery) (Object) this;
         ForgeModelBakery.loading(bakery);
         if (bakery.unbakedCache.containsKey(location)) return;

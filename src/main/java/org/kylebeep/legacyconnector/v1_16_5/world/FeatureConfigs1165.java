@@ -262,7 +262,7 @@ public final class FeatureConfigs1165 {
                     .orElseGet(Blocks.AIR::defaultBlockState);
         }
         if (!rule.has("block")) return Blocks.AIR.defaultBlockState();
-        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(rule.get("block").getAsString())).defaultBlockState();
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.Identifier.parse(rule.get("block").getAsString())).defaultBlockState();
     }
 
     /** 1.16's {@code WeightedStateProvider.weightedList}: a copy of its entries as 1.16's weighted list. */

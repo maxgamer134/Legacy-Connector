@@ -7,12 +7,12 @@ import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** While the data pack loads there is no server: the registry comes from the decoding ops' owner, the registry's own lookup. */
 class RegistryLookupCodec1171Test {
-    private static final ResourceKey<Registry<Object>> KEY = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "lookup_codec_test"));
+    private static final ResourceKey<Registry<Object>> KEY = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacyconnector", "lookup_codec_test"));
 
     @Test
     void theRegistryIsFoundBehindItsLookup() {

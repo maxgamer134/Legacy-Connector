@@ -37,6 +37,6 @@ public final class Sounds1192 {
         return CODEC_1192;
     }
 
-    private static final com.mojang.serialization.Codec<SoundEvent> CODEC_1192 = net.minecraft.resources.ResourceLocation.CODEC.xmap(
+    private static final com.mojang.serialization.Codec<SoundEvent> CODEC_1192 = net.minecraft.resources.Identifier.CODEC.xmap(
             id -> BuiltInRegistries.SOUND_EVENT.getOptional(id).orElseGet(() -> SoundEvent.createVariableRangeEvent(id)), SoundEvent::getLocation);
 }

@@ -12,7 +12,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelResourceLocation;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat;
@@ -20,40 +20,40 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Fabric API's model loading with 1.20.1's ids, where one {@code ResourceLocation} named a model file or, as its subclass, a block state or item.
+ * Fabric API's model loading with 1.20.1's ids, where one {@code Identifier} named a model file or, as its subclass, a block state or item.
  */
 public final class FabricModels {
     private static final Logger LOGGER = LoggerFactory.getLogger("LegacyConnector/Forge1201");
 
     private FabricModels() {}
 
-    private static ResourceLocation id(ResourceLocation resource, ModelResourceLocation topLevel) {
+    private static Identifier id(Identifier resource, ModelResourceLocation topLevel) {
         return topLevel == null ? resource : ModelLocationCompat.legacy(topLevel);
     }
 
-    public static ResourceLocation id(ModelModifier.OnLoad.Context context) {
+    public static Identifier id(ModelModifier.OnLoad.Context context) {
         return id(context.resourceId(), context.topLevelId());
     }
 
-    public static ResourceLocation id(ModelModifier.BeforeBake.Context context) {
+    public static Identifier id(ModelModifier.BeforeBake.Context context) {
         return id(context.resourceId(), context.topLevelId());
     }
 
-    public static ResourceLocation id(ModelModifier.AfterBake.Context context) {
+    public static Identifier id(ModelModifier.AfterBake.Context context) {
         return id(context.resourceId(), context.topLevelId());
     }
 
     /** The model file of an id: {@code ns:thing#inventory} was {@code ns:item/thing}. */
-    static ResourceLocation file(ResourceLocation id) {
+    static Identifier file(Identifier id) {
         return id instanceof LegacyModelResourceLocation l && l.getVariant().equals("inventory")
-                ? ResourceLocation.fromNamespaceAndPath(l.getNamespace(), "item/" + l.getPath()) : id;
+                ? Identifier.fromNamespaceAndPath(l.getNamespace(), "item/" + l.getPath()) : id;
     }
 
-    public static void addModels(ModelLoadingPlugin.Context context, ResourceLocation[] ids) {
+    public static void addModels(ModelLoadingPlugin.Context context, Identifier[] ids) {
         addModels(context, Arrays.asList(ids));
     }
 
-    public static void addModels(ModelLoadingPlugin.Context context, Collection<? extends ResourceLocation> ids) {
+    public static void addModels(ModelLoadingPlugin.Context context, Collection<? extends Identifier> ids) {
         context.addModels(ids.stream().map(FabricModels::file).toList());
     }
 
@@ -97,10 +97,10 @@ public final class FabricModels {
 
     /** {@code ModelManager.getModel(id)} and {@code BakedModelManagerHelper.getModel(manager, id)}: an extra model of a mod, else what the game has by that id. */
     public static BakedModel getModel(ModelManager manager, LegacyModelResourceLocation id) {
-        return getModel(manager, (ResourceLocation) id);
+        return getModel(manager, (Identifier) id);
     }
 
-    public static BakedModel getModel(ModelManager manager, ResourceLocation id) {
+    public static BakedModel getModel(ModelManager manager, Identifier id) {
         BakedModel own = null;
         if (id instanceof LegacyModelResourceLocation l) {
             own = ModelLocationCompat.getModel(manager, l);

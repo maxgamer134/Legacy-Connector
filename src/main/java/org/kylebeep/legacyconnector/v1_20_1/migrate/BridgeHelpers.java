@@ -261,7 +261,7 @@ public final class BridgeHelpers {
                                             net.minecraft.world.item.TooltipFlag flag) {}
 
     /** {@code LootContext.getResolver().getLootTable(id)}. */
-    public static net.minecraft.world.level.storage.loot.LootTable lootTable(net.minecraft.core.HolderGetter.Provider provider, net.minecraft.resources.ResourceLocation id) {
+    public static net.minecraft.world.level.storage.loot.LootTable lootTable(net.minecraft.core.HolderGetter.Provider provider, net.minecraft.resources.Identifier id) {
         return provider.get(net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id))
                 .map(net.minecraft.core.Holder::value).orElse(net.minecraft.world.level.storage.loot.LootTable.EMPTY);
     }

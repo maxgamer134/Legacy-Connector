@@ -19,7 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.DispenserMenu;
@@ -77,7 +77,7 @@ public final class OpenContainerB173 {
         if (!(actor != null && actor.mcc$modern instanceof Player player) || button < 0 || button > 1 || slot >= menu.slots.size() || slot < 0 && slot != -999) return null;
         flush(view);
         ItemStack before = slot < 0 ? null : StacksB173.toLegacy(menu.getSlot(slot).getItem());
-        ClickType type = quick ? ClickType.QUICK_MOVE : ClickType.PICKUP;
+        ContainerInput type = quick ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP;
         if (player.level().isClientSide) org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.clickOpenMenu(menu.containerId, slot, button, type);
         else menu.clicked(slot, button, type, player);
         actor.inventory.setCursorStack(StacksB173.toLegacy(menu.getCarried()));

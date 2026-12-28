@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.InventoryPreview1201;
@@ -15,13 +15,13 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(value = InventoryScreen.class, priority = 100)
 public abstract class InventoryPreviewLegacy1201Mixin {
-    public void lc$legacyPreview(GuiGraphics graphics, int x, int y, int scale, float angleX, float angleY, LivingEntity entity) {
+    public void lc$legacyPreview(GuiGraphicsExtractor graphics, int x, int y, int scale, float angleX, float angleY, LivingEntity entity) {
         InventoryPreview1201.draw(graphics, x, y, scale, angleX, angleY, entity);
     }
 
     @WrapOperation(method = "renderBg", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;"
-            + "renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"))
-    private void legacyconnector$preview(GuiGraphics graphics, int x1, int y1, int x2, int y2, int scale, float yOffset, float mouseX, float mouseY,
+            + "renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"))
+    private void legacyconnector$preview(GuiGraphicsExtractor graphics, int x1, int y1, int x2, int y2, int scale, float yOffset, float mouseX, float mouseY,
             LivingEntity entity, Operation<Void> original) {
         // 1.21.1 draws in (left + 26, top + 8, left + 75, top + 78), 1.20.1 drew at (left + 51, top + 75), looking from (left + 51, top + 25)
         int x = x1 + 25, y = y1 + 67;

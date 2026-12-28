@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
  * back to the camera first. The modern renderer draws the shadow (the legacy shadow size) and fire; name tags are the legacy renderer's.
  */
 public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> {
-    private static final ResourceLocation NONE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static final Identifier NONE = Identifier.withDefaultNamespace("textures/misc/white.png");
     private static final Map<Class<?>, Integer> FAILURES = new ConcurrentHashMap<>();
     private static final int MAX_FAILURES = 20;
     private static final ThreadLocal<Entity> DRAWING = new ThreadLocal<>();
@@ -37,7 +37,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(Entity entity) {
+    public Identifier getTextureLocation(Entity entity) {
         return NONE;
     }
 

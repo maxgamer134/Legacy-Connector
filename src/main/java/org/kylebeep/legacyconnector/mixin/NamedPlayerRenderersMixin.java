@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.player.Player;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.NamedPlayerRenderers;

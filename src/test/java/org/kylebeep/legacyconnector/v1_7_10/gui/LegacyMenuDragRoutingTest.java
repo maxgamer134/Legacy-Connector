@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.api.LegacyVersion;
 
@@ -21,8 +21,8 @@ class LegacyMenuDragRoutingTest {
 
     @Test
     void dragClicksOfOldContainersRunModern() {
-        assertEquals(5, ClickType.QUICK_CRAFT.ordinal());
-        for (ClickType t : ClickType.values()) {
+        assertEquals(5, ContainerInput.QUICK_CRAFT.ordinal());
+        for (ContainerInput t : ContainerInput.values()) {
             boolean oldMode = t.ordinal() <= 3;
             assertEquals(!oldMode, LegacyMenu.mustRunModern(true, t), t.name());
             assertFalse(LegacyMenu.mustRunModern(false, t), t.name());

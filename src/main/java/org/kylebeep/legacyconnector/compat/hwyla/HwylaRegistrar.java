@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -28,12 +28,12 @@ import org.slf4j.LoggerFactory;
 public final class HwylaRegistrar implements IRegistrar {
     public static final HwylaRegistrar INSTANCE = new HwylaRegistrar();
     /** The line of the head that holds the block's or entity's name. */
-    public static final ResourceLocation NAME = ResourceLocation.fromNamespaceAndPath("waila", "object_name");
+    public static final Identifier NAME = Identifier.fromNamespaceAndPath("waila", "object_name");
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Waila");
 
     private record Registration<P>(Class<?> target, P provider) {}
 
-    private final Map<ResourceLocation, Boolean> config = new ConcurrentHashMap<>();
+    private final Map<Identifier, Boolean> config = new ConcurrentHashMap<>();
     private final Map<TooltipPosition, List<Registration<IComponentProvider>>> blocks = lists();
     private final Map<TooltipPosition, List<Registration<IEntityComponentProvider>>> entities = lists();
     private final List<Registration<IComponentProvider>> blockStacks = new CopyOnWriteArrayList<>();
@@ -41,7 +41,7 @@ public final class HwylaRegistrar implements IRegistrar {
     private final List<Registration<IEntityComponentProvider>> entityOverrides = new CopyOnWriteArrayList<>();
     private final List<Registration<IServerDataProvider<BlockEntity>>> blockData = new CopyOnWriteArrayList<>();
     private final List<Registration<IServerDataProvider<Entity>>> entityData = new CopyOnWriteArrayList<>();
-    private final Map<ResourceLocation, ITooltipRenderer> renderers = new ConcurrentHashMap<>();
+    private final Map<Identifier, ITooltipRenderer> renderers = new ConcurrentHashMap<>();
     private final Set<String> failed = ConcurrentHashMap.newKeySet();
 
     HwylaRegistrar() {}
@@ -55,12 +55,12 @@ public final class HwylaRegistrar implements IRegistrar {
     // ------------------------------------------------------------------ what plugins call
 
     @Override
-    public void addConfig(ResourceLocation key, boolean defaultValue) {
+    public void addConfig(Identifier key, boolean defaultValue) {
         config.putIfAbsent(key, defaultValue);
     }
 
     @Override
-    public void addSyncedConfig(ResourceLocation key, boolean defaultValue) {
+    public void addSyncedConfig(Identifier key, boolean defaultValue) {
         addConfig(key, defaultValue);
     }
 
@@ -104,17 +104,17 @@ public final class HwylaRegistrar implements IRegistrar {
     public void registerDecorator(IBlockDecorator decorator, Class block) {}
 
     @Override
-    public void registerTooltipRenderer(ResourceLocation id, ITooltipRenderer renderer) {
+    public void registerTooltipRenderer(Identifier id, ITooltipRenderer renderer) {
         renderers.putIfAbsent(id, renderer);
     }
 
     // ------------------------------------------------------------------ what the host asks
 
-    public ITooltipRenderer renderer(ResourceLocation id) {
+    public ITooltipRenderer renderer(Identifier id) {
         return renderers.get(id);
     }
 
-    public Map<ResourceLocation, Boolean> config() {
+    public Map<Identifier, Boolean> config() {
         return config;
     }
 
@@ -149,8 +149,8 @@ public final class HwylaRegistrar implements IRegistrar {
     }
 
     /** The lines of a block's tooltip. The head starts with the name, tagged {@link #NAME}; the other parts start empty. */
-    public ITaggableList<ResourceLocation, Component> blockLines(TooltipPosition position, Component name, IDataAccessor accessor, IPluginConfig config) {
-        ITaggableList<ResourceLocation, Component> out = start(position, name);
+    public ITaggableList<Identifier, Component> blockLines(TooltipPosition position, Component name, IDataAccessor accessor, IPluginConfig config) {
+        ITaggableList<Identifier, Component> out = start(position, name);
         for (var p : providers(blocks.get(position), accessor.getBlock(), accessor.getTileEntity())) {
             run(p, () -> {
                 switch (position) {
@@ -163,8 +163,8 @@ public final class HwylaRegistrar implements IRegistrar {
         return out;
     }
 
-    public ITaggableList<ResourceLocation, Component> entityLines(TooltipPosition position, Component name, IEntityAccessor accessor, IPluginConfig config) {
-        ITaggableList<ResourceLocation, Component> out = start(position, name);
+    public ITaggableList<Identifier, Component> entityLines(TooltipPosition position, Component name, IEntityAccessor accessor, IPluginConfig config) {
+        ITaggableList<Identifier, Component> out = start(position, name);
         for (var p : providers(entities.get(position), accessor.getEntity(), null)) {
             run(p, () -> {
                 switch (position) {
@@ -177,8 +177,8 @@ public final class HwylaRegistrar implements IRegistrar {
         return out;
     }
 
-    private static ITaggableList<ResourceLocation, Component> start(TooltipPosition position, Component name) {
-        ITaggableList<ResourceLocation, Component> out = new TaggableList<>();
+    private static ITaggableList<Identifier, Component> start(TooltipPosition position, Component name) {
+        ITaggableList<Identifier, Component> out = new TaggableList<>();
         if (position == TooltipPosition.HEAD && name != null) out.setTag(NAME, name);
         return out;
     }

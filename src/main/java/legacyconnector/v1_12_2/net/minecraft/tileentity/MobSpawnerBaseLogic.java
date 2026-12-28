@@ -149,7 +149,7 @@ public abstract class MobSpawnerBaseLogic {
     public void setEntityId(ResourceLocation id) {
         if (id == null) return;
         spawnData.getNbt().setString("id", id.toString());
-        var modernId = net.minecraft.resources.ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.modernEntityId(id.toString())));
+        var modernId = net.minecraft.resources.Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.modernEntityId(id.toString())));
         var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(modernId);
         if (type.isPresent()) {
             // off the server thread (a structure placed during generation) the level's random is not used: it throws when two threads share it

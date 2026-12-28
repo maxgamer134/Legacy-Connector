@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -21,17 +21,17 @@ import org.kylebeep.legacyconnector.GameForTests;
 class HwylaRegistrarTest {
     private static final IPluginConfig NONE = new IPluginConfig() {
         @Override
-        public java.util.Set<ResourceLocation> getKeys(String namespace) {
+        public java.util.Set<Identifier> getKeys(String namespace) {
             return java.util.Set.of();
         }
 
         @Override
-        public java.util.Set<ResourceLocation> getKeys() {
+        public java.util.Set<Identifier> getKeys() {
             return java.util.Set.of();
         }
 
         @Override
-        public boolean get(ResourceLocation key, boolean defaultValue) {
+        public boolean get(Identifier key, boolean defaultValue) {
             return defaultValue;
         }
     };

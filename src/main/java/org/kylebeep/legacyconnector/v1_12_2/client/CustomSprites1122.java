@@ -101,7 +101,7 @@ public final class CustomSprites1122 {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             javax.imageio.ImageIO.write(image, "png", bytes);
             byte[] png = bytes.toByteArray();
-            net.minecraft.resources.ResourceLocation modern = Sprites1122.modernName(name);
+            net.minecraft.resources.Identifier modern = Sprites1122.modernName(name);
             String base = "assets/" + modern.getNamespace() + "/textures/" + modern.getPath();
             out.put(base + ".png", () -> png);
             if (frames > 1) {

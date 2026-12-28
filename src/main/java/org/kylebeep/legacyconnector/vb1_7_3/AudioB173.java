@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.function.Supplier;
 import legacyconnector.vb1_7_3.net.minecraft.client.sound.SoundEntry;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.network.*;
@@ -18,7 +18,7 @@ public final class AudioB173 implements GeneratedPack.Contributor {
     public enum Kind { SOUND, STREAMING, MUSIC, CAVEMUSIC }
     public record Request(Kind kind,String name,double x,double y,double z,float volume,float pitch,boolean relative) {}
     public record Source(Kind kind,String name,String event,Path file) {
-        public ResourceLocation id(){return identifier(kind,"file/"+name);}
+        public Identifier id(){return identifier(kind,"file/"+name);}
         public boolean streaming(){return kind!=Kind.SOUND || !name.toLowerCase(Locale.ROOT).endsWith(".ogg");}
         public String packPath(){return "assets/"+id().getNamespace()+"/sounds/"+id().getPath()+".ogg";}
     }
@@ -50,8 +50,8 @@ public final class AudioB173 implements GeneratedPack.Contributor {
     public static void local(Request request){Client value=client;if(value!=null)value.play(request);}
     public static void stop(){Client value=client;if(value!=null)value.stop();}
     public static void tick(){Client value=client;if(value!=null)value.tick();}
-    public static ResourceLocation identifier(Kind kind,String name){
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector_b173_audio",kind.name().toLowerCase(Locale.ROOT)+"/"+HexFormat.of().formatHex(name.getBytes(StandardCharsets.UTF_8)));
+    public static Identifier identifier(Kind kind,String name){
+        return Identifier.fromNamespaceAndPath("legacyconnector_b173_audio",kind.name().toLowerCase(Locale.ROOT)+"/"+HexFormat.of().formatHex(name.getBytes(StandardCharsets.UTF_8)));
     }
     public static synchronized void register(Kind kind,String name,Path file,boolean random){
         if(!supported(file))return;

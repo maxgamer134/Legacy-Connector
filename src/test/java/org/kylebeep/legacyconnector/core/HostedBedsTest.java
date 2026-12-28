@@ -33,7 +33,7 @@ class HostedBedsTest {
     @Test
     void theGamesMonstersAreNotCountedAsAMods() throws Exception {
         org.kylebeep.legacyconnector.GameForTests.boot();
-        var zombie = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.entity.monster.Zombie.class);
+        var zombie = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.entity.monster.zombie.Zombie.class);
         HostedBeds.askMobs((mob, player) -> mob == zombie);
         assertFalse(HostedBeds.keepsAwake(zombie, null, false));
         assertTrue(HostedBeds.keepsAwake(zombie, null, true));

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.junit.jupiter.api.Test;
 
 /** Up to 1.16 a part told its model when it was made; a mod's model that collects them there needs that to reset its pose. */

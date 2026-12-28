@@ -12,12 +12,12 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.HttpTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.SkinManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The callback skin API of Minecraft 1.16 to 1.20.1 ({@code forward/1.20.1/mc-calls.tsv}): {@code SkinManager.registerSkins(profile, callback, secure)},
@@ -62,11 +62,11 @@ public final class LegacySkins {
      * {@code skinManager.registerTexture(texture, type, callback)}: answers the texture's location at once and registers a downloading texture there unless
      * one is; the callback runs when the download is done, or at once when the texture was already registered (1.20.1's contract).
      */
-    public static ResourceLocation registerTexture(SkinManager manager, MinecraftProfileTexture texture, MinecraftProfileTexture.Type type,
+    public static Identifier registerTexture(SkinManager manager, MinecraftProfileTexture texture, MinecraftProfileTexture.Type type,
             LegacySkinTextureCallback callback) {
         Minecraft mc = Minecraft.getInstance();
         String name = Hashing.sha1().hashUnencodedChars(texture.getHash()).toString();
-        ResourceLocation location = location(type, name);
+        Identifier location = location(type, name);
         if (mc.getTextureManager().getTexture(location, null) != null) {
             if (callback != null) callback.onSkinTextureAvailable(type, location, texture);
             return location;
@@ -79,13 +79,13 @@ public final class LegacySkins {
     }
 
     /** The location 1.20.1 (and 1.21.1's texture cache) gives a profile texture: {@code skins/}, {@code capes/} or {@code elytra/} and the name. */
-    static ResourceLocation location(MinecraftProfileTexture.Type type, String name) {
+    static Identifier location(MinecraftProfileTexture.Type type, String name) {
         String folder = switch (type) {
             case SKIN -> "skins";
             case CAPE -> "capes";
             case ELYTRA -> "elytra";
         };
-        return ResourceLocation.withDefaultNamespace(folder + "/" + name);
+        return Identifier.withDefaultNamespace(folder + "/" + name);
     }
 
     private static volatile File skinsDirectory;

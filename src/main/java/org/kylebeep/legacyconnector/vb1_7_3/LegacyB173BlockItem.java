@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.vb1_7_3;
 
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
@@ -15,7 +15,7 @@ import org.kylebeep.legacyconnector.util.Declared;
  */
 public class LegacyB173BlockItem extends BlockItem {
     /** Item model property: the stack's metadata / 16 (models select the subtype with overrides on it). */
-    public static final ResourceLocation META = ResourceLocation.fromNamespaceAndPath("legacyconnector", "b173_meta");
+    public static final Identifier META = Identifier.fromNamespaceAndPath("legacyconnector", "b173_meta");
 
     private String[] names;
     private legacyconnector.vb1_7_3.net.minecraft.item.Item legacy;

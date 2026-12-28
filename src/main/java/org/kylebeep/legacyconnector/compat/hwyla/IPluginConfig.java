@@ -1,17 +1,17 @@
 package org.kylebeep.legacyconnector.compat.hwyla;
 
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** The options Waila plugins added. */
 public interface IPluginConfig {
-    Set<ResourceLocation> getKeys(String namespace);
+    Set<Identifier> getKeys(String namespace);
 
-    Set<ResourceLocation> getKeys();
+    Set<Identifier> getKeys();
 
-    default boolean get(ResourceLocation key) {
+    default boolean get(Identifier key) {
         return get(key, false);
     }
 
-    boolean get(ResourceLocation key, boolean defaultValue);
+    boolean get(Identifier key, boolean defaultValue);
 }

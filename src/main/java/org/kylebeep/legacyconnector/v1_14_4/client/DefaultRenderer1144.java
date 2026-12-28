@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_14_4.client;
 
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.Render1165;
 
@@ -13,7 +13,7 @@ public class DefaultRenderer1144 extends EntityRenderer<Entity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(Entity entity) {
+    public Identifier getTextureLocation(Entity entity) {
         return null;
     }
 }

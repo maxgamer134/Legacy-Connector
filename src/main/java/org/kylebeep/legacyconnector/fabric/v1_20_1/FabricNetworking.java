@@ -16,7 +16,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -43,7 +43,7 @@ public final class FabricNetworking {
     static final int SERVER_BOUND = 65536;
     private static final PeerNames TOO_LONG = new PeerNames();
     private static final PeerNames UNREACHABLE = new PeerNames();
-    static final ChannelReceivers<ResourceLocation, ServerChannelHandler> RECEIVERS = new ChannelReceivers<>();
+    static final ChannelReceivers<Identifier, ServerChannelHandler> RECEIVERS = new ChannelReceivers<>();
     private static boolean installed;
 
     private FabricNetworking() {}
@@ -80,7 +80,7 @@ public final class FabricNetworking {
     }
 
     /** The message; the buffer keeps its reader index and stays the mod's, which may send it to several players. */
-    static LegacyRawPayload payload(ResourceLocation channel, FriendlyByteBuf buf) {
+    static LegacyRawPayload payload(Identifier channel, FriendlyByteBuf buf) {
         return new LegacyRawPayload(java.util.Objects.requireNonNull(channel, "Channel cannot be null"), ByteBufUtil.getBytes(buf, buf.readerIndex(), buf.readableBytes()));
     }
 
@@ -101,13 +101,13 @@ public final class FabricNetworking {
     }
 
     /** 1.20.1 sent whatever the other side knew, and a game without the mod ignored it; NeoForge throws for a payload that side did not agree to. */
-    static void unreachable(ResourceLocation channel) {
+    static void unreachable(Identifier channel) {
         if (UNREACHABLE.first(channel.toString())) LOG.debug("A message on channel {} was not sent: the other side has no Legacy Connector", channel);
     }
 
     // ---- ServerPlayNetworking
 
-    public static boolean registerGlobalReceiver(ResourceLocation channel, ServerChannelHandler handler) {
+    public static boolean registerGlobalReceiver(Identifier channel, ServerChannelHandler handler) {
         install();
         return RECEIVERS.register(channel, handler);
     }
@@ -116,7 +116,7 @@ public final class FabricNetworking {
         return registerGlobalReceiver(type.getId(), new TypedReceiver<>(type, handler));
     }
 
-    public static ServerChannelHandler unregisterGlobalReceiver(ResourceLocation channel) {
+    public static ServerChannelHandler unregisterGlobalReceiver(Identifier channel) {
         return RECEIVERS.unregister(channel);
     }
 
@@ -124,7 +124,7 @@ public final class FabricNetworking {
         return RECEIVERS.unregister(type.getId()) instanceof TypedReceiver<?> typed ? typed.handler() : null;
     }
 
-    public static boolean registerReceiver(ServerGamePacketListenerImpl connection, ResourceLocation channel, ServerChannelHandler handler) {
+    public static boolean registerReceiver(ServerGamePacketListenerImpl connection, Identifier channel, ServerChannelHandler handler) {
         install();
         return RECEIVERS.register(connection, channel, handler);
     }
@@ -133,7 +133,7 @@ public final class FabricNetworking {
         return registerReceiver(connection, type.getId(), new TypedReceiver<>(type, handler));
     }
 
-    public static ServerChannelHandler unregisterReceiver(ServerGamePacketListenerImpl connection, ResourceLocation channel) {
+    public static ServerChannelHandler unregisterReceiver(ServerGamePacketListenerImpl connection, Identifier channel) {
         return RECEIVERS.unregister(connection, channel);
     }
 
@@ -141,27 +141,27 @@ public final class FabricNetworking {
         return RECEIVERS.unregister(connection, type.getId()) instanceof TypedReceiver<?> typed ? typed.handler() : null;
     }
 
-    public static Set<ResourceLocation> getGlobalReceivers() {
-        Set<ResourceLocation> out = RECEIVERS.channels();
+    public static Set<Identifier> getGlobalReceivers() {
+        Set<Identifier> out = RECEIVERS.channels();
         out.addAll(ServerPlayNetworking.getGlobalReceivers());
         return out;
     }
 
-    public static Set<ResourceLocation> getReceived(ServerPlayer player) {
+    public static Set<Identifier> getReceived(ServerPlayer player) {
         return getReceived(player.connection);
     }
 
-    public static Set<ResourceLocation> getReceived(ServerGamePacketListenerImpl connection) {
-        Set<ResourceLocation> out = RECEIVERS.channels(connection);
+    public static Set<Identifier> getReceived(ServerGamePacketListenerImpl connection) {
+        Set<Identifier> out = RECEIVERS.channels(connection);
         out.addAll(ServerPlayNetworking.getReceived(connection));
         return out;
     }
 
-    public static boolean canSend(ServerPlayer player, ResourceLocation channel) {
+    public static boolean canSend(ServerPlayer player, Identifier channel) {
         return player.connection != null && canSend(player.connection, channel);
     }
 
-    public static boolean canSend(ServerGamePacketListenerImpl connection, ResourceLocation channel) {
+    public static boolean canSend(ServerGamePacketListenerImpl connection, Identifier channel) {
         java.util.Objects.requireNonNull(channel, "Channel name cannot be null");
         return reaches(connection) || ServerPlayNetworking.canSend(connection, channel);
     }
@@ -174,11 +174,11 @@ public final class FabricNetworking {
         return canSend(connection, type.getId());
     }
 
-    public static Packet<?> createS2CPacket(ResourceLocation channel, FriendlyByteBuf buf) {
+    public static Packet<?> createS2CPacket(Identifier channel, FriendlyByteBuf buf) {
         return new ClientboundCustomPayloadPacket(payload(channel, buf));
     }
 
-    public static void send(ServerPlayer player, ResourceLocation channel, FriendlyByteBuf buf) {
+    public static void send(ServerPlayer player, Identifier channel, FriendlyByteBuf buf) {
         send(player, payload(channel, buf));
     }
 
@@ -197,19 +197,19 @@ public final class FabricNetworking {
 
     // ---- PacketSender: the sender of a play connection, or of the login phase (whose messages are still an id and bytes)
 
-    public static Packet<?> createPacket(PacketSender sender, ResourceLocation channel, FriendlyByteBuf buf) {
+    public static Packet<?> createPacket(PacketSender sender, Identifier channel, FriendlyByteBuf buf) {
         return sender instanceof LoginPacketSender login ? login.createPacket(channel, buf) : sender.createPacket(payload(channel, buf));
     }
 
-    public static void sendPacket(PacketSender sender, ResourceLocation channel, FriendlyByteBuf buf) {
+    public static void sendPacket(PacketSender sender, Identifier channel, FriendlyByteBuf buf) {
         sendPacket(sender, channel, buf, (PacketSendListener) null);
     }
 
-    public static void sendPacket(PacketSender sender, ResourceLocation channel, FriendlyByteBuf buf, GenericFutureListener<? extends Future<? super Void>> listener) {
+    public static void sendPacket(PacketSender sender, Identifier channel, FriendlyByteBuf buf, GenericFutureListener<? extends Future<? super Void>> listener) {
         sendPacket(sender, channel, buf, listener(listener));
     }
 
-    public static void sendPacket(PacketSender sender, ResourceLocation channel, FriendlyByteBuf buf, PacketSendListener listener) {
+    public static void sendPacket(PacketSender sender, Identifier channel, FriendlyByteBuf buf, PacketSendListener listener) {
         if (sender instanceof LoginPacketSender login) login.sendPacket(login.createPacket(channel, buf), listener);
         else send(sender, payload(channel, buf), listener);
     }

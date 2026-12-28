@@ -70,7 +70,7 @@ class EntityRegistryB173Test {
     }
     @Test void nativePigViewResolvesCanonicalPigWithoutNamingUnknownOriginalSubclasses()throws Exception{
         NativeStackComponentsB173Test.bootstrap();
-        var nativePig=(net.minecraft.world.entity.animal.Pig)org.kylebeep.legacyconnector.core.synth.Synth.blank(net.minecraft.world.entity.animal.Pig.class.getName());
+        var nativePig=(net.minecraft.world.entity.animal.pig.Pig)org.kylebeep.legacyconnector.core.synth.Synth.blank(net.minecraft.world.entity.animal.pig.Pig.class.getName());
         var type=net.minecraft.world.entity.Entity.class.getDeclaredField("type");type.setAccessible(true);type.set(nativePig,net.minecraft.world.entity.EntityType.PIG);
         var factory=EntityViewsB173.class.getDeclaredMethod("create",net.minecraft.world.entity.Entity.class);factory.setAccessible(true);
         var ordinary=(legacyconnector.vb1_7_3.net.minecraft.entity.Entity)factory.invoke(null,nativePig);ordinary.mcc$modern=nativePig;

@@ -25,8 +25,8 @@ public class EntityPigZombie extends EntityZombie {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.ZombifiedPiglin mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.ZombifiedPiglin m ? m : null;
+    protected net.minecraft.world.entity.monster.zombie.ZombifiedPiglin mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.zombie.ZombifiedPiglin m ? m : null;
     }
 
     /** Phantom: the ticks until the angry sound that follows the pigman getting angry. */

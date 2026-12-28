@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.compat.tinkers;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.LibraryStatics1710;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -108,10 +108,10 @@ public final class TinkersStatics1710 {
             return; // no 1.7.10 Tinkers' Construct library in the pack
         }
         FoundryData1710.NS = ns;
-        Map<String, Map<String, ResourceLocation>> table = new LinkedHashMap<>();
+        Map<String, Map<String, Identifier>> table = new LinkedHashMap<>();
         fluids(loader, table);
         for (String[][] rows : new String[][][] {BLOCKS, ITEMS}) {
-            for (String[] row : rows) table.computeIfAbsent(row[0], k -> new LinkedHashMap<>()).put(row[1], ResourceLocation.fromNamespaceAndPath(ns, row[2]));
+            for (String[] row : rows) table.computeIfAbsent(row[0], k -> new LinkedHashMap<>()).put(row[1], Identifier.fromNamespaceAndPath(ns, row[2]));
         }
         LibraryStatics1710.Result r = LibraryStatics1710.fill(loader, table);
         int dir = directories(loader, ns);
@@ -212,8 +212,8 @@ public final class TinkersStatics1710 {
         }
         try {
             Class<?> registry = Class.forName("tconstruct.library.TConstructRegistry", true, loader);
-            var patternItem = ResourceLocation.fromNamespaceAndPath(ns, "pattern");
-            var castItem = ResourceLocation.fromNamespaceAndPath(ns, "cast");
+            var patternItem = Identifier.fromNamespaceAndPath(ns, "pattern");
+            var castItem = Identifier.fromNamespaceAndPath(ns, "cast");
             Object pattern = LibraryStatics1710.view(legacyconnector.v1_7_10.net.minecraft.item.Item.class, patternItem);
             Object cast = BuiltInRegistries.ITEM.containsKey(castItem)
                     ? LibraryStatics1710.view(legacyconnector.v1_7_10.net.minecraft.item.Item.class, castItem) : pattern;
@@ -273,7 +273,7 @@ public final class TinkersStatics1710 {
                 }
                 if (fluid == null || get.invoke(null, row[0]) != null) continue;
                 String blockId = row[4] != null ? (String) row[4] : "minecraft:iron_block";
-                var block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(blockId));
+                var block = BuiltInRegistries.BLOCK.get(Identifier.parse(blockId));
                 Object legacyBlock = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyBlock(block.defaultBlockState());
                 register.invoke(null, row[0], legacyBlock, 0, row[2], fluid, row[3]);
                 count++;
@@ -286,7 +286,7 @@ public final class TinkersStatics1710 {
     }
 
     /** {@code molten<Metal>Fluid} and the named fluid holders, to the native fluid of the same 1.7.10 fluid name. */
-    private static void fluids(ClassLoader loader, Map<String, Map<String, ResourceLocation>> table) {
+    private static void fluids(ClassLoader loader, Map<String, Map<String, Identifier>> table) {
         for (String owner : new String[] {"tconstruct.smeltery.TinkerSmeltery", "tconstruct.world.TinkerWorld"}) {
             Class<?> cls;
             try {
@@ -298,8 +298,8 @@ public final class TinkersStatics1710 {
                 String name = f.getName();
                 String legacyName = legacyFluidName(name);
                 if (legacyName == null) continue;
-                String id = FoundryData1710.nativeFluid(legacyName, s -> BuiltInRegistries.FLUID.containsKey(ResourceLocation.parse(s)));
-                if (id != null) table.computeIfAbsent(owner, k -> new LinkedHashMap<>()).put(name, ResourceLocation.parse(id));
+                String id = FoundryData1710.nativeFluid(legacyName, s -> BuiltInRegistries.FLUID.containsKey(Identifier.parse(s)));
+                if (id != null) table.computeIfAbsent(owner, k -> new LinkedHashMap<>()).put(name, Identifier.parse(id));
             }
         }
     }

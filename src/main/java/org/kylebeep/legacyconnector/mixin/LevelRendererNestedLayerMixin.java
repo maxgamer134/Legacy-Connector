@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.joml.Matrix4f;
 import org.kylebeep.legacyconnector.client.NestedLevelRender;
 import org.kylebeep.legacyconnector.v1_7_10.client.LateItemGlow;
@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = LevelRenderer.class, priority = 100)
 public abstract class LevelRendererNestedLayerMixin {
     @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V"),
+            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/rendertype/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V"),
             require = 0)
     private void legacyconnector$nestedLayer(LevelRenderer renderer, RenderType type, double x, double y, double z, Matrix4f view, Matrix4f projection,
             Operation<Void> original) {

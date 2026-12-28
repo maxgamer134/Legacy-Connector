@@ -8,7 +8,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -162,7 +162,7 @@ public final class Round7Compat {
         }
         if (clazz == StructurePiece.class && "createChest".equals(name) && params != null && params.length == 6
                 && params[0] == ServerLevelAccessor.class && params[1] == BoundingBox.class && params[2] == RandomSource.class
-                && params[3] == BlockPos.class && params[4] == ResourceLocation.class && params[5] == BlockState.class) {
+                && params[3] == BlockPos.class && params[4] == Identifier.class && params[5] == BlockState.class) {
             try {
                 java.lang.reflect.Method method = StructurePiece.class.getDeclaredMethod("createChest", ServerLevelAccessor.class, BoundingBox.class,
                         RandomSource.class, BlockPos.class, ResourceKey.class, BlockState.class);
@@ -208,7 +208,7 @@ public final class Round7Compat {
     }
 
     /** {@code DisplayInfo.getBackground()}: the background is an optional texture in a record accessor now (null when absent, as before). */
-    public static net.minecraft.resources.ResourceLocation displayBackground(DisplayInfo info) {
+    public static net.minecraft.resources.Identifier displayBackground(DisplayInfo info) {
         return info.getBackground().orElse(null);
     }
 

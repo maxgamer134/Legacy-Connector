@@ -3,10 +3,10 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.potion.Potion;
 import legacyconnector.v1_12_2.net.minecraft.potion.PotionEffect;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -23,7 +23,7 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
  */
 public final class EffectIcons1122 {
     /** 1.12's inventory.png, bound while the potion picks its icon. */
-    private static final ResourceLocation VANILLA_SHEET = org.kylebeep.legacyconnector.core.client.LegacySplitSheets.LEGACY_INVENTORY;
+    private static final Identifier VANILLA_SHEET = org.kylebeep.legacyconnector.core.client.LegacySplitSheets.LEGACY_INVENTORY;
     /** The vanilla effects by their 1.12 icon cell (x + 8 * y): a mod potion pointing at one shows that effect's sprite. */
     private static final Map<Integer, Holder<MobEffect>> VANILLA = Map.ofEntries(
             Map.entry(0, MobEffects.MOVEMENT_SPEED), Map.entry(1, MobEffects.MOVEMENT_SLOWDOWN), Map.entry(2, MobEffects.DIG_SPEED),
@@ -54,7 +54,7 @@ public final class EffectIcons1122 {
             }
 
             @Override
-            public boolean renderInventoryIcon(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y,
+            public boolean renderInventoryIcon(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphicsExtractor graphics, int x, int y,
                     int blitOffset) {
                 // x is where the game draws its icon: 1.12 drew it at +6, +7 of the panel's corner and gave the potion the corner
                 draw(instance, graphics, x, y + 7, 1.0F, false, x - 6, y, blitOffset);
@@ -63,14 +63,14 @@ public final class EffectIcons1122 {
 
             /** 1.12's shouldRenderInvText: false leaves the name and duration out of the inventory's effect panel (true here = drawn, nothing more). */
             @Override
-            public boolean renderInventoryText(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y,
+            public boolean renderInventoryText(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphicsExtractor graphics, int x, int y,
                     int blitOffset) {
                 Potion potion = Effects1122.legacy(instance.getEffect().value());
                 return potion != null && !safe(() -> potion.shouldRenderInvText(PotionEffect.mcc$fromModern(instance)), true);
             }
 
             @Override
-            public boolean renderGuiIcon(MobEffectInstance instance, net.minecraft.client.gui.Gui gui, GuiGraphics graphics, int x, int y, float z,
+            public boolean renderGuiIcon(MobEffectInstance instance, net.minecraft.client.gui.Gui gui, GuiGraphicsExtractor graphics, int x, int y, float z,
                     float alpha) {
                 draw(instance, graphics, x + 3, y + 3, alpha, true, x, y, z);
                 return true;
@@ -87,17 +87,17 @@ public final class EffectIcons1122 {
     }
 
     /** The icon cell (when the potion has one), then the mod's own drawing hook at the 1.12 corner (cornerX, cornerY). */
-    private static void draw(MobEffectInstance instance, GuiGraphics graphics, int x, int y, float alpha, boolean hud, int cornerX, int cornerY,
+    private static void draw(MobEffectInstance instance, GuiGraphicsExtractor graphics, int x, int y, float alpha, boolean hud, int cornerX, int cornerY,
             float z) {
         Potion potion = Effects1122.legacy(instance.getEffect().value());
         if (potion == null) return;
-        ResourceLocation previous = RenderContext.texture();
+        Identifier previous = RenderContext.texture();
         RenderContext.beginGui(graphics);
         try {
             if (potion.hasStatusIcon()) {
                 RenderContext.bindTexture(VANILLA_SHEET);
                 int index = potion.getStatusIconIndex();
-                ResourceLocation sheet = RenderContext.texture();
+                Identifier sheet = RenderContext.texture();
                 graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
                 try {
                     if (sheet == null || sheet.equals(VANILLA_SHEET)) {

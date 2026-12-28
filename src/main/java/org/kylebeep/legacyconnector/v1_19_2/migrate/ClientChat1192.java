@@ -2,8 +2,8 @@ package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import com.mojang.authlib.GameProfile;
 import java.lang.reflect.Field;
-import net.minecraft.client.GuiMessage;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;

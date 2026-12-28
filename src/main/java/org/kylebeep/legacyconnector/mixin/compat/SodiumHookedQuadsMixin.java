@@ -3,13 +3,13 @@ package org.kylebeep.legacyconnector.mixin.compat;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.HookedQuads1182;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,9 +35,9 @@ public abstract class SodiumHookedQuadsMixin {
     }
 
     @WrapOperation(method = MODEL, at = @At(value = "INVOKE", remap = false,
-            target = "Lnet/caffeinemc/mods/sodium/client/services/PlatformModelAccess;getQuads(Lnet/minecraft/world/level/BlockAndTintGetter;"
+            target = "Lnet/caffeinemc/mods/sodium/client/services/PlatformModelAccess;getQuads(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;"
                     + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;"
-                    + "Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;Lnet/minecraft/client/renderer/RenderType;"
+                    + "Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;Lnet/minecraft/client/renderer/rendertype/RenderType;"
                     + "Lnet/caffeinemc/mods/sodium/client/services/SodiumModelData;)Ljava/util/List;"), remap = false, require = 0)
     private List<BakedQuad> legacyconnector$hookedQuads(@Coerce Object access, BlockAndTintGetter level, BlockPos pos, BakedModel model, BlockState state, Direction side,
             RandomSource random, RenderType layer, @Coerce Object data, Operation<List<BakedQuad>> original) {

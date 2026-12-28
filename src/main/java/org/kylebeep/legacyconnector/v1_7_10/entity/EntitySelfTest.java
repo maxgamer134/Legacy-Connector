@@ -11,7 +11,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -52,7 +52,7 @@ public final class EntitySelfTest {
      * An effect of a mod the entity is not from came from another spawn: an entity gives itself its own mod's effects or the game's. An infection
      * that spreads to everything within 800 blocks takes the entities it reaches out of the world, without any damage, and puts its own in their place.
      */
-    static boolean ofAnotherMod(net.minecraft.resources.ResourceLocation entity, @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.effect.MobEffect> effect) {
+    static boolean ofAnotherMod(net.minecraft.resources.Identifier entity, @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.effect.MobEffect> effect) {
         if (effect == null) return false;
         String mod = effect.location().getNamespace();
         return !mod.equals("minecraft") && !mod.equals(entity.getNamespace());
@@ -170,14 +170,14 @@ public final class EntitySelfTest {
         // which comes and goes with the time the test happens to start), mob griefing and weather. Pin night, stop the clock, weather and
         // griefing; the AI still runs, so an entity that dies from its own code still counts as removed.
         var rules = server.getGameRules();
-        rules.getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, server);
-        rules.getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, server);
-        rules.getRule(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DAYLIGHT).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_WEATHER_CYCLE).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_MOBGRIEFING).set(false, server);
         // Loot of the mobs that die and drops of the blocks mods' own explosions break (they skip ExplosionEvent): thousands of item
         // entities piled up and their collisions stalled the server for minutes. Nothing in the self tests counts drops.
-        rules.getRule(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT).set(false, server);
-        rules.getRule(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS).set(false, server);
-        rules.getRule(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DOMOBLOOT).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DOBLOCKDROPS).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS).set(false, server);
         overworld.setDayTime(18000L); // other levels take their time from the overworld
         int i = 0;
         java.util.Map<String, EntityType<?>> types = new java.util.LinkedHashMap<>();
@@ -213,7 +213,7 @@ public final class EntitySelfTest {
                 }
                 e.moveTo(x + 0.5, y, z + 0.5, 0, 0);
                 if (e instanceof net.minecraft.world.entity.Mob mob) {
-                    mob.finalizeSpawn(level, level.getCurrentDifficultyAt(e.blockPosition()), MobSpawnType.COMMAND, null);
+                    mob.finalizeSpawn(level, level.getCurrentDifficultyAt(e.blockPosition()), EntitySpawnReason.COMMAND, null);
                 }
                 // a mod's 1.12.2 item entity without a stack is dead once loaded, as in 1.12.2: the test drops one that holds something
                 if (legacyOf(e) instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem item && item.getItem().isEmpty()) {

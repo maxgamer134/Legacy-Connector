@@ -105,7 +105,7 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
     }
 
     @Override
-    public RailShape getRailDirection(BlockState state, BlockGetter level, BlockPos pos, @javax.annotation.Nullable net.minecraft.world.entity.vehicle.AbstractMinecart cart) {
+    public RailShape getRailDirection(BlockState state, BlockGetter level, BlockPos pos, @javax.annotation.Nullable net.minecraft.world.entity.vehicle.minecart.AbstractMinecart cart) {
         return LegacyRails.shape(rail, state, level, pos, cart);
     }
 
@@ -115,12 +115,12 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
     }
 
     @Override
-    public float getRailMaxSpeed(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.vehicle.AbstractMinecart cart) {
+    public float getRailMaxSpeed(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.vehicle.minecart.AbstractMinecart cart) {
         return LegacyRails.maxSpeed(rail, level, pos, cart);
     }
 
     @Override
-    public void onMinecartPass(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.vehicle.AbstractMinecart cart) {
+    public void onMinecartPass(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.vehicle.minecart.AbstractMinecart cart) {
         LegacyRails.pass(rail, level, pos, cart);
     }
 
@@ -462,7 +462,7 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
     }
 
     @Override
-    public net.neoforged.neoforge.common.util.TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant) {
+    public net.minecraft.util.TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant) {
         LegacyBlockCore c = core;
         return c == null ? super.canSustainPlant(state, level, pos, facing, plant) : c.canSustainPlant(state, level, pos, facing, plant);
     }
@@ -845,7 +845,7 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
     }
 
     @Override
-    public net.neoforged.neoforge.common.util.TriState mcc$super$canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant) {
+    public net.minecraft.util.TriState mcc$super$canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant) {
         return super.canSustainPlant(state, level, pos, facing, plant);
     }
 

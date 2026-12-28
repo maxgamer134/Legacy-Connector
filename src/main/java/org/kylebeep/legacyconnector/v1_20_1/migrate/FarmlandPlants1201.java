@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 import legacyconnector.v1_20_1.net.minecraftforge.common.IPlantable;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Block;
 import org.kylebeep.legacyconnector.core.pack.FarmlandPlants;
@@ -27,11 +27,11 @@ public final class FarmlandPlants1201 {
         if (type != PackType.SERVER_DATA) return;
         Map<String, Set<String>> tags = new LinkedHashMap<>();
         for (Block block : BuiltInRegistries.BLOCK) {
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
             if (LegacyCallers.hostedInPlace(id.getNamespace()) && keepsFarmland(block)) FarmlandPlants.add(tags, id.toString());
         }
         for (var e : tags.entrySet()) {
-            ResourceLocation tag = ResourceLocation.parse(e.getKey());
+            Identifier tag = Identifier.parse(e.getKey());
             JsonArray values = new JsonArray();
             e.getValue().forEach(values::add);
             JsonObject json = new JsonObject();

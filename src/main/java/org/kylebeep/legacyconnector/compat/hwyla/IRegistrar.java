@@ -1,15 +1,15 @@
 package org.kylebeep.legacyconnector.compat.hwyla;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Where a Waila plugin registers what it has ({@link HwylaRegistrar}). */
 @SuppressWarnings("rawtypes")
 public interface IRegistrar {
-    void addConfig(ResourceLocation key, boolean defaultValue);
+    void addConfig(Identifier key, boolean defaultValue);
 
-    void addSyncedConfig(ResourceLocation key, boolean defaultValue);
+    void addSyncedConfig(Identifier key, boolean defaultValue);
 
     void registerStackProvider(IComponentProvider provider, Class block);
 
@@ -27,5 +27,5 @@ public interface IRegistrar {
 
     void registerDecorator(IBlockDecorator decorator, Class block);
 
-    void registerTooltipRenderer(ResourceLocation id, ITooltipRenderer renderer);
+    void registerTooltipRenderer(Identifier id, ITooltipRenderer renderer);
 }

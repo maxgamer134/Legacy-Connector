@@ -2060,7 +2060,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     public boolean isFertile(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
         if (!mcc$named(this, "farmland")) return false;
         var modern = world.mcc$state(org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.pos(pos));
-        return modern.hasProperty(net.minecraft.world.level.block.FarmBlock.MOISTURE) && modern.getValue(net.minecraft.world.level.block.FarmBlock.MOISTURE) > 0;
+        return modern.hasProperty(net.minecraft.world.level.block.FarmlandBlock.MOISTURE) && modern.getValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE) > 0;
     }
 
     /** Forge: the block is blown up: it is removed and told (vanilla's onBlockDestroyedByExplosion). */

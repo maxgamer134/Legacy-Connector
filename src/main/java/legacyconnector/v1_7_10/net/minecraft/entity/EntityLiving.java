@@ -215,7 +215,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         }
         if (table == null) return;
         var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("entities/" + table));
+                net.minecraft.resources.Identifier.withDefaultNamespace("entities/" + table));
         var loot = level.getServer().reloadableRegistries().getLootTable(key);
         var source = host.getLastDamageSource() != null ? host.getLastDamageSource() : host.damageSources().generic();
         var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
@@ -436,7 +436,7 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     /** {@code mob.onSpawnWithEgg(null)} for a mob of the game made by another one: the modern mob's own spawn setup, which gives it its gear. */
-    protected static void mcc$setUp(EntityLiving mob, net.minecraft.world.entity.MobSpawnType reason) {
+    protected static void mcc$setUp(EntityLiving mob, net.minecraft.world.entity.EntitySpawnReason reason) {
         World world = mob.mcc$world();
         if (mob.mcc$entity instanceof Mob modern && !mob.mcc$hosted() && world != null && world.mcc$level() instanceof net.minecraft.world.level.ServerLevelAccessor level) {
             modern.finalizeSpawn(level, level.getCurrentDifficultyAt(modern.blockPosition()), reason, null);

@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b;
 import org.spongepowered.asm.mixin.Mixin;

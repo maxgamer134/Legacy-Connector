@@ -25,8 +25,8 @@ public class EntityOcelot extends EntityTameable {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.Ocelot mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.Ocelot m ? m : null;
+    protected net.minecraft.world.entity.animal.feline.Ocelot mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.feline.Ocelot m ? m : null;
     }
 
     private static final DataParameter<Integer> OCELOT_VARIANT = EntityDataManager.createKey(EntityOcelot.class, DataSerializers.VARINT);

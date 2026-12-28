@@ -237,7 +237,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         var gui = RenderContext.gui();
         if (gui == null) return;
         gui.setColor(0.25F, 0.25F, 0.25F, 1.0F);
-        gui.blit(net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/block/dirt.png"), 0, 0, 0.0F, (float) tint, width, height, 32, 32);
+        gui.blit(net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/dirt.png"), 0, 0, 0.0F, (float) tint, width, height, 32, 32);
         gui.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

@@ -58,11 +58,11 @@ class Worldgen1192Test {
         net.minecraft.core.Registry biomes = BuiltinRegistries1192.registry("BIOME");
         Object beach = biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.BEACH);
         assertTrue(beach instanceof Biome);
-        assertEquals(net.minecraft.resources.ResourceLocation.withDefaultNamespace("beach"), biomes.getKey(beach));
+        assertEquals(net.minecraft.resources.Identifier.withDefaultNamespace("beach"), biomes.getKey(beach));
         assertEquals(java.util.Optional.of(net.minecraft.world.level.biome.Biomes.BEACH), biomes.getResourceKey(beach));
         assertSame(beach, biomes.get(net.minecraft.world.level.biome.Biomes.BEACH), "the same object each time");
         assertEquals(null, biomes.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("w1192test", "absent"))), "a mod's key is not the game's");
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("w1192test", "absent"))), "a mod's key is not the game's");
     }
 
     @Test
@@ -179,7 +179,7 @@ class Worldgen1192Test {
     void aBiomeLeavesOutWhatWasNotWritten() {
         JsonObject biome = JsonParser.parseString("{\"features\":[[\"a:kept\",\"a:gone\"],[],[\"a:gone\",\"minecraft:trees\"]],"
                 + "\"carvers\":{\"air\":[\"a:cave\",\"a:gone_carver\"],\"liquid\":\"a:gone_carver\"},\"temperature\":0.5}").getAsJsonObject();
-        WorldgenData1192.withoutUnwritten(net.minecraft.resources.ResourceLocation.parse("a:valley"), biome, java.util.Set.of("a:gone", "a:gone_carver"));
+        WorldgenData1192.withoutUnwritten(net.minecraft.resources.Identifier.parse("a:valley"), biome, java.util.Set.of("a:gone", "a:gone_carver"));
         assertEquals("[[\"a:kept\"],[],[\"minecraft:trees\"]]", biome.get("features").toString());
         assertEquals("{\"air\":[\"a:cave\"]}", biome.get("carvers").toString());
         assertEquals(0.5, biome.get("temperature").getAsDouble());
@@ -193,8 +193,8 @@ class Worldgen1192Test {
     void featuresWrittenTheSameAreKeptApart() {
         java.util.Set<String> written = new java.util.HashSet<>();
         JsonElement first = JsonParser.parseString("{\"feature\":\"a:f\",\"placement\":[]}");
-        assertSame(first, WorldgenData1192.distinct(net.minecraft.resources.ResourceLocation.parse("a:one"), first, written));
-        JsonElement second = WorldgenData1192.distinct(net.minecraft.resources.ResourceLocation.parse("a:two"),
+        assertSame(first, WorldgenData1192.distinct(net.minecraft.resources.Identifier.parse("a:one"), first, written));
+        JsonElement second = WorldgenData1192.distinct(net.minecraft.resources.Identifier.parse("a:two"),
                 JsonParser.parseString("{\"feature\":\"a:f\",\"placement\":[]}"), written);
         assertEquals("{\"feature\":\"a:f\",\"placement\":[{\"type\":\"legacyconnector:distinct\",\"of\":\"a:two\"}]}", second.toString());
         assertEquals(new org.kylebeep.legacyconnector.core.worldgen.DistinctPlacement("a:two"),
@@ -244,7 +244,7 @@ class Worldgen1192Test {
     /** A loss is counted on the mod whose code registered the id, not on a borrowed namespace such as minecraft. */
     @org.junit.jupiter.api.Test
     void lossesGoToTheRegisteringMod() {
-        var borrowed = net.minecraft.resources.ResourceLocation.parse("minecraft:lc_test_borrowed_tree");
+        var borrowed = net.minecraft.resources.Identifier.parse("minecraft:lc_test_borrowed_tree");
         org.junit.jupiter.api.Assertions.assertEquals("minecraft", WorldgenData1192.lossOwner(borrowed));
         WorldgenData1192.registeredByForTest(borrowed, "sometreemod");
         org.junit.jupiter.api.Assertions.assertEquals("sometreemod", WorldgenData1192.lossOwner(borrowed));

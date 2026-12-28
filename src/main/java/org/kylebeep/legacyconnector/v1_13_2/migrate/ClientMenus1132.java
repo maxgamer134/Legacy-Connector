@@ -6,12 +6,12 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -33,7 +33,7 @@ public final class ClientMenus1132 {
     }
 
     static AbstractContainerMenu menu(int id, Inventory inventory, FriendlyByteBuf buf) {
-        ResourceLocation guiId = ResourceLocation.parse(buf.readUtf());
+        Identifier guiId = Identifier.parse(buf.readUtf());
         FriendlyByteBuf data = new FriendlyByteBuf(Unpooled.copiedBuffer(buf.readSlice(buf.readableBytes())));
         Function<OpenContainer1132, Object> factory = Menus1132.guiFactory(guiId.getNamespace());
         Object screen = null;
@@ -94,6 +94,6 @@ public final class ClientMenus1132 {
         }
 
         @Override
-        protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {}
+        protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {}
     }
 }

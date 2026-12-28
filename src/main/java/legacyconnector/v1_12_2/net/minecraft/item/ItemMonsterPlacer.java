@@ -174,14 +174,14 @@ public class ItemMonsterPlacer extends Item {
             if (entityTag.hasKey("id", 8)) return new ResourceLocation(entityTag.getString("id"));
         }
         if (stack.getItem() instanceof ItemMonsterPlacer egg) {
-            net.minecraft.resources.ResourceLocation id = egg.mcc$namedEntity();
+            net.minecraft.resources.Identifier id = egg.mcc$namedEntity();
             return id == null ? null : new ResourceLocation(id.toString());
         }
         return null;
     }
 
     /** The entity a modern vanilla egg item names (one item per entity); null for eggs that carry it in their stack. */
-    public net.minecraft.resources.ResourceLocation mcc$namedEntity() {
+    public net.minecraft.resources.Identifier mcc$namedEntity() {
         return null;
     }
 

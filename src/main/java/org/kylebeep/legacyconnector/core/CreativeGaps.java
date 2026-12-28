@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
@@ -18,12 +18,12 @@ import net.minecraft.world.item.ItemStack;
  * bridges keep the listing here and the screen gets the gaps back; the tab's contents (search, recipe viewers) stay without them.
  */
 public final class CreativeGaps {
-    private static final Map<ResourceLocation, List<ItemStack>> LISTED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, List<ItemStack>> LISTED = new ConcurrentHashMap<>();
 
     private CreativeGaps() {}
 
     /** What a tab just listed, blank entries as {@link ItemStack#EMPTY}; forgotten when no stack follows a blank. */
-    public static void listed(ResourceLocation tab, List<ItemStack> listing) {
+    public static void listed(Identifier tab, List<ItemStack> listing) {
         if (tab == null) return;
         boolean blank = false, gap = false;
         for (ItemStack s : listing) {

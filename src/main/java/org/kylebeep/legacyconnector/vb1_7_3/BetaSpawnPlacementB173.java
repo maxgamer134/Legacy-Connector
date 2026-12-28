@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
@@ -87,11 +87,11 @@ public final class BetaSpawnPlacementB173 {
     }
     private static boolean positionAllowed(Mob mob,ServerLevel level){
         return (mob instanceof B173EntityHost||mob instanceof LegacyB173Cow)
-                &&net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(mob,level,MobSpawnType.NATURAL);
+                &&net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(mob,level,EntitySpawnReason.NATURAL);
     }
     private static void finalizeOriginal(Mob mob,ServerLevel level){
-        ((org.kylebeep.legacyconnector.mixin.BetaSpawnMobAccess)(Object)mob).legacyconnector$spawnType(MobSpawnType.NATURAL);
-        var event=new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(mob,level,mob.getX(),mob.getY(),mob.getZ(),level.getCurrentDifficultyAt(mob.blockPosition()),MobSpawnType.NATURAL,null,null);
+        ((org.kylebeep.legacyconnector.mixin.BetaSpawnMobAccess)(Object)mob).legacyconnector$spawnType(EntitySpawnReason.NATURAL);
+        var event=new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(mob,level,mob.getX(),mob.getY(),mob.getZ(),level.getCurrentDifficultyAt(mob.blockPosition()),EntitySpawnReason.NATURAL,null,null);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
     }
 }

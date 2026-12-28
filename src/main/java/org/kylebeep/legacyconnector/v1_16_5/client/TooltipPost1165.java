@@ -31,7 +31,7 @@ public abstract class TooltipPost1165 extends net.neoforged.neoforge.client.even
         Tooltips1165.activate();
     }
 
-    protected TooltipPost1165(net.minecraft.client.gui.GuiGraphics graphics, List<net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent> components,
+    protected TooltipPost1165(net.minecraft.client.gui.GuiGraphicsExtractor graphics, List<net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent> components,
             ItemStack stack, List<? extends FormattedText> lines, PoseStack pose, int x, int y, Font font, int width, int height) {
         super(stack, graphics, x, y, font, components);
         this.stack = stack;

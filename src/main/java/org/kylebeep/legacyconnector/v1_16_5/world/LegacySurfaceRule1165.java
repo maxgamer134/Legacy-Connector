@@ -164,7 +164,7 @@ public record LegacySurfaceRule1165(Optional<String> builder, Optional<BlockStat
             if (random == null) {
                 // 1.16 seeded one random per chunk (setBaseChunkSeed) and passed the world seed; in the overworld a seed of this world stands for it,
                 // which the land of worlds made before has
-                seed = !rule.overworld ? SurfaceNoises1165.worldSeed() : context.randomState.getOrCreateRandomFactory(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "surface_builder_1165"))
+                seed = !rule.overworld ? SurfaceNoises1165.worldSeed() : context.randomState.getOrCreateRandomFactory(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "surface_builder_1165"))
                         .at(0, 0, 0).nextLong();
                 int cx = chunk.getPos().x;
                 int cz = chunk.getPos().z;

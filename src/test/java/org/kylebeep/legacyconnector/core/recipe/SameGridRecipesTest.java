@@ -11,7 +11,7 @@ import java.util.Optional;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,13 +51,13 @@ class SameGridRecipesTest {
 
     private static RecipeHolder<?> square(String id, Item result, int count, Item... taken) {
         var pattern = ShapedRecipePattern.of(Map.of('#', Ingredient.of(taken)), "##", "##");
-        return new RecipeHolder<>(ResourceLocation.parse(id), new ShapedRecipe("", CraftingBookCategory.MISC, pattern, new ItemStack(result, count)));
+        return new RecipeHolder<>(Identifier.parse(id), new ShapedRecipe("", CraftingBookCategory.MISC, pattern, new ItemStack(result, count)));
     }
 
     private static RecipeHolder<?> loose(String id, Item result, int count, Item... taken) {
         NonNullList<Ingredient> list = NonNullList.create();
         for (Item i : taken) list.add(Ingredient.of(i));
-        return new RecipeHolder<>(ResourceLocation.parse(id), new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(result, count), list));
+        return new RecipeHolder<>(Identifier.parse(id), new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(result, count), list));
     }
 
     private static RecipeManager manager(RecipeHolder<?>... recipes) {
@@ -100,7 +100,7 @@ class SameGridRecipesTest {
         try (var in = OldItems.class.getResourceAsStream("/legacyconnector/old-items.tsv")) {
             for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().filter(l -> !l.startsWith("#")).toList()) {
                 String[] cols = line.split("\t");
-                assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.withDefaultNamespace(cols[0])), line);
+                assertTrue(BuiltInRegistries.ITEM.containsKey(Identifier.withDefaultNamespace(cols[0])), line);
                 assertTrue(cols[1].equals("1.7.10") || cols[1].equals("1.12.2"), line);
             }
         }
@@ -115,7 +115,7 @@ class SameGridRecipesTest {
             assertTrue(made(craft(m, 2, 2, Items.STICK, Items.STICK, Items.STICK, Items.STICK), Items.TORCH, 4));
             // four torches of the grid stand for the one sponge
             assertTrue(made(craft(m, 2, 2, Items.TORCH, Items.TORCH, Items.TORCH, Items.TORCH), Items.SPONGE, 1));
-            assertTrue(SameGridRecipes.isBehind(ResourceLocation.parse("old:shaped/x")));
+            assertTrue(SameGridRecipes.isBehind(Identifier.parse("old:shaped/x")));
             assertEquals(3, m.getRecipes().size());
         }
     }
@@ -128,7 +128,7 @@ class SameGridRecipesTest {
         assertTrue(made(craft(m, 1, 1, Items.SPONGE), Items.PRISMARINE, 1));
         assertTrue(made(craft(m, 2, 2, Items.BRICK, Items.BRICK, Items.BRICK, Items.BRICK), Items.COBWEB, 1));
         assertTrue(made(craft(m, 1, 1, Items.COBWEB), Items.CLAY, 1));
-        assertFalse(SameGridRecipes.isBehind(ResourceLocation.parse("old:x")));
+        assertFalse(SameGridRecipes.isBehind(Identifier.parse("old:x")));
     }
 
     @Test
@@ -150,10 +150,10 @@ class SameGridRecipesTest {
 
     @Test
     void recipesOfTheOtherKindsStay() {
-        var smelt = new RecipeHolder<>(ResourceLocation.parse("old:smelt"), new net.minecraft.world.item.crafting.SmeltingRecipe("",
+        var smelt = new RecipeHolder<>(Identifier.parse("old:smelt"), new net.minecraft.world.item.crafting.SmeltingRecipe("",
                 net.minecraft.world.item.crafting.CookingBookCategory.MISC, Ingredient.of(Items.STICK), new ItemStack(Items.COAL), 0, 200));
         RecipeManager m = manager(smelt, square("old:x", Items.SPONGE, 1, Items.STICK), square("minecraft:t", Items.TORCH, 1, Items.STICK));
-        assertTrue(m.byKey(ResourceLocation.parse("old:smelt")).isPresent());
+        assertTrue(m.byKey(Identifier.parse("old:smelt")).isPresent());
         assertEquals(1, m.getAllRecipesFor(RecipeType.SMELTING).size());
         // applied again (a second reload hands in the same recipes): nothing more is added
         assertEquals(4, m.getRecipes().size());
@@ -188,6 +188,6 @@ class SameGridRecipesTest {
     @Test
     void theExchangeRecipesHaveNamesOfTheirOwn() {
         RecipeManager m = manager(square("old:x", Items.SPONGE, 1, Items.STICK), square("minecraft:t", Items.TORCH, 1, Items.STICK));
-        assertTrue(m.byKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "same_grid/minecraft/" + BuiltInRegistries.ITEM.getKey(Items.SPONGE).getPath())).isPresent());
+        assertTrue(m.byKey(Identifier.fromNamespaceAndPath("legacyconnector", "same_grid/minecraft/" + BuiltInRegistries.ITEM.getKey(Items.SPONGE).getPath())).isPresent());
     }
 }

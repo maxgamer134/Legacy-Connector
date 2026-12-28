@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_18_2.migrate;
 
 import java.util.HashMap;
 import java.util.Map;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.model.data.ModelProperty;
 
 /**
  * Forge 1.18.2's {@code ModelDataMap} as a super class: mods extended it (FramedBlocks' {@code FramedBlockData} keeps its camo state and hidden faces

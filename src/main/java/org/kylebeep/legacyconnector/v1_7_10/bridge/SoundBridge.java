@@ -193,7 +193,7 @@ public final class SoundBridge {
             // not a vanilla one: it must not fall through to the vanilla renames below (a beaver playing a frog sound).
             String owner = modSoundOwner(legacyName);
             if (owner != null) {
-                known = SoundEvent.createVariableRangeEvent(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(owner, Ids.normalizePath(legacyName)));
+                known = SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath(owner, Ids.normalizePath(legacyName)));
                 SOUNDS.put(legacyName, known);
                 return known;
             }
@@ -201,7 +201,7 @@ public final class SoundBridge {
         }
         String renamed = RENAMES.get(legacyName.startsWith("minecraft:") ? legacyName.substring("minecraft:".length()) : legacyName);
         if (renamed != null) {
-            var id = net.minecraft.resources.ResourceLocation.withDefaultNamespace(renamed);
+            var id = net.minecraft.resources.Identifier.withDefaultNamespace(renamed);
             known = org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT, id);
             if (known != null) {
                 SOUNDS.put(legacyName, known);
@@ -353,7 +353,7 @@ public final class SoundBridge {
             default -> rest.toString().replace("hurt.fall.big", "big_fall").replace("hurt.fall.small", "small_fall");
         };
         // the exact event only (the two 1.7.10 names that do not follow the rule are in RENAMES)
-        var id = net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity." + mob + "." + action);
+        var id = net.minecraft.resources.Identifier.withDefaultNamespace("entity." + mob + "." + action);
         return net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(id) ? org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT, id) : null;
     }
 

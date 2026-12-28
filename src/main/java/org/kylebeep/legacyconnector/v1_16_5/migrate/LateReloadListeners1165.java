@@ -10,7 +10,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -121,7 +121,7 @@ public final class LateReloadListeners1165 extends ReloadableResourceManager {
     }
 
     @Override
-    public Optional<Resource> getResource(ResourceLocation location) {
+    public Optional<Resource> getResource(Identifier location) {
         return live().getResource(location);
     }
 
@@ -131,17 +131,17 @@ public final class LateReloadListeners1165 extends ReloadableResourceManager {
     }
 
     @Override
-    public List<Resource> getResourceStack(ResourceLocation location) {
+    public List<Resource> getResourceStack(Identifier location) {
         return live().getResourceStack(location);
     }
 
     @Override
-    public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
+    public Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter) {
         return live().listResources(path, filter);
     }
 
     @Override
-    public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
+    public Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter) {
         return live().listResourceStacks(path, filter);
     }
 

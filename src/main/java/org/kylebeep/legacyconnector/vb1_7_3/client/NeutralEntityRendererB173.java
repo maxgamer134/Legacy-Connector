@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
@@ -14,7 +14,7 @@ import org.kylebeep.legacyconnector.vb1_7_3.*;
 public final class NeutralEntityRendererB173<T extends Entity & B173EntityHost> extends EntityRenderer<T> {
     private static final java.util.Set<Class<?>> REPORTED=java.util.concurrent.ConcurrentHashMap.newKeySet();
     public NeutralEntityRendererB173(EntityRendererProvider.Context context){super(context);}
-    @Override public ResourceLocation getTextureLocation(T entity){return ResourceLocation.withDefaultNamespace("missingno");}
+    @Override public Identifier getTextureLocation(T entity){return Identifier.withDefaultNamespace("missingno");}
     @Override public void render(T entity,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         try(var readOnly=EntityViewsB173.readOnly()){
         var view=entity.prepareRenderView(partial);if(view==null)return;

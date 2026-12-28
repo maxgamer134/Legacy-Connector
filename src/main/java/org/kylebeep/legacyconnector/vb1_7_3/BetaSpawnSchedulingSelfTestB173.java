@@ -22,10 +22,10 @@ public final class BetaSpawnSchedulingSelfTestB173 {
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event)->{if(active!=null)active.tick();});
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck event)->{
-            if(active!=null&&event.getEntity().level()==active.level&&event.getSpawnType()==net.minecraft.world.entity.MobSpawnType.NATURAL&&SpawnSchedulerB173.managed(event.getEntity().getType()))active.positionChecks.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType()).toString(),1,Integer::sum);
+            if(active!=null&&event.getEntity().level()==active.level&&event.getSpawnType()==net.minecraft.world.entity.EntitySpawnReason.NATURAL&&SpawnSchedulerB173.managed(event.getEntity().getType()))active.positionChecks.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType()).toString(),1,Integer::sum);
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event)->{
-            if(active!=null&&event.getEntity().level()==active.level&&event.getSpawnType()==net.minecraft.world.entity.MobSpawnType.NATURAL&&SpawnSchedulerB173.managed(event.getEntity().getType()))active.finalized.add(event.getEntity().getUUID());
+            if(active!=null&&event.getEntity().level()==active.level&&event.getSpawnType()==net.minecraft.world.entity.EntitySpawnReason.NATURAL&&SpawnSchedulerB173.managed(event.getEntity().getType()))active.finalized.add(event.getEntity().getUUID());
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent event)->{if(active!=null){active.finish("stopped before complete observation");active=null;}});
     }
@@ -55,7 +55,7 @@ public final class BetaSpawnSchedulingSelfTestB173 {
             var habitat=level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,new BlockPos(x,0,z));
             player=actor(level);player.setPos(habitat.getX()+.5,habitat.getY()+1,habitat.getZ()+.5);player.setInvulnerable(true);level.addNewPlayer(player);
             require(!player.isSpectator()&&level.players().contains(player),"real normal native player enters chunk tracking");
-            require(level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING),"ordinary native spawning gamerule enabled");
+            require(level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOMOBSPAWNING),"ordinary native spawning gamerule enabled");
             observer=SpawnSchedulerB173.observe(this::opportunity);
             LOG.info("B1.7.3 BETA SCHEDULING TEST started: expected={} duration={} native terrain/settings/weights/predicates/RNG unchanged",expected,duration);
         }

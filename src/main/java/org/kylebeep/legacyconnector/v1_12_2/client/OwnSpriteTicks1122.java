@@ -4,7 +4,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Sprites of the block atlas whose class redraws them itself each tick ({@code TextureAtlasSprite.updateAnimation}): a finder that points somewhere, a
@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class OwnSpriteTicks1122 {
     private OwnSpriteTicks1122() {}
 
-    private static final Set<ResourceLocation> NAMES = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> NAMES = ConcurrentHashMap.newKeySet();
     private static final ClassValue<Boolean> OWN = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
@@ -36,7 +36,7 @@ public final class OwnSpriteTicks1122 {
 
     /** A sprite object was registered under its name, in place of any other. */
     public static void registered(TextureAtlasSprite sprite) {
-        ResourceLocation name = Sprites1122.modernName(sprite.getIconName());
+        Identifier name = Sprites1122.modernName(sprite.getIconName());
         if (own(sprite)) NAMES.add(name);
         else NAMES.remove(name);
     }
@@ -47,7 +47,7 @@ public final class OwnSpriteTicks1122 {
     }
 
     /** Whether the game must not animate this sprite of the block atlas. */
-    public static boolean ownsTicks(ResourceLocation atlas, ResourceLocation sprite) {
+    public static boolean ownsTicks(Identifier atlas, Identifier sprite) {
         return !NAMES.isEmpty() && NAMES.contains(sprite) && net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS.equals(atlas);
     }
 

@@ -20,7 +20,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 
 /** A mod that loads registries of its own with the single steps of 1.20.1's RegistryDataLoader (Veil's particles from the resource packs). */
 class RegistryLoaders1201Test {
-    private static final ResourceKey<Registry<String>> KEY = ResourceKey.createRegistryKey(ResourceLocation.parse("somemod:quasar/emitters"));
+    private static final ResourceKey<Registry<String>> KEY = ResourceKey.createRegistryKey(Identifier.parse("somemod:quasar/emitters"));
 
     @BeforeAll
     static void bootstrap() throws Exception {
@@ -45,10 +45,10 @@ class RegistryLoaders1201Test {
     /** Files by path, as a pack manager answers them. */
     private record Files(Map<String, String> content) implements ResourceManager {
         @Override
-        public Map<ResourceLocation, Resource> listResources(String folder, Predicate<ResourceLocation> wanted) {
-            Map<ResourceLocation, Resource> out = new HashMap<>();
+        public Map<Identifier, Resource> listResources(String folder, Predicate<Identifier> wanted) {
+            Map<Identifier, Resource> out = new HashMap<>();
             content.forEach((path, json) -> {
-                ResourceLocation id = ResourceLocation.parse(path);
+                Identifier id = Identifier.parse(path);
                 if (id.getPath().startsWith(folder + "/") && wanted.test(id)) {
                     PackResources pack = (PackResources) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {PackResources.class},
                             (p, m, a) -> m.getName().equals("packId") ? "test" : null);
@@ -59,12 +59,12 @@ class RegistryLoaders1201Test {
         }
 
         @Override
-        public Map<ResourceLocation, List<Resource>> listResourceStacks(String folder, Predicate<ResourceLocation> wanted) {
+        public Map<Identifier, List<Resource>> listResourceStacks(String folder, Predicate<Identifier> wanted) {
             return Map.of();
         }
 
         @Override
-        public List<Resource> getResourceStack(ResourceLocation id) {
+        public List<Resource> getResourceStack(Identifier id) {
             return List.of();
         }
 
@@ -79,7 +79,7 @@ class RegistryLoaders1201Test {
         }
 
         @Override
-        public Optional<Resource> getResource(ResourceLocation id) {
+        public Optional<Resource> getResource(Identifier id) {
             return Optional.empty();
         }
     }
@@ -96,10 +96,10 @@ class RegistryLoaders1201Test {
         made.getSecond().load(new Files(Map.of("somemod:quasar/emitters/fire.json", "\"plain\"", "somemod:somemod/quasar/emitters/ice.json", "\"below the namespace\"",
                 "somemod:quasar/emitters/broken.json", "{}", "somemod:quasar/other/x.json", "\"x\"")), context);
         Registry<String> registry = ((Registry<String>) made.getFirst()).freeze();
-        assertEquals("plain", registry.get(ResourceLocation.parse("somemod:fire")));
-        assertEquals("below the namespace", registry.get(ResourceLocation.parse("somemod:ice")));
+        assertEquals("plain", registry.get(Identifier.parse("somemod:fire")));
+        assertEquals("below the namespace", registry.get(Identifier.parse("somemod:ice")));
         assertEquals(2, registry.size());
-        assertEquals(Set.of(ResourceKey.create(KEY, ResourceLocation.parse("somemod:broken"))), errors.keySet());
+        assertEquals(Set.of(ResourceKey.create(KEY, Identifier.parse("somemod:broken"))), errors.keySet());
         assertTrue(errors.values().iterator().next().getCause() != null);
     }
 }

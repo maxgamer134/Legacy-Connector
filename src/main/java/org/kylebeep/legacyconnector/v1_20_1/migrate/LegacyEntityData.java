@@ -115,8 +115,8 @@ public final class LegacyEntityData {
                 || s == EntityDataSerializers.OPTIONAL_BLOCK_STATE || s == EntityDataSerializers.OPTIONAL_UNSIGNED_INT
                 || s == EntityDataSerializers.OPTIONAL_GLOBAL_POS) return Optional.empty();
         if (s == EntityDataSerializers.PARTICLES) return java.util.List.of();
-        if (s == EntityDataSerializers.VILLAGER_DATA) return new net.minecraft.world.entity.npc.VillagerData(
-                net.minecraft.world.entity.npc.VillagerType.PLAINS, net.minecraft.world.entity.npc.VillagerProfession.NONE, 1);
+        if (s == EntityDataSerializers.VILLAGER_DATA) return new net.minecraft.world.entity.npc.villager.VillagerData(
+                net.minecraft.world.entity.npc.villager.VillagerType.PLAINS, net.minecraft.world.entity.npc.villager.VillagerProfession.NONE, 1);
         if (s == EntityDataSerializers.SNIFFER_STATE) return net.minecraft.world.entity.animal.sniffer.Sniffer.State.IDLING;
         if (s == EntityDataSerializers.ARMADILLO_STATE) return net.minecraft.world.entity.animal.armadillo.Armadillo.ArmadilloState.IDLE;
         if (s == EntityDataSerializers.ITEM_STACK) return ItemStack.EMPTY;

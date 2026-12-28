@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
 import org.junit.jupiter.api.Test;
 
@@ -13,8 +13,8 @@ import org.junit.jupiter.api.Test;
 class TagLoaderTags1182Test {
     @Test
     void eachCollectionIsATagInItsOrder() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("tconstruct", "harvest");
-        Map<ResourceLocation, Tag1171<String>> tags = Tags1182.asTags(Map.of(id, List.of("b", "a")));
+        Identifier id = Identifier.fromNamespaceAndPath("tconstruct", "harvest");
+        Map<Identifier, Tag1171<String>> tags = Tags1182.asTags(Map.of(id, List.of("b", "a")));
         Object value = tags.get(id);
         assertTrue(value instanceof Tag1171<?>, "a tag, as 1.18.2 answered");
         assertEquals(List.of("b", "a"), tags.get(id).getValues());

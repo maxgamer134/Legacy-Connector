@@ -19,7 +19,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -167,7 +167,7 @@ class ItemData1122Test {
     }
 
     private static SeededContainerLoot loot(String table, long seed) {
-        return new SeededContainerLoot(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace(table)), seed);
+        return new SeededContainerLoot(ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace(table)), seed);
     }
 
     private static ItemLore lore(String... lines) {
@@ -187,7 +187,7 @@ class ItemData1122Test {
     }
 
     private static ItemAttributeModifiers modifiers(Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation, long most, long least, EquipmentSlotGroup slot) {
-        var id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "modifier/" + new UUID(most, least));
+        var id = Identifier.fromNamespaceAndPath("legacyconnector", "modifier/" + new UUID(most, least));
         return new ItemAttributeModifiers(List.of(new ItemAttributeModifiers.Entry(attribute, new AttributeModifier(id, amount, operation), slot)), true);
     }
 
@@ -359,7 +359,7 @@ class ItemData1122Test {
 
     @Test
     void aStyledNameTheOldTextCannotSayStaysOnTheStack() {
-        Component styled = Component.literal("Rune").withStyle(Style.EMPTY.withFont(ResourceLocation.withDefaultNamespace("alt")).withColor(0x123456));
+        Component styled = Component.literal("Rune").withStyle(Style.EMPTY.withFont(Identifier.withDefaultNamespace("alt")).withColor(0x123456));
         ItemStack stack = new ItemStack(Items.DIAMOND_SWORD);
         stack.set(DataComponents.CUSTOM_NAME, styled);
         write(stack, "other", 1);
@@ -490,7 +490,7 @@ class ItemData1122Test {
         assertEquals(tag(own), shown(stack.copy()));
         ItemStack games = new ItemStack(Items.DIAMOND_PICKAXE);
         games.set(DataComponents.CAN_BREAK, new net.minecraft.world.item.AdventureModePredicate(
-                List.of(net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(net.minecraft.world.level.block.Blocks.OBSIDIAN).build()), true));
+                List.of(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(net.minecraft.world.level.block.Blocks.OBSIDIAN).build()), true));
         assertEquals(tag("{CanDestroy:[\"minecraft:obsidian\"]}"), shown(games));
         var view = Stacks1122.view(stack);
         view.setTagCompound(null);

@@ -8,7 +8,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.registries.IdMappingEvent;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.Connection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.RegistrySnapshot;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.IdMapping1182;
@@ -50,8 +50,8 @@ public final class IdMappings1201 {
 
     /** The post of a world whose level data was read. */
     public static void postRead() {
-        Map<ResourceLocation, Map<ResourceLocation, IdMappingEvent.IdRemapping>> none = new HashMap<>();
-        for (ResourceLocation registry : BuiltInRegistries.REGISTRY.keySet()) none.put(registry, Map.of());
+        Map<Identifier, Map<Identifier, IdMappingEvent.IdRemapping>> none = new HashMap<>();
+        for (Identifier registry : BuiltInRegistries.REGISTRY.keySet()) none.put(registry, Map.of());
         post(none, false);
     }
 
@@ -74,8 +74,8 @@ public final class IdMappings1201 {
     }
 
     /** What a server's ids will change, asked before they are applied. */
-    public static Map<ResourceLocation, Map<ResourceLocation, IdMappingEvent.IdRemapping>> changes(Map<ResourceLocation, RegistrySnapshot> server) {
-        Map<ResourceLocation, Map<ResourceLocation, IdMappingEvent.IdRemapping>> out = new HashMap<>();
+    public static Map<Identifier, Map<Identifier, IdMappingEvent.IdRemapping>> changes(Map<Identifier, RegistrySnapshot> server) {
+        Map<Identifier, Map<Identifier, IdMappingEvent.IdRemapping>> out = new HashMap<>();
         server.forEach((name, snapshot) -> {
             Registry<?> registry = BuiltInRegistries.REGISTRY.get(name);
             if (registry == null) return;
@@ -85,10 +85,10 @@ public final class IdMappings1201 {
     }
 
     /** The entries of a registry that have another id in the given table; entries the game lacks are the missing-entries step's work. */
-    static <T> Map<ResourceLocation, IdMappingEvent.IdRemapping> changed(Registry<T> registry, Int2ObjectMap<ResourceLocation> ids) {
-        Map<ResourceLocation, IdMappingEvent.IdRemapping> changed = new LinkedHashMap<>();
-        for (Int2ObjectMap.Entry<ResourceLocation> e : ids.int2ObjectEntrySet()) {
-            ResourceLocation key = e.getValue();
+    static <T> Map<Identifier, IdMappingEvent.IdRemapping> changed(Registry<T> registry, Int2ObjectMap<Identifier> ids) {
+        Map<Identifier, IdMappingEvent.IdRemapping> changed = new LinkedHashMap<>();
+        for (Int2ObjectMap.Entry<Identifier> e : ids.int2ObjectEntrySet()) {
+            Identifier key = e.getValue();
             if (!registry.containsKey(key)) continue;
             int now = registry.getId(registry.get(key));
             if (now != e.getIntKey()) changed.put(key, new IdMappingEvent.IdRemapping(now, e.getIntKey()));
@@ -96,7 +96,7 @@ public final class IdMappings1201 {
         return changed;
     }
 
-    public static void post(Map<ResourceLocation, Map<ResourceLocation, IdMappingEvent.IdRemapping>> remaps, boolean frozen) {
+    public static void post(Map<Identifier, Map<Identifier, IdMappingEvent.IdRemapping>> remaps, boolean frozen) {
         try {
             NeoForge.EVENT_BUS.post(new IdMapping1182(remaps, frozen));
         } catch (Throwable t) {

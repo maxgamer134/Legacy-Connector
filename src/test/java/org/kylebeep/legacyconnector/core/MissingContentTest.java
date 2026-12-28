@@ -10,7 +10,7 @@ import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
@@ -52,15 +52,15 @@ class MissingContentTest {
         }
 
         @Override
-        public ResourceLocation idOf(MissingContent.Kind kind, Object target, int meta) {
+        public Identifier idOf(MissingContent.Kind kind, Object target, int meta) {
             if (kind == MissingContent.Kind.ENTITY) return id("minecraft:iron_golem");
             assertSame("new tool", target);
             return id(meta == 0 ? "minecraft:stick" : "minecraft:bone");
         }
     }
 
-    private static ResourceLocation id(String s) {
-        return ResourceLocation.parse(s);
+    private static Identifier id(String s) {
+        return Identifier.parse(s);
     }
 
     @Test

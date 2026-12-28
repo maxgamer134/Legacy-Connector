@@ -16,8 +16,8 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import org.junit.jupiter.api.AfterAll;
@@ -68,7 +68,7 @@ class OwnBow1122Test {
         TestComponents.bindForgeCaps1122();
         items = OpenItemRegistry.open();
         bow = new Bow();
-        var modern = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("testmod", "own_bow"),
+        var modern = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("testmod", "own_bow"),
                 new Legacy1122Item(bow, 0, new net.minecraft.world.item.Item.Properties()));
         variants().put(bow, Map.of(0, modern));
     }

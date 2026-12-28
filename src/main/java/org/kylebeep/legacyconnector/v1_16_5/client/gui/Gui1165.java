@@ -10,16 +10,16 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.v1_16_5.client.TooltipStyle1165;
 import org.joml.Matrix4f;
 
 /**
- * Forge 36's {@code GuiUtils} drawing helpers (Forge 41 moved what was left to {@code ScreenUtils} with a {@code GuiGraphics}): textured rectangles of
+ * Forge 36's {@code GuiUtils} drawing helpers (Forge 41 moved what was left to {@code ScreenUtils} with a {@code GuiGraphicsExtractor}): textured rectangles of
  * the texture last bound (a 256 x 256 texture, as Forge assumed), the bordered box and the hovering text. Rows: {@code forward/1.16.5/mc-calls.tsv}.
  */
 public final class Gui1165 {
@@ -44,13 +44,13 @@ public final class Gui1165 {
     }
 
     /** {@code drawContinuousTexturedBox(texture, x, y, u, v, width, height, textureWidth, textureHeight, top, bottom, left, right, z)}. */
-    public static void drawContinuousTexturedBox(ResourceLocation res, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight,
+    public static void drawContinuousTexturedBox(Identifier res, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight,
             int topBorder, int bottomBorder, int leftBorder, int rightBorder, float zLevel) {
         drawContinuousTexturedBox(new PoseStack(), res, x, y, u, v, width, height, textureWidth, textureHeight, topBorder, bottomBorder, leftBorder, rightBorder,
                 zLevel);
     }
 
-    public static void drawContinuousTexturedBox(PoseStack pose, ResourceLocation res, int x, int y, int u, int v, int width, int height, int textureWidth,
+    public static void drawContinuousTexturedBox(PoseStack pose, Identifier res, int x, int y, int u, int v, int width, int height, int textureWidth,
             int textureHeight, int topBorder, int bottomBorder, int leftBorder, int rightBorder, float zLevel) {
         RenderSystem.setShaderTexture(0, res);
         drawContinuousTexturedBox(pose, x, y, u, v, width, height, textureWidth, textureHeight, topBorder, bottomBorder, leftBorder, rightBorder, zLevel);
@@ -62,7 +62,7 @@ public final class Gui1165 {
     }
 
     /** The forms with one width for all four borders. */
-    public static void drawContinuousTexturedBox(ResourceLocation res, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight,
+    public static void drawContinuousTexturedBox(Identifier res, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight,
             int border, float zLevel) {
         drawContinuousTexturedBox(res, x, y, u, v, width, height, textureWidth, textureHeight, border, border, border, border, zLevel);
     }
@@ -72,7 +72,7 @@ public final class Gui1165 {
         drawContinuousTexturedBox(x, y, u, v, width, height, textureWidth, textureHeight, border, border, border, border, zLevel);
     }
 
-    public static void drawContinuousTexturedBox(PoseStack pose, ResourceLocation res, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight,
+    public static void drawContinuousTexturedBox(PoseStack pose, Identifier res, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight,
             int border, float zLevel) {
         drawContinuousTexturedBox(pose, res, x, y, u, v, width, height, textureWidth, textureHeight, border, border, border, border, zLevel);
     }
@@ -176,7 +176,7 @@ public final class Gui1165 {
     private static void draw(ItemStack stack, PoseStack pose, List lines, int mouseX, int mouseY, int screenWidth, int screenHeight, int maxTextWidth, Font font) {
         if (lines == null || lines.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        GuiGraphics g = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        GuiGraphicsExtractor g = new GuiGraphicsExtractor(mc, mc.renderBuffers().bufferSource());
         g.pose().last().pose().mul(pose.last().pose());
         if (org.kylebeep.legacyconnector.client.HoveringBox.ownSize(g, screenWidth, screenHeight)) {
             org.kylebeep.legacyconnector.client.HoveringBox.draw(g, font, (List<? extends FormattedText>) lines, mouseX, mouseY, screenWidth, screenHeight, maxTextWidth);

@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.AbstractHugeMushroomFeature;
@@ -167,7 +167,7 @@ public final class DeniedKinds {
     }
 
     /** The other kinds, by the name of the game's placed feature: the same patch or vein feature serves many of them. */
-    static Kind kindOf(ResourceLocation feature) {
+    static Kind kindOf(Identifier feature) {
         if (!feature.getNamespace().equals("minecraft")) return null;
         String path = feature.getPath();
         Kind kind = switch (path) {

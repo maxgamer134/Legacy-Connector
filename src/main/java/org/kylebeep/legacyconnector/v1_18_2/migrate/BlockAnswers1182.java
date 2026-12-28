@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -43,7 +43,7 @@ public final class BlockAnswers1182 {
     }
 
     public interface LootSource {
-        ResourceLocation getLootTable();
+        Identifier getLootTable();
     }
 
     /** {@code Block.handleRain(level, pos)}, until 1.16.5. */
@@ -106,7 +106,7 @@ public final class BlockAnswers1182 {
         }
     }
 
-    static void loot(Block block, ResourceLocation table) {
+    static void loot(Block block, Identifier table) {
         if (table != null) block.drops = ResourceKey.create(Registries.LOOT_TABLE, table);
     }
 

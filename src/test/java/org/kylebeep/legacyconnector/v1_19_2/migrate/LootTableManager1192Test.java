@@ -17,13 +17,13 @@ class LootTableManager1192Test {
         var data = Loot1192.lootTableManager(null);
         assertNotNull(data);
         assertSame(net.minecraft.world.level.storage.loot.LootTable.EMPTY,
-                data.getLootTable(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("lctest", "none")));
+                data.getLootTable(net.minecraft.resources.Identifier.fromNamespaceAndPath("lctest", "none")));
     }
     @Test
     void legacyValidationContextMethods() {
         var context = new net.minecraft.world.level.storage.loot.ValidationContext(new net.minecraft.util.ProblemReporter.Collector(),
                 net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ALL_PARAMS);
-        var id = net.minecraft.resources.ResourceLocation.parse("legacytest:chests/a");
+        var id = net.minecraft.resources.Identifier.parse("legacytest:chests/a");
         org.junit.jupiter.api.Assertions.assertFalse(Loot1192.hasVisitedTable(context, id));
         // a context without references resolves no table, as 1.19.2 answered null for one it did not know
         org.junit.jupiter.api.Assertions.assertNull(Loot1192.resolveLootTable(context, id));

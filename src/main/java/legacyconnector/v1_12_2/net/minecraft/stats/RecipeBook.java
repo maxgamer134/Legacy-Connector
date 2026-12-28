@@ -127,7 +127,7 @@ public class RecipeBook {
 
     /** The client level's recipes, kept apart so this class verifies on a dedicated server. */
     private static final class ClientAccess {
-        static net.minecraft.world.item.crafting.RecipeHolder<?> holder(net.minecraft.resources.ResourceLocation id) {
+        static net.minecraft.world.item.crafting.RecipeHolder<?> holder(net.minecraft.resources.Identifier id) {
             var level = net.minecraft.client.Minecraft.getInstance().level;
             return level == null ? null : level.getRecipeManager().byKey(id).orElse(null);
         }

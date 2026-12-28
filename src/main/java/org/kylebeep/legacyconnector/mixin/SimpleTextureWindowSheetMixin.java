@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.renderer.texture.SimpleTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.core.client.LegacyWindowSheets;
 import org.spongepowered.asm.mixin.Final;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class SimpleTextureWindowSheetMixin {
     @Shadow
     @Final
-    protected ResourceLocation location;
+    protected Identifier location;
 
     @ModifyExpressionValue(method = "load", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/texture/SimpleTexture$TextureImage;getImage()Lcom/mojang/blaze3d/platform/NativeImage;"))

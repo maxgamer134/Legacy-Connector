@@ -7,7 +7,7 @@ import legacyconnector.vb1_7_3.net.minecraft.src.IReach;
 import legacyconnector.vb1_7_3.net.minecraft.src.IReachBlock;
 import legacyconnector.vb1_7_3.net.minecraft.src.IReachEntity;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -36,9 +36,9 @@ class ReachB173Test {
     }
     @Test void ownedContributionPreservesForeignBaseAdditionsAndMultipliersAndReleasesCleanly(){
         var attribute=attribute();attribute.setBaseValue(5.5);
-        var id=ResourceLocation.fromNamespaceAndPath("othermod","reach");
+        var id=Identifier.fromNamespaceAndPath("othermod","reach");
         var foreign=new AttributeModifier(id,2,AttributeModifier.Operation.ADD_VALUE);attribute.addTransientModifier(foreign);
-        var scale=new AttributeModifier(ResourceLocation.fromNamespaceAndPath("othermod","scale"),.5,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);attribute.addTransientModifier(scale);
+        var scale=new AttributeModifier(Identifier.fromNamespaceAndPath("othermod","scale"),.5,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);attribute.addTransientModifier(scale);
         ReachB173.apply(attribute,10F,4.5);assertEquals((5.5+2+5.5)*1.5,attribute.getValue(),1E-9);
         var owned=attribute.getModifier(ReachB173.MODIFIER);ReachB173.apply(attribute,10F,4.5);assertSame(owned,attribute.getModifier(ReachB173.MODIFIER));
         ReachB173.apply(attribute,null,4.5);assertEquals((5.5+2)*1.5,attribute.getValue(),1E-9);

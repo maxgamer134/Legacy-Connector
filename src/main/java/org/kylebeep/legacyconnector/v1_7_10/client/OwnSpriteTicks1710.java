@@ -49,7 +49,7 @@ public final class OwnSpriteTicks1710 {
     }
 
     /** Whether the game must not animate this sprite of the block atlas. */
-    public static boolean ownsTicks(net.minecraft.resources.ResourceLocation atlas, net.minecraft.resources.ResourceLocation sprite) {
+    public static boolean ownsTicks(net.minecraft.resources.Identifier atlas, net.minecraft.resources.Identifier sprite) {
         return !NAMES.isEmpty() && TextureAtlas.LOCATION_BLOCKS.equals(atlas) && NAMES.contains(sprite.toString());
     }
 

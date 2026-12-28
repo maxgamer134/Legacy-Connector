@@ -109,10 +109,10 @@ class GravityEntitiesB173Test {
         var level = Allocated.of(ServerLevel.class);
         var carrier = new PrimedTnt(EntityType.TNT, level);
         assertTrue(carrier.getPassengers().isEmpty());
-        assertInstanceOf(net.minecraft.world.entity.monster.Spider.SpiderEffectsGroupData.class,
-                VanillaMobsB173.group(Allocated.of(net.minecraft.world.entity.monster.CaveSpider.class)));
+        assertInstanceOf(net.minecraft.world.entity.monster.spider.Spider.SpiderEffectsGroupData.class,
+                VanillaMobsB173.group(Allocated.of(net.minecraft.world.entity.monster.spider.CaveSpider.class)));
         assertNull(VanillaMobsB173.group(Allocated.of(net.minecraft.world.entity.monster.Creeper.class)));
-        var spider = Allocated.of(net.minecraft.world.entity.monster.Spider.class);
+        var spider = Allocated.of(net.minecraft.world.entity.monster.spider.Spider.class);
         var rider = new PrimedTnt(EntityType.TNT, level);
         Allocated.set(spider, Entity.class, "passengers", com.google.common.collect.ImmutableList.of(rider));
         Allocated.set(rider, Entity.class, "vehicle", spider);
@@ -133,7 +133,7 @@ class GravityEntitiesB173Test {
                 super.stopRiding();
             }
         };
-        var spider = Allocated.of(net.minecraft.world.entity.monster.Spider.class);
+        var spider = Allocated.of(net.minecraft.world.entity.monster.spider.Spider.class);
         Allocated.set(spider, Entity.class, "passengers", com.google.common.collect.ImmutableList.of(rider));
         Allocated.set(rider, Entity.class, "vehicle", spider);
         Allocated.set(spider, Entity.class, "level", Allocated.of(net.minecraft.client.multiplayer.ClientLevel.class)); // its game events go nowhere

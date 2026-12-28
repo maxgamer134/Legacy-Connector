@@ -13,7 +13,7 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.WorldGenLevel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -238,12 +238,12 @@ class DeniedKindsTest {
 
     @Test
     void onlyVanillasFeaturesAreKinds() {
-        assertEquals(Kind.DUNGEON, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:monster_room")));
-        assertEquals(Kind.DUNGEON, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:monster_room_deep")));
-        assertEquals(Kind.ICE, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:freeze_top_layer")));
-        assertEquals(Kind.FLOWERS, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:flower_default")));
-        assertEquals(Kind.SPRING_LAVA, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:spring_lava_frozen")));
-        assertNull(DeniedKinds.kindOf(ResourceLocation.parse("minecraft:ore_diamond")));
-        assertNull(DeniedKinds.kindOf(ResourceLocation.parse("othermod:monster_room")));
+        assertEquals(Kind.DUNGEON, DeniedKinds.kindOf(Identifier.parse("minecraft:monster_room")));
+        assertEquals(Kind.DUNGEON, DeniedKinds.kindOf(Identifier.parse("minecraft:monster_room_deep")));
+        assertEquals(Kind.ICE, DeniedKinds.kindOf(Identifier.parse("minecraft:freeze_top_layer")));
+        assertEquals(Kind.FLOWERS, DeniedKinds.kindOf(Identifier.parse("minecraft:flower_default")));
+        assertEquals(Kind.SPRING_LAVA, DeniedKinds.kindOf(Identifier.parse("minecraft:spring_lava_frozen")));
+        assertNull(DeniedKinds.kindOf(Identifier.parse("minecraft:ore_diamond")));
+        assertNull(DeniedKinds.kindOf(Identifier.parse("othermod:monster_room")));
     }
 }

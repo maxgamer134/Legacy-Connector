@@ -5,7 +5,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.LayeredDraw;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -26,9 +26,9 @@ public final class CameraOverlays {
     /** One old Forge's events. */
     public interface Events {
         /** Posts the event before the part is drawn; true when a mod cancelled it: it is not drawn then and has no Post, as in Forge. */
-        boolean pre(Part part, GuiGraphics graphics, DeltaTracker delta, LayeredDraw.Layer layer);
+        boolean pre(Part part, GuiGraphicsExtractor graphics, DeltaTracker delta, LayeredDraw.Layer layer);
 
-        void post(Part part, GuiGraphics graphics, DeltaTracker delta, LayeredDraw.Layer layer);
+        void post(Part part, GuiGraphicsExtractor graphics, DeltaTracker delta, LayeredDraw.Layer layer);
     }
 
     private static final Part[] PARTS = Part.values();
@@ -40,7 +40,7 @@ public final class CameraOverlays {
     private final Set<Part> cancelled = EnumSet.noneOf(Part.class);
     /** The part being drawn, or -1 outside the layer and with a hidden HUD. */
     private int at = -1;
-    private GuiGraphics graphics;
+    private GuiGraphicsExtractor graphics;
     private DeltaTracker delta;
     private LayeredDraw.Layer layer;
 
@@ -70,7 +70,7 @@ public final class CameraOverlays {
         return current != null && current.cancelled.contains(part);
     }
 
-    private void begin(GuiGraphics graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
+    private void begin(GuiGraphicsExtractor graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
         // a frame that failed half way is not finished later
         cancelled.clear();
         at = -1;

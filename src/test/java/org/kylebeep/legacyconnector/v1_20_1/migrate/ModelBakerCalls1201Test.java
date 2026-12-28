@@ -9,7 +9,7 @@ import java.util.List;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** 1.20.1's baker read {@code ns:path#inventory} from {@code models/item/path.json} and a block state variant from the blockstate; so does the helper. */
@@ -43,25 +43,25 @@ class ModelBakerCalls1201Test {
     @Test
     void inventoryVariantReadsTheItemModelFile() {
         assertSame(fileModel, ModelBakerCalls1201.getModel(baker, new LegacyModelResourceLocation("mod", "lens", "inventory")));
-        assertEquals(List.of(ResourceLocation.fromNamespaceAndPath("mod", "item/lens")), asked);
+        assertEquals(List.of(Identifier.fromNamespaceAndPath("mod", "item/lens")), asked);
     }
 
     @Test
     void blockStateVariantIsTheTopLevelModel() {
         assertSame(variantModel, ModelBakerCalls1201.getModel(baker, new LegacyModelResourceLocation("mod", "block", "facing=north")));
-        assertEquals(List.of(new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath("mod", "block"), "facing=north")), asked);
+        assertEquals(List.of(new ModelResourceLocation(Identifier.fromNamespaceAndPath("mod", "block"), "facing=north")), asked);
     }
 
     @Test
     void unknownVariantFallsBackToThePlainFile() {
         assertSame(fileModel, ModelBakerCalls1201.getModel(baker, new LegacyModelResourceLocation("mod", "block", "lit=true")));
-        assertEquals(ResourceLocation.fromNamespaceAndPath("mod", "block"), asked.get(asked.size() - 1));
-        assertEquals(ResourceLocation.class, asked.get(asked.size() - 1).getClass());
+        assertEquals(Identifier.fromNamespaceAndPath("mod", "block"), asked.get(asked.size() - 1));
+        assertEquals(Identifier.class, asked.get(asked.size() - 1).getClass());
     }
 
     @Test
     void plainLocationsPassThrough() {
-        ResourceLocation plain = ResourceLocation.fromNamespaceAndPath("mod", "block/thing");
+        Identifier plain = Identifier.fromNamespaceAndPath("mod", "block/thing");
         assertSame(fileModel, ModelBakerCalls1201.getModel(baker, plain));
         assertEquals(List.of(plain), asked);
     }

@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry;
 import legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.worldgen.LegacySpawnListModifier;
 import org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts;
 
@@ -65,7 +65,7 @@ public final class LegacyEntitySpawns {
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Spawns");
 
-    private static volatile Map<ResourceLocation, Integer> reverse;
+    private static volatile Map<Identifier, Integer> reverse;
 
     private LegacyEntitySpawns() {}
 
@@ -78,13 +78,13 @@ public final class LegacyEntitySpawns {
     }
 
     /** The legacy biome a modern biome corresponds to (a generated mod biome, or the vanilla legacy biome). */
-    public static BiomeGenBase legacyBiome(ResourceLocation modern) {
+    public static BiomeGenBase legacyBiome(Identifier modern) {
         if (modern == null) return null;
         // a vanilla biome is its vanilla legacy biome: mod biomes that are not generated themselves stand on vanilla ids
         // (Thaumcraft's Tainted Land on dark_forest) and must not answer for it (Biome Wand sampled id 192 in a dark forest)
         BiomeGenBase mod = modern.getNamespace().equals("minecraft") ? null : LegacyBiomes.byModernId(modern);
         if (mod != null) return mod;
-        Map<ResourceLocation, Integer> r = reverse();
+        Map<Identifier, Integer> r = reverse();
         Integer id = r.get(modern);
         if (id == null) {
             String path = modern.getPath();
@@ -94,26 +94,26 @@ public final class LegacyEntitySpawns {
     }
 
     /** The legacy biome id each of the game's modern biomes reads as. */
-    private static Map<ResourceLocation, Integer> reverse() {
-        Map<ResourceLocation, Integer> r = reverse;
+    private static Map<Identifier, Integer> reverse() {
+        Map<Identifier, Integer> r = reverse;
         if (r == null) {
-            java.util.Map<ResourceLocation, Integer> m = new java.util.HashMap<>();
-            new java.util.TreeMap<>(VANILLA).forEach((id, name) -> m.putIfAbsent(ResourceLocation.withDefaultNamespace(name), id));
-            m.put(ResourceLocation.withDefaultNamespace("meadow"), 1);
-            m.put(ResourceLocation.withDefaultNamespace("cherry_grove"), 4);
-            m.put(ResourceLocation.withDefaultNamespace("grove"), 30);
-            m.put(ResourceLocation.withDefaultNamespace("snowy_slopes"), 13);
-            m.put(ResourceLocation.withDefaultNamespace("frozen_peaks"), 13);
-            m.put(ResourceLocation.withDefaultNamespace("jagged_peaks"), 13);
-            m.put(ResourceLocation.withDefaultNamespace("stony_peaks"), 3);
-            m.put(ResourceLocation.withDefaultNamespace("mangrove_swamp"), 6);
-            m.put(ResourceLocation.withDefaultNamespace("lush_caves"), 4);
-            m.put(ResourceLocation.withDefaultNamespace("dripstone_caves"), 1);
-            m.put(ResourceLocation.withDefaultNamespace("deep_dark"), 1);
-            m.put(ResourceLocation.withDefaultNamespace("soul_sand_valley"), 8);
-            m.put(ResourceLocation.withDefaultNamespace("crimson_forest"), 8);
-            m.put(ResourceLocation.withDefaultNamespace("warped_forest"), 8);
-            m.put(ResourceLocation.withDefaultNamespace("basalt_deltas"), 8);
+            java.util.Map<Identifier, Integer> m = new java.util.HashMap<>();
+            new java.util.TreeMap<>(VANILLA).forEach((id, name) -> m.putIfAbsent(Identifier.withDefaultNamespace(name), id));
+            m.put(Identifier.withDefaultNamespace("meadow"), 1);
+            m.put(Identifier.withDefaultNamespace("cherry_grove"), 4);
+            m.put(Identifier.withDefaultNamespace("grove"), 30);
+            m.put(Identifier.withDefaultNamespace("snowy_slopes"), 13);
+            m.put(Identifier.withDefaultNamespace("frozen_peaks"), 13);
+            m.put(Identifier.withDefaultNamespace("jagged_peaks"), 13);
+            m.put(Identifier.withDefaultNamespace("stony_peaks"), 3);
+            m.put(Identifier.withDefaultNamespace("mangrove_swamp"), 6);
+            m.put(Identifier.withDefaultNamespace("lush_caves"), 4);
+            m.put(Identifier.withDefaultNamespace("dripstone_caves"), 1);
+            m.put(Identifier.withDefaultNamespace("deep_dark"), 1);
+            m.put(Identifier.withDefaultNamespace("soul_sand_valley"), 8);
+            m.put(Identifier.withDefaultNamespace("crimson_forest"), 8);
+            m.put(Identifier.withDefaultNamespace("warped_forest"), 8);
+            m.put(Identifier.withDefaultNamespace("basalt_deltas"), 8);
             r = reverse = m;
         }
         return r;
@@ -126,25 +126,25 @@ public final class LegacyEntitySpawns {
     }
 
     /** The legacy biome the modern one is (not merely reads as: a meadow reads as plains, a mod's modern forest as some forest), or null. */
-    static BiomeGenBase ownLegacyBiome(ResourceLocation modern) {
+    static BiomeGenBase ownLegacyBiome(Identifier modern) {
         BiomeGenBase legacy = legacyBiome(modern);
         return legacy != null && modern.equals(modernBiome(legacy)) ? legacy : null;
     }
 
-    public static ResourceLocation modernBiome(BiomeGenBase biome) {
+    public static Identifier modernBiome(BiomeGenBase biome) {
         if (biome == null) return null;
         if (biome.mcc$isModBiome()) return biome.mcc$modernId();
         String v = VANILLA.get(biome.biomeID);
-        return v == null ? null : ResourceLocation.withDefaultNamespace(v);
+        return v == null ? null : Identifier.withDefaultNamespace(v);
     }
 
     /** Matches the same exact biome ids and optional common-family tags used by spawn data generation. */
     public static boolean matchesBiome(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome,Iterable<String> ids) {
         for(String value:ids){
-            ResourceLocation id=ResourceLocation.parse(value);
+            Identifier id=Identifier.parse(value);
             if(biome.is(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,id)))return true;
             String common=id.getNamespace().equals("minecraft")?COMMON_TAGS.get(id.getPath()):null;
-            if(common!=null&&biome.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,ResourceLocation.parse(common))))return true;
+            if(common!=null&&biome.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,Identifier.parse(common))))return true;
         }
         return false;
     }
@@ -218,7 +218,7 @@ public final class LegacyEntitySpawns {
         Set<String> seen = new LinkedHashSet<>();
         for (String b : biomes) {
             if (seen.add(b)) values.add(b);
-            ResourceLocation rl = ResourceLocation.parse(b);
+            Identifier rl = Identifier.parse(b);
             String common = rl.getNamespace().equals("minecraft") ? COMMON_TAGS.get(rl.getPath()) : null;
             if (common != null && seen.add("#" + common)) {
                 JsonObject opt = new JsonObject();
@@ -266,7 +266,7 @@ public final class LegacyEntitySpawns {
     }
 
     /** {@link #presentWeight(int, boolean, boolean, boolean)} for a mob a mod put on a biome's list while the world runs. */
-    static int presentWeight(Class<?> cls, int weight, EnumCreatureType type, ResourceLocation biome) {
+    static int presentWeight(Class<?> cls, int weight, EnumCreatureType type, Identifier biome) {
         return presentWeight(weight, type == EnumCreatureType.monster && LegacyHosts.info(cls) != null, biome == null || overworld(biome.toString()), oldWeights(cls));
     }
 
@@ -276,7 +276,7 @@ public final class LegacyEntitySpawns {
 
     public static void contribute(Map<String, Supplier<byte[]>> out) {
         fortressSpawns(out);
-        Set<ResourceLocation> generated = new java.util.HashSet<>();
+        Set<Identifier> generated = new java.util.HashSet<>();
         for (BiomeGenBase b : LegacyBiomes.allModBiomes()) generated.add(b.mcc$modernId());
         int n = 0;
         List<EntityRegistry.Spawn> spawns = new ArrayList<>(EntityRegistry.mcc$spawns());
@@ -287,7 +287,7 @@ public final class LegacyEntitySpawns {
             if (info == null || s.weight() <= 0) continue;
             Set<String> biomes = new LinkedHashSet<>();
             for (BiomeGenBase b : s.biomes()) {
-                ResourceLocation id = modernBiome(b);
+                Identifier id = modernBiome(b);
                 if (id != null && (id.getNamespace().equals("minecraft") || generated.contains(id))) biomes.add(id.toString());
             }
             if (biomes.isEmpty()) continue;
@@ -341,7 +341,7 @@ public final class LegacyEntitySpawns {
             Set<String> families = new LinkedHashSet<>();
             for (BiomeGenBase biome : e.getValue()) {
                 biomes.addAll(answering.get(biome));
-                ResourceLocation own = modernBiome(biome);
+                Identifier own = modernBiome(biome);
                 String family = own == null ? null : COMMON_TAGS.get(own.getPath());
                 if (family != null) families.add(family);
             }
@@ -397,14 +397,14 @@ public final class LegacyEntitySpawns {
      * a monster, and one that also has an {@code addSpawn} entry keeps that entry's category.
      */
     private static List<EntityRegistry.Spawn> vanillaListAdditions(List<EntityRegistry.Spawn> registered) {
-        record Key(Class<?> cls, ResourceLocation biome) {}
+        record Key(Class<?> cls, Identifier biome) {}
         record Found(EnumCreatureType type, BiomeGenBase biome, int weight, int min, int max) {}
         Map<Key, Found> found = new LinkedHashMap<>();
         // monster first: it wins when both lists name the mob
         EnumCreatureType[] types = EnumCreatureType.values();
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
             if (biome == null || biome.mcc$isModBiome()) continue;
-            ResourceLocation modern = modernBiome(biome);
+            Identifier modern = modernBiome(biome);
             if (modern == null) continue;
             for (EnumCreatureType type : types) {
                 try {

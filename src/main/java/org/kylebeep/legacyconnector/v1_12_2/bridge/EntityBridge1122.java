@@ -188,7 +188,7 @@ public final class EntityBridge1122 {
         if (modern instanceof net.minecraft.world.entity.LightningBolt bolt) return new legacyconnector.v1_12_2.net.minecraft.entity.effect.EntityLightningBolt(bolt);
         // its 1.12.2 class has no constructor with only a world
         if (modern instanceof net.minecraft.world.entity.projectile.FishingHook hook) return new legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityFishHook(hook);
-        if (modern instanceof net.minecraft.world.entity.boss.EnderDragonPart part && wrap(part.parentMob) instanceof legacyconnector.v1_12_2.net.minecraft.entity.boss.EntityDragon dragon) {
+        if (modern instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragonPart part && wrap(part.parentMob) instanceof legacyconnector.v1_12_2.net.minecraft.entity.boss.EntityDragon dragon) {
             var known = dragon.mcc$part(part);
             if (known != null) return known;
         }
@@ -236,16 +236,16 @@ public final class EntityBridge1122 {
         if (modern instanceof net.minecraft.world.entity.animal.Animal a) return enemy ? new HostileAnimalView(a) : new AnimalView(a);
         if (modern instanceof net.minecraft.world.entity.AgeableMob a) return new AgeableView(a);
         if (enemy && modern instanceof net.minecraft.world.entity.PathfinderMob m) return new MonsterView(m);
-        if (modern instanceof net.minecraft.world.entity.animal.WaterAnimal w) return new WaterMobView(w);
-        if (modern instanceof net.minecraft.world.entity.animal.AbstractGolem g) return new GolemView(g);
+        if (modern instanceof net.minecraft.world.entity.animal.fish.WaterAnimal w) return new WaterMobView(w);
+        if (modern instanceof net.minecraft.world.entity.animal.golem.AbstractGolem g) return new GolemView(g);
         if (modern instanceof net.minecraft.world.entity.PathfinderMob m) return new CreatureView(m);
         if (modern instanceof net.minecraft.world.entity.ambient.AmbientCreature a) return new AmbientView(a);
         if (modern instanceof net.minecraft.world.entity.FlyingMob f) return enemy ? new HostileFlyingView(f) : new FlyingView(f);
         if (modern instanceof net.minecraft.world.entity.Mob m) return enemy ? new HostileLivingView(m) : new LivingView(m);
         if (modern instanceof LivingEntity l) return new LivingBaseView(l);
-        if (modern instanceof net.minecraft.world.entity.projectile.AbstractArrow a) return new ArrowView(a);
+        if (modern instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow a) return new ArrowView(a);
         if (modern instanceof net.minecraft.world.entity.projectile.ThrowableProjectile t) return new ThrowableView(t);
-        if (modern instanceof net.minecraft.world.entity.projectile.AbstractHurtingProjectile f) return new FireballView(f);
+        if (modern instanceof net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile f) return new FireballView(f);
         return new View(modern);
     }
 
@@ -509,13 +509,13 @@ public final class EntityBridge1122 {
     }
 
     public static final class GolemView extends legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityGolem {
-        GolemView(net.minecraft.world.entity.animal.AbstractGolem modern) {
+        GolemView(net.minecraft.world.entity.animal.golem.AbstractGolem modern) {
             super(modern);
         }
     }
 
     public static final class WaterMobView extends legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityWaterMob {
-        WaterMobView(net.minecraft.world.entity.animal.WaterAnimal modern) {
+        WaterMobView(net.minecraft.world.entity.animal.fish.WaterAnimal modern) {
             super(modern);
         }
     }
@@ -533,18 +533,18 @@ public final class EntityBridge1122 {
     }
 
     public static final class ArrowView extends legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityArrow {
-        ArrowView(net.minecraft.world.entity.projectile.AbstractArrow modern) {
+        ArrowView(net.minecraft.world.entity.projectile.arrow.AbstractArrow modern) {
             super(modern);
         }
 
         @Override
         protected legacyconnector.v1_12_2.net.minecraft.item.ItemStack getArrowStack() {
-            return Stacks1122.fromModern(((net.minecraft.world.entity.projectile.AbstractArrow) mcc$entity).getPickupItemStackOrigin());
+            return Stacks1122.fromModern(((net.minecraft.world.entity.projectile.arrow.AbstractArrow) mcc$entity).getPickupItemStackOrigin());
         }
     }
 
     public static final class FireballView extends legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityFireball {
-        FireballView(net.minecraft.world.entity.projectile.AbstractHurtingProjectile modern) {
+        FireballView(net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile modern) {
             super(modern);
         }
 

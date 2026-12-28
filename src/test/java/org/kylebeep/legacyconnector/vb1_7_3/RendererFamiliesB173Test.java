@@ -44,7 +44,7 @@ class RendererFamiliesB173Test {
     }
     private static RenderContext.Capture draw(LivingEntity mob){
         var capture=RenderContext.beginCapture();
-        try(var scope=RendererContextB173.open(path->net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fixture",path.substring(1)),(draw,texture)->{RenderContext.bindTexture(texture);org.kylebeep.legacyconnector.vb1_7_3.client.ModelPartsB173.draw(draw);})){
+        try(var scope=RendererContextB173.open(path->net.minecraft.resources.Identifier.fromNamespaceAndPath("fixture",path.substring(1)),(draw,texture)->{RenderContext.bindTexture(texture);org.kylebeep.legacyconnector.vb1_7_3.client.ModelPartsB173.draw(draw);})){
             RenderersB173.familyRenderer(RenderersB173.family(mob.getClass())).render(mob,0,0,0,0,.5F);return capture;
         }finally{RenderContext.endCapture();}
     }

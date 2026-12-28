@@ -36,7 +36,7 @@ public final class SmallMembers1152 {
 
     /** {@code SquidEntity.func_223365_b}: squids spawned above y 45 and below the sea level. */
     public static boolean squidSpawns(net.minecraft.world.entity.EntityType<?> type, net.minecraft.world.level.LevelAccessor level,
-            net.minecraft.world.entity.MobSpawnType reason, net.minecraft.core.BlockPos pos, java.util.Random random) {
+            net.minecraft.world.entity.EntitySpawnReason reason, net.minecraft.core.BlockPos pos, java.util.Random random) {
         return pos.getY() > 45 && pos.getY() < level.getSeaLevel();
     }
 

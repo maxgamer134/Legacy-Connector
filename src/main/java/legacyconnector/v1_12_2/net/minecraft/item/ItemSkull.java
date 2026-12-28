@@ -66,7 +66,7 @@ public class ItemSkull extends Item {
 
     /** A profile known by its name only: 1.12.2's had no id, today's may not lack one. */
     private static com.mojang.authlib.GameProfile mcc$named(String name) {
-        return new com.mojang.authlib.GameProfile(net.minecraft.Util.NIL_UUID, name);
+        return new com.mojang.authlib.GameProfile(net.minecraft.util.Util.NIL_UUID, name);
     }
 
     @Override

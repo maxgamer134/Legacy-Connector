@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.AreaEffectCloud;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
@@ -45,7 +45,7 @@ class NoPotion1201Test {
 
     @Test
     void theRegistryInItsOldType() {
-        assertSame(none, RoundCompat.defaulted(BuiltInRegistries.POTION).get(ResourceLocation.parse("lctest:none")));
+        assertSame(none, RoundCompat.defaulted(BuiltInRegistries.POTION).get(Identifier.parse("lctest:none")));
     }
 
     @Test
@@ -58,7 +58,7 @@ class NoPotion1201Test {
         assertSame(none, GapCompat.cloudGetPotion(cloud));
         contents.set(cloud, new PotionContents(Potions.HEALING));
         assertSame(Potions.HEALING.value(), GapCompat.cloudGetPotion(cloud));
-        var pickup = net.minecraft.world.entity.projectile.AbstractArrow.class.getDeclaredField("pickupItemStack");
+        var pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.class.getDeclaredField("pickupItemStack");
         pickup.setAccessible(true);
         pickup.set(arrow, new ItemStack(Items.ARROW));
         assertSame(none, EntityAi1165.arrowPotion(arrow));

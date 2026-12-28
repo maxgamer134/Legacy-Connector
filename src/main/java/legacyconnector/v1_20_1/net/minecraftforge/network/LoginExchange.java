@@ -14,7 +14,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.ConfigurationTask;
 import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
@@ -31,10 +31,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public final class LoginExchange {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector");
-    public static final CustomPacketPayload.Type<Wrapped> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "login_wrapper"));
+    public static final CustomPacketPayload.Type<Wrapped> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("legacyconnector", "login_wrapper"));
     static final ConfigurationTask.Type TASK = new ConfigurationTask.Type("legacyconnector:legacy_login_payloads");
     /** Forge's own handshake channel; a message with discriminator 99 on it is the client's {@code C2SAcknowledge}. */
-    static final ResourceLocation FML_HANDSHAKE = ResourceLocation.fromNamespaceAndPath("fml", "handshake");
+    static final Identifier FML_HANDSHAKE = Identifier.fromNamespaceAndPath("fml", "handshake");
     static final int C2S_ACKNOWLEDGE = 99;
     /**
      * How long the server waits for the answers, in server ticks: Forge's handshake had no limit of its own; the login listener's tick ended the whole
@@ -83,7 +83,7 @@ public final class LoginExchange {
     }
 
     /** One payload a channel sends while a client connects; {@code encode} gets the payload's index first (the {@code loginIndex} setter runs there). */
-    public record Outgoing(ResourceLocation channel, String context, boolean needsResponse, IntFunction<byte[]> encode) {}
+    public record Outgoing(Identifier channel, String context, boolean needsResponse, IntFunction<byte[]> encode) {}
 
     /** A channel with login payloads, asked in channel creation order (Forge asked its network instances in registration order). */
     public interface Source {
@@ -98,7 +98,7 @@ public final class LoginExchange {
     }
 
     private static final List<Source> SOURCES = new ArrayList<>();
-    private static final Map<ResourceLocation, Receiver> RECEIVERS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Receiver> RECEIVERS = new ConcurrentHashMap<>();
     private static final Map<Connection, Exchange> EXCHANGES = Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static volatile boolean registered;
 
@@ -112,19 +112,19 @@ public final class LoginExchange {
     }
 
     /** The channel that handles wrapped payloads of {@code name}; the first one of a name (the one NeoForge registers) keeps it. */
-    public static void receiver(ResourceLocation name, Receiver receiver) {
+    public static void receiver(Identifier name, Receiver receiver) {
         RECEIVERS.putIfAbsent(name, receiver);
     }
 
     /** One wrapped payload: Forge's {@code fml:loginwrapper} (the index was the query's transaction id). */
-    public record Wrapped(int index, ResourceLocation channel, byte[] data) implements CustomPacketPayload {
+    public record Wrapped(int index, Identifier channel, byte[] data) implements CustomPacketPayload {
         static final StreamCodec<FriendlyByteBuf, Wrapped> CODEC = StreamCodec.of((buf, w) -> {
             buf.writeVarInt(w.index);
             buf.writeResourceLocation(w.channel);
             buf.writeBytes(w.data);
         }, buf -> {
             int index = buf.readVarInt();
-            ResourceLocation channel = buf.readResourceLocation();
+            Identifier channel = buf.readResourceLocation();
             byte[] data = new byte[buf.readableBytes()];
             buf.readBytes(data);
             return new Wrapped(index, channel, data);
@@ -161,7 +161,7 @@ public final class LoginExchange {
     }
 
     /** The payloads of one connection in Forge's order, each with its index. */
-    static List<Wrapped> collect(boolean isLocal, java.util.function.Predicate<ResourceLocation> clientHas, Set<Integer> awaited) {
+    static List<Wrapped> collect(boolean isLocal, java.util.function.Predicate<Identifier> clientHas, Set<Integer> awaited) {
         List<Source> sources;
         synchronized (SOURCES) {
             sources = new ArrayList<>(SOURCES);
@@ -212,13 +212,13 @@ public final class LoginExchange {
     }
 
     /** Sends {@code buffer} on {@code channel} as the answer to the login payload {@code index} (Forge replied under the same transaction id). */
-    public static void reply(IPayloadContext context, int index, ResourceLocation channel, FriendlyByteBuf buffer) {
+    public static void reply(IPayloadContext context, int index, Identifier channel, FriendlyByteBuf buffer) {
         byte[] data = new byte[buffer.readableBytes()];
         buffer.getBytes(buffer.readerIndex(), data);
         reply(context, index, channel, data);
     }
 
-    public static void reply(IPayloadContext context, int index, ResourceLocation channel, byte[] data) {
+    public static void reply(IPayloadContext context, int index, Identifier channel, byte[] data) {
         context.reply(new Wrapped(index, channel, data));
     }
 
@@ -294,7 +294,7 @@ public final class LoginExchange {
      * Sends one connection's payloads and waits for the answers: {@code finish} runs once every awaited index is acknowledged (at once when none is);
      * when {@code timeout} runs the check after the wait and an answer is still missing, {@code disconnect} gets the reason instead.
      */
-    static Exchange begin(Connection connection, boolean isLocal, java.util.function.Predicate<ResourceLocation> clientHas,
+    static Exchange begin(Connection connection, boolean isLocal, java.util.function.Predicate<Identifier> clientHas,
             java.util.function.Consumer<CustomPacketPayload> sender, Runnable finish, java.util.concurrent.Executor timeout,
             java.util.function.Consumer<net.minecraft.network.chat.Component> disconnect) {
         Exchange exchange = new Exchange(connection, finish, disconnect);

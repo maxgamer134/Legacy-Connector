@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -129,11 +129,11 @@ public final class Leftovers1144 {
 
     /** {@code new EnterBlockTrigger.TriggerInstance(block, properties)}: the wanted state as a map of property to value. */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static net.minecraft.advancements.critereon.EnterBlockTrigger.TriggerInstance newEnterBlock(net.minecraft.world.level.block.Block block,
+    public static net.minecraft.advancements.criterion.EnterBlockTrigger.TriggerInstance newEnterBlock(net.minecraft.world.level.block.Block block,
             java.util.Map properties) {
-        net.minecraft.advancements.critereon.StatePropertiesPredicate state = null;
+        net.minecraft.advancements.criterion.StatePropertiesPredicate state = null;
         if (properties != null && !properties.isEmpty()) {
-            var builder = net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties();
+            var builder = net.minecraft.advancements.criterion.StatePropertiesPredicate.Builder.properties();
             for (Object o : properties.entrySet()) {
                 java.util.Map.Entry<?, ?> e = (java.util.Map.Entry<?, ?>) o;
                 net.minecraft.world.level.block.state.properties.Property property = (net.minecraft.world.level.block.state.properties.Property) e.getKey();

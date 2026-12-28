@@ -2,7 +2,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.client.textures;
 
 import com.google.gson.JsonObject;
 import java.io.IOException;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.GsonHelper;
@@ -32,19 +32,19 @@ public final class ForgeTextureMetadata {
 
     /** Layer: the loader name the texture's {@code forge} section gives, registered or not; null when it names none. */
     @Nullable
-    public static ResourceLocation mcc$loaderName(@Nullable Resource resource) throws IOException {
+    public static Identifier mcc$loaderName(@Nullable Resource resource) throws IOException {
         return resource == null ? null : resource.metadata().getSection(NAME).orElse(null);
     }
 
-    private static final MetadataSectionSerializer<ResourceLocation> NAME = new MetadataSectionSerializer<>() {
+    private static final MetadataSectionSerializer<Identifier> NAME = new MetadataSectionSerializer<>() {
         @Override
         public String getMetadataSectionName() {
             return "forge";
         }
 
         @Override
-        public ResourceLocation fromJson(JsonObject json) {
-            return json.has("loader") ? ResourceLocation.tryParse(GsonHelper.getAsString(json, "loader")) : null;
+        public Identifier fromJson(JsonObject json) {
+            return json.has("loader") ? Identifier.tryParse(GsonHelper.getAsString(json, "loader")) : null;
         }
     };
 
@@ -61,7 +61,7 @@ public final class ForgeTextureMetadata {
         @Override
         public ForgeTextureMetadata fromJson(JsonObject json) {
             if (!json.has("loader")) return EMPTY;
-            ResourceLocation id = ResourceLocation.tryParse(GsonHelper.getAsString(json, "loader"));
+            Identifier id = Identifier.tryParse(GsonHelper.getAsString(json, "loader"));
             ITextureAtlasSpriteLoader found = id == null ? null : TextureAtlasSpriteLoaderManager.get(id);
             return found == null ? EMPTY : new ForgeTextureMetadata(found);
         }

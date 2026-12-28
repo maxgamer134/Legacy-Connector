@@ -235,8 +235,8 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
         }
     }
 
-    private net.minecraft.world.entity.npc.Villager villager() {
-        return mcc$entity instanceof net.minecraft.world.entity.npc.Villager v ? v : null;
+    private net.minecraft.world.entity.npc.villager.Villager villager() {
+        return mcc$entity instanceof net.minecraft.world.entity.npc.villager.Villager v ? v : null;
     }
 
     /**

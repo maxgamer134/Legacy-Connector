@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -18,10 +18,10 @@ import org.junit.jupiter.api.Test;
 class CraftingHelperFlush1201Test {
     @Test
     void theFlushSkipsIdsTheRegistryAlreadyHolds() {
-        ResourceLocation early = ResourceLocation.fromNamespaceAndPath("mod", "early");
-        ResourceLocation twice = ResourceLocation.fromNamespaceAndPath("mod", "twice");
-        Map<ResourceLocation, String> pending = new HashMap<>(Map.of(early, "a", twice, "b"));
-        List<ResourceLocation> flushed = new ArrayList<>();
+        Identifier early = Identifier.fromNamespaceAndPath("mod", "early");
+        Identifier twice = Identifier.fromNamespaceAndPath("mod", "twice");
+        Map<Identifier, String> pending = new HashMap<>(Map.of(early, "a", twice, "b"));
+        List<Identifier> flushed = new ArrayList<>();
         CraftingHelper.flush(pending, Set.of(twice)::contains, (key, value) -> flushed.add(key));
         assertEquals(List.of(early), flushed);
         assertTrue(pending.isEmpty());

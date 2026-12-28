@@ -7,16 +7,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.SequencedMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.HttpTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.SkinManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Client-side 1.20.1 members that 1.21.1 reshaped, ATM 9 gap round 8 (rows in {@code mc-calls.tsv}); apart from the common helpers so a server never loads them. */
 public final class Round8ClientCompat {
@@ -31,7 +31,7 @@ public final class Round8ClientCompat {
     /** {@code PanoramaRenderer.render(partialTick, alpha)}: the size and the graphics context come from the window now. */
     public static void panoramaRender(PanoramaRenderer renderer, float partialTick, float alpha) {
         Minecraft mc = Minecraft.getInstance();
-        GuiGraphics g = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        GuiGraphicsExtractor g = new GuiGraphicsExtractor(mc, mc.renderBuffers().bufferSource());
         renderer.render(g, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), alpha, partialTick);
         g.flush();
     }
@@ -45,7 +45,7 @@ public final class Round8ClientCompat {
     public static net.minecraft.client.renderer.entity.layers.SkeletonClothingLayer strayClothingLayer(net.minecraft.client.renderer.entity.RenderLayerParent parent,
             net.minecraft.client.model.geom.EntityModelSet models) {
         return new net.minecraft.client.renderer.entity.layers.SkeletonClothingLayer(parent, models,
-                net.minecraft.client.model.geom.ModelLayers.STRAY_OUTER_LAYER, ResourceLocation.withDefaultNamespace("textures/entity/skeleton/stray_overlay.png"));
+                net.minecraft.client.model.geom.ModelLayers.STRAY_OUTER_LAYER, Identifier.withDefaultNamespace("textures/entity/skeleton/stray_overlay.png"));
     }
 
     public static RenderBuffers newRenderBuffers() {
@@ -71,11 +71,11 @@ public final class Round8ClientCompat {
      * {@code SkinManager.registerTexture(texture, type)}: registers a downloading texture under the hash of the url and answers its location at once (the old
      * synchronous contract); 1.21.1 only offers the asynchronous, cached profile lookup.
      */
-    public static ResourceLocation registerTexture(SkinManager manager, MinecraftProfileTexture texture, MinecraftProfileTexture.Type type) {
+    public static Identifier registerTexture(SkinManager manager, MinecraftProfileTexture texture, MinecraftProfileTexture.Type type) {
         Minecraft mc = Minecraft.getInstance();
         String hash = texture.getHash();
         String folder = type.name().toLowerCase(java.util.Locale.ROOT) + "s";
-        ResourceLocation id = ResourceLocation.withDefaultNamespace(folder + "/" + hash);
+        Identifier id = Identifier.withDefaultNamespace(folder + "/" + hash);
         if (mc.getTextureManager().getTexture(id, null) == null) {
             File file = new File(new File(new File(mc.gameDirectory, "assets"), "skins"), (hash.length() > 2 ? hash.substring(0, 2) : "xx") + File.separator + hash);
             mc.getTextureManager().register(id, new HttpTexture(file, texture.getUrl(), DefaultPlayerSkin.getDefaultTexture(),

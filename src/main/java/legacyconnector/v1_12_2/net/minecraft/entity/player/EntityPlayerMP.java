@@ -65,7 +65,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
     public void openGuiHorseInventory(legacyconnector.v1_12_2.net.minecraft.entity.passive.AbstractHorse horse,
             legacyconnector.v1_12_2.net.minecraft.inventory.IInventory inventoryIn) {
         var p = mcc$serverPlayer();
-        if (p != null && horse != null && horse.mcc$modern() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h) p.openHorseInventory(h, h.getInventory());
+        if (p != null && horse != null && horse.mcc$modern() instanceof net.minecraft.world.entity.animal.equine.AbstractHorse h) p.openHorseInventory(h, h.getInventory());
         else if (p != null && horse != null && inventoryIn != null) org.kylebeep.legacyconnector.v1_12_2.gui.HorseWindow1122.open(p, this, horse, inventoryIn);
     }
 
@@ -88,7 +88,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
 
     /** What the clock time is ahead of the timer the game measures a player's last action with. */
     private static long mcc$clockOffset() {
-        return System.currentTimeMillis() - net.minecraft.Util.getMillis();
+        return System.currentTimeMillis() - net.minecraft.util.Util.getMillis();
     }
 
     /** Phantom: {@link #getLastActiveTime}. */

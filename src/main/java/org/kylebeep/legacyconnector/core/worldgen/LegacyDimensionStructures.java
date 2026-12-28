@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.core.worldgen;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelAccessor;
 
@@ -41,7 +41,7 @@ public final class LegacyDimensionStructures {
         /** The file of {@link #rest} while a building is made. */
         LegacyStructureFiles.Run paused;
 
-        Scope(WorldGenRegion region, Scope outer, LegacyGeneratorStructures.Observation before, ResourceLocation rest) {
+        Scope(WorldGenRegion region, Scope outer, LegacyGeneratorStructures.Observation before, Identifier rest) {
             this.region = region;
             this.outer = outer;
             this.before = before;
@@ -56,7 +56,7 @@ public final class LegacyDimensionStructures {
      */
     public static Scope begin(LevelAccessor level, Object generator) {
         if (!(level instanceof WorldGenRegion region) || RegionChunks.inPreview() || !LegacyGeneratorStructures.enabled()) return null;
-        ResourceLocation rest = generator == null ? null : LegacyGeneratorStructures.recordedAs(LegacyGenerators.idOf(generator));
+        Identifier rest = generator == null ? null : LegacyGeneratorStructures.recordedAs(LegacyGenerators.idOf(generator));
         Scope s = new Scope(region, SCOPE.get(), LegacyGeneratorStructures.observed(), rest);
         SCOPE.set(s);
         LegacyGeneratorStructures.observe(s.rest);
@@ -81,7 +81,7 @@ public final class LegacyDimensionStructures {
         Scope s = SCOPE.get();
         if (s == null) return;
         if (s.calls.isEmpty()) {
-            ResourceLocation id = LegacyStructureClasses.idOf(builder.getClass());
+            Identifier id = LegacyStructureClasses.idOf(builder.getClass());
             if (id == null) return;
             start(s, id);
         }
@@ -108,7 +108,7 @@ public final class LegacyDimensionStructures {
         Scope s = SCOPE.get();
         if (s == null) return;
         if (s.calls.isEmpty()) {
-            ResourceLocation id = null;
+            Identifier id = null;
             for (Object piece : pieces) if (piece != null && (id = LegacyStructureClasses.idOf(piece.getClass())) != null) break;
             if (id == null) return;
             start(s, id);
@@ -117,7 +117,7 @@ public final class LegacyDimensionStructures {
         s.calls.add(start);
     }
 
-    private static void start(Scope s, ResourceLocation id) {
+    private static void start(Scope s, Identifier id) {
         var o = new LegacyGeneratorStructures.Observation(s.region, id, null);
         o.subChecked = true; // its class is known
         s.building = o;

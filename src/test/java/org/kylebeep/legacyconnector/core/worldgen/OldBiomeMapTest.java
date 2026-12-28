@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
@@ -56,7 +56,7 @@ class OldBiomeMapTest {
     };
 
     private static ResourceKey<Biome> key(String name) {
-        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("test", name));
+        return ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("test", name));
     }
 
     private static Climate.TargetPoint climate(float temperature, float continentalness, float erosion) {

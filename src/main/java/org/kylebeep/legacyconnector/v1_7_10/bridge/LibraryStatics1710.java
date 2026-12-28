@@ -7,7 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraftforge.fluids.Fluid;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.StaticFields;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,7 +31,7 @@ public final class LibraryStatics1710 {
      * Fills the fields of the library classes: class name to (field name to native id). Runs before the add-ons' preInit, after the native
      * registries are complete.
      */
-    public static Result fill(ClassLoader loader, Map<String, Map<String, ResourceLocation>> table) {
+    public static Result fill(ClassLoader loader, Map<String, Map<String, Identifier>> table) {
         int filled = 0, kept = 0, missing = 0;
         for (var cls : table.entrySet()) {
             Class<?> owner;
@@ -70,7 +70,7 @@ public final class LibraryStatics1710 {
     }
 
     /** The legacy view of the native object of {@code id} that a field of {@code type} can hold, or null. */
-    public static Object view(Class<?> type, ResourceLocation id) {
+    public static Object view(Class<?> type, Identifier id) {
         if (Fluid.class.isAssignableFrom(type)) {
             var fluid = BuiltInRegistries.FLUID.getOptional(id).orElse(null);
             return fluid == null ? null : FluidBridge.legacyFor(fluid);

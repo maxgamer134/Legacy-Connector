@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +20,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.LevelAccessor;
@@ -77,10 +77,10 @@ public final class LegacyStructureFiles {
         Object start;
     }
 
-    private record Start(ResourceLocation id, Object key) {}
+    private record Start(Identifier id, Object key) {}
 
     private static final ThreadLocal<Run> RUN = new ThreadLocal<>();
-    private static final Map<ResourceLocation, Best> BEST = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Best> BEST = new ConcurrentHashMap<>();
     /** Files to write, each with its newest content. */
     private static final Map<Path, CompoundTag> WAITING = new ConcurrentHashMap<>();
     private static final Map<Start, Map<BlockPos, Placed>> STARTED = new LinkedHashMap<>(16, 0.75F, true) {
@@ -102,7 +102,7 @@ public final class LegacyStructureFiles {
     }
 
     /** Notes what this thread builds in {@code level} until {@link #end}; null when nothing is to be noted. {@code id}: the structure, if known by now. */
-    static Run begin(LevelAccessor level, ResourceLocation id) {
+    static Run begin(LevelAccessor level, Identifier id) {
         if (!LegacyConfig.structureFiles() || RegionChunks.inPreview()) return null;
         if (id != null) {
             Best best = BEST.get(id);
@@ -145,9 +145,9 @@ public final class LegacyStructureFiles {
     }
 
     /** Whether structure {@code id} has a file in this world, or one its mod brings. */
-    static boolean present(MinecraftServer server, ResourceLocation id) {
+    static boolean present(MinecraftServer server, Identifier id) {
         Path own = file(server.getWorldPath(LevelResource.DATAPACK_DIR), id);
-        if (!Files.isRegularFile(own)) for (ResourceLocation before : LegacyStructureNames.former(id)) {
+        if (!Files.isRegularFile(own)) for (Identifier before : LegacyStructureNames.former(id)) {
             // the file made under the name an older build gave
             Path old = file(server.getWorldPath(LevelResource.DATAPACK_DIR), before);
             if (!Files.isRegularFile(old)) continue;
@@ -199,7 +199,7 @@ public final class LegacyStructureFiles {
     }
 
     /** Writes the file of structure {@code id} if this build is the largest yet. {@code start}: the same for every chunk of one structure. Never throws. */
-    static void keep(Run run, ResourceLocation id, Object start) {
+    static void keep(Run run, Identifier id, Object start) {
         if (run == null || id == null || run.undone || run.blocks.isEmpty() || run.blocks.size() > MOST) return;
         try {
             MinecraftServer server = run.level.getServer();
@@ -224,11 +224,11 @@ public final class LegacyStructureFiles {
         }
     }
 
-    static Path file(Path packs, ResourceLocation id) {
+    static Path file(Path packs, Identifier id) {
         return packs.resolve(PACK).resolve("data").resolve(id.getNamespace()).resolve("structure").resolve(id.getPath() + ".nbt");
     }
 
-    private static boolean ofTheMod(MinecraftServer server, ResourceLocation id) {
+    private static boolean ofTheMod(MinecraftServer server, Identifier id) {
         return server.getResourceManager().getResource(id.withPath(p -> "structure/" + p + ".nbt")).filter(r -> !r.sourcePackId().equals("file/" + PACK)).isPresent();
     }
 
@@ -253,7 +253,7 @@ public final class LegacyStructureFiles {
     }
 
     /** Joins the chunks of one structure; the file's content when it is the largest build so far, else null. */
-    static CompoundTag add(ResourceLocation id, Object start, Map<BlockPos, Placed> blocks, Path file) {
+    static CompoundTag add(Identifier id, Object start, Map<BlockPos, Placed> blocks, Path file) {
         synchronized (STARTED) {
             Best best = BEST.computeIfAbsent(id, k -> {
                 Best b = new Best();

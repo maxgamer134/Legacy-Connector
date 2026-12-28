@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootSerializer;
 
@@ -12,15 +12,15 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootSerializer;
  * function's name and class. {@code LootItemFunctions.register(serializer)} registers a 1.21.1 function type over it ({@link Loot1152}).
  */
 public abstract class LegacyFunctionSerializer1152<T extends LootItemFunction> implements LegacyLootSerializer<T> {
-    private final ResourceLocation name;
+    private final Identifier name;
     private final Class<T> clazz;
 
-    protected LegacyFunctionSerializer1152(ResourceLocation name, Class<T> clazz) {
+    protected LegacyFunctionSerializer1152(Identifier name, Class<T> clazz) {
         this.name = name;
         this.clazz = clazz;
     }
 
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return name;
     }
 

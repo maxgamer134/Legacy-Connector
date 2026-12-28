@@ -17,7 +17,7 @@ import legacyconnector.v1_7_10.net.minecraft.entity.EntityList;
 import legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.AttributeModifier;
 import legacyconnector.v1_7_10.net.minecraft.potion.Potion;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -141,8 +141,8 @@ class CoremodAuditSites1710Test {
         install(CoremodSitesMobs.ENTITY_TABLES, "entityTables", MethodType.methodType(void.class, EntityList.class));
         try {
             CoremodSitesMobs.afterPostInit();
-            List<ResourceLocation> eggs = LegacySpawnEggs.ids();
-            assertTrue(eggs.contains(ResourceLocation.fromNamespaceAndPath("legacyconnector", "giant_spawn_egg")), eggs.toString());
+            List<Identifier> eggs = LegacySpawnEggs.ids();
+            assertTrue(eggs.contains(Identifier.fromNamespaceAndPath("legacyconnector", "giant_spawn_egg")), eggs.toString());
             assertFalse(eggs.stream().anyMatch(id -> id.getPath().equals("iron_golem_spawn_egg")), eggs.toString());
             assertTrue(EntityList.entityEggs.containsKey(53));
             int before = eggs.size();

@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.kylebeep.legacyconnector.v1_17_1.world.structure.ConfiguredStructureFeature1171;
@@ -31,7 +31,7 @@ public final class FabricBiomes1165 {
     private FabricBiomes1165() {}
 
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Fabric");
-    private static final Set<ResourceLocation> UNKNOWN = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> UNKNOWN = ConcurrentHashMap.newKeySet();
 
     /** {@code BiomeModifications.addFeature(selector, step, configuredFeatureKey)}. */
     public static void addFeature(Predicate<BiomeSelectionContext> selector, GenerationStep.Decoration step, ResourceKey<?> key) {
@@ -66,7 +66,7 @@ public final class FabricBiomes1165 {
     }
 
     /** The biome whose modifiers run on this thread ({@link #add}): since 1.16 a structure lists its biomes, and the context does not name its biome. */
-    private static final ThreadLocal<ResourceLocation> BIOME = new ThreadLocal<>();
+    private static final ThreadLocal<Identifier> BIOME = new ThreadLocal<>();
 
     /** {@code BiomeModification.add(phase, selector, modifier)}, with the biome noted for the structure calls of the modifier. */
     public static BiomeModification add(BiomeModification modification, ModificationPhase phase, Predicate<BiomeSelectionContext> selector,
@@ -103,9 +103,9 @@ public final class FabricBiomes1165 {
     }
 
     private static void structure(Object configured) {
-        ResourceLocation biome = BIOME.get();
+        Identifier biome = BIOME.get();
         if (biome != null) Structures1171.addToBiome(biome, configured);
-        else if (UNKNOWN.add(ResourceLocation.fromNamespaceAndPath("legacyconnector", "structure_outside_modifier"))) {
+        else if (UNKNOWN.add(Identifier.fromNamespaceAndPath("legacyconnector", "structure_outside_modifier"))) {
             LOG.warn("A structure was added to a biome outside a biome modification; it is left out");
         }
     }
@@ -116,10 +116,10 @@ public final class FabricBiomes1165 {
     }
 
     public static boolean removeBuiltInStructure(BiomeModificationContext.GenerationSettingsContext context, ConfiguredStructureFeature1171<?> configured) {
-        return notRemoved(ResourceLocation.fromNamespaceAndPath("legacyconnector", "removed_structure"));
+        return notRemoved(Identifier.fromNamespaceAndPath("legacyconnector", "removed_structure"));
     }
 
-    private static boolean notRemoved(ResourceLocation what) {
+    private static boolean notRemoved(Identifier what) {
         if (UNKNOWN.add(what)) LOG.warn("A biome modification removes a structure from a biome; the layer does not remove it: {}", what);
         return false;
     }

@@ -13,7 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormat
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormatElement;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
@@ -21,12 +21,12 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelProperty;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
@@ -102,7 +102,7 @@ final class CustomRenderTypeModels1122 {
         }
 
         @Override
-        public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data,
+        public List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data,
                 RenderType renderType) {
             // everything is one unculled list
             if (side != null || data == null) return List.of();
@@ -143,7 +143,7 @@ final class CustomRenderTypeModels1122 {
             return ChunkRenderTypeSet.of(RenderType.solid());
         }
 
-        private List<net.minecraft.client.renderer.block.model.BakedQuad> draw(BlockState state, Where where) {
+        private List<net.minecraft.client.resources.model.geometry.BakedQuad> draw(BlockState state, Where where) {
             IBlockState legacyState = StatesBridge1122.toLegacy(state);
             var dispatcher = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getBlockRendererDispatcher();
             if (legacyState == null || dispatcher == null) return List.of();
@@ -162,7 +162,7 @@ final class CustomRenderTypeModels1122 {
         }
     }
 
-    private static List<net.minecraft.client.renderer.block.model.BakedQuad> quads(BufferBuilder buffer) {
+    private static List<net.minecraft.client.resources.model.geometry.BakedQuad> quads(BufferBuilder buffer) {
         VertexFormat format = buffer.getVertexFormat();
         int vertices = buffer.getVertexCount();
         if (format == null || vertices < 4) return List.of();
@@ -171,7 +171,7 @@ final class CustomRenderTypeModels1122 {
         java.nio.IntBuffer ints = bytes.duplicate().order(ByteOrder.nativeOrder()).position(0).limit(bytes.capacity()).asIntBuffer();
         int pos = format.mcc$offsetOf(VertexFormatElement.EnumUsage.POSITION, 0);
         int uv = format.mcc$offsetOf(VertexFormatElement.EnumUsage.UV, 0);
-        List<net.minecraft.client.renderer.block.model.BakedQuad> out = new ArrayList<>(vertices / 4);
+        List<net.minecraft.client.resources.model.geometry.BakedQuad> out = new ArrayList<>(vertices / 4);
         for (int q = 0; q + 3 < vertices; q += 4) {
             int[] data = new int[stride * 4];
             for (int i = 0; i < data.length; i++) data[i] = ints.get(q * stride + i);

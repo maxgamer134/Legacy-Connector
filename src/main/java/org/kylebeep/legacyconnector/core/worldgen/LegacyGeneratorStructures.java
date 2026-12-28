@@ -15,7 +15,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
@@ -71,12 +71,12 @@ public final class LegacyGeneratorStructures {
     private static final double SHARE_MAX = 0.25;
 
     /** Feature id of the generator ({@code <mod>:legacy_worldgen/...}) -> its structure id; assigned once per session (stable ids). */
-    private static final Map<ResourceLocation, ResourceLocation> STRUCTURES = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, Stats> STATS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Identifier> STRUCTURES = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Stats> STATS = new ConcurrentHashMap<>();
     private static final List<Predicate<BlockState>> NATURAL = new CopyOnWriteArrayList<>();
     private static final Map<Block, Boolean> NATURAL_CACHE = new ConcurrentHashMap<>();
     private static final AtomicInteger MARKS = new AtomicInteger();
-    private static final Map<ResourceLocation, AtomicInteger> RECORDED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, AtomicInteger> RECORDED = new ConcurrentHashMap<>();
     private static volatile boolean announced;
 
     private LegacyGeneratorStructures() {}
@@ -102,26 +102,26 @@ public final class LegacyGeneratorStructures {
     // ------------------------------------------------------------------ generated data
 
     /** The structure of a generator's feature id, or null (none: not observable, or registered after the data was built). */
-    static ResourceLocation structureOf(ResourceLocation feature) {
+    static Identifier structureOf(Identifier feature) {
         return feature == null ? null : STRUCTURES.get(feature);
     }
 
     /** Writes structure, structure set and biome tag of every observable generator (from {@link LegacyGenerators#contribute}). */
-    static void contribute(List<ResourceLocation> features, Map<String, Supplier<byte[]>> out) {
+    static void contribute(List<Identifier> features, Map<String, Supplier<byte[]>> out) {
         if (LegacyGeneratorStructure.TYPE == null) return;
         boolean on = LegacyConfig.structuresLocatable();
         List<String> ids = new ArrayList<>();
-        Map<ResourceLocation, String> all = new java.util.LinkedHashMap<>();
+        Map<Identifier, String> all = new java.util.LinkedHashMap<>();
         synchronized (STRUCTURES) {
-            for (ResourceLocation feature : features) {
-                ResourceLocation id = STRUCTURES.computeIfAbsent(feature, LegacyGeneratorStructures::newId);
+            for (Identifier feature : features) {
+                Identifier id = STRUCTURES.computeIfAbsent(feature, LegacyGeneratorStructures::newId);
                 all.put(id, feature.toString());
                 ids.add(id.toString());
             }
         }
         // the structure classes inside the generators, each a structure of its own (LegacyStructureClasses)
         LegacyStructureClasses.contribute(LegacyGeneratorStructures::taken, all::put);
-        Map<ResourceLocation, ResourceLocation> buildings = LegacyStructureNames.buildings(all.keySet(), LegacyGeneratorStructures::ofTheGamesOwn);
+        Map<Identifier, Identifier> buildings = LegacyStructureNames.buildings(all.keySet(), LegacyGeneratorStructures::ofTheGamesOwn);
         all.forEach((id, generator) -> write(id, buildings.get(id), generator, on, out));
         LegacyStructureNames.tags(buildings, LegacyGeneratorStructures::ofTheGamesOwn, out);
         if (on && !ids.isEmpty() && !announced) {
@@ -130,7 +130,7 @@ public final class LegacyGeneratorStructures {
         }
     }
 
-    private static ResourceLocation newId(ResourceLocation feature) {
+    private static Identifier newId(Identifier feature) {
         String ns = feature.getNamespace();
         String base = feature.getPath();
         base = base.substring(base.lastIndexOf('/') + 1);
@@ -143,24 +143,24 @@ public final class LegacyGeneratorStructures {
         String name = base.replaceAll("(_world)?_gen(erator)?$", "").replaceAll("^world_gen(erator)?_", "");
         if (name.startsWith(ns + "_")) name = name.substring(ns.length() + 1);
         if (name.isEmpty() || name.equals(ns) || name.equals("world") || name.equals("gen") || name.equals("generator")) name = "structures";
-        ResourceLocation id = LegacyStructureNames.id(ns, name + suffix, name + suffix, LegacyGeneratorStructures::taken);
+        Identifier id = LegacyStructureNames.id(ns, name + suffix, name + suffix, LegacyGeneratorStructures::taken);
         return id != null ? id : LegacyStructureNames.id("legacyconnector", "generator", "generator", LegacyGeneratorStructures::taken);
     }
 
     /** An id already used by another generator, or by a legacy MapGenStructure made modern (LegacyStructureRegistry). */
-    private static boolean taken(ResourceLocation id) {
+    private static boolean taken(Identifier id) {
         return STRUCTURES.containsValue(id) || ofTheGamesOwn(id);
     }
 
     /** The id of a legacy MapGenStructure made modern: the game starts that one itself. */
-    private static boolean ofTheGamesOwn(ResourceLocation id) {
+    private static boolean ofTheGamesOwn(Identifier id) {
         for (LegacyStructureSource s : LegacyStructureRegistry.sources()) if (id.equals(s.id())) return true;
         return false;
     }
 
-    private static void write(ResourceLocation id, ResourceLocation building, String generator, boolean on, Map<String, Supplier<byte[]>> out) {
+    private static void write(Identifier id, Identifier building, String generator, boolean on, Map<String, Supplier<byte[]>> out) {
         String ns = id.getNamespace(), path = id.getPath();
-        ResourceLocation tag = LegacyStructureNames.biomes(building);
+        Identifier tag = LegacyStructureNames.biomes(building);
 
         JsonObject structure = new JsonObject();
         structure.addProperty("type", "legacyconnector:legacy_generator_structure");
@@ -215,10 +215,10 @@ public final class LegacyGeneratorStructures {
     /** What one run of a legacy generator in one chunk wrote. */
     public static final class Observation {
         final WorldGenRegion region;
-        final ResourceLocation structure;
+        final Identifier structure;
         final Observation outer;
         /** The structure class building (LegacyStructureClasses), looked up at the first made block; null: the generator's own id. */
-        ResourceLocation sub;
+        Identifier sub;
         boolean subChecked;
         int builds;
         int made;
@@ -231,7 +231,7 @@ public final class LegacyGeneratorStructures {
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
 
-        Observation(WorldGenRegion region, ResourceLocation structure, Observation outer) {
+        Observation(WorldGenRegion region, Identifier structure, Observation outer) {
             this.region = region;
             this.structure = structure;
             this.outer = outer;
@@ -277,10 +277,10 @@ public final class LegacyGeneratorStructures {
      * nothing to record (switched off, no structure, not a generation region, a generator judged no structure generator). Pass the
      * result to {@link #end}.
      */
-    public static Observation begin(WorldGenLevel level, ResourceLocation feature) {
+    public static Observation begin(WorldGenLevel level, Identifier feature) {
         Observation outer = OBSERVATION.get();
         if (!(level instanceof WorldGenRegion region) || !enabled()) return null;
-        ResourceLocation id = structureOf(feature);
+        Identifier id = structureOf(feature);
         if (id == null) return null;
         Stats s = STATS.get(id);
         if (s != null && s.off) return null;
@@ -346,8 +346,8 @@ public final class LegacyGeneratorStructures {
     }
 
     /** The structure a generator's own builds are recorded as, or null: it has none, or was judged no structure generator. */
-    static ResourceLocation recordedAs(ResourceLocation feature) {
-        ResourceLocation id = structureOf(feature);
+    static Identifier recordedAs(Identifier feature) {
+        Identifier id = structureOf(feature);
         Stats s = id == null ? null : STATS.get(id);
         return s != null && s.off ? null : id;
     }
@@ -448,7 +448,7 @@ public final class LegacyGeneratorStructures {
         WorldGenRegion region = o.region;
         ServerLevel level = region.getLevel();
         // the structure class that built it, if it has an id, else the generator's own
-        ResourceLocation id = o.sub != null ? o.sub : o.structure;
+        Identifier id = o.sub != null ? o.sub : o.structure;
         boolean here = LegacyStructureRegistry.generatesIn(level, id);
         if (ofTheGamesOwn(id) && !LegacyStructureRegistry.runsOldGenerator(level)) return; // the game keeps that start itself
         // the chunks of one legacy start are joined in one file
@@ -489,7 +489,7 @@ public final class LegacyGeneratorStructures {
         log(id, o);
     }
 
-    private static void log(ResourceLocation id, Observation o) {
+    private static void log(Identifier id, Observation o) {
         int n = MARKS.incrementAndGet();
         int ofIt = RECORDED.computeIfAbsent(id, k -> new AtomicInteger()).incrementAndGet();
         if (n <= 5 || n % 500 == 0 || Integer.bitCount(ofIt) == 1) {
@@ -504,9 +504,9 @@ public final class LegacyGeneratorStructures {
 
     /** Throttled failure log. */
     private static final class FailureLog {
-        private static final Set<ResourceLocation> SEEN = ConcurrentHashMap.newKeySet();
+        private static final Set<Identifier> SEEN = ConcurrentHashMap.newKeySet();
 
-        static void failed(ResourceLocation id, Throwable e) {
+        static void failed(Identifier id, Throwable e) {
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("recording legacy structure " + id, null, e);
             if (SEEN.add(id)) LOG.warn("Recording legacy structure {} failed (logged once): {}", id, e.toString());
         }

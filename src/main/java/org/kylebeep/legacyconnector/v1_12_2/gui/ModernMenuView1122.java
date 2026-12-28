@@ -45,7 +45,7 @@ public interface ModernMenuView1122 {
         ItemStack before = slotId >= 0 && slotId < view.inventorySlots.size() ? view.inventorySlots.get(slotId).getStack().copy() : ItemStack.EMPTY;
         var p = modern(player);
         if (p == null) return before;
-        var type = clickType == null ? net.minecraft.world.inventory.ClickType.PICKUP : clickType.mcc$modern();
+        var type = clickType == null ? net.minecraft.world.inventory.ContainerInput.PICKUP : clickType.mcc$modern();
         if (p.level().isClientSide) {
             org.kylebeep.legacyconnector.v1_12_2.client.ClientMenu1122.click(modern.containerId, slotId, dragType, type);
         } else {

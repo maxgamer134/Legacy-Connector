@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.lang.reflect.Method;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

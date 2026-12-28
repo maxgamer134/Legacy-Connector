@@ -10,7 +10,7 @@ import legacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler.Reci
 import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
 import legacyconnector.v1_7_10.net.minecraft.inventory.Slot;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.EventPriority;
@@ -119,7 +119,7 @@ public final class ContainerHooks {
     }
 
     /** The drawing of one slot in a window, in the window's frame: what the handlers put under its item, the slot, what they put over it. */
-    public static void slot(AbstractContainerScreen<?> screen, GuiGraphics graphics, net.minecraft.world.inventory.Slot slot, Runnable draw) {
+    public static void slot(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, net.minecraft.world.inventory.Slot slot, Runnable draw) {
         GuiContainer gui = drawing(screen);
         Slot legacy = gui == null ? null : ScreenEvents1710.slotOf(gui, slot);
         if (legacy == null) {
@@ -136,7 +136,7 @@ public final class ContainerHooks {
         return any && screen instanceof AbstractContainerScreen<?> s ? ScreenEvents1710.windowOf(s) : null;
     }
 
-    private static void inFrame(GuiGraphics graphics, float x, float y, float z, Runnable draw) {
+    private static void inFrame(GuiGraphicsExtractor graphics, float x, float y, float z, Runnable draw) {
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, z);
         RenderContext.beginGui(graphics);

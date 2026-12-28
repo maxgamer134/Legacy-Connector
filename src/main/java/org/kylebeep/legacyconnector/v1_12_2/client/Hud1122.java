@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiIngame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /**
@@ -29,9 +29,9 @@ public final class Hud1122 {
 
     private Hud1122() {}
 
-    /** Runs one of the HUD's private drawing methods at the current legacy GUI frame; its first {@link GuiGraphics} argument is added here. */
+    /** Runs one of the HUD's private drawing methods at the current legacy GUI frame; its first {@link GuiGraphicsExtractor} argument is added here. */
     public static void draw(String method, Object... args) {
-        GuiGraphics gui = RenderContext.gui();
+        GuiGraphicsExtractor gui = RenderContext.gui();
         Minecraft mc = Minecraft.getInstance();
         if (gui == null || mc.gui == null || mc.player == null || mc.level == null || mc.gameMode == null) return;
         Optional<Method> found = METHODS.computeIfAbsent(method + "/" + (args.length + 1), k -> find(method, args.length + 1));
@@ -39,7 +39,7 @@ public final class Hud1122 {
         Object[] all = new Object[args.length + 1];
         int next = 0;
         Class<?>[] types = found.get().getParameterTypes();
-        for (int i = 0; i < all.length; i++) all[i] = types[i] == GuiGraphics.class ? gui : args[next++];
+        for (int i = 0; i < all.length; i++) all[i] = types[i] == GuiGraphicsExtractor.class ? gui : args[next++];
         try {
             found.get().invoke(mc.gui, all);
         } catch (java.lang.reflect.InvocationTargetException e) {
@@ -64,7 +64,7 @@ public final class Hud1122 {
     static Optional<Method> find(String name, int parameters) {
         for (Method m : Gui.class.getDeclaredMethods()) {
             if (m.isSynthetic() || !m.getName().equals(name) || m.getParameterCount() != parameters) continue;
-            if (!java.util.Arrays.asList(m.getParameterTypes()).contains(GuiGraphics.class)) continue;
+            if (!java.util.Arrays.asList(m.getParameterTypes()).contains(GuiGraphicsExtractor.class)) continue;
             try {
                 m.setAccessible(true);
                 return Optional.of(m);
@@ -80,7 +80,7 @@ public final class Hud1122 {
      * layers, with 1.12.2's own events around them. The modern events around the HUD are the frame's and come once, however often a HUD asks.
      */
     public static void drawAll() {
-        GuiGraphics gui = RenderContext.gui();
+        GuiGraphicsExtractor gui = RenderContext.gui();
         Minecraft mc = Minecraft.getInstance();
         if (gui == null || mc.gui == null || mc.player == null || mc.level == null) return;
         if (gameLayers == null) {
@@ -104,7 +104,7 @@ public final class Hud1122 {
      * the game's part of them, as 1.12.2's {@code EntityRenderer} did; when it does not call super, the layers of modern mods still follow, with the
      * events around each of the game's layers (1.12.2 had no such mods; its own element events came from the game's HUD, and stay away with it).
      */
-    public static void drawLayers(GuiGraphics graphics, float partial, Runnable layers) {
+    public static void drawLayers(GuiGraphicsExtractor graphics, float partial, Runnable layers) {
         own = false;
         GuiIngame hud = gameLayers != null ? null : legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().ingameGUI;
         if (!drawn(hud, hidden())) {
@@ -136,7 +136,7 @@ public final class Hud1122 {
     }
 
     /** Whether the game's own layer {@code name} is not drawn now, because a mod's HUD took its place. */
-    public static boolean leavesOut(net.minecraft.resources.ResourceLocation name) {
+    public static boolean leavesOut(net.minecraft.resources.Identifier name) {
         return leftOut && name.getNamespace().equals("minecraft");
     }
 

@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Merchant1201;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

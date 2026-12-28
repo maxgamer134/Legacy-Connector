@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.latvian.mods.kubejs.script.data.GeneratedData;
 import dev.latvian.mods.kubejs.script.data.KubeFileResourcePack;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.compat.kubejs.old.OldFiles;
 import org.spongepowered.asm.mixin.Final;
@@ -22,7 +22,7 @@ public abstract class KubeJSOldScriptsDataMixin {
     protected PackType packType;
 
     @ModifyExpressionValue(method = "getGenerated", at = @At(value = "INVOKE", target = "Ljava/util/Map;copyOf(Ljava/util/Map;)Ljava/util/Map;"), remap = false, require = 0)
-    private Map<ResourceLocation, GeneratedData> legacyconnector$oldFiles(Map<ResourceLocation, GeneratedData> files) {
+    private Map<Identifier, GeneratedData> legacyconnector$oldFiles(Map<Identifier, GeneratedData> files) {
         return packType == PackType.SERVER_DATA ? OldFiles.now(files) : files;
     }
 }

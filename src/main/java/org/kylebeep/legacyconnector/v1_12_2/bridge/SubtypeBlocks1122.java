@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -139,7 +139,7 @@ public final class SubtypeBlocks1122 {
     private static void split(Block legacy, Map<Integer, Set<String>> ores) {
         var base = BlockBridge1122.modern(legacy);
         if (ores == null || base == null || base.getClass() != org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122PlainBlock.class) return;
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(base);
+        Identifier id = BuiltInRegistries.BLOCK.getKey(base);
         if ("minecraft".equals(id.getNamespace()) || "legacyconnector".equals(id.getNamespace())) return;
         Item item = ItemBridge1122.itemOf(legacy);
         if (item == null) return;
@@ -166,9 +166,9 @@ public final class SubtypeBlocks1122 {
             }
             blockMetas.add(metas);
         }
-        List<ResourceLocation> ids = new ArrayList<>();
+        List<Identifier> ids = new ArrayList<>();
         for (int g = 1; g < groups.size(); g++) {
-            ResourceLocation partId = id.withSuffix("_" + groups.get(g).get(0));
+            Identifier partId = id.withSuffix("_" + groups.get(g).get(0));
             if (BuiltInRegistries.BLOCK.containsKey(partId) || ids.contains(partId)) {
                 LOG.info("1.12.2 subtype blocks: {} keeps one block ({} is taken)", id, partId);
                 return;

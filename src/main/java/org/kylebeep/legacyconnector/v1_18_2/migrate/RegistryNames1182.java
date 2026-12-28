@@ -7,7 +7,7 @@ import java.util.Optional;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.kylebeep.legacyconnector.util.Declared;
@@ -24,7 +24,7 @@ public final class RegistryNames1182 {
      * the name in the entry's own field: an entry whose {@code hashCode}/{@code equals} use its registry name (Astral Sorcery 1.16's {@code Constellation})
      * would otherwise ask for its name again from inside this lookup and recurse until the stack overflows.
      */
-    private static final Map<Object, ResourceLocation> NAMES = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+    private static final Map<Object, Identifier> NAMES = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
     /** The registry that last held an object of a class: the first one asked next time. */
     private static final ClassValue<Registry<?>[]> LAST = new ClassValue<>() {
@@ -40,7 +40,7 @@ public final class RegistryNames1182 {
         protected Optional<Method> computeValue(Class<?> type) {
             try {
                 Method m = Declared.publicMethod(type, "getRegistryName");
-                if (Modifier.isStatic(m.getModifiers()) || m.getReturnType() != ResourceLocation.class) return Optional.empty();
+                if (Modifier.isStatic(m.getModifiers()) || m.getReturnType() != Identifier.class) return Optional.empty();
                 // the layer's own method of a former ForgeRegistryEntry subclass calls back here; an interface default never answered for an entry
                 // on Forge 40 (the entry's inherited method won) and may ask another object of the mod, which asks the entry: neither is the class's own
                 if (m.isSynthetic() || m.getDeclaringClass().isInterface()) return Optional.empty();
@@ -54,7 +54,7 @@ public final class RegistryNames1182 {
     };
 
     /**
-     * A public {@code setRegistryName(ResourceLocation)} the entry's class declares itself (a mod's own registry entry type implementing Forge's
+     * A public {@code setRegistryName(Identifier)} the entry's class declares itself (a mod's own registry entry type implementing Forge's
      * {@code IForgeRegistryEntry}, with its own name field), or none: not a bridge, not an interface default, not one of the layer's classes.
      */
     private static final ClassValue<Optional<Method>> OWN_SETTER = new ClassValue<>() {
@@ -62,7 +62,7 @@ public final class RegistryNames1182 {
         protected Optional<Method> computeValue(Class<?> type) {
             try {
                 for (Method m : Declared.publicMethods(type)) {
-                    if (!m.getName().equals("setRegistryName") || m.getParameterCount() != 1 || m.getParameterTypes()[0] != ResourceLocation.class) continue;
+                    if (!m.getName().equals("setRegistryName") || m.getParameterCount() != 1 || m.getParameterTypes()[0] != Identifier.class) continue;
                     if (Modifier.isStatic(m.getModifiers()) || m.isSynthetic() || m.isBridge() || m.getDeclaringClass().isInterface()) continue;
                     String owner = m.getDeclaringClass().getName();
                     if (owner.startsWith("legacyconnector.") || owner.startsWith("org.kylebeep.legacyconnector.")) continue;
@@ -82,7 +82,7 @@ public final class RegistryNames1182 {
      * it. Entries of the game's types are named by their registry here; a mod's own entry type that keeps its name in a field of its own (and reads that
      * field, not {@code getRegistryName()}) is named through its own setter, once, as Forge did. A setter that refuses (a name already set) is left alone.
      */
-    public static void nameDeferredEntry(Object entry, ResourceLocation id) {
+    public static void nameDeferredEntry(Object entry, Identifier id) {
         if (entry == null || id == null) return;
         Optional<Method> setter = OWN_SETTER.get(entry.getClass());
         if (setter.isEmpty()) return;
@@ -109,9 +109,9 @@ public final class RegistryNames1182 {
     }
 
     /** {@code entry.getRegistryName()}. */
-    public static ResourceLocation getRegistryName(Object entry) {
+    public static Identifier getRegistryName(Object entry) {
         if (entry == null) throw new NullPointerException("getRegistryName() on null");
-        ResourceLocation set = NAMES.get(entry);
+        Identifier set = NAMES.get(entry);
         if (set != null) return set;
         // a vanilla or native enchantment as the legacy registry hands it out (1.21.1 enchantments are data, not in a built-in registry)
         if (entry instanceof org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment enchantment && enchantment.wrappedId() != null) {
@@ -124,7 +124,7 @@ public final class RegistryNames1182 {
             Object outer = ASKING.get();
             ASKING.set(entry);
             try {
-                return (ResourceLocation) method.get().invoke(entry);
+                return (Identifier) method.get().invoke(entry);
             } catch (ReflectiveOperationException | RuntimeException e) {
                 // fall through to the registries
             } finally {
@@ -143,11 +143,11 @@ public final class RegistryNames1182 {
 
     /** The name of {@code entry} in whichever registry holds it, or null (not registered yet, as Forge answered then). */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static ResourceLocation lookup(Object entry) {
+    static Identifier lookup(Object entry) {
         Registry<?>[] last = LAST.get(entry.getClass());
         Registry hint = last[0];
         if (hint != null) {
-            ResourceLocation id = hint.getKey(entry);
+            Identifier id = hint.getKey(entry);
             if (id != null && hint.get(id) == entry) return id;
         }
         for (Registry registry : BuiltInRegistries.REGISTRY) {
@@ -166,14 +166,14 @@ public final class RegistryNames1182 {
             }
         }
         // a biome (or another data entry) of the game handed out before any world, as ForgeRegistries.BIOMES gives them to a mod's common setup
-        ResourceLocation vanilla = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaName(entry);
+        Identifier vanilla = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaName(entry);
         // a mod's biome registered under a name it never set on the object: the biome list walked before a world has it under that name
         return vanilla == null && entry instanceof net.minecraft.world.level.biome.Biome biome
                 ? org.kylebeep.legacyconnector.v1_15_2.migrate.Biomes1152.nameBeforeWorld(biome) : vanilla;
     }
 
     /** {@code entry.setRegistryName(name)}: Forge's answer was the entry itself. */
-    public static Object setRegistryName(Object entry, ResourceLocation name) {
+    public static Object setRegistryName(Object entry, Identifier name) {
         if (entry instanceof legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryEntry<?> own) return own.setRegistryName(name);
         NAMES.put(entry, name);
         return entry;
@@ -186,7 +186,7 @@ public final class RegistryNames1182 {
 
     /** {@code entry.setRegistryName("modid", "name")}. */
     public static Object setRegistryName(Object entry, String namespace, String path) {
-        return setRegistryName(entry, ResourceLocation.fromNamespaceAndPath(namespace, path));
+        return setRegistryName(entry, Identifier.fromNamespaceAndPath(namespace, path));
     }
 
     /**
@@ -292,19 +292,19 @@ public final class RegistryNames1182 {
     }
 
     /** {@code ResourceKey.getRegistryName()}: the name of the registry the key belongs to ({@code registry()} since 1.19). */
-    public static ResourceLocation keyRegistryName(ResourceKey<?> key) {
+    public static Identifier keyRegistryName(ResourceKey<?> key) {
         return key.registry();
     }
 
     /** Forge's checkPrefix, for the {@code ForgeRegistryEntry} facade. */
-    public static ResourceLocation withPrefixPublic(String name) {
+    public static Identifier withPrefixPublic(String name) {
         return withPrefix(name);
     }
 
-    static ResourceLocation withPrefix(String name) {
+    static Identifier withPrefix(String name) {
         int colon = name.indexOf(':');
-        if (colon >= 0) return ResourceLocation.parse(name);
+        if (colon >= 0) return Identifier.parse(name);
         String namespace = ModLoadingContext.get().getActiveNamespace();
-        return ResourceLocation.fromNamespaceAndPath(namespace == null ? "minecraft" : namespace, name);
+        return Identifier.fromNamespaceAndPath(namespace == null ? "minecraft" : namespace, name);
     }
 }

@@ -10,11 +10,11 @@ public enum ClickType {
     QUICK_CRAFT,
     PICKUP_ALL;
 
-    public net.minecraft.world.inventory.ClickType mcc$modern() {
-        return net.minecraft.world.inventory.ClickType.values()[ordinal()];
+    public net.minecraft.world.inventory.ContainerInput mcc$modern() {
+        return net.minecraft.world.inventory.ContainerInput.values()[ordinal()];
     }
 
-    public static ClickType mcc$of(net.minecraft.world.inventory.ClickType modern) {
+    public static ClickType mcc$of(net.minecraft.world.inventory.ContainerInput modern) {
         return modern == null ? PICKUP : values()[modern.ordinal()];
     }
 }

@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collection;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -22,12 +22,12 @@ public final class PackResources1192 {
 
     /** A mod pack's 1.19.2 {@code getResource}. */
     public interface Open {
-        InputStream getResource(PackType type, ResourceLocation id) throws IOException;
+        InputStream getResource(PackType type, Identifier id) throws IOException;
     }
 
     /** A mod pack's 1.19.2 {@code hasResource}. */
     public interface Has {
-        boolean hasResource(PackType type, ResourceLocation id);
+        boolean hasResource(PackType type, Identifier id);
     }
 
     /** A mod pack's 1.19.2 {@code getRootResource}. */
@@ -37,21 +37,21 @@ public final class PackResources1192 {
 
     /** A mod pack's 1.18.2 {@code getResources}, with a depth limit and a filter on file names (forward/1.18.2/mc-bridges.tsv). */
     public interface Listing1182 {
-        Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter);
+        Collection<Identifier> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter);
     }
 
     /** A mod pack's 1.19.2 {@code getResources}. */
     public interface Listing {
-        Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter);
+        Collection<Identifier> getResources(PackType type, String namespace, String path, Predicate<Identifier> filter);
     }
 
     // ---- calls of the 1.19.2 members on any pack ----------------------------------------------------------------------------
 
-    public static boolean hasResource(PackResources pack, PackType type, ResourceLocation id) {
+    public static boolean hasResource(PackResources pack, PackType type, Identifier id) {
         return pack.getResource(type, id) != null;
     }
 
-    public static InputStream getResource(PackResources pack, PackType type, ResourceLocation id) throws IOException {
+    public static InputStream getResource(PackResources pack, PackType type, Identifier id) throws IOException {
         IoSupplier<InputStream> supplier = pack.getResource(type, id);
         if (supplier == null) throw new FileNotFoundException(type.getDirectory() + "/" + id.getNamespace() + "/" + id.getPath() + " in " + pack.packId());
         return supplier.get();
@@ -63,7 +63,7 @@ public final class PackResources1192 {
      * The 1.21.1 {@code getResource} of a mod pack: null when its {@code hasResource} says no (or, without one, when opening finds nothing), else a
      * supplier that opens the file through its own {@code getResource}.
      */
-    public static IoSupplier<InputStream> supplier(Object self, PackType type, ResourceLocation id) {
+    public static IoSupplier<InputStream> supplier(Object self, PackType type, Identifier id) {
         Open open = (Open) self;
         if (self instanceof Has has) {
             if (!has.hasResource(type, id)) return null;
@@ -87,11 +87,11 @@ public final class PackResources1192 {
      * 1.21.1 one ({@link #listed}).
      */
     public static void list(Object self, PackType type, String namespace, String path, PackResources.ResourceOutput out) {
-        Collection<ResourceLocation> ids = ((Listing) self).getResources(type, namespace, org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.path(type, path),
+        Collection<Identifier> ids = ((Listing) self).getResources(type, namespace, org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.path(type, path),
                 id -> true);
         if (ids == null) return;
         PackResources pack = (PackResources) self;
-        for (ResourceLocation id : ids) {
+        for (Identifier id : ids) {
             IoSupplier<InputStream> supplier = pack.getResource(type, id);
             if (supplier != null) listed(type, path, id, supplier, out);
         }
@@ -99,10 +99,10 @@ public final class PackResources1192 {
 
     /** The 1.21.1 {@code listResources} of a 1.18.2 pack: every id its {@code getResources} lists at any depth, each opened through the pack. */
     public static void list1182(Object self, PackType type, String namespace, String path, PackResources.ResourceOutput out) {
-        Collection<ResourceLocation> ids = ((Listing1182) self).getResources(type, namespace,
+        Collection<Identifier> ids = ((Listing1182) self).getResources(type, namespace,
                 org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.path(type, path), Integer.MAX_VALUE, name -> true);
         if (ids == null) return;
-        for (ResourceLocation id : ids) {
+        for (Identifier id : ids) {
             // a pack on the game's base class has no getResource(type, id) of its own (LegacyAbstractPackResources1192 answers the 1.21.1 one)
             IoSupplier<InputStream> in = self instanceof Open open ? () -> open.getResource(type, id) : ((PackResources) self).getResource(type, id);
             if (in != null) listed(type, path, id, in, out);
@@ -114,8 +114,8 @@ public final class PackResources1192 {
      * which the loader's converter never saw). A pack that matches by prefix lists a neighbouring folder too ({@code recipe} finds {@code recipes/...}):
      * only files inside the folder asked for are handed over (Selene's generated packs: ids {@code /name} and unread {@code result.item} before).
      */
-    public static void listed(PackType type, String path, ResourceLocation id, IoSupplier<InputStream> in, PackResources.ResourceOutput out) {
-        ResourceLocation modern = org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.modernLocation(type, id);
+    public static void listed(PackType type, String path, Identifier id, IoSupplier<InputStream> in, PackResources.ResourceOutput out) {
+        Identifier modern = org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.modernLocation(type, id);
         if (!path.isEmpty() && !modern.getPath().equals(path) && !modern.getPath().startsWith(path.endsWith("/") ? path : path + "/")) return;
         out.accept(modern, org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.content(in, type, modern));
     }
@@ -136,7 +136,7 @@ public final class PackResources1192 {
      * Structures reading every pack's copy of a file): a supplier that opens {@code id} in {@code pack} for the manager's pack type, failing as 1.19.2 did
      * (FileNotFoundException on open) when the pack lacks it.
      */
-    public static IoSupplier<InputStream> createResourceGetter(net.minecraft.server.packs.resources.FallbackResourceManager manager, ResourceLocation id,
+    public static IoSupplier<InputStream> createResourceGetter(net.minecraft.server.packs.resources.FallbackResourceManager manager, Identifier id,
             PackResources pack) {
         PackType type = typeOf(manager);
         return () -> {
@@ -177,7 +177,7 @@ public final class PackResources1192 {
      * {@code FallbackResourceManager.getWrappedResource(location, pack)} (protected until 1.19.2, gone in 1.19.3): the resource of the manager's pack type
      * opened from that pack; {@link java.io.FileNotFoundException} when the pack has none, as the pack's own lookup threw then.
      */
-    public static InputStream getWrappedResource(net.minecraft.server.packs.resources.FallbackResourceManager manager, ResourceLocation location,
+    public static InputStream getWrappedResource(net.minecraft.server.packs.resources.FallbackResourceManager manager, Identifier location,
             PackResources pack) throws java.io.IOException {
         IoSupplier<InputStream> in = pack.getResource(typeOf(manager), location);
         if (in == null) throw new FileNotFoundException(location + " in " + pack.packId());

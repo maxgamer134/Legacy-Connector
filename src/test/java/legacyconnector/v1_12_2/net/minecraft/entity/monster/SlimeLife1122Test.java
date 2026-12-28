@@ -197,7 +197,7 @@ class SlimeLife1122Test {
 
     @Test void onlyThePeaceKeepsThemAway() throws Exception {
         for (EntityLivingBase mob : new EntityLivingBase[] {new Pigman(), new Cube(air)}) {
-            mob.mcc$entity = Allocated.of(net.minecraft.world.entity.monster.Zombie.class);
+            mob.mcc$entity = Allocated.of(net.minecraft.world.entity.monster.zombie.Zombie.class);
             var living = (legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving) mob;
             mob.mcc$worldOverride = level(Difficulty.EASY);
             assertTrue(living.getCanSpawnHere(), mob.getClass().getName());
@@ -246,11 +246,11 @@ class SlimeLife1122Test {
         slime.setSlimeSize(1, true);
         var host = Allocated.of(org.kylebeep.legacyconnector.v1_12_2.entity.MobHost1122.class);
         Allocated.set(host, org.kylebeep.legacyconnector.v1_12_2.entity.MobHost1122.class, "legacy", slime);
-        var smallest = net.minecraft.advancements.critereon.MinMaxBounds.Ints.exactly(1);
+        var smallest = net.minecraft.advancements.criterion.MinMaxBounds.Ints.exactly(1);
         assertTrue(org.kylebeep.legacyconnector.v1_12_2.entity.SlimeSizes1122.matches(smallest, host));
         slime.setSlimeSize(2, true);
         assertFalse(org.kylebeep.legacyconnector.v1_12_2.entity.SlimeSizes1122.matches(smallest, host));
-        assertTrue(org.kylebeep.legacyconnector.v1_12_2.entity.SlimeSizes1122.matches(net.minecraft.advancements.critereon.MinMaxBounds.Ints.atLeast(2), host));
-        assertFalse(org.kylebeep.legacyconnector.v1_12_2.entity.SlimeSizes1122.matches(smallest, Allocated.of(net.minecraft.world.entity.monster.Zombie.class)));
+        assertTrue(org.kylebeep.legacyconnector.v1_12_2.entity.SlimeSizes1122.matches(net.minecraft.advancements.criterion.MinMaxBounds.Ints.atLeast(2), host));
+        assertFalse(org.kylebeep.legacyconnector.v1_12_2.entity.SlimeSizes1122.matches(smallest, Allocated.of(net.minecraft.world.entity.monster.zombie.Zombie.class)));
     }
 }

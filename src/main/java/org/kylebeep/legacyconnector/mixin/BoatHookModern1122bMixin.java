@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesModern1122b;
 import org.spongepowered.asm.mixin.Mixin;

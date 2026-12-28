@@ -80,7 +80,7 @@ class ArmorStandKeys1122Test {
     }
 
     private static net.minecraft.world.entity.Mob host() throws ReflectiveOperationException {
-        return new net.minecraft.world.entity.animal.Pig(EntityType.PIG, BlocksLevel.of(Map.of()));
+        return new net.minecraft.world.entity.animal.pig.Pig(EntityType.PIG, BlocksLevel.of(Map.of()));
     }
 
     private static net.minecraft.world.item.ItemStack worn() {

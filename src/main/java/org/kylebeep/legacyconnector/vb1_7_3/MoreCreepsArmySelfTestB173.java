@@ -48,9 +48,9 @@ public final class MoreCreepsArmySelfTestB173 {
     }
     private static void floor(Context c){for(int x=-3;x<=21;x++)for(int z=-5;z<=5;z++){c.block(c.origin.offset(x,-1,z),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());for(int y=0;y<=3;y++)c.block(c.origin.offset(x,y,z),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());}}
     private static LegacyB173Animal soldier(Context c)throws ReflectiveOperationException {floor(c);var host=c.spawn("CREEPSEntityHunchbackSkeleton",.5);host.setOnGround(true);host.setDeltaMovement(0,-.08,0);host.syncView();put(host.legacy(),"timeleft",650);return host;}
-    private static net.minecraft.world.entity.animal.Cow cow(Context c,double x){var cow=net.minecraft.world.entity.EntityType.COW.create(c.level);require(cow!=null,"native cow constructed");cow.setNoAi(true);cow.setPos(c.origin.getX()+x,c.origin.getY(),c.origin.getZ()+.5);c.entities.add(cow);require(c.level.addFreshEntity(cow),"native target enters loaded sections");return cow;}
+    private static net.minecraft.world.entity.animal.cow.Cow cow(Context c,double x){var cow=net.minecraft.world.entity.EntityType.COW.create(c.level);require(cow!=null,"native cow constructed");cow.setNoAi(true);cow.setPos(c.origin.getX()+x,c.origin.getY(),c.origin.getZ()+.5);c.entities.add(cow);require(c.level.addFreshEntity(cow),"native target enters loaded sections");return cow;}
     private static Object closest(LegacyB173Animal soldier,double range)throws ReflectiveOperationException {try(var scope=EntityViewsB173.callbackScope()){soldier.syncView();return soldier.legacy().getClass().getMethod("getClosestTarget",legacyconnector.vb1_7_3.net.minecraft.entity.Entity.class,double.class).invoke(soldier.legacy(),soldier.legacy(),range);}}
-    private static long arrows(Context c){return c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.AbstractArrow).count();}
+    private static long arrows(Context c){return c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow).count();}
     private static void allegiance(Context c)throws ReflectiveOperationException {
         var army=soldier(c);var player=roper(c,1.5);
         for(String name:List.of("CREEPSEntityGuineaPig","CREEPSEntitySnowDevil","CREEPSEntityHunchback","CREEPSEntityHunchbackSkeleton"))c.spawn(name,2.5);
@@ -69,7 +69,7 @@ public final class MoreCreepsArmySelfTestB173 {
         require(arrows(c)==0,"original soldier does not shoot beyond ten blocks");
         target.setPos(c.origin.getX()+5.5,c.origin.getY(),c.origin.getZ()+.5);EntityViewsB173.flush();army.legacy().attackCooldown=0;float health=target.getHealth();army.serverAIPhase();
         require(arrows(c)==1&&army.legacy().attackCooldown==30&&target.getHealth()==health,"normal original attack emits one native arrow, sets thirty tick cooldown and does no immediate melee damage");
-        var arrow=(net.minecraft.world.entity.projectile.AbstractArrow)c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.AbstractArrow).findFirst().orElseThrow();
+        var arrow=(net.minecraft.world.entity.projectile.arrow.AbstractArrow)c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow).findFirst().orElseThrow();
         require(arrow.getOwner()==army&&arrow.getDeltaMovement().length()>.4&&arrow.getDeltaMovement().x>0,"original arrow owns native army shooter and receives aimed velocity");
         army.serverAIPhase();require(arrows(c)==1&&army.legacy().attackCooldown==30,"successive AI calls respect original ranged cooldown");
         target.setPos(c.origin.getX()+1.5,c.origin.getY(),c.origin.getZ()+.5);EntityViewsB173.flush();army.legacy().attackCooldown=0;army.serverAIPhase();
@@ -90,21 +90,21 @@ public final class MoreCreepsArmySelfTestB173 {
     private static void arrowImpact(Context c)throws ReflectiveOperationException {
         var army=soldier(c);cow(c,5.5);var victim=c.spawn("CREEPSEntityHunchback",8.5);put(victim.legacy(),"tamed",false);victim.legacy().health=40;victim.flushView();army.serverAIPhase();
         require(arrows(c)==0,"fresh in-range acquisition creates route without attacking until next original phase");army.serverAIPhase();
-        var arrow=(net.minecraft.world.entity.projectile.AbstractArrow)c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.AbstractArrow).findFirst().orElseThrow();
+        var arrow=(net.minecraft.world.entity.projectile.arrow.AbstractArrow)c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow).findFirst().orElseThrow();
         require(arrow.getOwner()==army,"actual army callback creates arrow with canonical shooter");arrow.setDeltaMovement(.05,0,0);float before=victim.getHealth();
         hitArrow(arrow,victim);EntityViewsB173.flush();
         var damage=victim.getLastDamageSource();LOG.info("B1.7.3 CREEPS ARMY TEST impact: before={} after={} source={} direct={} causing={} originalTarget={} nativeLastHurt={}",before,victim.getHealth(),damage,damage==null?null:damage.getDirectEntity(),damage==null?null:damage.getEntity(),((MobEntity)victim.legacy()).target,victim.getLastHurtByMob());
         require(before-victim.getHealth()==4F,"actual army arrow preserves fixed original four damage even at low speed: before="+before+" after="+victim.getHealth());
         require(((MobEntity)victim.legacy()).target==army.legacy(),"actual wild hunchback retaliates against canonical original arrow owner rather than projectile");
-        var nativeVictim=cow(c,14.5);float nativeBefore=nativeVictim.getHealth();var control=new net.minecraft.world.entity.projectile.Arrow(net.minecraft.world.entity.EntityType.ARROW,c.level);control.setPos(nativeVictim.position());control.setDeltaMovement(.05,0,0);c.entities.add(control);require(c.level.addFreshEntity(control),"native arrow control enters level");hitArrow(control,nativeVictim);
+        var nativeVictim=cow(c,14.5);float nativeBefore=nativeVictim.getHealth();var control=new net.minecraft.world.entity.projectile.arrow.Arrow(net.minecraft.world.entity.EntityType.ARROW,c.level);control.setPos(nativeVictim.position());control.setDeltaMovement(.05,0,0);c.entities.add(control);require(c.level.addFreshEntity(control),"native arrow control enters level");hitArrow(control,nativeVictim);
         require(nativeBefore-nativeVictim.getHealth()==1F,"ordinary native low-speed arrow retains native velocity-scaled one damage");
-        army.legacy().attackCooldown=0;army.serverAIPhase();var rejected=(net.minecraft.world.entity.projectile.AbstractArrow)c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.AbstractArrow&&e!=control&&!e.isRemoved()).findFirst().orElseThrow();
+        army.legacy().attackCooldown=0;army.serverAIPhase();var rejected=(net.minecraft.world.entity.projectile.arrow.AbstractArrow)c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow&&e!=control&&!e.isRemoved()).findFirst().orElseThrow();
         var invulnerable=cow(c,17.5);invulnerable.setInvulnerable(true);float rejectedBefore=invulnerable.getHealth();rejected.setDeltaMovement(.05,0,0);hitArrow(rejected,invulnerable);
         require(invulnerable.getHealth()==rejectedBefore&&!rejected.isRemoved()&&rejected.getDeltaMovement().x<0,"rejected actual Beta arrow impact preserves victim health and bounces live projectile");
     }
-    private static net.minecraft.world.entity.projectile.AbstractArrow freshArmyArrow(Context c,LegacyB173Animal army){
+    private static net.minecraft.world.entity.projectile.arrow.AbstractArrow freshArmyArrow(Context c,LegacyB173Animal army){
         Set<net.minecraft.world.entity.Entity> before=new HashSet<>(c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()));army.legacy().attackCooldown=0;army.serverAIPhase();
-        return (net.minecraft.world.entity.projectile.AbstractArrow)c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.AbstractArrow&&!before.contains(e)).findFirst().orElseThrow();
+        return (net.minecraft.world.entity.projectile.arrow.AbstractArrow)c.level.getEntities((net.minecraft.world.entity.Entity)null,c.area()).stream().filter(e->e instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow&&!before.contains(e)).findFirst().orElseThrow();
     }
     private static void arrowFlight(Context c)throws ReflectiveOperationException {
         var army=soldier(c);cow(c,5.5);army.serverAIPhase();var air=freshArmyArrow(c,army);
@@ -122,14 +122,14 @@ public final class MoreCreepsArmySelfTestB173 {
         require(arrow.getType()!=net.minecraft.world.entity.EntityType.ARROW&&arrow instanceof LegacyB173VanillaArrow,"actual Army arrow uses dedicated Beta registry type");
         var created=arrow.getType().create(c.level);require(created instanceof LegacyB173VanillaArrow,"dedicated type factory preserves Beta projectile class");c.entities.add(created);
         var tag=new net.minecraft.nbt.CompoundTag();require(arrow.save(tag),"actual Army arrow saves registry NBT");var loaded=net.minecraft.world.entity.EntityType.loadEntityRecursive(tag,c.level,e->e);require(loaded instanceof LegacyB173VanillaArrow&&loaded.getType()==arrow.getType(),"saved Army arrow reloads same Beta class and registry type");c.entities.add(loaded);
-        require(((net.minecraft.world.entity.projectile.AbstractArrow)loaded).getOwner()==army,"saved Army arrow resolves canonical native shooter UUID after reload");
+        require(((net.minecraft.world.entity.projectile.arrow.AbstractArrow)loaded).getOwner()==army,"saved Army arrow resolves canonical native shooter UUID after reload");
         var spawn=new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(arrow.getId(),arrow.getUUID(),arrow.getX(),arrow.getY(),arrow.getZ(),arrow.getXRot(),arrow.getYRot(),arrow.getType(),army.getId(),arrow.getDeltaMovement(),0);
         var buffer=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),c.level.registryAccess());
-        try{net.minecraft.network.protocol.game.ClientboundAddEntityPacket.STREAM_CODEC.encode(buffer,spawn);var decoded=net.minecraft.network.protocol.game.ClientboundAddEntityPacket.STREAM_CODEC.decode(buffer);require(decoded.getType()==arrow.getType(),"native spawn codec preserves dedicated Beta type");created.recreateFromPacket(decoded);require(created instanceof LegacyB173VanillaArrow&&created.getUUID().equals(arrow.getUUID())&&((net.minecraft.world.entity.projectile.AbstractArrow)created).getOwner()==army,"native decoded spawn reconstructs Beta projectile and shooter relation");}finally{buffer.release();}
+        try{net.minecraft.network.protocol.game.ClientboundAddEntityPacket.STREAM_CODEC.encode(buffer,spawn);var decoded=net.minecraft.network.protocol.game.ClientboundAddEntityPacket.STREAM_CODEC.decode(buffer);require(decoded.getType()==arrow.getType(),"native spawn codec preserves dedicated Beta type");created.recreateFromPacket(decoded);require(created instanceof LegacyB173VanillaArrow&&created.getUUID().equals(arrow.getUUID())&&((net.minecraft.world.entity.projectile.arrow.AbstractArrow)created).getOwner()==army,"native decoded spawn reconstructs Beta projectile and shooter relation");}finally{buffer.release();}
         var nativeArrow=net.minecraft.world.entity.EntityType.ARROW.create(c.level);require(nativeArrow!=null&&!(nativeArrow instanceof LegacyB173VanillaArrow)&&nativeArrow.getType()==net.minecraft.world.entity.EntityType.ARROW,"ordinary native Arrow registry factory retains its own projectile class");c.entities.add(nativeArrow);
         // Server-level codec/factory proof; no live client or renderer is exercised here.
     }
-    private static void hitArrow(net.minecraft.world.entity.projectile.AbstractArrow arrow,net.minecraft.world.entity.Entity victim)throws ReflectiveOperationException {
+    private static void hitArrow(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow,net.minecraft.world.entity.Entity victim)throws ReflectiveOperationException {
         java.lang.reflect.Method hit=null;for(Class<?> type=arrow.getClass();type!=null&&hit==null;type=type.getSuperclass())try{hit=type.getDeclaredMethod("onHitEntity",net.minecraft.world.phys.EntityHitResult.class);}catch(NoSuchMethodException ignored){}
         require(hit!=null,"native arrow impact callback available");hit.setAccessible(true);hit.invoke(arrow,new net.minecraft.world.phys.EntityHitResult(victim));
     }

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
@@ -33,7 +33,7 @@ class WorldPresetGenerator1182Test {
 
     @Test
     void registeredTypeIsAPresetInTheNormalTagAndBuildsTheModsGeneratorPerSeed() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("m", "sky_islands");
+        Identifier id = Identifier.fromNamespaceAndPath("m", "sky_islands");
         long[] seen = {0};
         var lookup = net.minecraft.data.registries.VanillaRegistries.createLookup();
         ForgeWorldPreset1182 type = new ForgeWorldPreset1182((ForgeWorldPreset1182.IBasicChunkGeneratorFactory) (registries, seed) -> {
@@ -63,7 +63,7 @@ class WorldPresetGenerator1182Test {
         assertEquals(42L, seen[0]);
 
         // a type no loaded mod registered builds nothing (the world falls back to vanilla's generator)
-        assertNull(new WorldPresetGenerator1182(ResourceLocation.fromNamespaceAndPath("gone", "type")).buildWith(null, 1L));
+        assertNull(new WorldPresetGenerator1182(Identifier.fromNamespaceAndPath("gone", "type")).buildWith(null, 1L));
         assertSame(type, WorldPresets1182.get(id));
     }
 }

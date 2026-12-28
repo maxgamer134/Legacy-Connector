@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -22,9 +22,9 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(value = AbstractContainerScreen.class, priority = 100)
 public abstract class ScreenItemTooltipLegacy1165Mixin {
-    @WrapOperation(method = "renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;II)V", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;Lnet/minecraft/world/item/ItemStack;II)V"))
-    private void legacyconnector$itemTooltip1165(GuiGraphics graphics, Font font, List<Component> lines, Optional<TooltipComponent> image, ItemStack stack,
+    @WrapOperation(method = "renderTooltip(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;Lnet/minecraft/world/item/ItemStack;II)V"))
+    private void legacyconnector$itemTooltip1165(GuiGraphicsExtractor graphics, Font font, List<Component> lines, Optional<TooltipComponent> image, ItemStack stack,
             int x, int y, Operation<Void> original) {
         if (!ItemTooltip1165.asked(this)) {
             original.call(graphics, font, lines, image, stack, x, y);

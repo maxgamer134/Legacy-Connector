@@ -24,7 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.LivingEntity;
@@ -286,7 +286,7 @@ public final class AbstractGaps1201 {
     }
 
     /** {@code ContainerEntity.setLootTable(ResourceKey)}: 1.20.1 chest vehicles held the table's location. */
-    public static ResourceLocation lootTableLocation(ResourceKey<?> key) {
+    public static Identifier lootTableLocation(ResourceKey<?> key) {
         return key == null ? null : key.location();
     }
 
@@ -302,7 +302,7 @@ public final class AbstractGaps1201 {
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static RecipeHolder recipeHolder(Recipe recipe) {
         if (recipe == null) return null;
-        ResourceLocation id = RecipeCompat.getId(recipe);
+        Identifier id = RecipeCompat.getId(recipe);
         return new RecipeHolder(id != null ? id : RoundCompat.UNKNOWN_RECIPE, recipe);
     }
 

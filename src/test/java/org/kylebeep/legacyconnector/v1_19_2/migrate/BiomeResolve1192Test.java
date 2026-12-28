@@ -9,7 +9,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import org.junit.jupiter.api.BeforeAll;
@@ -50,7 +50,7 @@ class BiomeResolve1192Test {
 
     @Test
     void aCodeBiomeResolvesToTheEntryOfItsId() {
-        ResourceKey<Biome> id = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("resolvetest", "code_biome"));
+        ResourceKey<Biome> id = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("resolvetest", "code_biome"));
         MappedRegistry<Biome> registry = new MappedRegistry<>(Registries.BIOME, com.mojang.serialization.Lifecycle.stable());
         Biome fromData = plains();
         net.minecraft.core.Registry.register(registry, id, fromData);

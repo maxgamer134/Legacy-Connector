@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 import legacyconnector.vb1_7_3.net.minecraft.entity.SpawnGroup;
 import legacyconnector.vb1_7_3.net.minecraft.world.biome.Biome;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns;
 
@@ -147,21 +147,21 @@ public final class SpawnRulesB173 {
             return BuiltInRegistries.ENTITY_TYPE.getKey(type);
         });
     }
-    static void contribute(Map<String,Supplier<byte[]>> out,List<Entry> entries,Function<Class<?>,ResourceLocation> resolve) {
+    static void contribute(Map<String,Supplier<byte[]>> out,List<Entry> entries,Function<Class<?>,Identifier> resolve) {
         contribute(out,entries,resolve,SpawnRulesB173::biomeIds);
     }
-    static void contribute(Map<String,Supplier<byte[]>> out,List<Entry> entries,Function<Class<?>,ResourceLocation> resolve,
+    static void contribute(Map<String,Supplier<byte[]>> out,List<Entry> entries,Function<Class<?>,Identifier> resolve,
             Function<Biome,List<String>> biomeKeys) {
         contribute(out,entries,resolve,biomeKeys,SpawnRulesB173::hostedType);
     }
-    static void contribute(Map<String,Supplier<byte[]>> out,List<Entry> entries,Function<Class<?>,ResourceLocation> resolve,
+    static void contribute(Map<String,Supplier<byte[]>> out,List<Entry> entries,Function<Class<?>,Identifier> resolve,
             Function<Biome,List<String>> biomeKeys,Function<Class<?>,EntityType<?>> hosts) {
         int index=0;
         for(Entry entry:entries) {
             boolean vanilla=vanillaType(entry.type)!=null;
             boolean custom=entry.biomes.stream().anyMatch(biome->biome.mcc$modernBiome()==null);
             if(entry.weight==0&&!vanilla&&!custom)continue;
-            ResourceLocation id=resolve.apply(entry.type);if(id==null)continue;
+            Identifier id=resolve.apply(entry.type);if(id==null)continue;
             var ids=new LinkedHashSet<String>();boolean unsupported=false;
             for(Biome biome:entry.biomes) {
                 var modern=biomeKeys.apply(biome);

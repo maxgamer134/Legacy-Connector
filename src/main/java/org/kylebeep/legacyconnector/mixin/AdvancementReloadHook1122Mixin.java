@@ -22,7 +22,7 @@ public abstract class AdvancementReloadHook1122Mixin {
             net.minecraft.util.profiling.ProfilerFiller profiler, CallbackInfo ci) {
         if (CoremodSitesGame1122b.ADVANCEMENT_FILE_READ.listed() || CoremodSitesGame1122b.ADVANCEMENTS_ABOUT_TO_BUILD.listed()) {
             CoremodSitesGame1122b.advancementsAboutToLoad(
-                    (java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement>) (java.util.Map<?, ?>) json);
+                    (java.util.Map<net.minecraft.resources.Identifier, com.google.gson.JsonElement>) (java.util.Map<?, ?>) json);
         }
     }
 

@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.function.Supplier;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.util.LegacyCallers;

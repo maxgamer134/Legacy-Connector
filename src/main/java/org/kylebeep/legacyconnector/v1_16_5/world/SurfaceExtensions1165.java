@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
@@ -29,10 +29,10 @@ import org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165;
 public final class SurfaceExtensions1165 {
     /** Biomes that raise 1.16's eroded badlands pillars. */
     public static final TagKey<Biome> ERODED_BADLANDS = TagKey.create(Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath("legacyconnector", "surface_1165/eroded_badlands"));
+            Identifier.fromNamespaceAndPath("legacyconnector", "surface_1165/eroded_badlands"));
     /** Biomes that raise 1.16's frozen ocean icebergs. */
     public static final TagKey<Biome> FROZEN_OCEAN = TagKey.create(Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath("legacyconnector", "surface_1165/frozen_ocean"));
+            Identifier.fromNamespaceAndPath("legacyconnector", "surface_1165/frozen_ocean"));
     private static volatile boolean contributing;
 
     private SurfaceExtensions1165() {

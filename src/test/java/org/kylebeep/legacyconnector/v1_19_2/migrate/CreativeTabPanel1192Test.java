@@ -5,14 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.Test;
 
 /** A mod's tab describes its panel through Forge's getters; the real tab takes all of them. */
 class CreativeTabPanel1192Test {
-    private static final ResourceLocation PANEL = ResourceLocation.fromNamespaceAndPath("lctest", "textures/gui/tab.png");
+    private static final Identifier PANEL = Identifier.fromNamespaceAndPath("lctest", "textures/gui/tab.png");
 
     @org.junit.jupiter.api.BeforeAll
     static void bootstrap() throws Exception {
@@ -31,7 +31,7 @@ class CreativeTabPanel1192Test {
             @Override public ItemStack makeIcon() { return ItemStack.EMPTY; }
             @Override public boolean hasSearchBar() { return true; }
             @Override public int getSearchbarWidth() { return 70; }
-            @Override public ResourceLocation getBackgroundImage() { return PANEL; }
+            @Override public Identifier getBackgroundImage() { return PANEL; }
             @Override public int getLabelColor() { return 0x123456; }
             @Override public boolean showTitle() { return false; }
         });

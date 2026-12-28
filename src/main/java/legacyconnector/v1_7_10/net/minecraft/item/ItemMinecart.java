@@ -75,11 +75,11 @@ public class ItemMinecart extends Item {
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
         if (mcc$vanilla != null) return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
         if (!legacyconnector.v1_7_10.net.minecraft.block.BlockRailBase.isRailBlock(world.getBlock(x, y, z))) return false;
-        if (!world.isRemote && minecartType >= 0 && minecartType < net.minecraft.world.entity.vehicle.AbstractMinecart.Type.values().length) {
+        if (!world.isRemote && minecartType >= 0 && minecartType < net.minecraft.world.entity.vehicle.minecart.AbstractMinecart.Type.values().length) {
             var level = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOps.server(world);
             if (level != null) {
-                var cart = net.minecraft.world.entity.vehicle.AbstractMinecart.createMinecart(level, x + 0.5D, y + 0.0625D, z + 0.5D,
-                        net.minecraft.world.entity.vehicle.AbstractMinecart.Type.values()[minecartType], stack.mcc$modern(),
+                var cart = net.minecraft.world.entity.vehicle.minecart.AbstractMinecart.createMinecart(level, x + 0.5D, y + 0.0625D, z + 0.5D,
+                        net.minecraft.world.entity.vehicle.minecart.AbstractMinecart.Type.values()[minecartType], stack.mcc$modern(),
                         player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p ? p : null);
                 level.addFreshEntity(cart);
             }

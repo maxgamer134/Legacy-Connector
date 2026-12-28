@@ -45,7 +45,7 @@ public final class OldCommands1710 {
         Vec3 at = entity != null ? entity.position() : block == null ? Vec3.ZERO : new Vec3(block.posX + 0.5D, block.posY, block.posZ + 0.5D);
         // a player typed what a command block holds
         String now = atLeast == 0 && sender instanceof CommandBlockLogic ? line : translate("/" + line), name = now.split(" ", 2)[0];
-        boolean feedback = !(entity instanceof net.minecraft.world.entity.player.Player) || level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SENDCOMMANDFEEDBACK);
+        boolean feedback = !(entity instanceof net.minecraft.world.entity.player.Player) || level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_SENDCOMMANDFEEDBACK);
         return NativeCommands.run(NativeCommands.source(server, level, at, entity, NativeCommands.permission(p -> p <= atLeast || sender.canCommandSenderUseCommand(p, name)),
                 sender.getCommandSenderName(), feedback, message -> sender.addChatMessage(IChatComponent.mcc$fromModern(message))), now);
     }

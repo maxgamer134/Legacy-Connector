@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.shaders.Uniform;
+import com.mojang.blaze3d.opengl.Uniform;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;

@@ -17,7 +17,7 @@ import org.kylebeep.legacyconnector.core.client.FaceCorners;
  */
 public final class Quads1122 {
     /** Each legacy quad knows its modern one, the key: softly held, or the quads of every earlier resource reload would stay in memory. */
-    private static final java.util.Map<net.minecraft.client.renderer.block.model.BakedQuad, java.lang.ref.SoftReference<BakedQuad>> LEGACY =
+    private static final java.util.Map<net.minecraft.client.resources.model.geometry.BakedQuad, java.lang.ref.SoftReference<BakedQuad>> LEGACY =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     private Quads1122() {}
@@ -58,7 +58,7 @@ public final class Quads1122 {
     }
 
     /** The modern quad of a legacy one (positions, colour, uvs, lightmap and normal carried over; sprite: its modern sprite). */
-    public static net.minecraft.client.renderer.block.model.BakedQuad toModern(BakedQuad quad) {
+    public static net.minecraft.client.resources.model.geometry.BakedQuad toModern(BakedQuad quad) {
         if (quad.mcc$modern != null) return quad.mcc$modern;
         int[] data = quad.getVertexData();
         VertexFormat f = quad.getFormat() == null ? DefaultVertexFormats.ITEM : quad.getFormat();
@@ -97,7 +97,7 @@ public final class Quads1122 {
         if (sprite == null) sprite = missingSprite();
         Direction side = direction(quad.getFace() == null ? EnumFacing.UP : quad.getFace());
         // Forge's light pipeline shaded each corner by its place, whatever corner the quad starts at (a face a mod turned)
-        var modern = new net.minecraft.client.renderer.block.model.BakedQuad(FaceCorners.inModernOrder(out, side), quad.getTintIndex(), side,
+        var modern = new net.minecraft.client.resources.model.geometry.BakedQuad(FaceCorners.inModernOrder(out, side), quad.getTintIndex(), side,
                 sprite, quad.shouldApplyDiffuseLighting());
         quad.mcc$modern = modern;
         return modern;
@@ -115,7 +115,7 @@ public final class Quads1122 {
     }
 
     /** The legacy quad (item format) of a modern one; cached per modern quad. */
-    public static BakedQuad toLegacy(net.minecraft.client.renderer.block.model.BakedQuad quad) {
+    public static BakedQuad toLegacy(net.minecraft.client.resources.model.geometry.BakedQuad quad) {
         var known = LEGACY.get(quad);
         BakedQuad cached = known == null ? null : known.get();
         if (cached != null) return cached;

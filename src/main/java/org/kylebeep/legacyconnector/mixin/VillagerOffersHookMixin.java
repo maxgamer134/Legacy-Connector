@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import org.kylebeep.legacyconnector.v1_12_2.entity.Professions1122;
 import org.kylebeep.legacyconnector.v1_12_2.entity.VillagerTrades1122;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.VillagerBridge;

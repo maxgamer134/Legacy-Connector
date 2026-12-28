@@ -5,7 +5,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
@@ -53,7 +53,7 @@ public final class ScriptItemProperties {
         if (props == null || props.isEmpty()) return;
         List<Property> done = new java.util.ArrayList<>();
         for (Property p : props) {
-            ResourceLocation id = p.item() == null ? null : ResourceLocation.tryParse(p.item());
+            Identifier id = p.item() == null ? null : Identifier.tryParse(p.item());
             Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
             if (item == Items.AIR) continue;
             if (apply(event, item, p)) {

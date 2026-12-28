@@ -27,12 +27,12 @@ class NativeGoals1122Test {
 
     @Test
     void vanillaClassesMapToTheirLegacyClasses() {
-        assertEquals(legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityOcelot.class, NativeGoals1122.legacyOf(net.minecraft.world.entity.animal.Ocelot.class));
+        assertEquals(legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityOcelot.class, NativeGoals1122.legacyOf(net.minecraft.world.entity.animal.feline.Ocelot.class));
         assertEquals(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.class, NativeGoals1122.legacyOf(net.minecraft.world.entity.player.Player.class));
         assertEquals(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityEnderman.class, NativeGoals1122.legacyOf(net.minecraft.world.entity.monster.EnderMan.class));
         assertEquals(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityPigZombie.class,
-                NativeGoals1122.legacyOf(net.minecraft.world.entity.monster.ZombifiedPiglin.class));
-        assertNull(NativeGoals1122.legacyOf(net.minecraft.world.entity.animal.Cat.class), "1.12 had no cat");
+                NativeGoals1122.legacyOf(net.minecraft.world.entity.monster.zombie.ZombifiedPiglin.class));
+        assertNull(NativeGoals1122.legacyOf(net.minecraft.world.entity.animal.feline.Cat.class), "1.12 had no cat");
     }
 
     private static final class Probe extends Goal {

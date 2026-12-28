@@ -6,7 +6,7 @@ import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.compat.waila.WailaBridge;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
@@ -22,7 +22,7 @@ import snownee.jade.api.IServerDataProvider;
 final class LegacyWailaData1710 implements IServerDataProvider<BlockAccessor> {
     /** Key of the synced legacy NBT in Jade's server data. */
     static final String DATA_KEY = "mcc_waila_1710";
-    private static final ResourceLocation BLOCK_DATA = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_block_data");
+    private static final Identifier BLOCK_DATA = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_waila_block_data");
 
     @Override
     public void appendServerData(net.minecraft.nbt.CompoundTag data, BlockAccessor accessor) {
@@ -57,13 +57,13 @@ final class LegacyWailaData1710 implements IServerDataProvider<BlockAccessor> {
     }
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return BLOCK_DATA;
     }
 
     /** The same for entities ({@code registerNBTProvider(IWailaEntityProvider, Class)}). */
     static final class Entities implements IServerDataProvider<EntityAccessor> {
-        private static final ResourceLocation ENTITY_DATA = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_entity_data");
+        private static final Identifier ENTITY_DATA = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_waila_entity_data");
 
         @Override
         public void appendServerData(net.minecraft.nbt.CompoundTag data, EntityAccessor accessor) {
@@ -94,7 +94,7 @@ final class LegacyWailaData1710 implements IServerDataProvider<BlockAccessor> {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return ENTITY_DATA;
         }
     }

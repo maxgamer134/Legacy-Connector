@@ -25,8 +25,8 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_12_2
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.Sheep mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.Sheep m ? m : null;
+    protected net.minecraft.world.entity.animal.sheep.Sheep mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep m ? m : null;
     }
 
     private static final DataParameter<Byte> DYE_COLOR = EntityDataManager.createKey(EntitySheep.class, DataSerializers.BYTE);

@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelMap;
@@ -41,7 +41,7 @@ class BakeView1165Test {
     void theBakeAnswersWhileItsEventRuns() throws Exception {
         BakedModel missing = model();
         BakedModel stone = model();
-        ModelResourceLocation stoneLocation = new ModelResourceLocation(ResourceLocation.withDefaultNamespace("stone"), "");
+        ModelResourceLocation stoneLocation = new ModelResourceLocation(Identifier.withDefaultNamespace("stone"), "");
         Map<ModelResourceLocation, BakedModel> bake = new HashMap<>();
         bake.put(ModelBakery.MISSING_MODEL_VARIANT, missing);
         bake.put(stoneLocation, stone);
@@ -50,7 +50,7 @@ class BakeView1165Test {
         BakeView1165.during(bake, () -> {
             assertSame(missing, BakeView1165.missing());
             assertSame(stone, BakeView1165.model(stoneLocation));
-            assertSame(missing, BakeView1165.model(new ModelResourceLocation(ResourceLocation.withDefaultNamespace("nothing"), "")));
+            assertSame(missing, BakeView1165.model(new ModelResourceLocation(Identifier.withDefaultNamespace("nothing"), "")));
             Thread t = new Thread(() -> otherThread.set(BakeView1165.missing()));
             t.start();
             try {
@@ -66,13 +66,13 @@ class BakeView1165Test {
     /** What a hook answers where the old manager took the baked models: the bakery's map as the mod sees it, or a map of its own. */
     @Test
     void theAnsweredModelsKeepTheGamesKeys() {
-        ModelResourceLocation stone = new ModelResourceLocation(ResourceLocation.withDefaultNamespace("stone"), "axis=y"),
-                chair = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("mod", "block/chair"));
+        ModelResourceLocation stone = new ModelResourceLocation(Identifier.withDefaultNamespace("stone"), "axis=y"),
+                chair = ModelResourceLocation.standalone(Identifier.fromNamespaceAndPath("mod", "block/chair"));
         Map<ModelResourceLocation, BakedModel> models = new HashMap<>(Map.of(ModelBakery.MISSING_MODEL_VARIANT, model(), stone, model(), chair, model()));
         Map<ModelResourceLocation, BakedModel> before = Map.copyOf(models);
         // a mod asked for the item's model by name, which the game bakes for the item as well: two records with one old name
-        ModelResourceLocation item = ModelResourceLocation.inventory(ResourceLocation.fromNamespaceAndPath("mod", "cup")),
-                asked = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("mod", "item/cup"));
+        ModelResourceLocation item = ModelResourceLocation.inventory(Identifier.fromNamespaceAndPath("mod", "cup")),
+                asked = ModelResourceLocation.standalone(Identifier.fromNamespaceAndPath("mod", "item/cup"));
         var event = new net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional(new java.util.HashSet<>());
         ModelLocationCompat.registerAdditional(event, ModelLocationCompat.legacy(item));
         models.put(item, model());
@@ -84,11 +84,11 @@ class BakeView1165Test {
 
     private static void check(Map<ModelResourceLocation, BakedModel> models, Map<ModelResourceLocation, BakedModel> before, ModelResourceLocation stone, BakedModel own) {
         BakeView1165.during(models, () -> {
-            for (Map<ResourceLocation, BakedModel> answer : java.util.List.of(new LegacyModelMap(models), new HashMap<>(new LegacyModelMap(models)))) {
+            for (Map<Identifier, BakedModel> answer : java.util.List.of(new LegacyModelMap(models), new HashMap<>(new LegacyModelMap(models)))) {
                 BakeView1165.take(answer);
                 assertEquals(before, models);
             }
-            Map<ResourceLocation, BakedModel> changed = new HashMap<>(new LegacyModelMap(models));
+            Map<Identifier, BakedModel> changed = new HashMap<>(new LegacyModelMap(models));
             changed.put(ModelLocationCompat.legacy(stone), own);
             BakeView1165.take(changed);
             assertSame(before.get(ModelBakery.MISSING_MODEL_VARIANT), BakeView1165.missing());

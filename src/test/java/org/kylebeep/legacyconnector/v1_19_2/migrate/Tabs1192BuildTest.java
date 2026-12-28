@@ -9,7 +9,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +54,7 @@ class Tabs1192BuildTest {
         }
 
         @Override
-        public ResourceLocation getBackgroundImage() {
+        public Identifier getBackgroundImage() {
             return fail();
         }
 
@@ -76,7 +76,7 @@ class Tabs1192BuildTest {
     @Test
     void serverAsksTheTabNothing() {
         Throwing tab = new Throwing();
-        CreativeModeTab made = Tabs1192.build(tab, ResourceLocation.fromNamespaceAndPath("mod", "throwing"), false);
+        CreativeModeTab made = Tabs1192.build(tab, Identifier.fromNamespaceAndPath("mod", "throwing"), false);
         assertEquals("itemGroup.throwing", key(made));
         assertEquals(0, tab.asked);
     }
@@ -84,7 +84,7 @@ class Tabs1192BuildTest {
     @Test
     void clientKeepsTheTabWhenItsMethodsThrow() {
         Throwing tab = new Throwing();
-        CreativeModeTab made = Tabs1192.build(tab, ResourceLocation.fromNamespaceAndPath("mod", "throwing"), true);
+        CreativeModeTab made = Tabs1192.build(tab, Identifier.fromNamespaceAndPath("mod", "throwing"), true);
         assertEquals("itemGroup.throwing", key(made));
         assertTrue(made.getIconItem().isEmpty());
         assertTrue(Tabs1192.contents(tab).isEmpty());

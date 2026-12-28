@@ -294,12 +294,12 @@ public class StructureVillagePieces {
                     int id = this.chooseProfession(i, -1);
                     if (id >= 0) forge = legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.getById(id);
                 }
-                if (forge != null && forge.mcc$modern() != null && entity instanceof net.minecraft.world.entity.npc.Villager villager) {
+                if (forge != null && forge.mcc$modern() != null && entity instanceof net.minecraft.world.entity.npc.villager.Villager villager) {
                     villager.setVillagerData(villager.getVillagerData().setProfession(forge.mcc$modern()));
                     org.kylebeep.legacyconnector.core.entity.LegacyProfessions.keep(villager);
                 }
                 if (access instanceof net.minecraft.world.level.ServerLevelAccessor server && entity instanceof net.minecraft.world.entity.Mob mob) {
-                    mob.finalizeSpawn(server, server.getCurrentDifficultyAt(entity.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
+                    mob.finalizeSpawn(server, server.getCurrentDifficultyAt(entity.blockPosition()), net.minecraft.world.entity.EntitySpawnReason.STRUCTURE, null);
                 }
                 access.addFreshEntity(entity);
             }
@@ -758,7 +758,7 @@ public class StructureVillagePieces {
         }
 
         private static net.minecraft.world.level.block.Block mcc$crop(String id) {
-            var rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+            var rl = net.minecraft.resources.Identifier.tryParse(id);
             var b = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(rl);
             return b instanceof net.minecraft.world.level.block.CropBlock ? b : net.minecraft.world.level.block.Blocks.WHEAT;
         }

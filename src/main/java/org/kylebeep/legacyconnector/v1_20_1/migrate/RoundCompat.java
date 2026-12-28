@@ -8,7 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -58,23 +58,23 @@ public final class RoundCompat {
     }
 
     /** The default id a 1.18.2 to 1.20.1 registry answered for an unknown entry: its own, or that of the two 1.21.1 no longer gives one; null for the others. */
-    public static net.minecraft.resources.ResourceLocation defaultKey(net.minecraft.core.Registry<?> registry) {
+    public static net.minecraft.resources.Identifier defaultKey(net.minecraft.core.Registry<?> registry) {
         if (registry instanceof net.minecraft.core.DefaultedRegistry<?> d) return d.getDefaultKey();
         if (registry == null) return null;
         return droppedDefault(registry.key());
     }
 
     /** The default id of the two registries 1.21.1 no longer gives one, by the registry's key; null for the others. */
-    public static net.minecraft.resources.ResourceLocation droppedDefault(net.minecraft.resources.ResourceKey<?> registry) {
+    public static net.minecraft.resources.Identifier droppedDefault(net.minecraft.resources.ResourceKey<?> registry) {
         Object key = registry;
         String name = key == net.minecraft.core.registries.Registries.POTION ? "empty" : key == net.minecraft.core.registries.Registries.PAINTING_VARIANT ? "kebab" : null;
-        return name == null ? null : net.minecraft.resources.ResourceLocation.withDefaultNamespace(name);
+        return name == null ? null : net.minecraft.resources.Identifier.withDefaultNamespace(name);
     }
 
     /** The entry of {@link #defaultKey}; 1.21.1 has no empty potion, so the potion registry answers what {@code Potions.EMPTY} is for a legacy mod (water). */
     @SuppressWarnings("unchecked")
     public static <V> V defaultEntry(net.minecraft.core.Registry<V> registry) {
-        net.minecraft.resources.ResourceLocation id = defaultKey(registry);
+        net.minecraft.resources.Identifier id = defaultKey(registry);
         if (id == null) return null;
         V entry = registry.getOptional(id).orElse(null);
         if (entry != null || registry.key() != (Object) net.minecraft.core.registries.Registries.POTION) return entry;
@@ -107,7 +107,7 @@ public final class RoundCompat {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static net.minecraft.core.DefaultedRegistry<?> defaultedView(java.util.function.Supplier<net.minecraft.core.Registry<?>> registry,
             net.minecraft.resources.ResourceKey<?> key, String defaultName) {
-        net.minecraft.resources.ResourceLocation def = net.minecraft.resources.ResourceLocation.withDefaultNamespace(defaultName);
+        net.minecraft.resources.Identifier def = net.minecraft.resources.Identifier.withDefaultNamespace(defaultName);
         return (net.minecraft.core.DefaultedRegistry<?>) java.lang.reflect.Proxy.newProxyInstance(net.minecraft.core.DefaultedRegistry.class.getClassLoader(),
                 new Class<?>[] {net.minecraft.core.DefaultedRegistry.class}, (proxy, method, args) -> {
                     if (method.getName().equals("getDefaultKey") && method.getParameterCount() == 0) return def;
@@ -121,7 +121,7 @@ public final class RoundCompat {
                     }
                     if (args != null && args.length == 1 && (method.getName().equals("getKey") || method.getName().equals("getResourceKey"))) {
                         // a mod's painting, which the world (and the game's own list before one) does not know as this object
-                        net.minecraft.resources.ResourceLocation inCode = DataDrivenEntries1201.registeredName(key, args[0]);
+                        net.minecraft.resources.Identifier inCode = DataDrivenEntries1201.registeredName(key, args[0]);
                         if (inCode != null) {
                             return method.getName().equals("getKey") ? inCode
                                     : java.util.Optional.of(net.minecraft.resources.ResourceKey.create((net.minecraft.resources.ResourceKey) key, inCode));
@@ -141,7 +141,7 @@ public final class RoundCompat {
                                 yield own == -1 ? numberOfDefault(real) : own;
                             }
                             case "byId" -> value == null ? defaultEntry(real) : value;
-                            case "get" -> value == null && method.getParameterTypes()[0] == net.minecraft.resources.ResourceLocation.class ? defaultEntry(real) : value;
+                            case "get" -> value == null && method.getParameterTypes()[0] == net.minecraft.resources.Identifier.class ? defaultEntry(real) : value;
                             default -> value;
                         };
                     } catch (java.lang.reflect.InvocationTargetException e) {
@@ -264,26 +264,26 @@ public final class RoundCompat {
     public static net.neoforged.neoforge.common.crafting.ICustomIngredient partialCustom(java.util.Set<net.minecraft.world.item.Item> items, CompoundTag nbt) {
         net.minecraft.world.level.ItemLike[] like = items.toArray(net.minecraft.world.level.ItemLike[]::new);
         // no tag (a stack without data): Forge's partial match of an empty tag accepted any of the items
-        if (nbt == null) return net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, net.minecraft.core.component.DataComponentPredicate.EMPTY, like).getCustomIngredient();
+        if (nbt == null) return net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, net.minecraft.core.component.predicates.DataComponentPredicate.EMPTY, like).getCustomIngredient();
         return partialIngredient(nbt, like).getCustomIngredient();
     }
 
     // ------------------------------------------------------------------ recipe holders (1.21.1 hands out RecipeHolder: id plus recipe)
 
-    static final ResourceLocation UNKNOWN_RECIPE = ResourceLocation.fromNamespaceAndPath("legacyconnector", "unknown");
+    static final Identifier UNKNOWN_RECIPE = Identifier.fromNamespaceAndPath("legacyconnector", "unknown");
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static net.minecraft.world.item.crafting.RecipeHolder holderOf(net.minecraft.world.item.crafting.Recipe recipe) {
         if (recipe == null) return null;
-        ResourceLocation id = RecipeCompat.getId(recipe);
+        Identifier id = RecipeCompat.getId(recipe);
         return new net.minecraft.world.item.crafting.RecipeHolder(id != null ? id : UNKNOWN_RECIPE, recipe);
     }
 
     /** {@code RecipeManager.byType(type)}: recipe id to recipe. */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Map<ResourceLocation, net.minecraft.world.item.crafting.Recipe> byType(net.minecraft.world.item.crafting.RecipeManager manager,
+    public static Map<Identifier, net.minecraft.world.item.crafting.Recipe> byType(net.minecraft.world.item.crafting.RecipeManager manager,
             net.minecraft.world.item.crafting.RecipeType type) {
-        Map<ResourceLocation, net.minecraft.world.item.crafting.Recipe> out = new LinkedHashMap<>();
+        Map<Identifier, net.minecraft.world.item.crafting.Recipe> out = new LinkedHashMap<>();
         for (Object o : manager.getAllRecipesFor(type)) {
             net.minecraft.world.item.crafting.RecipeHolder h = (net.minecraft.world.item.crafting.RecipeHolder) o;
             out.put(h.id(), RecipeCompat.unwrap(h));
@@ -387,10 +387,10 @@ public final class RoundCompat {
      * deferred register's supplier, the id is that entry's; otherwise unknown, so the vanilla placeholder. The asset id also keeps variants apart: 1.21.1's
      * variant is a record compared by value, and every same-size placeholder was equal (a map keyed by the mod's variants failed with "Duplicate key").
      */
-    public static net.minecraft.world.entity.decoration.PaintingVariant newPaintingVariant(int width, int height) {
-        ResourceLocation id = legacyconnector.v1_20_1.ForgeApi1201.supplyingId(net.minecraft.core.registries.Registries.PAINTING_VARIANT);
-        return new net.minecraft.world.entity.decoration.PaintingVariant(paintingBlocks(width), paintingBlocks(height),
-                id != null ? id : ResourceLocation.withDefaultNamespace("kebab"));
+    public static net.minecraft.world.entity.decoration.painting.PaintingVariant newPaintingVariant(int width, int height) {
+        Identifier id = legacyconnector.v1_20_1.ForgeApi1201.supplyingId(net.minecraft.core.registries.Registries.PAINTING_VARIANT);
+        return new net.minecraft.world.entity.decoration.painting.PaintingVariant(paintingBlocks(width), paintingBlocks(height),
+                id != null ? id : Identifier.withDefaultNamespace("kebab"));
     }
 
     /**
@@ -402,12 +402,12 @@ public final class RoundCompat {
     }
 
     /** {@code PaintingVariant.getWidth()}: in pixels, as the legacy renderer and placement code computed with it. */
-    public static int paintingWidth(net.minecraft.world.entity.decoration.PaintingVariant variant) {
+    public static int paintingWidth(net.minecraft.world.entity.decoration.painting.PaintingVariant variant) {
         return variant.width() * 16;
     }
 
     /** {@code PaintingVariant.getHeight()}: in pixels. */
-    public static int paintingHeight(net.minecraft.world.entity.decoration.PaintingVariant variant) {
+    public static int paintingHeight(net.minecraft.world.entity.decoration.painting.PaintingVariant variant) {
         return variant.height() * 16;
     }
 
@@ -418,7 +418,7 @@ public final class RoundCompat {
      */
     public static net.minecraft.world.level.block.entity.BannerPattern newBannerPattern(String hashName) {
         String path = hashName == null ? "pattern" : hashName.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
-        return new net.minecraft.world.level.block.entity.BannerPattern(ResourceLocation.fromNamespaceAndPath("legacyconnector", path),
+        return new net.minecraft.world.level.block.entity.BannerPattern(Identifier.fromNamespaceAndPath("legacyconnector", path),
                 "block.legacyconnector.banner." + path);
     }
 
@@ -458,7 +458,7 @@ public final class RoundCompat {
      * reach the override again). An item not registered yet answers as {@code Item.toString()} does on 1.21.1.
      */
     public static String itemPath(net.minecraft.world.item.Item item) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+        net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
         return id == null || (id.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getDefaultKey()) && item != net.minecraft.world.item.Items.AIR)
                 ? net.minecraft.core.registries.BuiltInRegistries.ITEM.wrapAsHolder(item).getRegisteredName() : id.getPath();
     }
@@ -537,8 +537,8 @@ public final class RoundCompat {
         };
     }
 
-    /** {@code LootTableReference.lootTableReference(ResourceLocation)}: 1.21.1 names loot tables by resource key ({@code NestedLootTable}). */
-    public static net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer.Builder<?> lootTableReference(ResourceLocation id) {
+    /** {@code LootTableReference.lootTableReference(Identifier)}: 1.21.1 names loot tables by resource key ({@code NestedLootTable}). */
+    public static net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer.Builder<?> lootTableReference(Identifier id) {
         return net.minecraft.world.level.storage.loot.entries.NestedLootTable.lootTableReference(
                 net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE, id));
     }
@@ -698,54 +698,54 @@ public final class RoundCompat {
 
     /** {@code ForgeEventFactory.onFinalizeSpawn(mob, level, difficulty, reason, data, tag)}: the tag moved into the spawn data of the mob. */
     public static net.minecraft.world.entity.SpawnGroupData onFinalizeSpawn(net.minecraft.world.entity.Mob mob, net.minecraft.world.level.ServerLevelAccessor level,
-            net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType reason, net.minecraft.world.entity.SpawnGroupData data,
+            net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.EntitySpawnReason reason, net.minecraft.world.entity.SpawnGroupData data,
             CompoundTag tag) {
         return net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(mob, level, difficulty, reason, data);
     }
 
-    public static ItemStack noStack(net.minecraft.world.entity.projectile.AbstractArrow arrow) {
+    public static ItemStack noStack(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
         return ItemStack.EMPTY;
     }
 
     // ---- advancement predicates ----
 
     /** {@code MinMaxBounds.Doubles.fromJson(element)}: the codec decodes it now; no element is "any". */
-    public static net.minecraft.advancements.critereon.MinMaxBounds.Doubles doublesFromJson(com.google.gson.JsonElement json) {
-        if (json == null || json.isJsonNull()) return net.minecraft.advancements.critereon.MinMaxBounds.Doubles.ANY;
-        return net.minecraft.advancements.critereon.MinMaxBounds.Doubles.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow(com.google.gson.JsonSyntaxException::new);
+    public static net.minecraft.advancements.criterion.MinMaxBounds.Doubles doublesFromJson(com.google.gson.JsonElement json) {
+        if (json == null || json.isJsonNull()) return net.minecraft.advancements.criterion.MinMaxBounds.Doubles.ANY;
+        return net.minecraft.advancements.criterion.MinMaxBounds.Doubles.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow(com.google.gson.JsonSyntaxException::new);
     }
 
-    public static net.minecraft.advancements.critereon.MinMaxBounds.Ints intsFromJson(com.google.gson.JsonElement json) {
-        if (json == null || json.isJsonNull()) return net.minecraft.advancements.critereon.MinMaxBounds.Ints.ANY;
-        return net.minecraft.advancements.critereon.MinMaxBounds.Ints.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow(com.google.gson.JsonSyntaxException::new);
+    public static net.minecraft.advancements.criterion.MinMaxBounds.Ints intsFromJson(com.google.gson.JsonElement json) {
+        if (json == null || json.isJsonNull()) return net.minecraft.advancements.criterion.MinMaxBounds.Ints.ANY;
+        return net.minecraft.advancements.criterion.MinMaxBounds.Ints.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow(com.google.gson.JsonSyntaxException::new);
     }
 
 
     /** {@code new EnchantmentPredicate(enchantment, levels)}: a set of enchantments in 1.21.1. */
-    public static net.minecraft.advancements.critereon.EnchantmentPredicate newEnchantmentPredicate(LegacyEnchantment enchantment,
-            net.minecraft.advancements.critereon.MinMaxBounds.Ints levels) {
+    public static net.minecraft.advancements.criterion.EnchantmentPredicate newEnchantmentPredicate(LegacyEnchantment enchantment,
+            net.minecraft.advancements.criterion.MinMaxBounds.Ints levels) {
         // by key, resolved where the predicate is used: a predicate built while no world exists (a static of the mod) held a holder of no live registry
-        net.minecraft.resources.ResourceLocation id = enchantment == null ? null : enchantment.wrappedId();
+        net.minecraft.resources.Identifier id = enchantment == null ? null : enchantment.wrappedId();
         if (id == null && enchantment != null) id = LegacyEnchantments.idOf(enchantment);
         if (id != null) {
-            return new net.minecraft.advancements.critereon.EnchantmentPredicate(java.util.Optional.of(new LiveKeyHolderSet<>(
+            return new net.minecraft.advancements.criterion.EnchantmentPredicate(java.util.Optional.of(new LiveKeyHolderSet<>(
                     net.minecraft.core.registries.Registries.ENCHANTMENT,
                     java.util.List.of(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id)))), levels);
         }
-        return new net.minecraft.advancements.critereon.EnchantmentPredicate(
+        return new net.minecraft.advancements.criterion.EnchantmentPredicate(
                 java.util.Optional.of(net.minecraft.core.HolderSet.direct(HolderCompat.holder(enchantment))), levels);
     }
 
     /** {@code ItemPredicate.Builder.hasEnchantment(predicate)}: a sub predicate on the item's enchantments. */
-    public static net.minecraft.advancements.critereon.ItemPredicate.Builder hasEnchantment(net.minecraft.advancements.critereon.ItemPredicate.Builder builder,
-            net.minecraft.advancements.critereon.EnchantmentPredicate predicate) {
+    public static net.minecraft.advancements.criterion.ItemPredicate.Builder hasEnchantment(net.minecraft.advancements.criterion.ItemPredicate.Builder builder,
+            net.minecraft.advancements.criterion.EnchantmentPredicate predicate) {
         return builder.withSubPredicate(net.minecraft.advancements.critereon.ItemSubPredicates.ENCHANTMENTS,
                 net.minecraft.advancements.critereon.ItemEnchantmentsPredicate.enchantments(java.util.List.of(predicate)));
     }
 
     /** {@code ItemPredicate.Builder.hasStoredEnchantment(predicate)}: the same on an enchanted book's stored enchantments. */
-    public static net.minecraft.advancements.critereon.ItemPredicate.Builder hasStoredEnchantment(
-            net.minecraft.advancements.critereon.ItemPredicate.Builder builder, net.minecraft.advancements.critereon.EnchantmentPredicate predicate) {
+    public static net.minecraft.advancements.criterion.ItemPredicate.Builder hasStoredEnchantment(
+            net.minecraft.advancements.criterion.ItemPredicate.Builder builder, net.minecraft.advancements.criterion.EnchantmentPredicate predicate) {
         return builder.withSubPredicate(net.minecraft.advancements.critereon.ItemSubPredicates.STORED_ENCHANTMENTS,
                 net.minecraft.advancements.critereon.ItemEnchantmentsPredicate.storedEnchantments(java.util.List.of(predicate)));
     }
@@ -962,7 +962,7 @@ public final class RoundCompat {
     }
 
     /** {@code ItemDisplayContext.create(name, serializedName, fallback)}: the declared context with the mod's id and fallback (models without it use the fallback's transform). */
-    public static net.minecraft.world.item.ItemDisplayContext createDisplayContext(String name, ResourceLocation id, net.minecraft.world.item.ItemDisplayContext parent) {
+    public static net.minecraft.world.item.ItemDisplayContext createDisplayContext(String name, Identifier id, net.minecraft.world.item.ItemDisplayContext parent) {
         net.minecraft.world.item.ItemDisplayContext declared = EnumBind.declared(net.minecraft.world.item.ItemDisplayContext.class, name);
         if (declared != null) {
             EnumBind.set(declared, "name", id.toString());
@@ -975,7 +975,7 @@ public final class RoundCompat {
     }
 
     /** {@code TransformType.create(name, serializedName)} (Forge 36 to 43): no fallback, the models' own transform or none. */
-    public static net.minecraft.world.item.ItemDisplayContext createDisplayContext(String name, ResourceLocation id) {
+    public static net.minecraft.world.item.ItemDisplayContext createDisplayContext(String name, Identifier id) {
         return createDisplayContext(name, id, null);
     }
 
@@ -985,7 +985,7 @@ public final class RoundCompat {
     }
 
     /** The (empty) feature flag varargs 1.21.1 added to {@code SmithingTemplateItem.createArmorTrimTemplate}. */
-    public static net.minecraft.world.flag.FeatureFlag[] noFlags(ResourceLocation ignored) {
+    public static net.minecraft.world.flag.FeatureFlag[] noFlags(Identifier ignored) {
         return new net.minecraft.world.flag.FeatureFlag[0];
     }
 
@@ -1006,7 +1006,7 @@ public final class RoundCompat {
     }
 
     /** {@code Frog.getVariant()} is a holder now. */
-    public static net.minecraft.world.entity.animal.FrogVariant frogVariant(net.minecraft.world.entity.animal.frog.Frog frog) {
+    public static net.minecraft.world.entity.animal.frog.FrogVariant frogVariant(net.minecraft.world.entity.animal.frog.Frog frog) {
         return frog.getVariant().value();
     }
 
@@ -1049,19 +1049,19 @@ public final class RoundCompat {
 
     // ---- Architectury 9's interface-injected members of registry objects (added by its mixins to the 1.20.1 classes) ----
 
-    public static ResourceLocation archRegistryName(net.minecraft.world.entity.EntityType<?> type) {
+    public static Identifier archRegistryName(net.minecraft.world.entity.EntityType<?> type) {
         return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
     }
 
-    public static ResourceLocation archRegistryName(net.minecraft.world.level.material.Fluid fluid) {
+    public static Identifier archRegistryName(net.minecraft.world.level.material.Fluid fluid) {
         return net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid);
     }
 
-    public static ResourceLocation archRegistryName(net.minecraft.world.item.Item item) {
+    public static Identifier archRegistryName(net.minecraft.world.item.Item item) {
         return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
     }
 
-    public static ResourceLocation archRegistryName(net.minecraft.world.level.block.Block block) {
+    public static Identifier archRegistryName(net.minecraft.world.level.block.Block block) {
         return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
     }
 
@@ -1147,8 +1147,8 @@ public final class RoundCompat {
     public static boolean canSustainPlant(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level,
             net.minecraft.core.BlockPos pos, net.minecraft.core.Direction facing, legacyconnector.v1_20_1.net.minecraftforge.common.IPlantable plantable) {
         net.minecraft.world.level.block.state.BlockState plant = plantable.getPlant(level, pos.relative(facing));
-        net.neoforged.neoforge.common.util.TriState r = state.canSustainPlant(level, pos, facing, plant);
-        if (r != net.neoforged.neoforge.common.util.TriState.DEFAULT) return r.isTrue();
+        net.minecraft.util.TriState r = state.canSustainPlant(level, pos, facing, plant);
+        if (r != net.minecraft.util.TriState.DEFAULT) return r.isTrue();
         return level instanceof net.minecraft.world.level.LevelReader reader && plant.canSurvive(reader, pos.relative(facing));
     }
 
@@ -1329,9 +1329,9 @@ public final class RoundCompat {
         Map<LegacyEnchantment, Integer> out = new LinkedHashMap<>();
         for (Tag t : list) {
             if (!(t instanceof CompoundTag c)) continue;
-            ResourceLocation id = ResourceLocation.tryParse(c.getString("id"));
+            Identifier id = Identifier.tryParse(c.getString("id"));
             if (id == null) continue;
-            id = (ResourceLocation) HolderCompat.renamedEnchantmentId(id);
+            id = (Identifier) HolderCompat.renamedEnchantmentId(id);
             var holder = MigrateContext.registries().registryOrThrow(Registries.ENCHANTMENT).getHolder(ResourceKey.create(Registries.ENCHANTMENT, id));
             if (holder.isPresent()) out.put(LegacyEnchantments.legacy(holder.get()), (int) c.getShort("lvl"));
         }
@@ -1370,7 +1370,7 @@ public final class RoundCompat {
 
     /** The executor argument 1.20.1 passed to {@code ChunkGenerator.fillFromNoise}, which 1.21.1 dropped: the game's background executor (arg: the generator, unused). */
     public static java.util.concurrent.Executor backgroundExecutor(Object generator) {
-        return net.minecraft.Util.backgroundExecutor();
+        return net.minecraft.util.Util.backgroundExecutor();
     }
 
     /** 1.20.1 {@code AdvancementTab.getAdvancement()}: the tab's root advancement; 1.21.1 keeps the root as an {@code AdvancementNode}. */
@@ -1413,15 +1413,15 @@ public final class RoundCompat {
         }
     }
 
-    /** A legacy {@code String} resource id ({@code mod:folder/}) as the {@code ResourceLocation} 1.21.1 libraries ask for (Citadel's book text folder). */
-    public static net.minecraft.resources.ResourceLocation locationOf(String id) {
-        return net.minecraft.resources.ResourceLocation.parse(id);
+    /** A legacy {@code String} resource id ({@code mod:folder/}) as the {@code Identifier} 1.21.1 libraries ask for (Citadel's book text folder). */
+    public static net.minecraft.resources.Identifier locationOf(String id) {
+        return net.minecraft.resources.Identifier.parse(id);
     }
 
     /** {@code new DragonFireball(level, owner, ax, ay, az)}: 1.21.1 takes the movement as one vector. */
-    public static net.minecraft.world.entity.projectile.DragonFireball newDragonFireball(net.minecraft.world.level.Level level, net.minecraft.world.entity.LivingEntity owner,
+    public static net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball newDragonFireball(net.minecraft.world.level.Level level, net.minecraft.world.entity.LivingEntity owner,
             double x, double y, double z) {
-        return new net.minecraft.world.entity.projectile.DragonFireball(level, owner, new net.minecraft.world.phys.Vec3(x, y, z));
+        return new net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball(level, owner, new net.minecraft.world.phys.Vec3(x, y, z));
     }
 
     /** The empty tag a bridged {@code save(CompoundTag)} override fills (see mc-bridges.tsv, MobEffectInstance.save). */

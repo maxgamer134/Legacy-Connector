@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client.model;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.math.Transformation;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 
 /**
  * Forge 36's {@code SimpleModelTransform} (Forge 37 renamed it {@code SimpleModelState}, Forge 41 dropped its part map): a root transformation and one

@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -60,7 +60,7 @@ public abstract class LegacyCreativeModeTab1192 implements LegacyItemGroupExtens
     private String recipeFolderName;
     private String backgroundSuffix = "items.png";
     @Nullable
-    private ResourceLocation backgroundLocation;
+    private Identifier backgroundLocation;
     private boolean canScroll = true;
     private boolean showTitle = true;
     private LegacyEnchantmentCategory[] enchantmentCategories = new LegacyEnchantmentCategory[0];
@@ -70,7 +70,7 @@ public abstract class LegacyCreativeModeTab1192 implements LegacyItemGroupExtens
     final String owner;
     /** The id the mod gave the tab, or null. */
     @Nullable
-    ResourceLocation ownId;
+    Identifier ownId;
     /** The registered 1.21.1 tab, once there is one. */
     volatile CreativeModeTab modern;
 
@@ -84,7 +84,7 @@ public abstract class LegacyCreativeModeTab1192 implements LegacyItemGroupExtens
     }
 
     /** A tab the mod gave an id (Fabric API's item group builder), which is its id in the registry; its label is {@code <namespace>.<path>}. */
-    protected LegacyCreativeModeTab1192(ResourceLocation id) {
+    protected LegacyCreativeModeTab1192(Identifier id) {
         this(-1, id.getNamespace() + "." + id.getPath());
         this.ownId = id;
     }
@@ -168,15 +168,15 @@ public abstract class LegacyCreativeModeTab1192 implements LegacyItemGroupExtens
     }
 
     /** Forge. */
-    public LegacyCreativeModeTab1192 setBackgroundImage(ResourceLocation texture) {
+    public LegacyCreativeModeTab1192 setBackgroundImage(Identifier texture) {
         this.backgroundLocation = texture;
         return this;
     }
 
     /** Forge: the background texture, {@code textures/gui/container/creative_inventory/tab_<suffix>} unless set. */
-    public ResourceLocation getBackgroundImage() {
+    public Identifier getBackgroundImage() {
         return backgroundLocation != null ? backgroundLocation
-                : ResourceLocation.withDefaultNamespace("textures/gui/container/creative_inventory/tab_" + backgroundSuffix);
+                : Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_" + backgroundSuffix);
     }
 
     public LegacyCreativeModeTab1192 setRecipeFolderName(String name) {
@@ -230,8 +230,8 @@ public abstract class LegacyCreativeModeTab1192 implements LegacyItemGroupExtens
     }
 
     /** Forge. */
-    public ResourceLocation getTabsImage() {
-        return ResourceLocation.withDefaultNamespace("textures/gui/container/creative_inventory/tabs.png");
+    public Identifier getTabsImage() {
+        return Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tabs.png");
     }
 
     /** Forge. */

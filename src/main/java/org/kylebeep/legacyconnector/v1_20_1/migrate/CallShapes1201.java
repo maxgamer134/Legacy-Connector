@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Operands and {@code Operation}s for mods' {@code @WrapOperation}/{@code @Redirect} of calls 1.21.1 makes on another receiver ({@code W} rows of
@@ -19,17 +19,17 @@ public final class CallShapes1201 {
     }
 
     /** {@code Operation} of {@code screen.render(poseStack, mouseX, mouseY, partialTick)} over the wrapped {@code screen.render(graphics, ...)}. */
-    public static Operation<Void> renderScreen(Operation<Void> original, GuiGraphics graphics) {
+    public static Operation<Void> renderScreen(Operation<Void> original, GuiGraphicsExtractor graphics) {
         return args -> original.call(args[0], graphics, args[2], args[3], args[4]);
     }
 
     /** {@code Operation} of {@code font.drawShadow(poseStack, text, x, y, color)} over the wrapped {@code graphics.drawString(font, text, x, y, color)}. */
-    public static Operation<Integer> drawShadow(Operation<Integer> original, GuiGraphics graphics) {
+    public static Operation<Integer> drawShadow(Operation<Integer> original, GuiGraphicsExtractor graphics) {
         return args -> draw(original, graphics, args, null);
     }
 
     /** {@code Operation} of {@code font.draw(poseStack, text, x, y, color)} over the wrapped {@code graphics.drawString(font, text, x, y, color, false)}. */
-    public static Operation<Integer> draw(Operation<Integer> original, GuiGraphics graphics) {
+    public static Operation<Integer> draw(Operation<Integer> original, GuiGraphicsExtractor graphics) {
         return args -> draw(original, graphics, args, Boolean.FALSE);
     }
 
@@ -37,7 +37,7 @@ public final class CallShapes1201 {
      * Old operands {@code (font, poseStack, text, float x, float y, int color)} to the new call {@code (graphics, font, text, int x, int y, int color[, shadow])}.
      * A fractional coordinate (drawShadow took floats) is kept as a translation of the pose around the call.
      */
-    private static Integer draw(Operation<Integer> original, GuiGraphics graphics, Object[] a, Boolean shadow) {
+    private static Integer draw(Operation<Integer> original, GuiGraphicsExtractor graphics, Object[] a, Boolean shadow) {
         float x = ((Number) a[3]).floatValue();
         float y = ((Number) a[4]).floatValue();
         int ix = (int) Math.floor(x);

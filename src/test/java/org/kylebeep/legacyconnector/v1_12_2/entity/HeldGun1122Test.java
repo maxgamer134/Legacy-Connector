@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability
 import legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -112,7 +112,7 @@ class HeldGun1122Test {
         TestComponents.bindForgeCaps1122();
         items = OpenItemRegistry.open();
         gun = new Gun();
-        modernGun = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("testmod", "gun"),
+        modernGun = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("testmod", "gun"),
                 new Legacy1122Item(gun, 0, new net.minecraft.world.item.Item.Properties()));
         variants().put(gun, java.util.Map.of(0, modernGun));
     }

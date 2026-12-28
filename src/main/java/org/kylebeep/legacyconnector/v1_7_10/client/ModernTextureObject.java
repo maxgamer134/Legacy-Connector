@@ -2,16 +2,16 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.ITextureObject;
 import legacyconnector.v1_7_10.net.minecraft.client.resources.IResourceManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * What 1.7.10's {@code TextureManager.bindTexture} left in its map for a location it had not seen: the texture, loaded. Legacy code reads it
  * back with {@code getTexture(location).getGlTextureId()} (shader uniforms, raw GL binds); the id is the modern texture's, loaded on first use.
  */
 public final class ModernTextureObject implements ITextureObject {
-    private final ResourceLocation modern;
+    private final Identifier modern;
 
-    public ModernTextureObject(ResourceLocation modern) {
+    public ModernTextureObject(Identifier modern) {
         this.modern = modern;
     }
 

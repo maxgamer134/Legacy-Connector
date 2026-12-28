@@ -71,7 +71,7 @@ public final class VanillaPackets1201 {
         return all.get(protocol).get(flow);
     }
 
-    private static final PacketType<?> MISSING = new PacketType<>(PacketFlow.CLIENTBOUND, net.minecraft.resources.ResourceLocation.withDefaultNamespace("legacyconnector_missing"));
+    private static final PacketType<?> MISSING = new PacketType<>(PacketFlow.CLIENTBOUND, net.minecraft.resources.Identifier.withDefaultNamespace("legacyconnector_missing"));
 
     private static ProtocolInfo<?> bound(ConnectionProtocol protocol, PacketFlow flow) {
         boolean server = flow == PacketFlow.SERVERBOUND;

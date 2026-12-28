@@ -9,11 +9,11 @@ import java.util.function.Function;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
@@ -33,9 +33,9 @@ public final class LegacyPuzzlesCapabilities {
     private LegacyPuzzlesCapabilities() {}
 
     private static final Map<String, DeferredRegister<AttachmentType<?>>> REGISTERS = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, PlayerKey<?>> KEYS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, PlayerKey<?>> KEYS = new ConcurrentHashMap<>();
     private static final List<PlayerKey<?>> PLAYER_KEYS = new CopyOnWriteArrayList<>();
-    private static final ResourceLocation SYNC_ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "puzzleslib/capability_sync");
+    private static final Identifier SYNC_ID = Identifier.fromNamespaceAndPath("legacyconnector", "puzzleslib/capability_sync");
     private static boolean hooked;
 
     /** {@code capability.v2.data.CapabilityComponent}: the data a capability holds, saved as a compound tag. */
@@ -53,7 +53,7 @@ public final class LegacyPuzzlesCapabilities {
 
     /** {@code capability.v2.data.CapabilityKey}. */
     public interface CapabilityKey<C extends CapabilityComponent> {
-        ResourceLocation getId();
+        Identifier getId();
 
         Class<C> getComponentClass();
 
@@ -130,7 +130,7 @@ public final class LegacyPuzzlesCapabilities {
         @Override
         public <C extends CapabilityComponent> PlayerCapabilityKey<C> registerPlayerCapability(String id, Class<C> componentClass, Function<Player, C> factory,
                 PlayerRespawnCopyStrategy respawnStrategy) {
-            ResourceLocation key = ResourceLocation.fromNamespaceAndPath(modId, id);
+            Identifier key = Identifier.fromNamespaceAndPath(modId, id);
             DeferredRegister<AttachmentType<?>> register = REGISTERS.computeIfAbsent(modId, m -> {
                 DeferredRegister<AttachmentType<?>> created = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, m);
                 IEventBus bus = PuzzlesLibCompat.modBus(m);
@@ -165,10 +165,10 @@ public final class LegacyPuzzlesCapabilities {
         return factory.apply(player);
     }
 
-    record PlayerKey<C extends CapabilityComponent>(ResourceLocation id, Class<C> componentClass, DeferredHolder<AttachmentType<?>, AttachmentType<C>> type,
+    record PlayerKey<C extends CapabilityComponent>(Identifier id, Class<C> componentClass, DeferredHolder<AttachmentType<?>, AttachmentType<C>> type,
             PlayerRespawnCopyStrategy strategy) implements PlayerCapabilityKey<C> {
         @Override
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return id;
         }
 
@@ -194,7 +194,7 @@ public final class LegacyPuzzlesCapabilities {
     }
 
     /** A component sent to a client: the entity, the capability and its data. */
-    record Sync(int entityId, ResourceLocation key, CompoundTag tag) {}
+    record Sync(int entityId, Identifier key, CompoundTag tag) {}
 
     private static synchronized void hook() {
         if (hooked) return;
@@ -210,7 +210,7 @@ public final class LegacyPuzzlesCapabilities {
 
     private static Object readSync(FriendlyByteBuf buf) {
         int entity = buf.readVarInt();
-        ResourceLocation key = buf.readResourceLocation();
+        Identifier key = buf.readResourceLocation();
         CompoundTag tag = buf.readNbt();
         return new Sync(entity, key, tag == null ? new CompoundTag() : tag);
     }

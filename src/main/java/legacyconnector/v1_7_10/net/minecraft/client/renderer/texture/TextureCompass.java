@@ -71,7 +71,7 @@ public class TextureCompass extends TextureAtlasSprite {
     protected void mcc$upload(int[][] frame) {
         if (frame == null || frame.length == 0 || frame[0] == null || !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return;
         try {
-            var rl = net.minecraft.resources.ResourceLocation.tryParse(iconName);
+            var rl = net.minecraft.resources.Identifier.tryParse(iconName);
             if (rl == null) return;
             var atlas = org.kylebeep.legacyconnector.core.client.StitchedAtlases.blocks();
             if (atlas == null) return;
@@ -80,7 +80,7 @@ public class TextureCompass extends TextureAtlasSprite {
             if (width <= 0 || height <= 0 || frame[0].length < width * height) return;
             int w = contents.width(), h = contents.height(); // the atlas may hold the sprite larger (EvenSprites)
             int[] pixels = org.kylebeep.legacyconnector.client.EvenSprites.resized(frame[0], width, height, w, h);
-            com.mojang.blaze3d.platform.GlStateManager._bindTexture(atlas.getId());
+            com.mojang.blaze3d.opengl.GlStateManager._bindTexture(atlas.getId());
             TextureUtil.uploadTextureMipmap(new int[][] {pixels}, w, h, sprite.getX(), sprite.getY(), false, false);
         } catch (RuntimeException e) {
             // the atlas is being rebuilt: the next frame change uploads again

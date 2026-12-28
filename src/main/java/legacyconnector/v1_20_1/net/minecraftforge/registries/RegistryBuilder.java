@@ -3,7 +3,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.registries;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.callback.AddCallback;
 import net.neoforged.neoforge.registries.callback.BakeCallback;
 import net.neoforged.neoforge.registries.callback.ClearCallback;
@@ -14,8 +14,8 @@ import net.neoforged.neoforge.registries.callback.ClearCallback;
  */
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class RegistryBuilder<T> {
-    private ResourceLocation registryName;
-    private ResourceLocation defaultKey;
+    private Identifier registryName;
+    private Identifier defaultKey;
     private int maxId = -1;
     private boolean sync = true;
     private final List<IForgeRegistry.AddCallback<T>> add = new ArrayList<>();
@@ -31,11 +31,11 @@ public class RegistryBuilder<T> {
     }
 
     /** {@code RegistryBuilder.of(name)}. */
-    public static <T> RegistryBuilder<T> of(ResourceLocation name) {
+    public static <T> RegistryBuilder<T> of(Identifier name) {
         return new RegistryBuilder<T>().setName(name);
     }
 
-    public RegistryBuilder<T> setName(ResourceLocation name) {
+    public RegistryBuilder<T> setName(Identifier name) {
         this.registryName = name;
         return this;
     }
@@ -62,7 +62,7 @@ public class RegistryBuilder<T> {
         return this;
     }
 
-    public RegistryBuilder<T> setDefaultKey(ResourceLocation key) {
+    public RegistryBuilder<T> setDefaultKey(Identifier key) {
         this.defaultKey = key;
         return this;
     }
@@ -214,7 +214,7 @@ public class RegistryBuilder<T> {
         return networkCodec;
     }
 
-    public ResourceLocation mcc$name() {
+    public Identifier mcc$name() {
         return registryName;
     }
 

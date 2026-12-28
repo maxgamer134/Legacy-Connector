@@ -9,7 +9,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.registries.tags.ITagManager;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 1.20.1's registry handle ({@code ForgeRegistries.BLOCKS}...), which NeoForge 1.21.1 dropped in favour of Minecraft's own {@link Registry}.
@@ -18,10 +18,10 @@ import net.minecraft.resources.ResourceLocation;
 public interface IForgeRegistry<V> extends Iterable<V> {
     ResourceKey<? extends Registry<V>> getRegistryKey();
 
-    ResourceLocation getRegistryName();
+    Identifier getRegistryName();
 
     /** The slave maps of each registry (stored by {@link IForgeRegistryInternal#setSlaveMap} in registry callbacks), by registry key. */
-    java.util.Map<Object, java.util.Map<ResourceLocation, Object>> SLAVE_MAPS = new java.util.HashMap<>();
+    java.util.Map<Object, java.util.Map<Identifier, Object>> SLAVE_MAPS = new java.util.HashMap<>();
 
     /**
      * Forge's {@code getSlaveMap(name, type)} (declared here, on the public handle, as in Forge): the map a registry callback stored under this name,
@@ -30,11 +30,11 @@ public interface IForgeRegistry<V> extends Iterable<V> {
      * so the maps are kept per registry key.
      */
     @SuppressWarnings("unchecked")
-    default <T> T getSlaveMap(ResourceLocation name, Class<T> type) {
+    default <T> T getSlaveMap(Identifier name, Class<T> type) {
         Object value;
         synchronized (SLAVE_MAPS) {
             Object key = getRegistryKey();
-            java.util.Map<ResourceLocation, Object> maps = SLAVE_MAPS.get(key != null ? key : this);
+            java.util.Map<Identifier, Object> maps = SLAVE_MAPS.get(key != null ? key : this);
             value = maps == null ? null : maps.get(name);
         }
         return (T) value;
@@ -49,21 +49,21 @@ public interface IForgeRegistry<V> extends Iterable<V> {
         return (Class<V>) (type != null ? type : Object.class);
     }
 
-    boolean containsKey(ResourceLocation key);
+    boolean containsKey(Identifier key);
 
     boolean containsValue(V value);
 
     boolean isEmpty();
 
-    V getValue(ResourceLocation key);
+    V getValue(Identifier key);
 
-    ResourceLocation getKey(V value);
+    Identifier getKey(V value);
 
-    ResourceLocation getDefaultKey();
+    Identifier getDefaultKey();
 
     Optional<ResourceKey<V>> getResourceKey(V value);
 
-    Set<ResourceLocation> getKeys();
+    Set<Identifier> getKeys();
 
     Collection<V> getValues();
 
@@ -73,7 +73,7 @@ public interface IForgeRegistry<V> extends Iterable<V> {
 
     Optional<Holder.Reference<V>> getHolder(ResourceKey<V> key);
 
-    Optional<Holder.Reference<V>> getHolder(ResourceLocation location);
+    Optional<Holder.Reference<V>> getHolder(Identifier location);
 
     Optional<Holder.Reference<V>> getHolder(V value);
 
@@ -81,7 +81,7 @@ public interface IForgeRegistry<V> extends Iterable<V> {
         return getHolder(value).orElseThrow(() -> new IllegalArgumentException("No delegate exists for value " + value));
     }
 
-    default Holder.Reference<V> getDelegateOrThrow(ResourceLocation key) {
+    default Holder.Reference<V> getDelegateOrThrow(Identifier key) {
         return getHolder(key).orElseThrow(() -> new IllegalArgumentException("No delegate exists for key " + key));
     }
 
@@ -93,13 +93,13 @@ public interface IForgeRegistry<V> extends Iterable<V> {
         return getHolder(value);
     }
 
-    default Optional<Holder.Reference<V>> getDelegate(ResourceLocation key) {
+    default Optional<Holder.Reference<V>> getDelegate(Identifier key) {
         return getHolder(key);
     }
 
     ITagManager<V> tags();
 
-    void register(ResourceLocation key, V value);
+    void register(Identifier key, V value);
 
     void register(String key, V value);
 
@@ -108,7 +108,7 @@ public interface IForgeRegistry<V> extends Iterable<V> {
      * signature ({@code IForgeRegistryEntry} erased to {@code Object} by forward stage B) lands here.
      */
     default void register(V value) {
-        ResourceLocation name = org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.getRegistryName(value);
+        Identifier name = org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.getRegistryName(value);
         if (name == null) throw new IllegalArgumentException("Can't use a null-name for the registry, object " + value);
         register(name, value);
     }
@@ -141,13 +141,13 @@ public interface IForgeRegistry<V> extends Iterable<V> {
 
     @FunctionalInterface
     interface ValidateCallback<V> {
-        void onValidate(IForgeRegistryInternal<V> owner, RegistryManager stage, int id, ResourceLocation key, V obj);
+        void onValidate(IForgeRegistryInternal<V> owner, RegistryManager stage, int id, Identifier key, V obj);
     }
 
     /** Makes the stand-in for an entry a saved world names but no mod registers any more (not called: NeoForge drops such entries itself). */
     @FunctionalInterface
     interface MissingFactory<V> {
-        V createMissing(ResourceLocation key, boolean isNetwork);
+        V createMissing(Identifier key, boolean isNetwork);
     }
 
     /** The vanilla registry behind this handle (not part of Forge's API). */

@@ -102,7 +102,7 @@ public final class Client1122 {
             // and those added to vanilla mobs' renderers on the modern mob renderers
             if (present()) LegacyMobLayer1122.addTo(e);
         });
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block e) -> {
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources e) -> {
             if (present()) Colors1122.onBlockColors(e);
         });
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item e) -> {
@@ -135,7 +135,7 @@ public final class Client1122 {
                 // Forge's Item.renderHelmetOverlay: what a worn helmet draws over the view (gas masks, goggles)
                 @Override
                 public void renderHelmetOverlay(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.player.Player player,
-                        net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.DeltaTracker partial) {
+                        net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker partial) {
                     ClientEvents1122.helmetOverlay(stack, graphics, partial.getGameTimeDeltaPartialTick(false));
                 }
             };
@@ -151,7 +151,7 @@ public final class Client1122 {
         }));
         modBus.addListener(Client1122::onModifyBaking);
         // the models of states beyond the metadata are blockstate variants baked on their own (rotation with uvlock, weighted alternatives)
-        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders e) -> {
+        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterLoaders e) -> {
             e.register(VariantModel1122.ID, VariantModel1122.Loader.INSTANCE);
             e.register(WeightedVariants1122.ID, WeightedVariants1122.Loader.INSTANCE);
         });
@@ -229,7 +229,7 @@ public final class Client1122 {
         OrphanVariants1122.clear(); // their quads point into the atlas before this reload
         CustomModels1122.setBaking(event.getModels());
         var textureGetter = event.getTextureGetter();
-        Sprites1122.setBaking(id -> textureGetter.apply(new net.minecraft.client.resources.model.Material(TextureAtlas.LOCATION_BLOCKS, id)));
+        Sprites1122.setBaking(id -> textureGetter.apply(new net.minecraft.client.resources.model.sprite.Material(TextureAtlas.LOCATION_BLOCKS, id)));
         STITCH_POST.beforeBake(() -> TextureMap.mcc$blocks().mcc$place(Sprites1122::sprite));
         try {
             CustomModels1122.bakeInto(event.getModels());
@@ -270,7 +270,7 @@ public final class Client1122 {
             RenderErrors1122.report("choosing models by actual state", e);
         }
         try {
-            ConnectedTextures1122.wrap(event.getModels(), id -> textureGetter.apply(new net.minecraft.client.resources.model.Material(TextureAtlas.LOCATION_BLOCKS, id)));
+            ConnectedTextures1122.wrap(event.getModels(), id -> textureGetter.apply(new net.minecraft.client.resources.model.sprite.Material(TextureAtlas.LOCATION_BLOCKS, id)));
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("wrapping the models with connected textures", e);
         }

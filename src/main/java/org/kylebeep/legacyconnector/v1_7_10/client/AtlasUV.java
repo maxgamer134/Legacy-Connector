@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Positions of legacy icons (modern sprite ids) in the block atlas: {minU, maxU, minV, maxV, width, height}. */
 public final class AtlasUV {
@@ -50,7 +50,7 @@ public final class AtlasUV {
         try {
             var sprite = ANIMATED.get(spriteId);
             if (sprite == null) {
-                ResourceLocation rl = ResourceLocation.tryParse(spriteId);
+                Identifier rl = Identifier.tryParse(spriteId);
                 if (rl == null) return;
                 var found = atlas.getSprite(rl);
                 sprite = found.contents().getUniqueFrames().count() > 1 ? found : NOT_ANIMATED;
@@ -102,7 +102,7 @@ public final class AtlasUV {
             cachedAtlas = atlas;
         }
         return CACHE.computeIfAbsent(spriteId, id -> {
-            ResourceLocation rl = ResourceLocation.tryParse(id);
+            Identifier rl = Identifier.tryParse(id);
             if (rl == null) return null;
             net.minecraft.client.renderer.texture.TextureAtlasSprite sprite;
             try {

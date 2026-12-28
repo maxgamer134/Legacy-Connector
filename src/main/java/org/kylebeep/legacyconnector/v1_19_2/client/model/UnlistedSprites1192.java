@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
 import net.minecraft.client.renderer.texture.atlas.SpriteSources;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
@@ -42,21 +42,21 @@ public final class UnlistedSprites1192 implements SpriteSource {
             if (isLegacy(pack)) namespaces.addAll(pack.getNamespaces(PackType.CLIENT_RESOURCES));
         });
         if (namespaces.isEmpty()) return;
-        Deque<ResourceLocation> models = new ArrayDeque<>();
-        for (ResourceLocation block : BuiltInRegistries.BLOCK.keySet()) {
+        Deque<Identifier> models = new ArrayDeque<>();
+        for (Identifier block : BuiltInRegistries.BLOCK.keySet()) {
             if (!namespaces.contains(block.getNamespace())) continue;
-            ResourceLocation file = block.withPath(p -> "blockstates/" + p + ".json");
+            Identifier file = block.withPath(p -> "blockstates/" + p + ".json");
             Optional<Resource> r = resources.getResource(file);
             if (r.isPresent()) UnlistedListing1192.collect(read(r.get()), "model", models);
         }
-        for (ResourceLocation item : BuiltInRegistries.ITEM.keySet()) {
+        for (Identifier item : BuiltInRegistries.ITEM.keySet()) {
             if (namespaces.contains(item.getNamespace())) models.add(item.withPrefix("item/"));
         }
-        Set<ResourceLocation> seenModels = new HashSet<>();
-        Set<ResourceLocation> seenTextures = new HashSet<>();
+        Set<Identifier> seenModels = new HashSet<>();
+        Set<Identifier> seenTextures = new HashSet<>();
         int added = 0;
         while (!models.isEmpty()) {
-            ResourceLocation model = models.poll();
+            Identifier model = models.poll();
             if (!seenModels.add(model)) continue;
             Optional<Resource> r = resources.getResource(model.withPath(p -> "models/" + p + ".json"));
             if (r.isEmpty()) continue;
@@ -66,9 +66,9 @@ public final class UnlistedSprites1192 implements SpriteSource {
             UnlistedListing1192.collect(json, "parent", models);
             // item overrides and loader parts name further models
             UnlistedListing1192.collect(json, "model", models);
-            Deque<ResourceLocation> textures = new ArrayDeque<>();
+            Deque<Identifier> textures = new ArrayDeque<>();
             strings(json, textures);
-            for (ResourceLocation texture : textures) {
+            for (Identifier texture : textures) {
                 if (seenTextures.contains(texture)) continue;
                 Optional<Resource> png = resources.getResource(TEXTURE_ID_CONVERTER.idToFile(texture));
                 // a generated model may name a jar's texture outside the folders the atlas lists (1.19.2 stitched what models named)
@@ -100,7 +100,7 @@ public final class UnlistedSprites1192 implements SpriteSource {
     }
 
     /** The values of every {@code textures} object (at any depth: a loader's parts and children have their own) that read as a texture id. */
-    private static void strings(JsonElement json, Deque<ResourceLocation> out) {
+    private static void strings(JsonElement json, Deque<Identifier> out) {
         if (json == null) return;
         if (json.isJsonArray()) {
             for (JsonElement e : json.getAsJsonArray()) strings(e, out);
@@ -112,7 +112,7 @@ public final class UnlistedSprites1192 implements SpriteSource {
                         String v = t.getAsString();
                         // "#name" is a reference; an id is lower case (a stray capitalised string is not one)
                         if (v.isEmpty() || v.startsWith("#") || !v.equals(v.toLowerCase(java.util.Locale.ROOT))) continue;
-                        ResourceLocation id = ResourceLocation.tryParse(v);
+                        Identifier id = Identifier.tryParse(v);
                         if (id != null) out.add(id);
                     }
                 } else if (!e.getKey().equals("elements")) {

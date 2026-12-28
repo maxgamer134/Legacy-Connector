@@ -12,7 +12,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -65,7 +65,7 @@ public final class ComponentCarrier {
         if (!VANILLA.contains(type)) {
             Boolean known = FOREIGN.get(type);
             if (known != null) return known;
-            ResourceLocation id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
+            Identifier id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
             boolean foreign = id != null && !id.getNamespace().equals("minecraft") && !id.getNamespace().equals("legacyconnector");
             if (id != null) FOREIGN.put(type, foreign); // a type not registered yet is asked again
             return foreign;

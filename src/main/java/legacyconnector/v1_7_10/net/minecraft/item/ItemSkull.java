@@ -96,7 +96,7 @@ public class ItemSkull extends Item {
         var tag = stack.getTagCompound();
         if (tag.hasKey("SkullOwner", 10)) return legacyconnector.v1_7_10.net.minecraft.nbt.NBTUtil.readGameProfileFromNBT(tag.getCompoundTag("SkullOwner"));
         if (!tag.hasKey("SkullOwner", 8) || tag.getString("SkullOwner").isEmpty()) return null;
-        return new com.mojang.authlib.GameProfile(net.minecraft.Util.NIL_UUID, tag.getString("SkullOwner"));
+        return new com.mojang.authlib.GameProfile(net.minecraft.util.Util.NIL_UUID, tag.getString("SkullOwner"));
     }
 
     @Override

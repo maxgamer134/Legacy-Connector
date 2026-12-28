@@ -64,8 +64,8 @@ public final class LegacySplitSheets {
     private static final String INVENTORY = "gui/container/legacy_inventory";
 
     /** {@link #INVENTORY} as a texture: what legacy code gets when it binds {@code textures/gui/container/inventory.png}. */
-    public static final net.minecraft.resources.ResourceLocation LEGACY_INVENTORY =
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/" + INVENTORY + ".png");
+    public static final net.minecraft.resources.Identifier LEGACY_INVENTORY =
+            net.minecraft.resources.Identifier.withDefaultNamespace("textures/" + INVENTORY + ".png");
 
     /** The effects by their icon's cell, eight to a row ({@code Potion.setIconIndex(x, y)}, the same in 1.7.10 and 1.12.2). */
     private static final List<String> EFFECT_CELLS = List.of("speed", "slowness", "haste", "mining_fatigue", "strength", "weakness", "poison", "regeneration",

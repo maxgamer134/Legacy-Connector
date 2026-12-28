@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_16_5.client.model;
 
 import com.mojang.math.Transformation;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 
 /** Forge 36's {@code ModelTransformComposition}: two model states applied one after the other (root and part transformations alike). */
 public class ModelTransformComposition1165 implements ModelState, PartTransforms1165 {

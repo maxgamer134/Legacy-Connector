@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,24 +18,24 @@ class TagFolders1165Test {
 
     @Test
     void oldFolderIsReadForTheRegistrysNeoForgeDirectory() {
-        TagFolders1165.register(ResourceKey.createRegistryKey(ResourceLocation.parse("mymod:gas")), "gases");
+        TagFolders1165.register(ResourceKey.createRegistryKey(Identifier.parse("mymod:gas")), "gases");
         assertEquals("tags/gases", TagFolders1165.oldDirectory("tags/mymod/gas"));
         assertNull(TagFolders1165.oldDirectory("tags/gases"), "the old folder is not aliased further");
     }
 
     @Test
     void slashesAreTrimmed() {
-        TagFolders1165.register(ResourceKey.createRegistryKey(ResourceLocation.parse("mymod:thing")), "/things/");
+        TagFolders1165.register(ResourceKey.createRegistryKey(Identifier.parse("mymod:thing")), "/things/");
         assertEquals("tags/things", TagFolders1165.oldDirectory("tags/mymod/thing"));
     }
 
     @Test
     void sameFolderOrAVanillaRegistrysFolderIsNotRecorded() {
-        TagFolders1165.register(ResourceKey.createRegistryKey(ResourceLocation.parse("mymod:gas")), "mymod/gas");
+        TagFolders1165.register(ResourceKey.createRegistryKey(Identifier.parse("mymod:gas")), "mymod/gas");
         assertNull(TagFolders1165.oldDirectory("tags/mymod/gas"));
-        TagFolders1165.register(ResourceKey.createRegistryKey(ResourceLocation.parse("mymod:block_like")), "block");
+        TagFolders1165.register(ResourceKey.createRegistryKey(Identifier.parse("mymod:block_like")), "block");
         assertNull(TagFolders1165.oldDirectory("tags/mymod/block_like"));
-        TagFolders1165.register(ResourceKey.createRegistryKey(ResourceLocation.parse("mymod:none")), null);
+        TagFolders1165.register(ResourceKey.createRegistryKey(Identifier.parse("mymod:none")), null);
         assertNull(TagFolders1165.oldDirectory("tags/mymod/none"));
     }
 
@@ -59,7 +59,7 @@ class TagFolders1165Test {
         net.minecraft.tags.TagLoader<Object> blockEntities = new net.minecraft.tags.TagLoader<>(id -> java.util.Optional.empty(), "tags/block_entity_type");
         assertEquals("tags/tile_entity_types", TagFolders1165.tagLoaderDirectory(blockEntities));
         assertEquals("tags/enchantments", TagFolders1165.legacyDirectory("tags/enchantment"));
-        TagFolders1165.register(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("somemod", "gas")), "gases");
+        TagFolders1165.register(ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("somemod", "gas")), "gases");
         net.minecraft.tags.TagLoader<Object> gases = new net.minecraft.tags.TagLoader<>(id -> java.util.Optional.empty(), "tags/somemod/gas");
         assertEquals("tags/gases", TagFolders1165.tagLoaderDirectory(gases));
         assertEquals("gases", TagFolders1165.tagLoaderName(gases));

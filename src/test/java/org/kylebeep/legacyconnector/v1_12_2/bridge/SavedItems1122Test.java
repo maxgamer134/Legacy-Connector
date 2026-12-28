@@ -12,7 +12,7 @@ import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.AfterAll;
@@ -30,7 +30,7 @@ class SavedItems1122Test {
         GameForTests.boot();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         items = org.kylebeep.legacyconnector.util.OpenItemRegistry.open();
-        foreign = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("testmod", "saved_items_foreign"), new Item(new Item.Properties()));
+        foreign = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("testmod", "saved_items_foreign"), new Item(new Item.Properties()));
     }
 
     @AfterAll

@@ -110,9 +110,9 @@ class OwnSpriteTicks1710Test {
         assertTrue(map.setTextureEntry("lctest:own", own));
         assertTrue(map.setTextureEntry("lctest:still", still));
         var blocks = TextureAtlas.LOCATION_BLOCKS;
-        assertTrue(OwnSpriteTicks1710.ownsTicks(blocks, net.minecraft.resources.ResourceLocation.parse(own.mcc$modernName())));
-        assertFalse(OwnSpriteTicks1710.ownsTicks(blocks, net.minecraft.resources.ResourceLocation.parse(still.mcc$modernName())));
-        assertFalse(OwnSpriteTicks1710.ownsTicks(TextureAtlas.LOCATION_PARTICLES, net.minecraft.resources.ResourceLocation.parse(own.mcc$modernName())));
+        assertTrue(OwnSpriteTicks1710.ownsTicks(blocks, net.minecraft.resources.Identifier.parse(own.mcc$modernName())));
+        assertFalse(OwnSpriteTicks1710.ownsTicks(blocks, net.minecraft.resources.Identifier.parse(still.mcc$modernName())));
+        assertFalse(OwnSpriteTicks1710.ownsTicks(TextureAtlas.LOCATION_PARTICLES, net.minecraft.resources.Identifier.parse(own.mcc$modernName())));
     }
 
     /** A pack held in memory. */

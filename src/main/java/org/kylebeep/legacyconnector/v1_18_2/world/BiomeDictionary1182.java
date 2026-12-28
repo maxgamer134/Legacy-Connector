@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 
@@ -130,9 +130,9 @@ public final class BiomeDictionary1182 {
         private Type(String name, List<Type> subTypes, String... tags) {
             this.name = name;
             this.subTypes = subTypes;
-            for (String t : tags) this.tags.add(TagKey.create(Registries.BIOME, ResourceLocation.parse(t)));
+            for (String t : tags) this.tags.add(TagKey.create(Registries.BIOME, Identifier.parse(t)));
             // a type a mod creates is also a tag of the common namespace, so tag data written for it applies
-            if (tags.length == 0) this.tags.add(TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", tagPath(name))));
+            if (tags.length == 0) this.tags.add(TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("c", tagPath(name))));
             BY_NAME.put(name, this);
         }
 
@@ -145,7 +145,7 @@ public final class BiomeDictionary1182 {
             StringBuilder out = new StringBuilder("is_");
             for (int i = 0; i < lower.length(); i++) {
                 char c = lower.charAt(i);
-                out.append(ResourceLocation.validPathChar(c) ? c : '_');
+                out.append(Identifier.validPathChar(c) ? c : '_');
             }
             return out.toString();
         }

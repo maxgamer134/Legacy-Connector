@@ -9,7 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
@@ -39,7 +39,7 @@ public final class MultiNoisePresets1192 {
     }
 
     /** {@code new MultiNoiseBiomeSource.Preset(id, registry -> parameters)}: a 1.21.1 preset of that id whose provider runs the mod's function. */
-    public static MultiNoiseBiomeSourceParameterList.Preset preset(ResourceLocation id, Function<Registry<Biome>, Climate.ParameterList<Holder<Biome>>> parameters) {
+    public static MultiNoiseBiomeSourceParameterList.Preset preset(Identifier id, Function<Registry<Biome>, Climate.ParameterList<Holder<Biome>>> parameters) {
         return new MultiNoiseBiomeSourceParameterList.Preset(id, new LegacyProvider(parameters));
     }
 

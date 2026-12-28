@@ -39,7 +39,7 @@ public class ShaderManager {
     }
 
     private static String mcc$read(String namespace, String path) throws java.io.IOException {
-        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(org.kylebeep.legacyconnector.core.Ids.namespace(namespace),
+        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath(org.kylebeep.legacyconnector.core.Ids.namespace(namespace),
                 org.kylebeep.legacyconnector.core.Ids.normalizePath(path));
         try (var in = net.minecraft.client.Minecraft.getInstance().getResourceManager().getResourceOrThrow(id).open()) {
             return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);

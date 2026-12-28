@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import org.kylebeep.legacyconnector.compat.IrisFixedState;
 import org.kylebeep.legacyconnector.compat.IrisState;

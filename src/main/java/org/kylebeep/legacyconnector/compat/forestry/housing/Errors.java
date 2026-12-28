@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_7_10.forestry.api.core.IErrorLogic;
 import legacyconnector.v1_7_10.forestry.api.core.IErrorState;
 import legacyconnector.v1_7_10.net.minecraft.util.StatCollector;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.compat.forestry.base.IErrorLogicBase;
 import org.kylebeep.legacyconnector.compat.forestry.base.IErrorStateBase;
 import org.kylebeep.legacyconnector.compat.forestry.base.IErrorStateRegistryBase;
@@ -29,7 +29,7 @@ import org.kylebeep.legacyconnector.compat.forestry.base.IErrorStateRegistryBase
 public final class Errors {
     private Errors() {}
 
-    private static final Map<ResourceLocation, ModernState> BY_MODERN = new ConcurrentHashMap<>();
+    private static final Map<Identifier, ModernState> BY_MODERN = new ConcurrentHashMap<>();
     /** Legacy-only states get ids above modern Forestry's. */
     private static final short LEGACY_ID_BASE = 1000;
 
@@ -50,7 +50,7 @@ public final class Errors {
         @Override public String toString() { return name; }
     }
 
-    static String legacyName(ResourceLocation id) {
+    static String legacyName(Identifier id) {
         StringBuilder sb = new StringBuilder();
         boolean up = false;
         for (char c : id.getPath().toCharArray()) {

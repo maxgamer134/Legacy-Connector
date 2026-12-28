@@ -24,7 +24,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 import org.junit.jupiter.api.BeforeAll;
@@ -50,7 +50,7 @@ class FabricDataHelpersTest {
 
     @Test
     void aConditionOfAModReadsItsJson() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("my_mod", "enabled");
+        Identifier id = Identifier.fromNamespaceAndPath("my_mod", "enabled");
         FabricConditions.register(id, o -> o.get("item").getAsString().equals("sword"));
         JsonObject yes = json("{'condition':'my_mod:enabled','item':'sword'}"), no = json("{'condition':'my_mod:enabled','item':'axe'}");
         ResourceCondition parsed = ResourceCondition.CONDITION_CODEC.parse(JsonOps.INSTANCE, yes).getOrThrow();
@@ -67,7 +67,7 @@ class FabricDataHelpersTest {
         JsonObject file = new JsonObject();
         file.add("fabric:load_conditions", both);
         assertFalse(FabricConditions.objectMatchesConditions(file));
-        assertNull(FabricConditions.get(ResourceLocation.fromNamespaceAndPath("my_mod", "none")));
+        assertNull(FabricConditions.get(Identifier.fromNamespaceAndPath("my_mod", "none")));
         assertThrows(JsonParseException.class, () -> FabricConditions.conditionMatches(json("{'condition':'my_mod:none'}")));
     }
 
@@ -176,16 +176,16 @@ class FabricDataHelpersTest {
 
     @Test
     void miningLevelsComeFromTheTagNames() {
-        assertEquals(4, FabricRemoved.level(ResourceLocation.parse("fabric:needs_tool_level_4")));
-        assertEquals(-1, FabricRemoved.level(ResourceLocation.parse("other:needs_tool_level_4")));
-        assertEquals(-1, FabricRemoved.level(ResourceLocation.parse("fabric:needs_tool_level_x")));
+        assertEquals(4, FabricRemoved.level(Identifier.parse("fabric:needs_tool_level_4")));
+        assertEquals(-1, FabricRemoved.level(Identifier.parse("other:needs_tool_level_4")));
+        assertEquals(-1, FabricRemoved.level(Identifier.parse("fabric:needs_tool_level_x")));
         assertThrows(IllegalArgumentException.class, () -> FabricRemoved.getBlockTag(0));
     }
 
     @Test
     void anInventoryModelIsTheItemsFile() {
-        assertEquals(ResourceLocation.parse("my_mod:item/thing"), FabricModels.file(new LegacyModelResourceLocation("my_mod", "thing", "inventory")));
-        ResourceLocation file = ResourceLocation.parse("my_mod:block/thing");
+        assertEquals(Identifier.parse("my_mod:item/thing"), FabricModels.file(new LegacyModelResourceLocation("my_mod", "thing", "inventory")));
+        Identifier file = Identifier.parse("my_mod:block/thing");
         assertSame(file, FabricModels.file(file));
     }
 }

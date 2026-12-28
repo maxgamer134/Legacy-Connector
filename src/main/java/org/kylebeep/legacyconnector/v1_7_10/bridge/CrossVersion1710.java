@@ -143,17 +143,17 @@ public final class CrossVersion1710 {
         CrossVersion.register(F, "facing", legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.class, net.minecraft.core.Direction.class,
                 o -> ((legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection) o).mcc$modern(),
                 o -> legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.mcc$of((net.minecraft.core.Direction) o));
-        CrossVersion.register(F, "location", legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation.class, net.minecraft.resources.ResourceLocation.class,
+        CrossVersion.register(F, "location", legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation.class, net.minecraft.resources.Identifier.class,
                 o -> ((legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation) o).mcc$modern(),
                 o -> {
-                    var r = (net.minecraft.resources.ResourceLocation) o;
+                    var r = (net.minecraft.resources.Identifier) o;
                     return new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(r.getNamespace(), r.getPath());
                 });
         // 1.12 replaced achievements with advancements: an advancement id handed to a 1.7.10 API that takes an achievement (1.12.2 Botania's
         // RelicLexiconEntry over 1.7.10's RLexiconEntry) is an achievement unlocked with that advancement
-        CrossVersion.register(F, "achievement", legacyconnector.v1_7_10.net.minecraft.stats.Achievement.class, net.minecraft.resources.ResourceLocation.class,
+        CrossVersion.register(F, "achievement", legacyconnector.v1_7_10.net.minecraft.stats.Achievement.class, net.minecraft.resources.Identifier.class,
                 o -> ((legacyconnector.v1_7_10.net.minecraft.stats.Achievement) o).mcc$advancement,
-                o -> Achievements1710.ofAdvancement((net.minecraft.resources.ResourceLocation) o));
+                o -> Achievements1710.ofAdvancement((net.minecraft.resources.Identifier) o));
         CrossVersion.register(F, "potioneffect", legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.class, net.minecraft.world.effect.MobEffectInstance.class,
                 o -> ((legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect) o).mcc$modern(),
                 o -> legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wrapAny((net.minecraft.world.effect.MobEffectInstance) o));
@@ -194,7 +194,7 @@ public final class CrossVersion1710 {
             CrossVersion.register(F, "sprite", legacyconnector.v1_7_10.net.minecraft.util.IIcon.class, net.minecraft.client.renderer.texture.TextureAtlasSprite.class,
                     o -> {
                         String name = ((legacyconnector.v1_7_10.net.minecraft.util.IIcon) o).mcc$modernName();
-                        var id = name == null ? null : net.minecraft.resources.ResourceLocation.tryParse(name);
+                        var id = name == null ? null : net.minecraft.resources.Identifier.tryParse(name);
                         return id == null ? null : net.minecraft.client.Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(id);
                     },
                     o -> legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite.makeAtlasSprite(

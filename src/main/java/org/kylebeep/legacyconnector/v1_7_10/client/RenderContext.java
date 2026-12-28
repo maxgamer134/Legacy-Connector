@@ -8,13 +8,13 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.kylebeep.legacyconnector.compat.IrisState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Quaternionf;
 
 /**
@@ -22,7 +22,7 @@ import org.joml.Quaternionf;
  *
  * <p>1.7.10 renderers drew with immediate-mode OpenGL: push a matrix, translate/rotate, bind a texture, set a color,
  * draw. Minecraft 1.21 renders with a core-profile pipeline where those calls do not exist. While a legacy
- * renderer runs, this context points at the modern target (a {@link GuiGraphics} for screens, or a
+ * renderer runs, this context points at the modern target (a {@link GuiGraphicsExtractor} for screens, or a
  * {@link PoseStack} plus {@link MultiBufferSource} for tile entity/item rendering) and the shim's GL11, texture
  * manager and model classes translate each legacy call into operations on it.</p>
  *
@@ -40,16 +40,16 @@ public final class RenderContext {
     }
 
     /** {@code open}: the matrices this frame's legacy code pushed and has not popped yet (what the frame may still pop at its end). */
-    private record Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked,
+    private record Frame(GuiGraphicsExtractor gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked,
             int kind, boolean exactDepthState, int[] open, boolean isolated, DrawOrder order) {
-        Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind) {
+        Frame(GuiGraphicsExtractor gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind) {
             this(gui, pose, buffers, light, overlay, base, locked, kind, false, new int[1], false);
         }
-        Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind, boolean exactDepthState,
+        Frame(GuiGraphicsExtractor gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind, boolean exactDepthState,
                 int[] open, boolean isolated) {
             this(gui, pose, buffers, light, overlay, base, locked, kind, exactDepthState, open, isolated, new DrawOrder());
         }
-        Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind, boolean exactDepthState) {
+        Frame(GuiGraphicsExtractor gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind, boolean exactDepthState) {
             this(gui, pose, buffers, light, overlay, base, locked, kind, exactDepthState, new int[1], false);
         }
     }
@@ -105,7 +105,7 @@ public final class RenderContext {
         }
     };
 
-    private static final ResourceLocation UNKNOWN_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
+    private static final Identifier UNKNOWN_TEXTURE = Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
     private static final int GL_MODELVIEW = 5888, GL_PROJECTION = 5889, GL_TEXTURE = 5890;
 
     /** Everything a legacy renderer can change, for one thread. */
@@ -150,7 +150,7 @@ public final class RenderContext {
         final LegacyVertices immediate = new LegacyVertices();
         /** {@code glPolygonMode(..., GL_LINE)}: filled primitives are drawn as their edges (CustomOreGen's wireframes). */
         boolean lineMode;
-        ResourceLocation texture = UNKNOWN_TEXTURE;
+        Identifier texture = UNKNOWN_TEXTURE;
         float r = 1, g = 1, b = 1, a = 1;
         /** While a display list is baked: 1 until the list sets a colour itself, 2 after; 0 when none is. {@link #bakeColorDep}: it read the colour it was called with first. */
         int bakeColor;
@@ -253,7 +253,7 @@ public final class RenderContext {
         /** The emulated texture matrix applied to legacy texture coordinates; null is the identity. */
         org.joml.Matrix4f textureMatrix;
         /** A player skin of the modern square layout that legacy 64x32 model boxes are drawn with ({@link #bindModernSkin}). */
-        ResourceLocation squareSkin;
+        Identifier squareSkin;
         final Deque<org.joml.Matrix4f> textureStack = new ArrayDeque<>();
         /** Emulated glTexGen per texture coordinate S, T, R, Q (end-portal style effects): enabled, mode, object and eye planes. */
         final boolean[] texGenOn = new boolean[4];
@@ -346,7 +346,7 @@ public final class RenderContext {
         private float[] normals = new float[3 * 16];
         private int quads;
         /** The texture bound when each quad was drawn (null: the block atlas). */
-        private ResourceLocation[] textures = new ResourceLocation[16];
+        private Identifier[] textures = new Identifier[16];
         /** The 1.4.7 sprite sheet path bound when each quad was drawn (null: none; the quad's UVs are atlas UVs). */
         private String[] sheets = new String[16];
         /** Whether each quad was drawn by RenderBlocks' standard block (the faces 1.7.10 lit with smooth lighting; see {@link #smooth}). */
@@ -366,7 +366,7 @@ public final class RenderContext {
         }
 
         /** The texture the renderer had bound when quad {@code q} was drawn. */
-        public ResourceLocation texture(int q) {
+        public Identifier texture(int q) {
             return textures[q];
         }
 
@@ -458,7 +458,7 @@ public final class RenderContext {
         return true;
     }
 
-    public static void beginGui(GuiGraphics gui) {
+    public static void beginGui(GuiGraphicsExtractor gui) {
         GuiHold.settle();
         boolean locked = lockRender();
         State s = st();
@@ -760,7 +760,7 @@ public final class RenderContext {
             return;
         }
         // writes are on and stay on: every type leaves them on after its draw, so what is batched can be drawn later as well
-        beforeChange(s, LegacyGlState.DEPTH_MASK, 0x0B72, on && RenderSystem.isOnRenderThread() && com.mojang.blaze3d.platform.GlStateManager.DEPTH.mask || holds(s));
+        beforeChange(s, LegacyGlState.DEPTH_MASK, 0x0B72, on && RenderSystem.isOnRenderThread() && com.mojang.blaze3d.opengl.GlStateManager.DEPTH.mask || holds(s));
     }
 
     /** {@code glColorMask}: {@link #mcc$beforeGlChange}, without drawing what is batched when all channels are written and stay so. */
@@ -770,7 +770,7 @@ public final class RenderContext {
             mcc$beforeGlChange(0x0C23);
             return;
         }
-        var now = com.mojang.blaze3d.platform.GlStateManager.COLOR_MASK;
+        var now = com.mojang.blaze3d.opengl.GlStateManager.COLOR_MASK;
         beforeChange(s, LegacyGlState.COLOR_MASK, 0x0C23, r && g && b && a && RenderSystem.isOnRenderThread() && now.red && now.green && now.blue && now.alpha);
     }
 
@@ -778,9 +778,9 @@ public final class RenderContext {
     public static void mcc$beforeDisable(int cap) {
         State s = st();
         int part = s.frames.isEmpty() || !RenderSystem.isOnRenderThread() ? 0 : switch (cap) {
-            case 32823 -> com.mojang.blaze3d.platform.GlStateManager.POLY_OFFSET.fill.enabled ? 0 : LegacyGlState.POLYGON_OFFSET;
-            case 3058 -> com.mojang.blaze3d.platform.GlStateManager.COLOR_LOGIC.enable.enabled ? 0 : LegacyGlState.LOGIC_OP;
-            case 3089 -> com.mojang.blaze3d.platform.GlStateManager.SCISSOR.mode.enabled ? 0 : LegacyGlState.SCISSOR;
+            case 32823 -> com.mojang.blaze3d.opengl.GlStateManager.POLY_OFFSET.fill.enabled ? 0 : LegacyGlState.POLYGON_OFFSET;
+            case 3058 -> com.mojang.blaze3d.opengl.GlStateManager.COLOR_LOGIC.enable.enabled ? 0 : LegacyGlState.LOGIC_OP;
+            case 3089 -> com.mojang.blaze3d.opengl.GlStateManager.SCISSOR.mode.enabled ? 0 : LegacyGlState.SCISSOR;
             default -> 0;
         };
         if (part == 0) mcc$beforeGlChange(cap);
@@ -789,7 +789,7 @@ public final class RenderContext {
 
     /** {@code glPolygonOffset}: what is batched keeps the offset it was drawn with. While the offset is off there is nothing to keep. */
     public static void mcc$beforePolygonOffset() {
-        if (RenderSystem.isOnRenderThread() && com.mojang.blaze3d.platform.GlStateManager.POLY_OFFSET.fill.enabled) mcc$beforeGlChange(32823);
+        if (RenderSystem.isOnRenderThread() && com.mojang.blaze3d.opengl.GlStateManager.POLY_OFFSET.fill.enabled) mcc$beforeGlChange(32823);
     }
 
     /** glBlendColor: a blend function with the constant adds light only while the constant is zero. */
@@ -873,12 +873,12 @@ public final class RenderContext {
         }
     }
 
-    public static GuiGraphics gui() {
+    public static GuiGraphicsExtractor gui() {
         Frame f = frames().peek();
         return f == null ? null : f.gui;
     }
 
-    static GuiGraphics gui(State s) {
+    static GuiGraphicsExtractor gui(State s) {
         Frame f = s.frames.peek();
         return f == null ? null : f.gui;
     }
@@ -1113,10 +1113,10 @@ public final class RenderContext {
 
     // ------------------------------------------------------------------ texture and color
 
-    private static final java.util.Set<ResourceLocation> CHECKED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<Identifier> CHECKED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Logs (once) a texture a legacy renderer binds that no resource pack has: it draws as the missing texture. */
-    private static void checkExists(ResourceLocation rl) {
+    private static void checkExists(Identifier rl) {
         if (CHECKED.contains(rl) || !CHECKED.add(rl) || rl.getPath().startsWith("textures/atlas/") || rl.getPath().startsWith("dynamic/")) return;
         try {
             var mc = net.minecraft.client.Minecraft.getInstance();
@@ -1128,7 +1128,7 @@ public final class RenderContext {
         }
     }
 
-    public static void bindTexture(ResourceLocation rl) {
+    public static void bindTexture(Identifier rl) {
         // the resources being reloaded are not visible yet while the pack is built (mods bind textures in TextureStitchEvent.Pre)
         if (org.kylebeep.legacyconnector.core.pack.GeneratedPack.building()) return;
         bindNow(rl);
@@ -1143,9 +1143,9 @@ public final class RenderContext {
         bindNow(RawGlTextures.location(glId));
     }
 
-    private static final ResourceLocation INVENTORY = ResourceLocation.withDefaultNamespace("textures/gui/container/inventory.png");
+    private static final Identifier INVENTORY = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
 
-    private static void bindNow(ResourceLocation rl) {
+    private static void bindNow(Identifier rl) {
         // the vanilla sheets 1.20.2 split into sprites, composed the first time they are bound by any path (1.12's GuiUtils binds the button
         // sheet here directly: Techguns' redstone and security buttons drew the missing texture as their frame)
         if (rl != null && "minecraft".equals(rl.getNamespace())) {
@@ -1162,7 +1162,7 @@ public final class RenderContext {
             if (manager != null) {
                 int id = manager.getTexture(rl).getId();
                 noteUnitTexture(id);
-                com.mojang.blaze3d.platform.GlStateManager._bindTexture(id);
+                com.mojang.blaze3d.opengl.GlStateManager._bindTexture(id);
                 return;
             }
         }
@@ -1190,7 +1190,7 @@ public final class RenderContext {
         if (st.activeUnit != 0) {
             // the texture of the active unit (glTexParameter / glCopyTexImage2D act on it): a raw GL texture of the mod's, no AbstractTexture
             int t = st.unitTextures[st.activeUnit];
-            if (t != 0) com.mojang.blaze3d.platform.GlStateManager._bindTexture(t);
+            if (t != 0) com.mojang.blaze3d.opengl.GlStateManager._bindTexture(t);
             return null;
         }
         return bindMainTextureToGl();
@@ -1203,7 +1203,7 @@ public final class RenderContext {
         var manager = Minecraft.getInstance().getTextureManager();
         if (manager == null) return null;
         var tex = manager.getTexture(st.texture);
-        if (tex != null) com.mojang.blaze3d.platform.GlStateManager._bindTexture(tex.getId());
+        if (tex != null) com.mojang.blaze3d.opengl.GlStateManager._bindTexture(tex.getId());
         return tex;
     }
 
@@ -1228,7 +1228,7 @@ public final class RenderContext {
         st().sheet = path;
     }
 
-    public static ResourceLocation texture() {
+    public static Identifier texture() {
         return st().texture;
     }
 
@@ -1237,7 +1237,7 @@ public final class RenderContext {
      * remembered so that binding it back by id returns to this very location.
      */
     public static int currentTextureGlId() {
-        ResourceLocation rl = st().texture;
+        Identifier rl = st().texture;
         if (rl == null) return 0;
         try {
             int id = net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(rl).getId();
@@ -1260,7 +1260,7 @@ public final class RenderContext {
         s.g = green;
         s.b = blue;
         s.a = alpha;
-        GuiGraphics gui = gui(s);
+        GuiGraphicsExtractor gui = gui(s);
         if (gui != null) gui.setColor(red, green, blue, alpha);
     }
 
@@ -1394,7 +1394,7 @@ public final class RenderContext {
      * back too: the render types switch it off when done, and a blit after them lost its alpha (Thaumonomicon tab shadows
      * drew solid black).
      */
-    public static void mcc$flushGui(GuiGraphics gui) {
+    public static void mcc$flushGui(GuiGraphicsExtractor gui) {
         State s = st();
         GuiHold.settle();
         gui.flush();
@@ -1448,8 +1448,8 @@ public final class RenderContext {
     }
 
     /** gui.fill, over everything already drawn when the legacy code runs without depth testing. */
-    public static void mcc$fill(GuiGraphics gui, int x1, int y1, int x2, int y2, int color) {
-        if (mcc$guiDepthOff()) gui.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), x1, y1, x2, y2, color);
+    public static void mcc$fill(GuiGraphicsExtractor gui, int x1, int y1, int x2, int y2, int color) {
+        if (mcc$guiDepthOff()) gui.fill(net.minecraft.client.renderer.rendertype.RenderType.guiOverlay(), x1, y1, x2, y2, color);
         else gui.fill(x1, y1, x2, y2, color);
     }
 
@@ -1458,7 +1458,7 @@ public final class RenderContext {
      * reached the text. The modern text is multiplied by the shader colour, which glColor sets in a screen: a text box's grey made the titles after it
      * dark (Fisk's suit database, #151). Text is drawn with a white shader colour, and the colour set before comes back after it. Null: nothing to undo.
      */
-    private static float[] mcc$beginText(GuiGraphics gui) {
+    private static float[] mcc$beginText(GuiGraphicsExtractor gui) {
         float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderColor();
         if (c[0] == 1.0F && c[1] == 1.0F && c[2] == 1.0F && c[3] == 1.0F) return null;
         float[] before = c.clone();
@@ -1467,7 +1467,7 @@ public final class RenderContext {
         return before;
     }
 
-    private static void mcc$endText(GuiGraphics gui, float[] before) {
+    private static void mcc$endText(GuiGraphicsExtractor gui, float[] before) {
         if (before == null) return;
         gui.flush();
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(before[0], before[1], before[2], before[3]);
@@ -1479,7 +1479,7 @@ public final class RenderContext {
      * afterwards covered the text; with the letters above it only the shadow was (the mark of a selected text left its letters out). The step is made too
      * small for the depth buffer here, unless the text is tilted: its shadow and letters would fight for the pixels they share.
      */
-    private static int mcc$drawLevel(GuiGraphics gui, boolean shadow, java.util.function.IntSupplier text) {
+    private static int mcc$drawLevel(GuiGraphicsExtractor gui, boolean shadow, java.util.function.IntSupplier text) {
         if (!shadow || !mcc$level(gui.pose().last().pose())) return text.getAsInt();
         gui.pose().pushPose();
         try {
@@ -1498,8 +1498,8 @@ public final class RenderContext {
         return pose.m02() == 0.0F && pose.m12() == 0.0F;
     }
 
-    /** {@link #mcc$drawString(GuiGraphics, net.minecraft.client.gui.Font, String, int, int, int, boolean)} for styled text (a legacy font renderer's unicode flag). */
-    public static int mcc$drawString(GuiGraphics gui, net.minecraft.client.gui.Font font, net.minecraft.util.FormattedCharSequence text, int x, int y, int argb, boolean shadow) {
+    /** {@link #mcc$drawString(GuiGraphicsExtractor, net.minecraft.client.gui.Font, String, int, int, int, boolean)} for styled text (a legacy font renderer's unicode flag). */
+    public static int mcc$drawString(GuiGraphicsExtractor gui, net.minecraft.client.gui.Font font, net.minecraft.util.FormattedCharSequence text, int x, int y, int argb, boolean shadow) {
         float[] tint = mcc$beginText(gui);
         try {
         if (!mcc$guiDepthOff()) return mcc$drawLevel(gui, shadow, () -> gui.drawString(font, text, x, y, argb, shadow));
@@ -1515,7 +1515,7 @@ public final class RenderContext {
         }
     }
 
-    public static int mcc$drawString(GuiGraphics gui, net.minecraft.client.gui.Font font, String text, int x, int y, int argb, boolean shadow) {
+    public static int mcc$drawString(GuiGraphicsExtractor gui, net.minecraft.client.gui.Font font, String text, int x, int y, int argb, boolean shadow) {
         float[] tint = mcc$beginText(gui);
         try {
         if (!mcc$guiDepthOff()) return mcc$drawLevel(gui, shadow, () -> gui.drawString(font, text, x, y, argb, shadow));
@@ -1532,7 +1532,7 @@ public final class RenderContext {
     }
 
     /** gui.drawString of a visual-order text (same return value), see-through when the legacy code runs without depth testing. */
-    public static int mcc$drawString(GuiGraphics gui, net.minecraft.client.gui.Font font, net.minecraft.util.FormattedCharSequence text, float x, float y,
+    public static int mcc$drawString(GuiGraphicsExtractor gui, net.minecraft.client.gui.Font font, net.minecraft.util.FormattedCharSequence text, float x, float y,
             int argb, boolean shadow) {
         float[] tint = mcc$beginText(gui);
         try {
@@ -1547,7 +1547,7 @@ public final class RenderContext {
     }
 
     /** gui.drawString of a plain text at float coordinates, see-through when the legacy code runs without depth testing. */
-    public static int mcc$drawString(GuiGraphics gui, net.minecraft.client.gui.Font font, String text, float x, float y, int argb, boolean shadow) {
+    public static int mcc$drawString(GuiGraphicsExtractor gui, net.minecraft.client.gui.Font font, String text, float x, float y, int argb, boolean shadow) {
         float[] tint = mcc$beginText(gui);
         try {
         if (!mcc$guiDepthOff()) return mcc$drawLevel(gui, shadow, () -> gui.drawString(font, text, x, y, argb, shadow));
@@ -2000,7 +2000,7 @@ public final class RenderContext {
         boolean gui = gui(s) != null;
         if (depthOnlyMask(s)) return buffers(s).getBuffer(texturedDepthMask(s)
                 ? stated(s, LegacyRenderTypes.guiDepthMask(s.texture), LegacyFixedFunction.Kind.LIT) : stated(s, RenderType.debugQuads()));
-        ResourceLocation texture = s.texture;
+        Identifier texture = s.texture;
         MultiBufferSource buffers = orderedBuffers(s);
         if (SKY_DEBUG) {
             Frame sf = s.frames.peek();
@@ -2065,7 +2065,7 @@ public final class RenderContext {
      * shadows over everything. Sky renderers draw with the sky shaders, particles with the particle shader and additive light
      * with the beacon beam shader, which Iris maps to the gbuffers programs a pack has for them (see LegacyRenderTypes).
      */
-    private static VertexConsumer shaderPackBuffer(State s, MultiBufferSource buffers, ResourceLocation texture) {
+    private static VertexConsumer shaderPackBuffer(State s, MultiBufferSource buffers, Identifier texture) {
         if (IrisState.compatShadowPass() && (!s.depthTest || s.additive)) return DISCARD;
         Frame f = s.frames.peek();
         int kind = f == null ? KIND_WORLD : f.kind;
@@ -2277,8 +2277,8 @@ public final class RenderContext {
     public static void mcc$stencilFunc(int func, int ref, int mask) {
         if (func >= 512 && func <= 519) {
             // Both are valid comparison functions. The alternating function makes the final cache update unavoidable.
-            com.mojang.blaze3d.platform.GlStateManager._stencilFunc(func ^ 1, ref, mask);
-            com.mojang.blaze3d.platform.GlStateManager._stencilFunc(func, ref, mask);
+            com.mojang.blaze3d.opengl.GlStateManager._stencilFunc(func ^ 1, ref, mask);
+            com.mojang.blaze3d.opengl.GlStateManager._stencilFunc(func, ref, mask);
         }
         org.lwjgl.opengl.GL11.glStencilFunc(func, ref, mask);
     }
@@ -2362,7 +2362,7 @@ public final class RenderContext {
     public static RenderType userAttributeType(java.util.function.UnaryOperator<RenderType> program) {
         flushPending();
         State s = st();
-        ResourceLocation texture = s.texture2d ? s.texture : WHITE_TEXTURE;
+        Identifier texture = s.texture2d ? s.texture : WHITE_TEXTURE;
         RenderType base;
         if (s.blend && s.additiveAlpha) base = LegacyRenderTypes.additiveAlpha(texture, s.depthTest);
         else if (s.blend && s.additive) base = LegacyRenderTypes.additiveCutout(texture);
@@ -2411,7 +2411,7 @@ public final class RenderContext {
                         + (k.cullFace() < 0 ? "" : "/legacy_cull_" + k.cullFace() + "_" + k.frontFace())
                         + (k.logicOp() < 0 ? "" : "/legacy_logic_" + k.logicOp()), base.format(), base.mode(),
                 base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(), () -> {
-                    if (k.depthFunc() >= 0) st().held.drawing(com.mojang.blaze3d.platform.GlStateManager.DEPTH.mask);
+                    if (k.depthFunc() >= 0) st().held.drawing(com.mojang.blaze3d.opengl.GlStateManager.DEPTH.mask);
                     base.setupRenderState();
                     if (k.depthFunc() >= 0) {
                         RenderSystem.depthFunc(k.depthFunc());
@@ -2430,7 +2430,7 @@ public final class RenderContext {
                     }
                     if (k.logicOp() >= 0) {
                         RenderSystem.enableColorLogicOp();
-                        com.mojang.blaze3d.platform.GlStateManager._logicOp(k.logicOp());
+                        com.mojang.blaze3d.opengl.GlStateManager._logicOp(k.logicOp());
                     }
                 }, () -> {
                     base.clearRenderState();
@@ -2796,7 +2796,7 @@ public final class RenderContext {
 
     private record Attribs(int mask, boolean texture2d, boolean blend, int blendSrc, int blendDst, boolean legacyDepthTest,
             boolean depthTest, int depthFunc, boolean depthWrite, int colorWrite, boolean lighting, boolean alphaTest, int alphaFunc, float alphaRef, float r, float g, float b, float a,
-            int activeUnit, boolean lightmap, ResourceLocation texture, String sheet, boolean fog, boolean cull, boolean startCulled, boolean cullSet, int cullFace, int frontFace, boolean flat, boolean smooth,
+            int activeUnit, boolean lightmap, Identifier texture, String sheet, boolean fog, boolean cull, boolean startCulled, boolean cullSet, int cullFace, int frontFace, boolean flat, boolean smooth,
             boolean scissor, int[] scissorBox, int[] viewport, int clipMask, float[][] clipPlanes, float lineWidth,
             boolean lineStipple, int stippleFactor, int stipplePattern, boolean logic, int logicOp) {}
 
@@ -2977,7 +2977,7 @@ public final class RenderContext {
         return true;
     }
 
-    private static final ResourceLocation WHITE_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static final Identifier WHITE_TEXTURE = Identifier.withDefaultNamespace("textures/misc/white.png");
 
     /** Entity-style buffer for the bound texture, used by legacy models. */
     public static VertexConsumer modelBuffer() {
@@ -3018,7 +3018,7 @@ public final class RenderContext {
      * Binds the game's own skin texture for legacy model parts. Skins were 64x32 in 1.7.10 and their boxes' UVs say so; the modern texture is 64x64 with the
      * old layout in its upper half, so the V of the boxes is halved for as long as this texture is the bound one. {@link #endModernSkin} ends it.
      */
-    public static void bindModernSkin(ResourceLocation skin) {
+    public static void bindModernSkin(Identifier skin) {
         bindTexture(skin);
         st().squareSkin = skin;
     }
@@ -3079,7 +3079,7 @@ public final class RenderContext {
         };
         // GL_TEXTURE_2D off: the boxes are drawn in the current colour alone. Left on the bound texture they showed whatever was
         // bound last (Advanced Lightsabers' crystals, coloured but with another block's pixels)
-        ResourceLocation texture = s.texture2d ? s.texture : WHITE_TEXTURE;
+        Identifier texture = s.texture2d ? s.texture : WHITE_TEXTURE;
         // faded armour parts (a suit's glow or beam model at a glColor alpha below 1) blend; the armour type drew them solid, or dropped them below 0.1
         if (s.armorLayering && s.blend && s.a < 0.99F) {
             return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), cullable), LegacyFixedFunction.Kind.LIT));
@@ -3170,7 +3170,7 @@ public final class RenderContext {
     // ------------------------------------------------------------------ baked display lists (see BakedLists)
 
     /** Everything a display list's output depends on that it does not set itself: the emulated state at the call and the frame's light. */
-    record BakeState(ResourceLocation texture, String sheet, boolean texture2d, boolean blend, boolean depthTest, boolean additive,
+    record BakeState(Identifier texture, String sheet, boolean texture2d, boolean blend, boolean depthTest, boolean additive,
             boolean additiveAlpha, boolean lighting, boolean lightmap, boolean legacyDepthTest, boolean depthWrite, boolean lineMode, float lineWidth,
             boolean armorLayering, boolean exactDepthState, boolean compatPack, int forcedLight, int blendSrc, int blendDst, int depthFunc,
             int colorWrite, int light, int overlay, int kind, float r, float g, float b, float a, boolean alphaTest, int alphaFunc, float alphaRef,
@@ -3765,7 +3765,7 @@ public final class RenderContext {
             flushBatch(s);
             return;
         }
-        GuiGraphics gui = gui(s);
+        GuiGraphicsExtractor gui = gui(s);
         MultiBufferSource.BufferSource source = gui != null ? gui.bufferSource() : batched(buffers(s));
         Object outer = DrawStats.begin(gui != null ? reason + " (screen)" : reason, source == null ? null : PendingBatches.sharedType(source));
         try {
@@ -3789,7 +3789,7 @@ public final class RenderContext {
     private static void flushBatch(State s) {
         GuiHold.settle();
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.event("RC.flushBatch");
-        GuiGraphics gui = gui(s);
+        GuiGraphicsExtractor gui = gui(s);
         if (gui != null) {
             mcc$flushGui(gui);
         } else {

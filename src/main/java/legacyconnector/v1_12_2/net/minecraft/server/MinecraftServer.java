@@ -183,7 +183,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     @Override
     public boolean sendCommandFeedback() {
         var server = modern();
-        return server != null && server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SENDCOMMANDFEEDBACK);
+        return server != null && server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_SENDCOMMANDFEEDBACK);
     }
 
     @Override

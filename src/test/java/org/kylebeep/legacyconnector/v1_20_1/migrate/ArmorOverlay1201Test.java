@@ -7,12 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -65,7 +65,7 @@ class ArmorOverlay1201Test {
             }
         }).value();
         ArmorMaterial.Layer overlay = ArmorCompat.overlay(own);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("example", "textures/models/armor/robe_layer_1_overlay.png"), overlay.texture(false));
+        assertEquals(Identifier.fromNamespaceAndPath("example", "textures/models/armor/robe_layer_1_overlay.png"), overlay.texture(false));
         assertSame(overlay, ArmorCompat.overlay(own));
         assertTrue(ArmorCompat.isOverlay(own, overlay));
         assertFalse(ArmorCompat.isOverlay(own, own.layers().get(0)));

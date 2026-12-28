@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootSerializer;
 
@@ -13,15 +13,15 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootSerializer;
  * condition class answers that type ({@code getType}, which 1.15 conditions do not declare).
  */
 public abstract class LegacyConditionSerializer1152<T extends LootItemCondition> implements LegacyLootSerializer<T> {
-    private final ResourceLocation name;
+    private final Identifier name;
     private final Class<T> clazz;
 
-    protected LegacyConditionSerializer1152(ResourceLocation name, Class<T> clazz) {
+    protected LegacyConditionSerializer1152(Identifier name, Class<T> clazz) {
         this.name = name;
         this.clazz = clazz;
     }
 
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return name;
     }
 

@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -48,13 +48,13 @@ public final class ClientMembers1182 {
      * on the banner or shield sheet, as 1.21.1's {@code Sheets.getBannerMaterial} builds it from the pattern's asset id (a mod that fills the material
      * maps itself, Twilight Forest for its patterns, gets the material 1.21.1 would look up).
      */
-    public static net.minecraft.client.resources.model.Material bannerMaterial(net.minecraft.world.level.block.entity.BannerPattern pattern) {
-        return new net.minecraft.client.resources.model.Material(net.minecraft.client.renderer.Sheets.BANNER_SHEET,
+    public static net.minecraft.client.resources.model.sprite.Material bannerMaterial(net.minecraft.world.level.block.entity.BannerPattern pattern) {
+        return new net.minecraft.client.resources.model.sprite.Material(net.minecraft.client.renderer.Sheets.BANNER_SHEET,
                 org.kylebeep.legacyconnector.v1_16_5.migrate.Banners1165.location(pattern, true));
     }
 
-    public static net.minecraft.client.resources.model.Material shieldMaterial(net.minecraft.world.level.block.entity.BannerPattern pattern) {
-        return new net.minecraft.client.resources.model.Material(net.minecraft.client.renderer.Sheets.SHIELD_SHEET,
+    public static net.minecraft.client.resources.model.sprite.Material shieldMaterial(net.minecraft.world.level.block.entity.BannerPattern pattern) {
+        return new net.minecraft.client.resources.model.sprite.Material(net.minecraft.client.renderer.Sheets.SHIELD_SHEET,
                 org.kylebeep.legacyconnector.v1_16_5.migrate.Banners1165.location(pattern, false));
     }
 
@@ -128,7 +128,7 @@ public final class ClientMembers1182 {
      * 1.18.2's {@code CompiledChunk.hasLayer} (the layers a buffer was started for): 1.21.1's compiled section keeps one set, {@code hasBlocks}, of the
      * layers it draws, and a layer a mod marks started is one it fills.
      */
-    public static java.util.Set<net.minecraft.client.renderer.RenderType> startedLayers(net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection section) {
+    public static java.util.Set<net.minecraft.client.renderer.rendertype.RenderType> startedLayers(net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection section) {
         return section.hasBlocks;
     }
 
@@ -165,8 +165,8 @@ public final class ClientMembers1182 {
     }
 
     /** Forge's {@code TransformationHelper.toTransformation(itemTransform)} (gone in NeoForge): translation, XYZ degrees rotation, scale, right rotation. */
-    public static com.mojang.math.Transformation toTransformation(net.minecraft.client.renderer.block.model.ItemTransform t) {
-        if (t == null || t == net.minecraft.client.renderer.block.model.ItemTransform.NO_TRANSFORM) return com.mojang.math.Transformation.identity();
+    public static com.mojang.math.Transformation toTransformation(net.minecraft.client.resources.model.cuboid.ItemTransform t) {
+        if (t == null || t == net.minecraft.client.resources.model.cuboid.ItemTransform.NO_TRANSFORM) return com.mojang.math.Transformation.identity();
         return new com.mojang.math.Transformation(new org.joml.Vector3f(t.translation), xyzDegrees(t.rotation), new org.joml.Vector3f(t.scale),
                 xyzDegrees(t.rightRotation));
     }

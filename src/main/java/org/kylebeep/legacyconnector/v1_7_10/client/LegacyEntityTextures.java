@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.InputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -15,19 +15,19 @@ import org.slf4j.LoggerFactory;
  * to 8 wide with the snout painted on the face, the hat layer (the piglin's ears and snout) left empty. 1.12's sheet is 64x64, 1.7.10's 64x32.
  */
 public final class LegacyEntityTextures {
-    private static final ResourceLocation PIGLIN = ResourceLocation.withDefaultNamespace("textures/entity/piglin/zombified_piglin.png");
+    private static final Identifier PIGLIN = Identifier.withDefaultNamespace("textures/entity/piglin/zombified_piglin.png");
     /** The composed sheets (in the vanilla namespace, so the location is never cached as a plain mod texture). */
-    public static final ResourceLocation PIGMAN_64 = ResourceLocation.withDefaultNamespace("textures/entity/legacy/zombie_pigman_64.png");
-    public static final ResourceLocation PIGMAN_32 = ResourceLocation.withDefaultNamespace("textures/entity/legacy/zombie_pigman_32.png");
+    public static final Identifier PIGMAN_64 = Identifier.withDefaultNamespace("textures/entity/legacy/zombie_pigman_64.png");
+    public static final Identifier PIGMAN_32 = Identifier.withDefaultNamespace("textures/entity/legacy/zombie_pigman_32.png");
     private static boolean done64;
     private static boolean done32;
 
     private LegacyEntityTextures() {}
 
     /** The legacy zombie pigman sheet of the given height (64 for 1.12, 32 for 1.7.10), composed the first time it is asked for on the render thread. */
-    public static ResourceLocation pigman(int height) {
+    public static Identifier pigman(int height) {
         boolean tall = height >= 64;
-        ResourceLocation location = tall ? PIGMAN_64 : PIGMAN_32;
+        Identifier location = tall ? PIGMAN_64 : PIGMAN_32;
         if ((tall ? done64 : done32) || !RenderSystem.isOnRenderThread()) return location;
         if (tall) done64 = true;
         else done32 = true;
@@ -55,7 +55,7 @@ public final class LegacyEntityTextures {
     }
 
     /** The composed 1.7.10 painting sheet (256x256 at 16 px per block; 1.14 split it into one file per painting). */
-    public static final ResourceLocation PAINTINGS_LEGACY = ResourceLocation.withDefaultNamespace("textures/painting/legacy/paintings_kristoffer_zetterstrand.png");
+    public static final Identifier PAINTINGS_LEGACY = Identifier.withDefaultNamespace("textures/painting/legacy/paintings_kristoffer_zetterstrand.png");
     private static boolean donePaintings;
 
     /**
@@ -63,7 +63,7 @@ public final class LegacyEntityTextures {
      * back at (192, 0). Mods draw paintings from that sheet themselves (Gany's Surface's painting items: a tessellated quad with UVs of
      * {@code offsetX/256}...); the modern game has only {@code textures/painting/<name>.png}, so the sheet is composed once from those.
      */
-    public static ResourceLocation paintings() {
+    public static Identifier paintings() {
         if (donePaintings || !RenderSystem.isOnRenderThread()) return PAINTINGS_LEGACY;
         donePaintings = true;
         try {
@@ -87,7 +87,7 @@ public final class LegacyEntityTextures {
     private static NativeImage paintingSheet(net.minecraft.server.packs.resources.ResourceManager rm) throws java.io.IOException {
         int s = 1;
         {
-            var back = rm.getResource(ResourceLocation.withDefaultNamespace("textures/painting/back.png"));
+            var back = rm.getResource(Identifier.withDefaultNamespace("textures/painting/back.png"));
             if (back.isPresent()) try (InputStream in = back.get().open(); NativeImage b = NativeImage.read(in)) {
                 s = Math.max(1, b.getWidth() / 16);
             }
@@ -102,7 +102,7 @@ public final class LegacyEntityTextures {
 
     /** Draws a modern painting file, resampled (nearest) into a w x h rectangle of the legacy sheet at (x, y) (legacy pixels, s = pixels per legacy pixel). */
     private static void place(net.minecraft.server.packs.resources.ResourceManager rm, String name, NativeImage to, int x, int y, int w, int h, int s) throws java.io.IOException {
-        var res = rm.getResource(ResourceLocation.withDefaultNamespace("textures/painting/" + name + ".png"));
+        var res = rm.getResource(Identifier.withDefaultNamespace("textures/painting/" + name + ".png"));
         if (res.isEmpty()) return;
         try (InputStream in = res.get().open(); NativeImage from = NativeImage.read(in)) {
             int tw = w * s, th = h * s;
@@ -115,9 +115,9 @@ public final class LegacyEntityTextures {
         }
     }
 
-    private static final ResourceLocation BAT = ResourceLocation.withDefaultNamespace("textures/entity/bat.png");
+    private static final Identifier BAT = Identifier.withDefaultNamespace("textures/entity/bat.png");
     /** The composed legacy bat sheet (64x64, the layout of 1.7.10's and 1.12's ModelBat). */
-    public static final ResourceLocation BAT_LEGACY = ResourceLocation.withDefaultNamespace("textures/entity/legacy/bat_64.png");
+    public static final Identifier BAT_LEGACY = Identifier.withDefaultNamespace("textures/entity/legacy/bat_64.png");
     private static boolean doneBat;
 
     /**
@@ -126,7 +126,7 @@ public final class LegacyEntityTextures {
      * the new texture. The old sheet is composed once from the modern one: each face of an old box gets the matching face of the new box, scaled
      * (head, ears, body; wings and the tail membrane from the wing tip membrane). Thin edges of the planes stay transparent.
      */
-    public static ResourceLocation bat() {
+    public static Identifier bat() {
         if (doneBat || !RenderSystem.isOnRenderThread()) return BAT_LEGACY;
         doneBat = true;
         var resource = Minecraft.getInstance().getResourceManager().getResource(BAT);
@@ -177,15 +177,15 @@ public final class LegacyEntityTextures {
         }
     }
 
-    private static final ResourceLocation STEVE_WIDE = ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png");
-    private static final ResourceLocation ALEX_SLIM = ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png");
-    public static final ResourceLocation STEVE_32 = ResourceLocation.withDefaultNamespace("textures/entity/legacy/steve_32.png");
-    public static final ResourceLocation ALEX_32 = ResourceLocation.withDefaultNamespace("textures/entity/legacy/alex_32.png");
+    private static final Identifier STEVE_WIDE = Identifier.withDefaultNamespace("textures/entity/player/wide/steve.png");
+    private static final Identifier ALEX_SLIM = Identifier.withDefaultNamespace("textures/entity/player/slim/alex.png");
+    public static final Identifier STEVE_32 = Identifier.withDefaultNamespace("textures/entity/legacy/steve_32.png");
+    public static final Identifier ALEX_32 = Identifier.withDefaultNamespace("textures/entity/legacy/alex_32.png");
     private static boolean doneSteve;
     private static boolean doneAlex;
 
     /** Legacy 64x32 Steve skin cropped from the modern 64x64 wide skin so 1.7.10 {@code ModelBiped} UVs align. */
-    public static ResourceLocation steve() {
+    public static Identifier steve() {
         if (!doneSteve && RenderSystem.isOnRenderThread()) {
             doneSteve = true;
             cropTopHalf(STEVE_WIDE, STEVE_32, "steve");
@@ -194,7 +194,7 @@ public final class LegacyEntityTextures {
     }
 
     /** Legacy 64x32 Alex skin cropped from the modern 64x64 slim skin so 1.7.10 {@code ModelBiped} UVs align. */
-    public static ResourceLocation alex() {
+    public static Identifier alex() {
         if (!doneAlex && RenderSystem.isOnRenderThread()) {
             doneAlex = true;
             cropTopHalf(ALEX_SLIM, ALEX_32, "alex");
@@ -202,7 +202,7 @@ public final class LegacyEntityTextures {
         return ALEX_32;
     }
 
-    private static void cropTopHalf(ResourceLocation source, ResourceLocation target, String label) {
+    private static void cropTopHalf(Identifier source, Identifier target, String label) {
         var resource = Minecraft.getInstance().getResourceManager().getResource(source);
         if (resource.isEmpty()) return;
         try (InputStream in = resource.get().open(); NativeImage src = NativeImage.read(in)) {

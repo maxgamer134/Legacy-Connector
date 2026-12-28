@@ -130,7 +130,7 @@ class FieldAccessRows1201Test {
      */
     @Test
     void itemPredicateFieldsByCallerVersion() {
-        Class<?> predicate = net.minecraft.advancements.critereon.ItemPredicate.class;
+        Class<?> predicate = net.minecraft.advancements.criterion.ItemPredicate.class;
         assertEquals("itemPredicateTag", info(FieldAccessRows1201.find(predicate, "tag", 0).getter()).getName());
         assertEquals(org.kylebeep.legacyconnector.v1_16_5.migrate.BlockItem1165.class, info(FieldAccessRows1201.find(predicate, "tag", 0).getter()).getDeclaringClass());
         assertEquals(PredicateCompat.class, info(FieldAccessRows1201.find(predicate, "tag", FieldAccessRows1201.stageOf("1.20.1")).getter()).getDeclaringClass());
@@ -203,7 +203,7 @@ class FieldAccessRows1201Test {
         var accessor = FieldAccessRows1201.find(net.minecraft.world.item.SpawnEggItem.class, "color1");
         assertNotNull(accessor);
         assertTrue(accessor.instance());
-        var trident = FieldAccessRows1201.find(net.minecraft.world.entity.projectile.ThrownTrident.class, "tridentItem");
+        var trident = FieldAccessRows1201.find(net.minecraft.world.entity.projectile.arrow.ThrownTrident.class, "tridentItem");
         assertNotNull(trident);
         assertTrue(trident.instance());
         // a mod sets the stack of a trident it built (setPrivateValue): the write goes to AbstractArrow's pickup stack

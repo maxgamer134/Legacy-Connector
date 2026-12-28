@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 
 /**
@@ -18,7 +18,7 @@ import net.minecraft.server.packs.resources.ResourceMetadata;
  * nothing more to write: the atlas uploads the contents right after.
  */
 public class LegacyAtlasSprite1192 extends TextureAtlasSprite {
-    private static final ResourceLocation NO_ATLAS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
+    private static final Identifier NO_ATLAS = Identifier.withDefaultNamespace("textures/atlas/blocks.png");
 
     /**
      * 1.19.2's image fields, which a class writes when it shows another sprite's images (a sprite type that wraps the sprite the atlas loaded and copies

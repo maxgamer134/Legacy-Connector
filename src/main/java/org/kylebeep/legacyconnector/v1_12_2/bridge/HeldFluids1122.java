@@ -14,7 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -342,12 +342,12 @@ public final class HeldFluids1122 {
 
     private static String encode(FluidState fluid) {
         if (fluid == null || fluid.isEmpty()) return null;
-        ResourceLocation id = BuiltInRegistries.FLUID.getKey(fluid.getType());
+        Identifier id = BuiltInRegistries.FLUID.getKey(fluid.getType());
         return id == null ? null : id.toString();
     }
 
     private static FluidState decode(String id) {
-        ResourceLocation key = id == null ? null : ResourceLocation.tryParse(id);
+        Identifier key = id == null ? null : Identifier.tryParse(id);
         if (key == null || !BuiltInRegistries.FLUID.containsKey(key)) return null;
         Fluid fluid = BuiltInRegistries.FLUID.get(key);
         if (fluid == null || fluid == Fluids.EMPTY) return null;

@@ -72,8 +72,8 @@ public class WorldType {
     }
 
     /** Id of the world preset generated for a mod's world type. */
-    public net.minecraft.resources.ResourceLocation mcc$presetId() {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mcc$owner == null ? "legacyconnector" : mcc$owner,
+    public net.minecraft.resources.Identifier mcc$presetId() {
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath(mcc$owner == null ? "legacyconnector" : mcc$owner,
                 org.kylebeep.legacyconnector.core.Ids.normalizePath(worldType).replace('/', '_'));
     }
 

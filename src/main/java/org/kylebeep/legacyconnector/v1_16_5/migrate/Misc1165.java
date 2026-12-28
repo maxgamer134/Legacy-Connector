@@ -185,7 +185,7 @@ public final class Misc1165 {
 
     /** 1.16 {@code clicked} answered the clicked slot's stack as it was before the click; 1.17's is void. */
     public static ItemStack clicked(net.minecraft.world.inventory.AbstractContainerMenu menu, int slotId, int button,
-            net.minecraft.world.inventory.ClickType type, Player player) {
+            net.minecraft.world.inventory.ContainerInput type, Player player) {
         ItemStack before = slotId >= 0 && slotId < menu.slots.size() ? menu.slots.get(slotId).getItem().copy() : ItemStack.EMPTY;
         menu.clicked(slotId, button, type, player);
         return before;
@@ -451,7 +451,7 @@ public final class Misc1165 {
      * supplier only when the object was resolved, so does the holder ({@link LazyRegistryObject1165}).
      */
     @SuppressWarnings("rawtypes")
-    public static net.neoforged.neoforge.registries.DeferredHolder registryObjectOf(net.minecraft.resources.ResourceLocation name, java.util.function.Supplier type) {
+    public static net.neoforged.neoforge.registries.DeferredHolder registryObjectOf(net.minecraft.resources.Identifier name, java.util.function.Supplier type) {
         return new LazyRegistryObject1165<>(name, type);
     }
 
@@ -778,7 +778,7 @@ public final class Misc1165 {
 
     /** {@code templates.get(id)}: the template or null (an Optional since 1.17). */
     public static net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template(
-            net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager manager, net.minecraft.resources.ResourceLocation id) {
+            net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager manager, net.minecraft.resources.Identifier id) {
         return manager.get(id).orElse(null);
     }
 
@@ -788,7 +788,7 @@ public final class Misc1165 {
     }
 
     /** {@code fluid.getTags()}: the ids of its tags. */
-    public static java.util.Set<net.minecraft.resources.ResourceLocation> fluidTags(net.minecraft.world.level.material.Fluid fluid) {
+    public static java.util.Set<net.minecraft.resources.Identifier> fluidTags(net.minecraft.world.level.material.Fluid fluid) {
         return fluid.builtInRegistryHolder().tags().map(net.minecraft.tags.TagKey::location).collect(java.util.stream.Collectors.toSet());
     }
 
@@ -902,7 +902,7 @@ public final class Misc1165 {
             }
         };
         return org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate(net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE,
-                net.minecraft.resources.ResourceLocation.parse(key), type);
+                net.minecraft.resources.Identifier.parse(key), type);
     }
 
     /** Forge 36's {@code DyeColor.getTag()} (the item tag of the dye, {@code forge:dyes/<color>}): NeoForge's dye tag of that colour. */
@@ -1102,7 +1102,7 @@ public final class Misc1165 {
             placed = be.placeStructureIfSameSize(level);
         } else if (be.getMode() != net.minecraft.world.level.block.state.properties.StructureMode.LOAD || !be.hasStructureName()
                 || be.getStructureName() == null
-                || level.getStructureManager().get(net.minecraft.resources.ResourceLocation.tryParse(be.getStructureName())).isEmpty()) {
+                || level.getStructureManager().get(net.minecraft.resources.Identifier.tryParse(be.getStructureName())).isEmpty()) {
             return false;
         } else {
             be.placeStructure(level);
@@ -1164,7 +1164,7 @@ public final class Misc1165 {
 
     /** {@code new CommandFunction(id, entries)} up to 1.16.5: each entry of the mod is one action; the queue of further steps is the game's own now. */
     public static net.minecraft.commands.functions.CommandFunction<net.minecraft.commands.CommandSourceStack> commandFunction(
-            net.minecraft.resources.ResourceLocation id, FunctionEntry1165[] entries) {
+            net.minecraft.resources.Identifier id, FunctionEntry1165[] entries) {
         java.util.List<net.minecraft.commands.execution.UnboundEntryAction<net.minecraft.commands.CommandSourceStack>> actions = new java.util.ArrayList<>();
         for (FunctionEntry1165 entry : entries) {
             actions.add((source, context, frame) -> entry.execute(source.getServer().getFunctions(), source, new java.util.ArrayDeque<>(), context.forkLimit()));

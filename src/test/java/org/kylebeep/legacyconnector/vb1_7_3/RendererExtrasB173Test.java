@@ -8,7 +8,7 @@ import legacyconnector.vb1_7_3.net.minecraft.client.render.Tessellator;
 import legacyconnector.vb1_7_3.net.minecraft.client.render.item.HeldItemRenderer;
 import legacyconnector.vb1_7_3.net.minecraft.item.ItemStack;
 import legacyconnector.vb1_7_3.org.lwjgl.opengl.GL11;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -20,10 +20,10 @@ class RendererExtrasB173Test {
         var extras=new RendererContextB173.Extras(){
             @Override public void item(legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity entity,ItemStack stack,Matrix4f transform,RendererContextB173.Style style){captures.add(new Captured("item",transform,style,stack));}
             @Override public void text(String text,float x,float y,int argb,boolean shadow,Matrix4f transform,RendererContextB173.Style style){assertTrue(shadow);assertEquals(0x80abcdef,argb);captures.add(new Captured("text",transform,style,text));}
-            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,ResourceLocation texture,RendererContextB173.Style style){assertEquals(ResourceLocation.parse("fixture:skin"),texture);captures.add(new Captured("quad",transform,style,vertices));}
+            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,Identifier texture,RendererContextB173.Style style){assertEquals(Identifier.parse("fixture:skin"),texture);captures.add(new Captured("quad",transform,style,vertices));}
             @Override public int width(String text){return 42;}
         };
-        try(var scope=RendererContextB173.open(path->ResourceLocation.parse("fixture:skin"),(draw,texture)->captures.add(new Captured("model",draw.transform(),RendererContextB173.style(),texture)),extras)) {
+        try(var scope=RendererContextB173.open(path->Identifier.parse("fixture:skin"),(draw,texture)->captures.add(new Captured("model",draw.transform(),RendererContextB173.style(),texture)),extras)) {
             GL11.glDisable(3553);GL11.glDisable(2896);GL11.glDisable(2929);GL11.glEnable(3042);
             GL11.glBlendFunc(770,1);GL11.glDepthMask(false);GL11.glDepthFunc(514);
             GL11.glTranslatef(2,3,4);GL11.glMatrixMode(5890);GL11.glLoadIdentity();GL11.glTranslatef(.25F,.5F,0);GL11.glScalef(2,2,1);GL11.glMatrixMode(5888);
@@ -47,9 +47,9 @@ class RendererExtrasB173Test {
         assertFalse(RendererContextB173.active());
     }
     @Test void nestedContextsRestoreOuterStyleWithoutLeaking() {
-        try(var outer=RendererContextB173.open(path->ResourceLocation.parse("fixture:skin"),(draw,texture)->{})) {
+        try(var outer=RendererContextB173.open(path->Identifier.parse("fixture:skin"),(draw,texture)->{})) {
             GL11.glEnable(3042);GL11.glDepthMask(false);
-            try(var inner=RendererContextB173.open(path->ResourceLocation.parse("fixture:other"),(draw,texture)->{})) {
+            try(var inner=RendererContextB173.open(path->Identifier.parse("fixture:other"),(draw,texture)->{})) {
                 assertFalse(RendererContextB173.style().blend());assertTrue(RendererContextB173.style().depthWrite());
             }
             assertTrue(RendererContextB173.style().blend());assertFalse(RendererContextB173.style().depthWrite());

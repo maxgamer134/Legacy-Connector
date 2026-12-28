@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
@@ -43,7 +43,7 @@ public final class VanillaCarvers1165 {
 
     private static ConfiguredWorldCarver<?> resolve(String name) {
         String id = IDS.getOrDefault(name.toLowerCase(Locale.ROOT), "cave");
-        ResourceKey<ConfiguredWorldCarver<?>> key = ResourceKey.create(Registries.CONFIGURED_CARVER, ResourceLocation.withDefaultNamespace(id));
+        ResourceKey<ConfiguredWorldCarver<?>> key = ResourceKey.create(Registries.CONFIGURED_CARVER, Identifier.withDefaultNamespace(id));
         ConfiguredWorldCarver<?> value;
         try {
             value = VanillaRegistries.createLookup().lookupOrThrow(Registries.CONFIGURED_CARVER).getOrThrow(key).value();

@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.vb1_7_3;
 
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 

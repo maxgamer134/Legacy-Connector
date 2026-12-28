@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.compat.jade;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.kylebeep.legacyconnector.compat.hwyla.HwylaRegistrar;
 import snownee.jade.api.BlockAccessor;
@@ -23,7 +23,7 @@ final class HwylaJadeData {
     }
 
     private static final class Blocks implements IServerDataProvider<BlockAccessor> {
-        private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "hwyla_block_data");
+        private static final Identifier UID = Identifier.fromNamespaceAndPath("legacyconnector", "hwyla_block_data");
 
         @Override
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
@@ -38,13 +38,13 @@ final class HwylaJadeData {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return UID;
         }
     }
 
     private static final class Entities implements IServerDataProvider<EntityAccessor> {
-        private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "hwyla_entity_data");
+        private static final Identifier UID = Identifier.fromNamespaceAndPath("legacyconnector", "hwyla_entity_data");
 
         @Override
         public void appendServerData(CompoundTag data, EntityAccessor accessor) {
@@ -58,7 +58,7 @@ final class HwylaJadeData {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return UID;
         }
     }

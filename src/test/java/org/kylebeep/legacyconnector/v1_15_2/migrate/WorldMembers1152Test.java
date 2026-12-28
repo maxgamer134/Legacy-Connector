@@ -55,7 +55,7 @@ class WorldMembers1152Test {
     @Test
     void aModsOwnRegistryCanBeReadAsItIsFilled() {
         var registry = WorldMembers1152.<String>newRegistry();
-        var id = net.minecraft.resources.ResourceLocation.parse("testmod:one");
+        var id = net.minecraft.resources.Identifier.parse("testmod:one");
         net.minecraft.core.Registry.register(registry, id, "first");
         assertEquals("first", registry.get(id));
         assertEquals(id, registry.getKey("first"));

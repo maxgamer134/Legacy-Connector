@@ -46,8 +46,8 @@ public final class LegacyTextureFilters {
         if (SET.isEmpty()) return;
         int[] f = SET.get(texture);
         if (f == null) return;
-        if (f[0] != 0) com.mojang.blaze3d.platform.GlStateManager._texParameter(0x0DE1, MIN, f[0]);
-        if (f[1] != 0) com.mojang.blaze3d.platform.GlStateManager._texParameter(0x0DE1, MAG, f[1]);
+        if (f[0] != 0) com.mojang.blaze3d.opengl.GlStateManager._texParameter(0x0DE1, MIN, f[0]);
+        if (f[1] != 0) com.mojang.blaze3d.opengl.GlStateManager._texParameter(0x0DE1, MAG, f[1]);
     }
 
     /** The textures whose .mcmeta file asks for a linear filter. Weak like the map above; a texture may load on another thread. */
@@ -67,7 +67,7 @@ public final class LegacyTextureFilters {
      * For a legacy draw, after its render type set the filter to nearest: the file's linear filter, which 1.7.10 and 1.12.2 set once when the texture was
      * loaded (SimpleTexture.loadTexture) and nothing took away. A filter the legacy code set itself goes first ({@link #reapply} follows every setFilter).
      */
-    static void applyFile(net.minecraft.resources.ResourceLocation location) {
+    static void applyFile(net.minecraft.resources.Identifier location) {
         if (BLURRED.isEmpty()) return;
         AbstractTexture texture = net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(location);
         if (isBlurred(texture)) texture.setFilter(true, false);

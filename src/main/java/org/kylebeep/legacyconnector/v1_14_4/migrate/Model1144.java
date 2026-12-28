@@ -183,12 +183,12 @@ public final class Model1144 {
         if (entity == null) return;
         net.minecraft.client.renderer.entity.EntityRenderer renderer = net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
         if (!(renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer living) || living.getModel() != model) return;
-        net.minecraft.resources.ResourceLocation texture = renderer.getTextureLocation(entity);
+        net.minecraft.resources.Identifier texture = renderer.getTextureLocation(entity);
         if (texture != null) Render1144.layerBindTexture(renderer, texture);
     }
 
     /** {@code BookModel.render(time, right page, left page, open, unused, scale)}: 1.14 posed the book and drew it in one call. */
-    public static void renderBook(net.minecraft.client.model.BookModel model, float time, float rightPage, float leftPage, float open, float unused, float scale) {
+    public static void renderBook(net.minecraft.client.model.object.book.BookModel model, float time, float rightPage, float leftPage, float open, float unused, float scale) {
         model.setupAnim(time, rightPage, leftPage, open);
         draw(scale, null, model::renderToBuffer);
     }
@@ -398,13 +398,13 @@ public final class Model1144 {
     }
 
     /** {@link #callSetupAnim} for a call on the elytra model class (typed as that class: a dedicated server verifies the caller without loading either). */
-    public static void callElytraSetupAnim(net.minecraft.client.model.ElytraModel<?> model, net.minecraft.world.entity.LivingEntity entity, float limbSwing,
+    public static void callElytraSetupAnim(net.minecraft.client.model.object.equipment.ElytraModel<?> model, net.minecraft.world.entity.LivingEntity entity, float limbSwing,
             float amount, float age, float headYaw, float headPitch, float scale) {
         animate(model, entity, limbSwing, amount, age, headYaw, headPitch);
     }
 
     /** {@link #callRender} for a call on the elytra model class (typed as that class: a dedicated server verifies the caller without loading either). */
-    public static void callElytraRender(net.minecraft.client.model.ElytraModel<?> model, net.minecraft.world.entity.LivingEntity entity, float limbSwing,
+    public static void callElytraRender(net.minecraft.client.model.object.equipment.ElytraModel<?> model, net.minecraft.world.entity.LivingEntity entity, float limbSwing,
             float amount, float age, float headYaw, float headPitch, float scale) {
         callRender(model, entity, limbSwing, amount, age, headYaw, headPitch, scale);
     }
@@ -417,8 +417,8 @@ public final class Model1144 {
     }
 
     /** {@code new Model()} / {@code super()} of 1.14's {@code Model}: 1.15 takes the render type of a texture; 1.14 entity models drew cutout. */
-    public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> renderType() {
-        return net.minecraft.client.renderer.RenderType::entityCutoutNoCull;
+    public static java.util.function.Function<net.minecraft.resources.Identifier, net.minecraft.client.renderer.rendertype.RenderType> renderType() {
+        return net.minecraft.client.renderer.rendertype.RenderType::entityCutoutNoCull;
     }
 
     /** {@code new HumanoidModel()} / {@code super()}: 1.14's no-argument humanoid model is the one grown by 0 (the 1.16.5 lane builds its parts). */

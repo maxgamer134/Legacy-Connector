@@ -4,14 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** Two copies of one library (its own jar and a copy shaded into another mod) both create its channel: only the first is registered with NeoForge. */
 class SimpleChannelDuplicateTest {
     @Test
     void aSecondChannelOfTheSameNameIsLeftOut() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("dupetest", "main");
+        Identifier id = Identifier.fromNamespaceAndPath("dupetest", "main");
         SimpleChannel first = new SimpleChannel(id, () -> "1", v -> true, v -> true);
         SimpleChannel second = new SimpleChannel(id, () -> "1", v -> true, v -> true);
         List<SimpleChannel> out = SimpleChannel.toRegister();

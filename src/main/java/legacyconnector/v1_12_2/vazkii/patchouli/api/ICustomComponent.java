@@ -1,7 +1,7 @@
 package legacyconnector.v1_12_2.vazkii.patchouli.api;
 
 import java.util.function.UnaryOperator;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.HolderLookup;
 import org.kylebeep.legacyconnector.compat.patchouli.ComponentContext1122;
 import vazkii.patchouli.api.IVariable;
@@ -23,7 +23,7 @@ public interface ICustomComponent extends vazkii.patchouli.api.ICustomComponent 
     }
 
     @Override
-    default void render(GuiGraphics graphics, vazkii.patchouli.api.IComponentRenderContext context, float pticks, int mouseX, int mouseY) {
+    default void render(GuiGraphicsExtractor graphics, vazkii.patchouli.api.IComponentRenderContext context, float pticks, int mouseX, int mouseY) {
         render(new ComponentContext1122(graphics, context), pticks, mouseX, mouseY);
     }
 

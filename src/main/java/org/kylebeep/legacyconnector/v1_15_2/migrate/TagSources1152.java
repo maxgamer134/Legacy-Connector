@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
@@ -27,7 +27,7 @@ import org.kylebeep.legacyconnector.v1_18_2.migrate.TagEntries1182;
  */
 public final class TagSources1152 {
     /** The entries of the last load by the loader's directory ({@code tags/item}), then by tag. */
-    private static final Map<String, Map<ResourceLocation, List<TagLoader.EntryWithSource>>> LOADED = new ConcurrentHashMap<>();
+    private static final Map<String, Map<Identifier, List<TagLoader.EntryWithSource>>> LOADED = new ConcurrentHashMap<>();
     private static final Map<TagKey<?>, List<TagEntry>> READ = new ConcurrentHashMap<>();
 
     static {
@@ -41,7 +41,7 @@ public final class TagSources1152 {
     private TagSources1152() {}
 
     /** The tag loader built these. */
-    public static void loaded(String directory, Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags) {
+    public static void loaded(String directory, Map<Identifier, List<TagLoader.EntryWithSource>> tags) {
         LOADED.put(directory, Map.copyOf(tags));
         READ.clear();
     }
@@ -56,7 +56,7 @@ public final class TagSources1152 {
     }
 
     static List<TagEntry> read(TagKey<?> key, Tag1171<?> tag) {
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags = LOADED.get(Registries.tagsDirPath(key.registry()));
+        Map<Identifier, List<TagLoader.EntryWithSource>> tags = LOADED.get(Registries.tagsDirPath(key.registry()));
         List<TagLoader.EntryWithSource> entries = tags == null ? null : tags.get(key.location());
         if (entries == null) return values(tag);
         Registry<?> registry = BuiltInRegistries.REGISTRY.get(key.registry().location());
@@ -74,7 +74,7 @@ public final class TagSources1152 {
         return List.copyOf(out);
     }
 
-    private record Named(ResourceLocation id, boolean tag) {}
+    private record Named(Identifier id, boolean tag) {}
 
     private static List<TagEntry> values(Tag1171<?> tag) {
         return tag.getValues().isEmpty() ? List.of() : List.of(new LegacyTagValues1152(new ArrayList<>(tag.getValues())));

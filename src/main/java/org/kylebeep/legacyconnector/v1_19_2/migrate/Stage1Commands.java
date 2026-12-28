@@ -6,7 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
@@ -29,7 +29,7 @@ public final class Stage1Commands {
 
     /** 1.19.0's {@code ChatType.SYSTEM}. */
     public static ResourceKey<ChatType> systemChatType() {
-        return ResourceKey.create(Registries.CHAT_TYPE, ResourceLocation.withDefaultNamespace("system"));
+        return ResourceKey.create(Registries.CHAT_TYPE, Identifier.withDefaultNamespace("system"));
     }
 
     /** 1.19.0's {@code ServerPlayer.sendSystemMessage(Component, ResourceKey<ChatType>)}: the "game info" type was the line above the hotbar. */

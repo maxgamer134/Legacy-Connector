@@ -13,7 +13,7 @@ import java.util.List;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -27,7 +27,7 @@ import org.objectweb.asm.tree.MethodNode;
  * {@code handleCustomPayload} is never entered a second time and the layer replaces no method of it.
  */
 class RawPayloadListener1201Test {
-    private static final ResourceLocation CHANNEL = ResourceLocation.fromNamespaceAndPath("example", "raw");
+    private static final Identifier CHANNEL = Identifier.fromNamespaceAndPath("example", "raw");
     private static final String SERVER_MIXIN = "org/kylebeep/legacyconnector/mixin/ServerPacketListenerPayload1201Mixin";
     private static final String CLIENT_MIXIN = "org/kylebeep/legacyconnector/mixin/ClientPacketListenerPayload1201Mixin";
 

@@ -8,18 +8,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.critereon.DamageSourcePredicate;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.MobEffectsPredicate;
+import net.minecraft.advancements.criterion.DamageSourcePredicate;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.MobEffectsPredicate;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ScoreHolderArgument;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
@@ -32,25 +32,25 @@ public final class Round15CommonCompat {
     private Round15CommonCompat() {
     }
 
-    /** {@code new ResourceLocation("ns:path")} (the constructor is private since 1.21). */
-    public static ResourceLocation newResourceLocation(String id) {
-        return ResourceLocation.parse(id);
+    /** {@code new Identifier("ns:path")} (the constructor is private since 1.21). */
+    public static Identifier newResourceLocation(String id) {
+        return Identifier.parse(id);
     }
 
-    /** The two halves of {@code super("ns:path")} in a subclass of ResourceLocation. */
+    /** The two halves of {@code super("ns:path")} in a subclass of Identifier. */
     public static String namespaceOf(String id) {
-        return ResourceLocation.parse(id).getNamespace();
+        return Identifier.parse(id).getNamespace();
     }
 
     public static String pathOf(String id) {
-        return ResourceLocation.parse(id).getPath();
+        return Identifier.parse(id).getPath();
     }
 
-    /** Split before validation, as 1.20.1's protected ResourceLocation helper did. */
+    /** Split before validation, as 1.20.1's protected Identifier helper did. */
     public static String[] decompose(String id, char separator) {
         int split = id.indexOf(separator);
         return new String[] {
-                split > 0 ? id.substring(0, split) : ResourceLocation.DEFAULT_NAMESPACE,
+                split > 0 ? id.substring(0, split) : Identifier.DEFAULT_NAMESPACE,
                 split >= 0 ? id.substring(split + 1) : id
         };
     }
@@ -89,9 +89,9 @@ public final class Round15CommonCompat {
         return new ChunkStorage(new RegionStorageInfo("legacy", Level.OVERWORLD, "chunk"), folder, fixer, sync);
     }
 
-    /** {@code ResourceLocationArgument.getRecipe} returned the recipe; 1.21 answers its holder. */
+    /** {@code IdentifierArgument.getRecipe} returned the recipe; 1.21 answers its holder. */
     public static Recipe<?> argumentRecipe(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        return ResourceLocationArgument.getRecipe(context, name).value();
+        return IdentifierArgument.getRecipe(context, name).value();
     }
 
     /** {@code ScoreHolderArgument.getName} answered the holder's name; 1.21 answers the holder. */

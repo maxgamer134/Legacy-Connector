@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.world.entity.animal.CatVariant;
-import net.minecraft.world.entity.animal.Rabbit;
-import net.minecraft.world.entity.animal.TropicalFish;
+import net.minecraft.world.entity.animal.feline.CatVariant;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
+import net.minecraft.world.entity.animal.fish.TropicalFish;
 import net.minecraft.world.item.DyeColor;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -58,8 +58,8 @@ class Variants1165Test {
         var skeleton = Variants1165.motive("SKELETON");
         assertEquals(4, skeleton.width());
         assertEquals(3, skeleton.height());
-        assertEquals(net.minecraft.resources.ResourceLocation.withDefaultNamespace("skeleton"), skeleton.assetId());
-        assertEquals(new net.minecraft.world.entity.decoration.PaintingVariant(2, 1, net.minecraft.resources.ResourceLocation.withDefaultNamespace("pool")),
+        assertEquals(net.minecraft.resources.Identifier.withDefaultNamespace("skeleton"), skeleton.assetId());
+        assertEquals(new net.minecraft.world.entity.decoration.painting.PaintingVariant(2, 1, net.minecraft.resources.Identifier.withDefaultNamespace("pool")),
                 Variants1165.motive("POOL"));
     }
 }

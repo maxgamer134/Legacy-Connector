@@ -12,7 +12,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 
@@ -257,25 +257,25 @@ public final class RegistryOps1192 {
                 break;
             case "getHolder":
                 if (n == 1 && args[0] instanceof ResourceKey<?> k) return getter.get((ResourceKey<E>) k);
-                if (n == 1 && args[0] instanceof ResourceLocation id) return getter.get(ResourceKey.create(key, id));
+                if (n == 1 && args[0] instanceof Identifier id) return getter.get(ResourceKey.create(key, id));
                 break;
             case "getHolderOrThrow":
                 if (n == 1 && args[0] instanceof ResourceKey<?> k) return getter.getOrThrow((ResourceKey<E>) k);
                 break;
             case "get":
                 if (n == 1 && args[0] instanceof ResourceKey<?> k) return getter.get((ResourceKey<E>) k).map(Holder::value).orElse(null);
-                if (n == 1 && args[0] instanceof ResourceLocation id) return getter.get(ResourceKey.create(key, id)).map(Holder::value).orElse(null);
+                if (n == 1 && args[0] instanceof Identifier id) return getter.get(ResourceKey.create(key, id)).map(Holder::value).orElse(null);
                 break;
             case "getOrThrow":
                 if (n == 1 && args[0] instanceof ResourceKey<?> k) return getter.getOrThrow((ResourceKey<E>) k).value();
                 break;
             case "getOptional":
                 if (n == 1 && args[0] instanceof ResourceKey<?> k) return getter.get((ResourceKey<E>) k).map(Holder::value);
-                if (n == 1 && args[0] instanceof ResourceLocation id) return getter.get(ResourceKey.create(key, id)).map(Holder::value);
+                if (n == 1 && args[0] instanceof Identifier id) return getter.get(ResourceKey.create(key, id)).map(Holder::value);
                 break;
             case "containsKey":
                 if (n == 1 && args[0] instanceof ResourceKey<?> k) return getter.get((ResourceKey<E>) k).isPresent();
-                if (n == 1 && args[0] instanceof ResourceLocation id) return getter.get(ResourceKey.create(key, id)).isPresent();
+                if (n == 1 && args[0] instanceof Identifier id) return getter.get(ResourceKey.create(key, id)).isPresent();
                 break;
             case "getTag":
                 if (n == 1 && args[0] instanceof TagKey<?> t) return getter.get((TagKey<E>) t);

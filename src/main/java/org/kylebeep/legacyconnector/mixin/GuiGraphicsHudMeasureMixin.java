@@ -3,9 +3,9 @@ package org.kylebeep.legacyconnector.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -23,13 +23,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Where a legacy HUD handler draws (client HudLayout, which keeps legacy overlays apart): every fill, gradient, blit, string and item of the
  * screen's drawing ends in one of these methods. Only a flag test while no legacy HUD handler runs.
  */
-@Mixin(GuiGraphics.class)
+@Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsHudMeasureMixin {
     @Shadow
     @Final
     private PoseStack pose;
 
-    @Inject(method = "fill(Lnet/minecraft/client/renderer/RenderType;IIIIII)V", at = @At("HEAD"), require = 0)
+    @Inject(method = "fill(Lnet/minecraft/client/renderer/rendertype/RenderType;IIIIII)V", at = @At("HEAD"), require = 0)
     private void legacyconnector$hudFill(RenderType type, int x1, int y1, int x2, int y2, int z, int color, CallbackInfo ci) {
         if (HudLayout.measuring) HudLayout.mark(pose.last().pose(), x1, y1, x2, y2);
     }
@@ -39,13 +39,13 @@ public abstract class GuiGraphicsHudMeasureMixin {
         if (HudLayout.measuring) HudLayout.mark(pose.last().pose(), x1, y1, x2, y2);
     }
 
-    @Inject(method = "innerBlit(Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V", at = @At("HEAD"), require = 0)
-    private void legacyconnector$hudBlit(ResourceLocation atlas, int x1, int x2, int y1, int y2, int z, float u0, float u1, float v0, float v1, CallbackInfo ci) {
+    @Inject(method = "innerBlit(Lnet/minecraft/resources/Identifier;IIIIIFFFF)V", at = @At("HEAD"), require = 0)
+    private void legacyconnector$hudBlit(Identifier atlas, int x1, int x2, int y1, int y2, int z, float u0, float u1, float v0, float v1, CallbackInfo ci) {
         if (HudLayout.measuring) HudLayout.mark(pose.last().pose(), x1, y1, x2, y2);
     }
 
-    @Inject(method = "innerBlit(Lnet/minecraft/resources/ResourceLocation;IIIIIFFFFFFFF)V", at = @At("HEAD"), require = 0)
-    private void legacyconnector$hudTintedBlit(ResourceLocation atlas, int x1, int x2, int y1, int y2, int z, float u0, float u1, float v0, float v1,
+    @Inject(method = "innerBlit(Lnet/minecraft/resources/Identifier;IIIIIFFFFFFFF)V", at = @At("HEAD"), require = 0)
+    private void legacyconnector$hudTintedBlit(Identifier atlas, int x1, int x2, int y1, int y2, int z, float u0, float u1, float v0, float v1,
             float r, float g, float b, float a, CallbackInfo ci) {
         if (HudLayout.measuring) HudLayout.mark(pose.last().pose(), x1, y1, x2, y2);
     }

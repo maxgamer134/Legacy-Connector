@@ -11,7 +11,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureMinesh
 import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureNetherBridgePieces;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureStrongholdPieces;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureVillagePieces;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -51,7 +51,7 @@ public final class CoremodChestLoot extends LootModifier {
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         if (!CoremodSitesWorld.CHEST_FILLED.active()) return loot;
-        ResourceLocation id = context.getQueriedLootTableId();
+        Identifier id = context.getQueriedLootTableId();
         Supplier<Object> structure = id != null && id.getNamespace().equals("minecraft") ? STRUCTURES.get(id.getPath()) : null;
         if (structure == null) return loot;
         try {

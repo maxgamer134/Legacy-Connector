@@ -4,13 +4,13 @@ import java.io.File;
 import java.nio.file.Path;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.ImpossibleTrigger;
+import net.minecraft.advancements.criterion.ImpossibleTrigger;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.PrimaryLevelData;
@@ -152,14 +152,14 @@ public final class Leftovers1152 {
 
     // ------------------------------------------------------------------ advancement criteria made in code: no player predicate yet
 
-    public static net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance newInventoryChange(
-            net.minecraft.advancements.critereon.MinMaxBounds.Ints occupied, net.minecraft.advancements.critereon.MinMaxBounds.Ints full,
-            net.minecraft.advancements.critereon.MinMaxBounds.Ints empty, net.minecraft.advancements.critereon.ItemPredicate[] items) {
+    public static net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance newInventoryChange(
+            net.minecraft.advancements.criterion.MinMaxBounds.Ints occupied, net.minecraft.advancements.criterion.MinMaxBounds.Ints full,
+            net.minecraft.advancements.criterion.MinMaxBounds.Ints empty, net.minecraft.advancements.criterion.ItemPredicate[] items) {
         return org.kylebeep.legacyconnector.v1_20_1.migrate.Round8Compat.newInventoryChange(null, occupied, full, empty, items);
     }
 
-    public static net.minecraft.advancements.critereon.EnterBlockTrigger.TriggerInstance newEnterBlock(net.minecraft.world.level.block.Block block,
-            net.minecraft.advancements.critereon.StatePropertiesPredicate state) {
+    public static net.minecraft.advancements.criterion.EnterBlockTrigger.TriggerInstance newEnterBlock(net.minecraft.world.level.block.Block block,
+            net.minecraft.advancements.criterion.StatePropertiesPredicate state) {
         return org.kylebeep.legacyconnector.v1_20_1.migrate.Round8Compat.newEnterBlock(null, block, state);
     }
 

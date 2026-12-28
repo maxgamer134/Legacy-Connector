@@ -9,7 +9,7 @@ import java.util.Map;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Zoglin;
@@ -22,7 +22,7 @@ import org.kylebeep.legacyconnector.GameForTests;
 
 /** Mobs the old games never had, asked for their id and name by old mods: one of today's game and one of another mod. */
 class MobNamesTest {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("mobnamestest", "storm_elemental");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("mobnamestest", "storm_elemental");
     private static EntityType<Zoglin> foreign;
 
     @BeforeAll

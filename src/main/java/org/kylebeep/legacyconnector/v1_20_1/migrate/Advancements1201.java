@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The work point 1.19.2/1.20.1 had in {@code ServerAdvancementManager.apply}: a mutable map of the parsed advancements' builders, handed to
@@ -18,7 +18,7 @@ public final class Advancements1201 {
     private Advancements1201() {}
 
     /** The builders the parsed advancements answer, by id (each the advancement's own parent, display, rewards, criteria, requirements, telemetry flag). */
-    public static Map<ResourceLocation, Advancement.Builder> builders(Map<ResourceLocation, AdvancementHolder> loaded) {
+    public static Map<Identifier, Advancement.Builder> builders(Map<Identifier, AdvancementHolder> loaded) {
         Builders out = new Builders();
         for (var e : loaded.entrySet()) {
             Advancement.Builder b = builderOf(e.getValue().value());
@@ -35,10 +35,10 @@ public final class Advancements1201 {
      * The advancements to load after the legacy injections: an id whose builder is still the one made from it keeps its holder; a builder put in by an
      * injection is built.
      */
-    public static Map<ResourceLocation, AdvancementHolder> kept(Map<ResourceLocation, AdvancementHolder> loaded, Map<ResourceLocation, Advancement.Builder> builders) {
+    public static Map<Identifier, AdvancementHolder> kept(Map<Identifier, AdvancementHolder> loaded, Map<Identifier, Advancement.Builder> builders) {
         Map<Advancement.Builder, AdvancementHolder> made = builders instanceof Builders b ? b.made : Map.of();
         if (builders.size() == loaded.size() && builders.entrySet().stream().allMatch(e -> made.get(e.getValue()) == loaded.get(e.getKey()))) return loaded;
-        ImmutableMap.Builder<ResourceLocation, AdvancementHolder> out = ImmutableMap.builder();
+        ImmutableMap.Builder<Identifier, AdvancementHolder> out = ImmutableMap.builder();
         for (var e : builders.entrySet()) {
             AdvancementHolder h = made.get(e.getValue());
             out.put(e.getKey(), h != null && h.id().equals(e.getKey()) ? h : e.getValue().build(e.getKey()));
@@ -58,7 +58,7 @@ public final class Advancements1201 {
     }
 
     /** A plain mutable map (1.19.2 handed a HashMap) that also remembers the holder each builder was made from. */
-    private static final class Builders extends LinkedHashMap<ResourceLocation, Advancement.Builder> {
+    private static final class Builders extends LinkedHashMap<Identifier, Advancement.Builder> {
         final Map<Advancement.Builder, AdvancementHolder> made = new IdentityHashMap<>();
     }
 }

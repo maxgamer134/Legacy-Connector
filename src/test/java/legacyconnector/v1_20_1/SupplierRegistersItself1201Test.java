@@ -7,7 +7,7 @@ import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.junit.jupiter.api.BeforeAll;
@@ -32,9 +32,9 @@ class SupplierRegistersItself1201Test {
 
     @Test
     void theEntryIsRegisteredOnceWithTheSuppliersValue() throws Exception {
-        ResourceKey<Registry<Object>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lctest", "things"));
+        ResourceKey<Registry<Object>> key = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("lctest", "things"));
         MappedRegistry<Object> registry = new MappedRegistry<>(key, Lifecycle.stable());
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("m", "tab");
+        Identifier id = Identifier.fromNamespaceAndPath("m", "tab");
         Object tab = new Object();
         DeferredRegister<Object> register = DeferredRegister.create(key, "m");
         ForgeApi1201.drRegister(register, "tab", () -> MiscCompat.registerLate(registry, id, tab));
@@ -49,7 +49,7 @@ class SupplierRegistersItself1201Test {
         assertSame(tab, registry.get(id));
         assertEquals(1, registry.size());
         // outside a supplier the call still registers
-        ResourceLocation other = ResourceLocation.fromNamespaceAndPath("m", "other");
+        Identifier other = Identifier.fromNamespaceAndPath("m", "other");
         Object late = new Object();
         MiscCompat.registerLate(registry, other, late);
         assertSame(late, registry.get(other));

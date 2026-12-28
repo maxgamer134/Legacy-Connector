@@ -5,8 +5,8 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = HumanoidArmorLayer.class, priority = 100)
 public abstract class HumanoidArmorLayerLegacy1182Mixin {
     @Shadow
-    private void renderModel(PoseStack pose, MultiBufferSource buffers, int light, Model model, int color, ResourceLocation texture) {
+    private void renderModel(PoseStack pose, MultiBufferSource buffers, int light, Model model, int color, Identifier texture) {
         throw new AssertionError();
     }
 
@@ -37,9 +37,9 @@ public abstract class HumanoidArmorLayerLegacy1182Mixin {
     }
 
     /** 1.18.2's {@code renderModel}: the texture tinted with the colour, the enchantment glint over it when {@code foil}. */
-    private void renderModel(PoseStack pose, MultiBufferSource buffers, int light, boolean foil, Model model, float r, float g, float b, ResourceLocation texture) {
+    private void renderModel(PoseStack pose, MultiBufferSource buffers, int light, boolean foil, Model model, float r, float g, float b, Identifier texture) {
         if (model == null || texture == null) return;
-        this.renderModel(pose, buffers, light, model, FastColor.ARGB32.colorFromFloat(1.0F, r, g, b), texture);
+        this.renderModel(pose, buffers, light, model, ARGB.ARGB32.colorFromFloat(1.0F, r, g, b), texture);
         if (foil) this.renderGlint(pose, buffers, light, model);
     }
 
@@ -58,6 +58,6 @@ public abstract class HumanoidArmorLayerLegacy1182Mixin {
 
     /** The marker of the old first {@code renderModel} call, where mods' injections land; draws nothing. */
     private void lc$legacyRenderModel(PoseStack pose, MultiBufferSource buffers, int light, boolean foil, Model model, float r, float g, float b,
-            ResourceLocation texture) {
+            Identifier texture) {
     }
 }

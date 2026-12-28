@@ -45,12 +45,12 @@ public final class MissingMembersClient1201 {
     }
 
     /** 1.20.1 {@code RenderType.asOptional()}: the render type itself, wrapped (its cached self-optional). */
-    public static Optional<net.minecraft.client.renderer.RenderType> renderTypeOptional(net.minecraft.client.renderer.RenderType type) {
+    public static Optional<net.minecraft.client.renderer.rendertype.RenderType> renderTypeOptional(net.minecraft.client.renderer.rendertype.RenderType type) {
         return Optional.of(type);
     }
 
     /** 1.20.1 {@code MapRenderer.getOrCreateMapInstance(int id, data)}: maps are keyed by a {@code MapId} since 1.20.5. */
-    public static net.minecraft.client.gui.MapRenderer.MapInstance mapInstance(net.minecraft.client.gui.MapRenderer renderer, int id, net.minecraft.world.level.saveddata.maps.MapItemSavedData data) {
+    public static net.minecraft.client.renderer.MapRenderer.MapInstance mapInstance(net.minecraft.client.renderer.MapRenderer renderer, int id, net.minecraft.world.level.saveddata.maps.MapItemSavedData data) {
         return renderer.getOrCreateMapInstance(new net.minecraft.world.level.saveddata.maps.MapId(id), data);
     }
 

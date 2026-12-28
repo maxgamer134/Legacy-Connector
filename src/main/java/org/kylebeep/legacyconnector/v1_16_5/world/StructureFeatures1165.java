@@ -17,7 +17,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -88,11 +88,11 @@ public final class StructureFeatures1165 {
     }
 
     private static final Map<String, ConfiguredStructureFeature1171<?>> CACHE = new ConcurrentHashMap<>();
-    private static final Map<Object, ResourceLocation> STRUCTURE_OF = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+    private static final Map<Object, Identifier> STRUCTURE_OF = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
     /** 1.21.1 structure id -> biomes mods added it to. */
-    private static final Map<ResourceLocation, Set<ResourceLocation>> BIOMES = new LinkedHashMap<>();
+    private static final Map<Identifier, Set<Identifier>> BIOMES = new LinkedHashMap<>();
     /** The same for biomes that get their id later. */
-    private static final java.util.List<Map.Entry<ResourceLocation, Supplier<ResourceLocation>>> UNNAMED = new java.util.ArrayList<>();
+    private static final java.util.List<Map.Entry<Identifier, Supplier<Identifier>>> UNNAMED = new java.util.ArrayList<>();
     private static volatile boolean packBuilt;
     private static volatile boolean lateNoted;
     private static boolean contributing;
@@ -101,7 +101,7 @@ public final class StructureFeatures1165 {
     }
 
     private static void put(String name, StructureFeature1171<?> feature, String structure) {
-        NAMES.put(name, new Object[] {feature, ResourceLocation.withDefaultNamespace(structure)});
+        NAMES.put(name, new Object[] {feature, Identifier.withDefaultNamespace(structure)});
     }
 
     /** A read of {@code StructureFeatures.NAME}. */
@@ -111,24 +111,24 @@ public final class StructureFeatures1165 {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static ConfiguredStructureFeature1171<?> make(String name) {
-        Object[] e = NAMES.getOrDefault(name, new Object[] {StructureFeature1171.PILLAGER_OUTPOST, ResourceLocation.withDefaultNamespace("pillager_outpost")});
+        Object[] e = NAMES.getOrDefault(name, new Object[] {StructureFeature1171.PILLAGER_OUTPOST, Identifier.withDefaultNamespace("pillager_outpost")});
         ConfiguredStructureFeature1171<?> c = new ConfiguredStructureFeature1171((StructureFeature1171<FeatureConfiguration>) e[0], NoneFeatureConfiguration.INSTANCE);
-        STRUCTURE_OF.put(c, (ResourceLocation) e[1]);
+        STRUCTURE_OF.put(c, (Identifier) e[1]);
         return c;
     }
 
     /** The 1.21.1 structure a 1.16 constant stands for, or null for any other configured structure. */
-    public static ResourceLocation structureOf(Object configured) {
+    public static Identifier structureOf(Object configured) {
         return configured == null ? null : STRUCTURE_OF.get(configured);
     }
 
     /** {@code configured} is the vanilla structure {@code structure}: a mod configured a vanilla feature with one of vanilla's own configurations. */
-    public static void standsFor(ConfiguredStructureFeature1171<?> configured, ResourceLocation structure) {
+    public static void standsFor(ConfiguredStructureFeature1171<?> configured, Identifier structure) {
         STRUCTURE_OF.put(configured, structure);
     }
 
     /** The 1.16 constant that stands for a vanilla 1.21.1 structure (the first constant of that structure), or null. */
-    public static ConfiguredStructureFeature1171<?> constantFor(ResourceLocation structure) {
+    public static ConfiguredStructureFeature1171<?> constantFor(Identifier structure) {
         for (Map.Entry<String, Object[]> e : NAMES.entrySet()) {
             if (e.getValue()[1].equals(structure)) return field(e.getKey());
         }
@@ -136,7 +136,7 @@ public final class StructureFeatures1165 {
     }
 
     /** A mod added a 1.16 constant's structure to {@code biome}. */
-    public static synchronized void addBiome(ResourceLocation structure, ResourceLocation biome) {
+    public static synchronized void addBiome(Identifier structure, Identifier biome) {
         if (structure == null || biome == null) return;
         if (packBuilt && !lateNoted) {
             lateNoted = true;
@@ -147,8 +147,8 @@ public final class StructureFeatures1165 {
         contribute();
     }
 
-    /** As {@link #addBiome(ResourceLocation, ResourceLocation)} for a biome that has no id yet (1.15 filled a biome in its constructor): it is asked when the pack is built. */
-    public static synchronized void addBiome(ResourceLocation structure, Supplier<ResourceLocation> biome) {
+    /** As {@link #addBiome(Identifier, Identifier)} for a biome that has no id yet (1.15 filled a biome in its constructor): it is asked when the pack is built. */
+    public static synchronized void addBiome(Identifier structure, Supplier<Identifier> biome) {
         UNNAMED.add(Map.entry(structure, biome));
         contribute();
     }
@@ -163,8 +163,8 @@ public final class StructureFeatures1165 {
     }
 
     private static synchronized void files(Map<String, Supplier<byte[]>> out) {
-        for (Map.Entry<ResourceLocation, Supplier<ResourceLocation>> e : UNNAMED) {
-            ResourceLocation biome = e.getValue().get();
+        for (Map.Entry<Identifier, Supplier<Identifier>> e : UNNAMED) {
+            Identifier biome = e.getValue().get();
             if (biome != null) BIOMES.computeIfAbsent(e.getKey(), k -> new LinkedHashSet<>()).add(biome);
         }
         packBuilt = true;
@@ -175,14 +175,14 @@ public final class StructureFeatures1165 {
             LOG.warn("The game's own structures could not be built; biomes 1.16 mods added vanilla structures to keep their tags", e);
             return;
         }
-        for (Map.Entry<ResourceLocation, Set<ResourceLocation>> e : BIOMES.entrySet()) {
+        for (Map.Entry<Identifier, Set<Identifier>> e : BIOMES.entrySet()) {
             var holder = structures.get(ResourceKey.create(Registries.STRUCTURE, e.getKey()));
             if (holder.isEmpty()) continue;
             HolderSet<?> biomes = holder.get().value().biomes();
             if (!(biomes instanceof HolderSet.Named<?> named)) continue;
-            ResourceLocation tag = named.key().location();
+            Identifier tag = named.key().location();
             JsonArray values = new JsonArray();
-            for (ResourceLocation b : e.getValue()) {
+            for (Identifier b : e.getValue()) {
                 JsonObject v = new JsonObject();
                 v.addProperty("id", b.toString());
                 v.addProperty("required", false);

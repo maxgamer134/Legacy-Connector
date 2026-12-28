@@ -2,14 +2,14 @@ package org.kylebeep.legacyconnector.v1_18_2.migrate;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.contents.BlockDataSource;
-import net.minecraft.network.chat.contents.EntityDataSource;
+import net.minecraft.network.chat.contents.data.BlockDataSource;
+import net.minecraft.network.chat.contents.data.EntityDataSource;
 import net.minecraft.network.chat.contents.KeybindContents;
 import net.minecraft.network.chat.contents.NbtContents;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.ScoreContents;
 import net.minecraft.network.chat.contents.SelectorContents;
-import net.minecraft.network.chat.contents.StorageDataSource;
+import net.minecraft.network.chat.contents.data.StorageDataSource;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
 /**

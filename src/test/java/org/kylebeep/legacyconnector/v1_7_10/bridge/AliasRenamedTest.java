@@ -8,19 +8,19 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** The alias guard of {@link BlockBridge#aliasRenamed} against a model of NeoForge's registry (keys + alias map). */
 class AliasRenamedTest {
-    private final Set<ResourceLocation> keys = new HashSet<>();
-    private final Map<ResourceLocation, ResourceLocation> aliases = new HashMap<>();
+    private final Set<Identifier> keys = new HashSet<>();
+    private final Map<Identifier, Identifier> aliases = new HashMap<>();
 
-    private static ResourceLocation rl(String p) {
-        return ResourceLocation.fromNamespaceAndPath("ether", p);
+    private static Identifier rl(String p) {
+        return Identifier.fromNamespaceAndPath("ether", p);
     }
 
-    private ResourceLocation resolve(ResourceLocation id) {
+    private Identifier resolve(Identifier id) {
         int guard = 0;
         while (!keys.contains(id) && aliases.containsKey(id) && guard++ < 10) id = aliases.get(id);
         return id;

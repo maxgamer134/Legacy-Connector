@@ -29,7 +29,7 @@ public final class PacketCodec1122 {
 
     /** 1.12.2's authlib took a profile without an id; the modern one wants one and names the missing id the nil one. */
     public static GameProfile profile(UUID id, String name) {
-        return new GameProfile(id == null ? net.minecraft.Util.NIL_UUID : id, name);
+        return new GameProfile(id == null ? net.minecraft.util.Util.NIL_UUID : id, name);
     }
 
     /** Whether the client's player sneaks; false on a server. */

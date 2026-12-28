@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.kylebeep.legacyconnector.v1_16_5.client.KeptRenderers1165;
@@ -34,7 +34,7 @@ public final class ClientRegistry1165 {
         legacyconnector.v1_20_1.net.minecraftforge.client.ClientRegistry.registerKeyBinding(key);
     }
 
-    public static void registerEntityShader(Class<?> entityClass, ResourceLocation shader) {
+    public static void registerEntityShader(Class<?> entityClass, Identifier shader) {
         legacyconnector.v1_20_1.net.minecraftforge.client.ClientRegistry.registerEntityShader(entityClass, shader);
     }
 

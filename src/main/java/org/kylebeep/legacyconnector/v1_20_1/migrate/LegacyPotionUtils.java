@@ -81,7 +81,7 @@ public class LegacyPotionUtils {
         if (contents.customColor().isPresent() || !colorHooked()) return modern;
         List<MobEffectInstance> effects = new java.util.ArrayList<>();
         contents.getAllEffects().forEach(effects::add);
-        return net.minecraft.util.FastColor.ARGB32.opaque(getColor(effects));
+        return net.minecraft.util.ARGB.ARGB32.opaque(getColor(effects));
     }
 
     private static boolean colorHooked() {
@@ -109,7 +109,7 @@ public class LegacyPotionUtils {
      */
     public static Potion getPotion(net.minecraft.nbt.CompoundTag tag) {
         if (tag != null && tag.contains("Potion", net.minecraft.nbt.Tag.TAG_STRING)) {
-            net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("Potion"));
+            net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(tag.getString("Potion"));
             if (id != null && net.minecraft.core.registries.BuiltInRegistries.POTION.containsKey(id)) return org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, id);
         }
         if (tag instanceof LiveItemTag live) return getPotion(live.stack());

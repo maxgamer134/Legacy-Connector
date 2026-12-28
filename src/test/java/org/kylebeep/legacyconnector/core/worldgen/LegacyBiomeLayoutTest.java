@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
@@ -24,7 +24,7 @@ class LegacyBiomeLayoutTest {
     private static final long HILLY = -5000;
 
     private static ResourceKey<Biome> key(String name) {
-        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("test", name));
+        return ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("test", name));
     }
 
     private static Climate.Parameter range(long min, long max) {

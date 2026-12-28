@@ -11,7 +11,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementTree;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Stands in for 1.20.1's {@code AdvancementList}: the set of advancements a client or server knows, with their roots and a listener. 1.21.1 calls it
@@ -30,8 +30,8 @@ public class LegacyAdvancementList {
         this.tree = tree;
     }
 
-    /** {@code add(Map<ResourceLocation, Advancement.Builder>)}: builds each advancement with its id and inserts them (a child after its parent, as before). */
-    public void add(Map<ResourceLocation, Advancement.Builder> builders) {
+    /** {@code add(Map<Identifier, Advancement.Builder>)}: builds each advancement with its id and inserts them (a child after its parent, as before). */
+    public void add(Map<Identifier, Advancement.Builder> builders) {
         List<AdvancementHolder> holders = new ArrayList<>(builders.size());
         builders.forEach((id, builder) -> holders.add(builder.build(id)));
         tree.addAll(holders);
@@ -42,7 +42,7 @@ public class LegacyAdvancementList {
         tree.addAll(advancements);
     }
 
-    public void remove(Set<ResourceLocation> ids) {
+    public void remove(Set<Identifier> ids) {
         tree.remove(ids);
     }
 
@@ -63,7 +63,7 @@ public class LegacyAdvancementList {
     }
 
     @Nullable
-    public AdvancementHolder get(ResourceLocation id) {
+    public AdvancementHolder get(Identifier id) {
         AdvancementNode node = tree.get(id);
         return node == null ? null : node.holder();
     }

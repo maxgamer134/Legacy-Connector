@@ -4,7 +4,7 @@ import dev.latvian.mods.kubejs.script.data.GeneratedData;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,18 +27,18 @@ public final class OldFiles {
         return OLD_FOLDER.matcher(path).matches() && (!path.startsWith("loot_modifiers/") || namespace.equals("forge"));
     }
 
-    public static Map<ResourceLocation, GeneratedData> now(Map<ResourceLocation, GeneratedData> files) {
+    public static Map<Identifier, GeneratedData> now(Map<Identifier, GeneratedData> files) {
         if (OldScripts.off()) return files;
-        Map<ResourceLocation, GeneratedData> out = null;
+        Map<Identifier, GeneratedData> out = null;
         int converted = 0;
         for (GeneratedData file : files.values()) {
-            ResourceLocation id = file.id();
+            Identifier id = file.id();
             if (!isOld(id.getNamespace(), id.getPath())) continue;
             if (out == null) out = new HashMap<>(files);
             out.remove(id);
             for (var e : PackPaths1201.convertFile("data/" + id.getNamespace() + "/" + id.getPath(), file.data().get()).entrySet()) {
                 String[] parts = e.getKey().split("/", 3);
-                ResourceLocation now = parts.length < 3 ? null : ResourceLocation.tryBuild(parts[1], parts[2]);
+                Identifier now = parts.length < 3 ? null : Identifier.tryBuild(parts[1], parts[2]);
                 if (now == null || files.containsKey(now) && !now.equals(id)) continue;
                 byte[] bytes = e.getValue();
                 out.put(now, new GeneratedData(now, () -> bytes));

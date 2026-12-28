@@ -25,8 +25,8 @@ public class EntityWitherSkeleton extends AbstractSkeleton {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.WitherSkeleton mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.WitherSkeleton m ? m : null;
+    protected net.minecraft.world.entity.monster.skeleton.WitherSkeleton mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton m ? m : null;
     }
 
     @Override

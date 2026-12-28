@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** A 1.19.2 atlas holder's own sprite list reaches its atlas (an item list's GUI atlas came out empty, pack client run 42). */
@@ -15,9 +15,9 @@ class LegacyAtlasSpritesTest {
 
     /** A 1.19.2 subclass listing its sprites. */
     static class LegacyHolder extends Holder {
-        protected Stream<ResourceLocation> getResourcesToLoad() {
-            ResourceLocation a = ResourceLocation.fromNamespaceAndPath("mod", "gui/icons/a");
-            return Stream.of(a, ResourceLocation.fromNamespaceAndPath("mod", "gui/icons/b"), a);
+        protected Stream<Identifier> getResourcesToLoad() {
+            Identifier a = Identifier.fromNamespaceAndPath("mod", "gui/icons/a");
+            return Stream.of(a, Identifier.fromNamespaceAndPath("mod", "gui/icons/b"), a);
         }
     }
 
@@ -29,8 +29,8 @@ class LegacyAtlasSpritesTest {
 
     @Test
     void aLegacyHolderListsItsSpritesOnceEachInOrder() {
-        List<ResourceLocation> ids = LegacyAtlasSprites.legacyIds(new Derived(), Holder.class);
-        assertEquals(List.of(ResourceLocation.fromNamespaceAndPath("mod", "gui/icons/a"), ResourceLocation.fromNamespaceAndPath("mod", "gui/icons/b")), ids);
+        List<Identifier> ids = LegacyAtlasSprites.legacyIds(new Derived(), Holder.class);
+        assertEquals(List.of(Identifier.fromNamespaceAndPath("mod", "gui/icons/a"), Identifier.fromNamespaceAndPath("mod", "gui/icons/b")), ids);
     }
 
     @Test
@@ -41,9 +41,9 @@ class LegacyAtlasSpritesTest {
     @Test
     void aListedSpriteIsReadWhere1192ReadIt() {
         // the holder's prefix ("gui") came through as the path of its atlas info location
-        assertEquals(ResourceLocation.fromNamespaceAndPath("mod", "textures/gui/slot.png"),
-                LegacyAtlasSprites.textureFile(ResourceLocation.fromNamespaceAndPath("mod", "slot"), ResourceLocation.fromNamespaceAndPath("mod", "gui")));
-        assertEquals(ResourceLocation.fromNamespaceAndPath("mod", "textures/icons/a.png"),
-                LegacyAtlasSprites.textureFile(ResourceLocation.fromNamespaceAndPath("mod", "icons/a"), null));
+        assertEquals(Identifier.fromNamespaceAndPath("mod", "textures/gui/slot.png"),
+                LegacyAtlasSprites.textureFile(Identifier.fromNamespaceAndPath("mod", "slot"), Identifier.fromNamespaceAndPath("mod", "gui")));
+        assertEquals(Identifier.fromNamespaceAndPath("mod", "textures/icons/a.png"),
+                LegacyAtlasSprites.textureFile(Identifier.fromNamespaceAndPath("mod", "icons/a"), null));
     }
 }

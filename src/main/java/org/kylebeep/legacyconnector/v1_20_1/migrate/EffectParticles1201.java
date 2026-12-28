@@ -10,7 +10,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -35,17 +35,17 @@ public final class EffectParticles1201 {
          */
         private static SimpleParticleType named(String path) {
             SimpleParticleType type = new SimpleParticleType(false);
-            org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.setRegistryName(type, ResourceLocation.withDefaultNamespace(path));
+            org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.setRegistryName(type, Identifier.withDefaultNamespace(path));
             return type;
         }
     }
 
-    private static final ResourceLocation ENTITY_NAME = ResourceLocation.withDefaultNamespace("entity_effect"),
-            AMBIENT_NAME = ResourceLocation.withDefaultNamespace("ambient_entity_effect");
+    private static final Identifier ENTITY_NAME = Identifier.withDefaultNamespace("entity_effect"),
+            AMBIENT_NAME = Identifier.withDefaultNamespace("ambient_entity_effect");
     private static volatile boolean registered;
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", path);
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath("legacyconnector", path);
     }
 
     public static void register(IEventBus modBus) {
@@ -61,7 +61,7 @@ public final class EffectParticles1201 {
      * The name the old game's registry gave one of these types ({@code minecraft:entity_effect}), before and after the layer registers it under its own; null for
      * every other value. The Forge registry's facade answers with it.
      */
-    public static ResourceLocation oldName(Object type) {
+    public static Identifier oldName(Object type) {
         if (!registered || !(type instanceof SimpleParticleType)) return null;
         if (type == Types.ENTITY) return ENTITY_NAME;
         if (type == Types.AMBIENT || type == Types.AMBIENT_1165) return AMBIENT_NAME;
@@ -73,7 +73,7 @@ public final class EffectParticles1201 {
      * What the old game's registry held under such a name, null for every other one. A lookup by name does not say whose it is: a mod up to 1.16.5 gets the
      * ambient swirl that fades in.
      */
-    public static SimpleParticleType byOldName(ResourceLocation name) {
+    public static SimpleParticleType byOldName(Identifier name) {
         if (!registered || name == null) return null;
         return name.equals(ENTITY_NAME) ? Types.ENTITY : name.equals(AMBIENT_NAME) ? Types.AMBIENT : null;
     }
@@ -100,25 +100,25 @@ public final class EffectParticles1201 {
     // ---- the same questions asked of the game's registry (BuiltInRegistries.PARTICLE_TYPE, Registry.PARTICLE_TYPE up to 1.19.2) by a mod ----
 
     /** {@code registry.getKey(value)}. */
-    public static ResourceLocation registryKey(Registry<Object> registry, Object value) {
-        ResourceLocation old = (Object) registry == BuiltInRegistries.PARTICLE_TYPE ? oldName(value) : StandInNames.of(registry, value);
+    public static Identifier registryKey(Registry<Object> registry, Object value) {
+        Identifier old = (Object) registry == BuiltInRegistries.PARTICLE_TYPE ? oldName(value) : StandInNames.of(registry, value);
         return old != null ? old : registry.getKey(value);
     }
 
     /** {@code registry.getResourceKey(value)}. */
     public static Optional<ResourceKey<Object>> registryResourceKey(Registry<Object> registry, Object value) {
-        ResourceLocation old = (Object) registry == BuiltInRegistries.PARTICLE_TYPE ? oldName(value) : StandInNames.of(registry, value);
+        Identifier old = (Object) registry == BuiltInRegistries.PARTICLE_TYPE ? oldName(value) : StandInNames.of(registry, value);
         return old != null ? Optional.of(ResourceKey.create(registry.key(), old)) : registry.getResourceKey(value);
     }
 
     /** {@code registry.getOptional(name)}. */
-    public static Optional<Object> registryGetOptional(Registry<Object> registry, ResourceLocation name) {
+    public static Optional<Object> registryGetOptional(Registry<Object> registry, Identifier name) {
         Object old = inRegistry(registry, name);
         return old != null ? Optional.of(old) : registry.getOptional(name);
     }
 
     /** What the old game's particle registry held under one of the two names, null for every other name and registry. */
-    static Object inRegistry(Registry<?> registry, ResourceLocation name) {
+    static Object inRegistry(Registry<?> registry, Identifier name) {
         return (Object) registry == BuiltInRegistries.PARTICLE_TYPE ? byOldName(name) : null;
     }
 

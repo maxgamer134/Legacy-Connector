@@ -143,10 +143,10 @@ public final class WorldMembers1182 {
      */
     static boolean vanillaRiderControl(net.minecraft.world.entity.Mob mob) {
         for (Class<?> c = mob.getClass(); c != null && c != net.minecraft.world.entity.Mob.class; c = c.getSuperclass()) {
-            if (c == net.minecraft.world.entity.animal.Pig.class) return heldBy(controller(mob), net.minecraft.world.item.Items.CARROT_ON_A_STICK);
+            if (c == net.minecraft.world.entity.animal.pig.Pig.class) return heldBy(controller(mob), net.minecraft.world.item.Items.CARROT_ON_A_STICK);
             if (c == net.minecraft.world.entity.monster.Strider.class) return heldBy(controller(mob), net.minecraft.world.item.Items.WARPED_FUNGUS_ON_A_STICK);
-            if (c == net.minecraft.world.entity.animal.horse.Llama.class) return false;
-            if (c == net.minecraft.world.entity.animal.horse.AbstractHorse.class) return controller(mob) instanceof net.minecraft.world.entity.LivingEntity;
+            if (c == net.minecraft.world.entity.animal.equine.Llama.class) return false;
+            if (c == net.minecraft.world.entity.animal.equine.AbstractHorse.class) return controller(mob) instanceof net.minecraft.world.entity.LivingEntity;
             if (c == net.minecraft.world.entity.monster.Ravager.class) return !mob.isNoAi() && controller(mob) instanceof net.minecraft.world.entity.LivingEntity;
         }
         return false;

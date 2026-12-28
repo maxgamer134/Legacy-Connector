@@ -147,7 +147,7 @@ public final class AnimalLifecycleSelfTestB173 {
     private static void hippo(LivingEntity original,World world,net.minecraft.server.level.ServerLevel level,ArrayList<net.minecraft.world.entity.Entity> cleanup)throws ReflectiveOperationException {
         var mob=(LegacyB173Animal)original.mcc$modern;var host=(B173LivingHost)mob;
         int ticks=host.baseTickCount();mob.tick();require(host.baseTickCount()==ticks+1,"Hippo original tick delegates once");
-        var victim=new net.minecraft.world.entity.npc.Villager(net.minecraft.world.entity.EntityType.VILLAGER,level);victim.setPos(mob.getX()+1,mob.getY(),mob.getZ());require(level.addFreshEntity(victim),"target spawn");cleanup.add(victim);
+        var victim=new net.minecraft.world.entity.npc.villager.Villager(net.minecraft.world.entity.EntityType.VILLAGER,level);victim.setPos(mob.getX()+1,mob.getY(),mob.getZ());require(level.addFreshEntity(victim),"target spawn");cleanup.add(victim);
         var target=EntityViewsB173.wrap(victim);EntityViewsB173.flush();
         require(call(original,"func_21018_getClosestTarget",new Class<?>[]{Entity.class,double.class},original,15D)==target,"original target query preserves visible identity");
         var wall=new java.util.HashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();

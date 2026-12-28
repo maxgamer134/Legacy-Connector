@@ -15,7 +15,7 @@ import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat;
@@ -74,7 +74,7 @@ class BakingOutsideBakeTest {
         set(manager, "bakedRegistry", topLevel); // what ModelManager.apply does before it posts the event
         ModelEvent.BakingCompleted event = new ModelEvent.BakingCompleted(manager, Collections.unmodifiableMap(topLevel), bakery);
 
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("mod", "cable_dynamic");
+        Identifier id = Identifier.fromNamespaceAndPath("mod", "cable_dynamic");
         BakedModel added = proxy(BakedModel.class);
         ModelLocationCompat.models(event).put(id, added);
 
@@ -83,9 +83,9 @@ class BakingOutsideBakeTest {
 
     @Test
     void aBakeryCallOutsideABakeUsesABakerOverThatBakery() throws Exception {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("mod", "item/gem");
+        Identifier id = Identifier.fromNamespaceAndPath("mod", "item/gem");
         UnbakedModel part = proxy(UnbakedModel.class);
-        Map<ResourceLocation, UnbakedModel> cache = new HashMap<>();
+        Map<Identifier, UnbakedModel> cache = new HashMap<>();
         cache.put(id, part);
         ModelBakery bakery = bare(ModelBakery.class);
         set(bakery, "unbakedCache", cache);
@@ -116,16 +116,16 @@ class BakingOutsideBakeTest {
         ModelBaker seen;
 
         @Override
-        public java.util.Collection<ResourceLocation> getDependencies() {
+        public java.util.Collection<Identifier> getDependencies() {
             return java.util.List.of();
         }
 
         @Override
-        public void resolveParents(java.util.function.Function<ResourceLocation, UnbakedModel> resolver) {}
+        public void resolveParents(java.util.function.Function<Identifier, UnbakedModel> resolver) {}
 
         @Override
-        public BakedModel bake(ModelBaker baker, java.util.function.Function<net.minecraft.client.resources.model.Material,
-                net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.client.resources.model.ModelState state) {
+        public BakedModel bake(ModelBaker baker, java.util.function.Function<net.minecraft.client.resources.model.sprite.Material,
+                net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.client.renderer.block.dispatch.ModelState state) {
             seen = baker;
             return null;
         }
@@ -136,13 +136,13 @@ class BakingOutsideBakeTest {
         // a BakingCompleted handler baking a model with the event's bakery: model.bake(bakery, sprites, state, location) of 1.19.2
         ModelBakery bakery = bare(ModelBakery.class);
         BakerEcho model = new BakerEcho();
-        UnbakedModels1192.callBake(model, bakery, m -> null, null, ResourceLocation.fromNamespaceAndPath("mod", "x"));
+        UnbakedModels1192.callBake(model, bakery, m -> null, null, Identifier.fromNamespaceAndPath("mod", "x"));
         assertNotNull(model.seen, "the 1.21.1 bake got a baker over the bakery the mod passed");
     }
 
     @Test
     void aHandlerOfTheBakeEventWithoutABakeryGetsTheEventsBakery() throws Exception {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("mod", "item/gem");
+        Identifier id = Identifier.fromNamespaceAndPath("mod", "item/gem");
         UnbakedModel part = proxy(UnbakedModel.class);
         ModelBakery bakery = bare(ModelBakery.class);
         set(bakery, "unbakedCache", new HashMap<>(Map.of(id, part)));

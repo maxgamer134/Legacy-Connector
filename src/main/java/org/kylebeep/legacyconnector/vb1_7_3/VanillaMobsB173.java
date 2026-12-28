@@ -8,7 +8,7 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 
 /**
  * A mob of the base game that original code builds itself ({@code new EntityCreeper(world)}) and spawns: the game's own mob of that kind
@@ -57,12 +57,12 @@ public final class VanillaMobsB173 {
             // the mob's own equipment (a skeleton's bow); what Beta's object decides itself follows after it
             finalizeSpawn(legacy.world==null?World.mcc$wrap(level):legacy.world,server,mob);
             if(mob instanceof net.minecraft.world.entity.monster.Slime slime)slime.setSize(size,true);
-            if(mob instanceof net.minecraft.world.entity.animal.Sheep sheep){sheep.setColor(net.minecraft.world.item.DyeColor.byId(wool));sheep.setSheared(sheared);}
+            if(mob instanceof net.minecraft.world.entity.animal.sheep.Sheep sheep){sheep.setColor(net.minecraft.world.item.DyeColor.byId(wool));sheep.setSheared(sheared);}
             if(charged&&mob instanceof net.minecraft.world.entity.monster.Creeper){
                 var tag=new net.minecraft.nbt.CompoundTag();mob.addAdditionalSaveData(tag);tag.putBoolean("powered",true);mob.readAdditionalSaveData(tag);
             }
-            if(saddled&&mob instanceof net.minecraft.world.entity.animal.Pig pig)pig.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE),null);
-            if(mob instanceof net.minecraft.world.entity.animal.Wolf dog){
+            if(saddled&&mob instanceof net.minecraft.world.entity.animal.pig.Pig pig)pig.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE),null);
+            if(mob instanceof net.minecraft.world.entity.animal.wolf.Wolf dog){
                 if(tamed){
                     dog.setTame(true,true);
                     var owner=server.getServer().getPlayerList().getPlayerByName(wolf.getOwnerName());
@@ -95,14 +95,14 @@ public final class VanillaMobsB173 {
         // a wolf reads the biome around it. Outside of the region nothing can be read: such a mob comes without the game's own equipment
         if(access instanceof net.minecraft.server.level.WorldGenRegion region)for(int dx=-8;dx<=8;dx+=16)for(int dz=-8;dz<=8;dz+=16)
             if(!org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region,(at.getX()+dx)>>4,(at.getZ()+dz)>>4))return;
-        net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(mob,access,access.getCurrentDifficultyAt(at),MobSpawnType.EVENT,group(mob));
+        net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(mob,access,access.getCurrentDifficultyAt(at),EntitySpawnReason.EVENT,group(mob));
         dropRiders(mob);
     }
 
     /** What Beta's mobs did not have: small zombies, and spiders with a potion effect. */
     static net.minecraft.world.entity.SpawnGroupData group(Mob mob){
-        if(mob instanceof net.minecraft.world.entity.monster.Zombie)return new net.minecraft.world.entity.monster.Zombie.ZombieGroupData(false,false);
-        if(mob instanceof net.minecraft.world.entity.monster.Spider)return new net.minecraft.world.entity.monster.Spider.SpiderEffectsGroupData();
+        if(mob instanceof net.minecraft.world.entity.monster.zombie.Zombie)return new net.minecraft.world.entity.monster.zombie.Zombie.ZombieGroupData(false,false);
+        if(mob instanceof net.minecraft.world.entity.monster.spider.Spider)return new net.minecraft.world.entity.monster.spider.Spider.SpiderEffectsGroupData();
         return null;
     }
 

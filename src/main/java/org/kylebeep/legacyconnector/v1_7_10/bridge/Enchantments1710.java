@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.EnchantmentIds;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.kylebeep.legacyconnector.util.Declared;
@@ -33,7 +33,7 @@ public final class Enchantments1710 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Enchantments1710");
 
     /** The ids of the enchantments in {@code Enchantment.enchantmentsList} as it was: {@code seen} by number, {@code ids} by number, {@code numbers} back. */
-    private record Named(Enchantment[] seen, Map<Integer, ResourceLocation> ids, Map<ResourceLocation, Integer> numbers, EnchantmentIds.Ids all) {
+    private record Named(Enchantment[] seen, Map<Integer, Identifier> ids, Map<Identifier, Integer> numbers, EnchantmentIds.Ids all) {
         boolean current() {
             return java.util.Arrays.equals(seen, Enchantment.enchantmentsList);
         }
@@ -53,11 +53,11 @@ public final class Enchantments1710 {
      * The modern id of a mod enchantment (null for vanilla's, which {@code ItemBridge} maps itself): {@link EnchantmentIds}. All of them are named together,
      * again when there are others than before.
      */
-    public static ResourceLocation modernId(Enchantment e) {
+    public static Identifier modernId(Enchantment e) {
         if (e == null || vanilla(e)) return null;
         Named n = named;
         if (e.effectId < 0 || e.effectId >= n.seen.length || n.seen[e.effectId] != e && !n.current()) n = name(false);
-        ResourceLocation id = n.ids.get(e.effectId);
+        Identifier id = n.ids.get(e.effectId);
         // one a mod took out of the list again: not registered, but it still answers something
         return id != null ? id : formerId(e.effectId, "legacy", safe(e::getName, null), n.numbers.keySet());
     }
@@ -73,7 +73,7 @@ public final class Enchantments1710 {
         try {
             Enchantment[] seen = Enchantment.enchantmentsList.clone();
             Map<Integer, EnchantmentIds.Unnamed> unnamed = new TreeMap<>();
-            Set<ResourceLocation> formers = new java.util.HashSet<>();
+            Set<Identifier> formers = new java.util.HashSet<>();
             for (Enchantment e : seen) {
                 if (e == null || vanilla(e) || unnamed.containsKey(e.effectId)) continue;
                 org.kylebeep.legacyconnector.core.LegacyModRecord owner = null;
@@ -83,16 +83,16 @@ public final class Enchantments1710 {
                     // no owner: the shared namespace
                 }
                 String key = safe(e::getName, null);
-                ResourceLocation former = formerId(e.effectId, owner != null && owner.legacyId != null ? Ids.modernModId(owner.contentId) : "legacy", key, formers);
+                Identifier former = formerId(e.effectId, owner != null && owner.legacyId != null ? Ids.modernModId(owner.contentId) : "legacy", key, formers);
                 formers.add(former);
                 unnamed.put(e.effectId, new EnchantmentIds.Unnamed(former, owner == null ? null : owner.legacyId, key == null ? "" : key,
                         e.getClass().getSimpleName(), EnchantmentIds.english(owner)));
             }
             EnchantmentIds.Ids all = EnchantmentIds.assign(unnamed.values());
-            Map<Integer, ResourceLocation> ids = new java.util.HashMap<>();
-            Map<ResourceLocation, Integer> numbers = new java.util.HashMap<>();
+            Map<Integer, Identifier> ids = new java.util.HashMap<>();
+            Map<Identifier, Integer> numbers = new java.util.HashMap<>();
             unnamed.forEach((number, e) -> {
-                ResourceLocation id = all.now().get(e.former());
+                Identifier id = all.now().get(e.former());
                 ids.put(number, id);
                 numbers.put(id, number);
             });
@@ -103,16 +103,16 @@ public final class Enchantments1710 {
     }
 
     /** The id earlier builds gave: the translation key in lower case, with the number behind it when another enchantment had that id. */
-    static ResourceLocation formerId(int number, String namespace, String key, Set<ResourceLocation> taken) {
+    static Identifier formerId(int number, String namespace, String key, Set<Identifier> taken) {
         String path = key == null ? "" : Ids.normalizePath(key.startsWith("enchantment.") ? key.substring("enchantment.".length()) : key).replace('/', '_');
         if (path.isEmpty() || path.equals("null")) path = "enchantment_" + number;
-        ResourceLocation id = ResourceLocation.tryBuild(namespace, path);
-        if (id == null || taken.contains(id)) id = ResourceLocation.tryBuild(namespace, path + "_" + number);
-        return id == null || taken.contains(id) ? ResourceLocation.fromNamespaceAndPath("legacy", "enchantment_" + number) : id;
+        Identifier id = Identifier.tryBuild(namespace, path);
+        if (id == null || taken.contains(id)) id = Identifier.tryBuild(namespace, path + "_" + number);
+        return id == null || taken.contains(id) ? Identifier.fromNamespaceAndPath("legacy", "enchantment_" + number) : id;
     }
 
     /** The legacy numeric id of a mod enchantment's modern id, or of one it had before; -1 when it is none of the mod enchantments. */
-    public static int legacyId(ResourceLocation id) {
+    public static int legacyId(Identifier id) {
         if (id == null || "minecraft".equals(id.getNamespace())) return -1;
         Named n = named;
         Integer number = n.numbers.get(n.all.current(id));
@@ -130,7 +130,7 @@ public final class Enchantments1710 {
         try {
             var key = holder.unwrapKey().orElse(null);
             if (key == null) return null;
-            ResourceLocation id = key.location();
+            Identifier id = key.location();
             int legacy = legacyId(id);
             if (legacy < 0 || legacy >= Enchantment.enchantmentsList.length) return null;
             Enchantment e = Enchantment.enchantmentsList[legacy];
@@ -161,7 +161,7 @@ public final class Enchantments1710 {
         int n = 0;
         List<Asked> stacks = null;
         for (Enchantment enchantment : Enchantment.enchantmentsList) {
-            ResourceLocation id = modernId(enchantment);
+            Identifier id = modernId(enchantment);
             if (id == null) continue;
             if (stacks == null) stacks = askedStacks();
             try {
@@ -208,7 +208,7 @@ public final class Enchantments1710 {
         for (Enchantment other : Enchantment.enchantmentsList) {
             if (other == null || other == enchantment
                     || safe(() -> enchantment.canApplyTogether(other) && other.canApplyTogether(enchantment), true)) continue;
-            ResourceLocation id = vanilla(other) ? EnchantmentTags.vanillaId(other.effectId) : modernId(other);
+            Identifier id = vanilla(other) ? EnchantmentTags.vanillaId(other.effectId) : modernId(other);
             if (id != null) out.add(id.toString());
         }
         return out;
@@ -412,7 +412,7 @@ public final class Enchantments1710 {
         if (FAILED_CALLS.add(what)) LOG.warn("a mod enchantment's combat hook failed ({}): {}", what, ex.toString());
     }
 
-    private static final Set<ResourceLocation> FAILED = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> FAILED = ConcurrentHashMap.newKeySet();
     private static final Map<Class<?>, java.util.Optional<java.lang.reflect.Method>> BY_TARGET = new ConcurrentHashMap<>();
 
     static float damage(Enchantment enchantment, int level, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase target) {

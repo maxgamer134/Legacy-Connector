@@ -15,7 +15,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemBlock;
 import legacyconnector.v1_7_10.net.minecraft.util.RegistryNamespaced;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.core.Ids;
@@ -521,7 +521,7 @@ public final class BlockBridge {
     }
 
     /** An id a block or an item already has. */
-    public static boolean idTaken(ResourceLocation id) {
+    public static boolean idTaken(Identifier id) {
         return BuiltInRegistries.BLOCK.containsKey(id) || BuiltInRegistries.ITEM.containsKey(id);
     }
 
@@ -587,9 +587,9 @@ public final class BlockBridge {
         // a mod passing its own id gets its own namespace too (a copy next to another version's copy has its own, LegacyModRecord.modernId)
         String namespace = owner != null && (modId == null || modId.equalsIgnoreCase(owner.record().legacyId)) ? owner.record().modernId
                 : byPackage != null ? byPackage.modernId : Ids.modernModId(legacyDomain);
-        ResourceLocation derivedId = ResourceLocation.fromNamespaceAndPath(namespace, Ids.normalizePath(name).replace('/', '_'));
+        Identifier derivedId = Identifier.fromNamespaceAndPath(namespace, Ids.normalizePath(name).replace('/', '_'));
         // a mapping list may give an unreadable name a readable one (blocks.names, core/NameMappings); the derived id stays an alias
-        ResourceLocation id = org.kylebeep.legacyconnector.core.NameMappings.mappedOrOwnName(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
+        Identifier id = org.kylebeep.legacyconnector.core.NameMappings.mappedOrOwnName(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
                 derivedId, legacyDomain, () -> ownName(block.getUnlocalizedName()),
                 () -> org.kylebeep.legacyconnector.core.NameMappings.formerNameOfKey(block.getUnlocalizedName()), BlockBridge::idTaken, derivedId.getPath(), name);
         String legacyName = legacyDomain + ":" + name;
@@ -661,7 +661,7 @@ public final class BlockBridge {
     }
 
     /** Old id -> renamed id in a registry (a renamed legacy block or item, core/NameMappings): existing worlds and recipes resolve. */
-    static void aliasRenamed(net.minecraft.core.Registry<?> registry, ResourceLocation old, ResourceLocation now) {
+    static void aliasRenamed(net.minecraft.core.Registry<?> registry, Identifier old, Identifier now) {
         if (!aliasable(old, now, registry::containsKey, registry::resolve)) return;
         // a block of that id gets its own item under it later: an alias would hand that item's id to this one (core/NameMappings moves a
         // subtype aside when its numbered id is another block's)
@@ -678,8 +678,8 @@ public final class BlockBridge {
      * Whether {@code old -> now} may be added: not a self alias, {@code old} is no registered entry, the alias is not there already
      * (a block item asks for the pair its block asked for before; NeoForge 21.1.222 reports that as a loop) and {@code now} does not lead back to {@code old}.
      */
-    static boolean aliasable(ResourceLocation old, ResourceLocation now, java.util.function.Predicate<ResourceLocation> registered,
-            java.util.function.UnaryOperator<ResourceLocation> resolve) {
+    static boolean aliasable(Identifier old, Identifier now, java.util.function.Predicate<Identifier> registered,
+            java.util.function.UnaryOperator<Identifier> resolve) {
         if (old.equals(now) || registered.test(old)) return false;
         if (now.equals(resolve.apply(old))) return false;
         return !old.equals(resolve.apply(now));
@@ -893,7 +893,7 @@ public final class BlockBridge {
      * Ores that generate deep (legacy y=0 is modern y=-64) get a deepslate twin, placed instead of the ore where the rock is
      * deepslate. The twin is the same legacy block (drops, hardness, behaviour), without an item of its own.
      */
-    private static void registerDeepVariant(Block block, LegacyBlockAdapter adapter, ResourceLocation id) {
+    private static void registerDeepVariant(Block block, LegacyBlockAdapter adapter, Identifier id) {
         if (!isOre(block, id.getPath()) || adapter instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost) return;
         // a twin only for stone ores: the registry name and the block's unlocalized name may say another ground (nether_, end_, sand...)
         if (groundByName(block, id.getPath()) != null) {
@@ -930,8 +930,8 @@ public final class BlockBridge {
     }
 
     /** A block that gets no twin keeps saved worlds readable: a twin id of an earlier build reads as the plain ore. */
-    private static void skippedTwin(ResourceLocation id) {
-        aliasRenamed(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"), id);
+    private static void skippedTwin(Identifier id) {
+        aliasRenamed(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"), id);
     }
 
     /** After postInit, before the subtype blocks are made: the twins of the name-detected ores whose generators did not say another rock. */
@@ -940,7 +940,7 @@ public final class BlockBridge {
         NAMED_CANDIDATES.clear();
         for (Object[] c : todo) {
             Block block = (Block) c[0];
-            ResourceLocation id = (ResourceLocation) c[2];
+            Identifier id = (Identifier) c[2];
             if (nonStoneHost(block)) {
                 skippedTwin(id);
                 continue;
@@ -950,10 +950,10 @@ public final class BlockBridge {
         }
     }
 
-    private static void registerDeepVariantUnchecked(Block block, LegacyBlockAdapter adapter, ResourceLocation id) {
+    private static void registerDeepVariantUnchecked(Block block, LegacyBlockAdapter adapter, Identifier id) {
         try {
             LegacyBlockAdapter twin = LegacyBlockAdapter.create(block);
-            LegacyRegistrar.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"),
+            LegacyRegistrar.register(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"),
                     (net.minecraft.world.level.block.Block) twin);
             adapter.linkDeepVariant(twin);
             DEEP_VARIANTS.add(block);
@@ -977,8 +977,8 @@ public final class BlockBridge {
         if (!(ore.mcc$modern instanceof LegacyBlockAdapter adapter) || adapter.deepVariant() != null || adapter.isDeepVariant()
                 || adapter instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost) return;
         if (!org.kylebeep.legacyconnector.core.LegacyLifecycle.isRegistrationOpen()) return;
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(adapter.block());
-        if (id == null || BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"))) return;
+        Identifier id = BuiltInRegistries.BLOCK.getKey(adapter.block());
+        if (id == null || BuiltInRegistries.BLOCK.containsKey(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"))) return;
         registerDeepVariantUnchecked(ore, adapter, id);
     }
 
@@ -998,8 +998,8 @@ public final class BlockBridge {
         STONE_GENERATED.add(block);
         if (!(block.mcc$modern instanceof LegacyBlockAdapter adapter) || adapter.deepVariant() != null || adapter.isDeepVariant()) return;
         if (!org.kylebeep.legacyconnector.core.LegacyLifecycle.isRegistrationOpen()) return;
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(adapter.block());
-        if (id == null || BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"))) return;
+        Identifier id = BuiltInRegistries.BLOCK.getKey(adapter.block());
+        if (id == null || BuiltInRegistries.BLOCK.containsKey(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"))) return;
         try {
             int meta = damage == legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE ? 0 : item.getMetadata(damage) & 15;
             if (block.getMaterial() != Material.rock && block.getMaterial() != Material.iron) return;
@@ -1051,7 +1051,7 @@ public final class BlockBridge {
     private static final java.util.Set<String> GENERATOR_MODS = new java.util.HashSet<>();
 
     /** Storage-named rock blocks already logged (a block is considered again for each generator its mod registers). */
-    private static final java.util.Set<ResourceLocation> STORAGE_NAMED_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<Identifier> STORAGE_NAMED_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static boolean rockOfOreHardness(Block block) {
         if (block.hasTileEntity() || block.getMaterial() != Material.rock || block.getRenderType() != 0) return false;
@@ -1062,7 +1062,7 @@ public final class BlockBridge {
     static void considerHiddenOre(Block block, String ns) {
         if (!(block.mcc$modern instanceof LegacyBlockAdapter adapter) || adapter.deepVariant() != null || adapter.isDeepVariant()
                 || adapter instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost) return;
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(adapter.block());
+        Identifier id = BuiltInRegistries.BLOCK.getKey(adapter.block());
         if (id == null || !id.getNamespace().equals(ns)) return;
         if (nonStoneHost(block) || groundByName(block, id.getPath()) != null) return;
         try {
@@ -1081,7 +1081,7 @@ public final class BlockBridge {
             skippedTwin(id);
             return;
         }
-        if (BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"))) return;
+        if (BuiltInRegistries.BLOCK.containsKey(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"))) return;
         registerDeepVariantUnchecked(block, adapter, id);
     }
 
@@ -1243,7 +1243,7 @@ public final class BlockBridge {
         }
         Block copy = org.kylebeep.legacyconnector.compat.backport.BackportStandIns1710.block(full); // a copy of the game's block its mod no longer registers
         if (copy != null) return copy;
-        ResourceLocation rl = ResourceLocation.tryParse(full.toLowerCase(java.util.Locale.ROOT));
+        Identifier rl = Identifier.tryParse(full.toLowerCase(java.util.Locale.ROOT));
         if (rl != null && BuiltInRegistries.BLOCK.containsKey(rl)) return rawLegacyBlock(org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, rl).defaultBlockState());
         return null;
     }
@@ -1494,7 +1494,7 @@ public final class BlockBridge {
         Block b = key >= 0 ? BY_ID.get(key >> 4) : null;
         if (b == null) {
             // Modern-only block (new vanilla content, other modern mods): a single-meta wrapper.
-            ResourceLocation rl = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+            Identifier rl = BuiltInRegistries.BLOCK.getKey(state.getBlock());
             b = new Block(new VanillaInfo(rl.toString(), -1, state.getBlock()));
             BY_NAME.putIfAbsent(rl.toString(), b);
             NAMES.putIfAbsent(b, rl.toString());

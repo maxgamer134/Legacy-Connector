@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
@@ -33,9 +33,9 @@ public abstract class BaseSpawnerLegacyRulesMixin {
     }
 
     @WrapOperation(method = "serverTick", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/SpawnPlacements;checkSpawnRules(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/entity/MobSpawnType;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)Z"),
+            target = "Lnet/minecraft/world/entity/SpawnPlacements;checkSpawnRules(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)Z"),
             require = 0)
-    private boolean legacyconnector$legacyPlacementCheck(EntityType<?> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos,
+    private boolean legacyconnector$legacyPlacementCheck(EntityType<?> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
             RandomSource random, Operation<Boolean> original) {
         if (!SpawnerRules.preChecksApply(type)) return true;
         return original.call(type, level, reason, pos, random);

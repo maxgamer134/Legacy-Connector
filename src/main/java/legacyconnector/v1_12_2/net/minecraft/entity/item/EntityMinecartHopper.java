@@ -41,8 +41,8 @@ public class EntityMinecartHopper extends EntityMinecartContainer implements leg
         return 5;
     }
 
-    private net.minecraft.world.entity.vehicle.MinecartHopper mcc$hopper() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartHopper h ? h : null;
+    private net.minecraft.world.entity.vehicle.minecart.MinecartHopper mcc$hopper() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.MinecartHopper h ? h : null;
     }
 
     /** Whether it moves items: true unless a powered activator rail stopped it. */

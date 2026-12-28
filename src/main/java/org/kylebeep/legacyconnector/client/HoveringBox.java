@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.client;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Vector2i;
@@ -17,11 +17,11 @@ public final class HoveringBox {
     private HoveringBox() {}
 
     /** Whether the size a mod names is another one than the window's. */
-    public static boolean ownSize(GuiGraphics gui, int screenWidth, int screenHeight) {
+    public static boolean ownSize(GuiGraphicsExtractor gui, int screenWidth, int screenHeight) {
         return screenWidth != gui.guiWidth() || screenHeight != gui.guiHeight();
     }
 
-    public static void draw(GuiGraphics gui, Font font, List<? extends FormattedText> lines, int mouseX, int mouseY, int screenWidth, int screenHeight, int maxTextWidth) {
+    public static void draw(GuiGraphicsExtractor gui, Font font, List<? extends FormattedText> lines, int mouseX, int mouseY, int screenWidth, int screenHeight, int maxTextWidth) {
         int widest = 0;
         for (FormattedText line : lines) widest = Math.max(widest, font.width(line));
         int wrap = wrapAt(widest, mouseX, screenWidth, maxTextWidth);

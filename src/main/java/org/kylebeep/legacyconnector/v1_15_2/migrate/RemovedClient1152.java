@@ -4,7 +4,7 @@ import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.scores.Objective;
@@ -29,7 +29,7 @@ public final class RemovedClient1152 {
     // ------------------------------------------------------------------ fonts
 
     /** {@code =args} token of {@code new Font(textureManager, fontSet)}: 1.16 fonts look their glyphs up by font name; this one has the one set. */
-    public static Function<ResourceLocation, FontSet> fontLookup(FontSet glyphs) {
+    public static Function<Identifier, FontSet> fontLookup(FontSet glyphs) {
         return id -> glyphs;
     }
 
@@ -56,7 +56,7 @@ public final class RemovedClient1152 {
         boolean hearts = objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS;
         String text = hearts ? ChatFormatting.RED + "" + score / 2.0F + "\u2764" : ChatFormatting.YELLOW + "" + score;
         Font font = Minecraft.getInstance().font;
-        GuiGraphics g = Gui1152.graphics();
+        GuiGraphicsExtractor g = Gui1152.graphics();
         g.drawString(font, text, maxX - font.width(text), y, 0xFFFFFF);
     }
 

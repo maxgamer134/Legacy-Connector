@@ -13,7 +13,7 @@ public final class HudOverlayB173 {
     private static volatile Consumer<String> client;
     private HudOverlayB173(){}
     /** What an achievement box shows. {@code inventoryHint}: the game's own "open your inventory" hint, whose text the client has with its key. */
-    public record Achievement(boolean tutorial,boolean inventoryHint,String name,String description,net.minecraft.resources.ResourceLocation icon){}
+    public record Achievement(boolean tutorial,boolean inventoryHint,String name,String description,net.minecraft.resources.Identifier icon){}
     private static volatile Runnable clearChat;
     private static volatile Consumer<Achievement> achievements;
     /** How often a hint that is set again every tick is sent to a remote player; the client keeps it for half a second. */
@@ -69,7 +69,7 @@ public final class HudOverlayB173 {
     /** The achievement box of the actor's screen: got, or a hint how to get it. */
     public static void achievement(legacyconnector.vb1_7_3.net.minecraft.achievement.Achievement achievement,boolean tutorial){
         if(achievement==null)return;
-        net.minecraft.resources.ResourceLocation icon=null;
+        net.minecraft.resources.Identifier icon=null;
         if(achievement.icon!=null){
             var stack=StacksB173.toModern(achievement.icon);
             if(!stack.isEmpty())icon=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
@@ -99,7 +99,7 @@ public final class HudOverlayB173 {
         if(bytes.length>MAX_BYTES)return null;
         try(var in=new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes))){
             boolean tutorial=in.readBoolean(),hint=in.readBoolean();String name=in.readUTF(),description=in.readUTF(),icon=in.readUTF();
-            return new Achievement(tutorial,hint,name,description,icon.isEmpty()?null:net.minecraft.resources.ResourceLocation.tryParse(icon));
+            return new Achievement(tutorial,hint,name,description,icon.isEmpty()?null:net.minecraft.resources.Identifier.tryParse(icon));
         }catch(java.io.IOException broken){return null;}
     }
 }

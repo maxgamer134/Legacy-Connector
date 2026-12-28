@@ -5,17 +5,17 @@ import legacyconnector.v1_7_10.cpw.mods.fml.client.registry.ISimpleBlockRenderin
 import legacyconnector.v1_7_10.cpw.mods.fml.client.registry.RenderingRegistry;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelProperty;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,8 +64,8 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
     private final boolean leavesBounds;
     /** A 1.6.4 or older mod's block: see {@link org.kylebeep.legacyconnector.core.client.FrontmostLayer}. */
     private final boolean frontmost;
-    private static final ChunkRenderTypeSet BOTH = ChunkRenderTypeSet.of(net.minecraft.client.renderer.RenderType.cutout(),
-            net.minecraft.client.renderer.RenderType.translucent());
+    private static final ChunkRenderTypeSet BOTH = ChunkRenderTypeSet.of(net.minecraft.client.renderer.rendertype.RenderType.cutout(),
+            net.minecraft.client.renderer.rendertype.RenderType.translucent());
 
     public IsbrhBlockModel(BakedModel original, Block block, int renderId) {
         this(original, block, renderId, null);
@@ -97,8 +97,8 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             // not a cube as far as we can tell
         }
         this.opaqueCube = cube;
-        var cutout = net.minecraft.client.renderer.RenderType.cutout();
-        var translucent = net.minecraft.client.renderer.RenderType.translucent();
+        var cutout = net.minecraft.client.renderer.rendertype.RenderType.cutout();
+        var translucent = net.minecraft.client.renderer.rendertype.RenderType.translucent();
         this.renderTypes = p0 && p1 ? ChunkRenderTypeSet.of(cutout, translucent) : ChunkRenderTypeSet.of(p1 ? translucent : cutout);
     }
 
@@ -596,7 +596,7 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
     }
 
     @Override
-    public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data, net.minecraft.client.renderer.RenderType renderType) {
+    public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data, net.minecraft.client.renderer.rendertype.RenderType renderType) {
         List<BakedQuad> quads = data.get(QUADS);
         if (quads == null) return super.getQuads(state, side, rand, data, renderType);
         if (side != null) return List.of();
@@ -607,7 +607,7 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             all.addAll(translucent);
             return all;
         }
-        return renderType == net.minecraft.client.renderer.RenderType.translucent() ? data.get(TRANSLUCENT_QUADS) : quads;
+        return renderType == net.minecraft.client.renderer.rendertype.RenderType.translucent() ? data.get(TRANSLUCENT_QUADS) : quads;
     }
 
     @Override

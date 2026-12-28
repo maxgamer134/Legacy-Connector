@@ -4,13 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /** {@link LocalRecipes1201}: a singleplayer client whose legacy recipe reader fails gets its own server's recipe, as Forge's in-memory connection gave it. */
 class LocalRecipes1201Test {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("somemod", "machine/carpets");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("somemod", "machine/carpets");
 
     @AfterEach
     void clear() {
@@ -39,7 +39,7 @@ class LocalRecipes1201Test {
     @Test
     void anotherIdIsNotAnswered() {
         LocalRecipes1201.written(ID, new Object(), true);
-        assertNull(LocalRecipes1201.fallback(ResourceLocation.fromNamespaceAndPath("somemod", "other"), "somemod.Serializer", true, new RuntimeException()));
+        assertNull(LocalRecipes1201.fallback(Identifier.fromNamespaceAndPath("somemod", "other"), "somemod.Serializer", true, new RuntimeException()));
     }
 
     /** A reader that catches its own failure and answers null (Mekanism's "Error reading ... recipe from packet") gets the same fallback. */

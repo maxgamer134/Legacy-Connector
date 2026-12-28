@@ -18,7 +18,7 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -55,13 +55,13 @@ public final class WorldTypeEditors {
     public record Type(String name, PresetEditor editor, Runnable pressed) {}
 
     /** One version's world types, and its stand-in of a creation screen (null when it kept no settings text). */
-    private record Version(Supplier<Map<ResourceLocation, Type>> types, Function<CreateWorldScreen, Settings> settings) {}
+    private record Version(Supplier<Map<Identifier, Type>> types, Function<CreateWorldScreen, Settings> settings) {}
 
     private static final List<Version> VERSIONS = new CopyOnWriteArrayList<>();
     private static RegisterPresetEditorsEvent editors;
     private static CreateWorldScreen shown;
     private static final Map<String, Object> VIEWS = new HashMap<>();
-    private static ResourceLocation selected;
+    private static Identifier selected;
     private static Screen justOpened;
     private static String recreated;
     /** The settings of the world made anew that every version's stand-in started with; null when there were none or another type was chosen since. */
@@ -69,7 +69,7 @@ public final class WorldTypeEditors {
     private static boolean listening;
 
     /** One version's world types; {@code settings} answers the stand-in of a creation screen, or is null when the version kept no settings text. */
-    public static synchronized void add(Supplier<Map<ResourceLocation, Type>> types, Function<CreateWorldScreen, Settings> settings) {
+    public static synchronized void add(Supplier<Map<Identifier, Type>> types, Function<CreateWorldScreen, Settings> settings) {
         VERSIONS.add(new Version(types, settings));
         if (listening) return;
         listening = true;
@@ -124,7 +124,7 @@ public final class WorldTypeEditors {
         recreated = null;
         state.addListener(s -> {
             // another type starts without settings
-            ResourceLocation now = idOf(s);
+            Identifier now = idOf(s);
             if (watched != create || java.util.Objects.equals(now, selected)) return;
             selected = now;
             started = null;
@@ -146,13 +146,13 @@ public final class WorldTypeEditors {
 
     private static CreateWorldScreen watched;
 
-    private static Map<ResourceLocation, Type> types() {
-        Map<ResourceLocation, Type> all = new HashMap<>();
+    private static Map<Identifier, Type> types() {
+        Map<Identifier, Type> all = new HashMap<>();
         for (Version version : VERSIONS) all.putAll(typesOf(version));
         return all;
     }
 
-    private static Map<ResourceLocation, Type> typesOf(Version version) {
+    private static Map<Identifier, Type> typesOf(Version version) {
         try {
             return version.types().get();
         } catch (RuntimeException | LinkageError e) {
@@ -161,13 +161,13 @@ public final class WorldTypeEditors {
         }
     }
 
-    static void register(Map<ResourceLocation, Type> types, RegisterPresetEditorsEvent into) {
+    static void register(Map<Identifier, Type> types, RegisterPresetEditorsEvent into) {
         types.forEach((id, type) -> {
             if (type.editor() != null) into.register(ResourceKey.create(Registries.WORLD_PRESET, id), type.editor());
         });
     }
 
-    private static ResourceLocation idOf(WorldCreationUiState state) {
+    private static Identifier idOf(WorldCreationUiState state) {
         var preset = state.getWorldType().preset();
         return preset == null ? null : preset.unwrapKey().map(ResourceKey::location).orElse(null);
     }
@@ -176,7 +176,7 @@ public final class WorldTypeEditors {
     public static void creating(CreateWorldScreen screen) {
         if (VERSIONS.isEmpty()) return;
         WorldCreationUiState state = screen.getUiState();
-        ResourceLocation id = idOf(state);
+        Identifier id = idOf(state);
         Type type = null;
         Version owner = null;
         for (Version version : VERSIONS) {

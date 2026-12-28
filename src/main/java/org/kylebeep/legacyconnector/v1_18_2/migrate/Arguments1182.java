@@ -11,7 +11,7 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -26,14 +26,14 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * through {@link LateInfo}, one entry that carries the argument's id in its data.
  */
 public final class Arguments1182 {
-    private record Pending(ResourceLocation name, Class<?> type, ArgumentSerializer1182<?> serializer) {}
+    private record Pending(Identifier name, Class<?> type, ArgumentSerializer1182<?> serializer) {}
 
     private static final List<Pending> PENDING = new ArrayList<>();
-    private static final Map<ResourceLocation, ArgumentSerializer1182<?>> LATE_BY_ID = new ConcurrentHashMap<>();
-    private static final Map<Class<?>, ResourceLocation> LATE_ID_BY_CLASS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, ArgumentSerializer1182<?>> LATE_BY_ID = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Identifier> LATE_ID_BY_CLASS = new ConcurrentHashMap<>();
     private static final LateInfo LATE_INFO = new LateInfo();
     /** The entries registered for the ids the loader found, waiting for the mod's call to give their serializer. */
-    private static final Map<ResourceLocation, Info> EXPECTED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Info> EXPECTED = new ConcurrentHashMap<>();
     private static boolean registered;
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Arguments1182");
@@ -100,7 +100,7 @@ public final class Arguments1182 {
     /** {@code ArgumentTypes.register(String, Class, ArgumentSerializer)}; 1.18.2 read the name as a resource location ("minecraft:" without a namespace). */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static synchronized void register(String name, Class<?> type, ArgumentSerializer1182<?> serializer) {
-        ResourceLocation id = ResourceLocation.parse(name);
+        Identifier id = Identifier.parse(name);
         // a side-by-side copy's argument types (registered later under the layer): the native build registers its own
         if (org.kylebeep.legacyconnector.v1_20_1.SideBySideRegistry1201.leaveOut(id)) return;
         if (registered) {
@@ -123,7 +123,7 @@ public final class Arguments1182 {
         if (!e.getRegistryKey().equals(Registries.COMMAND_ARGUMENT_TYPE)) return;
         registered = true;
         e.register(Registries.COMMAND_ARGUMENT_TYPE,
-                ResourceLocation.fromNamespaceAndPath("legacyconnector", "late_argument_1182"),
+                Identifier.fromNamespaceAndPath("legacyconnector", "late_argument_1182"),
                 () -> LATE_INFO);
         List<Pending> registeredNow = List.copyOf(PENDING);
         for (Pending p : registeredNow) {
@@ -132,9 +132,9 @@ public final class Arguments1182 {
             ArgumentTypeInfos.registerByClass((Class) p.type(), info);
         }
         PENDING.clear();
-        java.util.Set<ResourceLocation> done = new java.util.HashSet<>();
+        java.util.Set<Identifier> done = new java.util.HashSet<>();
         for (Pending p : registeredNow) done.add(p.name());
-        for (ResourceLocation id : expectedIds()) {
+        for (Identifier id : expectedIds()) {
             if (done.contains(id) || EXPECTED.containsKey(id) || org.kylebeep.legacyconnector.v1_20_1.SideBySideRegistry1201.leaveOut(id)) continue;
             Info info = new Info(null);
             EXPECTED.put(id, info);
@@ -143,8 +143,8 @@ public final class Arguments1182 {
     }
 
     /** The argument type ids the loader found in the legacy jars ({@code argument-types-1182.tsv}: {@code id TAB class}). */
-    private static java.util.Set<ResourceLocation> expectedIds() {
-        java.util.Set<ResourceLocation> out = new java.util.LinkedHashSet<>();
+    private static java.util.Set<Identifier> expectedIds() {
+        java.util.Set<Identifier> out = new java.util.LinkedHashSet<>();
         net.neoforged.fml.ModList mods = net.neoforged.fml.ModList.get();
         if (mods == null) return out;
         for (net.neoforged.neoforgespi.language.IModFileInfo file : mods.getModFiles()) {
@@ -153,7 +153,7 @@ public final class Arguments1182 {
             try {
                 for (String line : java.nio.file.Files.readAllLines(p)) {
                     int tab = line.indexOf('\t');
-                    ResourceLocation id = ResourceLocation.tryParse(tab < 0 ? line.trim() : line.substring(0, tab));
+                    Identifier id = Identifier.tryParse(tab < 0 ? line.trim() : line.substring(0, tab));
                     if (id != null) out.add(id);
                 }
             } catch (java.io.IOException | RuntimeException ex) {
@@ -229,7 +229,7 @@ public final class Arguments1182 {
 
     /**
      * Dispatcher {@code ArgumentTypeInfo} pre-registered during {@link RegisterEvent} for 1.16.5–1.18.2 argument types registered later
-     * (typically in {@code FMLCommonSetupEvent}). Prefixes the network payload with the argument's {@link ResourceLocation} id and delegates
+     * (typically in {@code FMLCommonSetupEvent}). Prefixes the network payload with the argument's {@link Identifier} id and delegates
      * to the mod's own {@link ArgumentSerializer1182}.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -254,7 +254,7 @@ public final class Arguments1182 {
          */
         @Override
         public Template deserializeFromNetwork(FriendlyByteBuf buf) {
-            ResourceLocation id = buf.readResourceLocation();
+            Identifier id = buf.readResourceLocation();
             int length = buf.readVarInt();
             ArgumentSerializer1182 serializer = LATE_BY_ID.get(id);
             if (serializer == null) {
@@ -273,7 +273,7 @@ public final class Arguments1182 {
 
         @Override
         public Template unpack(ArgumentType<?> argument) {
-            ResourceLocation id = LATE_ID_BY_CLASS.get(argument.getClass());
+            Identifier id = LATE_ID_BY_CLASS.get(argument.getClass());
             if (id == null) {
                 for (Class<?> c = argument.getClass().getSuperclass(); c != null && id == null; c = c.getSuperclass()) {
                     id = LATE_ID_BY_CLASS.get(c);
@@ -287,11 +287,11 @@ public final class Arguments1182 {
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ArgumentType<?>> {
-            final ResourceLocation id;
+            final Identifier id;
             final ArgumentSerializer1182 serializer;
             final ArgumentType<?> argument;
 
-            Template(ResourceLocation id, ArgumentSerializer1182 serializer, ArgumentType<?> argument) {
+            Template(Identifier id, ArgumentSerializer1182 serializer, ArgumentType<?> argument) {
                 this.id = id;
                 this.serializer = serializer;
                 this.argument = argument;
@@ -312,9 +312,9 @@ public final class Arguments1182 {
     /** 1.18.2's {@code ArgumentTypes.Entry}: an argument type's id and class (KubeJS looks argument types up by name through {@link #byClass()}). */
     public static final class Entry {
         public final Class<?> clazz;
-        public final ResourceLocation name;
+        public final Identifier name;
 
-        Entry(Class<?> clazz, ResourceLocation name) {
+        Entry(Class<?> clazz, Identifier name) {
             this.clazz = clazz;
             this.name = name;
         }
@@ -351,7 +351,7 @@ public final class Arguments1182 {
             return out;
         }
         for (var e : infos.entrySet()) {
-            ResourceLocation id = e.getValue() == LATE_INFO ? LATE_ID_BY_CLASS.get(e.getKey())
+            Identifier id = e.getValue() == LATE_INFO ? LATE_ID_BY_CLASS.get(e.getKey())
                     : net.minecraft.core.registries.BuiltInRegistries.COMMAND_ARGUMENT_TYPE.getKey(e.getValue());
             if (id != null) out.put(e.getKey(), new Entry(e.getKey(), id));
         }

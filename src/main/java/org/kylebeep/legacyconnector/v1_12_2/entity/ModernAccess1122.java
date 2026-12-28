@@ -19,7 +19,7 @@ public final class ModernAccess1122 {
     private static final Field PERMANENT_MODIFIERS = find(net.minecraft.world.entity.ai.attributes.AttributeInstance.class, "permanentModifiers");
 
     /** Whether the applied modifier is saved with the entity (items' modifiers are not). */
-    public static boolean isPermanent(net.minecraft.world.entity.ai.attributes.AttributeInstance attribute, net.minecraft.resources.ResourceLocation id) {
+    public static boolean isPermanent(net.minecraft.world.entity.ai.attributes.AttributeInstance attribute, net.minecraft.resources.Identifier id) {
         try {
             return PERMANENT_MODIFIERS != null && PERMANENT_MODIFIERS.get(attribute) instanceof java.util.Map<?, ?> m && m.containsKey(id);
         } catch (IllegalAccessException ex) {
@@ -369,10 +369,10 @@ public final class ModernAccess1122 {
         setFloat(FALLING_DAMAGE_PER_DISTANCE, e, v);
     }
 
-    private static final java.lang.reflect.Method FOLLOW_MOMMY = method(net.minecraft.world.entity.animal.horse.AbstractHorse.class, "followMommy");
+    private static final java.lang.reflect.Method FOLLOW_MOMMY = method(net.minecraft.world.entity.animal.equine.AbstractHorse.class, "followMommy");
 
     /** AbstractHorse.followMommy: a foal walks towards the nearest adult horse. */
-    public static void followMommy(net.minecraft.world.entity.animal.horse.AbstractHorse h) {
+    public static void followMommy(net.minecraft.world.entity.animal.equine.AbstractHorse h) {
         try {
             if (FOLLOW_MOMMY != null && h != null) FOLLOW_MOMMY.invoke(h);
         } catch (ReflectiveOperationException e) {
@@ -382,15 +382,15 @@ public final class ModernAccess1122 {
 
     private static final Class<?> ILLAGER_SPELL = spellClass();
     private static final java.lang.reflect.Method SET_CASTING_SPELL = ILLAGER_SPELL == null ? null
-            : method(net.minecraft.world.entity.monster.SpellcasterIllager.class, "setIsCastingSpell", ILLAGER_SPELL);
+            : method(net.minecraft.world.entity.monster.illager.SpellcasterIllager.class, "setIsCastingSpell", ILLAGER_SPELL);
 
     private static Class<?> spellClass() {
-        for (Class<?> c : net.minecraft.world.entity.monster.SpellcasterIllager.class.getDeclaredClasses()) if (c.isEnum()) return c;
+        for (Class<?> c : net.minecraft.world.entity.monster.illager.SpellcasterIllager.class.getDeclaredClasses()) if (c.isEnum()) return c;
         return null;
     }
 
     /** SpellcasterIllager.setIsCastingSpell with the spell of that ordinal (NONE, SUMMON_VEX, FANGS, WOLOLO, DISAPPEAR, BLINDNESS, as in 1.12). */
-    public static void setCastingSpell(net.minecraft.world.entity.monster.SpellcasterIllager illager, int ordinal) {
+    public static void setCastingSpell(net.minecraft.world.entity.monster.illager.SpellcasterIllager illager, int ordinal) {
         if (SET_CASTING_SPELL == null || illager == null) return;
         Object[] spells = ILLAGER_SPELL.getEnumConstants();
         try {

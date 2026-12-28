@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
@@ -24,9 +24,9 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenEntityHookMixin {
     @WrapOperation(method = "renderEntityInInventoryFollowsAngle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;"
-            + "renderEntityInInventory(Lnet/minecraft/client/gui/GuiGraphics;FFFLorg/joml/Vector3f;Lorg/joml/Quaternionf;Lorg/joml/Quaternionf;"
+            + "renderEntityInInventory(Lnet/minecraft/client/gui/GuiGraphicsExtractor;FFFLorg/joml/Vector3f;Lorg/joml/Quaternionf;Lorg/joml/Quaternionf;"
             + "Lnet/minecraft/world/entity/LivingEntity;)V"), require = 0)
-    private static void legacyconnector$coremodInventoryEntity(GuiGraphics graphics, float x, float y, float scale, Vector3f translation, Quaternionf pose,
+    private static void legacyconnector$coremodInventoryEntity(GuiGraphicsExtractor graphics, float x, float y, float scale, Vector3f translation, Quaternionf pose,
             Quaternionf camera, LivingEntity entity, Operation<Void> original, @Local(argsOnly = true, ordinal = 4) int legacyScale) {
         if (CoremodSites.Client.INVENTORY_ENTITY_SCALE.listed() || CoremodSites.Client.INVENTORY_ENTITY_X.listed()
                 || CoremodSites.Client.INVENTORY_ENTITY_LIFT.listed()) {

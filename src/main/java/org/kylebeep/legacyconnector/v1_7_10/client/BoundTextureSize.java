@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_6_4.bridge.Textures152;
 
 /**
@@ -34,7 +34,7 @@ public final class BoundTextureSize {
     }
 
     /** Width and height of the image file behind the bound texture ({@code sheet}: the path it was bound by, or null), or null when there is none. */
-    public static int[] ofFile(ResourceLocation texture, String sheet) {
+    public static int[] ofFile(Identifier texture, String sheet) {
         String path = sheet != null && ClasspathTextures.isClasspath(sheet) ? sheet : ClasspathTextures.pathOf(texture);
         if (path != null) {
             int[] size = read("path " + path, () -> ClasspathTextures.open(path));
@@ -43,7 +43,7 @@ public final class BoundTextureSize {
         return texture == null ? null : read("asset " + texture, () -> asset(texture));
     }
 
-    private static InputStream asset(ResourceLocation texture) throws IOException {
+    private static InputStream asset(Identifier texture) throws IOException {
         var game = net.minecraft.client.Minecraft.getInstance();
         if (game == null || game.getResourceManager() == null) return null;
         var found = game.getResourceManager().getResource(texture);

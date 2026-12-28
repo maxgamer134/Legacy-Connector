@@ -36,7 +36,7 @@ public class GuiSpectator extends Gui {
         var m = modern();
         if (m == null) return 0.0F;
         long chosen = org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.getLong(net.minecraft.client.gui.components.spectator.SpectatorGui.class, m, "lastSelectionTime");
-        return Math.max(0.0F, Math.min(1.0F, (chosen - net.minecraft.Util.getMillis() + 5000L) / 2000.0F));
+        return Math.max(0.0F, Math.min(1.0F, (chosen - net.minecraft.util.Util.getMillis() + 5000L) / 2000.0F));
     }
 
     /** Selects a hotbar slot of the menu (opening it first if closed). */

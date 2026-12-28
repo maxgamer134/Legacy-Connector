@@ -59,7 +59,7 @@ public final class LegacyQueries1201 {
         Method m = upgradeHover;
         try {
             if (m == null) {
-                m = net.minecraft.world.item.armortrim.ArmorTrim.class.getDeclaredMethod("appendUpgradeHoverText", net.minecraft.world.item.ItemStack.class,
+                m = net.minecraft.world.item.equipment.trim.ArmorTrim.class.getDeclaredMethod("appendUpgradeHoverText", net.minecraft.world.item.ItemStack.class,
                         net.minecraft.core.RegistryAccess.class, java.util.List.class);
                 m.setAccessible(true);
                 upgradeHover = m;
@@ -234,7 +234,7 @@ public final class LegacyQueries1201 {
         if (process != null) process.setAsInsidePortalThisTick(true);
         try {
             Object r = m.invoke(player, level, exitPos, isNether, border);
-            return r instanceof java.util.Optional<?> o && o.orElse(null) instanceof net.minecraft.BlockUtil.FoundRectangle rect ? rect.minCorner : null;
+            return r instanceof java.util.Optional<?> o && o.orElse(null) instanceof net.minecraft.util.BlockUtil.FoundRectangle rect ? rect.minCorner : null;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         } finally {

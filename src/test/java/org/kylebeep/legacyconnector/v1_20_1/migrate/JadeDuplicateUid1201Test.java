@@ -8,7 +8,7 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IServerDataProvider;
@@ -16,12 +16,12 @@ import snownee.jade.api.IWailaCommonRegistration;
 
 /** Jade 11 ran every provider registered under one uid for a class; Jade 15 rejects duplicates, so legacy registrations merge. */
 class JadeDuplicateUid1201Test {
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath("legacytest", "server_data");
+    private static final Identifier UID = Identifier.fromNamespaceAndPath("legacytest", "server_data");
 
     private static IServerDataProvider<BlockAccessor> provider(String key, boolean request) {
         return new IServerDataProvider<>() {
             @Override
-            public ResourceLocation getUid() {
+            public Identifier getUid() {
                 return UID;
             }
 

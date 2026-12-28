@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,8 +34,8 @@ public final class SizeAttributes {
     static final DeferredHolder<Attribute, Attribute> HEIGHT = attribute("hitbox_height");
     static final DeferredHolder<Attribute, Attribute> EYE_HEIGHT = attribute("eye_height");
     /** A legacy size that a pose changes in proportion, and one that is the same in every pose ({@link LegacyEntitySizes}). */
-    private static final ResourceLocation BY_POSE = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_size");
-    private static final ResourceLocation ABSOLUTE = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_size_absolute");
+    private static final Identifier BY_POSE = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_size");
+    private static final Identifier ABSOLUTE = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_size_absolute");
 
     /** An entity's size by its attributes; 0: that one is not changed. */
     record Size(float width, float height, float eyeHeight, boolean absolute) {}
@@ -80,7 +80,7 @@ public final class SizeAttributes {
 
     private static void write(AttributeMap attributes, Holder<Attribute> attribute, double factor, boolean absolute) {
         if (!attributes.hasAttribute(attribute)) return;
-        ResourceLocation id = absolute ? ABSOLUTE : BY_POSE, other = absolute ? BY_POSE : ABSOLUTE;
+        Identifier id = absolute ? ABSOLUTE : BY_POSE, other = absolute ? BY_POSE : ABSOLUTE;
         if (attributes.hasModifier(attribute, other)) attributes.getInstance(attribute).removeModifier(other);
         if (factor == 1.0) {
             if (attributes.hasModifier(attribute, id)) attributes.getInstance(attribute).removeModifier(id);

@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import org.kylebeep.legacyconnector.v1_12_2.client.LegacyDimensionEffects1122;
 import org.kylebeep.legacyconnector.v1_14_4.client.DimensionSky1144;
 import org.kylebeep.legacyconnector.v1_7_10.client.LegacyDimensionEffects;

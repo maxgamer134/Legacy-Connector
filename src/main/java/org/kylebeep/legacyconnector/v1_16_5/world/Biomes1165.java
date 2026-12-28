@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.npc.VillagerType;
+import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
@@ -84,25 +84,25 @@ public final class Biomes1165 {
 
     /** 1.16 Forge {@code BiomeLoadingEvent.getDepth()}: the depth the loading biome was built or set with (else the one its name suggests). */
     public static float loadingDepth(org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182 event) {
-        net.minecraft.resources.ResourceLocation id = event.getName();
+        net.minecraft.resources.Identifier id = event.getName();
         return BiomeTerrain1165.depth(id == null ? null : id.toString());
     }
 
     /** 1.16 Forge {@code BiomeLoadingEvent.getScale()}. */
     public static float loadingScale(org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182 event) {
-        net.minecraft.resources.ResourceLocation id = event.getName();
+        net.minecraft.resources.Identifier id = event.getName();
         return BiomeTerrain1165.scale(id == null ? null : id.toString());
     }
 
     /** 1.16 Forge {@code BiomeLoadingEvent.setDepth(depth)}: the terrain of the biome follows it (Terrain1165). */
     public static void setLoadingDepth(org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182 event, float depth) {
-        net.minecraft.resources.ResourceLocation id = event.getName();
+        net.minecraft.resources.Identifier id = event.getName();
         BiomeTerrain1165.setTerrain(id == null ? null : id.toString(), depth, Float.NaN);
     }
 
     /** 1.16 Forge {@code BiomeLoadingEvent.setScale(scale)}. */
     public static void setLoadingScale(org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182 event, float scale) {
-        net.minecraft.resources.ResourceLocation id = event.getName();
+        net.minecraft.resources.Identifier id = event.getName();
         BiomeTerrain1165.setTerrain(id == null ? null : id.toString(), Float.NaN, scale);
     }
 
@@ -185,9 +185,9 @@ public final class Biomes1165 {
     }
 
     /** 1.16 and 1.17 {@code Fox.Type.byBiome(Optional<key>)}: red for no biome, else what the game says of that biome. */
-    public static net.minecraft.world.entity.animal.Fox.Type foxType(Optional<ResourceKey<Biome>> biome) {
-        return biome.map(Biomes1165::named).map(net.minecraft.world.entity.animal.Fox.Type::byBiome)
-                .orElse(net.minecraft.world.entity.animal.Fox.Type.RED);
+    public static net.minecraft.world.entity.animal.fox.Fox.Variant foxType(Optional<ResourceKey<Biome>> biome) {
+        return biome.map(Biomes1165::named).map(net.minecraft.world.entity.animal.fox.Fox.Variant::byBiome)
+                .orElse(net.minecraft.world.entity.animal.fox.Fox.Variant.RED);
     }
 
     /** The world's biome of a name a mod may have built itself: a renamed game biome is found by its old name too ({@code minecraft:snowy_tundra}). */

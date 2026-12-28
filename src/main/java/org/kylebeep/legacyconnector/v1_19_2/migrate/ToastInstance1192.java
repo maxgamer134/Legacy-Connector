@@ -1,8 +1,8 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.util.Mth;
@@ -11,7 +11,7 @@ import net.minecraft.util.Mth;
  * Minecraft 1.18.2-1.19.2's {@code ToastComponent.ToastInstance}, which mods that replace the toast component (a toast-control mod, advancement
  * plaques) subclass and draw themselves. 1.18.2's is one toast in one of five slots ({@code (component, toast)}, {@link #render(int, int, PoseStack)}
  * at a slot index); 1.19.2's is a toast's slot range ({@code (component, toast, firstSlotIndex, slotCount)}, {@link #render(int, PoseStack)}).
- * 1.21.1 keeps the slot range in a package-private class with private animation fields and a {@code GuiGraphics} render, which a mod's subclass can
+ * 1.21.1 keeps the slot range in a package-private class with private animation fields and a {@code GuiGraphicsExtractor} render, which a mod's subclass can
  * neither extend nor read. Forward stage C renames the old class to this one ({@code forward/1.19.2/mc-classes.tsv}); the component's old
  * {@code visible} array (1.18.2) or list (1.19.2) is {@link Toasts1192#visible} or {@link Toasts1192#visibleList}, apart from vanilla's own list.
  * Fields and methods keep the old names, so a mod's subclass (its own animation, timing or layout) reads and overrides them as it did.
@@ -55,7 +55,7 @@ public class ToastInstance1192<T extends Toast> {
 
     /**
      * Draws the toast in slot {@code index} at the right edge of a screen {@code width} wide; true once it has slid out (the component then frees the
-     * slot). 1.19.2 moved the model-view matrix; the 1.21.1 toast draws through a {@code GuiGraphics}, so this moves its pose instead.
+     * slot). 1.19.2 moved the model-view matrix; the 1.21.1 toast draws through a {@code GuiGraphicsExtractor}, so this moves its pose instead.
      */
     public boolean render(int width, int index, PoseStack poseStack) {
         return draw(width, (float) (index * toast.height()), (float) (800 + index), poseStack);
@@ -73,7 +73,7 @@ public class ToastInstance1192<T extends Toast> {
             visibility.playSound(component.getMinecraft().getSoundManager());
         }
         if (visibility == Toast.Visibility.SHOW && now - animationTime <= ANIMATION_TIME) visibleTime = now;
-        GuiGraphics g = Gui1192.graphics(poseStack);
+        GuiGraphicsExtractor g = Gui1192.graphics(poseStack);
         g.pose().pushPose();
         g.pose().translate((float) width - (float) toast.width() * getVisibility(now), y, z);
         Toast.Visibility next = toast.render(g, component, now - visibleTime);

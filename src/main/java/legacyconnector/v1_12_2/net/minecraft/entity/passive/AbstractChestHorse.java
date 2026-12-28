@@ -27,8 +27,8 @@ public abstract class AbstractChestHorse extends AbstractHorse {
         super(modern);
     }
 
-    private net.minecraft.world.entity.animal.horse.AbstractChestedHorse mcc$chested() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.animal.horse.AbstractChestedHorse h ? h : null;
+    private net.minecraft.world.entity.animal.equine.AbstractChestedHorse mcc$chested() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse h ? h : null;
     }
 
     @Override

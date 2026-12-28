@@ -86,10 +86,10 @@ public final class WorldNotes {
             CompoundTag data = root.getCompound("Data");
             for (String kind : new String[] {RULES, DIMENSIONS}) if (data.contains(kind, Tag.TAG_COMPOUND)) notes.put(kind, data.getCompound(kind).copy());
             CompoundTag rules = notes.getCompound(RULES);
-            net.minecraft.world.level.GameRules.visitGameRuleTypes(new net.minecraft.world.level.GameRules.GameRuleTypeVisitor() {
+            net.minecraft.world.level.gamerules.GameRules.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRules.GameRuleTypeVisitor() {
                 @Override
-                public <T extends net.minecraft.world.level.GameRules.Value<T>> void visit(net.minecraft.world.level.GameRules.Key<T> key,
-                        net.minecraft.world.level.GameRules.Type<T> type) {
+                public <T extends net.minecraft.world.level.gamerules.GameRules.Value<T>> void visit(net.minecraft.world.level.gamerules.GameRules.Key<T> key,
+                        net.minecraft.world.level.gamerules.GameRules.Type<T> type) {
                     rules.remove(key.getId()); // the game keeps its own
                 }
             });

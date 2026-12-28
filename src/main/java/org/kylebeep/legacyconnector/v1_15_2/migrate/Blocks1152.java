@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.DirtPathBlock;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.MagmaBlock;
@@ -168,7 +168,7 @@ public final class Blocks1152 {
     }
 
     private static boolean classViewBlocking(Object block) {
-        return block instanceof SoulSandBlock || block instanceof FarmBlock || block instanceof DirtPathBlock;
+        return block instanceof SoulSandBlock || block instanceof FarmlandBlock || block instanceof DirtPathBlock;
     }
 
     private static Boolean classSpawn(Object block, EntityType<?> type) {

@@ -10,7 +10,7 @@ import com.mojang.serialization.Encoder;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
@@ -101,22 +101,22 @@ public final class Deserialized1152 {
 
     @SuppressWarnings("unchecked")
     public static StructureProcessorType<?> register(String name, StructureProcessorType<?> type) {
-        return MiscCompat.registerLate(BuiltInRegistries.STRUCTURE_PROCESSOR, ResourceLocation.parse(name), type);
+        return MiscCompat.registerLate(BuiltInRegistries.STRUCTURE_PROCESSOR, Identifier.parse(name), type);
     }
 
     public static StructurePoolElementType<?> register(String name, StructurePoolElementType<?> type) {
-        return MiscCompat.registerLate(BuiltInRegistries.STRUCTURE_POOL_ELEMENT, ResourceLocation.parse(name), type);
+        return MiscCompat.registerLate(BuiltInRegistries.STRUCTURE_POOL_ELEMENT, Identifier.parse(name), type);
     }
 
     public static RuleTestType<?> register(String name, RuleTestType<?> type) {
-        return MiscCompat.registerLate(BuiltInRegistries.RULE_TEST, ResourceLocation.parse(name), type);
+        return MiscCompat.registerLate(BuiltInRegistries.RULE_TEST, Identifier.parse(name), type);
     }
 
     // ---- reading and writing the game's own objects
 
     /** {@code Deserializer.deserialize(data, registry, key, fallback)}: the type named under the key reads the data. */
     public static Object deserialize(Dynamic<?> data, Registry<?> registry, String key, Object fallback) {
-        ResourceLocation id = ResourceLocation.tryParse(data.get(key).asString(""));
+        Identifier id = Identifier.tryParse(data.get(key).asString(""));
         Object type = id == null ? null : registry.get(id);
         MapCodec<?> codec = type instanceof RuleTestType<?> test ? test.codec() : type instanceof StructureProcessorType<?> processor ? processor.codec()
                 : type instanceof StructurePoolElementType<?> element ? element.codec() : null;
@@ -142,8 +142,8 @@ public final class Deserialized1152 {
         return SinglePoolElement.CODEC.codec().parse(data).getOrThrow();
     }
 
-    public static com.mojang.datafixers.util.Either<ResourceLocation, net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate> template(Dynamic<?> data) {
-        return com.mojang.datafixers.util.Either.left(ResourceLocation.parse(data.get("location").asString("")));
+    public static com.mojang.datafixers.util.Either<Identifier, net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate> template(Dynamic<?> data) {
+        return com.mojang.datafixers.util.Either.left(Identifier.parse(data.get("location").asString("")));
     }
 
     public static net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList> processors(Dynamic<?> data) {

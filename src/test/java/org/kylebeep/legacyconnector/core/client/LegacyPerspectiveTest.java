@@ -42,7 +42,7 @@ class LegacyPerspectiveTest {
     /** A legacy model as the layer leaves it: the Forge 36 method beside the 1.21.1 one (here the 1.21.1 call pushes, as the bridged method does). */
     static class LegacyModel implements BakedModel {
         @Override
-        public java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(net.minecraft.world.level.block.state.BlockState state,
+        public java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(net.minecraft.world.level.block.state.BlockState state,
                 net.minecraft.core.Direction side, net.minecraft.util.RandomSource random) {
             return java.util.List.of();
         }
@@ -86,14 +86,14 @@ class LegacyPerspectiveTest {
 
     /** A Forge 40 model whose own handlePerspective calls ForgeHooksClient.handlePerspective(this, ...) (Silent Gear's tools). */
     static class SelfTransformingModel extends LegacyModel {
-        final net.minecraft.client.renderer.block.model.ItemTransforms transforms;
+        final net.minecraft.client.resources.model.cuboid.ItemTransforms transforms;
 
-        SelfTransformingModel(net.minecraft.client.renderer.block.model.ItemTransforms transforms) {
+        SelfTransformingModel(net.minecraft.client.resources.model.cuboid.ItemTransforms transforms) {
             this.transforms = transforms;
         }
 
         @Override
-        public net.minecraft.client.renderer.block.model.ItemTransforms getTransforms() {
+        public net.minecraft.client.resources.model.cuboid.ItemTransforms getTransforms() {
             return transforms;
         }
 
@@ -110,9 +110,9 @@ class LegacyPerspectiveTest {
 
     @Test
     void forgesHandlePerspectiveAppliesTheModelsTransformWithoutAskingItAgain() {
-        var gui = new net.minecraft.client.renderer.block.model.ItemTransform(new Vector3f(), new Vector3f(0.25F, 0.5F, 0.75F), new Vector3f(1, 1, 1));
-        var none = net.minecraft.client.renderer.block.model.ItemTransform.NO_TRANSFORM;
-        var transforms = new net.minecraft.client.renderer.block.model.ItemTransforms(none, none, none, none, none, gui, none, none, com.google.common.collect.ImmutableMap.of());
+        var gui = new net.minecraft.client.resources.model.cuboid.ItemTransform(new Vector3f(), new Vector3f(0.25F, 0.5F, 0.75F), new Vector3f(1, 1, 1));
+        var none = net.minecraft.client.resources.model.cuboid.ItemTransform.NO_TRANSFORM;
+        var transforms = new net.minecraft.client.resources.model.cuboid.ItemTransforms(none, none, none, none, none, gui, none, none, com.google.common.collect.ImmutableMap.of());
         SelfTransformingModel model = new SelfTransformingModel(transforms);
         PoseStack pose = new PoseStack();
         assertEquals(model, model.applyTransform(ItemDisplayContext.GUI, pose, false), "returns, the model itself");

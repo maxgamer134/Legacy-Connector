@@ -9,18 +9,18 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +29,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
@@ -70,7 +70,7 @@ public final class DynamicBucketModel1182 implements IModelGeometry1182<DynamicB
 
     @Override
     public BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform,
-            ItemOverrides overrides, ResourceLocation modelLocation) {
+            ItemOverrides overrides, Identifier modelLocation) {
         IGeometryBakingContext context = owner instanceof Geometry1182.Configuration c ? c.context() : new Context(owner);
         BakedModel baked = ClientMisc1192.newDynamicFluidContainerModel(fluid, flipGas, coverIsMask, applyFluidLuminosity)
                 .bake(context, baker(bakery), spriteGetter, modelTransform, overrides);
@@ -92,7 +92,7 @@ public final class DynamicBucketModel1182 implements IModelGeometry1182<DynamicB
     }
 
     @Override
-    public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<ResourceLocation, UnbakedModel> modelGetter,
+    public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
             Set<Pair<String, String>> missingTextureErrors) {
         Set<Material> textures = new HashSet<>();
         for (String name : new String[] {"particle", "base", "fluid", "cover"}) {
@@ -145,7 +145,7 @@ public final class DynamicBucketModel1182 implements IModelGeometry1182<DynamicB
         }
 
         @Override
-        public ResourceLocation getRenderTypeHint() {
+        public Identifier getRenderTypeHint() {
             return null;
         }
 

@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -34,23 +34,23 @@ public final class WorldTypeGenerator1165 extends SeededChunkGenerator {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/1.16.5");
 
     public static final MapCodec<WorldTypeGenerator1165> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            ResourceLocation.CODEC.fieldOf("world_type").forGetter(g -> g.worldType),
+            Identifier.CODEC.fieldOf("world_type").forGetter(g -> g.worldType),
             Codec.BOOL.optionalFieldOf("terrain_1165", false).forGetter(g -> g.terrain1165))
             .apply(i, WorldTypeGenerator1165::new));
 
     /** The biome source's codec: the world type, like the generator's. */
-    public static final MapCodec<BiomeSource> SOURCE_CODEC = ResourceLocation.CODEC.fieldOf("world_type").xmap(
+    public static final MapCodec<BiomeSource> SOURCE_CODEC = Identifier.CODEC.fieldOf("world_type").xmap(
             id -> new WorldTypeGenerator1165(id).getBiomeSourceOfConstruction(), s -> ((WorldTypeGenerator1165) ((Source) s).owner()).worldType);
 
-    private final ResourceLocation worldType;
+    private final Identifier worldType;
     /** Whether the world runs 1.16's terrain (see the class comment). */
     private final boolean terrain1165;
 
-    public WorldTypeGenerator1165(ResourceLocation worldType) {
+    public WorldTypeGenerator1165(Identifier worldType) {
         this(worldType, false);
     }
 
-    public WorldTypeGenerator1165(ResourceLocation worldType, boolean terrain1165) {
+    public WorldTypeGenerator1165(Identifier worldType, boolean terrain1165) {
         super(new Source(SOURCE_CODEC));
         this.worldType = worldType;
         this.terrain1165 = terrain1165;
@@ -61,7 +61,7 @@ public final class WorldTypeGenerator1165 extends SeededChunkGenerator {
         return terrain1165;
     }
 
-    public ResourceLocation worldType() {
+    public Identifier worldType() {
         return worldType;
     }
 
@@ -103,7 +103,7 @@ public final class WorldTypeGenerator1165 extends SeededChunkGenerator {
     }
 
     /** The generator a world type's built generator runs as: in front of it 1.16's terrain when the world carries the marker. */
-    static ChunkGenerator withMarker(ResourceLocation worldType, ChunkGenerator built, long seed, boolean terrain1165) {
+    static ChunkGenerator withMarker(Identifier worldType, ChunkGenerator built, long seed, boolean terrain1165) {
         if (!terrain1165) return built;
         try {
             ChunkGenerator hosted = NoiseGenerator1165.forWorldType(built, seed);

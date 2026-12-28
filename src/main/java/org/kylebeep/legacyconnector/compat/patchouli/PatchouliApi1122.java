@@ -130,13 +130,13 @@ public final class PatchouliApi1122 implements PatchouliAPI.IPatchouliAPI {
     }
 
     /** Multiblocks the mods registered before their blocks existed as modern blocks: registered with the modern Patchouli by {@link #flush}. */
-    private static final java.util.Map<net.minecraft.resources.ResourceLocation, IMultiblock> PENDING = new java.util.LinkedHashMap<>();
+    private static final java.util.Map<net.minecraft.resources.Identifier, IMultiblock> PENDING = new java.util.LinkedHashMap<>();
     private static boolean flushed;
 
     /** A legacy mod whose id a modern mod also has (TFC 1.12.2 and 4.x) must not take the modern mod's multiblock names: Patchouli refuses a second registration. */
-    private static net.minecraft.resources.ResourceLocation own(net.minecraft.resources.ResourceLocation id) {
+    private static net.minecraft.resources.Identifier own(net.minecraft.resources.Identifier id) {
         return org.kylebeep.legacyconnector.core.LegacyMods.sharedWithModernMod(id.getNamespace())
-                ? net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(id.getNamespace() + "_legacy", id.getPath()) : id;
+                ? net.minecraft.resources.Identifier.fromNamespaceAndPath(id.getNamespace() + "_legacy", id.getPath()) : id;
     }
 
     @Override

@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.InputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
  * it is composed once from the modern sprites at the old positions and registered under the old name.
  */
 public final class LegacyIcons {
-    public static final ResourceLocation LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/icons.png");
+    public static final Identifier LOCATION = Identifier.withDefaultNamespace("textures/gui/icons.png");
     private static boolean done;
     /** Sprites found by the build under way. */
     private static int found;
@@ -98,7 +98,7 @@ public final class LegacyIcons {
     }
 
     private static void putSprite(NativeImage sheet, String name, int x, int y) {
-        ResourceLocation file = ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + name + ".png");
+        Identifier file = Identifier.withDefaultNamespace("textures/gui/sprites/" + name + ".png");
         var resource = Minecraft.getInstance().getResourceManager().getResource(file);
         if (resource.isEmpty()) return;
         try (InputStream in = resource.get().open(); NativeImage sprite = NativeImage.read(in)) {

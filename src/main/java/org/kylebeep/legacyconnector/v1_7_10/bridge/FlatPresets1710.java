@@ -14,7 +14,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.FlatGeneratorInfo;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.FlatLayerInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
@@ -88,10 +88,10 @@ public final class FlatPresets1710 {
     }
 
     /** The biome, plains for one of a mod that has no modern biome (an unknown name would stop the world from loading). */
-    private static ResourceLocation biome(BiomeGenBase biome) {
-        ResourceLocation id = LegacyEntitySpawns.modernBiome(biome);
+    private static Identifier biome(BiomeGenBase biome) {
+        Identifier id = LegacyEntitySpawns.modernBiome(biome);
         boolean made = id != null && (!biome.mcc$isModBiome() || LegacyBiomes.allModBiomes().stream().anyMatch(b -> id.equals(b.mcc$modernId())));
-        return made ? id : ResourceLocation.withDefaultNamespace("plains");
+        return made ? id : Identifier.withDefaultNamespace("plains");
     }
 
     private static JsonArray layers(List<FlatLayerInfo> up) {

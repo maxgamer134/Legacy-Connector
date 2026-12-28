@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
 
@@ -51,7 +51,7 @@ public final class LegacySoundFileNames {
     }
 
     private static byte[] read(String name) {
-        ResourceLocation id = ResourceLocation.withDefaultNamespace("sounds/" + name + ".ogg");
+        Identifier id = Identifier.withDefaultNamespace("sounds/" + name + ".ogg");
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(id)) {
             return in.readAllBytes();
         } catch (IOException e) {

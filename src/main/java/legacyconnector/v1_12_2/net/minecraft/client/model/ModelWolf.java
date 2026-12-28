@@ -73,7 +73,7 @@ public class ModelWolf extends ModelBase {
 
     @Override
     public void setLivingAnimations(EntityLivingBase entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTickTime) {
-        var wolf = entitylivingbaseIn != null && entitylivingbaseIn.mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w ? w : null;
+        var wolf = entitylivingbaseIn != null && entitylivingbaseIn.mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w ? w : null;
         boolean angry = wolf != null && wolf.isAngry();
         wolfTail.rotateAngleY = angry ? 0.0F : MathHelper.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
         if (wolf != null && wolf.isInSittingPose()) {

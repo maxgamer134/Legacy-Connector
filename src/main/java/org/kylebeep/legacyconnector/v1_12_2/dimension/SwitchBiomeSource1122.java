@@ -44,12 +44,12 @@ public class SwitchBiomeSource1122 extends BiomeSource implements org.kylebeep.l
     }
 
     @Override
-    public java.util.Map<net.minecraft.resources.ResourceLocation, java.util.function.Supplier<com.google.gson.JsonObject>> askProvider(net.minecraft.server.level.ServerLevel level) {
+    public java.util.Map<net.minecraft.resources.Identifier, java.util.function.Supplier<com.google.gson.JsonObject>> askProvider(net.minecraft.server.level.ServerLevel level) {
         return SwitchGenerator1122.replacesTerrain() ? legacy.askProvider(level) : java.util.Map.of();
     }
 
     @Override
-    public void joined(java.util.Map<net.minecraft.resources.ResourceLocation, Holder<Biome>> joined) {
+    public void joined(java.util.Map<net.minecraft.resources.Identifier, Holder<Biome>> joined) {
         legacy.joined(joined);
         all = collectPossibleBiomes().collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new));
     }

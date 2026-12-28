@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntSupplier;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import org.kylebeep.legacyconnector.compat.nei.RecipeGroupName;
@@ -34,7 +34,7 @@ final class GroupSlot extends SlotWidget {
     }
 
     @Override
-    public void drawStack(GuiGraphics draw, int mouseX, int mouseY, float delta) {
+    public void drawStack(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta) {
         Bounds b = getBounds();
         int left = b.x() + (b.width() - 16) / 2, top = b.y() + (b.height() - 16) / 2;
         stacks.get(shown.getAsInt()).render(draw, left, top, delta);

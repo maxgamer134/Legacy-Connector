@@ -55,20 +55,20 @@ public class EntityMinecartFurnace extends EntityMinecart {
     private int fuel;
 
     public static double mcc$get$pushX(EntityMinecartFurnace e) {
-        return e.mcc$cart() instanceof net.minecraft.world.entity.vehicle.MinecartFurnace f ? f.xPush : e.mcc$local_pushX;
+        return e.mcc$cart() instanceof net.minecraft.world.entity.vehicle.minecart.MinecartFurnace f ? f.xPush : e.mcc$local_pushX;
     }
 
     public static void mcc$set$pushX(EntityMinecartFurnace e, double v) {
-        if (e.mcc$cart() instanceof net.minecraft.world.entity.vehicle.MinecartFurnace f) f.xPush = v;
+        if (e.mcc$cart() instanceof net.minecraft.world.entity.vehicle.minecart.MinecartFurnace f) f.xPush = v;
         else e.mcc$local_pushX = v;
     }
 
     public static double mcc$get$pushZ(EntityMinecartFurnace e) {
-        return e.mcc$cart() instanceof net.minecraft.world.entity.vehicle.MinecartFurnace f ? f.zPush : e.mcc$local_pushZ;
+        return e.mcc$cart() instanceof net.minecraft.world.entity.vehicle.minecart.MinecartFurnace f ? f.zPush : e.mcc$local_pushZ;
     }
 
     public static void mcc$set$pushZ(EntityMinecartFurnace e, double v) {
-        if (e.mcc$cart() instanceof net.minecraft.world.entity.vehicle.MinecartFurnace f) f.zPush = v;
+        if (e.mcc$cart() instanceof net.minecraft.world.entity.vehicle.minecart.MinecartFurnace f) f.zPush = v;
         else e.mcc$local_pushZ = v;
     }
 

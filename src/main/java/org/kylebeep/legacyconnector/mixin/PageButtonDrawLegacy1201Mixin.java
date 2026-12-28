@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.PageButton;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPageDraw1201;
@@ -15,7 +15,7 @@ public abstract class PageButtonDrawLegacy1201Mixin implements LegacyPageDraw120
     @Final
     private boolean isForward;
 
-    private void lc$drawPage(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    private void lc$drawPage(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         PageButton self = (PageButton) (Object) this;
         int u = 0;
         int v = 192;
@@ -25,7 +25,7 @@ public abstract class PageButtonDrawLegacy1201Mixin implements LegacyPageDraw120
     }
 
     @Override
-    public void legacyconnector$drawPage(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void legacyconnector$drawPage(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         lc$drawPage(graphics, mouseX, mouseY, partialTick);
     }
 }

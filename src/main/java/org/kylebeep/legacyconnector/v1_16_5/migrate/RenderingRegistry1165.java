@@ -4,7 +4,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import org.kylebeep.legacyconnector.v1_16_5.client.KeptRenderers1165;
@@ -54,14 +54,14 @@ public final class RenderingRegistry1165 {
     }
 
     private static final class NoopEntityRenderer extends EntityRenderer<Entity> {
-        private static final ResourceLocation MISSING = ResourceLocation.withDefaultNamespace("missingno");
+        private static final Identifier MISSING = Identifier.withDefaultNamespace("missingno");
 
         NoopEntityRenderer(EntityRendererProvider.Context context) {
             super(context);
         }
 
         @Override
-        public ResourceLocation getTextureLocation(Entity entity) {
+        public Identifier getTextureLocation(Entity entity) {
             return MISSING;
         }
     }

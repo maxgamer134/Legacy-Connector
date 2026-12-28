@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
  * Player renderers 1.20.1 mods add by name. {@code EntityRenderers.createPlayerRenderers} answered a map keyed by "default" and "slim" then, and a mod's

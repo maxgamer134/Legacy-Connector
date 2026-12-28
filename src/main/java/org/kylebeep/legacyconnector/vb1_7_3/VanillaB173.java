@@ -14,7 +14,7 @@ import legacyconnector.vb1_7_3.net.minecraft.block.material.Material;
 import legacyconnector.vb1_7_3.net.minecraft.item.BlockItem;
 import legacyconnector.vb1_7_3.net.minecraft.item.Item;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.synth.Synth;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
@@ -429,7 +429,7 @@ public final class VanillaB173 {
     public static net.minecraft.world.level.block.Block modernBlock(int id) {
         String path = MODERN_BY_ID.get(id);
         if (path == null) return null;
-        ResourceLocation rl = ResourceLocation.withDefaultNamespace(path);
+        Identifier rl = Identifier.withDefaultNamespace(path);
         return BuiltInRegistries.BLOCK.containsKey(rl) ? org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, rl) : null;
     }
 
@@ -448,7 +448,7 @@ public final class VanillaB173 {
             default -> MODERN_BY_ID.get(id);
         };
         if (path == null) return null;
-        ResourceLocation rl = ResourceLocation.withDefaultNamespace(path);
+        Identifier rl = Identifier.withDefaultNamespace(path);
         if (!BuiltInRegistries.ITEM.containsKey(rl)) return null;
         var item = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, rl);
         return item == net.minecraft.world.item.Items.AIR ? null : item;

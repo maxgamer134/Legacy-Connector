@@ -18,20 +18,20 @@ public class FaceBakery {
 
     public BakedQuad makeBakedQuad(Vector3f posFrom, Vector3f posTo, BlockPartFace face, TextureAtlasSprite sprite, EnumFacing facing, ITransformation modelRotationIn,
             BlockPartRotation partRotation, boolean uvLocked, boolean shade) {
-        net.minecraft.client.resources.model.ModelState state = modelState(modelRotationIn, uvLocked);
+        net.minecraft.client.renderer.block.dispatch.ModelState state = modelState(modelRotationIn, uvLocked);
         var modernSprite = sprite == null ? Quads1122.missingSprite() : sprite.mcc$modern();
         if (modernSprite == null) modernSprite = Quads1122.missingSprite();
-        var quad = new net.minecraft.client.renderer.block.model.FaceBakery().bakeQuad(new org.joml.Vector3f(posFrom.x, posFrom.y, posFrom.z),
+        var quad = new net.minecraft.client.resources.model.cuboid.FaceBakery().bakeQuad(new org.joml.Vector3f(posFrom.x, posFrom.y, posFrom.z),
                 new org.joml.Vector3f(posTo.x, posTo.y, posTo.z), face.mcc$modern(), modernSprite, facing.mcc$modern(), state,
                 partRotation == null ? null : partRotation.mcc$modern(), shade);
         return Quads1122.toLegacy(quad);
     }
 
-    private static net.minecraft.client.resources.model.ModelState modelState(ITransformation transform, boolean uvLocked) {
+    private static net.minecraft.client.renderer.block.dispatch.ModelState modelState(ITransformation transform, boolean uvLocked) {
         if (transform instanceof ModelRotation rotation) {
             var modern = rotation.mcc$modern();
             if (!uvLocked) return modern;
-            return new net.minecraft.client.resources.model.ModelState() {
+            return new net.minecraft.client.renderer.block.dispatch.ModelState() {
                 @Override
                 public com.mojang.math.Transformation getRotation() {
                     return modern.getRotation();
@@ -52,7 +52,7 @@ public class FaceBakery {
             joml.set(m.m00, m.m10, m.m20, m.m30, m.m01, m.m11, m.m21, m.m31, m.m02, m.m12, m.m22, m.m32, m.m03, m.m13, m.m23, m.m33);
         }
         com.mojang.math.Transformation t = new com.mojang.math.Transformation(joml);
-        return new net.minecraft.client.resources.model.ModelState() {
+        return new net.minecraft.client.renderer.block.dispatch.ModelState() {
             @Override
             public com.mojang.math.Transformation getRotation() {
                 return t;

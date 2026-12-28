@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import legacyconnector.v1_12_2.net.minecraft.client.Minecraft;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
@@ -59,7 +59,7 @@ public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (failed) return;
         RenderContext.beginGui(graphics);
         try {
@@ -75,7 +75,7 @@ public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         // legacy drawScreen draws its own background (drawDefaultBackground)
     }
 

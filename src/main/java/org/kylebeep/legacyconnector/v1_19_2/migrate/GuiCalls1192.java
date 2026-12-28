@@ -5,7 +5,7 @@ import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.navigation.ScreenDirection;
@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Vanilla HUD and screen parts whose 1.16-1.19.2 methods took what 1.20 folded into {@code GuiGraphics} (forward stage C,
+ * Vanilla HUD and screen parts whose 1.16-1.19.2 methods took what 1.20 folded into {@code GuiGraphicsExtractor} (forward stage C,
  * {@code forward/1.19.2/mc-calls.tsv}); the plain PoseStack-to-graphics cases are {@code =args} rows with {@link Gui1192#graphics(PoseStack)}.
  */
 public final class GuiCalls1192 {
@@ -40,7 +40,7 @@ public final class GuiCalls1192 {
      * at the tab's place as 1.16-1.19.2 put it; 1.20's {@code drawIcon(graphics, ...)} draws the bare item at the same place.
      */
     public static void drawIcon(AdvancementTabType type, int x, int y, int index, ItemRenderer itemRenderer, ItemStack stack) {
-        GuiGraphics graphics = Gui1192.graphics(null);
+        GuiGraphicsExtractor graphics = Gui1192.graphics(null);
         type.drawIcon(graphics, x, y, index, stack);
         int ix = x + type.getX(index);
         int iy = y + type.getY(index);

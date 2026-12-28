@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin.mixinextras;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ArrowPickup1201;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(AbstractArrow.class)
 public abstract class ArrowEarlyPickup1201Mixin {
     @WrapOperation(method = {"<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V", "readAdditionalSaveData", "setPickupItemStack"},
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/AbstractArrow;getDefaultPickupItem()Lnet/minecraft/world/item/ItemStack;"), require = 0)
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;getDefaultPickupItem()Lnet/minecraft/world/item/ItemStack;"), require = 0)
     private ItemStack legacyconnector$earlyPickup(AbstractArrow arrow, Operation<ItemStack> original) {
         return ArrowPickup1201.early(arrow.getClass(), () -> original.call(arrow));
     }

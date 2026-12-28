@@ -29,7 +29,7 @@ public class NBTPredicate {
         if (this == ANY) return true;
         var modern = entityIn == null ? null : entityIn.mcc$modern();
         if (modern == null) return false;
-        return test(new NBTTagCompound(net.minecraft.advancements.critereon.NbtPredicate.getEntityTagToCompare(modern)));
+        return test(new NBTTagCompound(net.minecraft.advancements.criterion.NbtPredicate.getEntityTagToCompare(modern)));
     }
 
     public boolean test(NBTBase nbt) {

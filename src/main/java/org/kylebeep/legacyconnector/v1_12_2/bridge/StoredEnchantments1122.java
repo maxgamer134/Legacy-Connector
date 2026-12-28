@@ -6,7 +6,7 @@ import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.kylebeep.legacyconnector.core.EnchantmentLists;
 
@@ -46,12 +46,12 @@ public final class StoredEnchantments1122 {
 
     static final EnchantmentLists.Names NAMES = new EnchantmentLists.Names() {
         @Override
-        public ResourceLocation modern(int id) {
+        public Identifier modern(int id) {
             return Enchantments1122.idOf(Enchantment.getEnchantmentByID(id));
         }
 
         @Override
-        public int legacy(ResourceLocation id) {
+        public int legacy(Identifier id) {
             Enchantment e = Enchantments1122.byId(id);
             return e == null ? -1 : Enchantment.getEnchantmentID(e);
         }

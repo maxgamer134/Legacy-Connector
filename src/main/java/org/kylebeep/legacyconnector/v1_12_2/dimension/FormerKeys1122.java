@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
@@ -31,13 +31,13 @@ final class FormerKeys1122 {
     private static final int STARTUP_TICKS = 100;
 
     /** A dimension with its key and the plain names older versions may have given it, in their order. */
-    record Entry(int id, ResourceLocation key, List<ResourceLocation> plain) {}
+    record Entry(int id, Identifier key, List<Identifier> plain) {}
 
     /** The dimensions made while a server runs, once their key is decided. */
     private static final Map<Integer, Entry> ENTRIES = new ConcurrentHashMap<>();
     /** Dimensions of the world's saved data whose folder was not looked for yet. */
     private static final TreeSet<Integer> PENDING = new TreeSet<>();
-    private static final Map<Integer, ResourceLocation> FORMER = new ConcurrentHashMap<>();
+    private static final Map<Integer, Identifier> FORMER = new ConcurrentHashMap<>();
 
     static {
         org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> {
@@ -65,13 +65,13 @@ final class FormerKeys1122 {
     }
 
     /** The key dimension {@code id} had in this world before, or null. */
-    static ResourceLocation of(int id) {
+    static Identifier of(int id) {
         resolve();
         return FORMER.get(id);
     }
 
     /** The dimension that had {@code key} in this world before, or null. */
-    static Integer idOf(ResourceLocation key) {
+    static Integer idOf(Identifier key) {
         resolve();
         if (FORMER.isEmpty()) return null;
         for (var e : FORMER.entrySet()) if (e.getValue().equals(key)) return e.getKey();
@@ -94,7 +94,7 @@ final class FormerKeys1122 {
         }
     }
 
-    static Path folder(Path world, ResourceLocation key) {
+    static Path folder(Path world, Identifier key) {
         return world.resolve("dimensions").resolve(key.getNamespace()).resolve(key.getPath());
     }
 
@@ -102,15 +102,15 @@ final class FormerKeys1122 {
      * Gives the folders with plain names to the dimensions without a folder, by ascending id (the order older versions named them in after a
      * restart). {@code taken}: the key of a dimension that exists (registered while the game loaded), whose folder is its own.
      */
-    static Map<Integer, ResourceLocation> adopt(Path world, Collection<Entry> entries, Predicate<ResourceLocation> taken) {
-        Map<Integer, ResourceLocation> out = new HashMap<>();
+    static Map<Integer, Identifier> adopt(Path world, Collection<Entry> entries, Predicate<Identifier> taken) {
+        Map<Integer, Identifier> out = new HashMap<>();
         List<Entry> ascending = entries.stream().sorted(java.util.Comparator.comparingInt(Entry::id)).toList();
         for (Entry e : ascending) {
             Path own = folder(world, e.key());
             if (Files.isDirectory(own)) {
                 try {
                     Path marker = own.resolve(MARKER);
-                    ResourceLocation former = Files.isRegularFile(marker) ? ResourceLocation.tryParse(Files.readString(marker, StandardCharsets.UTF_8).trim()) : null;
+                    Identifier former = Files.isRegularFile(marker) ? Identifier.tryParse(Files.readString(marker, StandardCharsets.UTF_8).trim()) : null;
                     if (former != null) out.put(e.id(), former);
                 } catch (IOException ex) {
                     LOG.warn("The former key of dimension {} could not be read: {}", e.key(), ex.toString());
@@ -118,8 +118,8 @@ final class FormerKeys1122 {
                 continue;
             }
             // (the folder of the numbered key, legacyconnector:dim_<id>, is still used in place: DimensionStorageFolderMixin)
-            if (Files.isDirectory(folder(world, ResourceLocation.fromNamespaceAndPath("legacyconnector", "dim_" + e.id())))) continue;
-            for (ResourceLocation plain : e.plain()) {
+            if (Files.isDirectory(folder(world, Identifier.fromNamespaceAndPath("legacyconnector", "dim_" + e.id())))) continue;
+            for (Identifier plain : e.plain()) {
                 Path old = folder(world, plain);
                 if (plain.equals(e.key()) || taken.test(plain) || !Files.isDirectory(old)) continue;
                 try {

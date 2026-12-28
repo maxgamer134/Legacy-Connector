@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -57,9 +57,9 @@ public final class ClientSelfTest {
         Map<String, Set<String>> missingFiles = new TreeMap<>();
         for (var e : Assets1710.TEXTURE_REFS.entrySet()) {
             for (String ref : e.getValue()) {
-                ResourceLocation tex = ResourceLocation.tryParse(ref);
+                Identifier tex = Identifier.tryParse(ref);
                 if (tex == null) continue;
-                ResourceLocation file = tex.withPath(p -> "textures/" + p + ".png");
+                Identifier file = tex.withPath(p -> "textures/" + p + ".png");
                 if (resources.getResource(file).isEmpty()) missingFiles.computeIfAbsent(e.getKey(), k -> new TreeSet<>()).add(ref);
             }
         }
@@ -69,7 +69,7 @@ public final class ClientSelfTest {
         RandomSource random = RandomSource.create(0);
         for (Item item : ItemBridge.modItems()) {
             for (var modern : item.mcc$variants.values()) {
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+                Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                 int[] c = perMod.computeIfAbsent(id.getNamespace(), k -> new int[4]);
                 c[0]++;
                 var model = mc.getItemRenderer().getModel(new net.minecraft.world.item.ItemStack(modern), null, null, 0);
@@ -84,7 +84,7 @@ public final class ClientSelfTest {
         Map<String, String> tooltipProblems = new TreeMap<>();
         for (Item item : ItemBridge.modItems()) {
             for (var modern : item.mcc$variants.values()) {
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+                Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                 var stack = new net.minecraft.world.item.ItemStack(modern);
                 try {
                     stack.getHoverName();
@@ -101,10 +101,10 @@ public final class ClientSelfTest {
         // Every legacy item drawn as the inventory / creative menu does (their IItemRenderers run here).
         Map<String, java.util.List<String>> renderProblems = new TreeMap<>();
         try {
-            var graphics = new net.minecraft.client.gui.GuiGraphics(mc, mc.renderBuffers().bufferSource());
+            var graphics = new net.minecraft.client.gui.GuiGraphicsExtractor(mc, mc.renderBuffers().bufferSource());
             for (Item item : ItemBridge.modItems()) {
                 for (var modern : item.mcc$variants.values()) {
-                    ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+                    Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                     try {
                         graphics.renderItem(new net.minecraft.world.item.ItemStack(modern), 0, 0);
                         graphics.flush();
@@ -125,7 +125,7 @@ public final class ClientSelfTest {
         renderProblems.forEach((k, v) -> renders.append(String.format("%n  render x%d (%s...): %s", v.size(), v.get(0), k)));
         // Spawn eggs (modern items, not legacy ones): the model must be the egg template with two layers, tinted.
         StringBuilder eggs = new StringBuilder();
-        for (ResourceLocation id : org.kylebeep.legacyconnector.v1_7_10.entity.LegacySpawnEggs.ids()) {
+        for (Identifier id : org.kylebeep.legacyconnector.v1_7_10.entity.LegacySpawnEggs.ids()) {
             var egg = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
             var stack = new net.minecraft.world.item.ItemStack(egg);
             var model = mc.getItemRenderer().getModel(stack, null, null, 0);
@@ -138,7 +138,7 @@ public final class ClientSelfTest {
         }
         for (Block b : BlockBridge.modBlocks()) {
             if (b.mcc$modern == null) continue;
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(b.mcc$modern);
+            Identifier id = BuiltInRegistries.BLOCK.getKey(b.mcc$modern);
             int[] c = perMod.computeIfAbsent(id.getNamespace(), k -> new int[4]);
             c[2]++;
             var model = mc.getBlockRenderer().getBlockModel(b.mcc$modern.defaultBlockState());
@@ -172,7 +172,7 @@ public final class ClientSelfTest {
                 tooltipProblems.size(), itemsBad, items, blocksBad, blocks, files, sb.append(eggs));
     }
 
-    private static boolean shows(java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> quads, ResourceLocation missing) {
+    private static boolean shows(java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> quads, Identifier missing) {
         for (var q : quads) if (q.getSprite().contents().name().equals(missing)) return true;
         return false;
     }

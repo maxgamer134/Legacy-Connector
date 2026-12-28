@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat;
@@ -35,7 +35,7 @@ class LegacyStructures1152Test {
         for (ResourceKey key : List.<ResourceKey>of(Registries.BLOCK, Registries.ITEM, Registries.FEATURE)) {
             MappedRegistry<Object> registry = new MappedRegistry<>(key, Lifecycle.stable());
             Object value = new Object();
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", "early");
+            Identifier id = Identifier.fromNamespaceAndPath("test", "early");
             if (MiscCompat.registerLate(registry, id, value) != value || registry.get(id) != value) System.exit(3);
         }
         if (LegacyStructures1152.unwrap("held") != "held") System.exit(4);

@@ -11,7 +11,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -57,11 +57,11 @@ class CraftingHelperLateType1201Test {
 
     @Test
     void aTypeRegisteredIntoAFrozenRegistryIsBound() {
-        MappedRegistry<IngredientType<?>> registry = new MappedRegistry<>(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("test", "types")),
+        MappedRegistry<IngredientType<?>> registry = new MappedRegistry<>(ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("test", "types")),
                 Lifecycle.stable());
         registry.freeze();
         Serializer serializer = new Serializer();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("mod", "late");
+        Identifier id = Identifier.fromNamespaceAndPath("mod", "late");
         CraftingHelper.registerType(registry, id, CraftingHelper.typeFor(serializer));
 
         assertTrue(registry.frozen, "the registry is frozen again afterwards");
@@ -79,7 +79,7 @@ class CraftingHelperLateType1201Test {
         Registry<IngredientType<?>> types = (Registry) NeoForgeRegistries.INGREDIENT_TYPES;
         if (types instanceof MappedRegistry<?> mapped && !mapped.frozen) mapped.freeze();
         Serializer serializer = new Serializer();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("mod", "common_setup");
+        Identifier id = Identifier.fromNamespaceAndPath("mod", "common_setup");
         CraftingHelper.register(id, serializer);
 
         assertEquals(id, types.getKey(CraftingHelper.typeFor(serializer)));

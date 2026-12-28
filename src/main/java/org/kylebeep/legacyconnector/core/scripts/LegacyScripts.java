@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.fml.loading.FMLPaths;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
@@ -49,7 +49,7 @@ public final class LegacyScripts {
     private static final String NS = "legacyconnector";
 
     /** What one reading produced. */
-    private record Result(Map<String, JsonElement> recipes, Map<ResourceLocation, Set<String>> tagAdds, Map<ResourceLocation, Set<String>> tagRemoves,
+    private record Result(Map<String, JsonElement> recipes, Map<Identifier, Set<String>> tagAdds, Map<Identifier, Set<String>> tagRemoves,
                           ScriptRecipeJson.Removals removals) {}
 
     private static volatile Result last = empty();
@@ -110,10 +110,10 @@ public final class LegacyScripts {
     /**
      * The recipe list without what the scripts removed (the scripts' own recipes stay). Called by the recipe manager on every reload.
      */
-    public static Map<ResourceLocation, JsonElement> filterRecipes(Map<ResourceLocation, JsonElement> recipes) {
+    public static Map<Identifier, JsonElement> filterRecipes(Map<Identifier, JsonElement> recipes) {
         ScriptRecipeJson.Removals r = last.removals();
         if (r.isEmpty()) return recipes;
-        Map<ResourceLocation, JsonElement> out = new LinkedHashMap<>();
+        Map<Identifier, JsonElement> out = new LinkedHashMap<>();
         int removed = 0;
         for (var e : recipes.entrySet()) {
             if (ScriptRecipeJson.removes(r, e.getKey(), e.getValue())) removed++;
@@ -267,7 +267,7 @@ public final class LegacyScripts {
                 case "remove", "removeShaped", "removeShapeless", "removeByOutput" -> {
                     if (args.isEmpty()) return false;
                     if (args.get(0) instanceof Str s) { // GroovyScript: crafting.remove('mod:name') is a recipe id
-                        ResourceLocation id = ResourceLocation.tryParse(s.text());
+                        Identifier id = Identifier.tryParse(s.text());
                         if (id == null) return false;
                         r.removals().ids().add(id);
                     } else {
@@ -277,8 +277,8 @@ public final class LegacyScripts {
                     return true;
                 }
                 case "removeByRecipeName", "removeByName" -> {
-                    if (args.isEmpty() || !(args.get(0) instanceof Str s) || ResourceLocation.tryParse(s.text()) == null) return false;
-                    r.removals().ids().add(ResourceLocation.parse(s.text()));
+                    if (args.isEmpty() || !(args.get(0) instanceof Str s) || Identifier.tryParse(s.text()) == null) return false;
+                    r.removals().ids().add(Identifier.parse(s.text()));
                     counter.removals++;
                     return true;
                 }
@@ -377,7 +377,7 @@ public final class LegacyScripts {
         }
 
         private boolean oreChange(String ore, String method, List<Value> a) {
-            ResourceLocation tag = tagFor(ore);
+            Identifier tag = tagFor(ore);
             switch (method) {
                 case "add", "addItems" -> {
                     for (Value x : a) for (String id : itemIds(x)) r.tagAdds().computeIfAbsent(tag, k -> new LinkedHashSet<>()).add(id);
@@ -418,12 +418,12 @@ public final class LegacyScripts {
     }
 
     /** The item tag an ore dictionary name became (the layer's ore dictionary bridge decides it for every version). */
-    static ResourceLocation tagFor(String ore) {
+    static Identifier tagFor(String ore) {
         return org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.tagFor(ore);
     }
 
     /** The id {@code BuiltInRegistries} resolves an id or alias to, or null. */
-    static String registered(ResourceLocation id) {
+    static String registered(Identifier id) {
         return BuiltInRegistries.ITEM.getOptional(id).map(item -> BuiltInRegistries.ITEM.getKey(item).toString()).orElse(null);
     }
 }

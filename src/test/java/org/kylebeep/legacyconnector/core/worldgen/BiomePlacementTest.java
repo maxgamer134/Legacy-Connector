@@ -8,18 +8,18 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import org.junit.jupiter.api.Test;
 
 class BiomePlacementTest {
     private static final ResourceKey<Biome> PLAINS =
-            ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("plains"));
+            ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace("plains"));
     private static final ResourceKey<Biome> FOREST =
-            ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("forest"));
+            ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace("forest"));
     private static final ResourceKey<Biome> LEGACY_PLAINS =
-            ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("test", "legacy_plains"));
+            ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("test", "legacy_plains"));
 
     private static Climate.ParameterPoint point(long humidityMin, long humidityMax) {
         Climate.Parameter zero = new Climate.Parameter(0, 0);
@@ -39,8 +39,8 @@ class BiomePlacementTest {
 
     @Test
     void regionsGiveEveryBiomeOfAnAnalogWholeParameterPoints() {
-        var a = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("test", "a"));
-        var b = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("test", "b"));
+        var a = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("test", "a"));
+        var b = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("test", "b"));
         var entries = List.of(new BiomePlacement.Entry(a, PLAINS, 10), new BiomePlacement.Entry(b, PLAINS, 10));
         int count = BiomePlacement.regionCount(entries);
         assertEquals(2, count);

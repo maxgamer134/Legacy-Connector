@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import legacyconnector.v1_12_2.net.minecraft.advancements.CriteriaTriggers;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,11 +32,11 @@ class InventoryChangeTriggerTest {
         Inventory inventory = new Inventory(null);
         inventory.setItem(0, new ItemStack(Items.STONE));
         inventory.setItem(1, new ItemStack(Items.DIAMOND));
-        var single = new net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance(
-                Optional.empty(), net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.Slots.ANY,
+        var single = new net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance(
+                Optional.empty(), net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance.Slots.ANY,
                 List.of(ItemPredicate.Builder.item().of(Items.DIAMOND).build()));
-        var multi = new net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance(
-                Optional.empty(), net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.Slots.ANY,
+        var multi = new net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance(
+                Optional.empty(), net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance.Slots.ANY,
                 List.of(ItemPredicate.Builder.item().of(Items.STONE).build(), ItemPredicate.Builder.item().of(Items.DIAMOND).build()));
         assertFalse(single.matches(inventory, ItemStack.EMPTY, 0, 39, 2));
         List<ItemStack> candidates = new ArrayList<>();
@@ -134,8 +134,8 @@ class InventoryChangeTriggerTest {
 
     @Test void emptyInventoryStillFiresSlotOnlyCriteria() {
         Inventory inventory = new Inventory(null);
-        var slotsOnly = new net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance(
-                Optional.empty(), net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.Slots.ANY, List.of());
+        var slotsOnly = new net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance(
+                Optional.empty(), net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance.Slots.ANY, List.of());
         List<ItemStack> candidates = new ArrayList<>();
         InventoryChangeTrigger.forEachCandidate(inventory, candidates::add);
         assertEquals(1, candidates.size());

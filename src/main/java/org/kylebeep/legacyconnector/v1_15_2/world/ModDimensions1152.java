@@ -11,7 +11,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -167,7 +167,7 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
     }
 
     /** {@code DimensionManager.registerDimension}. */
-    public static LegacyDimensionType1152 register(ResourceLocation name, LegacyModDimension1152 dimension, FriendlyByteBuf data, boolean hasSkyLight) {
+    public static LegacyDimensionType1152 register(Identifier name, LegacyModDimension1152 dimension, FriendlyByteBuf data, boolean hasSkyLight) {
         boolean known = LegacyDimensionType1152.of(ResourceKey.create(Registries.DIMENSION, name)).getModType() != null;
         LegacyDimensionType1152 type = LegacyDimensionType1152.registerMod(name, dimension, data, hasSkyLight);
         if (!known && written) LOG.warn("The dimension {} was registered after the world's data was read; it exists from the next start of a world on", name);
@@ -202,8 +202,8 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
             if (type.factoryReplaced() && FAILED.add(type + ".factory")) LOG.warn("A mod replaced the factory of the dimension {} ({}); the dimension keeps "
                     + "the generator the game and its data packs give it", type, type.factory.getClass().getName());
         }
-        for (Map.Entry<ResourceLocation, LegacyDimensionType1152> e : LegacyDimensionType1152.ofMods().entrySet()) {
-            ResourceLocation id = e.getKey();
+        for (Map.Entry<Identifier, LegacyDimensionType1152> e : LegacyDimensionType1152.ofMods().entrySet()) {
+            Identifier id = e.getKey();
             ResourceKey<DimensionType> key = ResourceKey.create(Registries.DIMENSION_TYPE, id);
             CodeDimensions.register(types, key, type(e.getValue()));
             CodeDimensions.register(stems, ResourceKey.create(Registries.LEVEL_STEM, id),
@@ -212,7 +212,7 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
     }
 
     @Override
-    public ChunkGenerator generator(ResourceLocation id, ServerLevel level) {
+    public ChunkGenerator generator(Identifier id, ServerLevel level) {
         if (id.equals(LevelStem.END.location())) return end(level);
         LegacyDimension1152 dimension = LegacyDimension1152.ofMod(level);
         return dimension == null ? null : dimension.createRandomLevelGenerator();

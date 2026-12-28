@@ -9,7 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -30,8 +30,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class RuntimeDimensions1122 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
-    private static final ResourceLocation TYPE_SKY = ResourceLocation.fromNamespaceAndPath("legacyconnector", "runtime_sky_1122");
-    private static final ResourceLocation TYPE_NO_SKY = ResourceLocation.fromNamespaceAndPath("legacyconnector", "runtime_no_sky_1122");
+    private static final Identifier TYPE_SKY = Identifier.fromNamespaceAndPath("legacyconnector", "runtime_sky_1122");
+    private static final Identifier TYPE_NO_SKY = Identifier.fromNamespaceAndPath("legacyconnector", "runtime_no_sky_1122");
     private static final Set<Integer> FAILED = ConcurrentHashMap.newKeySet();
 
     static {
@@ -42,7 +42,7 @@ public final class RuntimeDimensions1122 {
     private RuntimeDimensions1122() {}
 
     /** The generic dimension type runtime levels use (with the 1.12.2 effects: the 1.7.10 ones would ask a bare 1.7.10 provider). */
-    static ResourceLocation typeId(boolean sky) {
+    static Identifier typeId(boolean sky) {
         return sky ? TYPE_SKY : TYPE_NO_SKY;
     }
 
@@ -85,7 +85,7 @@ public final class RuntimeDimensions1122 {
         var biomeRegistry = registries.registryOrThrow(Registries.BIOME);
         List<Holder<Biome>> biomes = new ArrayList<>();
         for (String biome : Dimensions1122.providerBiomeIds()) {
-            biomeRegistry.getHolder(ResourceKey.create(Registries.BIOME, ResourceLocation.parse(biome))).ifPresent(biomes::add);
+            biomeRegistry.getHolder(ResourceKey.create(Registries.BIOME, Identifier.parse(biome))).ifPresent(biomes::add);
         }
         var generator = new LegacyChunkGenerator1122(id, new LegacyBiomeSource1122(id, HolderSet.direct(biomes)));
         ServerLevel level = RuntimeLevels.add(server, key, new LevelStem(type, generator));

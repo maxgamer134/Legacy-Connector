@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -19,7 +19,7 @@ public final class InventoryPreview1201 {
 
     private InventoryPreview1201() {}
 
-    public static void draw(GuiGraphics graphics, int x, int y, int scale, float angleX, float angleY, LivingEntity entity) {
+    public static void draw(GuiGraphicsExtractor graphics, int x, int y, int scale, float angleX, float angleY, LivingEntity entity) {
         drawn = new Drawn(x, y, scale, angleX, angleY, entity);
     }
 

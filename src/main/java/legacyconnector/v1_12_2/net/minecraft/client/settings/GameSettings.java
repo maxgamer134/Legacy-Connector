@@ -452,7 +452,7 @@ public class GameSettings {
     public static void mcc$set$particleSetting(GameSettings s, int v) {
         try {
             var o = mc().options;
-            o.particles().set(net.minecraft.client.ParticleStatus.byId(v));
+            o.particles().set(net.minecraft.server.level.ParticleStatus.byId(v));
         } catch (RuntimeException | LinkageError e) {
             // options not available (dedicated server)
         }
@@ -1345,7 +1345,7 @@ public class GameSettings {
                     case GUI_SCALE -> o.guiScale().set((o.guiScale().get() + step) & 3);
                     case ATTACK_INDICATOR -> mcc$set$attackIndicator(null, Math.floorMod(mcc$get$attackIndicator(null) + step, 3));
                     case NARRATOR -> mcc$set$narrator(null, mc().getNarrator().isActive() ? Math.floorMod(mcc$get$narrator(null) + step, NARRATOR_MODES.length) : 0);
-                    case PARTICLES -> o.particles().set(next(net.minecraft.client.ParticleStatus.values(), o.particles().get(), step));
+                    case PARTICLES -> o.particles().set(next(net.minecraft.server.level.ParticleStatus.values(), o.particles().get(), step));
                     case GRAPHICS -> o.graphicsMode().set(next(net.minecraft.client.GraphicsStatus.values(), o.graphicsMode().get(), step));
                     case RENDER_CLOUDS -> o.cloudStatus().set(next(net.minecraft.client.CloudStatus.values(), o.cloudStatus().get(), step));
                     case MAIN_HAND -> o.mainHand().set(o.mainHand().get().getOpposite());

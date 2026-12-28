@@ -33,7 +33,7 @@ public final class BlockPlace1132 {
 
     private static LevelReader reader(BlockGetter level) {
         if (level instanceof LevelReader reader) return reader;
-        return level instanceof net.minecraft.world.level.BlockAndTintGetter && net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? ClientOnly.level() : null;
+        return level instanceof net.minecraft.client.renderer.block.BlockAndTintGetter && net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? ClientOnly.level() : null;
     }
 
     /** Client classes, loaded on a client only. */

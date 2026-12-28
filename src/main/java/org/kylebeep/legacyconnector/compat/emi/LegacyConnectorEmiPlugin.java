@@ -21,7 +21,7 @@ import java.util.Set;
 import legacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.compat.nei.NeiBridge;
 import org.kylebeep.legacyconnector.compat.nei.RecipeGroupName;
@@ -246,7 +246,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
             }
             String mod = NeiBridge.modNameOf(first);
             Component title = Component.literal((mod != null ? mod : e.getKey()) + " Crafting");
-            Category group = new Category(ResourceLocation.fromNamespaceAndPath(e.getKey(), "nei_tables"), EmiStack.of(all.get(0)), title, first, all, height);
+            Category group = new Category(Identifier.fromNamespaceAndPath(e.getKey(), "nei_tables"), EmiStack.of(all.get(0)), title, first, all, height);
             for (TemplateRecipeHandler h : e.getValue()) out.put(NeiBridge.keyName(h), group);
             LOG.info("NEI -> EMI: {} table categories of {} shown as one, \"{}\"", e.getValue().size(), e.getKey(), title.getString());
         }
@@ -268,7 +268,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
                 : !recipes.isEmpty() && !recipes.get(0).outputs().isEmpty() && !recipes.get(0).outputs().get(0).stacks().isEmpty()
                 ? recipes.get(0).outputs().get(0).stacks().get(0)
                 : new ItemStack(net.minecraft.world.item.Items.CRAFTING_TABLE);
-        return new Category(ResourceLocation.fromNamespaceAndPath(shown.namespace(), path), EmiStack.of(iconStack), Component.literal(shown.title()),
+        return new Category(Identifier.fromNamespaceAndPath(shown.namespace(), path), EmiStack.of(iconStack), Component.literal(shown.title()),
                 handler, shown.catalysts(), height(handler, recipes));
     }
 
@@ -295,7 +295,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
         /** Handlers whose recipes joined this category (a mod's table group). */
         int registered;
 
-        Category(ResourceLocation id, EmiStack icon, Component title, TemplateRecipeHandler handler, List<ItemStack> catalysts, int height) {
+        Category(Identifier id, EmiStack icon, Component title, TemplateRecipeHandler handler, List<ItemStack> catalysts, int height) {
             super(id, icon);
             this.title = title;
             this.handler = handler;
@@ -350,7 +350,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
         }
 
         @Override
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return recipe.id();
         }
 
@@ -429,10 +429,10 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
             return widgets.add(new GroupSlot(ingredient(s), stacks, step, name, s.x() - 1, s.y() - NeiBridge.pageShift(recipe) - 1)).drawBack(false);
         }
 
-        private static void draw(NeiBridge.Recipe recipe, net.minecraft.client.gui.GuiGraphics graphics) {
+        private static void draw(NeiBridge.Recipe recipe, net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
             TemplateRecipeHandler h = recipe.handler();
             if (h == null) return;
-            h.cycleticks = (int) (net.minecraft.Util.getMillis() / 50L);
+            h.cycleticks = (int) (net.minecraft.util.Util.getMillis() / 50L);
             graphics.pose().pushPose();
             graphics.pose().translate(0.0F, (float) -NeiBridge.pageShift(recipe), 0.0F); // see NeiBridge.measurePageStep
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginGui(graphics);

@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Blend1201;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,9 +20,9 @@ public abstract class ShaderInstanceBlend1201Mixin implements Blend1201.Holder {
     @Unique
     private Blend1201.Mode legacyconnector$blend;
 
-    @Inject(method = "<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V",
+    @Inject(method = "<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/Identifier;Lcom/mojang/blaze3d/vertex/VertexFormat;)V",
             at = @At("RETURN"), require = 0)
-    private void legacyconnector$readBlend1201(ResourceProvider provider, ResourceLocation name, VertexFormat format, CallbackInfo ci) {
+    private void legacyconnector$readBlend1201(ResourceProvider provider, Identifier name, VertexFormat format, CallbackInfo ci) {
         legacyconnector$blend = Blend1201.read(provider, name);
     }
 

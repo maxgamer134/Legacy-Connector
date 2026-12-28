@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 
 /**
  * 1.16's {@code GlStateManager.FogState}, the fog the fixed-function pipeline drew with: read by mods that draw with their own shaders and match the

@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.advancements.critereon.EnchantedItemTrigger;
+import net.minecraft.advancements.criterion.EnchantedItemTrigger;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantedItemTrigger;

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackType;
@@ -38,7 +38,7 @@ class SoundDefinitionsTest {
         }
 
         @Override
-        public IoSupplier<InputStream> getResource(PackType type, ResourceLocation id) {
+        public IoSupplier<InputStream> getResource(PackType type, Identifier id) {
             return id.getPath().equals("sounds.json") && domains.contains(id.getNamespace()) ? () -> new ByteArrayInputStream(new byte[] {'{', '}'}) : null;
         }
 
@@ -68,7 +68,7 @@ class SoundDefinitionsTest {
             @Override
             protected List<String> prepare(ResourceManager manager, ProfilerFiller profiler) {
                 for (String domain : manager.getNamespaces()) {
-                    if (manager.getResource(ResourceLocation.fromNamespaceAndPath(domain, "sounds.json")).isPresent()) read.add(domain);
+                    if (manager.getResource(Identifier.fromNamespaceAndPath(domain, "sounds.json")).isPresent()) read.add(domain);
                 }
                 return read;
             }

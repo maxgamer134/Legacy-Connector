@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -89,7 +89,7 @@ public abstract class SpriteLoaderLegacy1201Mixin {
     @Unique
     private static final ThreadLocal<Object[]> LC$SPRITE = new ThreadLocal<>();
 
-    @WrapOperation(method = "loadAndStitch(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/ResourceLocation;ILjava/util/concurrent/Executor;Ljava/util/Collection;)Ljava/util/concurrent/CompletableFuture;",
+    @WrapOperation(method = "loadAndStitch(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/Identifier;ILjava/util/concurrent/Executor;Ljava/util/Collection;)Ljava/util/concurrent/CompletableFuture;",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/atlas/SpriteResourceLoader;create(Ljava/util/Collection;)Lnet/minecraft/client/renderer/texture/atlas/SpriteResourceLoader;"),
             require = 0)
     private SpriteResourceLoader lc$legacyLoader(Collection<MetadataSectionSerializer<?>> sections, Operation<SpriteResourceLoader> original,
@@ -117,7 +117,7 @@ public abstract class SpriteLoaderLegacy1201Mixin {
 
     /** 1.20.1 {@code loadSprite(location, resource)}: see the class comment. */
     @Nullable
-    private static SpriteContents loadSprite(ResourceLocation location, Resource resource) {
+    private static SpriteContents loadSprite(Identifier location, Resource resource) {
         AnimationMetadataSection animationmetadatasection = lc$animation(location, resource);
         if (animationmetadatasection == null) return null;
         NativeImage nativeimage = lc$image(location, resource);
@@ -142,7 +142,7 @@ public abstract class SpriteLoaderLegacy1201Mixin {
      */
     @Unique
     @Nullable
-    private static FrameSize lc$legacyFrameSize(ResourceLocation location, Resource resource, FrameSize framesize, NativeImage image) {
+    private static FrameSize lc$legacyFrameSize(Identifier location, Resource resource, FrameSize framesize, NativeImage image) {
         Object[] sprite = LC$SPRITE.get();
         if (sprite == null || !(sprite[2] instanceof LegacyAtlasPoints1192 atlas)) return framesize;
         LegacySpriteInfo1192 info;
@@ -167,15 +167,15 @@ public abstract class SpriteLoaderLegacy1201Mixin {
     @WrapOperation(method = "stitch(Ljava/util/List;ILjava/util/concurrent/Executor;)Lnet/minecraft/client/renderer/texture/SpriteLoader$Preparations;",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/SpriteLoader;getStitchedSprites(Lnet/minecraft/client/renderer/texture/Stitcher;II)Ljava/util/Map;"),
             require = 0)
-    private Map<ResourceLocation, TextureAtlasSprite> lc$loadedSprites(SpriteLoader self, Stitcher<SpriteContents> stitcher, int width, int height,
-            Operation<Map<ResourceLocation, TextureAtlasSprite>> original, @Local(argsOnly = true) int mipLevel) {
-        Map<ResourceLocation, TextureAtlasSprite> stitched = original.call(self, stitcher, width, height);
+    private Map<Identifier, TextureAtlasSprite> lc$loadedSprites(SpriteLoader self, Stitcher<SpriteContents> stitcher, int width, int height,
+            Operation<Map<Identifier, TextureAtlasSprite>> original, @Local(argsOnly = true) int mipLevel) {
+        Map<Identifier, TextureAtlasSprite> stitched = original.call(self, stitcher, width, height);
         LegacyAtlasPoints1192 atlas = lc$legacyAtlas();
         if (atlas == null) return stitched;
         List<TextureAtlasSprite> before = new ArrayList<>(stitched.values());
         List<TextureAtlasSprite> after = atlas.legacyconnector$loadedSprites(new ArrayList<>(before), stitcher, width, height, mipLevel);
         if (after == null || after.size() != before.size()) return stitched;
-        Map<ResourceLocation, TextureAtlasSprite> out = new HashMap<>(stitched);
+        Map<Identifier, TextureAtlasSprite> out = new HashMap<>(stitched);
         for (int i = 0; i < before.size(); i++) {
             TextureAtlasSprite was = before.get(i), now = after.get(i);
             if (now == null || now == was) continue;
@@ -204,7 +204,7 @@ public abstract class SpriteLoaderLegacy1201Mixin {
 
     @Unique
     @Nullable
-    private static AnimationMetadataSection lc$animation(ResourceLocation location, Resource resource) {
+    private static AnimationMetadataSection lc$animation(Identifier location, Resource resource) {
         try {
             return lc$metadata(resource).getSection(AnimationMetadataSection.SERIALIZER).orElse(AnimationMetadataSection.EMPTY);
         } catch (Exception exception) {
@@ -215,7 +215,7 @@ public abstract class SpriteLoaderLegacy1201Mixin {
 
     @Unique
     @Nullable
-    private static NativeImage lc$image(ResourceLocation location, Resource resource) {
+    private static NativeImage lc$image(Identifier location, Resource resource) {
         try (InputStream inputstream = resource.open()) {
             return NativeImage.read(inputstream);
         } catch (IOException ioexception) {
@@ -227,7 +227,7 @@ public abstract class SpriteLoaderLegacy1201Mixin {
     /** The sprite, made by the atlas load's constructor (NeoForge's custom sprite contents), as 1.21.1 makes it. */
     @Unique
     @Nullable
-    private static SpriteContents lc$create(ResourceLocation location, FrameSize framesize, NativeImage nativeimage) {
+    private static SpriteContents lc$create(Identifier location, FrameSize framesize, NativeImage nativeimage) {
         Object[] sprite = LC$SPRITE.get();
         try {
             ResourceMetadata metadata = sprite != null ? (ResourceMetadata) sprite[0] : ResourceMetadata.EMPTY;

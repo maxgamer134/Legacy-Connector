@@ -121,9 +121,9 @@ public class LootTableList {
     }
 
     /** Where the table a mod names is today. */
-    public static net.minecraft.resources.ResourceLocation mcc$game(ResourceLocation id) {
+    public static net.minecraft.resources.Identifier mcc$game(ResourceLocation id) {
         String now = "minecraft".equals(id.getNamespace()) ? RENAMED.get(id.getPath()) : null;
-        return now == null ? id.mcc$modern() : net.minecraft.resources.ResourceLocation.withDefaultNamespace(now);
+        return now == null ? id.mcc$modern() : net.minecraft.resources.Identifier.withDefaultNamespace(now);
     }
 
     public static final legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation EMPTY = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("minecraft", "empty");

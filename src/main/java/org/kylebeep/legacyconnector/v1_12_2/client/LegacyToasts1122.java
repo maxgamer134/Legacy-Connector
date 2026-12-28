@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.GuiToast;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.IToast;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
@@ -115,7 +115,7 @@ public final class LegacyToasts1122 {
     }
 
     /** Draws a mod's own stack in place of the modern one, once per frame. */
-    public static void renderInstalled(GuiToast stack, GuiGraphics graphics) {
+    public static void renderInstalled(GuiToast stack, GuiGraphicsExtractor graphics) {
         RenderContext.beginGui(graphics);
         try {
             stack.drawToast(new legacyconnector.v1_12_2.net.minecraft.client.gui.ScaledResolution(
@@ -133,7 +133,7 @@ public final class LegacyToasts1122 {
     private static boolean warnedAchievement;
 
     /** Draws 1.8.9's achievement window of the stack while a mod shows one ({@code GuiToast.displayAchievement} or its fields). */
-    public static void renderAchievementWindow(GuiGraphics graphics) {
+    public static void renderAchievementWindow(GuiGraphicsExtractor graphics) {
         GuiToast stack = GuiToast.mcc$current();
         if (stack.achievement == null || stack.notificationTime == 0L) return;
         RenderContext.beginGui(graphics);
@@ -244,7 +244,7 @@ public final class LegacyToasts1122 {
         }
 
         @Override
-        public Visibility render(GuiGraphics graphics, ToastComponent toastComponent, long timeSinceLastVisible) {
+        public Visibility render(GuiGraphicsExtractor graphics, ToastComponent toastComponent, long timeSinceLastVisible) {
             RenderContext.beginGui(graphics);
             try {
                 IToast.Visibility v = legacy.draw(gui, timeSinceLastVisible);

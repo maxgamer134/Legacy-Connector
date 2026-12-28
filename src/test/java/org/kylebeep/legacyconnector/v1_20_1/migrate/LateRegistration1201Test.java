@@ -14,7 +14,7 @@ import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import org.junit.jupiter.api.BeforeAll;
@@ -35,7 +35,7 @@ class LateRegistration1201Test {
     }
 
     private static ResourceKey<StructurePieceType> key(String name) {
-        return ResourceKey.create(Registries.STRUCTURE_PIECE, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.STRUCTURE_PIECE, Identifier.withDefaultNamespace(name));
     }
 
     private static MappedRegistry<StructurePieceType> closed() {

@@ -7,9 +7,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.Cat;
-import net.minecraft.world.entity.animal.CatVariant;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.feline.CatVariant;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -18,7 +18,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * initializer); each added number becomes a cat variant of its own, named {@code <namespace of the texture>:cat_type_<number>}, registered with the others.
  */
 public final class CatTypes1182 {
-    private static Map<Integer, ResourceLocation> textures;
+    private static Map<Integer, Identifier> textures;
     private static final Map<Integer, ResourceKey<CatVariant>> ADDED = new TreeMap<>();
 
     private CatTypes1182() {
@@ -31,9 +31,9 @@ public final class CatTypes1182 {
     }
 
     /** {@code Cat.TEXTURE_BY_TYPE}: a map mods may add to. */
-    public static synchronized Map<Integer, ResourceLocation> textures() {
+    public static synchronized Map<Integer, Identifier> textures() {
         if (textures == null) {
-            Map<Integer, ResourceLocation> map = new TreeMap<>();
+            Map<Integer, Identifier> map = new TreeMap<>();
             List<ResourceKey<CatVariant>> vanilla = vanilla();
             for (int i = 0; i < vanilla.size(); i++) {
                 CatVariant variant = BuiltInRegistries.CAT_VARIANT.get(vanilla.get(i));
@@ -54,10 +54,10 @@ public final class CatTypes1182 {
                 return;
             }
             int vanilla = vanilla().size();
-            for (Map.Entry<Integer, ResourceLocation> type : textures().entrySet()) {
+            for (Map.Entry<Integer, Identifier> type : textures().entrySet()) {
                 if (type.getKey() < vanilla) continue;
                 ResourceKey<CatVariant> key = ResourceKey.create(Registries.CAT_VARIANT,
-                        ResourceLocation.fromNamespaceAndPath(type.getValue().getNamespace(), "cat_type_" + type.getKey()));
+                        Identifier.fromNamespaceAndPath(type.getValue().getNamespace(), "cat_type_" + type.getKey()));
                 e.register(Registries.CAT_VARIANT, helper -> helper.register(key, new CatVariant(type.getValue())));
                 ADDED.put(type.getKey(), key);
             }

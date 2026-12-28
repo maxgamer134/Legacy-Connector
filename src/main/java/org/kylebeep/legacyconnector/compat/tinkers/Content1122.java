@@ -224,13 +224,13 @@ final class Content1122 {
         return new Source() {
             @Override
             public net.minecraft.world.item.ItemStack stack(String name) {
-                return BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(id, name))
+                return BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath(id, name))
                         .map(net.minecraft.world.item.ItemStack::new).orElse(net.minecraft.world.item.ItemStack.EMPTY);
             }
 
             @Override
             public BlockState state(String name) {
-                return BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(id, name))
+                return BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath(id, name))
                         .map(net.minecraft.world.level.block.Block::defaultBlockState).orElse(null);
             }
         };

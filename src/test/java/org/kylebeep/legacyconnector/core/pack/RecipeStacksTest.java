@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.RegistryOps;
@@ -67,12 +67,12 @@ class RecipeStacksTest {
     void aListWaitingForAWorldIsAskedForByName() {
         var names = new org.kylebeep.legacyconnector.core.EnchantmentLists.Names() {
             @Override
-            public net.minecraft.resources.ResourceLocation modern(int id) {
+            public net.minecraft.resources.Identifier modern(int id) {
                 return id == 32 ? Enchantments.EFFICIENCY.location() : null;
             }
 
             @Override
-            public int legacy(net.minecraft.resources.ResourceLocation id) {
+            public int legacy(net.minecraft.resources.Identifier id) {
                 return id.equals(Enchantments.EFFICIENCY.location()) ? 32 : -1;
             }
         };

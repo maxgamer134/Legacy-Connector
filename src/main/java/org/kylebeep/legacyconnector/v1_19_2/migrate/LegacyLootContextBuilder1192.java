@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -112,7 +112,7 @@ public class LegacyLootContextBuilder1192 {
         return this;
     }
 
-    public LegacyLootContextBuilder1192 withDynamicDrop(ResourceLocation id, LegacyDynamicDrop1192 drop) {
+    public LegacyLootContextBuilder1192 withDynamicDrop(Identifier id, LegacyDynamicDrop1192 drop) {
         // the context of the roll itself is not handed on in 1.21.1: one of the same parameters stands in for it
         params.withDynamicDrop(id, LegacyDynamicDrop1192.host(drop,
                 () -> create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY)));

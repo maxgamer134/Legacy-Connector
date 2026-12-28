@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
@@ -77,7 +77,7 @@ public final class ForgeChunkManager {
     /** Mod bus listener: a controller for each 1.20.1 mod id. */
     public static void registerControllers(RegisterTicketControllersEvent event, Iterable<String> modIds) {
         for (String id : modIds) {
-            TicketController c = new TicketController(ResourceLocation.fromNamespaceAndPath(id, "legacy_chunks"), (level, helper) -> {
+            TicketController c = new TicketController(Identifier.fromNamespaceAndPath(id, "legacy_chunks"), (level, helper) -> {
                 LoadingValidationCallback cb = CALLBACKS.get(id);
                 if (cb != null) cb.validateTickets(level, new TicketHelper(helper));
             });

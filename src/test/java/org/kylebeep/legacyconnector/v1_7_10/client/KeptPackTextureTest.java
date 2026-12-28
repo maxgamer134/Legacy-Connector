@@ -4,12 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** A texture read from a mod's pack stays bound to its location after the pack dropped the file (#151: suits of an add-on pack were purple in a world). */
 class KeptPackTextureTest {
-    private static final ResourceLocation SERVED = ResourceLocation.fromNamespaceAndPath("legacyconnector", "domain/keptpack/textures/suit.png");
+    private static final Identifier SERVED = Identifier.fromNamespaceAndPath("legacyconnector", "domain/keptpack/textures/suit.png");
 
     @Test
     void aLoadedTextureIsFoundAgainByANewLocation() {

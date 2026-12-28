@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.kylebeep.legacyconnector.core.flags.Flags;
 
@@ -126,7 +126,7 @@ public final class UniformCache {
 
     /** A fixed-function program that tells the cache when it is bound. */
     static final class Program extends ShaderInstance {
-        Program(ResourceProvider resources, ResourceLocation name, com.mojang.blaze3d.vertex.VertexFormat format) throws IOException {
+        Program(ResourceProvider resources, Identifier name, com.mojang.blaze3d.vertex.VertexFormat format) throws IOException {
             super(resources, name, format);
         }
 

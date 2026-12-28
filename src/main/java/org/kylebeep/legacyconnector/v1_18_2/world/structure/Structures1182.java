@@ -116,9 +116,9 @@ public final class Structures1182 {
     /** Registers 1.18.2's vanilla jigsaw features as structure types of the layer (their structures are written as data with these type ids). */
     public static void install(net.neoforged.bus.api.IEventBus layerBus) {
         layerBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.minecraft.core.registries.Registries.STRUCTURE_TYPE, helper -> {
-            helper.register(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "village_1182"), StructureFeature1182.VILLAGE);
-            helper.register(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "pillager_outpost_1182"), StructureFeature1182.PILLAGER_OUTPOST);
-            helper.register(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "bastion_remnant_1182"), StructureFeature1182.BASTION_REMNANT);
+            helper.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "village_1182"), StructureFeature1182.VILLAGE);
+            helper.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "pillager_outpost_1182"), StructureFeature1182.PILLAGER_OUTPOST);
+            helper.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "bastion_remnant_1182"), StructureFeature1182.BASTION_REMNANT);
         }));
     }
 
@@ -187,7 +187,7 @@ public final class Structures1182 {
     }
 
     /** 1.18.2 code's {@code registry.getKey(value)}: the view of a structure has the structure's id. */
-    public static net.minecraft.resources.ResourceLocation registryKey(net.minecraft.core.Registry<Object> registry, Object value) {
+    public static net.minecraft.resources.Identifier registryKey(net.minecraft.core.Registry<Object> registry, Object value) {
         return org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.registryKey(registry, value instanceof StructureView1182 view ? view.structure() : value);
     }
 

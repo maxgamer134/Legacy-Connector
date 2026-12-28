@@ -2,9 +2,9 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import org.junit.jupiter.api.Test;
 
 class AmbientOcclusionClient1201Test {

@@ -12,25 +12,25 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.junit.jupiter.api.Test;
 
 /** 1.21.1's pack methods answered from a 1.18.2 / 1.19.2 pack class's own old ones (the bridges' helpers). */
 class PackResources1192Test {
-    private static final ResourceLocation A = ResourceLocation.fromNamespaceAndPath("m", "tags/blocks/a.json");
+    private static final Identifier A = Identifier.fromNamespaceAndPath("m", "tags/blocks/a.json");
 
     /** A 1.18.2 pack: getResource opens, hasResource asks, getResources has a depth and a file name filter. */
     private static final class Pack1182 implements PackResources1192.Open, PackResources1192.Has, PackResources1192.Root, PackResources1192.Listing1182 {
-        final Map<ResourceLocation, String> files = Map.of(A, "a");
+        final Map<Identifier, String> files = Map.of(A, "a");
 
-        public InputStream getResource(PackType type, ResourceLocation id) throws FileNotFoundException {
+        public InputStream getResource(PackType type, Identifier id) throws FileNotFoundException {
             String s = files.get(id);
             if (s == null) throw new FileNotFoundException(id.toString());
             return new ByteArrayInputStream(s.getBytes(StandardCharsets.UTF_8));
         }
 
-        public boolean hasResource(PackType type, ResourceLocation id) {
+        public boolean hasResource(PackType type, Identifier id) {
             return files.containsKey(id);
         }
 
@@ -38,7 +38,7 @@ class PackResources1192Test {
             throw new FileNotFoundException(name);
         }
 
-        public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+        public Collection<Identifier> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
             return files.keySet().stream().filter(id -> id.getNamespace().equals(namespace) && id.getPath().startsWith(path) && filter.test(id.getPath())).toList();
         }
     }
@@ -49,25 +49,25 @@ class PackResources1192Test {
      */
     @Test
     void aRecipeOfA1182PackIsListedUnderThe1211Folder() {
-        ResourceLocation recipe = ResourceLocation.fromNamespaceAndPath("m", "recipes/a.json");
+        Identifier recipe = Identifier.fromNamespaceAndPath("m", "recipes/a.json");
         List<String> asked = new ArrayList<>();
         PackResources1192.Listing1182 listing = (type, namespace, path, depth, filter) -> {
             asked.add(path);
             return recipe.getPath().startsWith(path) ? List.of(recipe) : List.of();
         };
         final class P implements PackResources1192.Listing1182, PackResources1192.Open {
-            public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+            public Collection<Identifier> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
                 return listing.getResources(type, namespace, path, maxDepth, filter);
             }
 
-            public InputStream getResource(PackType type, ResourceLocation id) {
+            public InputStream getResource(PackType type, Identifier id) {
                 return new ByteArrayInputStream("{}".getBytes(StandardCharsets.UTF_8));
             }
         }
-        List<ResourceLocation> seen = new ArrayList<>();
+        List<Identifier> seen = new ArrayList<>();
         PackResources1192.list1182(new P(), PackType.SERVER_DATA, "m", "recipe", (id, s) -> seen.add(id));
         assertEquals(List.of("recipes"), asked);
-        assertEquals(List.of(ResourceLocation.fromNamespaceAndPath("m", "recipe/a.json")), seen);
+        assertEquals(List.of(Identifier.fromNamespaceAndPath("m", "recipe/a.json")), seen);
         // a neighbouring folder a prefix match finds is not handed over as part of the one asked for
         seen.clear();
         PackResources1192.list1182(new P(), PackType.SERVER_DATA, "m", "recipes_extra", (id, s) -> seen.add(id));
@@ -83,7 +83,7 @@ class PackResources1192Test {
     @Test
     void a1182PackListsAndOpensThroughItsOldMethods() throws Exception {
         Pack1182 p = new Pack1182();
-        List<ResourceLocation> seen = new ArrayList<>();
+        List<Identifier> seen = new ArrayList<>();
         List<String> read = new ArrayList<>();
         PackResources1192.list1182(p, PackType.SERVER_DATA, "m", "tags", (id, s) -> {
             seen.add(id);
@@ -94,9 +94,9 @@ class PackResources1192Test {
             }
         });
         // 1.21.1 asks for the singular folder names: the file comes back under them
-        assertEquals(List.of(ResourceLocation.fromNamespaceAndPath("m", "tags/block/a.json")), seen);
+        assertEquals(List.of(Identifier.fromNamespaceAndPath("m", "tags/block/a.json")), seen);
         assertEquals(List.of("a"), read);
-        assertNull(PackResources1192.supplier(p, PackType.SERVER_DATA, ResourceLocation.fromNamespaceAndPath("m", "none")));
+        assertNull(PackResources1192.supplier(p, PackType.SERVER_DATA, Identifier.fromNamespaceAndPath("m", "none")));
         assertEquals("a", read(PackResources1192.supplier(p, PackType.SERVER_DATA, A).get()));
         assertNull(PackResources1192.root(p, new String[] {"pack.png"}));
     }
@@ -117,12 +117,12 @@ class PackResources1192Test {
                 return path.equals("data/m/lang/a.json");
             }
 
-            public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
+            public Collection<Identifier> getResources(PackType type, String namespace, String path, Predicate<Identifier> filter) {
                 return List.of();
             }
 
-            public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
-                return List.of(ResourceLocation.fromNamespaceAndPath("m", "lang/a.json"), ResourceLocation.fromNamespaceAndPath("m", "lang/gone.json"));
+            public Collection<Identifier> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+                return List.of(Identifier.fromNamespaceAndPath("m", "lang/a.json"), Identifier.fromNamespaceAndPath("m", "lang/gone.json"));
             }
 
             public java.util.Set<String> getNamespaces(PackType type) {
@@ -131,8 +131,8 @@ class PackResources1192Test {
 
             public void close() {}
         }
-        List<ResourceLocation> seen = new ArrayList<>();
+        List<Identifier> seen = new ArrayList<>();
         PackResources1192.list1182(new P(), PackType.SERVER_DATA, "m", "lang", (id, s) -> seen.add(id));
-        assertEquals(List.of(ResourceLocation.fromNamespaceAndPath("m", "lang/a.json")), seen);
+        assertEquals(List.of(Identifier.fromNamespaceAndPath("m", "lang/a.json")), seen);
     }
 }

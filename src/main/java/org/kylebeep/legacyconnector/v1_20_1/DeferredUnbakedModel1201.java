@@ -5,11 +5,11 @@ import java.util.List;
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * A model a legacy model loader asks for by name while it reads its own model file ({@code ModelLoader.defaultModelGetter()} /
@@ -23,10 +23,10 @@ import net.minecraft.resources.ResourceLocation;
 public final class DeferredUnbakedModel1201 implements UnbakedModel {
     private static final ThreadLocal<int[]> READING = ThreadLocal.withInitial(() -> new int[1]);
 
-    private final ResourceLocation location;
+    private final Identifier location;
     private volatile UnbakedModel target;
 
-    public DeferredUnbakedModel1201(ResourceLocation location) {
+    public DeferredUnbakedModel1201(Identifier location) {
         this.location = location;
     }
 
@@ -44,7 +44,7 @@ public final class DeferredUnbakedModel1201 implements UnbakedModel {
         READING.get()[0]--;
     }
 
-    public ResourceLocation location() {
+    public Identifier location() {
         return location;
     }
 
@@ -54,12 +54,12 @@ public final class DeferredUnbakedModel1201 implements UnbakedModel {
     }
 
     @Override
-    public Collection<ResourceLocation> getDependencies() {
+    public Collection<Identifier> getDependencies() {
         return List.of(location);
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) {
+    public void resolveParents(Function<Identifier, UnbakedModel> resolver) {
         UnbakedModel model = resolver.apply(location);
         if (model == null || model == this) return;
         target = model;

@@ -60,7 +60,7 @@ public abstract class EntitySpellcasterIllager extends AbstractIllager {
     }
 
     public boolean isSpellcasting() {
-        if (mcc$illager() instanceof net.minecraft.world.entity.monster.SpellcasterIllager s) return s.isCastingSpell();
+        if (mcc$illager() instanceof net.minecraft.world.entity.monster.illager.SpellcasterIllager s) return s.isCastingSpell();
         var world = mcc$get$world(this);
         if (world != null && !world.isRemote) return spellTicks > 0;
         Byte b = dataManager.get(SPELL);
@@ -70,7 +70,7 @@ public abstract class EntitySpellcasterIllager extends AbstractIllager {
     /** Starts (or with NONE ends) casting a spell: the modern illager's spell, which clients show as particles and the pose. */
     public void setSpellType(SpellType spellType) {
         SpellType t = spellType == null ? SpellType.NONE : spellType;
-        if (mcc$illager() instanceof net.minecraft.world.entity.monster.SpellcasterIllager s) {
+        if (mcc$illager() instanceof net.minecraft.world.entity.monster.illager.SpellcasterIllager s) {
             org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.setCastingSpell(s, t.id);
         }
         dataManager.set(SPELL, (byte) t.id);

@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -44,7 +44,7 @@ class CornerNormals1710Test {
                 });
         RenderContext.beginWorld(new PoseStack(), type -> recorder, 0, OverlayTexture.NO_OVERLAY);
         try {
-            RenderContext.bindTexture(ResourceLocation.withDefaultNamespace("textures/block/stone.png"));
+            RenderContext.bindTexture(Identifier.withDefaultNamespace("textures/block/stone.png"));
             RenderContext.setLighting(true);
             before.run();
             LegacyVertices v = new LegacyVertices();

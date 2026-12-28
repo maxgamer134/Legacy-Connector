@@ -47,7 +47,7 @@ public class PacketDistributor<T> {
         net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload);
     }
 
-    private static String version(net.minecraft.resources.ResourceLocation channel) {
+    private static String version(net.minecraft.resources.Identifier channel) {
         String mod = ChannelIds.mod(channel);
         return org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.sourceVersion(mod == null ? channel.getNamespace() : mod);
     }

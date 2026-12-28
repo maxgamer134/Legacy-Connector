@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -65,9 +65,9 @@ public final class ForgeIds1201 {
                     "entity.zombie_pigman.hurt", "entity.zombified_piglin.hurt"),
             net.minecraft.core.registries.Registries.CUSTOM_STAT, Map.of("play_one_minute", "play_time"));
 
-    static final ResourceLocation STRICT_NBT = ResourceLocation.fromNamespaceAndPath("legacyconnector", "forge_nbt");
-    static final ResourceLocation PARTIAL_NBT = ResourceLocation.fromNamespaceAndPath("legacyconnector", "forge_partial_nbt");
-    static final Map<String, ResourceLocation> INGREDIENTS = Map.of(
+    static final Identifier STRICT_NBT = Identifier.fromNamespaceAndPath("legacyconnector", "forge_nbt");
+    static final Identifier PARTIAL_NBT = Identifier.fromNamespaceAndPath("legacyconnector", "forge_partial_nbt");
+    static final Map<String, Identifier> INGREDIENTS = Map.of(
             "forge:nbt", STRICT_NBT, "neoforge:nbt", STRICT_NBT, "forge:strict_nbt", STRICT_NBT, "neoforge:strict_nbt", STRICT_NBT,
             "forge:partial_nbt", PARTIAL_NBT, "neoforge:partial_nbt", PARTIAL_NBT);
 
@@ -80,20 +80,20 @@ public final class ForgeIds1201 {
         if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.INGREDIENT_TYPES)) {
             event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, STRICT_NBT, () -> STRICT_TYPE);
             event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, PARTIAL_NBT, () -> PARTIAL_TYPE);
-            for (var e : INGREDIENTS.entrySet()) alias(NeoForgeRegistries.INGREDIENT_TYPES, ResourceLocation.parse(e.getKey()), e.getValue());
+            for (var e : INGREDIENTS.entrySet()) alias(NeoForgeRegistries.INGREDIENT_TYPES, Identifier.parse(e.getKey()), e.getValue());
         } else if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.CONDITION_CODECS)) {
-            event.register(NeoForgeRegistries.Keys.CONDITION_CODECS, ResourceLocation.parse(org.kylebeep.legacyconnector.v1_20_1.migrate.ConditionsInOrder1201.ID),
+            event.register(NeoForgeRegistries.Keys.CONDITION_CODECS, Identifier.parse(org.kylebeep.legacyconnector.v1_20_1.migrate.ConditionsInOrder1201.ID),
                     () -> org.kylebeep.legacyconnector.v1_20_1.migrate.ConditionsInOrder1201.CODEC);
             if (net.neoforged.fml.ModList.get().isLoaded("fabric_resource_conditions_api_v1")) org.kylebeep.legacyconnector.fabric.v1_20_1.FabricConditions.registerInOrder();
         } else if (event.getRegistryKey().equals(net.minecraft.core.registries.Registries.ATTRIBUTE)) {
             aliasAttributes();
         } else if (event.getRegistryKey().equals(net.minecraft.core.registries.Registries.LOOT_FUNCTION_TYPE)) {
-            event.register(net.minecraft.core.registries.Registries.LOOT_FUNCTION_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "old_attributes"),
+            event.register(net.minecraft.core.registries.Registries.LOOT_FUNCTION_TYPE, Identifier.fromNamespaceAndPath("legacyconnector", "old_attributes"),
                     () -> org.kylebeep.legacyconnector.v1_20_1.migrate.OldAttributesLoot1201.TYPE);
         } else if (event.getRegistryKey().equals(net.minecraft.core.registries.Registries.LOOT_CONDITION_TYPE)) {
-            event.register(net.minecraft.core.registries.Registries.LOOT_CONDITION_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "old_place"),
+            event.register(net.minecraft.core.registries.Registries.LOOT_CONDITION_TYPE, Identifier.fromNamespaceAndPath("legacyconnector", "old_place"),
                     () -> org.kylebeep.legacyconnector.v1_18_2.migrate.OldPlace1182.TYPE);
-            for (var e : LOOT_CONDITIONS.entrySet()) alias(BuiltInRegistries.LOOT_CONDITION_TYPE, ResourceLocation.parse(e.getKey()), ResourceLocation.parse(e.getValue()));
+            for (var e : LOOT_CONDITIONS.entrySet()) alias(BuiltInRegistries.LOOT_CONDITION_TYPE, Identifier.parse(e.getKey()), Identifier.parse(e.getValue()));
         }
     }
 
@@ -101,14 +101,14 @@ public final class ForgeIds1201 {
         Map<String, String> renamed = VANILLA.get(key);
         Registry<?> registry = renamed == null ? null : BuiltInRegistries.REGISTRY.get(key.location());
         if (registry == null) return;
-        renamed.forEach((from, to) -> alias(registry, ResourceLocation.withDefaultNamespace(from), ResourceLocation.withDefaultNamespace(to)));
+        renamed.forEach((from, to) -> alias(registry, Identifier.withDefaultNamespace(from), Identifier.withDefaultNamespace(to)));
     }
 
     static void aliasAttributes() {
-        for (var e : ATTRIBUTES.entrySet()) alias(BuiltInRegistries.ATTRIBUTE, ResourceLocation.parse(e.getKey()), ResourceLocation.parse(e.getValue()));
+        for (var e : ATTRIBUTES.entrySet()) alias(BuiltInRegistries.ATTRIBUTE, Identifier.parse(e.getKey()), Identifier.parse(e.getValue()));
     }
 
-    private static void alias(Registry<?> registry, ResourceLocation from, ResourceLocation to) {
+    private static void alias(Registry<?> registry, Identifier from, Identifier to) {
         try {
             registry.addAlias(from, to);
         } catch (IllegalArgumentException e) {

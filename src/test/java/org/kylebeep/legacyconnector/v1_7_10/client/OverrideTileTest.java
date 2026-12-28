@@ -29,7 +29,7 @@ class OverrideTileTest {
         // the sheet's image is the bound texture: with the block atlas bound, as another test of the run may have left it, the answer is a sprite of the atlas
         RenderContext.beginCapture();
         try {
-            RenderContext.bindTexture(net.minecraft.resources.ResourceLocation.parse("override:sheet.png"));
+            RenderContext.bindTexture(net.minecraft.resources.Identifier.parse("override:sheet.png"));
         } finally {
             RenderContext.endCapture();
         }

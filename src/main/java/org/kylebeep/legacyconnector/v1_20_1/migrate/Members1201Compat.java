@@ -4,7 +4,7 @@ import java.util.OptionalInt;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -19,14 +19,14 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 public final class Members1201Compat {
     private Members1201Compat() {}
 
-    /** The 1.20.1 {@code lootTable} field of a minecart or boat with a chest (a {@code ResourceLocation}; 1.21.1 keeps a loot table key). */
-    public static ResourceLocation containerLootTable(ContainerEntity entity) {
+    /** The 1.20.1 {@code lootTable} field of a minecart or boat with a chest (a {@code Identifier}; 1.21.1 keeps a loot table key). */
+    public static Identifier containerLootTable(ContainerEntity entity) {
         ResourceKey<?> key = entity.getLootTable();
         return key == null ? null : key.location();
     }
 
     /** A write of that field: the key of the same id. The seed is left alone, as the field write did. */
-    public static void setContainerLootTable(ContainerEntity entity, ResourceLocation id) {
+    public static void setContainerLootTable(ContainerEntity entity, Identifier id) {
         entity.setLootTable(id == null ? null : ResourceKey.create(Registries.LOOT_TABLE, id));
     }
 
@@ -265,12 +265,12 @@ public final class Members1201Compat {
     }
 
     /** 1.20.1 {@code Mob.lootTable} read through a mod's accessor: the mob's own loot table set on it (1.21.1 keeps a resource key), null when none is. */
-    public static net.minecraft.resources.ResourceLocation mobLootTable(net.minecraft.world.entity.Mob mob) {
+    public static net.minecraft.resources.Identifier mobLootTable(net.minecraft.world.entity.Mob mob) {
         return mob.lootTable == null ? null : mob.lootTable.location();
     }
 
     /** 1.20.1 {@code Mob.lootTable} written through a mod's accessor (a loot table name; 1.21.1 keeps a resource key). */
-    public static void mobSetLootTable(net.minecraft.world.entity.Mob mob, net.minecraft.resources.ResourceLocation table) {
+    public static void mobSetLootTable(net.minecraft.world.entity.Mob mob, net.minecraft.resources.Identifier table) {
         mob.lootTable = table == null ? null : net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, table);
     }
 
@@ -287,18 +287,18 @@ public final class Members1201Compat {
      * 1.20.1 {@code BoatItem.getBoat(level, hit)} (a mod's invoker): 1.21.1 also takes the item stack and player to apply the stack's entity data and name;
      * a stack of the item itself and no player, so the boat is made as 1.20.1 made it.
      */
-    public static net.minecraft.world.entity.vehicle.Boat boatItemGetBoat(net.minecraft.world.item.BoatItem item, net.minecraft.world.level.Level level,
+    public static net.minecraft.world.entity.vehicle.boat.Boat boatItemGetBoat(net.minecraft.world.item.BoatItem item, net.minecraft.world.level.Level level,
             net.minecraft.world.phys.HitResult hit) {
         return item.getBoat(level, hit, new net.minecraft.world.item.ItemStack(item), null);
     }
 
     /** 1.20.1 {@code BlockBehaviour.drops} (the loot table id) written through a mod's accessor: 1.21.1 keeps the loot table key. */
-    public static void blockSetDrops(net.minecraft.world.level.block.state.BlockBehaviour block, net.minecraft.resources.ResourceLocation table) {
+    public static void blockSetDrops(net.minecraft.world.level.block.state.BlockBehaviour block, net.minecraft.resources.Identifier table) {
         block.drops = table == null ? null : net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, table);
     }
 
     /** 1.20.1 {@code BlockBehaviour.drops} read through a mod's accessor: the loot table key's id (null while the block has not asked for it yet, as then). */
-    public static net.minecraft.resources.ResourceLocation blockDrops(net.minecraft.world.level.block.state.BlockBehaviour block) {
+    public static net.minecraft.resources.Identifier blockDrops(net.minecraft.world.level.block.state.BlockBehaviour block) {
         return block.drops == null ? null : block.drops.location();
     }
 
@@ -348,8 +348,8 @@ public final class Members1201Compat {
             if (!(name instanceof String s)) return null;
             String[] p = s.split(":", -1);
             if (p.length != 4) return null;
-            net.minecraft.resources.ResourceLocation registry = net.minecraft.resources.ResourceLocation.tryBuild(p[0], p[1]);
-            net.minecraft.resources.ResourceLocation location = net.minecraft.resources.ResourceLocation.tryBuild(p[2], p[3]);
+            net.minecraft.resources.Identifier registry = net.minecraft.resources.Identifier.tryBuild(p[0], p[1]);
+            net.minecraft.resources.Identifier location = net.minecraft.resources.Identifier.tryBuild(p[2], p[3]);
             if (registry == null || location == null) return null;
             return net.minecraft.resources.ResourceKey.create(net.minecraft.resources.ResourceKey.createRegistryKey(registry), location);
         }

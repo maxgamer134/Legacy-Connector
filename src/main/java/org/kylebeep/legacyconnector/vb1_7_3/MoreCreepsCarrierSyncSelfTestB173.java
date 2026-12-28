@@ -50,8 +50,8 @@ public final class MoreCreepsCarrierSyncSelfTestB173 {
             player.positionRider(host);
             require(Math.abs(host.getX()-player.getX())<.000001&&Math.abs(host.getY()-expectedY)<.000001&&Math.abs(host.getZ()-player.getZ())<.000001,"actual Kid native carrier seat uses original head offset");
             require(!host.startRiding(player,true)&&packets.size()==1,"unchanged same-carrier mount sends no redundant self packet");
-            var blocked=new net.minecraft.world.entity.animal.Cow(EntityType.COW,level);blocked.setPos(origin.getX()+8,origin.getY(),origin.getZ());level.addFreshEntity(blocked);
-            var occupant=new net.minecraft.world.entity.animal.Pig(EntityType.PIG,level);occupant.setPos(blocked.position());level.addFreshEntity(occupant);require(occupant.startRiding(blocked,true),"rejected-mount control has occupied native carrier");
+            var blocked=new net.minecraft.world.entity.animal.cow.Cow(EntityType.COW,level);blocked.setPos(origin.getX()+8,origin.getY(),origin.getZ());level.addFreshEntity(blocked);
+            var occupant=new net.minecraft.world.entity.animal.pig.Pig(EntityType.PIG,level);occupant.setPos(blocked.position());level.addFreshEntity(occupant);require(occupant.startRiding(blocked,true),"rejected-mount control has occupied native carrier");
             require(!host.startRiding(blocked,false)&&host.getVehicle()==player&&packets.size()==1,"rejected replacement mount retains original carrier and sends no extra self packet");
             packets.clear();require(host.mobInteract(player,InteractionHand.MAIN_HAND).consumesAction(),"actual Kid release callback consumes main-hand interaction");EntityViewsB173.flush();
             require(host.getVehicle()==null&&player.getPassengers().isEmpty(),"actual Kid release removes reciprocal native relation");

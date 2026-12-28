@@ -32,7 +32,7 @@ class RegistryType1182Test {
         assertEquals(org.kylebeep.legacyconnector.v1_18_2.world.structure.StructureFeature1182.class,
                 org.kylebeep.legacyconnector.v1_18_2.Registry1182.typeOf(net.minecraft.core.registries.Registries.STRUCTURE_TYPE));
         assertEquals(org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182.class, org.kylebeep.legacyconnector.v1_18_2.Registry1182.typeOf(
-                net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("forge", "world_types"))));
+                net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("forge", "world_types"))));
     }
     /**
      * Forge 40's {@code ForgeRegistryEntry} was the super class of every Forge registry's entry class (and {@code RecipeSerializer} extended
@@ -54,11 +54,11 @@ class RegistryType1182Test {
     /** Forge 40 answered null for a vanilla registry it had no Forge registry for (Architectury then registers into the vanilla registry). */
     @Test
     void onlyRegistriesForge40HadAreForgeRegistries() {
-        assertEquals(false, Registries1182.hadForgeRegistry(net.minecraft.resources.ResourceLocation.withDefaultNamespace("worldgen/trunk_placer_type")));
-        assertEquals(true, Registries1182.hadForgeRegistry(net.minecraft.resources.ResourceLocation.withDefaultNamespace("worldgen/foliage_placer_type")));
-        assertEquals(true, Registries1182.hadForgeRegistry(net.minecraft.resources.ResourceLocation.withDefaultNamespace("block")));
+        assertEquals(false, Registries1182.hadForgeRegistry(net.minecraft.resources.Identifier.withDefaultNamespace("worldgen/trunk_placer_type")));
+        assertEquals(true, Registries1182.hadForgeRegistry(net.minecraft.resources.Identifier.withDefaultNamespace("worldgen/foliage_placer_type")));
+        assertEquals(true, Registries1182.hadForgeRegistry(net.minecraft.resources.Identifier.withDefaultNamespace("block")));
         // Forge 40 had ForgeRegistries.ENCHANTMENTS; 1.21.1's enchantments are data, and the manager answers the legacy registry
-        assertEquals(true, Registries1182.hadForgeRegistry(net.minecraft.resources.ResourceLocation.withDefaultNamespace("enchantment")));
-        assertEquals(true, Registries1182.hadForgeRegistry(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("somemod", "things")));
+        assertEquals(true, Registries1182.hadForgeRegistry(net.minecraft.resources.Identifier.withDefaultNamespace("enchantment")));
+        assertEquals(true, Registries1182.hadForgeRegistry(net.minecraft.resources.Identifier.fromNamespaceAndPath("somemod", "things")));
     }
 }

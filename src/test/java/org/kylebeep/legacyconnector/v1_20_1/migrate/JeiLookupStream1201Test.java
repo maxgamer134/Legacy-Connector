@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import mezz.jei.api.recipe.IRecipeLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ class JeiLookupStream1201Test {
         Object recipe = Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[] {net.minecraft.world.item.crafting.CraftingRecipe.class}, (p, m, a) -> null);
         @SuppressWarnings({"rawtypes", "unchecked"})
-        RecipeHolder<?> holder = new RecipeHolder(ResourceLocation.fromNamespaceAndPath("test", "r"),
+        RecipeHolder<?> holder = new RecipeHolder(Identifier.fromNamespaceAndPath("test", "r"),
                 (net.minecraft.world.item.crafting.Recipe) recipe);
         Object other = "a modded recipe object";
         IRecipeLookup<?> lookup = (IRecipeLookup<?>) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {IRecipeLookup.class},

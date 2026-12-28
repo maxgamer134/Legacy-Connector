@@ -45,7 +45,7 @@ public class LegacyBiome1152 extends Biome {
 
     private static BiomeSpecialEffects effects(BiomeBuilder1152.Values values, int sky) {
         return new BiomeSpecialEffects.Builder().waterColor(values.waterColor).waterFogColor(values.waterFogColor).fogColor(0xC0D8FF).skyColor(sky)
-                .ambientMoodSound(net.minecraft.world.level.biome.AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build();
+                .ambientMoodSound(net.minecraft.world.attribute.AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build();
     }
 
     /** 1.15's {@code Biome.calculateSkyColor()}. */

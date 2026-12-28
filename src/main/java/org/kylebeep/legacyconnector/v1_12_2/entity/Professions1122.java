@@ -12,10 +12,10 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import org.kylebeep.legacyconnector.core.entity.LegacyProfessions;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
@@ -36,7 +36,7 @@ public final class Professions1122 {
     public static synchronized void registered(VillagerRegistry.VillagerProfession legacy) {
         var name = legacy.getRegistryName();
         if (name == null || MODERN.containsKey(legacy)) return;
-        ResourceLocation key = name.mcc$modern();
+        Identifier key = name.mcc$modern();
         try {
             // legacy professions name no workplace
             var profession = new VillagerProfession(key.getPath(), holder -> false, holder -> false, ImmutableSet.of(), ImmutableSet.of(), null);
@@ -53,7 +53,7 @@ public final class Professions1122 {
 
     /** Villagers saved while a numbered profession had its number for a name keep their job. */
     public static void alias(String old, String now) {
-        ResourceLocation from = ResourceLocation.tryParse(old), to = ResourceLocation.tryParse(now);
+        Identifier from = Identifier.tryParse(old), to = Identifier.tryParse(now);
         if (from == null || to == null) return;
         try {
             BuiltInRegistries.VILLAGER_PROFESSION.addAlias(from, to);
@@ -62,7 +62,7 @@ public final class Professions1122 {
         }
     }
 
-    private static ResourceLocation texture(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location) {
+    private static Identifier texture(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location) {
         return location == null || location.getPath().isEmpty() ? null : location.mcc$modern();
     }
 
@@ -133,7 +133,7 @@ public final class Professions1122 {
     }
 
     private static String nameKey(VillagerRegistry.VillagerProfession legacy) {
-        ResourceLocation key = legacy.getRegistryName().mcc$modern();
+        Identifier key = legacy.getRegistryName().mcc$modern();
         return "entity.minecraft.villager." + (key.getNamespace().equals("minecraft") ? "" : key.getNamespace() + ".") + key.getPath();
     }
 
@@ -142,7 +142,7 @@ public final class Professions1122 {
         if (type != PackType.CLIENT_RESOURCES || MODERN.isEmpty()) return;
         Map<String, JsonObject> byLanguage = new TreeMap<>();
         LEGACY.values().forEach(legacy -> {
-            ResourceLocation key = legacy.getRegistryName().mcc$modern();
+            Identifier key = legacy.getRegistryName().mcc$modern();
             String modern = nameKey(legacy);
             var careers = legacy.mcc$careers();
             name(byLanguage, key, modern, careers.isEmpty() ? key.getPath() : careers.get(0).getName());
@@ -154,7 +154,7 @@ public final class Professions1122 {
         });
     }
 
-    private static void name(Map<String, JsonObject> byLanguage, ResourceLocation profession, String key, String career) {
+    private static void name(Map<String, JsonObject> byLanguage, Identifier profession, String key, String career) {
         byLanguage.computeIfAbsent("en_us.json", l -> new JsonObject()).addProperty(key, readable(career));
         translations(profession.getNamespace(), "entity.Villager." + career)
                 .forEach((file, name) -> byLanguage.computeIfAbsent(file, l -> new JsonObject()).addProperty(key, name));

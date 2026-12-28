@@ -56,7 +56,7 @@ public final class MenuFields1201 {
                 }
             }
         }
-        if (found == null) found = new RecipeHolder<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "selected_smithing"), recipe);
+        if (found == null) found = new RecipeHolder<>(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "selected_smithing"), recipe);
         SELECTED_RECIPE.set(menu, found);
     }
 

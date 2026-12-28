@@ -19,7 +19,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.WorldGenLevel;
@@ -74,10 +74,10 @@ public final class LegacyStructureRegistry {
         registered = true;
         try {
             StructureType<LegacyStructure> type = () -> LegacyStructure.CODEC;
-            LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_structure"), type);
+            LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_TYPE, Identifier.fromNamespaceAndPath("legacyconnector", "legacy_structure"), type);
             LegacyStructure.TYPE = type;
             StructurePieceType.ContextlessType piece = LegacyStructurePiece::new;
-            LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_PIECE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_piece"), piece);
+            LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_PIECE, Identifier.fromNamespaceAndPath("legacyconnector", "legacy_piece"), piece);
             LegacyStructurePiece.TYPE = piece;
         } catch (RuntimeException e) {
             LOG.warn("Could not register the legacy structure types; legacy structures keep their 1.7.10 placement: {}", e.toString());
@@ -144,9 +144,9 @@ public final class LegacyStructureRegistry {
         if (type != PackType.SERVER_DATA) return;
         List<String> ids = new ArrayList<>();
         for (LegacyStructureSource s : sources()) {
-            ResourceLocation id = s.id();
+            Identifier id = s.id();
             String ns = id.getNamespace(), path = id.getPath();
-            ResourceLocation tag = LegacyStructureNames.biomes(id);
+            Identifier tag = LegacyStructureNames.biomes(id);
 
             JsonObject structure = new JsonObject();
             structure.addProperty("type", "legacyconnector:legacy_structure");
@@ -181,12 +181,12 @@ public final class LegacyStructureRegistry {
 
             JsonObject biomes = new JsonObject();
             JsonArray values = new JsonArray();
-            List<ResourceLocation> listed = s.biomes();
+            List<Identifier> listed = s.biomes();
             // the legacy canSpawnStructureAtCoords checks the legacy biomes itself (through the same modern-to-legacy biome mapping
             // the legacy world uses): the tag only names the dimension, plus the listed biomes (legacy mod biomes may not be tagged
             // as overworld), so no start the legacy check accepts is lost. A pack can narrow the tag.
             values.add(optional("#minecraft:is_overworld"));
-            if (listed != null) for (ResourceLocation b : listed) values.add(optional(b.toString()));
+            if (listed != null) for (Identifier b : listed) values.add(optional(b.toString()));
             biomes.add("values", values);
             put(out, "data/" + ns + "/tags/worldgen/biome/" + tag.getPath() + ".json", biomes);
             LegacyStructureNames.tags(Map.of(id, id), o -> false, out);
@@ -222,7 +222,7 @@ public final class LegacyStructureRegistry {
     // ------------------------------------------------------------------ levels
 
     private static final Map<ChunkGenerator, ServerLevel> LEVELS = Collections.synchronizedMap(new IdentityHashMap<>());
-    private static final Map<ServerLevel, Set<ResourceLocation>> SETS = Collections.synchronizedMap(new IdentityHashMap<>());
+    private static final Map<ServerLevel, Set<Identifier>> SETS = Collections.synchronizedMap(new IdentityHashMap<>());
 
     private static void clearLevels() {
         LEVELS.clear();
@@ -265,12 +265,12 @@ public final class LegacyStructureRegistry {
     }
 
     /** Whether the modern structure {@code id} can generate in a level (its set is one of the level's possible sets). */
-    public static boolean generatesIn(ServerLevel level, ResourceLocation id) {
+    public static boolean generatesIn(ServerLevel level, Identifier id) {
         if (level == null || id == null) return false;
-        Set<ResourceLocation> sets = SETS.get(level);
+        Set<Identifier> sets = SETS.get(level);
         if (sets == null) {
             clearOnStop();
-            Set<ResourceLocation> found = new HashSet<>();
+            Set<Identifier> found = new HashSet<>();
             try {
                 var source = level.getChunkSource();
                 if (!legacyGenerator(source.getGenerator())) {

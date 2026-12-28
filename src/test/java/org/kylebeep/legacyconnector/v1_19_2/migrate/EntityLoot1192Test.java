@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.junit.jupiter.api.BeforeAll;
@@ -33,7 +33,7 @@ class EntityLoot1192Test {
         @Override
         protected void addTables() {
             add(EntityType.ZOMBIE, LootTable.lootTable());
-            add(ResourceLocation.fromNamespaceAndPath("examplemod", "entities/extra"), LootTable.lootTable());
+            add(Identifier.fromNamespaceAndPath("examplemod", "entities/extra"), LootTable.lootTable());
         }
     }
 
@@ -47,8 +47,8 @@ class EntityLoot1192Test {
 
     @Test
     void acceptHandsOutTheSubclassTables() {
-        List<ResourceLocation> ids = new ArrayList<>();
+        List<Identifier> ids = new ArrayList<>();
         new Viewer().accept((id, builder) -> ids.add(id));
-        assertEquals(List.of(EntityType.ZOMBIE.getDefaultLootTable().location(), ResourceLocation.fromNamespaceAndPath("examplemod", "entities/extra")), ids);
+        assertEquals(List.of(EntityType.ZOMBIE.getDefaultLootTable().location(), Identifier.fromNamespaceAndPath("examplemod", "entities/extra")), ids);
     }
 }

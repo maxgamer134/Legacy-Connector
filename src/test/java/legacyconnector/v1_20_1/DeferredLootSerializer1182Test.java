@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.google.gson.JsonObject;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -19,7 +19,7 @@ import org.kylebeep.legacyconnector.v1_18_2.loot.GlobalLootModifierSerializer118
 class DeferredLootSerializer1182Test {
     static final class Serializer extends GlobalLootModifierSerializer1182<IGlobalLootModifier> {
         @Override
-        public IGlobalLootModifier read(ResourceLocation location, JsonObject object, LootItemCondition[] conditions) {
+        public IGlobalLootModifier read(Identifier location, JsonObject object, LootItemCondition[] conditions) {
             return null;
         }
 

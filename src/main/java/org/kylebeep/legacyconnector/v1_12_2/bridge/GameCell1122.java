@@ -6,7 +6,7 @@ import java.util.List;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -28,8 +28,8 @@ public final class GameCell1122 {
         for (JsonElement e : json.isJsonArray() ? json.getAsJsonArray() : List.of(json)) {
             if (!e.isJsonObject()) continue;
             var o = e.getAsJsonObject();
-            var item = o.has("item") ? ResourceLocation.tryParse(o.get("item").getAsString()) : null;
-            var tag = o.has("tag") ? ResourceLocation.tryParse(o.get("tag").getAsString()) : null;
+            var item = o.has("item") ? Identifier.tryParse(o.get("item").getAsString()) : null;
+            var tag = o.has("tag") ? Identifier.tryParse(o.get("tag").getAsString()) : null;
             if (item != null) BuiltInRegistries.ITEM.getOptional(item).ifPresent(items::add);
             if (tag != null) tags.add(TagKey.create(Registries.ITEM, tag));
         }

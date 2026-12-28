@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.core.data.CompatComponents;
 
@@ -24,7 +24,7 @@ final class NeiRecipeIds {
         this.handlerName = handlerName;
     }
 
-    ResourceLocation next(List<NeiBridge.Slot> inputs, List<NeiBridge.Slot> outputs, List<NeiBridge.Slot> others) {
+    Identifier next(List<NeiBridge.Slot> inputs, List<NeiBridge.Slot> outputs, List<NeiBridge.Slot> others) {
         var hash = Hashing.sha256().newHasher();
         hash.putInt(handlerName.length()).putUnencodedChars(handlerName);
         for (var slots : List.of(inputs, outputs, others)) {
@@ -36,7 +36,7 @@ final class NeiRecipeIds {
         String fingerprint = hash.hash().toString();
         // A handler can emit multiple rows with identical exposed slots, or no item slots at all.
         int occurrence = occurrences.merge(fingerprint, 1, Integer::sum);
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "/nei/" + fingerprint + "/" + occurrence);
+        return Identifier.fromNamespaceAndPath("legacyconnector", "/nei/" + fingerprint + "/" + occurrence);
     }
 
     private static String slotKey(NeiBridge.Slot slot) {

@@ -46,13 +46,13 @@ public class WorldGenSpikes extends WorldGenerator {
         private final int height;
         private final boolean guarded;
         private final AxisAlignedBB topBoundingBox;
-        private final net.minecraft.world.level.levelgen.feature.SpikeFeature.EndSpike mcc$modern;
+        private final net.minecraft.world.level.levelgen.feature.EndSpikeFeature.EndSpike mcc$modern;
 
         public EndSpike(int centerXIn, int centerZIn, int radiusIn, int heightIn, boolean guardedIn) {
-            this(new net.minecraft.world.level.levelgen.feature.SpikeFeature.EndSpike(centerXIn, centerZIn, radiusIn, heightIn, guardedIn));
+            this(new net.minecraft.world.level.levelgen.feature.EndSpikeFeature.EndSpike(centerXIn, centerZIn, radiusIn, heightIn, guardedIn));
         }
 
-        private EndSpike(net.minecraft.world.level.levelgen.feature.SpikeFeature.EndSpike modern) {
+        private EndSpike(net.minecraft.world.level.levelgen.feature.EndSpikeFeature.EndSpike modern) {
             this.mcc$modern = modern;
             this.centerX = modern.getCenterX();
             this.centerZ = modern.getCenterZ();
@@ -62,11 +62,11 @@ public class WorldGenSpikes extends WorldGenerator {
             this.topBoundingBox = new AxisAlignedBB(centerX - radius, 0.0D, centerZ - radius, centerX + radius, 256.0D, centerZ + radius);
         }
 
-        public static EndSpike mcc$of(net.minecraft.world.level.levelgen.feature.SpikeFeature.EndSpike modern) {
+        public static EndSpike mcc$of(net.minecraft.world.level.levelgen.feature.EndSpikeFeature.EndSpike modern) {
             return modern == null ? null : new EndSpike(modern);
         }
 
-        public net.minecraft.world.level.levelgen.feature.SpikeFeature.EndSpike mcc$modern() {
+        public net.minecraft.world.level.levelgen.feature.EndSpikeFeature.EndSpike mcc$modern() {
             return mcc$modern;
         }
 

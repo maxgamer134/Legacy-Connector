@@ -342,7 +342,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(3042);
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glBlendFunc(768, 1); // GL_SRC_COLOR, GL_ONE
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glColor4f(0.38F, 0.19F, 0.608F, 1F);
-        long now = net.minecraft.Util.getMillis();
+        long now = net.minecraft.util.Util.getMillis();
         for (int k = 0; k < 2; k++) {
             legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glMatrixMode(5890); // GL_TEXTURE
             legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glPushMatrix();

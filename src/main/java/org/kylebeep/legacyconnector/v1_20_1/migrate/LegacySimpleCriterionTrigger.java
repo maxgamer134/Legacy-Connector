@@ -7,9 +7,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.resources.Identifier;
 
 /**
  * Stands in for {@code SimpleCriterionTrigger} (1.20.1) as the base of a mod's custom advancement trigger: the mod writes {@code createInstance(JsonObject,
@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 public abstract class LegacySimpleCriterionTrigger<T extends LegacyCriterionInstance> extends SimpleCriterionTrigger<T> {
     private Codec<T> codec;
 
-    public abstract ResourceLocation getId();
+    public abstract Identifier getId();
 
     protected abstract T createInstance(JsonObject json, ContextAwarePredicate player, LegacyDeserializationContext context);
 

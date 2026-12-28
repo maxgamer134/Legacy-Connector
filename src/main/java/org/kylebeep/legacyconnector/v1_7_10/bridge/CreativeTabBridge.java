@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -23,23 +23,23 @@ public final class CreativeTabBridge {
     private static final java.util.Map<CreativeTabs, String> OWNER = new java.util.IdentityHashMap<>();
 
     /** The modern tab id of each legacy custom tab (filled by {@link #registerTabs}; tabs that share a label get numbered ids). */
-    private static final java.util.Map<CreativeTabs, ResourceLocation> TAB_IDS = new java.util.IdentityHashMap<>();
+    private static final java.util.Map<CreativeTabs, Identifier> TAB_IDS = new java.util.IdentityHashMap<>();
 
     private CreativeTabBridge() {}
 
     /** The id of the modern creative tab of a legacy custom tab, or null for vanilla tabs and tabs not registered (yet). */
-    public static synchronized ResourceLocation modernTabId(CreativeTabs tab) {
+    public static synchronized Identifier modernTabId(CreativeTabs tab) {
         return TAB_IDS.get(tab);
     }
 
     /** Whether this modern tab id is the tab of a legacy custom tab (its contents are the legacy tab's listing). */
-    public static synchronized boolean isLegacyTab(ResourceLocation id) {
+    public static synchronized boolean isLegacyTab(Identifier id) {
         return id != null && TAB_IDS.containsValue(id);
     }
 
     /** The ids of the modern tabs created for the tabs the mod with this modern id made. */
-    public static synchronized java.util.List<ResourceLocation> modernTabIdsOf(String modernModId) {
-        java.util.List<ResourceLocation> out = new ArrayList<>();
+    public static synchronized java.util.List<Identifier> modernTabIdsOf(String modernModId) {
+        java.util.List<Identifier> out = new ArrayList<>();
         for (var e : TAB_IDS.entrySet()) if (modernModId.equals(OWNER.get(e.getKey())) && !out.contains(e.getValue())) out.add(e.getValue());
         return out;
     }
@@ -68,12 +68,12 @@ public final class CreativeTabBridge {
     private static void registerTab(CreativeTabs tab) {
         // A mod that failed to load would crash the creative screen through its tab's callbacks.
         if (org.kylebeep.legacyconnector.core.LegacyLifecycle.isFailed(OWNER.get(tab))) return;
-        ResourceLocation id = TAB_IDS.get(tab);
+        Identifier id = TAB_IDS.get(tab);
         if (id == null) {
             // every CreativeTabs instance was a tab of its own, also when two have one label (HEE's items and charms tabs)
             String path = "legacy_" + Ids.normalizePath(label(tab)).replace('/', '_').replace('.', '_');
-            id = ResourceLocation.fromNamespaceAndPath("legacyconnector", path);
-            for (int n = 2; new java.util.HashSet<>(TAB_IDS.values()).contains(id); n++) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", path + "_" + n);
+            id = Identifier.fromNamespaceAndPath("legacyconnector", path);
+            for (int n = 2; new java.util.HashSet<>(TAB_IDS.values()).contains(id); n++) id = Identifier.fromNamespaceAndPath("legacyconnector", path + "_" + n);
             TAB_IDS.put(tab, id);
         }
         if (BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) return;
@@ -268,7 +268,7 @@ public final class CreativeTabBridge {
         for (var e : groups.entrySet()) {
             String ns = e.getKey();
             List<Item> items = e.getValue();
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "unlisted_" + Ids.normalizePath(ns).replace('/', '_').replace('.', '_'));
+            Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", "unlisted_" + Ids.normalizePath(ns).replace('/', '_').replace('.', '_'));
             if (BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) continue;
             org.kylebeep.legacyconnector.core.LegacyModRecord rec = org.kylebeep.legacyconnector.core.LegacyMods.find(ns);
             String title = rec == null ? ns : rec.name();
@@ -557,7 +557,7 @@ public final class CreativeTabBridge {
             String tabId = tab.mcc$vanillaTab();
             // a vanilla tab's path, or a modern mod's tab (namespace:path) a bridged library's legacy tab stands for
             ResourceKey<CreativeModeTab> target = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
-                    tabId.indexOf(':') >= 0 ? ResourceLocation.parse(tabId) : ResourceLocation.withDefaultNamespace(tabId));
+                    tabId.indexOf(':') >= 0 ? Identifier.parse(tabId) : Identifier.withDefaultNamespace(tabId));
             if (!target.equals(key)) continue;
             List<Object> list = new ArrayList<>();
             try {

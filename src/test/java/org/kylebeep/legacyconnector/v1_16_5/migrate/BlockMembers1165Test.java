@@ -146,10 +146,10 @@ class BlockMembers1165Test {
     @Test
     void professionJobSiteType() {
         var armorer = net.minecraft.core.registries.BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(net.minecraft.world.entity.ai.village.poi.PoiTypes.ARMORER);
-        var profession = net.minecraft.world.entity.npc.VillagerProfession.ARMORER;
+        var profession = net.minecraft.world.entity.npc.villager.VillagerProfession.ARMORER;
         assertEquals(armorer, org.kylebeep.legacyconnector.v1_18_2.migrate.Villagers1182.jobPoiType(profession));
         assertEquals(armorer, org.kylebeep.legacyconnector.v1_18_2.migrate.Villagers1182.jobPoiTypeDefault(profession));
-        assertEquals(null, org.kylebeep.legacyconnector.v1_18_2.migrate.Villagers1182.jobPoiTypeDefault(net.minecraft.world.entity.npc.VillagerProfession.NONE));
+        assertEquals(null, org.kylebeep.legacyconnector.v1_18_2.migrate.Villagers1182.jobPoiTypeDefault(net.minecraft.world.entity.npc.villager.VillagerProfession.NONE));
     }
 
     /** Row 49: a mod pattern's 1.16 code names its id for the world upgrade; other codes are left to vanilla's table. */

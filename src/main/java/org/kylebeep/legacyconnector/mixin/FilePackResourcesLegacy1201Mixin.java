@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -82,7 +82,7 @@ public abstract class FilePackResourcesLegacy1201Mixin {
     }
 
     /** 1.16-1.18 {@code getResources(type, namespace, path, maxDepth, filter)}: the files below a folder, the filter on their names (1.18's code). */
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+    public Collection<Identifier> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
         ZipFile zip;
         try {
             zip = legacyconnector$openZip();
@@ -90,7 +90,7 @@ public abstract class FilePackResourcesLegacy1201Mixin {
             return Collections.emptySet();
         }
         Enumeration<? extends ZipEntry> entries = zip.entries();
-        List<ResourceLocation> out = new ArrayList<>();
+        List<Identifier> out = new ArrayList<>();
         String base = addPrefix(type.getDirectory() + "/" + namespace + "/");
         String folder = base + path + "/";
         while (entries.hasMoreElements()) {
@@ -101,7 +101,7 @@ public abstract class FilePackResourcesLegacy1201Mixin {
             String rest = name.substring(base.length());
             String[] parts = rest.split("/");
             if (parts.length >= maxDepth + 1 && filter.test(parts[parts.length - 1])) {
-                ResourceLocation id = ResourceLocation.tryBuild(namespace, rest);
+                Identifier id = Identifier.tryBuild(namespace, rest);
                 if (id != null) out.add(id);
             }
         }
@@ -109,7 +109,7 @@ public abstract class FilePackResourcesLegacy1201Mixin {
     }
 
     /** 1.19 {@code getResources(type, namespace, path, filter)}: the locations below a path, the filter on the location. */
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
+    public Collection<Identifier> getResources(PackType type, String namespace, String path, Predicate<Identifier> filter) {
         ZipFile zip;
         try {
             zip = legacyconnector$openZip();
@@ -117,7 +117,7 @@ public abstract class FilePackResourcesLegacy1201Mixin {
             return Collections.emptySet();
         }
         Enumeration<? extends ZipEntry> entries = zip.entries();
-        List<ResourceLocation> out = new ArrayList<>();
+        List<Identifier> out = new ArrayList<>();
         String base = addPrefix(type.getDirectory() + "/" + namespace + "/");
         String below = base + path + "/";
         while (entries.hasMoreElements()) {
@@ -125,7 +125,7 @@ public abstract class FilePackResourcesLegacy1201Mixin {
             if (entry.isDirectory()) continue;
             String name = entry.getName();
             if (name.endsWith(".mcmeta") || !name.startsWith(below)) continue;
-            ResourceLocation id = ResourceLocation.tryBuild(namespace, name.substring(base.length()));
+            Identifier id = Identifier.tryBuild(namespace, name.substring(base.length()));
             if (id != null && filter.test(id)) out.add(id);
         }
         return out;
@@ -141,13 +141,13 @@ public abstract class FilePackResourcesLegacy1201Mixin {
     private void legacyconnector$legacyList(PackType type, String namespace, String path, PackResources.ResourceOutput output, CallbackInfo ci) {
         if (!LegacyPackReads1201.hooked()) return;
         ci.cancel();
-        Set<ResourceLocation> found = new LinkedHashSet<>();
+        Set<Identifier> found = new LinkedHashSet<>();
         // 1.18 listed at any depth (Integer.MAX_VALUE, as its resource manager asked) and every name
         if (LegacyPackReads1201.depthListingHooked()) found.addAll(getResources(type, namespace, path, Integer.MAX_VALUE, name -> true));
         if (LegacyPackReads1201.locationListingHooked() || !LegacyPackReads1201.depthListingHooked()) {
-            found.addAll(getResources(type, namespace, path, (Predicate<ResourceLocation>) id -> true));
+            found.addAll(getResources(type, namespace, path, (Predicate<Identifier>) id -> true));
         }
-        for (ResourceLocation id : found) {
+        for (Identifier id : found) {
             String file = type.getDirectory() + "/" + id.getNamespace() + "/" + id.getPath();
             output.accept(id, () -> getResource(file));
             String meta = file + ".mcmeta";

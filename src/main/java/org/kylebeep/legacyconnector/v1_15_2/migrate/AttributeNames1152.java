@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -35,15 +35,15 @@ public final class AttributeNames1152 {
     private AttributeNames1152() {}
 
     /** The attribute's id for a name of the game or of Forge, or null for a name that is no id at all. */
-    static ResourceLocation id(String name) {
+    static Identifier id(String name) {
         String moved = MOVED.get(name);
-        return ResourceLocation.tryParse(moved != null ? moved : name.replaceAll("([a-z])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT));
+        return Identifier.tryParse(moved != null ? moved : name.replaceAll("([a-z])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT));
     }
 
     /** The attribute of that name: the game's, else the one a mod made with it (its name is its translation key now). Null when there is none. */
     public static Holder<Attribute> find(String name) {
         if (name == null) return null;
-        ResourceLocation id = id(name);
+        Identifier id = id(name);
         Holder<Attribute> known = id == null ? null : BuiltInRegistries.ATTRIBUTE.getHolder(id).orElse(null);
         if (known != null) return known;
         return BuiltInRegistries.ATTRIBUTE.holders().filter(h -> h.value().getDescriptionId().equals(name)).findFirst().orElse(null);

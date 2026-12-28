@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,8 +21,8 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201;
 
 /** Forge 1.20.1's missing-mappings step on a world's registry snapshot: the event, remaps as aliases, and the aliases saved and taken off again. */
 class MissingMappings1201Test {
-    private static final ResourceLocation OLD = ResourceLocation.parse("lcmmtest:old_stick");
-    private static final ResourceLocation GONE = ResourceLocation.parse("lcmmtest:gone");
+    private static final Identifier OLD = Identifier.parse("lcmmtest:old_stick");
+    private static final Identifier GONE = Identifier.parse("lcmmtest:gone");
 
     @BeforeAll
     static void bootstrapMinecraft() throws Exception {

@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.function.Consumer;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.neoforged.neoforge.client.model.pipeline.QuadBakingVertexConsumer;
 
 /**

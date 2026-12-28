@@ -13,7 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttribute;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_12_2.net.minecraft.potion.PotionEffect;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.BannerPattern;
-import net.minecraft.advancements.critereon.BlockPredicate;
+import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
@@ -31,7 +31,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.AdventureModePredicate;
@@ -130,7 +130,7 @@ public final class ItemTags1122 {
         @Override
         protected boolean write(ItemStack stack, Tag value) {
             CompoundTag c = (CompoundTag) value;
-            var id = ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getString("Potion")));
+            var id = Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getString("Potion")));
             Optional<Holder<net.minecraft.world.item.alchemy.Potion>> potion = !c.contains("Potion", Tag.TAG_STRING) || id == null ? Optional.empty()
                     : BuiltInRegistries.POTION.getHolder(id).map(h -> h);
             Optional<Integer> colour = c.contains("CustomPotionColor", Tag.TAG_ANY_NUMERIC) ? Optional.of(c.getInt("CustomPotionColor")) : Optional.empty();
@@ -231,7 +231,7 @@ public final class ItemTags1122 {
                 BannerPattern pattern = BannerPattern.byHash(list.getCompound(i).getString("Pattern"));
                 if (pattern == null) continue;
                 DyeColor colour = DyeColor.byId(15 - (list.getCompound(i).getInt("Color") & 15));
-                registry.getHolder(ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.withDefaultNamespace(pattern.getFileName())))
+                registry.getHolder(ResourceKey.create(Registries.BANNER_PATTERN, Identifier.withDefaultNamespace(pattern.getFileName())))
                         .ifPresent(holder -> layers.add(new BannerPatternLayers.Layer(holder, colour)));
             }
             if (layers.isEmpty() && !list.isEmpty()) return false;
@@ -341,7 +341,7 @@ public final class ItemTags1122 {
             if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("minecraft")) return null;
             int key = VanillaFlattening.nearestLegacyKey(block.defaultBlockState());
             String name = key < 0 ? null : VanillaFlattening.legacyName(key >> 4);
-            return name == null ? null : ResourceLocation.parse(name).toString();
+            return name == null ? null : Identifier.parse(name).toString();
         }
 
         private static synchronized List<Block> blocks(String name) {
@@ -353,7 +353,7 @@ public final class ItemTags1122 {
                 }
                 byName = all;
             }
-            var id = ResourceLocation.tryParse(name);
+            var id = Identifier.tryParse(name);
             return id == null ? List.of() : byName.getOrDefault(id.toString(), List.of());
         }
 
@@ -370,7 +370,7 @@ public final class ItemTags1122 {
             if (c.get("blocks") instanceof ListTag list) for (int i = 0; i < list.size(); i++) blocks.add(list.getString(i));
             else blocks.add(c.getString("blocks"));
             for (String block : blocks) {
-                var id = ResourceLocation.tryParse(block); // null: a tag
+                var id = Identifier.tryParse(block); // null: a tag
                 String name = id == null ? null : BuiltInRegistries.BLOCK.getOptional(id).map(Blocks::name).orElse(null);
                 if (name != null) out.add(name);
             }

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_19_2.migrate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -98,19 +98,19 @@ public final class Loot1192 {
         return org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.getLootData(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer());
     }
 
-    public static Set<ResourceLocation> ids(LegacyLootData data) {
+    public static Set<Identifier> ids(LegacyLootData data) {
         return new HashSet<>(data.getKeys(LootDataType.TABLE));
     }
 
     /** {@code LootTables.validate(context, id, table)}: the table checked against its parameter set, as a named element. */
-    public static void validate(net.minecraft.world.level.storage.loot.ValidationContext context, ResourceLocation id,
+    public static void validate(net.minecraft.world.level.storage.loot.ValidationContext context, Identifier id,
             net.minecraft.world.level.storage.loot.LootTable table) {
         table.validate(context.setParams(table.getParamSet()).enterElement("{" + id + "}",
                 net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id)));
     }
 
     /** 1.19.2 {@code ValidationContext.hasVisitedTable(id)} (1.20: hasVisitedElement of a loot data key; 1.21: of a registry key). */
-    public static boolean hasVisitedTable(net.minecraft.world.level.storage.loot.ValidationContext context, ResourceLocation id) {
+    public static boolean hasVisitedTable(net.minecraft.world.level.storage.loot.ValidationContext context, Identifier id) {
         return context.hasVisitedElement(lootTableKey(id));
     }
 
@@ -119,7 +119,7 @@ public final class Loot1192 {
      * none or the context resolves no references, as 1.19.2's resolver answered for an unknown id.
      */
     public static net.minecraft.world.level.storage.loot.LootTable resolveLootTable(net.minecraft.world.level.storage.loot.ValidationContext context,
-            ResourceLocation id) {
+            Identifier id) {
         if (!context.allowsReferences()) return null;
         return context.resolver().get(net.minecraft.core.registries.Registries.LOOT_TABLE, lootTableKey(id))
                 .map(net.minecraft.core.Holder::value).orElse(null);
@@ -127,24 +127,24 @@ public final class Loot1192 {
 
     /** 1.19.2 {@code ValidationContext.enterTable(name, id)}. */
     public static net.minecraft.world.level.storage.loot.ValidationContext enterTable(net.minecraft.world.level.storage.loot.ValidationContext context,
-            String name, ResourceLocation id) {
+            String name, Identifier id) {
         return context.enterElement(name, lootTableKey(id));
     }
 
     /** 1.19.2 {@code ValidationContext.hasVisitedCondition(id)}: predicates are a registry now. */
-    public static boolean hasVisitedCondition(net.minecraft.world.level.storage.loot.ValidationContext context, ResourceLocation id) {
+    public static boolean hasVisitedCondition(net.minecraft.world.level.storage.loot.ValidationContext context, Identifier id) {
         return context.hasVisitedElement(predicateKey(id));
     }
 
     /** 1.19.2 {@code ValidationContext.enterCondition(name, id)}. */
     public static net.minecraft.world.level.storage.loot.ValidationContext enterCondition(net.minecraft.world.level.storage.loot.ValidationContext context,
-            String name, ResourceLocation id) {
+            String name, Identifier id) {
         return context.enterElement(name, predicateKey(id));
     }
 
     /** 1.19.2 {@code ValidationContext.resolveCondition(id)}: null when there is none. */
     public static net.minecraft.world.level.storage.loot.predicates.LootItemCondition resolveCondition(
-            net.minecraft.world.level.storage.loot.ValidationContext context, ResourceLocation id) {
+            net.minecraft.world.level.storage.loot.ValidationContext context, Identifier id) {
         if (!context.allowsReferences()) return null;
         return context.resolver().get(net.minecraft.core.registries.Registries.PREDICATE, predicateKey(id))
                 .map(net.minecraft.core.Holder::value).orElse(null);
@@ -156,11 +156,11 @@ public final class Loot1192 {
                 ? collector.get() : com.google.common.collect.ImmutableMultimap.of();
     }
 
-    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.predicates.LootItemCondition> predicateKey(ResourceLocation id) {
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.predicates.LootItemCondition> predicateKey(Identifier id) {
         return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.PREDICATE, id);
     }
 
-    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTableKey(ResourceLocation id) {
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTableKey(Identifier id) {
         return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id);
     }
 
@@ -194,7 +194,7 @@ public final class Loot1192 {
     }
 
     /** {@code context.getLootTable(id)}: through the context's resolver, the empty table when there is none. */
-    public static net.minecraft.world.level.storage.loot.LootTable lootTable(net.minecraft.world.level.storage.loot.LootContext context, ResourceLocation id) {
+    public static net.minecraft.world.level.storage.loot.LootTable lootTable(net.minecraft.world.level.storage.loot.LootContext context, Identifier id) {
         return context.getResolver().get(net.minecraft.core.registries.Registries.LOOT_TABLE,
                         net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id))
                 .map(net.minecraft.core.Holder::value).orElse(net.minecraft.world.level.storage.loot.LootTable.EMPTY);
@@ -202,7 +202,7 @@ public final class Loot1192 {
 
     /** {@code context.getCondition(id)}: the predicate of that id through the context's resolver (1.20 made predicates registry entries), or null. */
     public static net.minecraft.world.level.storage.loot.predicates.LootItemCondition condition(net.minecraft.world.level.storage.loot.LootContext context,
-            ResourceLocation id) {
+            Identifier id) {
         return context.getResolver().get(net.minecraft.core.registries.Registries.PREDICATE,
                         net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.PREDICATE, id))
                 .map(net.minecraft.core.Holder::value).orElse(null);
@@ -219,7 +219,7 @@ public final class Loot1192 {
         net.minecraft.util.RandomSource random = context.getRandom();
         it.unimi.dsi.fastutil.objects.ObjectArrayList<Integer> slots = new it.unimi.dsi.fastutil.objects.ObjectArrayList<>();
         for (int i = 0; i < container.getContainerSize(); i++) if (container.getItem(i).isEmpty()) slots.add(i);
-        net.minecraft.Util.shuffle(slots, random);
+        net.minecraft.util.Util.shuffle(slots, random);
         spread(items, slots.size(), random);
         for (ItemStack stack : items) {
             if (slots.isEmpty()) return;
@@ -250,11 +250,11 @@ public final class Loot1192 {
             else items.add(part);
         }
         items.addAll(splittable);
-        net.minecraft.Util.shuffle(items, random);
+        net.minecraft.util.Util.shuffle(items, random);
     }
 
     /** {@code ForgeHooks.loadLootTable(gson, name, data, custom, lootTables)}: Forge 47's without the manager. */
-    public static net.minecraft.world.level.storage.loot.LootTable loadLootTable(com.google.gson.Gson gson, net.minecraft.resources.ResourceLocation name,
+    public static net.minecraft.world.level.storage.loot.LootTable loadLootTable(com.google.gson.Gson gson, net.minecraft.resources.Identifier name,
             com.google.gson.JsonElement data, boolean custom, org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootData tables) {
         return legacyconnector.v1_20_1.ForgeApiTail1201.loadLootTable(gson, name, data, custom);
     }

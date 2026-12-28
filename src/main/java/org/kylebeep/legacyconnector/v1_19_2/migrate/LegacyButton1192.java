@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
@@ -32,7 +32,7 @@ public class LegacyButton1192 extends Button {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
         if (onTooltip != LegacyButtonOnTooltip.NO_TOOLTIP && isHoveredOrFocused()) {
             onTooltip.onTooltip(this, Gui1192.pose(graphics), mouseX, mouseY);

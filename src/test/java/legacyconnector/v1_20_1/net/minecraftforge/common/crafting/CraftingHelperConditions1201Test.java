@@ -8,7 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.RecipeCompat;
 import org.junit.jupiter.api.Test;
 
@@ -27,8 +27,8 @@ class CraftingHelperConditions1201Test {
     void recipeFilesAlsoCarryForgeConditions() {
         JsonObject recipe = json("{\"type\":\"minecraft:crafting_shapeless\",\"neoforge:conditions\":[{\"type\":\"neoforge:not\",\"value\":"
                 + "{\"type\":\"neoforge:mod_loaded\",\"modid\":\"absent\"}}],\"ingredients\":[],\"result\":{\"id\":\"minecraft:stick\"}}");
-        Map<ResourceLocation, JsonElement> files = new HashMap<>();
-        files.put(ResourceLocation.withDefaultNamespace("r"), recipe);
+        Map<Identifier, JsonElement> files = new HashMap<>();
+        files.put(Identifier.withDefaultNamespace("r"), recipe);
         RecipeCompat.addLegacyResultKeys(files);
         JsonObject forge = recipe.getAsJsonArray("conditions").get(0).getAsJsonObject();
         assertEquals("forge:not", forge.get("type").getAsString());
@@ -40,8 +40,8 @@ class CraftingHelperConditions1201Test {
     @Test
     void aFileWithItsOwnConditionsKeepsThem() {
         JsonObject recipe = json("{\"conditions\":[{\"type\":\"forge:true\"}],\"neoforge:conditions\":[{\"type\":\"neoforge:false\"}]}");
-        Map<ResourceLocation, JsonElement> files = new HashMap<>();
-        files.put(ResourceLocation.withDefaultNamespace("r"), recipe);
+        Map<Identifier, JsonElement> files = new HashMap<>();
+        files.put(Identifier.withDefaultNamespace("r"), recipe);
         RecipeCompat.addLegacyResultKeys(files);
         assertEquals("forge:true", recipe.getAsJsonArray("conditions").get(0).getAsJsonObject().get("type").getAsString());
     }

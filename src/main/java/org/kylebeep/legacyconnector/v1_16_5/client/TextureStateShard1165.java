@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 
 import java.util.Optional;
 import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The super class of a 1.16 mod's own {@code RenderState.TextureState} built with 1.16's no-argument constructor (loader
@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 public class TextureStateShard1165 extends RenderStateShard.TextureStateShard {
     public TextureStateShard1165() {
         // the location is never bound: setup is overridden below (a mod's subclass binds its own texture)
-        super(ResourceLocation.withDefaultNamespace("textures/misc/white.png"), false, false);
+        super(Identifier.withDefaultNamespace("textures/misc/white.png"), false, false);
     }
 
     @Override
@@ -24,7 +24,7 @@ public class TextureStateShard1165 extends RenderStateShard.TextureStateShard {
     }
 
     @Override
-    protected Optional<ResourceLocation> cutoutTexture() {
+    protected Optional<Identifier> cutoutTexture() {
         return Optional.empty();
     }
 }

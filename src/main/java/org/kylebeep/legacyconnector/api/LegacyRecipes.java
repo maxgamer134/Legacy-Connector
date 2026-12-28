@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.api;
 
 import java.util.Collection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.api.internal.RecipeRewrites;
 
 /**
@@ -13,7 +13,7 @@ import org.kylebeep.legacyconnector.api.internal.RecipeRewrites;
  *
  * <pre>
  * // a legacy mod's sapling and another mod's sapling of the same tree are one thing in legacy recipes
- * LegacyRecipes.sameThing(ResourceLocation.parse("myaddon:same/sapling/rubber"), List.of(legacySapling, otherSapling));
+ * LegacyRecipes.sameThing(Identifier.parse("myaddon:same/sapling/rubber"), List.of(legacySapling, otherSapling));
  * // translated legacy recipes that make an item make another one instead
  * LegacyRecipes.resultAs(olderItem, newerItem);
  * </pre>
@@ -32,7 +32,7 @@ public final class LegacyRecipes {
      * groups takes the first one declared. 1.12.2 recipes whose matching is the mod's own code (shown with the group's tag) accept a group
      * member by handing the mod's code the member it takes.
      */
-    public static void sameThing(ResourceLocation tag, Collection<ResourceLocation> items) {
+    public static void sameThing(Identifier tag, Collection<Identifier> items) {
         RecipeRewrites.sameThing(tag, items);
     }
 
@@ -41,7 +41,7 @@ public final class LegacyRecipes {
      * they belong to the other item). The first declaration for an item wins. Ingredients are not changed: combine with
      * {@link #sameThing} for that. Also applies to 1.12.2 recipes whose result is made by the mod's own code.
      */
-    public static void resultAs(ResourceLocation from, ResourceLocation to) {
+    public static void resultAs(Identifier from, Identifier to) {
         RecipeRewrites.resultAs(from, to);
     }
 
@@ -52,7 +52,7 @@ public final class LegacyRecipes {
      * recipe's id on every data pack load, for the recipes of every mod (Forge 1.20.1 mods too). A recipe that shares its grid with none stays as it
      * is. Does nothing while the player has {@code recipes.sameGrid = false}. API 0.5.
      */
-    public static void vanillaFirst(java.util.function.Predicate<ResourceLocation> recipes) {
+    public static void vanillaFirst(java.util.function.Predicate<Identifier> recipes) {
         if (recipes != null) org.kylebeep.legacyconnector.core.recipe.SameGridRecipes.putLast(recipes);
     }
 

@@ -121,7 +121,7 @@ public final class Compat1201 {
     }
 
     /** 1.20.1's {@code ServerPlayer.awardRecipesByKey(ResourceLocation[])} (unlocks recipes by id) takes a list in 1.21.1. */
-    public static void awardRecipesByKey(net.minecraft.server.level.ServerPlayer player, net.minecraft.resources.ResourceLocation[] ids) {
+    public static void awardRecipesByKey(net.minecraft.server.level.ServerPlayer player, net.minecraft.resources.Identifier[] ids) {
         player.awardRecipesByKey(java.util.List.of(ids));
     }
 

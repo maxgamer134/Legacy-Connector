@@ -39,7 +39,7 @@ class FoodMeat1201Test {
         }
         assertTrue(FoodMeat1201.isMeat(Foods.COOKED_RABBIT));
         assertNull(MiscCompat.getFoodProperties(Items.STONE));
-        Map<net.minecraft.resources.ResourceLocation, List<net.minecraft.tags.TagLoader.EntryWithSource>> tags = new java.util.HashMap<>();
+        Map<net.minecraft.resources.Identifier, List<net.minecraft.tags.TagLoader.EntryWithSource>> tags = new java.util.HashMap<>();
         FoodMeat1201.addToTag(tags);
         assertTrue(tags.isEmpty()); // the game's own meat is in the tag already
     }
@@ -102,7 +102,7 @@ class FoodMeat1201Test {
                 .set(net.minecraft.core.component.DataComponents.FOOD, FoodMeat1201.mark(before)).build());
         try {
             var meat = net.minecraft.tags.ItemTags.MEAT.location();
-            Map<net.minecraft.resources.ResourceLocation, List<net.minecraft.tags.TagLoader.EntryWithSource>> tags = new java.util.HashMap<>();
+            Map<net.minecraft.resources.Identifier, List<net.minecraft.tags.TagLoader.EntryWithSource>> tags = new java.util.HashMap<>();
             FoodMeat1201.addToTag(tags);
             assertEquals(org.kylebeep.legacyconnector.v1_18_2.migrate.TagBuilder1182.newList().getClass(), tags.get(meat).getClass());
             assertEquals(1, tags.get(meat).size());

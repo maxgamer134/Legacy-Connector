@@ -5,7 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 
@@ -32,7 +32,7 @@ public final class MapDecorations1201 {
     private MapDecorations1201() {}
 
     /** Own type id -> [class, legacy type]. */
-    private static final Map<ResourceLocation, Object[]> OWN = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Object[]> OWN = new ConcurrentHashMap<>();
     /** Class -> legacy type ordinal -> key of its own type. */
     private static final Map<Class<?>, ResourceKey<MapDecorationType>[]> KEYS = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Constructor<?>> MAKERS = new ConcurrentHashMap<>();
@@ -41,11 +41,11 @@ public final class MapDecorations1201 {
 
     /** Extension constants (added by a mod's enum-extension mixin) to the key of the type registered for them. */
     private static final Map<LegacyMapDecorationType, ResourceKey<MapDecorationType>> EXTENSION_KEYS = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, LegacyMapDecorationType> EXTENSIONS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, LegacyMapDecorationType> EXTENSIONS = new ConcurrentHashMap<>();
 
     /** The id of the type of an extension constant: {@code legacyconnector:extension/<constant name>}. */
-    static ResourceLocation extensionId(LegacyMapDecorationType t) {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "extension/" + t.name().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
+    static Identifier extensionId(LegacyMapDecorationType t) {
+        return Identifier.fromNamespaceAndPath("legacyconnector", "extension/" + t.name().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
     }
 
     /** The registered holder of an extension constant's type, or null before the registration pass (or when the registry was already closed). */
@@ -56,11 +56,11 @@ public final class MapDecorations1201 {
     }
 
     /** The extension constant a type was registered for (the client's renderer registration), or null. */
-    static LegacyMapDecorationType extensionOf(ResourceLocation id) {
+    static LegacyMapDecorationType extensionOf(Identifier id) {
         return EXTENSIONS.get(id);
     }
 
-    static Map<ResourceLocation, LegacyMapDecorationType> extensions() {
+    static Map<Identifier, LegacyMapDecorationType> extensions() {
         return EXTENSIONS;
     }
 
@@ -69,7 +69,7 @@ public final class MapDecorations1201 {
         if (!e.getRegistryKey().equals(Registries.MAP_DECORATION_TYPE)) return;
         // the constants a mod added to the enum: loading the class runs the mod's mixin that grows it; each gets a type of its own
         for (LegacyMapDecorationType t : LegacyMapDecorationType.extensions()) {
-            ResourceLocation id = extensionId(t);
+            Identifier id = extensionId(t);
             e.register(Registries.MAP_DECORATION_TYPE, helper -> helper.register(id, t.extensionType(id)));
             EXTENSION_KEYS.put(t, ResourceKey.create(Registries.MAP_DECORATION_TYPE, id));
             EXTENSIONS.put(id, t);
@@ -86,7 +86,7 @@ public final class MapDecorations1201 {
                     } catch (IllegalStateException ex) {
                         continue;
                     }
-                    ResourceLocation id = idOf(c, t);
+                    Identifier id = idOf(c, t);
                     // a type of its own: the asset id differs, so it never equals the vanilla record (renderers are keyed by value); the renderer draws
                     // the vanilla icon when the mod does not draw
                     helper.register(id, new MapDecorationType(id, vanilla.showOnItemFrame(), vanilla.mapColor(), vanilla.explorationMapElement(), vanilla.trackCount()));
@@ -109,9 +109,9 @@ public final class MapDecorations1201 {
         return null;
     }
 
-    static ResourceLocation idOf(Class<?> c, LegacyMapDecorationType t) {
+    static Identifier idOf(Class<?> c, LegacyMapDecorationType t) {
         String path = "decoration/" + c.getName().toLowerCase(Locale.ROOT).replace('$', '_').replace('.', '/') + "/" + t.name().toLowerCase(Locale.ROOT);
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", path.replaceAll("[^a-z0-9/._-]", "_"));
+        return Identifier.fromNamespaceAndPath("legacyconnector", path.replaceAll("[^a-z0-9/._-]", "_"));
     }
 
     private static List<String> listed() {
@@ -129,7 +129,7 @@ public final class MapDecorations1201 {
     }
 
     /** The registered types: id -> [class, legacy type]. */
-    static Map<ResourceLocation, Object[]> registered() {
+    static Map<Identifier, Object[]> registered() {
         return OWN;
     }
 

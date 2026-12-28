@@ -2,7 +2,7 @@ package legacyconnector.v1_7_10.net.minecraft.client.multiplayer;
 
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 
 /** The local player's game mode and container clicks ({@code Minecraft.playerController}). */
 public class PlayerControllerMP {
@@ -48,7 +48,7 @@ public class PlayerControllerMP {
         if (m == null || modern == null) return null;
         if (org.kylebeep.legacyconnector.v1_7_10.client.HostSlotClicks.ownedByHost(windowId, slot, mode)) return null;
         if (org.kylebeep.legacyconnector.v1_7_10.client.HostSlotClicks.heldByHost(windowId, slot, button, mode)) return null;
-        ClickType type = mode >= 0 && mode < ClickType.values().length ? ClickType.values()[mode] : ClickType.PICKUP;
+        ContainerInput type = mode >= 0 && mode < ContainerInput.values().length ? ContainerInput.values()[mode] : ContainerInput.PICKUP;
         m.handleInventoryMouseClick(windowId, slot, button, type, modern);
         return null;
     }

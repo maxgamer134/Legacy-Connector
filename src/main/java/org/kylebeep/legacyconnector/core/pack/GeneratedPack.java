@@ -13,7 +13,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
@@ -64,7 +64,7 @@ public final class GeneratedPack implements PackResources {
     }
 
     /** Whether the generated resource pack holds this blockstate file, so that an old mod's file of the same name must not be read. */
-    static boolean hasBlockstate(ResourceLocation file) {
+    static boolean hasBlockstate(Identifier file) {
         return blockstates.contains(file.toString());
     }
 
@@ -126,11 +126,11 @@ public final class GeneratedPack implements PackResources {
     /** A contributor's class, or for a lambda the class that declared it (its name up to "$$Lambda"). */
     /** Sprites of one atlas definition ({@code minecraft:blocks} for {@code assets/minecraft/atlases/blocks.json}), asked when the atlas loads. */
     public interface LateAtlasSprites {
-        java.util.Collection<ResourceLocation> sprites(ResourceLocation definition);
+        java.util.Collection<Identifier> sprites(Identifier definition);
     }
 
     private static final List<LateAtlasSprites> LATE_ATLAS_SPRITES = new CopyOnWriteArrayList<>();
-    private static final Set<ResourceLocation> LATE_ATLAS_DEFINITIONS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> LATE_ATLAS_DEFINITIONS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
      * Sprites that are only known after the pack was built but before the atlases read their definitions, for the atlas definitions named: the
@@ -138,7 +138,7 @@ public final class GeneratedPack implements PackResources {
      * and only then runs the reload listeners, and some of them (e.g. NeoForge's geometry loader event at the start of the model reload, which
      * carries legacy {@code ModelRegistryEvent}s) still name sprites before the atlases are scheduled.
      */
-    public static void addLateAtlasSprites(java.util.Collection<ResourceLocation> definitions, LateAtlasSprites provider) {
+    public static void addLateAtlasSprites(java.util.Collection<Identifier> definitions, LateAtlasSprites provider) {
         LATE_ATLAS_DEFINITIONS.addAll(definitions);
         LATE_ATLAS_SPRITES.add(provider);
     }
@@ -164,7 +164,7 @@ public final class GeneratedPack implements PackResources {
      * post legacy stitch events that wait for the mods' client setup. Never cached ({@link PackSpill}): each read is asked again, so the atlas
      * read after such an early one still gets the full set, and a later reload gets the sprites added since.
      */
-    private record LateAtlasDefinition(String path, ResourceLocation definition, Supplier<byte[]> existing) implements PackSpill.Uncached {
+    private record LateAtlasDefinition(String path, Identifier definition, Supplier<byte[]> existing) implements PackSpill.Uncached {
         @Override
         public byte[] get() {
             if (ATLAS_LOADER_READ.get() == null) {
@@ -177,13 +177,13 @@ public final class GeneratedPack implements PackResources {
 
     private static void addLateAtlasSprites(Map<String, Supplier<byte[]>> out) {
         if (LATE_ATLAS_SPRITES.isEmpty()) return;
-        for (ResourceLocation definition : LATE_ATLAS_DEFINITIONS) {
+        for (Identifier definition : LATE_ATLAS_DEFINITIONS) {
             String path = "assets/" + definition.getNamespace() + "/atlases/" + definition.getPath() + ".json";
             out.put(path, new LateAtlasDefinition(path, definition, out.get(path)));
         }
     }
 
-    private static byte[] lateAtlasDefinition(String path, ResourceLocation definition, Supplier<byte[]> existing) {
+    private static byte[] lateAtlasDefinition(String path, Identifier definition, Supplier<byte[]> existing) {
         com.google.gson.JsonObject atlas;
         try {
             atlas = existing == null ? new com.google.gson.JsonObject()
@@ -198,7 +198,7 @@ public final class GeneratedPack implements PackResources {
             if (source.isJsonObject() && source.getAsJsonObject().has("resource")) seen.add(source.getAsJsonObject().get("resource").getAsString());
         }
         for (LateAtlasSprites provider : LATE_ATLAS_SPRITES) {
-            java.util.Collection<ResourceLocation> sprites;
+            java.util.Collection<Identifier> sprites;
             try {
                 sprites = provider.sprites(definition);
             } catch (RuntimeException | LinkageError e) {
@@ -206,7 +206,7 @@ public final class GeneratedPack implements PackResources {
                 continue;
             }
             if (sprites == null) continue;
-            for (ResourceLocation sprite : sprites) {
+            for (Identifier sprite : sprites) {
                 if (!seen.add(sprite.toString())) continue;
                 com.google.gson.JsonObject single = new com.google.gson.JsonObject();
                 single.addProperty("type", "single");
@@ -381,7 +381,7 @@ public final class GeneratedPack implements PackResources {
     }
 
     @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
+    public IoSupplier<InputStream> getResource(PackType packType, Identifier location) {
         if (packType != type) return null;
         Supplier<byte[]> data = files.get(packType.getDirectory() + "/" + location.getNamespace() + "/" + location.getPath());
         return data == null ? null : stream(data);
@@ -394,7 +394,7 @@ public final class GeneratedPack implements PackResources {
         String root = packType.getDirectory() + "/" + namespace + "/";
         for (var e : files.tailMap(prefix, true).entrySet()) {
             if (!e.getKey().startsWith(prefix)) break;
-            ResourceLocation rl = ResourceLocation.tryBuild(namespace, e.getKey().substring(root.length()));
+            Identifier rl = Identifier.tryBuild(namespace, e.getKey().substring(root.length()));
             if (rl != null) output.accept(rl, stream(e.getValue()));
         }
     }

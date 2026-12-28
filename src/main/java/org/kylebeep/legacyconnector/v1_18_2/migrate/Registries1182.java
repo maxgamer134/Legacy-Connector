@@ -82,7 +82,7 @@ public final class Registries1182 {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     static DeferredRegister provisional(Class<?> type, String modid) {
-        DeferredRegister register = DeferredRegister.create(ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        DeferredRegister register = DeferredRegister.create(ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath(
                 "legacyconnector", "unnamed/" + modid + "/" + type.getName().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"))), modid);
         UNNAMED.put(register, type);
         return register;
@@ -95,7 +95,7 @@ public final class Registries1182 {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static Supplier makeRegistry(DeferredRegister register, String name, Supplier builder) {
-        ResourceKey key = ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(register.getNamespace(), name));
+        ResourceKey key = ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath(register.getNamespace(), name));
         Class<?> type = UNNAMED.remove(register);
         if (!register.getRegistryKey().equals(key)) rename(register, key);
         if (type != null) {
@@ -159,7 +159,7 @@ public final class Registries1182 {
 
     /** The provisional registry key of holders waiting for the registry of {@code type}. */
     static ResourceKey<? extends Registry<?>> waitingKey(Class<?> type) {
-        return ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector",
+        return ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector",
                 "unnamed/" + type.getName().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_")));
     }
 
@@ -168,7 +168,7 @@ public final class Registries1182 {
      * no registry for that class is known yet (a mod's own registry named later), the holder waits for it ({@link #WAITING}); it binds once named.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static net.neoforged.neoforge.registries.DeferredHolder holder(net.minecraft.resources.ResourceLocation name, Class<?> type, String modid) {
+    public static net.neoforged.neoforge.registries.DeferredHolder holder(net.minecraft.resources.Identifier name, Class<?> type, String modid) {
         ResourceKey key = keyOf(type);
         if (key == null) key = built(type);
         if (key != null) return net.neoforged.neoforge.registries.DeferredHolder.create(key, name);
@@ -226,7 +226,7 @@ public final class Registries1182 {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry managerRegistryByName(
-            legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryManager manager, net.minecraft.resources.ResourceLocation name) {
+            legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryManager manager, net.minecraft.resources.Identifier name) {
         // the types whose registry had a default only until Forge 40: the handle ForgeRegistries.POI_TYPES answers these jars
         if (net.minecraft.core.registries.Registries.POINT_OF_INTEREST_TYPE.location().equals(name)) {
             return (legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry) PoiTypes1182.forgeRegistry();
@@ -241,7 +241,7 @@ public final class Registries1182 {
     }
 
     /** Whether Forge 40 had a Forge registry under {@code name}: a {@code minecraft} registry only when its 1.18.2 event was typed; a mod's own always. */
-    static boolean hadForgeRegistry(net.minecraft.resources.ResourceLocation name) {
+    static boolean hadForgeRegistry(net.minecraft.resources.Identifier name) {
         if (name == null) return false;
         if (!name.getNamespace().equals("minecraft")) return true;
         // enchantments: a Forge registry in 1.18.2, data-driven in 1.21.1; RegistryManager answers the legacy registry ForgeRegistries.ENCHANTMENTS reads
@@ -282,7 +282,7 @@ public final class Registries1182 {
             try {
                 for (String line : java.nio.file.Files.readAllLines(p)) {
                     String[] f = line.split("\t");
-                    if (f.length == 2) out.putIfAbsent(f[0], ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.parse(f[1])));
+                    if (f.length == 2) out.putIfAbsent(f[0], ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.parse(f[1])));
                 }
             } catch (java.io.IOException | RuntimeException e) {
                 // a damaged table only loses its answers

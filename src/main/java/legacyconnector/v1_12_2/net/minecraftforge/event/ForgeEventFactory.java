@@ -228,14 +228,14 @@ public class ForgeEventFactory {
         var modern = entityItem.mcc$modern();
         if (modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122 || !(modern instanceof net.minecraft.world.entity.item.ItemEntity)) {
             // a mod's own item entity: the modern event passes hosts over (Pickups1122.ask), so the legacy listeners are asked here, after the modern ones
-            var asked = modern instanceof net.minecraft.world.entity.item.ItemEntity own ? EventHooks.fireItemPickupPre(own, p).canPickup() : net.neoforged.neoforge.common.util.TriState.DEFAULT;
+            var asked = modern instanceof net.minecraft.world.entity.item.ItemEntity own ? EventHooks.fireItemPickupPre(own, p).canPickup() : net.minecraft.util.TriState.DEFAULT;
             if (asked.isFalse()) return -1;
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.EntityItemPickupEvent(player, entityItem);
             if (legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)) return -1;
             return asked.isTrue() || event.getResult() == legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW ? 1 : 0;
         }
         var result = EventHooks.fireItemPickupPre((net.minecraft.world.entity.item.ItemEntity) modern, p).canPickup();
-        return result == net.neoforged.neoforge.common.util.TriState.FALSE ? -1 : result == net.neoforged.neoforge.common.util.TriState.TRUE ? 1 : 0;
+        return result == net.minecraft.util.TriState.FALSE ? -1 : result == net.minecraft.util.TriState.TRUE ? 1 : 0;
     }
 
     /** The extra ticks a mod gives an expiring item entity (a negative number lets it despawn). */
@@ -396,7 +396,7 @@ public class ForgeEventFactory {
             return legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DEFAULT;
         }
         var event = new net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck(mob, accessor,
-                spawner ? net.minecraft.world.entity.MobSpawnType.SPAWNER : net.minecraft.world.entity.MobSpawnType.NATURAL, null);
+                spawner ? net.minecraft.world.entity.EntitySpawnReason.SPAWNER : net.minecraft.world.entity.EntitySpawnReason.NATURAL, null);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
         return switch (event.getResult()) {
             case SUCCEED -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
@@ -436,7 +436,7 @@ public class ForgeEventFactory {
             var mob = mcc$mob(entity);
             var level = world == null ? null : world.mcc$level();
             return mob == null || !(level instanceof net.minecraft.world.level.ServerLevelAccessor a)
-                    || mob.checkSpawnRules(a, net.minecraft.world.entity.MobSpawnType.SPAWNER) && mob.checkSpawnObstruction(a);
+                    || mob.checkSpawnRules(a, net.minecraft.world.entity.EntitySpawnReason.SPAWNER) && mob.checkSpawnObstruction(a);
         }
         return result == legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
     }
@@ -450,7 +450,7 @@ public class ForgeEventFactory {
         var level = world == null ? null : world.mcc$level();
         if (mob == null || !(level instanceof net.minecraft.world.level.ServerLevelAccessor accessor)) return false;
         var event = new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(mob, accessor, x, y, z,
-                mcc$difficulty(accessor, mob.blockPosition()), net.minecraft.world.entity.MobSpawnType.NATURAL, null, null);
+                mcc$difficulty(accessor, mob.blockPosition()), net.minecraft.world.entity.EntitySpawnReason.NATURAL, null, null);
         return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).isCanceled();
     }
 
@@ -574,7 +574,7 @@ public class ForgeEventFactory {
         if (mob == null || !(level instanceof net.minecraft.world.level.ServerLevelAccessor accessor)) return false;
         var event = new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(mob, accessor, x, y, z,
                 mcc$difficulty(accessor, mob.blockPosition()),
-                spawner != null ? net.minecraft.world.entity.MobSpawnType.SPAWNER : net.minecraft.world.entity.MobSpawnType.NATURAL, null, null);
+                spawner != null ? net.minecraft.world.entity.EntitySpawnReason.SPAWNER : net.minecraft.world.entity.EntitySpawnReason.NATURAL, null, null);
         return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).isCanceled();
     }
 

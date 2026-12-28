@@ -4,13 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.Test;
 
 /** Where 1.14 and 1.15 put a traveller between dimensions ({@code Entity.changeDimension}, {@code ServerPlayer.changeDimension} of Forge 28 and 31). */
 class Travel1152Test {
-    private static final ResourceKey<Level> MOD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("example", "mining"));
+    private static final ResourceKey<Level> MOD = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("example", "mining"));
 
     @Test
     void everyPairIsScaledButTheEndsOwn() {

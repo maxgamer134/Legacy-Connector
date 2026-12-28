@@ -12,7 +12,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -93,7 +93,7 @@ public final class LegacyRecipes1122 {
 
     /**
      * The registry by name: a crafting grid asks every delegating recipe, so a scan of the registry per question is too slow. Kept as text: 1.12
-     * names may hold characters a 1.21 ResourceLocation rejects (a track mod's {@code mod:spike#1$1}).
+     * names may hold characters a 1.21 Identifier rejects (a track mod's {@code mod:spike#1$1}).
      */
     private static final java.util.Map<String, IRecipe> BY_NAME = new java.util.concurrent.ConcurrentHashMap<>();
 

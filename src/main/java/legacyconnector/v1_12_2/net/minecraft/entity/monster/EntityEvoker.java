@@ -41,8 +41,8 @@ public class EntityEvoker extends EntitySpellcasterIllager {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.Evoker mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.Evoker m ? m : null;
+    protected net.minecraft.world.entity.monster.illager.Evoker mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.illager.Evoker m ? m : null;
     }
 
     @Override

@@ -25,8 +25,8 @@ public class EntityMule extends AbstractChestHorse {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.horse.Mule mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.horse.Mule m ? m : null;
+    protected net.minecraft.world.entity.animal.equine.Mule mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.equine.Mule m ? m : null;
     }
 
     @Override

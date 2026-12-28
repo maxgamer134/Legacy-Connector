@@ -7,7 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.BaseAttributeM
 import legacyconnector.v1_7_10.net.minecraft.potion.Potion;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffects;
@@ -101,13 +101,13 @@ public final class PotionBridge {
         Potion potion = p.potion();
         var kind = org.kylebeep.legacyconnector.core.NameMappings.Kind.EFFECT;
         // <mod>:legacy_potion_<id>, the id earlier versions used: the alias of every other id, so saved effects keep resolving
-        ResourceLocation numbered = ResourceLocation.fromNamespaceAndPath(p.namespace(), "legacy_potion_" + potion.id);
-        ResourceLocation id;
+        Identifier numbered = Identifier.fromNamespaceAndPath(p.namespace(), "legacy_potion_" + potion.id);
+        Identifier id;
         if (org.kylebeep.legacyconnector.core.NameMappings.name(kind, p.legacyModId(), p.namespace(), potion.id) != null) {
             // a mapping list names it (effects.names)
             id = org.kylebeep.legacyconnector.core.NameMappings.mapped(kind, numbered, p.legacyModId(), potion.id);
         } else {
-            ResourceLocation readable = readableId(p.namespace(), potion);
+            Identifier readable = readableId(p.namespace(), potion);
             id = readable != null && !BuiltInRegistries.MOB_EFFECT.containsKey(readable) ? readable : numbered;
             org.kylebeep.legacyconnector.core.NameMappings.record(kind, p.namespace(), potion.id, id, id == numbered ? "derived" : "name");
         }
@@ -124,14 +124,14 @@ public final class PotionBridge {
      * The id a mod potion's own name gives it: the 1.8-style name's path, else its name key without {@code potion.}, in snake case
      * ({@code potion.warpWard} -> {@code <mod>:warp_ward}); null when it has none or it is a vanilla key ({@code potion.saturation}).
      */
-    static ResourceLocation readableId(String namespace, Potion potion) {
+    static Identifier readableId(String namespace, Potion potion) {
         var named = potion.mcc$getResourceName();
         String raw = named != null ? named.getResourcePath() : potion.getName();
         if (raw == null || raw.isBlank()) return null;
         if (named == null && VANILLA_KEYS.contains(raw)) return null;
         String path = org.kylebeep.legacyconnector.core.NameMappings.readablePath(raw, "potion.");
         if (path != null && path.startsWith("legacy_potion_")) path = null;
-        return path == null ? null : ResourceLocation.fromNamespaceAndPath(namespace, path);
+        return path == null ? null : Identifier.fromNamespaceAndPath(namespace, path);
     }
 
     /** The 1.7.10 vanilla potions' name keys: a mod potion reusing one is named by number (its own effect is not the vanilla one). */
@@ -206,7 +206,7 @@ public final class PotionBridge {
             case 2 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
             default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
         };
-        ResourceLocation key = ResourceLocation.fromNamespaceAndPath("legacyconnector", "potion_" + potion.id + "_" + modifier.getID());
+        Identifier key = Identifier.fromNamespaceAndPath("legacyconnector", "potion_" + potion.id + "_" + modifier.getID());
         try {
             effect.value().addAttributeModifier(target, key, modifier.getAmount(), op);
         } catch (RuntimeException e) {

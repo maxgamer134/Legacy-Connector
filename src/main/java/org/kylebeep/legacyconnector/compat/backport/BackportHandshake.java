@@ -15,7 +15,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.ConfigurationTask;
 import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
@@ -33,7 +33,7 @@ public final class BackportHandshake {
 
     /** The server's value per back-port mod it runs, as the config file writes it. */
     public record Values(Map<String, String> mods) implements CustomPacketPayload {
-        public static final Type<Values> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "backport_copies"));
+        public static final Type<Values> TYPE = new Type<>(Identifier.fromNamespaceAndPath("legacyconnector", "backport_copies"));
         public static final StreamCodec<FriendlyByteBuf, Values> CODEC = ByteBufCodecs.<FriendlyByteBuf, String, String, Map<String, String>>map(LinkedHashMap::new,
                 ByteBufCodecs.stringUtf8(64), ByteBufCodecs.stringUtf8(8192), 64).map(Values::new, Values::mods);
 
@@ -45,7 +45,7 @@ public final class BackportHandshake {
 
     /** The client runs with the same values. */
     public record Same() implements CustomPacketPayload {
-        public static final Type<Same> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "backport_copies_same"));
+        public static final Type<Same> TYPE = new Type<>(Identifier.fromNamespaceAndPath("legacyconnector", "backport_copies_same"));
         public static final StreamCodec<FriendlyByteBuf, Same> CODEC = StreamCodec.unit(new Same());
 
         @Override

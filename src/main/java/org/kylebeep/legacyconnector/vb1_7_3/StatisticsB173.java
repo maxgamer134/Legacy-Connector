@@ -51,7 +51,7 @@ public final class StatisticsB173 {
         if(!"minecraft".equals(stat.mcc$namespace)||legacyconnector.vb1_7_3.net.minecraft.stat.Stats.getStatById(stat.id)!=stat)return null;
         String path=switch(stat.id){case 1004->"leave_game";case 1100->"play_time";case 2000->"walk_one_cm";case 2001->"swim_one_cm";case 2002->"fall_one_cm";case 2003->"climb_one_cm";case 2004->"fly_one_cm";case 2005->"walk_under_water_one_cm";case 2006->"minecart_one_cm";case 2007->"boat_one_cm";case 2008->"pig_one_cm";case 2010->"jump";case 2011->"drop";case 2020->"damage_dealt";case 2021->"damage_taken";case 2022->"deaths";case 2023->"mob_kills";case 2024->"player_kills";case 2025->"fish_caught";default->null;};
         if(path==null)return null;
-        var id=net.minecraft.resources.ResourceLocation.withDefaultNamespace(path);
+        var id=net.minecraft.resources.Identifier.withDefaultNamespace(path);
         var registered=net.minecraft.core.registries.BuiltInRegistries.CUSTOM_STAT.get(id); // a stat is found by this very object
         return registered==null?null:net.minecraft.stats.Stats.CUSTOM.get(registered);
     }

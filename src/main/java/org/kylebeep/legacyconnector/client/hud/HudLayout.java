@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.loading.FMLPaths;
@@ -30,7 +30,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Legacy HUD overlays, found and kept apart. Every handler of a legacy HUD event (RenderGameOverlayEvent of 1.7.10 and 1.12.2, and the
  * RenderTickEvent that 1.7.10 mods drew their HUDs from) is one overlay per element type: while it runs, the rectangle it draws into is
- * measured (legacy tessellator quads, and every GuiGraphics fill, blit, string and item, see GuiGraphicsHudMeasureMixin). Old mods put their
+ * measured (legacy tessellator quads, and every GuiGraphicsExtractor fill, blit, string and item, see GuiGraphicsHudMeasureMixin). Old mods put their
  * meters where the 1.7.10 HUD was empty, so several of them ended up in the same corner, on top of each other. The layout moves an overlay
  * that collides with another mod's (or, for whole-HUD overlays, with the hotbar, status bars and effect icons) to the nearest free spot
  * (automatic, on by default), or where the player dragged it in {@link HudLayoutScreen} (Options, "Legacy HUD layout"). Moving is a translation
@@ -214,7 +214,7 @@ public final class HudLayout implements ReflectiveEventBus.HudHook {
     }
 
     /** What enter changed, for exit. */
-    private record Token(Overlay overlay, GuiGraphics gui, int dx, int dy, boolean framed, boolean wasMeasuring, List<int[]> outer) {}
+    private record Token(Overlay overlay, GuiGraphicsExtractor gui, int dx, int dy, boolean framed, boolean wasMeasuring, List<int[]> outer) {}
 
     private static boolean failed;
 
@@ -231,7 +231,7 @@ public final class HudLayout implements ReflectiveEventBus.HudHook {
     }
 
     private static Object enterChecked(Object event, String handler, Object ownerToken) {
-        GuiGraphics gui = RenderContext.gui();
+        GuiGraphicsExtractor gui = RenderContext.gui();
         if (gui == null) return null;
         String type = typeOf(event);
         // a render tick inside a screen draws over that screen (1.12.2 ends it in the screen's drawing): not the HUD

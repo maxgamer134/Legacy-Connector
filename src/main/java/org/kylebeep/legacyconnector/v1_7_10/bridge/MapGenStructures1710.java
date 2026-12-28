@@ -23,7 +23,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureBoundi
 import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureComponent;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.WorldGenLevel;
@@ -161,7 +161,7 @@ public final class MapGenStructures1710 {
         }
         List<Source> out = new ArrayList<>();
         Set<String> keys = new java.util.HashSet<>();
-        Set<ResourceLocation> ids = new java.util.HashSet<>();
+        Set<Identifier> ids = new java.util.HashSet<>();
         for (Source known : BY_GENERATOR.values()) { // a generator found later takes none of theirs
             keys.add(known.key);
             ids.add(known.id);
@@ -182,7 +182,7 @@ public final class MapGenStructures1710 {
             if (name == null || name.isBlank()) continue;
             String key = g.getClass().getName() + "#" + name;
             for (int n = 2; !keys.add(key); n++) key = g.getClass().getName() + "#" + name + "#" + n;
-            ResourceLocation id = org.kylebeep.legacyconnector.core.worldgen.LegacyStructureNames.id(t.namespace,
+            Identifier id = org.kylebeep.legacyconnector.core.worldgen.LegacyStructureNames.id(t.namespace,
                     org.kylebeep.legacyconnector.core.worldgen.LegacyStructureNames.own(t.namespace, name), sanitize(name), ids::contains);
             if (id == null) continue;
             ids.add(id);
@@ -210,7 +210,7 @@ public final class MapGenStructures1710 {
     }
 
     /** The modern biomes of the legacy spawn biome list the generator keeps in a field (1.7.10 vanilla's pattern), or none. */
-    private static List<ResourceLocation> biomes(MapGenStructure g) {
+    private static List<Identifier> biomes(MapGenStructure g) {
         Set<BiomeGenBase> legacy = new LinkedHashSet<>();
         for (Class<?> c = g.getClass(); c != null && c != MapGenStructure.class && legacy.isEmpty(); c = c.getSuperclass()) {
             // the village biomes of the game do not bind a subclass with a rule of its own
@@ -238,9 +238,9 @@ public final class MapGenStructures1710 {
             }
         }
         if (legacy.isEmpty()) return List.of();
-        Set<ResourceLocation> out = new LinkedHashSet<>();
+        Set<Identifier> out = new LinkedHashSet<>();
         for (BiomeGenBase b : legacy) {
-            ResourceLocation id = LegacyEntitySpawns.modernBiome(b);
+            Identifier id = LegacyEntitySpawns.modernBiome(b);
             if (id != null) out.add(id);
         }
         // every vanilla biome the legacy world reads as one of the listed biomes (meadow is legacy plains)
@@ -294,12 +294,12 @@ public final class MapGenStructures1710 {
     private static final class Source implements LegacyStructureSource {
         final MapGenStructure generator;
         final String key;
-        final ResourceLocation id;
-        final List<ResourceLocation> biomes;
+        final Identifier id;
+        final List<Identifier> biomes;
         final ReentrantLock lock;
         final boolean ofTheGame;
 
-        Source(MapGenStructure generator, String key, ResourceLocation id, List<ResourceLocation> biomes, boolean ofTheGame) {
+        Source(MapGenStructure generator, String key, Identifier id, List<Identifier> biomes, boolean ofTheGame) {
             this.generator = generator;
             this.key = key;
             this.id = id;
@@ -319,12 +319,12 @@ public final class MapGenStructures1710 {
         }
 
         @Override
-        public ResourceLocation id() {
+        public Identifier id() {
             return id;
         }
 
         @Override
-        public List<ResourceLocation> biomes() {
+        public List<Identifier> biomes() {
             return biomes;
         }
 

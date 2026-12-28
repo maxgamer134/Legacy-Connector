@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block;

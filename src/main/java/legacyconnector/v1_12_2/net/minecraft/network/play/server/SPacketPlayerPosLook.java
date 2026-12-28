@@ -75,7 +75,7 @@ public class SPacketPlayerPosLook implements Packet<INetHandlerPlayClient> {
 
     @Override
     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
-        Set<net.minecraft.world.entity.RelativeMovement> relative = EnumSet.noneOf(net.minecraft.world.entity.RelativeMovement.class);
+        Set<net.minecraft.world.entity.Relative> relative = EnumSet.noneOf(net.minecraft.world.entity.Relative.class);
         if (flags != null) for (EnumFlags f : flags) relative.add(f.mcc$modern());
         return new net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket(x, y, z, yaw, pitch, relative, teleportId);
     }
@@ -109,8 +109,8 @@ public class SPacketPlayerPosLook implements Packet<INetHandlerPlayClient> {
             return i;
         }
 
-        net.minecraft.world.entity.RelativeMovement mcc$modern() {
-            return net.minecraft.world.entity.RelativeMovement.values()[ordinal()];
+        net.minecraft.world.entity.Relative mcc$modern() {
+            return net.minecraft.world.entity.Relative.values()[ordinal()];
         }
     }
 }

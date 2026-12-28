@@ -5,14 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.CrosshairHooks1201;
 
 /** The crosshair's cuts of the old icon sheet and the sprites they are now. */
 class CrosshairHooks1201Test {
-    private static ResourceLocation sprite(String path) {
-        return ResourceLocation.withDefaultNamespace(path);
+    private static Identifier sprite(String path) {
+        return Identifier.withDefaultNamespace(path);
     }
 
     @Test
@@ -29,7 +29,7 @@ class CrosshairHooks1201Test {
     @Test
     void drawingTheOldCutDrawsTheSprite() {
         List<Object> drawn = new ArrayList<>();
-        ResourceLocation crosshair = sprite("hud/crosshair");
+        Identifier crosshair = sprite("hud/crosshair");
         CrosshairHooks1201.blit(a -> {
             drawn.addAll(List.of(a[1], a[2], a[3], a[4], a[5]));
             return null;

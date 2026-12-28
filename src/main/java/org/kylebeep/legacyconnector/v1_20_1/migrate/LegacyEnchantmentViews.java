@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -33,7 +33,7 @@ public final class LegacyEnchantmentViews {
     private static final Map<Class<?>, Boolean> MIXED = new ConcurrentHashMap<>();
 
     /** The stand-in 1.20.1 had for a vanilla enchantment id, or null (any other id: the plain base class). */
-    static LegacyEnchantment create(ResourceLocation id) {
+    static LegacyEnchantment create(Identifier id) {
         if (id == null || !"minecraft".equals(id.getNamespace())) return null;
         LegacyEnchantment.Rarity r = LegacyEnchantment.Rarity.COMMON;
         EquipmentSlot[] none = new EquipmentSlot[0];
@@ -98,7 +98,7 @@ public final class LegacyEnchantmentViews {
         java.util.List<String> mixedIds = new java.util.ArrayList<>();
         for (String path : VANILLA_IDS) {
             try {
-                LegacyEnchantment probe = create(ResourceLocation.withDefaultNamespace(path));
+                LegacyEnchantment probe = create(Identifier.withDefaultNamespace(path));
                 if (probe != null && mixed(probe.getClass())) mixedIds.add(path);
             } catch (RuntimeException | LinkageError e) {
                 // a stand-in that cannot load carries no mixin
@@ -109,7 +109,7 @@ public final class LegacyEnchantmentViews {
         try {
             var lookup = LegacyEnchantment.builtInEnchantments();
             for (String path : mixedIds) {
-                ResourceLocation id = ResourceLocation.withDefaultNamespace(path);
+                Identifier id = Identifier.withDefaultNamespace(path);
                 var holder = lookup.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id));
                 if (holder.isEmpty()) continue;
                 LegacyEnchantment view = LegacyEnchantment.of(holder.get());
@@ -131,7 +131,7 @@ public final class LegacyEnchantmentViews {
         }
     }
 
-    private static void change(String tag, ResourceLocation id, boolean want, Map<String, java.util.List<String>> add, Map<String, java.util.List<String>> remove) {
+    private static void change(String tag, Identifier id, boolean want, Map<String, java.util.List<String>> add, Map<String, java.util.List<String>> remove) {
         boolean has = VanillaEnchantmentTags.contains(tag, id.toString());
         if (want && !has) add.computeIfAbsent(tag, t -> new java.util.ArrayList<>()).add(id.toString());
         if (!want && has) remove.computeIfAbsent(tag, t -> new java.util.ArrayList<>()).add(id.toString());
@@ -160,7 +160,7 @@ public final class LegacyEnchantmentViews {
     static LegacyEnchantment modEnchantment(Enchantment value) {
         if (LegacyEnchantments.REGISTRY.size() == 0) return null;
         LegacyEnchantment view = LegacyEnchantment.viewOf(value);
-        ResourceLocation id = view == null ? null : view.holder().unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
+        Identifier id = view == null ? null : view.holder().unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
         return id == null || "minecraft".equals(id.getNamespace()) ? null : LegacyEnchantments.REGISTRY.get(id);
     }
 
@@ -262,7 +262,7 @@ public final class LegacyEnchantmentViews {
         LegacyEnchantment view = modEnchantment(value);
         if (view != null) {
             boolean melee = source.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && source.getEntity() == attacker;
-            if (!melee && !(source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.ThrownTrident)) return;
+            if (!melee && !(source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident)) return;
         } else {
             view = mixedView(value);
         }

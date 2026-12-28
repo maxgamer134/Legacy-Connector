@@ -11,7 +11,7 @@ import legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
@@ -124,7 +124,7 @@ public final class RenderTooltipEvents {
     }
 
     /** The mod's own drawing, in front of the screen as a tooltip is. */
-    private static void draw(GuiGraphics graphics, Consumer<List<String>> renderer, List<String> lines) {
+    private static void draw(GuiGraphicsExtractor graphics, Consumer<List<String>> renderer, List<String> lines) {
         TooltipOnTop.begin(graphics);
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, TOOLTIP_Z);

@@ -6,11 +6,11 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.IModelBuilder;
 
 /** Forge 1.18.2's {@code IModelGeometryPart}: a named part of a geometry ({@link IModelConfiguration1182#getPartVisibility}). */
@@ -22,10 +22,10 @@ public interface IModelGeometryPart1182 {
      * it abstract; a default here, since stand-ins of parts that only name themselves exist.
      */
     default void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter,
-            ModelState modelTransform, ResourceLocation modelLocation) {
+            ModelState modelTransform, Identifier modelLocation) {
     }
 
-    default Collection<Material> getTextures(IModelConfiguration1182 owner, Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
+    default Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
         return Collections.emptyList();
     }
 }

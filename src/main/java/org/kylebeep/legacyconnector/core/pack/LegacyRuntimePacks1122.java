@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -59,7 +59,7 @@ public final class LegacyRuntimePacks1122 extends AbstractPackResources {
         return () -> new ByteArrayInputStream(bytes);
     }
 
-    @Override public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
+    @Override public IoSupplier<InputStream> getResource(PackType type, Identifier location) {
         if (type != PackType.CLIENT_RESOURCES) return null;
         // Same early-scan guard as getNamespaces: touching the 1.12.2 Minecraft shim inside Minecraft.<init> poisons its class initializer for good.
         if (!clientReady()) return null;
@@ -81,7 +81,7 @@ public final class LegacyRuntimePacks1122 extends AbstractPackResources {
      * read drops the whole stack: the block drew as the missing model. The translation was made from this file, so it stands alone. A pack may also
      * claim a name it has no file for (its own block names are asked with a prefix only): that is no file.
      */
-    static IoSupplier<InputStream> blockstate(ResourceLocation location, IoSupplier<InputStream> raw) {
+    static IoSupplier<InputStream> blockstate(Identifier location, IoSupplier<InputStream> raw) {
         if (GeneratedPack.hasBlockstate(location)) return null;
         byte[] bytes;
         try (InputStream in = raw.get()) {
@@ -109,7 +109,7 @@ public final class LegacyRuntimePacks1122 extends AbstractPackResources {
                     legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$listPacks();
                 }
                 for (String domain : legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$runtimeExtraPackDomains(forced))
-                    if (ResourceLocation.isValidNamespace(domain)) result.add(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(domain));
+                    if (Identifier.isValidNamespace(domain)) result.add(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(domain));
             } catch (RuntimeException | LinkageError ignored) { }
         }
         return result;

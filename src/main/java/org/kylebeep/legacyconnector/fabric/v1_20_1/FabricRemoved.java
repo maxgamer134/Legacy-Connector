@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
 import net.fabricmc.fabric.api.item.v1.EquipmentSlotProvider;
 import net.fabricmc.fabric.impl.tag.convention.TagRegistration;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -37,7 +37,7 @@ public final class FabricRemoved {
     }
 
     /** The level a tag {@code fabric:needs_tool_level_N} asks for, or -1. */
-    static int level(ResourceLocation tag) {
+    static int level(Identifier tag) {
         String path = tag.getPath();
         if (!tag.getNamespace().equals("fabric") || !path.startsWith(LEVEL)) return -1;
         String number = path.substring(LEVEL.length());
@@ -63,7 +63,7 @@ public final class FabricRemoved {
     }
 
     private static TagKey<Block> block(String path) {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("fabric", path));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("fabric", path));
     }
 
     /** {@code TagRegistration.registerCommon}: a common tag, under its 1.21.1 name. */

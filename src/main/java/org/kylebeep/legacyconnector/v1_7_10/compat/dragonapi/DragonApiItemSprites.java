@@ -11,7 +11,7 @@ import javax.imageio.ImageIO;
 import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_7_10.Assets1710;
 
 /**
@@ -73,7 +73,7 @@ public final class DragonApiItemSprites {
             ByteArrayOutputStream png = new ByteArrayOutputStream();
             ImageIO.write(sprite, "png", png);
             byte[] bytes = png.toByteArray();
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item.mcc$variants.get(meta));
+            Identifier id = BuiltInRegistries.ITEM.getKey(item.mcc$variants.get(meta));
             if (id == null) return null;
             String name = "item/legacy_sprites/" + id.getPath();
             out.put("assets/" + id.getNamespace() + "/textures/" + name + ".png", () -> bytes);

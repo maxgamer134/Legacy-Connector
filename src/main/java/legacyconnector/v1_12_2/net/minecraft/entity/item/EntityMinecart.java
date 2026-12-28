@@ -47,8 +47,8 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
         super(modern);
     }
 
-    protected net.minecraft.world.entity.vehicle.AbstractMinecart mcc$cart() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart c ? c : null;
+    protected net.minecraft.world.entity.vehicle.minecart.AbstractMinecart mcc$cart() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart c ? c : null;
     }
 
     public abstract Type getType();
@@ -189,12 +189,12 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
         var c = mcc$cart();
         if (c != null && c.level() instanceof net.minecraft.server.level.ServerLevel) {
             var modernSource = source == null ? c.damageSources().generic() : source.mcc$modern(c.level());
-            if (c instanceof net.minecraft.world.entity.vehicle.AbstractMinecartContainer container) container.destroy(modernSource);
+            if (c instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer container) container.destroy(modernSource);
             else c.destroy(c.getPickResult().getItem());
             return;
         }
         setDead();
-        if (mcc$entity != null && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
+        if (mcc$entity != null && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS)) {
             var stack = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId("minecraft:minecart"));
             if (hasCustomName()) stack.setStackDisplayName(getCustomNameTag());
             entityDropItem(stack, 0.0F);
@@ -403,7 +403,7 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
             try {
                 if (pickUp) {
                     if (e.canBePushed() && !(e instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer)
-                            && !(e.mcc$entity instanceof net.minecraft.world.entity.animal.IronGolem) && !(e instanceof EntityMinecart)
+                            && !(e.mcc$entity instanceof net.minecraft.world.entity.animal.golem.IronGolem) && !(e instanceof EntityMinecart)
                             && e instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase && !isBeingRidden() && !e.isRiding()) {
                         e.startRiding(this);
                     } else {
@@ -925,7 +925,7 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
 
     /** Forge: the signal a comparator behind a detector rail reads from this cart, -1 when the cart has none of its own (a view asks the modern cart). */
     public int getComparatorLevel() {
-        return mcc$entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart cart ? cart.getComparatorLevel() : -1;
+        return mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart cart ? cart.getComparatorLevel() : -1;
     }
 
     @Override

@@ -22,7 +22,7 @@ public final class Sys {
 
     public static boolean openURL(String url) {
         try {
-            net.minecraft.Util.getPlatform().openUri(url);
+            net.minecraft.util.Util.getPlatform().openUri(url);
             return true;
         } catch (RuntimeException e) {
             return false;

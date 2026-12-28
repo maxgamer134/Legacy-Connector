@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192;
@@ -96,6 +96,6 @@ public final class Patchouli1152 {
     }
 
     public static ItemStack getBookStack(PatchouliAPI.IPatchouliAPI api, String book) {
-        return api.getBookStack(ResourceLocation.parse(book));
+        return api.getBookStack(Identifier.parse(book));
     }
 }

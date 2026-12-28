@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,10 +32,10 @@ class ForgeReach1201Test {
         range.addTransientModifier(new AttributeModifier(ForgeReach1201.CREATIVE_ENTITY, 2.0D, AttributeModifier.Operation.ADD_VALUE));
         assertEquals(5.0D, range.getValue());
         assertEquals(3.0D, ForgeReach1201.without(range, ForgeReach1201.CREATIVE_ENTITY));
-        range.addTransientModifier(new AttributeModifier(ResourceLocation.parse("test:one"), 1.0D, AttributeModifier.Operation.ADD_VALUE));
-        range.addTransientModifier(new AttributeModifier(ResourceLocation.parse("test:half"), 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-        range.addTransientModifier(new AttributeModifier(ResourceLocation.parse("test:twice"), 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        range.addTransientModifier(new AttributeModifier(Identifier.parse("test:one"), 1.0D, AttributeModifier.Operation.ADD_VALUE));
+        range.addTransientModifier(new AttributeModifier(Identifier.parse("test:half"), 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        range.addTransientModifier(new AttributeModifier(Identifier.parse("test:twice"), 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         assertEquals(12.0D, ForgeReach1201.without(range, ForgeReach1201.CREATIVE_ENTITY));
-        assertEquals(range.getValue(), ForgeReach1201.without(range, ResourceLocation.parse("test:none")));
+        assertEquals(range.getValue(), ForgeReach1201.without(range, Identifier.parse("test:none")));
     }
 }

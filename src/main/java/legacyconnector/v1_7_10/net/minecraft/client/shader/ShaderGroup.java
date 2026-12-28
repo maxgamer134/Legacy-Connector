@@ -58,7 +58,7 @@ public class ShaderGroup {
             return;
         }
         try {
-            var modern = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+            var modern = net.minecraft.resources.Identifier.fromNamespaceAndPath(
                     org.kylebeep.legacyconnector.core.Ids.namespace(location.getResourceDomain()),
                     org.kylebeep.legacyconnector.core.Ids.normalizePath(location.getResourcePath()));
             // through Object: the verifier would load both client classes to check the assignment (a dedicated server refuses that)
@@ -77,7 +77,7 @@ public class ShaderGroup {
      */
     @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     private final class Chain extends PostChain {
-        Chain(net.minecraft.client.Minecraft mc, com.mojang.blaze3d.pipeline.RenderTarget target, net.minecraft.resources.ResourceLocation file)
+        Chain(net.minecraft.client.Minecraft mc, com.mojang.blaze3d.pipeline.RenderTarget target, net.minecraft.resources.Identifier file)
                 throws java.io.IOException {
             super(mc.getTextureManager(), mc.getResourceManager(), target, file);
         }

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import legacyconnector.v1_20_1.ForgeApi1201;
 import legacyconnector.v1_20_1.ForgeApiTail1201;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -40,13 +40,13 @@ class EnchantmentRegistrationKey1201Test {
         var registry = legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.ENCHANTMENTS;
         assertSame(Registries.ENCHANTMENT, registry.getRegistryKey());
         assertEquals(Registries.ENCHANTMENT.location(), registry.getRegistryName());
-        assertEquals(LegacyEnchantments.KEY.location(), legacyconnector.v1_20_1.ForgeApi1201.holderCreate(net.minecraft.resources.ResourceLocation.parse("mymod:e"), registry).getKey().registry(),
+        assertEquals(LegacyEnchantments.KEY.location(), legacyconnector.v1_20_1.ForgeApi1201.holderCreate(net.minecraft.resources.Identifier.parse("mymod:e"), registry).getKey().registry(),
                 "a RegistryObject of it still binds to the layer's registry");
     }
 
     @Test
     void aHolderMadeUnderTheVanillaKeyBindsToTheLegacyRegistry() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "tempting");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "tempting");
         var holder = ForgeApiTail1201.holderCreateWithNamespace(id, Registries.ENCHANTMENT, "lctest");
         assertEquals(LegacyEnchantments.KEY.location(), holder.getKey().registry());
         assertEquals(id, holder.getId());
@@ -82,7 +82,7 @@ class EnchantmentRegistrationKey1201Test {
             registering[0]++;
             // a library re-posting Forge's registry event resolves either key to the same registry: it would add the entries again
             var reg = ((net.neoforged.neoforge.registries.RegisterEvent) e).getRegistry();
-            net.minecraft.core.Registry.register((net.minecraft.core.Registry) reg, ResourceLocation.fromNamespaceAndPath("lctest", "repeat_" + registering[0]), new Object());
+            net.minecraft.core.Registry.register((net.minecraft.core.Registry) reg, Identifier.fromNamespaceAndPath("lctest", "repeat_" + registering[0]), new Object());
         });
         java.util.function.Consumer<net.neoforged.bus.api.Event> comparesVanillaKey = org.kylebeep.legacyconnector.v1_20_1.RegisterOrder1201.ordered(e -> idle[0]++);
         var first = firstEvent();

@@ -38,7 +38,7 @@ public class BeeSpecies extends IAlleleBeeSpeciesCustomBase {
     final Map<ItemStack, Float> specialties = new LinkedHashMap<>();
     IJubilanceProvider jubilance;
     /** Set for an alias of a modern species; null for a species a legacy mod created. */
-    net.minecraft.resources.ResourceLocation modernId;
+    net.minecraft.resources.Identifier modernId;
     /** For an alias: the display name the modern data gives (lang key resolved by the client). */
     String aliasName;
 
@@ -145,7 +145,7 @@ public class BeeSpecies extends IAlleleBeeSpeciesCustomBase {
     @Override public IAlleleBeeSpeciesCustom setCustomBeeIconColourProvider(IBeeIconColourProvider p) { return this; }
 
     /** The modern species id: the alias's, or the one {@link SpeciesData} generates for a species a legacy mod made. */
-    public net.minecraft.resources.ResourceLocation modernId() {
+    public net.minecraft.resources.Identifier modernId() {
         return modernId != null ? modernId : SpeciesData.idFor(uid, "");
     }
 

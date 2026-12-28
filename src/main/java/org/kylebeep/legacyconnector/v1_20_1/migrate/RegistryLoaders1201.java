@@ -22,7 +22,7 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -81,7 +81,7 @@ public final class RegistryLoaders1201 {
         RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, context);
         for (String folder : folders(data.key())) {
             FileToIdConverter files = FileToIdConverter.json(folder);
-            for (Map.Entry<ResourceLocation, Resource> file : files.listMatchingResources(resources).entrySet()) {
+            for (Map.Entry<Identifier, Resource> file : files.listMatchingResources(resources).entrySet()) {
                 ResourceKey<T> key = ResourceKey.create(data.key(), files.fileToId(file.getKey()));
                 if (registry.containsKey(key)) continue;
                 try (Reader reader = file.getValue().openAsReader()) {

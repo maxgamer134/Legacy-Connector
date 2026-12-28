@@ -55,11 +55,11 @@ public abstract class Round15ClientDefaultedVertexConsumer implements VertexCons
         VertexCompat.vertex(this, x, y, z, r, g, b, a, u, v, overlay, light, nx, ny, nz);
     }
 
-    public void putBulkData(com.mojang.blaze3d.vertex.PoseStack.Pose pose, net.minecraft.client.renderer.block.model.BakedQuad quad, float r, float g, float b, int light, int overlay) {
+    public void putBulkData(com.mojang.blaze3d.vertex.PoseStack.Pose pose, net.minecraft.client.resources.model.geometry.BakedQuad quad, float r, float g, float b, int light, int overlay) {
         putBulkData(pose, quad, r, g, b, 1.0F, light, overlay);
     }
 
-    public void putBulkData(com.mojang.blaze3d.vertex.PoseStack.Pose pose, net.minecraft.client.renderer.block.model.BakedQuad quad, float[] brightness, float r, float g, float b,
+    public void putBulkData(com.mojang.blaze3d.vertex.PoseStack.Pose pose, net.minecraft.client.resources.model.geometry.BakedQuad quad, float[] brightness, float r, float g, float b,
                             int[] lights, int overlay, boolean readAlpha) {
         putBulkData(pose, quad, brightness, r, g, b, 1.0F, lights, overlay, readAlpha);
     }

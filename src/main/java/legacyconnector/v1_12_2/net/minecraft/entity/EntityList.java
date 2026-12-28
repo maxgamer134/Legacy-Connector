@@ -402,7 +402,7 @@ public class EntityList {
     public static net.minecraft.world.entity.EntityType<?> mcc$modernType(ResourceLocation name) {
         if (name == null) return null;
         String path = RENAMES.getOrDefault(name.getPath(), name.getPath());
-        var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(name.getNamespace()), path);
+        var id = net.minecraft.resources.Identifier.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(name.getNamespace()), path);
         return id == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
     }
 

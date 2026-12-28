@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -15,8 +15,8 @@ import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.client.gui.screens.worldselection.WorldSelectionList;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
 
@@ -144,23 +144,23 @@ public final class LegacyListDirt1201 {
         return width / 2 + 124 + shift;
     }
 
-    static ResourceLocation tile() {
-        ResourceLocation written = MenuBackgrounds1201.menuBackground();
+    static Identifier tile() {
+        Identifier written = MenuBackgrounds1201.menuBackground();
         return written != null ? written : MenuBackgrounds1201.DEFAULT_BACKGROUND;
     }
 
-    public static void drawBehind(GuiGraphics graphics, int era, Tiles tiles, MenuDirt1192 dirt) {
+    public static void drawBehind(GuiGraphicsExtractor graphics, int era, Tiles tiles, MenuDirt1192 dirt) {
         if (era == CLIPPED) blit(graphics, tiles, 0.125F);
         else quad(graphics, tiles, 0, dirt.inner(), 255, 255, dirt.tile());
     }
 
     /** The screen's dirt in tiles of another size. */
-    static void drawTiles(GuiGraphics graphics, Tiles tiles, MenuDirt1192 dirt) {
+    static void drawTiles(GuiGraphicsExtractor graphics, Tiles tiles, MenuDirt1192 dirt) {
         quad(graphics, tiles, 0, dirt.shade(), 255, 255, dirt.tile());
     }
 
     /** Both strips of a list of 1.16 or later. */
-    public static void drawStrips(GuiGraphics graphics, int era, Tiles above, Tiles below, MenuDirt1192 dirt) {
+    public static void drawStrips(GuiGraphicsExtractor graphics, int era, Tiles above, Tiles below, MenuDirt1192 dirt) {
         if (era == CLIPPED) {
             blit(graphics, above, 0.25F);
             blit(graphics, below, 0.25F);
@@ -176,16 +176,16 @@ public final class LegacyListDirt1201 {
     }
 
     /** {@code renderHoleBackground(from, to, alphaFrom, alphaTo)} of 1.14 and 1.15. */
-    public static void drawHole(GuiGraphics graphics, int left, int width, int from, int to, int alphaFrom, int alphaTo) {
+    public static void drawHole(GuiGraphicsExtractor graphics, int left, int width, int from, int to, int alphaFrom, int alphaTo) {
         quad(graphics, new Tiles(left, from, width, to - from, 0, from), 0, 64, alphaFrom, alphaTo, 32.0F);
     }
 
-    public static void drawShades(GuiGraphics graphics, int left, int top, int right, int bottom) {
+    public static void drawShades(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
         graphics.fillGradient(RenderType.guiOverlay(), left, top, right, top + 4, 0xFF000000, 0, 0);
         graphics.fillGradient(RenderType.guiOverlay(), left, bottom - 4, right, bottom, 0, 0xFF000000, 0);
     }
 
-    private static void blit(GuiGraphics graphics, Tiles t, float shade) {
+    private static void blit(GuiGraphicsExtractor graphics, Tiles t, float shade) {
         if (t.empty()) return;
         graphics.setColor(shade, shade, shade, 1.0F);
         graphics.blit(tile(), t.x, t.y, t.u, t.v, t.width, t.height, 32, 32);
@@ -193,7 +193,7 @@ public final class LegacyListDirt1201 {
     }
 
     /** Up to 1.19 the shade was the corners' colour, of 255. */
-    private static void quad(GuiGraphics graphics, Tiles t, int z, int shade, int alphaTop, int alphaBottom, float size) {
+    private static void quad(GuiGraphicsExtractor graphics, Tiles t, int z, int shade, int alphaTop, int alphaBottom, float size) {
         if (t.empty()) return;
         RenderSystem.setShaderTexture(0, tile());
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);

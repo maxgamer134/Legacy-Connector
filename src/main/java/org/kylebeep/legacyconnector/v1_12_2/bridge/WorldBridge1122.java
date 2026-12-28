@@ -174,7 +174,7 @@ public final class WorldBridge1122 {
 
         @Override
         public int getCombinedLight(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int lightValue) {
-            if (getter instanceof net.minecraft.world.level.BlockAndTintGetter t) {
+            if (getter instanceof net.minecraft.client.renderer.block.BlockAndTintGetter t) {
                 var p = modern(pos);
                 int sky = t.getBrightness(net.minecraft.world.level.LightLayer.SKY, p);
                 int block = Math.max(lightValue, t.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p));

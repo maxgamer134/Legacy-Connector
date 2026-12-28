@@ -25,8 +25,8 @@ public class EntityHorse extends AbstractHorse {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.horse.Horse mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.horse.Horse m ? m : null;
+    protected net.minecraft.world.entity.animal.equine.Horse mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.equine.Horse m ? m : null;
     }
 
     private static final DataParameter<Integer> HORSE_VARIANT = EntityDataManager.createKey(EntityHorse.class, DataSerializers.VARINT);

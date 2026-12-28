@@ -20,7 +20,7 @@ import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
@@ -112,7 +112,7 @@ class StructureSpacing1165Test {
     }
 
     private static ResourceKey<StructureSet> key(String path) {
-        return ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.withDefaultNamespace(path));
+        return ResourceKey.create(Registries.STRUCTURE_SET, Identifier.withDefaultNamespace(path));
     }
 
     @Test

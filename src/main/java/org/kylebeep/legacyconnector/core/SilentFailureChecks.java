@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -113,7 +113,7 @@ public final class SilentFailureChecks {
             // logWood also lists every legacy block that says it is wood (isWood), registered or not (RecipeBridge.generateTags)
             if (name.equals("logWood")) {
                 for (String id : org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.woodLogItems()) {
-                    var rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+                    var rl = net.minecraft.resources.Identifier.tryParse(id);
                     if (rl != null) BuiltInRegistries.ITEM.getOptional(rl).ifPresent(expected::add);
                 }
             }
@@ -350,7 +350,7 @@ public final class SilentFailureChecks {
      * {@code BackportHandshake}: a player whose back-port switches differ is told so before joining, and {@code NumbersSync}: a joining client gets the
      * world's block and item numbers before the first packet of any mod.
      */
-    static boolean configurationPayloadExpected(String phase, ResourceLocation id) {
+    static boolean configurationPayloadExpected(String phase, Identifier id) {
         return phase.equals("CONFIGURATION") && (id.equals(legacyconnector.v1_20_1.net.minecraftforge.network.LoginExchange.TYPE.id())
                 || id.equals(org.kylebeep.legacyconnector.compat.backport.BackportHandshake.Values.TYPE.id())
                 || id.equals(org.kylebeep.legacyconnector.compat.backport.BackportHandshake.Same.TYPE.id())
@@ -363,10 +363,10 @@ public final class SilentFailureChecks {
         try {
             Field f = Class.forName("net.neoforged.neoforge.network.registration.NetworkRegistry").getDeclaredField("PAYLOAD_REGISTRATIONS");
             f.setAccessible(true);
-            Map<Object, Map<ResourceLocation, ?>> regs = (Map<Object, Map<ResourceLocation, ?>>) f.get(null);
+            Map<Object, Map<Identifier, ?>> regs = (Map<Object, Map<Identifier, ?>>) f.get(null);
             boolean playSeen = false;
             for (var proto : regs.entrySet()) {
-                for (ResourceLocation id : proto.getValue().keySet()) {
+                for (Identifier id : proto.getValue().keySet()) {
                     if (!id.getNamespace().equals("legacyconnector")) continue;
                     String phase = String.valueOf(proto.getKey());
                     if (phase.equals("PLAY")) playSeen = true;
@@ -416,8 +416,8 @@ public final class SilentFailureChecks {
         return out;
     }
 
-    private static void hostKey(ResourceLocation id, EntityType<?> type, List<String> out) {
-        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+    private static void hostKey(Identifier id, EntityType<?> type, List<String> out) {
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
         if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)) out.add(id + " is not in the entity type registry");
         else if (!id.equals(key)) out.add(id + " is registered under " + key);
     }
@@ -425,14 +425,14 @@ public final class SilentFailureChecks {
     private List<String> registrySanity() {
         List<String> out = new ArrayList<>();
         for (var e : BuiltInRegistries.BLOCK.entrySet()) {
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             if (id.getNamespace().equals("minecraft")) continue;
             var b = e.getValue();
             if (b.defaultBlockState() == null) out.add("block " + id + " has no default state");
             if (BuiltInRegistries.BLOCK.getKey(b) == null || !BuiltInRegistries.BLOCK.getKey(b).equals(id)) out.add("block " + id + " registered under another key");
         }
         for (var e : BuiltInRegistries.ITEM.entrySet()) {
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             if (id.getNamespace().equals("minecraft")) continue;
             var item = e.getValue();
             if (item == net.minecraft.world.item.Items.AIR) out.add("item " + id + " is air");
@@ -442,7 +442,7 @@ public final class SilentFailureChecks {
                     && bi.getBlock() != net.minecraft.world.level.block.Blocks.AIR) out.add("item " + id + " places an unregistered block");
         }
         for (var e : BuiltInRegistries.SOUND_EVENT.entrySet()) {
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             if (id.getNamespace().equals("minecraft")) continue;
             // a mod may register an event under one key and name another sound of its own namespace (sounds.json is keyed by the location): fine
             // so is another name for a sound that exists elsewhere (a vanilla one): only a location nobody registered means the namespace got lost

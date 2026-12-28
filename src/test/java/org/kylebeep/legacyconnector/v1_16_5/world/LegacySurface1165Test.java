@@ -12,7 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -62,7 +62,7 @@ class LegacySurface1165Test {
         Biome biome = BiomeMembers1165.newBiome(Worldgen1192.climateSettings(Biome.Precipitation.RAIN, 0.8F, Biome.TemperatureModifier.NONE, 0.4F),
                 BiomeCategory1182.PLAINS, 1.25F, 0.3F, new BiomeSpecialEffects.Builder().fogColor(1).waterColor(2).waterFogColor(3).skyColor(4).build(),
                 settings, MobSpawnSettings.EMPTY);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("surfacetest", "event_biome");
+        Identifier id = Identifier.fromNamespaceAndPath("surfacetest", "event_biome");
         Registry standIn = BuiltinRegistries1192.registry("BIOME");
         new legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper(standIn).register(id, biome);
         assertSame(surface, BiomeTerrain1165.surface(id.toString()));

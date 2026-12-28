@@ -108,13 +108,13 @@ public final class MissingMembers1201 {
      * 1.20.1 subclass never overrides): the boat it builds, with the stack's entity config applied as 1.21.1's method does; null when the item's class
      * keeps vanilla's (the caller builds the vanilla boat).
      */
-    public static net.minecraft.world.entity.vehicle.Boat legacyBoat(net.minecraft.world.item.BoatItem item, net.minecraft.world.level.Level level,
+    public static net.minecraft.world.entity.vehicle.boat.Boat legacyBoat(net.minecraft.world.item.BoatItem item, net.minecraft.world.level.Level level,
             net.minecraft.world.phys.HitResult hit, net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.player.Player player) {
         java.lang.invoke.MethodHandle m = LEGACY_GET_BOAT.computeIfAbsent(item.getClass(), MissingMembers1201::legacyGetBoat).orElse(null);
         if (m == null) return null;
-        net.minecraft.world.entity.vehicle.Boat boat;
+        net.minecraft.world.entity.vehicle.boat.Boat boat;
         try {
-            boat = (net.minecraft.world.entity.vehicle.Boat) m.invoke(item, level, hit);
+            boat = (net.minecraft.world.entity.vehicle.boat.Boat) m.invoke(item, level, hit);
         } catch (VirtualMachineError e) {
             throw e;
         } catch (Throwable e) {
@@ -124,14 +124,14 @@ public final class MissingMembers1201 {
             return null;
         }
         if (boat != null && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            net.minecraft.world.entity.EntityType.<net.minecraft.world.entity.vehicle.Boat>createDefaultStackConfig(serverLevel, stack, player).accept(boat);
+            net.minecraft.world.entity.EntityType.<net.minecraft.world.entity.vehicle.boat.Boat>createDefaultStackConfig(serverLevel, stack, player).accept(boat);
         }
         return boat;
     }
 
     private static java.util.Optional<java.lang.invoke.MethodHandle> legacyGetBoat(Class<?> type) {
         return java.util.Optional.ofNullable(OwnMethods1201.nearest(type, c -> c != net.minecraft.world.item.BoatItem.class, "getBoat",
-                net.minecraft.world.entity.vehicle.Boat.class, net.minecraft.world.level.Level.class, net.minecraft.world.phys.HitResult.class))
+                net.minecraft.world.entity.vehicle.boat.Boat.class, net.minecraft.world.level.Level.class, net.minecraft.world.phys.HitResult.class))
                 .map(OwnMethods1201.Own::handle);
     }
 
@@ -183,18 +183,18 @@ public final class MissingMembers1201 {
     }
 
     /** 1.20.1 {@code EntityEquipmentPredicate.Builder.mainhand(ItemPredicate)}: 1.21.1 takes a predicate builder; the built predicate is stored as is. */
-    public static net.minecraft.advancements.critereon.EntityEquipmentPredicate.Builder equipmentMainhand(
-            net.minecraft.advancements.critereon.EntityEquipmentPredicate.Builder builder, net.minecraft.advancements.critereon.ItemPredicate predicate) {
+    public static net.minecraft.advancements.criterion.EntityEquipmentPredicate.Builder equipmentMainhand(
+            net.minecraft.advancements.criterion.EntityEquipmentPredicate.Builder builder, net.minecraft.advancements.criterion.ItemPredicate predicate) {
         builder.mainhand = java.util.Optional.ofNullable(predicate);
         return builder;
     }
 
     /** 1.20.1 {@code MobEffectsPredicate.and(effect)}: a copy that also asks for the effect, at any amplifier and duration. */
-    public static net.minecraft.advancements.critereon.MobEffectsPredicate effectsAnd(net.minecraft.advancements.critereon.MobEffectsPredicate predicate,
+    public static net.minecraft.advancements.criterion.MobEffectsPredicate effectsAnd(net.minecraft.advancements.criterion.MobEffectsPredicate predicate,
             net.minecraft.world.effect.MobEffect effect) {
-        java.util.Map<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>, net.minecraft.advancements.critereon.MobEffectsPredicate.MobEffectInstancePredicate> map =
+        java.util.Map<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>, net.minecraft.advancements.criterion.MobEffectsPredicate.MobEffectInstancePredicate> map =
                 new java.util.LinkedHashMap<>(predicate.effectMap());
-        map.put(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), new net.minecraft.advancements.critereon.MobEffectsPredicate.MobEffectInstancePredicate());
-        return new net.minecraft.advancements.critereon.MobEffectsPredicate(map);
+        map.put(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), new net.minecraft.advancements.criterion.MobEffectsPredicate.MobEffectInstancePredicate());
+        return new net.minecraft.advancements.criterion.MobEffectsPredicate(map);
     }
 }

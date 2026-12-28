@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
@@ -42,7 +42,7 @@ class CarverReplaceablesReflection1165Test {
     private static Set<Block> added() throws Exception {
         var f = Carvers1165.class.getDeclaredField("ADDED");
         f.setAccessible(true);
-        Set<Block> s = ((Map<ResourceLocation, Set<Block>>) f.get(null)).get(BlockTags.OVERWORLD_CARVER_REPLACEABLES.location());
+        Set<Block> s = ((Map<Identifier, Set<Block>>) f.get(null)).get(BlockTags.OVERWORLD_CARVER_REPLACEABLES.location());
         return s == null ? new HashSet<>() : s;
     }
 

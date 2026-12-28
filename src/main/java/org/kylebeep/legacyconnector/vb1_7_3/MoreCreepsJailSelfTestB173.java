@@ -64,7 +64,7 @@ public final class MoreCreepsJailSelfTestB173 {
         var positions=List.of(origin.offset(0,2,13),origin.offset(12,2,1),origin.offset(6,2,9));
         int[] metas={1,2,4};Direction[] facings={Direction.EAST,Direction.WEST,Direction.NORTH};
         for(int i=0;i<positions.size();i++)torch(level,world,positions.get(i),metas[i],facings[i]);
-        var rule=level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS);boolean before=rule.get();rule.set(true,level.getServer());
+        var rule=level.getGameRules().getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DOBLOCKDROPS);boolean before=rule.get();rule.set(true,level.getServer());
         try{
             for(int i=0;i<positions.size();i++){
                 var pos=positions.get(i);int drops=torchDrops(level,pos);var support=pos.relative(facings[i].getOpposite());

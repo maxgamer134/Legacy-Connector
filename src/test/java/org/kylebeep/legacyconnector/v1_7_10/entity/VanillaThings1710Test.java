@@ -16,7 +16,7 @@ import legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityLargeFireba
 import legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntitySnowball;
 import legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityWitherSkull;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

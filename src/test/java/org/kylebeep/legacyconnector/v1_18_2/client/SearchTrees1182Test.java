@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.client.searchtree.SearchTree;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacySearchRegistry;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class SearchTrees1182Test {
     @Test
     void addedValuesAreFoundAfterARefresh() {
-        ReloadableIdSearchTree1182<String> tree = new ReloadableIdSearchTree1182<>(s -> Stream.of(ResourceLocation.parse(s)));
+        ReloadableIdSearchTree1182<String> tree = new ReloadableIdSearchTree1182<>(s -> Stream.of(Identifier.parse(s)));
         SearchTrees1182.add(tree, "mod:copper_gear");
         SearchTrees1182.add(tree, "other:tin_plate");
         assertEquals(List.of(), tree.search("gear"), "nothing before the refresh, as 1.18.2");
@@ -27,7 +27,7 @@ class SearchTrees1182Test {
     @Test
     void aTreeWithTextsFindsValuesByThem() {
         ReloadableSearchTree1182<String> tree = new ReloadableSearchTree1182<>(s -> Stream.of("Shiny " + s.substring(s.indexOf(':') + 1), "a Line"),
-                s -> Stream.of(ResourceLocation.parse(s)));
+                s -> Stream.of(Identifier.parse(s)));
         tree.add("mod:gear");
         tree.add("mod:plate");
         tree.add("other:gear");
@@ -45,7 +45,7 @@ class SearchTrees1182Test {
     void aSubclassSeesTheSuffixArraysAndTheAddOrder() {
         class Sub extends ReloadableIdSearchTree1182<String> {
             Sub() {
-                super(s -> Stream.of(ResourceLocation.parse(s)));
+                super(s -> Stream.of(Identifier.parse(s)));
             }
 
             int order(String s) {

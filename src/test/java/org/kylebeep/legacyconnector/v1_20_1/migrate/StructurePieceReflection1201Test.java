@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -34,7 +34,7 @@ public class StructurePieceReflection1201Test {
     @SuppressWarnings("deprecation") // The access override can be checked without a live StructurePiece receiver.
     void legacyChestLookupFindsAccessibleModernOverload() throws NoSuchMethodException {
         Method method = Round7Compat.findMethod(StructurePiece.class, "createChest", ServerLevelAccessor.class,
-                BoundingBox.class, RandomSource.class, BlockPos.class, ResourceLocation.class, BlockState.class);
+                BoundingBox.class, RandomSource.class, BlockPos.class, Identifier.class, BlockState.class);
 
         assertEquals(StructurePiece.class.getDeclaredMethod("createChest", ServerLevelAccessor.class,
                 BoundingBox.class, RandomSource.class, BlockPos.class, ResourceKey.class, BlockState.class), method);
@@ -55,7 +55,7 @@ public class StructurePieceReflection1201Test {
     @Test
     void invokeAdaptsLootTableIdsWithoutMutatingTheArgumentArray() throws ReflectiveOperationException {
         Method method = StructurePieceReflection1201Test.class.getMethod("lootTable", ResourceKey.class);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", "chests/example");
+        Identifier id = Identifier.fromNamespaceAndPath("test", "chests/example");
         ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, id);
         Object[] arguments = {id};
 

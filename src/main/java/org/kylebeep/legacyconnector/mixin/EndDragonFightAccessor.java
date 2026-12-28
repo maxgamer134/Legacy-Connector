@@ -1,12 +1,12 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import java.util.UUID;
-import net.minecraft.world.level.dimension.end.EndDragonFight;
+import net.minecraft.world.level.dimension.end.EnderDragonFight;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 /** Whose dragon a fight is about ({@code compat/backport/BackportEntities}: a dragon of a saved world joins the fight). */
-@Mixin(EndDragonFight.class)
+@Mixin(EnderDragonFight.class)
 public interface EndDragonFightAccessor {
     @Accessor("dragonKilled")
     boolean legacyconnector$dragonKilled();

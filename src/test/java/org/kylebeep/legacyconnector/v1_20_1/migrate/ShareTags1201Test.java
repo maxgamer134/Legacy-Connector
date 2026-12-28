@@ -11,7 +11,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.connection.ConnectionType;
@@ -64,7 +64,7 @@ class ShareTags1201Test {
         synced(BuiltInRegistries.ITEM);
         synced(BuiltInRegistries.DATA_COMPONENT_TYPE);
         ShareTags1201.hosted = c -> c == QuiverLike.class;
-        item = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("sharetags", "quiver"), new QuiverLike());
+        item = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("sharetags", "quiver"), new QuiverLike());
     }
 
     @Test

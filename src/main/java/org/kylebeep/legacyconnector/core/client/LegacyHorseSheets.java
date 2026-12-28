@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -60,7 +60,7 @@ public final class LegacyHorseSheets {
     /**
      * A file of one pack by the location {@code TextureLocations.modern} gave: a horse sheet is put together from the pack's own skin.
      */
-    public static IoSupplier<InputStream> inPack(PackResources pack, ResourceLocation location) {
+    public static IoSupplier<InputStream> inPack(PackResources pack, Identifier location) {
         if (!location.getPath().startsWith(SHEETS)) return pack.getResource(PackType.CLIENT_RESOURCES, location);
         var skin = pack.getResource(PackType.CLIENT_RESOURCES, location.withPath(FOLDER + location.getPath().substring(SHEETS.length())));
         if (skin == null) return null;

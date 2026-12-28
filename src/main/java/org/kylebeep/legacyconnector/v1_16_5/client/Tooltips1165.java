@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Vector2ic;
 
 /**
- * Posts Forge 36's tooltip post events where NeoForge has none, from {@code GuiGraphics.renderTooltipInternal} (mixin
+ * Posts Forge 36's tooltip post events where NeoForge has none, from {@code GuiGraphicsExtractor.renderTooltipInternal} (mixin
  * {@code GuiGraphicsTooltipPost1165Mixin}): {@link TooltipPostBackground1165} right after the background is drawn and the pose moved to the tooltip's
  * depth, before the text (Forge 36's order), and {@link TooltipPostText1165} after the text and images. The box is measured as vanilla measured it, with
  * the position and font NeoForge's {@code RenderTooltipEvent.Pre} left (its last listener's answer). The lines are the tooltip's text lines as drawn
@@ -44,7 +44,7 @@ public final class Tooltips1165 {
     }
 
     /** After the background, with the pose at the tooltip's depth: measures the box and posts {@code PostBackground}. */
-    public static void afterBackground(GuiGraphics graphics, ItemStack stack, Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY,
+    public static void afterBackground(GuiGraphicsExtractor graphics, ItemStack stack, Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY,
                                        ClientTooltipPositioner positioner) {
         box = null;
         if (!active || components.isEmpty()) return;
@@ -69,7 +69,7 @@ public final class Tooltips1165 {
     }
 
     /** After the text and images: posts {@code PostText} at the tooltip's depth. */
-    public static void afterTooltip(GuiGraphics graphics) {
+    public static void afterTooltip(GuiGraphicsExtractor graphics) {
         Box b = box;
         box = null;
         if (b == null) return;

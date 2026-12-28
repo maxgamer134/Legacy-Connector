@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.NeoForge;
@@ -53,7 +53,7 @@ class CapsCompare1201Test {
     private static boolean wasShutDown;
     private static final java.util.function.Consumer<AttachCapabilitiesEvent<?>> LISTENER = event -> {
         if (event.getObject() instanceof ItemStack stack && stack.is(Items.STICK)) {
-            event.addCapability(ResourceLocation.fromNamespaceAndPath("test", "counter"), last = new Counter());
+            event.addCapability(Identifier.fromNamespaceAndPath("test", "counter"), last = new Counter());
         }
     };
 

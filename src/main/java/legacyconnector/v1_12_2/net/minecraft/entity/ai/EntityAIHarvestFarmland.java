@@ -90,7 +90,7 @@ public class EntityAIHarvestFarmland extends EntityAIMoveToBlock {
     protected boolean shouldMoveTo(World world, BlockPos pos) {
         var access = world == null ? null : world.mcc$access();
         if (access == null) return false;
-        if (!(access.getBlockState(pos.mcc$modern()).getBlock() instanceof net.minecraft.world.level.block.FarmBlock)) return false;
+        if (!(access.getBlockState(pos.mcc$modern()).getBlock() instanceof net.minecraft.world.level.block.FarmlandBlock)) return false;
         var above = access.getBlockState(pos.mcc$modern().above());
         if (mcc$ripe(world, pos.up(), above) && wantsToReapStuff && (currentTask == 0 || currentTask < 0)) {
             currentTask = 0;

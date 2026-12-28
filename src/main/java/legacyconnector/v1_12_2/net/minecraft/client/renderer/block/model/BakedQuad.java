@@ -15,7 +15,7 @@ public class BakedQuad {
     protected final VertexFormat format;
     protected final boolean applyDiffuseLighting;
     /** The modern quad this one was made from (kept so drawing it again needs no conversion), or null. */
-    public net.minecraft.client.renderer.block.model.BakedQuad mcc$modern;
+    public net.minecraft.client.resources.model.geometry.BakedQuad mcc$modern;
 
     @Deprecated
     public BakedQuad(int[] vertexDataIn, int tintIndexIn, EnumFacing faceIn, TextureAtlasSprite spriteIn) {

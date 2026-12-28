@@ -26,7 +26,7 @@ public final class PlayerViewB173 extends legacyconnector.vb1_7_3.net.minecraft.
     private float beforeFallDistance,beforeStepHeight;
     /** Beta's player step height; original code's changes apply as one modifier over the native player's own step height. */
     static final float BETA_STEP_HEIGHT=.5F;
-    static final net.minecraft.resources.ResourceLocation STEP_MODIFIER=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector","b173_step_height");
+    static final net.minecraft.resources.Identifier STEP_MODIFIER=net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector","b173_step_height");
     static float stepHeight(Player player){
         var attribute=player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT);
         var modifier=attribute==null?null:attribute.getModifier(STEP_MODIFIER);

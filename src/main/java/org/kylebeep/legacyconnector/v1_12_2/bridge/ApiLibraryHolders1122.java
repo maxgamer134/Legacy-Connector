@@ -61,7 +61,7 @@ public final class ApiLibraryHolders1122 {
                     continue;
                 }
                 var modern = ModernNames.modernIdOf(h.namespace(), h.path());
-                if (modern == null) modern = net.minecraft.resources.ResourceLocation.tryBuild(h.namespace(), h.path());
+                if (modern == null) modern = net.minecraft.resources.Identifier.tryBuild(h.namespace(), h.path());
                 if (modern == null) continue;
                 Registries1122.bridgeModernItems(modern.getNamespace());
                 var key = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(modern.getNamespace(), modern.getPath());
@@ -105,7 +105,7 @@ public final class ApiLibraryHolders1122 {
             path = own.getPath();
         }
         var modern = ModernNames.modernIdOf(namespace, path);
-        if (modern == null) modern = net.minecraft.resources.ResourceLocation.tryBuild(namespace, path);
+        if (modern == null) modern = net.minecraft.resources.Identifier.tryBuild(namespace, path);
         if (modern == null) return -1;
         Registries1122.bridgeModernItems(modern.getNamespace());
         var key = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(modern.getNamespace(), modern.getPath());

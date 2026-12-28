@@ -26,7 +26,7 @@ import legacyconnector.v1_7_10.forestry.api.genetics.IMutationCondition;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.fml.ModList;
 import org.kylebeep.legacyconnector.core.LegacyMods;
@@ -57,31 +57,31 @@ public final class SpeciesData {
     }
 
     /** The id a legacy species gets ({@code magicbees.speciesMystical} is {@code magicbees:mystical}; {@code legacy_} when a modern mod owns the namespace). */
-    public static ResourceLocation idFor(String uid, String unused) {
+    public static Identifier idFor(String uid, String unused) {
         String[] p = split(uid, "species");
         String path = LegacyMods.sharedWithModernMod(p[0]) ? "legacy_" + p[1] : p[1];
-        return ResourceLocation.fromNamespaceAndPath(p[0], path);
+        return Identifier.fromNamespaceAndPath(p[0], path);
     }
 
-    public static ResourceLocation effectId(String uid) {
+    public static Identifier effectId(String uid) {
         String[] p = split(uid, "effect");
         String path = (LegacyMods.sharedWithModernMod(p[0]) ? "legacy_" : "") + "bee_effect_" + p[1];
-        return ResourceLocation.fromNamespaceAndPath(p[0], path);
+        return Identifier.fromNamespaceAndPath(p[0], path);
     }
 
-    public static ResourceLocation flowerTypeId(String type) {
+    public static Identifier flowerTypeId(String type) {
         String t = type == null ? "none" : type.startsWith("flowers") && type.length() > 7 ? type.substring(7) : type;
         if (t.contains(":")) {
-            ResourceLocation id = ResourceLocation.tryParse(t.toLowerCase(Locale.ROOT));
+            Identifier id = Identifier.tryParse(t.toLowerCase(Locale.ROOT));
             if (id != null) return id;
         }
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "flower_type_" + ModernGenomes.snake(t).replaceAll("[^a-z0-9_]", "_"));
+        return Identifier.fromNamespaceAndPath("legacyconnector", "flower_type_" + ModernGenomes.snake(t).replaceAll("[^a-z0-9_]", "_"));
     }
 
     /** Each legacy species keeps its own jubilance (its own isJubilant), registered under this id. */
-    public static ResourceLocation jubilanceId(String speciesUid) {
-        ResourceLocation s = idFor(speciesUid, "");
-        return ResourceLocation.fromNamespaceAndPath(s.getNamespace(), "legacy_jubilance/" + s.getPath());
+    public static Identifier jubilanceId(String speciesUid) {
+        Identifier s = idFor(speciesUid, "");
+        return Identifier.fromNamespaceAndPath(s.getNamespace(), "legacy_jubilance/" + s.getPath());
     }
 
     public static String genusName(IClassification branch) {
@@ -116,7 +116,7 @@ public final class SpeciesData {
         Map<String, String> genusNs = new LinkedHashMap<>();
         for (IAlleleBeeSpecies s : BeeRoot.legacySpecies()) {
             try {
-                ResourceLocation id = ModernGenomes.speciesId(s);
+                Identifier id = ModernGenomes.speciesId(s);
                 JsonObject json = speciesJson(s);
                 String genus = json.get("genus").getAsString();
                 genera.add(genus);
@@ -214,7 +214,7 @@ public final class SpeciesData {
     private static JsonElement value(Object v) {
         if (v instanceof Number n) return new JsonPrimitive(n);
         if (v instanceof Boolean b) return new JsonPrimitive(b);
-        if (v instanceof ResourceLocation r) return new JsonPrimitive(r.toString());
+        if (v instanceof Identifier r) return new JsonPrimitive(r.toString());
         if (v instanceof ToleranceType t) return new JsonPrimitive(t.name());
         if (v instanceof Vec3i p) {
             JsonArray a = new JsonArray();
@@ -232,7 +232,7 @@ public final class SpeciesData {
         for (IMutation m : root.mutations()) {
             IAllele[] t = m.getTemplate();
             if (m.getAllele0() == null || m.getAllele1() == null || t == null || t.length == 0 || t[0] == null) continue;
-            ResourceLocation result = ModernGenomes.speciesId(t[0]);
+            Identifier result = ModernGenomes.speciesId(t[0]);
             JsonObject o = new JsonObject();
             o.addProperty("type", "forestry:bee_mutation");
             o.addProperty("first", ModernGenomes.speciesId(m.getAllele0()).toString());
@@ -265,7 +265,7 @@ public final class SpeciesData {
     private static void lang(Map<String, Supplier<byte[]>> out) {
         JsonObject lang = new JsonObject();
         for (IAlleleBeeSpecies s : BeeRoot.legacySpecies()) {
-            ResourceLocation id = ModernGenomes.speciesId(s);
+            Identifier id = ModernGenomes.speciesId(s);
             String key = "allele.forestry.bee_species." + (id.getNamespace().equals("forestry") ? "" : id.getNamespace() + ".") + id.getPath();
             lang.addProperty(key, s.getName());
             String desc = s.getDescription();

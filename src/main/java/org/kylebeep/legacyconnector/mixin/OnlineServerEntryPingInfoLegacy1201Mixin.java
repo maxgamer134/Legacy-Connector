@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import java.lang.reflect.Method;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
 import net.minecraft.client.multiplayer.ServerData;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class OnlineServerEntryPingInfoLegacy1201Mixin {
     @Unique
     private static final String PING_INFO = "(Lnet/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen;Lnet/minecraft/client/multiplayer/ServerData;"
-            + "Lnet/minecraft/client/gui/GuiGraphics;IIIII)V";
+            + "Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIII)V";
 
     @Unique
     private static Method legacyconnector$pingInfo;
@@ -37,14 +37,14 @@ public abstract class OnlineServerEntryPingInfoLegacy1201Mixin {
     @Shadow @Final private ServerData serverData;
 
     @Inject(method = "render", at = @At("TAIL"), require = 0)
-    private void legacyconnector$legacyPingInfo(GuiGraphics graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY,
+    private void legacyconnector$legacyPingInfo(GuiGraphicsExtractor graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY,
             boolean hovering, float partialTick, CallbackInfo ci) {
         byte s = legacyconnector$state;
         if (s == 0) {
             s = 1;
             if (LegacyHookTargets.hooked("net/neoforged/neoforge/client/ClientHooks", "drawForgePingInfo", PING_INFO)) {
                 try {
-                    Method m = ClientHooks.class.getDeclaredMethod("drawForgePingInfo", JoinMultiplayerScreen.class, ServerData.class, GuiGraphics.class,
+                    Method m = ClientHooks.class.getDeclaredMethod("drawForgePingInfo", JoinMultiplayerScreen.class, ServerData.class, GuiGraphicsExtractor.class,
                             int.class, int.class, int.class, int.class, int.class);
                     m.setAccessible(true);
                     legacyconnector$pingInfo = m;

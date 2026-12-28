@@ -235,8 +235,8 @@ public class LegacyB173Menu extends AbstractContainerMenu {
         var before = menu.getSlot(slot).getItem().copy();
         menu.setCarried(StacksB173.toModern(actor.inventory.getCursorStack()));
         try {
-            menu.clicked(slot, button, quick ? net.minecraft.world.inventory.ClickType.QUICK_MOVE
-                    : net.minecraft.world.inventory.ClickType.PICKUP, player);
+            menu.clicked(slot, button, quick ? net.minecraft.world.inventory.ContainerInput.QUICK_MOVE
+                    : net.minecraft.world.inventory.ContainerInput.PICKUP, player);
         } finally {
             menu.flushSlots();
             actor.inventory.setCursorStack(StacksB173.toLegacy(menu.getCarried()));
@@ -256,7 +256,7 @@ public class LegacyB173Menu extends AbstractContainerMenu {
     }
 
     @Override
-    public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
+    public void clicked(int slotId, int button, net.minecraft.world.inventory.ContainerInput type, Player player) {
         if (legacy != null) use();
         super.clicked(slotId, button, type, player);
     }

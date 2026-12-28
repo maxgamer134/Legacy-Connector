@@ -25,8 +25,8 @@ public class EntityCaveSpider extends EntitySpider {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.CaveSpider mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.CaveSpider m ? m : null;
+    protected net.minecraft.world.entity.monster.spider.CaveSpider mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.spider.CaveSpider m ? m : null;
     }
 
     @Override

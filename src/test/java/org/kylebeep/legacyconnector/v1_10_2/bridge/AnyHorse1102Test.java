@@ -12,7 +12,7 @@ import legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityHorse;
 import legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityPig;
 import legacyconnector.v1_12_2.net.minecraft.entity.passive.HorseType;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.horse.Donkey;
+import net.minecraft.world.entity.animal.equine.Donkey;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

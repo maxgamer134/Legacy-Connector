@@ -14,7 +14,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -25,10 +25,10 @@ import org.slf4j.LoggerFactory;
  */
 public final class LegacyStructureNames {
     /** Id of an older build to the one it has now. */
-    private static final Map<ResourceLocation, ResourceLocation> RENAMED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Identifier> RENAMED = new ConcurrentHashMap<>();
 
     /** The ids with their mod's initials in front, and the name without them. */
-    private static final Map<ResourceLocation, String> PLAIN = new ConcurrentHashMap<>();
+    private static final Map<Identifier, String> PLAIN = new ConcurrentHashMap<>();
 
     private LegacyStructureNames() {}
 
@@ -60,15 +60,15 @@ public final class LegacyStructureNames {
      * that is not only this mod's gets the mod's initials ({@code shadowworld:sw_tower}, {@link SharedNames}). Which names those are changes with the
      * installed mods, so the form that is not used leads to the one that is.
      */
-    public static ResourceLocation id(String namespace, String name, String old, Predicate<ResourceLocation> taken) {
+    public static Identifier id(String namespace, String name, String old, Predicate<Identifier> taken) {
         return id(namespace, name, old, taken, SharedNames.shared(namespace, name.isEmpty() ? "unnamed" : name), SharedNames.initials(namespace) + "_");
     }
 
-    static ResourceLocation id(String namespace, String name, String old, Predicate<ResourceLocation> taken, boolean shared, String initials) {
+    static Identifier id(String namespace, String name, String old, Predicate<Identifier> taken, boolean shared, String initials) {
         if (name.isEmpty()) name = "unnamed";
         String plain = name;
         if (shared && !name.startsWith(initials)) name = initials + name;
-        ResourceLocation id = ResourceLocation.tryBuild(namespace, name);
+        Identifier id = Identifier.tryBuild(namespace, name);
         if (id == null) return null;
         for (int n = 2; taken.test(id); n++) id = id.withPath(name + "_" + n);
         renamed(namespace, old, id);
@@ -83,26 +83,26 @@ public final class LegacyStructureNames {
     }
 
     /** The name of a structure without the initials {@link #id} put in front. */
-    static String plain(ResourceLocation id) {
+    static String plain(Identifier id) {
         return PLAIN.getOrDefault(id, id.getPath());
     }
 
     /** The older build's id for {@code old} (numbered as it numbered equal names) leads to {@code now}. */
-    static void renamed(String namespace, String old, ResourceLocation now) {
-        ResourceLocation before = ResourceLocation.tryBuild(namespace, "legacy/" + old);
+    static void renamed(String namespace, String old, Identifier now) {
+        Identifier before = Identifier.tryBuild(namespace, "legacy/" + old);
         if (before == null) return;
         for (int n = 2; RENAMED.putIfAbsent(before, now) != null; n++) before = before.withPath("legacy/" + old + "_" + n);
     }
 
     /** An id without {@code legacy/} that a build gave leads to {@code now}. */
-    static void formerly(String namespace, String name, ResourceLocation now) {
-        ResourceLocation before = ResourceLocation.tryBuild(namespace, name);
+    static void formerly(String namespace, String name, Identifier now) {
+        Identifier before = Identifier.tryBuild(namespace, name);
         if (before != null && !before.equals(now)) RENAMED.putIfAbsent(before, now);
     }
 
     /** The ids a structure had. */
-    static List<ResourceLocation> former(ResourceLocation id) {
-        List<ResourceLocation> out = new java.util.ArrayList<>();
+    static List<Identifier> former(Identifier id) {
+        List<Identifier> out = new java.util.ArrayList<>();
         RENAMED.forEach((before, now) -> {
             if (now.equals(id)) out.add(before);
         });
@@ -110,7 +110,7 @@ public final class LegacyStructureNames {
     }
 
     /** The id a structure has now. */
-    public static ResourceLocation current(ResourceLocation id) {
+    public static Identifier current(Identifier id) {
         return RENAMED.getOrDefault(id, id);
     }
 
@@ -129,24 +129,24 @@ public final class LegacyStructureNames {
     }
 
     /** The building each id belongs to: the name without its number when several kinds share it, else the name itself. */
-    static Map<ResourceLocation, ResourceLocation> buildings(Collection<ResourceLocation> ids, Predicate<ResourceLocation> others) {
-        Map<ResourceLocation, Integer> kinds = new HashMap<>();
-        for (ResourceLocation id : ids) kinds.merge(withoutNumber(id), 1, Integer::sum);
-        Map<ResourceLocation, ResourceLocation> out = new HashMap<>();
-        for (ResourceLocation id : ids) {
-            ResourceLocation building = withoutNumber(id);
+    static Map<Identifier, Identifier> buildings(Collection<Identifier> ids, Predicate<Identifier> others) {
+        Map<Identifier, Integer> kinds = new HashMap<>();
+        for (Identifier id : ids) kinds.merge(withoutNumber(id), 1, Integer::sum);
+        Map<Identifier, Identifier> out = new HashMap<>();
+        for (Identifier id : ids) {
+            Identifier building = withoutNumber(id);
             out.put(id, kinds.get(building) > 1 && !others.test(building) ? building : id);
         }
         return out;
     }
 
-    private static ResourceLocation withoutNumber(ResourceLocation id) {
+    private static Identifier withoutNumber(Identifier id) {
         String path = id.getPath().replaceFirst("_?\\d+$", "");
         return path.isEmpty() ? id : id.withPath(path);
     }
 
     /** The biome tag of a building, {@code <mod>:has_structure/<building>}. */
-    static ResourceLocation biomes(ResourceLocation building) {
+    static Identifier biomes(Identifier building) {
         return building.withPrefix("has_structure/");
     }
 
@@ -158,11 +158,11 @@ public final class LegacyStructureNames {
      * {@code angmar_camp} and {@code angmar_shrine} are {@code #<mod>:angmar}, and {@code angmar_tower}, {@code mordor_tower} and
      * {@code gondor_tower} are {@code #<mod>:tower}. Of names that share more words ({@code blue_mountains_...}) the group has them all.
      */
-    static Map<ResourceLocation, java.util.TreeSet<ResourceLocation>> groups(Collection<ResourceLocation> ids) {
-        Map<ResourceLocation, java.util.TreeSet<ResourceLocation>> out = new TreeMap<>();
+    static Map<Identifier, java.util.TreeSet<Identifier>> groups(Collection<Identifier> ids) {
+        Map<Identifier, java.util.TreeSet<Identifier>> out = new TreeMap<>();
         for (boolean front : new boolean[] {true, false}) {
-            Map<ResourceLocation, java.util.TreeSet<ResourceLocation>> shared = new TreeMap<>();
-            for (ResourceLocation id : ids) {
+            Map<Identifier, java.util.TreeSet<Identifier>> shared = new TreeMap<>();
+            for (Identifier id : ids) {
                 String[] words = plain(id).replaceFirst("_?\\d+$", "").split("_");
                 for (int n = 1; n <= words.length; n++) {
                     String name = String.join("_", front ? java.util.Arrays.copyOfRange(words, 0, n) : java.util.Arrays.copyOfRange(words, words.length - n, words.length));
@@ -188,8 +188,8 @@ public final class LegacyStructureNames {
     private static final java.util.Set<String> JOINING = java.util.Set.of("the", "of", "a", "an", "and", "in", "on", "base", "part", "piece", "start", "main", "old", "new");
 
     /** Writes the structure tags: building to its kinds, and the groups ({@link #groups}) with their biomes; {@code others} are ids written elsewhere. */
-    static void tags(Map<ResourceLocation, ResourceLocation> buildings, Predicate<ResourceLocation> others, Map<String, Supplier<byte[]>> out) {
-        Map<ResourceLocation, java.util.TreeSet<ResourceLocation>> tags = new TreeMap<>();
+    static void tags(Map<Identifier, Identifier> buildings, Predicate<Identifier> others, Map<String, Supplier<byte[]>> out) {
+        Map<Identifier, java.util.TreeSet<Identifier>> tags = new TreeMap<>();
         buildings.forEach((id, building) -> tags.computeIfAbsent(building, b -> new java.util.TreeSet<>()).add(id));
         groups(buildings.keySet()).forEach((group, members) -> {
             if (others.test(group)) return; // another structure's own name, with a tag of its own
@@ -201,7 +201,7 @@ public final class LegacyStructureNames {
         });
         tags.forEach((building, ids) -> {
             JsonArray values = new JsonArray();
-            for (ResourceLocation id : ids) values.add(id.toString());
+            for (Identifier id : ids) values.add(id.toString());
             out.put("data/" + building.getNamespace() + "/tags/worldgen/structure/" + building.getPath() + ".json", tag(values));
         });
     }

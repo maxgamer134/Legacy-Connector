@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.api.internal;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import org.kylebeep.legacyconnector.api.LegacyMod;
 import org.kylebeep.legacyconnector.api.LegacyVersion;
@@ -12,7 +12,7 @@ import org.kylebeep.legacyconnector.api.LegacyVersion;
 public final class TabViews {
     private TabViews() {}
 
-    public static Optional<ResourceLocation> modernTab(Object legacyTab) {
+    public static Optional<Identifier> modernTab(Object legacyTab) {
         if (legacyTab == null) return Optional.empty();
         if (legacyTab instanceof legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs t) {
             return Optional.ofNullable(org.kylebeep.legacyconnector.v1_7_10.bridge.CreativeTabBridge.modernTabId(t));
@@ -24,11 +24,11 @@ public final class TabViews {
         return Optional.empty();
     }
 
-    public static List<ResourceLocation> modernTabs(LegacyMod mod) {
+    public static List<Identifier> modernTabs(LegacyMod mod) {
         if (mod == null) return List.of();
         LegacyVersion v = mod.minecraftVersion();
         if (v.isBeta()) {
-            ResourceLocation id = org.kylebeep.legacyconnector.vb1_7_3.CreativeTabsB173.tabOfMod(mod.id());
+            Identifier id = org.kylebeep.legacyconnector.vb1_7_3.CreativeTabsB173.tabOfMod(mod.id());
             return id == null ? List.of() : List.of(id);
         }
         if (v.family() == LegacyVersion.V1_7_10) return org.kylebeep.legacyconnector.v1_7_10.bridge.CreativeTabBridge.modernTabIdsOf(mod.id());

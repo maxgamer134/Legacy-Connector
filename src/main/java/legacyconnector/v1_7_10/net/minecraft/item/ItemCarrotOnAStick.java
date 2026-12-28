@@ -47,7 +47,7 @@ public class ItemCarrotOnAStick extends Item {
 
     /** A mod's pig by its steering task, once it is up to speed; the game's own by the modern pig's boost. */
     private static boolean mcc$boost(EntityPig pig) {
-        if (!pig.mcc$hosted()) return pig.mcc$entity() instanceof net.minecraft.world.entity.animal.Pig modern && modern.isSaddled() && modern.boost();
+        if (!pig.mcc$hosted()) return pig.mcc$entity() instanceof net.minecraft.world.entity.animal.pig.Pig modern && modern.isSaddled() && modern.boost();
         var steering = pig.getAIControlledByPlayer();
         if (steering == null || !steering.isControlledByPlayer()) return false;
         steering.boostSpeed();

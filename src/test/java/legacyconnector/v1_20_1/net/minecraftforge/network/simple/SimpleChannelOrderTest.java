@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.core.network.ReceiverOrderTest;
@@ -33,7 +33,7 @@ class SimpleChannelOrderTest {
     void whatAHandlerQueuesRunsBeforeTheNextPacket() {
         List<String> order = new ArrayList<>();
         ReceiverOrderTest.Loop loop = new ReceiverOrderTest.Loop();
-        SimpleChannel c = new SimpleChannel(ResourceLocation.fromNamespaceAndPath("order", "main"), () -> "1", v -> true, v -> true);
+        SimpleChannel c = new SimpleChannel(Identifier.fromNamespaceAndPath("order", "main"), () -> "1", v -> true, v -> true);
         c.registerMessage(0, Msg.class, (m, b) -> b.writeInt(m.value()), b -> new Msg(b.readInt()), (m, ctx) -> {
             loop.execute(() -> order.add("spawn " + m.value()));
             order.add("handler " + m.value());

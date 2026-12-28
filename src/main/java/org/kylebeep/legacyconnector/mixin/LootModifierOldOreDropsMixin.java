@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Global loot modifiers of mods up to 1.16.5 see an iron or gold ore that dropped itself, as in their version ({@link OldOreDrops#through}). */
 @Mixin(CommonHooks.class)
 public abstract class LootModifierOldOreDropsMixin {
-    @WrapOperation(method = "modifyLoot(Lnet/minecraft/resources/ResourceLocation;Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"
+    @WrapOperation(method = "modifyLoot(Lnet/minecraft/resources/Identifier;Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"
             + "Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;",
             at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/common/loot/IGlobalLootModifier;apply(Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"
                     + "Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"), require = 0)

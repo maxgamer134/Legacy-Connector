@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld;
 import org.spongepowered.asm.mixin.Mixin;

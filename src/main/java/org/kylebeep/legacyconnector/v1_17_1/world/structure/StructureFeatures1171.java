@@ -10,7 +10,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -84,7 +84,7 @@ public final class StructureFeatures1171 {
             return GenerationStep.Decoration.SURFACE_STRUCTURES;
         }
 
-        public ResourceLocation getRegistryName() {
+        public Identifier getRegistryName() {
             return BuiltInRegistries.STRUCTURE_TYPE.getKey(type);
         }
     }

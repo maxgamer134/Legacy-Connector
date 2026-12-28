@@ -7,13 +7,13 @@ import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.tuple.Triple;
 import org.kylebeep.legacyconnector.v1_19_2.client.model.Bakery1192;
 import org.kylebeep.legacyconnector.v1_19_2.client.model.LegacyBake1192;
@@ -41,11 +41,11 @@ public abstract class ModelBakeryBakeLegacy1192Mixin implements LegacyBake1192 {
     Map bakedCache;
 
     @Shadow
-    abstract UnbakedModel getModel(ResourceLocation location);
+    abstract UnbakedModel getModel(Identifier location);
 
     @SuppressWarnings("unchecked")
     @Override
-    public BakedModel bake(ResourceLocation location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public BakedModel bake(Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
         Triple<?, ?, ?> key = Triple.of(location, state.getRotation(), state.isUvLocked());
         if (this.bakedCache.containsKey(key)) return (BakedModel) this.bakedCache.get(key);
         ModelBaker baker = Bakery1192.baker((ModelBakery) (Object) this);
@@ -59,7 +59,7 @@ public abstract class ModelBakeryBakeLegacy1192Mixin implements LegacyBake1192 {
 
     /** Up to 1.20.1 the bakery's one cache answered a model location with its top-level model. */
     @Inject(method = "getModel", at = @At("HEAD"), cancellable = true, require = 0)
-    private void lc$topLevel(ResourceLocation location, CallbackInfoReturnable<UnbakedModel> cir) {
+    private void lc$topLevel(Identifier location, CallbackInfoReturnable<UnbakedModel> cir) {
         if (!(location instanceof LegacyModelResourceLocation legacy)) return;
         UnbakedModel top = ModelLocationCompat.topLevelModel((ModelBakery) (Object) this, legacy);
         if (top != null) cir.setReturnValue(top);
@@ -67,12 +67,12 @@ public abstract class ModelBakeryBakeLegacy1192Mixin implements LegacyBake1192 {
 
     /** Up to 1.20.1 top-level models were baked by {@code bake(location, X0_Y0)} too. */
     @WrapOperation(method = "lambda$bakeModels$6", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/resources/model/ModelBakery$ModelBakerImpl;bakeUncached(Lnet/minecraft/client/resources/model/UnbakedModel;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;"),
+            target = "Lnet/minecraft/client/resources/model/ModelBakery$ModelBakerImpl;bakeUncached(Lnet/minecraft/client/resources/model/UnbakedModel;Lnet/minecraft/client/renderer/block/dispatch/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;"),
             require = 0)
     private BakedModel lc$bakeTopLevel(ModelBakery.ModelBakerImpl baker, UnbakedModel model, ModelState state, Operation<BakedModel> original,
             ModelBakery.TextureGetter getter, ModelResourceLocation top, UnbakedModel same) {
         if (!LegacyBake1192.hooked()) return original.call(baker, model, state);
-        ResourceLocation location = ModelLocationCompat.legacy(top);
+        Identifier location = ModelLocationCompat.legacy(top);
         // a model only the top-level map holds (put there by a mod) has no location to be baked by
         if (this.getModel(location) != model) return original.call(baker, model, state);
         return baker.bake(location, state, baker.getModelTextureGetter());

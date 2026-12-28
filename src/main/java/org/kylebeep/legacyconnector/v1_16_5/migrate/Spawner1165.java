@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BaseSpawner;
@@ -70,11 +70,11 @@ public final class Spawner1165 {
     }
 
     /** {@code spawner.getEntityId()}: the id of the entity the spawner shows next, or null. */
-    public static ResourceLocation entityId(BaseSpawner spawner) {
+    public static Identifier entityId(BaseSpawner spawner) {
         SpawnData next = spawner.nextSpawnData;
         if (next == null) return null;
         String id = next.getEntityToSpawn().getString("id");
-        return id.isEmpty() ? null : ResourceLocation.tryParse(id);
+        return id.isEmpty() ? null : Identifier.tryParse(id);
     }
 
     /** {@code spawner.setNextSpawnData(data)}: the next entity, without the client event 1.21.1 sends with it (the owner syncs on its next update). */
@@ -186,7 +186,7 @@ public final class Spawner1165 {
         if (POTENTIALS == null) return;
         java.util.Map<SpawnData, Integer> weights = new java.util.IdentityHashMap<>();
         for (var w : before.unwrap()) weights.putIfAbsent(w.data(), w.weight().asInt());
-        net.minecraft.util.random.SimpleWeightedRandomList.Builder<SpawnData> b = net.minecraft.util.random.SimpleWeightedRandomList.builder();
+        net.minecraft.util.random.WeightedList.Builder<SpawnData> b = net.minecraft.util.random.SimpleWeightedRandomList.builder();
         for (SpawnData d : entries) {
             if (d == null) continue;
             Integer own = WEIGHTS.get(d);

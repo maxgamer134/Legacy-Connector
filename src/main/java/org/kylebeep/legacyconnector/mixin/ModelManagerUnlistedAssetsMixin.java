@@ -8,7 +8,7 @@ import java.util.concurrent.Executor;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.model.BlockStateModelLoader;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.v1_19_2.client.model.UnlistedAssets1192;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ModelBakeryCompat;
@@ -21,14 +21,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ModelManager.class)
 public abstract class ModelManagerUnlistedAssetsMixin {
     @ModifyReturnValue(method = "loadBlockModels", at = @At("RETURN"), require = 0)
-    private static CompletableFuture<Map<ResourceLocation, BlockModel>> legacyconnector$unlistedModels(
-            CompletableFuture<Map<ResourceLocation, BlockModel>> models, ResourceManager resources, Executor executor) {
+    private static CompletableFuture<Map<Identifier, BlockModel>> legacyconnector$unlistedModels(
+            CompletableFuture<Map<Identifier, BlockModel>> models, ResourceManager resources, Executor executor) {
         return models.thenApply(listed -> UnlistedAssets1192.models(listed, resources));
     }
 
     @ModifyReturnValue(method = "loadBlockStates", at = @At("RETURN"), require = 0)
-    private static CompletableFuture<Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>>> legacyconnector$unlistedBlockStates(
-            CompletableFuture<Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>>> states, ResourceManager resources, Executor executor) {
+    private static CompletableFuture<Map<Identifier, List<BlockStateModelLoader.LoadedJson>>> legacyconnector$unlistedBlockStates(
+            CompletableFuture<Map<Identifier, List<BlockStateModelLoader.LoadedJson>>> states, ResourceManager resources, Executor executor) {
         return states.thenApply(listed -> UnlistedAssets1192.blockStates(listed, resources));
     }
 

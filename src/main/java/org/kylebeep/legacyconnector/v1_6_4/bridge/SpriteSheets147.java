@@ -140,7 +140,7 @@ public final class SpriteSheets147 {
      * leather helmet (#310). 0 for a name that is no sprite.
      */
     private static int modernTile(String sheet, String sprite) {
-        if (sprite == null || sprite.indexOf(':') < 0 || sprite.contains("missing") || net.minecraft.resources.ResourceLocation.tryParse(sprite) == null) return 0;
+        if (sprite == null || sprite.indexOf(':') < 0 || sprite.contains("missing") || net.minecraft.resources.Identifier.tryParse(sprite) == null) return 0;
         String norm = normalize(sheet);
         return MODERN_TILE_INDEX.computeIfAbsent(norm + "#" + sprite, k -> {
             int index = uniqueIndex(norm);

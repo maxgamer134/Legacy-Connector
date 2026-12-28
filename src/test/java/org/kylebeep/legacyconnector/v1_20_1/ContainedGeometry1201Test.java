@@ -12,11 +12,11 @@ import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
@@ -57,7 +57,7 @@ class ContainedGeometry1201Test {
     @Test
     void aModelAskedForWhileALegacyLoaderReadsIsResolvedByTheBakeryLater() {
         // Forge 36: ModelLoader.defaultModelGetter().apply(name) inside read loaded the model there; 1.21.1 has no bakery while files are read
-        ResourceLocation base = ResourceLocation.fromNamespaceAndPath(MOD, "block/base");
+        Identifier base = Identifier.fromNamespaceAndPath(MOD, "block/base");
         UnbakedModel[] asked = new UnbakedModel[1];
         boolean[] readingInside = new boolean[1];
         ModLoader loader = (json, context) -> {
@@ -73,8 +73,8 @@ class ContainedGeometry1201Test {
 
         UnbakedModel real = new UnbakedModel() {
             boolean resolved;
-            @Override public java.util.Collection<ResourceLocation> getDependencies() { return java.util.List.of(); }
-            @Override public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) { resolved = true; }
+            @Override public java.util.Collection<Identifier> getDependencies() { return java.util.List.of(); }
+            @Override public void resolveParents(Function<Identifier, UnbakedModel> resolver) { resolved = true; }
             @Override public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state) { return null; }
         };
         deferred.resolveParents(name -> name.equals(base) ? real : null);
@@ -100,7 +100,7 @@ class ContainedGeometry1201Test {
             }
 
             @Override
-            public void resolveParents(Function<ResourceLocation, UnbakedModel> getter, IGeometryBakingContext context) {
+            public void resolveParents(Function<Identifier, UnbakedModel> getter, IGeometryBakingContext context) {
                 throw new ClassCastException("BlockModel cannot be cast to a 1.20.1 model class");
             }
         };
@@ -138,7 +138,7 @@ class ContainedGeometry1201Test {
             }
 
             @Override
-            public void resolveParents(Function<ResourceLocation, UnbakedModel> getter, IGeometryBakingContext context) {
+            public void resolveParents(Function<Identifier, UnbakedModel> getter, IGeometryBakingContext context) {
                 resolveParents(getter, context);
             }
         };

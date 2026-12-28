@@ -23,7 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -49,16 +49,16 @@ class CodeDimensionsTest {
     void recordedTypesAndStemsBecomeDataFiles() {
         HolderLookup.Provider lookup = VanillaRegistries.createLookup();
         DimensionType spatial = DimensionTypes1165.create(OptionalLong.of(12000), false, false, false, false, 1.0, false, false, false, false, 256,
-                ResourceLocation.withDefaultNamespace("infiniburn_overworld"), ResourceLocation.fromNamespaceAndPath("m", "sky"), 1.0F);
+                Identifier.withDefaultNamespace("infiniburn_overworld"), Identifier.fromNamespaceAndPath("m", "sky"), 1.0F);
         MappedRegistry<DimensionType> types = new MappedRegistry<>(Registries.DIMENSION_TYPE, Lifecycle.stable());
-        types.register(ResourceKey.create(Registries.DIMENSION_TYPE, ResourceLocation.fromNamespaceAndPath("m", "spatial")), spatial, RegistrationInfo.BUILT_IN);
+        types.register(ResourceKey.create(Registries.DIMENSION_TYPE, Identifier.fromNamespaceAndPath("m", "spatial")), spatial, RegistrationInfo.BUILT_IN);
         MappedRegistry<LevelStem> stems = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable());
         // holders as the registries the ops write against hand them out (a built lookup's own context; at run time the layer's registries)
         RegistryOps<com.google.gson.JsonElement> ops = lookup.createSerializationContext(JsonOps.INSTANCE);
         var plains = ops.getter(Registries.BIOME).orElseThrow().getOrThrow(Biomes.PLAINS);
         var settings = ops.getter(Registries.NOISE_SETTINGS).orElseThrow().getOrThrow(NoiseGeneratorSettings.OVERWORLD);
         // a 1.16 handler gives the stem the type it registered, not a registered holder (Generators1165.dimensionType without a server)
-        stems.register(ResourceKey.create(Registries.LEVEL_STEM, ResourceLocation.fromNamespaceAndPath("m", "spatial")),
+        stems.register(ResourceKey.create(Registries.LEVEL_STEM, Identifier.fromNamespaceAndPath("m", "spatial")),
                 new LevelStem(Holder.direct(spatial), new NoiseBasedChunkGenerator(new FixedBiomeSource(plains), settings)), RegistrationInfo.BUILT_IN);
         Map<String, Supplier<byte[]>> out = new LinkedHashMap<>();
         assertEquals(2, CodeDimensions.write(out, types, stems, ops));
@@ -85,7 +85,7 @@ class CodeDimensionsTest {
     /** A dimension's generator is made again for each world seed by the source that made it, once per seed. */
     @Test
     void twoSeedsGiveTwoGenerators() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("m", "seeded");
+        Identifier id = Identifier.fromNamespaceAndPath("m", "seeded");
         java.util.List<Long> asked = new java.util.concurrent.CopyOnWriteArrayList<>();
         HolderLookup.Provider lookup = VanillaRegistries.createLookup();
         var plains = lookup.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
@@ -93,7 +93,7 @@ class CodeDimensionsTest {
         CodeDimensions.addSource("test-seeds", (types, stems, registries, seed) -> {
             asked.add(seed);
             DimensionType type = DimensionTypes1165.create(OptionalLong.empty(), true, false, false, true, 1.0, false, true, true, true, 256,
-                    ResourceLocation.withDefaultNamespace("infiniburn_overworld"), ResourceLocation.withDefaultNamespace("overworld"), 0.0F);
+                    Identifier.withDefaultNamespace("infiniburn_overworld"), Identifier.withDefaultNamespace("overworld"), 0.0F);
             stems.register(ResourceKey.create(Registries.LEVEL_STEM, id),
                     new LevelStem(Holder.direct(type), new NoiseBasedChunkGenerator(new FixedBiomeSource(plains), settings)), RegistrationInfo.BUILT_IN);
         });
@@ -108,12 +108,12 @@ class CodeDimensionsTest {
         org.junit.jupiter.api.Assertions.assertSame(seven.getBiomeSource(), g.getBiomeSource());   // forwarded to the last asked seed's
         // a source that is not loaded, or no longer makes the dimension: none (the generator then stands in vanilla's, with a server)
         org.junit.jupiter.api.Assertions.assertNull(CodeDimensions.generator("gone", id, 7L, null));
-        org.junit.jupiter.api.Assertions.assertNull(CodeDimensions.generator("test-seeds", ResourceLocation.fromNamespaceAndPath("m", "other"), 7L, null));
+        org.junit.jupiter.api.Assertions.assertNull(CodeDimensions.generator("test-seeds", Identifier.fromNamespaceAndPath("m", "other"), 7L, null));
     }
 
     @Test
     void theWrittenGeneratorNamesTheSourceAndTheDimension() {
-        CodeDimensionGenerator g = new CodeDimensionGenerator("1.16.5", ResourceLocation.fromNamespaceAndPath("m", "spatial"));
+        CodeDimensionGenerator g = new CodeDimensionGenerator("1.16.5", Identifier.fromNamespaceAndPath("m", "spatial"));
         JsonObject json = CodeDimensionGenerator.CODEC.codec().encodeStart(JsonOps.INSTANCE, g).getOrThrow().getAsJsonObject();
         assertEquals("{\"source\":\"1.16.5\",\"dimension\":\"m:spatial\"}", json.toString());
         CodeDimensionGenerator back = CodeDimensionGenerator.CODEC.codec().parse(JsonOps.INSTANCE, json).getOrThrow();

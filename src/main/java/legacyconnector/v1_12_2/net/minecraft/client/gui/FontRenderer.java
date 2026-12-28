@@ -104,7 +104,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
         mcc$sheetRead = false;
         mcc$readSheet();
         try (var in = net.minecraft.client.Minecraft.getInstance().getResourceManager()
-                .open(net.minecraft.resources.ResourceLocation.withDefaultNamespace("font/glyph_sizes.bin"))) {
+                .open(net.minecraft.resources.Identifier.withDefaultNamespace("font/glyph_sizes.bin"))) {
             in.readNBytes(glyphWidth, 0, glyphWidth.length);
         } catch (java.io.IOException | RuntimeException e) {
             byte[] sizes = org.kylebeep.legacyconnector.v1_7_10.client.LegacyFontPages.glyphSizes();
@@ -311,7 +311,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
                 buffers = RenderContext.buffers();
                 light = RenderContext.vertexLight();
             }
-            var vc = buffers.getBuffer(net.minecraft.client.renderer.RenderType.text(r.locationFontTexture.mcc$modern()));
+            var vc = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderType.text(r.locationFontTexture.mcc$modern()));
             float u = index % 16 * 8, v = index / 16 * 8, k = italic ? 1.0F : 0.0F, f = width - 0.01F;
             int color = gui != null ? -1 : r.mcc$color(); // in a screen the GL colour multiplies what is drawn
             float x = r.posX, y = r.posY;

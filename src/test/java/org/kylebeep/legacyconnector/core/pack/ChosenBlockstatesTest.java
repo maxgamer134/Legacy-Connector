@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PathPackResources;
@@ -30,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The furnace stands for a hosted block: it has {@code facing} and {@code lit} today, and nothing called {@code normal} or {@code meta}. */
 class ChosenBlockstatesTest {
-    private static final ResourceLocation FILE = ResourceLocation.withDefaultNamespace("blockstates/furnace.json");
+    private static final Identifier FILE = Identifier.withDefaultNamespace("blockstates/furnace.json");
     @TempDir
     Path dir;
 
@@ -98,10 +98,10 @@ class ChosenBlockstatesTest {
     @Test
     void whatItsFilterHidesItServes() {
         Supplier<byte[]> file = () -> new byte[0];
-        ResourceLocation a = ResourceLocation.parse("a:blockstates/x.json"), b = ResourceLocation.parse("b:blockstates/y.json");
+        Identifier a = Identifier.parse("a:blockstates/x.json"), b = Identifier.parse("b:blockstates/y.json");
         var served = ChosenBlockstates.withHidden(Set.of(a, b), Map.of("assets/a/blockstates/x.json", file, "assets/b/blockstates/y.json", file,
                 "assets/b/blockstates/x.json", file, "assets/a/blockstates/z.json", file));
-        assertEquals(Set.of(a, b, ResourceLocation.parse("b:blockstates/x.json")), served.keySet());
+        assertEquals(Set.of(a, b, Identifier.parse("b:blockstates/x.json")), served.keySet());
         var filter = ChosenBlockstates.filter(Set.of(a, b));
         assertTrue(filter.isNamespaceFiltered("a") && filter.isPathFiltered("blockstates/x.json"));
         assertFalse(filter.isPathFiltered("blockstates/xx.json"));

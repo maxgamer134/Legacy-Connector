@@ -15,6 +15,6 @@ public final class StruckByLightning {
      * ({@code pigGoesOn}). A hosted mob goes on in both: its own code was run in the old game too.
      */
     public static boolean leaveOut(Entity struck, boolean goneBefore, boolean hosted, boolean pigGoesOn) {
-        return !goneBefore && struck.isRemoved() && !hosted && !(pigGoesOn && struck instanceof net.minecraft.world.entity.animal.Pig);
+        return !goneBefore && struck.isRemoved() && !hosted && !(pigGoesOn && struck instanceof net.minecraft.world.entity.animal.pig.Pig);
     }
 }

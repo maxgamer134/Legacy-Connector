@@ -25,8 +25,8 @@ public class EntityZombieHorse extends AbstractHorse {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.horse.ZombieHorse mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.horse.ZombieHorse m ? m : null;
+    protected net.minecraft.world.entity.animal.equine.ZombieHorse mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.equine.ZombieHorse m ? m : null;
     }
 
     @Override

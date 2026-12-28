@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagLoader;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.SetTag1171;
@@ -24,9 +24,9 @@ import org.kylebeep.legacyconnector.v1_18_2.migrate.TagBuilder1182;
 public final class TagLoaders1165 {
     private TagLoaders1165() {}
 
-    public static <T> CompletableFuture<Map<ResourceLocation, TagBuilder1182>> prepare(TagLoader<T> loader, ResourceManager resources, Executor executor) {
+    public static <T> CompletableFuture<Map<Identifier, TagBuilder1182>> prepare(TagLoader<T> loader, ResourceManager resources, Executor executor) {
         return CompletableFuture.supplyAsync(() -> {
-            Map<ResourceLocation, TagBuilder1182> out = new LinkedHashMap<>();
+            Map<Identifier, TagBuilder1182> out = new LinkedHashMap<>();
             loader.load(resources).forEach((id, entries) -> out.put(id, builder(entries)));
             return out;
         }, executor);
@@ -34,8 +34,8 @@ public final class TagLoaders1165 {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static <T> TagCollection1171<T> load(TagLoader<T> loader, Map builders) {
-        Map<ResourceLocation, Collection<T>> built = loader.build((Map) builders);
-        Map<ResourceLocation, Tag1171<T>> tags = new LinkedHashMap<>();
+        Map<Identifier, Collection<T>> built = loader.build((Map) builders);
+        Map<Identifier, Tag1171<T>> tags = new LinkedHashMap<>();
         built.forEach((id, values) -> tags.put(id, SetTag1171.create(new LinkedHashSet<>(values))));
         return TagCollection1171.of(tags);
     }

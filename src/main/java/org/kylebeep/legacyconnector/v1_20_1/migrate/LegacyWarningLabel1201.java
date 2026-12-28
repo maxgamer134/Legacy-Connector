@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.MultiLineLabel;
 
 /**
@@ -11,7 +11,7 @@ import net.minecraft.client.gui.components.MultiLineLabel;
  */
 public record LegacyWarningLabel1201(Font font, MultiLineLabel label, int x, int y) {
     /** Draws the notice centred at {@code x} on a dark background, text at {@code y}; {@code alpha} is the fade (alpha in the top byte). */
-    public void render(GuiGraphics graphics, int alpha) {
+    public void render(GuiGraphicsExtractor graphics, int alpha) {
         int w = label.getWidth();
         int h = label.getLineCount() * 9;
         graphics.fill(x - w / 2 - 2, y - 2, x + w / 2 + 2, y + h + 2, 0x200000 | Math.min(alpha, 0x55000000));

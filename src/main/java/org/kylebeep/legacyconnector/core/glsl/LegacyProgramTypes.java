@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.core.glsl;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.kylebeep.legacyconnector.compat.IrisState;
 
 /**

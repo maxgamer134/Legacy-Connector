@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
@@ -23,7 +23,7 @@ import net.neoforged.neoforge.common.world.chunk.TicketController;
  * native tickets of an earlier run are dropped when a level loads (validation callback) and put back from that data.
  */
 public final class LegacyChunkLoading {
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_chunk_loading");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_chunk_loading");
     public static final TicketController CONTROLLER = new TicketController(ID, (level, helper) -> {
         for (UUID owner : java.util.List.copyOf(helper.getEntityTickets().keySet())) helper.removeAllTickets(owner);
     });

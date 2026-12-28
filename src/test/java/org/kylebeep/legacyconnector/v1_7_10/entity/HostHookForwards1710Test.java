@@ -218,8 +218,8 @@ class HostHookForwards1710Test {
         ember.shy = true;
         var host = host(ember);
         var level = (net.minecraft.world.level.LevelAccessor) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {net.minecraft.world.level.LevelAccessor.class}, (p, m, a) -> null);
-        assertTrue(host.checkSpawnRules(level, net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION));
-        assertFalse(host.checkSpawnRules(level, net.minecraft.world.entity.MobSpawnType.NATURAL));
+        assertTrue(host.checkSpawnRules(level, net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION));
+        assertFalse(host.checkSpawnRules(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL));
     }
 
     @Test

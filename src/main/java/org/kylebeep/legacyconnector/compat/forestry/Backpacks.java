@@ -16,7 +16,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.compat.forestry.base.IBackpackInterfaceBase;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.AlleleRegistry;
@@ -32,7 +32,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
  * the naturalist (bee) backpack.
  */
 public final class Backpacks extends IBackpackInterfaceBase {
-    record Made(ResourceLocation id, String type, IBackpackDefinition def, net.minecraft.world.item.Item item) {}
+    record Made(Identifier id, String type, IBackpackDefinition def, net.minecraft.world.item.Item item) {}
 
     static final List<Made> MADE = new ArrayList<>();
 
@@ -47,7 +47,7 @@ public final class Backpacks extends IBackpackInterfaceBase {
             case T2 -> "backpack_woven";
             case APIARIST -> "backpack";
         };
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns, key + "_" + suffix);
+        Identifier id = Identifier.fromNamespaceAndPath(ns, key + "_" + suffix);
         forestry.api.core.backpacks.IBackpackDefinition modernDef = new ModernDefinition(def);
         try {
             var iface = IForestryApi.INSTANCE.getBackpackInterface();

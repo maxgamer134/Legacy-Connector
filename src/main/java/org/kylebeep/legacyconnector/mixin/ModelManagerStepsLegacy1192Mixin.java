@@ -12,7 +12,7 @@ import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -67,7 +67,7 @@ public abstract class ModelManagerStepsLegacy1192Mixin {
     @Inject(method = "loadModels", at = @At(value = "INVOKE",
             target = "Lnet/neoforged/neoforge/client/ClientHooks;onModifyBakingResult(Ljava/util/Map;Ljava/util/Map;Lnet/minecraft/client/resources/model/ModelBakery;)V"),
             require = 0)
-    private void lc$applyStep(ProfilerFiller profiler, Map<ResourceLocation, AtlasSet.StitchResult> atlases, ModelBakery bakery, CallbackInfoReturnable<?> cir) {
+    private void lc$applyStep(ProfilerFiller profiler, Map<Identifier, AtlasSet.StitchResult> atlases, ModelBakery bakery, CallbackInfoReturnable<?> cir) {
         Map<ModelResourceLocation, BakedModel> models = bakery.getBakedTopLevelModels();
         BakeTextures.with(material -> BakeTextures.stitched(atlases, material), () -> {
             BakeView1165.during(models, () -> lc$legacyApply(bakery, this.lc$resources, profiler));

@@ -5,7 +5,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /**
@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemDisplayContext;
  */
 public final class DisplayContextRegistry1201 {
     static final ResourceKey<Registry<ItemDisplayContext>> KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("forge", "display_contexts"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("forge", "display_contexts"));
 
     static final java.util.function.Supplier<IForgeRegistry<ItemDisplayContext>> SUPPLIER = () -> Holder.REGISTRY;
 
@@ -47,9 +47,9 @@ public final class DisplayContextRegistry1201 {
         // modded constants (NeoForge's extensible enum) already carry a namespace in their serialized name ("sophisticatedbackpacks:worn")
         String name = context.getSerializedName();
         if (name == null) return;
-        ResourceLocation id = name.indexOf(':') >= 0 ? ResourceLocation.tryParse(name) : null;
+        Identifier id = name.indexOf(':') >= 0 ? Identifier.tryParse(name) : null;
         if (id == null) {
-            id = ResourceLocation.tryBuild("minecraft", name);
+            id = Identifier.tryBuild("minecraft", name);
         }
         synchronized (registry) {
             // a declared constant listed earlier under its placeholder name ("mod:constant") gets its final id too

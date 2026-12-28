@@ -6,13 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import java.util.List;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.MissingMappingsEvent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** Forge 1.18.2's missing mappings event is the 1.20.1 one seen per mod: its mappings act on the 1.20.1 mappings the snapshot step reads back. */
 class MissingMappingsPost1182Test {
-    private static ResourceLocation rl(String s) {
-        return ResourceLocation.parse(s);
+    private static Identifier rl(String s) {
+        return Identifier.parse(s);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

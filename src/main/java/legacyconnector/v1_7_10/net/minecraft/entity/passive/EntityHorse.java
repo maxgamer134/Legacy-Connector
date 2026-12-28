@@ -18,9 +18,9 @@ import legacyconnector.v1_7_10.net.minecraft.util.DamageSource;
 import legacyconnector.v1_7_10.net.minecraft.util.MathHelper;
 import legacyconnector.v1_7_10.net.minecraft.util.StatCollector;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
-import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
-import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.Horse;
 
 /**
  * 1.7.10 horse: status flags in watcher slot 16 (bit 2 tame, bit 4 saddled, bit 8 chested), type in slot 19 (0 horse, 1 donkey,
@@ -299,10 +299,10 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
     public int getHorseType() {
         var h = mcc$horse();
         if (h != null) {
-            if (h instanceof net.minecraft.world.entity.animal.horse.Mule) return 2;
+            if (h instanceof net.minecraft.world.entity.animal.equine.Mule) return 2;
             if (h instanceof AbstractChestedHorse) return 1;
-            if (h instanceof net.minecraft.world.entity.animal.horse.ZombieHorse) return 3;
-            if (h instanceof net.minecraft.world.entity.animal.horse.SkeletonHorse) return 4;
+            if (h instanceof net.minecraft.world.entity.animal.equine.ZombieHorse) return 3;
+            if (h instanceof net.minecraft.world.entity.animal.equine.SkeletonHorse) return 4;
             return 0;
         }
         return dataWatcher.getWatchableObjectByte(19);

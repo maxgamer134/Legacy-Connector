@@ -11,14 +11,14 @@ import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ArmorItem;
@@ -73,7 +73,7 @@ public final class BlueprintCompat {
     public static synchronized void registerParrotImitation(net.minecraft.world.entity.EntityType<?> type, SoundEvent sound) {
         if (type == null || sound == null) return;
         try {
-            Field f = net.minecraft.world.entity.animal.Parrot.class.getDeclaredField("MOB_SOUND_MAP");
+            Field f = net.minecraft.world.entity.animal.parrot.Parrot.class.getDeclaredField("MOB_SOUND_MAP");
             f.setAccessible(true);
             ((Map<net.minecraft.world.entity.EntityType<?>, SoundEvent>) f.get(null)).put(type, sound);
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -95,7 +95,7 @@ public final class BlueprintCompat {
             Object codec = Class.forName("com.teamabnormals.blueprint.core.api.conditions.ConfigValueCondition$Serializer", true, cl)
                     .getConstructor(Map.class).newInstance(values);
             legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.registerConditionCodec(
-                    ResourceLocation.fromNamespaceAndPath(modId, "config"), (MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>) codec);
+                    Identifier.fromNamespaceAndPath(modId, "config"), (MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>) codec);
             return (LootItemConditionType) Class.forName("com.teamabnormals.blueprint.core.api.conditions.loot.ConfigLootCondition$ConfigSerializer", true, cl)
                     .getMethod("asType", Map.class).invoke(null, values);
         } catch (ReflectiveOperationException e) {
@@ -158,8 +158,8 @@ public final class BlueprintCompat {
                 return ItemStack.parseOptional(MigrateContext.provider(), tag);
             }
         };
-        public static final DataProcessor<ResourceLocation> RESOURCE_LOCATION = of("ResourceLocation", (t, k, v) -> t.putString(k, v.toString()),
-                (t, k) -> ResourceLocation.parse(t.getString(k)));
+        public static final DataProcessor<Identifier> RESOURCE_LOCATION = of("ResourceLocation", (t, k, v) -> t.putString(k, v.toString()),
+                (t, k) -> Identifier.parse(t.getString(k)));
 
         interface Put<T> {
             void put(CompoundTag tag, String key, T value);
@@ -253,14 +253,14 @@ public final class BlueprintCompat {
 
     /** {@code EmptyTrigger}: an advancement trigger without conditions, fired by the mod's code. */
     public static class EmptyTrigger extends LegacySimpleCriterionTrigger<EmptyTrigger.Instance> {
-        private final ResourceLocation id;
+        private final Identifier id;
 
-        public EmptyTrigger(ResourceLocation id) {
+        public EmptyTrigger(Identifier id) {
             this.id = id;
         }
 
         @Override
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return id;
         }
 
@@ -278,11 +278,11 @@ public final class BlueprintCompat {
         }
 
         public static class Instance extends LegacyCriterionInstance {
-            public Instance(ResourceLocation id) {
+            public Instance(Identifier id) {
                 this(id, null);
             }
 
-            Instance(ResourceLocation id, ContextAwarePredicate player) {
+            Instance(Identifier id, ContextAwarePredicate player) {
                 super(id, player);
             }
         }
@@ -295,21 +295,21 @@ public final class BlueprintCompat {
     public static final class CauldronInteraction {
         private static final Set<CauldronInteraction> VALUES = new LinkedHashSet<>();
 
-        public static final CauldronInteraction EMPTY = register(ResourceLocation.withDefaultNamespace("empty"), net.minecraft.core.cauldron.CauldronInteraction.EMPTY.map());
-        public static final CauldronInteraction WATER = register(ResourceLocation.withDefaultNamespace("water"), net.minecraft.core.cauldron.CauldronInteraction.WATER.map());
-        public static final CauldronInteraction LAVA = register(ResourceLocation.withDefaultNamespace("lava"), net.minecraft.core.cauldron.CauldronInteraction.LAVA.map());
-        public static final CauldronInteraction POWDER_SNOW = register(ResourceLocation.withDefaultNamespace("powder_snow"),
+        public static final CauldronInteraction EMPTY = register(Identifier.withDefaultNamespace("empty"), net.minecraft.core.cauldron.CauldronInteraction.EMPTY.map());
+        public static final CauldronInteraction WATER = register(Identifier.withDefaultNamespace("water"), net.minecraft.core.cauldron.CauldronInteraction.WATER.map());
+        public static final CauldronInteraction LAVA = register(Identifier.withDefaultNamespace("lava"), net.minecraft.core.cauldron.CauldronInteraction.LAVA.map());
+        public static final CauldronInteraction POWDER_SNOW = register(Identifier.withDefaultNamespace("powder_snow"),
                 net.minecraft.core.cauldron.CauldronInteraction.POWDER_SNOW.map());
 
-        private final ResourceLocation name;
+        private final Identifier name;
         private final Map<Item, net.minecraft.core.cauldron.CauldronInteraction> map;
 
-        public CauldronInteraction(ResourceLocation name, Map<Item, net.minecraft.core.cauldron.CauldronInteraction> map) {
+        public CauldronInteraction(Identifier name, Map<Item, net.minecraft.core.cauldron.CauldronInteraction> map) {
             this.name = name;
             this.map = map;
         }
 
-        public ResourceLocation name() {
+        public Identifier name() {
             return name;
         }
 
@@ -322,7 +322,7 @@ public final class BlueprintCompat {
             return type;
         }
 
-        public static CauldronInteraction register(ResourceLocation name, Map<Item, net.minecraft.core.cauldron.CauldronInteraction> map) {
+        public static CauldronInteraction register(Identifier name, Map<Item, net.minecraft.core.cauldron.CauldronInteraction> map) {
             return register(new CauldronInteraction(name, map));
         }
 
@@ -335,7 +335,7 @@ public final class BlueprintCompat {
             return ImmutableList.copyOf(VALUES);
         }
 
-        public static CauldronInteraction getTypeFromLocation(ResourceLocation name) {
+        public static CauldronInteraction getTypeFromLocation(Identifier name) {
             for (CauldronInteraction type : values()) if (type.name().equals(name)) return type;
             return null;
         }
@@ -344,7 +344,7 @@ public final class BlueprintCompat {
     /** {@code BlueprintArmorMaterial}: an armour material from its numbers (1.21.1 builds the registered material from it, {@link ArmorCompat}). */
     public static class ArmorMaterial implements LegacyArmorMaterial {
         private static final int[] HEALTH_PER_SLOT = {13, 15, 16, 11};
-        private final ResourceLocation name;
+        private final Identifier name;
         private final int durabilityMultiplier;
         private final int[] slotProtections;
         private final int enchantability;
@@ -353,7 +353,7 @@ public final class BlueprintCompat {
         private final float knockbackResistance;
         private final Supplier<Ingredient> repairMaterial;
 
-        public ArmorMaterial(ResourceLocation name, int durabilityMultiplier, int[] slotProtections, int enchantability, Supplier<SoundEvent> soundEvent,
+        public ArmorMaterial(Identifier name, int durabilityMultiplier, int[] slotProtections, int enchantability, Supplier<SoundEvent> soundEvent,
                              float toughness, float knockbackResistance, Supplier<Ingredient> repairMaterial) {
             this.name = name;
             this.durabilityMultiplier = durabilityMultiplier;

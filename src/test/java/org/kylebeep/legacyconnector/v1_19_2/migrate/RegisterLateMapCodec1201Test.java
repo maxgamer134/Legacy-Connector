@@ -7,7 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat;
@@ -33,7 +33,7 @@ class RegisterLateMapCodec1201Test {
     @SuppressWarnings({"unchecked", "rawtypes"})
     void aCodecIntoAMapCodecRegistryIsStoredAsItsMapCodec() {
         MappedRegistry registry = new MappedRegistry(Registries.BIOME_SOURCE, Lifecycle.stable());
-        ResourceLocation id = ResourceLocation.parse("legacytest:source");
+        Identifier id = Identifier.parse("legacytest:source");
         Object returned = MiscCompat.registerLate(registry, id, (Object) CODEC);
         assertSame(CODEC, returned);
         assertInstanceOf(MapCodec.class, registry.get(id));
@@ -42,8 +42,8 @@ class RegisterLateMapCodec1201Test {
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void otherRegistriesKeepTheValue() {
-        MappedRegistry registry = new MappedRegistry(ResourceKey.createRegistryKey(ResourceLocation.parse("legacytest:codecs")), Lifecycle.stable());
-        ResourceLocation id = ResourceLocation.parse("legacytest:plain");
+        MappedRegistry registry = new MappedRegistry(ResourceKey.createRegistryKey(Identifier.parse("legacytest:codecs")), Lifecycle.stable());
+        Identifier id = Identifier.parse("legacytest:plain");
         MiscCompat.registerLate(registry, id, (Object) CODEC);
         assertSame(CODEC, registry.get(id));
     }

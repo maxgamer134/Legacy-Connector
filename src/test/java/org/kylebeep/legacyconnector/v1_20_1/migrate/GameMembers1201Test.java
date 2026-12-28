@@ -68,7 +68,7 @@ class GameMembers1201Test {
     }
 
     /** A mod's horse whose columns are a plain number: the old screens asked for the chest first. */
-    private static final class PlainNumber extends net.minecraft.world.entity.animal.horse.Donkey {
+    private static final class PlainNumber extends net.minecraft.world.entity.animal.equine.Donkey {
         boolean chest;
 
         private PlainNumber() {
@@ -92,13 +92,13 @@ class GameMembers1201Test {
         assertEquals(0, GameMembers1201.horseColumns(horse));
         horse.chest = true;
         assertEquals(5, GameMembers1201.horseColumns(horse));
-        assertEquals(0, GameMembers1201.horseColumns(org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.entity.animal.horse.Horse.class)));
+        assertEquals(0, GameMembers1201.horseColumns(org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.entity.animal.equine.Horse.class)));
     }
 
     /** RenderType's static initialiser of 1.17.1 to 1.20.1: BLOCK quads, 262144, sorted, no crumbling, no chunk layer. */
     @Test
     void translucentWithoutCrumblingIsItsOwnType() {
-        for (var type : new net.minecraft.client.renderer.RenderType[] {RemovedCoreShadersClient1201.translucentNoCrumbling(), RemovedCoreShadersClient1201.translucentNoCrumbling1165()}) {
+        for (var type : new net.minecraft.client.renderer.rendertype.RenderType[] {RemovedCoreShadersClient1201.translucentNoCrumbling(), RemovedCoreShadersClient1201.translucentNoCrumbling1165()}) {
             assertEquals(262144, type.bufferSize());
             assertEquals(com.mojang.blaze3d.vertex.DefaultVertexFormat.BLOCK, type.format());
             assertFalse(type.affectsCrumbling());
@@ -115,7 +115,7 @@ class GameMembers1201Test {
         var before = net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.get(fluid);
         try {
             org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.setFluidRenderLayer(fluid, type);
-            org.junit.jupiter.api.Assertions.assertSame(net.minecraft.client.renderer.RenderType.translucent(), net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.get(fluid));
+            org.junit.jupiter.api.Assertions.assertSame(net.minecraft.client.renderer.rendertype.RenderType.translucent(), net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.get(fluid));
         } finally {
             if (before == null) net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.remove(fluid);
             else net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.put(fluid, before);
@@ -125,7 +125,7 @@ class GameMembers1201Test {
         try {
             org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.setBlockRenderLayer(block, type);
             assertTrue(org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.drawnAlone(block.defaultBlockState()));
-            org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.setBlockRenderLayer(block, net.minecraft.client.renderer.RenderType.cutout());
+            org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.setBlockRenderLayer(block, net.minecraft.client.renderer.rendertype.RenderType.cutout());
             assertFalse(org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.drawnAlone(block.defaultBlockState()));
         } finally {
             if (set == null) net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.remove(block);

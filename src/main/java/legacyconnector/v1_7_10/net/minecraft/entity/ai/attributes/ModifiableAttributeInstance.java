@@ -86,7 +86,7 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
         if (mcc$reach) mcc$applyReach();
     }
 
-    private static final net.minecraft.resources.ResourceLocation MCC_REACH = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_reach_attribute");
+    private static final net.minecraft.resources.Identifier MCC_REACH = net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "legacy_reach_attribute");
     /** 1.7.10's server-side block reach (Forge's ItemInWorldManager.blockReachDistance default). */
     private static final double MCC_LEGACY_REACH = 5.0D;
     private final boolean mcc$reach;

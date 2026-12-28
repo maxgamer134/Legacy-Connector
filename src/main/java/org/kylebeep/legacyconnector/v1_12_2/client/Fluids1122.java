@@ -5,11 +5,11 @@ import java.util.Map;
 import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -64,7 +64,7 @@ public final class Fluids1122 {
     /** The bucket tint: the fluid's colour on the fluid layer. */
     public static void onItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
         var buckets = FluidBridge1122.generatedBuckets().keySet().toArray(new net.minecraft.world.item.Item[0]);
-        if (buckets.length > 0) event.register(new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors(), buckets);
+        if (buckets.length > 0) event.register(new net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel.Colors(), buckets);
         fluidBlockItemColors(event);
     }
 
@@ -103,8 +103,8 @@ public final class Fluids1122 {
             }
         });
         FluidBridge1122.generatedBuckets().forEach((item, fluid) -> {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-            ResourceLocation fluidId = BuiltInRegistries.FLUID.getKey(fluid);
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            Identifier fluidId = BuiltInRegistries.FLUID.getKey(fluid);
             com.google.gson.JsonObject model = new com.google.gson.JsonObject();
             model.addProperty("parent", "neoforge:item/bucket");
             model.addProperty("loader", "neoforge:fluid_container");
@@ -115,7 +115,7 @@ public final class Fluids1122 {
     }
 
     private record Extensions(Fluid legacy) implements IClientFluidTypeExtensions {
-        private static ResourceLocation sprite(Object texture) {
+        private static Identifier sprite(Object texture) {
             return texture == null ? null : Sprites1122.modernName(texture.toString());
         }
 
@@ -125,19 +125,19 @@ public final class Fluids1122 {
         }
 
         @Override
-        public ResourceLocation getStillTexture() {
-            ResourceLocation still = sprite(legacy.getStill());
-            return still != null ? still : ResourceLocation.withDefaultNamespace("block/water_still");
+        public Identifier getStillTexture() {
+            Identifier still = sprite(legacy.getStill());
+            return still != null ? still : Identifier.withDefaultNamespace("block/water_still");
         }
 
         @Override
-        public ResourceLocation getFlowingTexture() {
-            ResourceLocation flowing = sprite(legacy.getFlowing());
+        public Identifier getFlowingTexture() {
+            Identifier flowing = sprite(legacy.getFlowing());
             return flowing != null ? flowing : getStillTexture();
         }
 
         @Override
-        public ResourceLocation getOverlayTexture() {
+        public Identifier getOverlayTexture() {
             return sprite(legacy.getOverlay());
         }
 
@@ -193,7 +193,7 @@ public final class Fluids1122 {
          * (2.0), the ordinary fog inside anything else.
          */
         @Override
-        public void modifyFogRender(net.minecraft.client.Camera camera, net.minecraft.client.renderer.FogRenderer.FogMode mode, float renderDistance,
+        public void modifyFogRender(net.minecraft.client.Camera camera, net.minecraft.client.renderer.fog.FogRenderer.FogMode mode, float renderDistance,
                 float partialTick, float nearDistance, float farDistance, com.mojang.blaze3d.shaders.FogShape shape) {
             float density = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.fogDensity(legacy);
             if (density <= 0.0F) return;

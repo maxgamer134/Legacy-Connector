@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
  * is pre-translated by the inverse. Name tags and shadows are drawn by the modern renderer.
  */
 public class LegacyEntityRenderer extends EntityRenderer<Entity> {
-    private static final ResourceLocation NONE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static final Identifier NONE = Identifier.withDefaultNamespace("textures/misc/white.png");
     private static final java.util.Map<Class<?>, Integer> FAILURES = new ConcurrentHashMap<>();
     private static final int MAX_FAILURES = 20;
     /** All failures per renderer class, only for logging (a renderer that works for some entities must not log every frame). */
@@ -41,7 +41,7 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(Entity entity) {
+    public Identifier getTextureLocation(Entity entity) {
         return NONE;
     }
 

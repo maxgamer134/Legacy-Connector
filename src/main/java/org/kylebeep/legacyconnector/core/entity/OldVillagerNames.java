@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.kylebeep.legacyconnector.core.degraded.DegradedOwners;
 import org.kylebeep.legacyconnector.core.worldgen.LegacyStructureNames;
@@ -42,7 +42,7 @@ public final class OldVillagerNames {
     private OldVillagerNames() {}
 
     /** The id for the profession {@code number} the running mod code registers, or null when no mod is running. */
-    public static ResourceLocation id(int number) {
+    public static Identifier id(int number) {
         StackWalker.StackFrame caller = STACK.walk(frames -> frames.filter(f -> DegradedOwners.ofMod(f.getDeclaringClass()) != null).findFirst()).orElse(null);
         if (caller == null) return null;
         LegacyModRecord mod = DegradedOwners.recordOf(caller.getDeclaringClass());
@@ -54,7 +54,7 @@ public final class OldVillagerNames {
         } catch (IOException | RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Villagers").debug("No name for villager profession {} of {}: {}", number, mod.legacyId, e.toString());
         }
-        return ResourceLocation.tryBuild(mod.modernId, name != null ? name : "villager_" + number);
+        return Identifier.tryBuild(mod.modernId, name != null ? name : "villager_" + number);
     }
 
     /** {@code red_wizard} -> {@code Red Wizard}. */

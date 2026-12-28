@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin.compat;
 
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import org.kylebeep.legacyconnector.compat.fusion.FusionModelParts;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;

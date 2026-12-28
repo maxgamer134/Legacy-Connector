@@ -15,7 +15,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import org.junit.jupiter.api.AfterEach;
@@ -29,8 +29,8 @@ import org.kylebeep.legacyconnector.core.WorldStateReset;
  */
 class DeferredEnchantment1201Test {
     // ids as plain values: a Minecraft class loaded before the bootstrap below would fix FMLEnvironment's dist as null for the other tests of the JVM
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.withDefaultNamespace(path);
+    private static Identifier id(String path) {
+        return Identifier.withDefaultNamespace(path);
     }
 
     @BeforeAll
@@ -50,7 +50,7 @@ class DeferredEnchantment1201Test {
     }
 
     /** A world's registry access whose enchantment {@code id} holds vanilla's value of {@code value} (dimension types make it a world's). */
-    private static RegistryAccess world(Map<ResourceLocation, ResourceKey<Enchantment>> entries) {
+    private static RegistryAccess world(Map<Identifier, ResourceKey<Enchantment>> entries) {
         var vanilla = VanillaRegistries.createLookup().lookupOrThrow(Registries.ENCHANTMENT);
         var enchantments = new MappedRegistry<>(Registries.ENCHANTMENT, com.mojang.serialization.Lifecycle.stable());
         entries.forEach((id, value) -> enchantments.register(ResourceKey.create(Registries.ENCHANTMENT, id), vanilla.getOrThrow(value).value(), RegistrationInfo.BUILT_IN));
@@ -71,8 +71,8 @@ class DeferredEnchantment1201Test {
         assertFalse(unbreaking.isCurse());
         assertFalse(unbreaking.isTreasureOnly());
         assertEquals("enchantment.minecraft.unbreaking", unbreaking.getDescriptionId());
-        assertNull(LegacyEnchantments.deferred(ResourceLocation.withDefaultNamespace("no_such_enchantment")), "not one of vanilla's");
-        assertNull(LegacyEnchantments.deferred(ResourceLocation.fromNamespaceAndPath("absentmod", "zap")), "no loaded mod has that namespace");
+        assertNull(LegacyEnchantments.deferred(Identifier.withDefaultNamespace("no_such_enchantment")), "not one of vanilla's");
+        assertNull(LegacyEnchantments.deferred(Identifier.fromNamespaceAndPath("absentmod", "zap")), "no loaded mod has that namespace");
         assertTrue(LegacyEnchantments.deferredLookups() >= 2, "lookups are counted");
         // through the Forge registry: a 1.20.1 name 1.21 changed answers under the new one
         Object sweeping = legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.ENCHANTMENTS.getValue(id("sweeping"));

@@ -26,8 +26,8 @@ public class EntityWolf extends EntityTameable {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.Wolf mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.Wolf m ? m : null;
+    protected net.minecraft.world.entity.animal.wolf.Wolf mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf m ? m : null;
     }
 
     private static final DataParameter<Float> DATA_HEALTH_ID = EntityDataManager.createKey(EntityWolf.class, DataSerializers.FLOAT);

@@ -3,24 +3,24 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.model.BookModel;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /** The open book of the enchanting table's screen, as the game's own screen draws it (1.12 set up a projection of its own for it). */
 public final class EnchantingBook1122 {
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/enchanting_table_book.png");
+    private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/enchanting_table_book.png");
 
     private EnchantingBook1122() {}
 
     /** {@code x}, {@code y}: the screen's corner; {@code open} from 0 to 1, {@code flip}: how far the pages turned. */
     public static void draw(int x, int y, float open, float flip) {
-        GuiGraphics gui = RenderContext.gui();
+        GuiGraphicsExtractor gui = RenderContext.gui();
         if (gui == null) return;
         BookModel model = new BookModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.BOOK));
         gui.flush();

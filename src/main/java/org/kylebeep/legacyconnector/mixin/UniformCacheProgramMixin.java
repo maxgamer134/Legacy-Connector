@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import org.kylebeep.legacyconnector.core.glsl.UniformCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

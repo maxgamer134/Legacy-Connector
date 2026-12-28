@@ -1,8 +1,8 @@
 package legacyconnector.v1_20_1.compat;
 
 import java.util.Objects;
-import net.minecraft.util.FastColor;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.item.DyeColor;
 
 /** Bridges the 1.20.1 Sheep.getColorArray result to the 1.21.1 packed sheep RGB color. */
@@ -18,7 +18,7 @@ public final class PalladiumColorCompat {
 
     /** Packs the legacy normalized RGB floats into the opaque ARGB tint expected by 1.21.1 RenderLayer. */
     public static int packRgb(float red, float green, float blue) {
-        return FastColor.ARGB32.colorFromFloat(1.0F, red, green, blue);
+        return ARGB.ARGB32.colorFromFloat(1.0F, red, green, blue);
     }
 
     static float[] rgbToFloatArray(int rgb) {

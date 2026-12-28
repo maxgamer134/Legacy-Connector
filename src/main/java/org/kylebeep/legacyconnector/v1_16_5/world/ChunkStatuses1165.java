@@ -175,7 +175,7 @@ public final class ChunkStatuses1165 {
     }
 
     private static String path(ChunkStatus vanilla) {
-        net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.CHUNK_STATUS.getKey(vanilla);
+        net.minecraft.resources.Identifier key = net.minecraft.core.registries.BuiltInRegistries.CHUNK_STATUS.getKey(vanilla);
         return key == null ? "" : key.getPath();
     }
 

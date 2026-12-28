@@ -13,7 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.DefaultVerte
 import legacyconnector.v1_7_10.org.lwjgl.opengl.GL11;
 import legacyconnector.v1_7_10.org.lwjgl.opengl.GL14;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.CompatBufferBuilder;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.SharedBufferCompat;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.VertexCompat;
@@ -65,7 +65,7 @@ final class OracleScenarios {
     /** The scenarios' synthetic textures: a checker (opaque red and half transparent blue cells) and an alpha ramp. */
     static final class Textures {
         int checker, ramp;
-        ResourceLocation checkerLocation, rampLocation;
+        Identifier checkerLocation, rampLocation;
 
         static Textures create() {
             Textures t = new Textures();
@@ -1801,8 +1801,8 @@ final class OracleScenarios {
                 quad21(b, c.w * 0.55, c.h * 0.1, c.w * 0.9, c.h * 0.9, 0xB31A80E6);
                 com.mojang.blaze3d.vertex.MeshData mesh = b.build();
                 if (mesh != null) {
-                    if (net.minecraft.client.renderer.RenderType.debugQuads().sortOnUpload()) mesh.sortQuads(mem, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
-                    net.minecraft.client.renderer.RenderType.debugQuads().draw(mesh);
+                    if (net.minecraft.client.renderer.rendertype.RenderType.debugQuads().sortOnUpload()) mesh.sortQuads(mem, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
+                    net.minecraft.client.renderer.rendertype.RenderType.debugQuads().draw(mesh);
                 }
             }
         }, c -> {
@@ -1811,21 +1811,21 @@ final class OracleScenarios {
             p.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
             quad20(p, c.w * 0.1, c.h * 0.1, c.w * 0.45, c.h * 0.9, 230 / 255F, 77 / 255F, 26 / 255F, 179 / 255F);
             quad20(p, c.w * 0.55, c.h * 0.1, c.w * 0.9, c.h * 0.9, 26 / 255F, 128 / 255F, 230 / 255F, 179 / 255F);
-            CompatBufferBuilder.drawWithRenderType(net.minecraft.client.renderer.RenderType.debugQuads(), p, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
+            CompatBufferBuilder.drawWithRenderType(net.minecraft.client.renderer.rendertype.RenderType.debugQuads(), p, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
             p.memory().close();
         }));
         s.add(v20("v20.shared_buffer", c -> {
             prologue20(c);
             var src = Minecraft.getInstance().renderBuffers().bufferSource();
-            var g = src.getBuffer(net.minecraft.client.renderer.RenderType.gui()); // 1.20.1 drew everything in the type asked for last
+            var g = src.getBuffer(net.minecraft.client.renderer.rendertype.RenderType.gui()); // 1.20.1 drew everything in the type asked for last
             for (double[] p : corners(c.w * 0.1, c.h * 0.1, c.w * 0.5, c.h * 0.9)) g.addVertex((float) p[0], (float) p[1], 0).setColor(0xFFE68033);
             for (double[] p : corners(c.w * 0.5, c.h * 0.1, c.w * 0.9, c.h * 0.9)) g.addVertex((float) p[0], (float) p[1], 0).setColor(0xFF3380E6);
             src.endBatch();
         }, c -> {
             prologue20(c);
             var src = Minecraft.getInstance().renderBuffers().bufferSource();
-            var a = SharedBufferCompat.getBuffer(src, net.minecraft.client.renderer.RenderType.debugQuads());
-            var g = SharedBufferCompat.getBuffer(src, net.minecraft.client.renderer.RenderType.gui()); // both fetched up front
+            var a = SharedBufferCompat.getBuffer(src, net.minecraft.client.renderer.rendertype.RenderType.debugQuads());
+            var g = SharedBufferCompat.getBuffer(src, net.minecraft.client.renderer.rendertype.RenderType.gui()); // both fetched up front
             for (double[] p : corners(c.w * 0.1, c.h * 0.1, c.w * 0.5, c.h * 0.9)) VertexCompat.endVertex(VertexCompat.color(VertexCompat.vertex(a, p[0], p[1], 0), 0xFFE68033));
             for (double[] p : corners(c.w * 0.5, c.h * 0.1, c.w * 0.9, c.h * 0.9)) VertexCompat.endVertex(VertexCompat.color(VertexCompat.vertex(g, p[0], p[1], 0), 0xFF3380E6));
             src.endBatch();
@@ -1833,18 +1833,18 @@ final class OracleScenarios {
         s.add(v20("v20.source_default_color", c -> {
             prologue20(c);
             var src = Minecraft.getInstance().renderBuffers().bufferSource();
-            var g = src.getBuffer(net.minecraft.client.renderer.RenderType.gui());
+            var g = src.getBuffer(net.minecraft.client.renderer.rendertype.RenderType.gui());
             for (double[] p : corners(c.w * 0.1, c.h * 0.1, c.w * 0.45, c.h * 0.9)) g.addVertex((float) p[0], (float) p[1], 0).setColor(40, 200, 220, 255);
             for (double[] p : corners(c.w * 0.55, c.h * 0.1, c.w * 0.9, c.h * 0.9)) g.addVertex((float) p[0], (float) p[1], 0).setColor(220, 160, 40, 255);
             src.endBatch();
         }, c -> {
             prologue20(c);
             var src = Minecraft.getInstance().renderBuffers().bufferSource();
-            var raw = src.getBuffer(net.minecraft.client.renderer.RenderType.gui()); // the 1.21.1 builder itself
+            var raw = src.getBuffer(net.minecraft.client.renderer.rendertype.RenderType.gui()); // the 1.21.1 builder itself
             VertexCompat.defaultColor(raw, 40, 200, 220, 255);
             for (double[] p : corners(c.w * 0.1, c.h * 0.1, c.w * 0.45, c.h * 0.9)) VertexCompat.endVertex(VertexCompat.vertex(raw, p[0], p[1], 0));
             VertexCompat.unsetDefaultColor(raw);
-            var shared = SharedBufferCompat.getBuffer(src, net.minecraft.client.renderer.RenderType.gui()); // what translated mod code gets
+            var shared = SharedBufferCompat.getBuffer(src, net.minecraft.client.renderer.rendertype.RenderType.gui()); // what translated mod code gets
             VertexCompat.defaultColor(shared, 220, 160, 40, 255);
             for (double[] p : corners(c.w * 0.55, c.h * 0.1, c.w * 0.9, c.h * 0.9)) VertexCompat.endVertex(VertexCompat.vertex(shared, p[0], p[1], 0));
             VertexCompat.unsetDefaultColor(shared);

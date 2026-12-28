@@ -396,7 +396,7 @@ public class VillagerRegistry {
         }
 
         /** The modern profession: the matching vanilla one (1.12 id order) or the one registered for a mod's; null when that failed. */
-        public net.minecraft.world.entity.npc.VillagerProfession mcc$modern() {
+        public net.minecraft.world.entity.npc.villager.VillagerProfession mcc$modern() {
             int id = mcc$professions().indexOf(this);
             return id >= 0 && id < 6 ? EntityVillager.mcc$modernProfession(id) : org.kylebeep.legacyconnector.v1_12_2.entity.Professions1122.modern(this);
         }

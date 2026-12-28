@@ -10,20 +10,20 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.model.BoatModel;
-import net.minecraft.client.model.CowModel;
-import net.minecraft.client.model.ElytraModel;
-import net.minecraft.client.model.EndermanModel;
-import net.minecraft.client.model.HorseModel;
+import net.minecraft.client.model.object.boat.BoatModel;
+import net.minecraft.client.model.animal.cow.CowModel;
+import net.minecraft.client.model.object.equipment.ElytraModel;
+import net.minecraft.client.model.monster.enderman.EndermanModel;
+import net.minecraft.client.model.animal.equine.HorseModel;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.LeashKnotModel;
-import net.minecraft.client.model.MinecartModel;
-import net.minecraft.client.model.PigModel;
-import net.minecraft.client.model.SkeletonModel;
-import net.minecraft.client.model.SlimeModel;
-import net.minecraft.client.model.SpiderModel;
+import net.minecraft.client.model.object.leash.LeashKnotModel;
+import net.minecraft.client.model.object.cart.MinecartModel;
+import net.minecraft.client.model.animal.pig.PigModel;
+import net.minecraft.client.model.monster.skeleton.SkeletonModel;
+import net.minecraft.client.model.monster.slime.SlimeModel;
+import net.minecraft.client.model.monster.spider.SpiderModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
-import net.minecraft.client.model.VillagerModel;
+import net.minecraft.client.model.npc.VillagerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -38,7 +38,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -150,7 +150,7 @@ public final class ClientCalls1165 {
      * {@code handleInventoryMouseClick(...)} returned the menu's click result in 1.16 (1.17 made it void): what 1.16's {@code slotClick} answered for
      * that click type ({@link ClickResult1165}); empty when the click is not for the open menu (1.21.1 then makes no click).
      */
-    public static ItemStack handleInventoryMouseClick(MultiPlayerGameMode gameMode, int containerId, int slot, int button, ClickType type, Player player) {
+    public static ItemStack handleInventoryMouseClick(MultiPlayerGameMode gameMode, int containerId, int slot, int button, ContainerInput type, Player player) {
         AbstractContainerMenu menu = player != null ? player.containerMenu : null;
         if (menu == null || menu.containerId != containerId) menu = null;
         return ClickResult1165.around(menu, slot, button, type, () -> gameMode.handleInventoryMouseClick(containerId, slot, button, type, player));
@@ -180,12 +180,12 @@ public final class ClientCalls1165 {
 
     /** {@code new BeeModel()}. */
     public static ModelPart beeRoot() {
-        return Parts1165.bake(net.minecraft.client.model.BeeModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.bee.BeeModel.createBodyLayer());
     }
 
     /** {@code new ShulkerBulletModel()}. */
     public static ModelPart shulkerBulletRoot() {
-        return Parts1165.bake(net.minecraft.client.model.ShulkerBulletModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.object.projectile.ShulkerBulletModel.createBodyLayer());
     }
 
     /** {@code new CowModel()}. */
@@ -275,7 +275,7 @@ public final class ClientCalls1165 {
     }
 
     /** 1.16's {@code SquidModel.body}: the body part, since 1.17 the root's child {@code body} (the tentacles are its siblings, as before). */
-    public static ModelPart squidBody(net.minecraft.client.model.SquidModel<?> model) {
+    public static ModelPart squidBody(net.minecraft.client.model.animal.squid.SquidModel<?> model) {
         return model.root().getChild("body");
     }
 
@@ -288,7 +288,7 @@ public final class ClientCalls1165 {
      * 1.16's {@code LiquidBlockRenderer.shouldRenderFace(level, pos, fluid, state, side)}: 1.17 passes the neighbour's fluid; 1.16 read it from the block
      * on that side, as here.
      */
-    public static boolean fluidShouldRenderFace(net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.core.BlockPos pos,
+    public static boolean fluidShouldRenderFace(net.minecraft.client.renderer.block.BlockAndTintGetter level, net.minecraft.core.BlockPos pos,
             net.minecraft.world.level.material.FluidState fluid, net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.Direction side) {
         return net.minecraft.client.renderer.block.LiquidBlockRenderer.shouldRenderFace(level, pos, fluid, state, side,
                 level.getFluidState(pos.relative(side)));
@@ -342,7 +342,7 @@ public final class ClientCalls1165 {
      * {@code yOffset - 2} below the head that already carried the offset.
      */
     public static ModelPart illagerRoot(float inflate, float yOffset, int texWidth, int texHeight) {
-        MeshDefinition mesh = net.minecraft.client.model.IllagerModel.createBodyLayer().mesh;
+        MeshDefinition mesh = net.minecraft.client.model.monster.illager.IllagerModel.createBodyLayer().mesh;
         inflate(mesh.getRoot(), inflate);
         ModelPart root = Parts1165.bake(LayerDefinition.create(mesh, texWidth, texHeight));
         if (yOffset != 0.0F) {
@@ -406,22 +406,22 @@ public final class ClientCalls1165 {
 
     /** {@code new SheepModel()}. */
     public static ModelPart sheepRoot() {
-        return Parts1165.bake(net.minecraft.client.model.SheepModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.sheep.SheepModel.createBodyLayer());
     }
 
     /** {@code new SheepWoolModel()} (Mojang: {@code SheepFurModel}). */
     public static ModelPart sheepFurRoot() {
-        return Parts1165.bake(net.minecraft.client.model.SheepFurModel.createFurLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.sheep.SheepFurModel.createFurLayer());
     }
 
     /** {@code new SilverfishModel()}. */
     public static ModelPart silverfishRoot() {
-        return Parts1165.bake(net.minecraft.client.model.SilverfishModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.monster.silverfish.SilverfishModel.createBodyLayer());
     }
 
     /** {@code new WitherModel(inflate)} (Mojang: {@code WitherBossModel}; 0.5 is the armor overlay). */
     public static ModelPart witherRoot(float inflate) {
-        return Parts1165.bake(net.minecraft.client.model.WitherBossModel.createBodyLayer(new CubeDeformation(inflate)));
+        return Parts1165.bake(net.minecraft.client.model.monster.wither.WitherBossModel.createBodyLayer(new CubeDeformation(inflate)));
     }
 
     /** {@code new ArmorStandArmorModel(inflate)}: 1.16's {@code this(inflate, 64, 32)}. */
@@ -434,7 +434,7 @@ public final class ClientCalls1165 {
      * head at y 1 and the legs at y 11; vanilla's 1.17+ mesh has those pivots and shrinks the legs by 0.1, which 1.16 did not: the legs get it back.
      */
     public static ModelPart armorStandArmorRoot(float inflate, int texWidth, int texHeight) {
-        MeshDefinition mesh = net.minecraft.client.model.ArmorStandArmorModel.createBodyLayer(new CubeDeformation(inflate)).mesh;
+        MeshDefinition mesh = net.minecraft.client.model.object.armorstand.ArmorStandArmorModel.createBodyLayer(new CubeDeformation(inflate)).mesh;
         inflate(mesh.getRoot().getChild("right_leg"), 0.1F);
         inflate(mesh.getRoot().getChild("left_leg"), 0.1F);
         return Parts1165.bake(LayerDefinition.create(mesh, texWidth, texHeight));
@@ -442,7 +442,7 @@ public final class ClientCalls1165 {
 
     /** {@code new ArmorStandModel()} and {@code new ArmorStandModel(inflate)}: vanilla's armour-stand mesh with the inflation on every box (1.16 inflated all). */
     public static ModelPart armorStandRoot(float inflate) {
-        MeshDefinition mesh = net.minecraft.client.model.ArmorStandModel.createBodyLayer().mesh;
+        MeshDefinition mesh = net.minecraft.client.model.object.armorstand.ArmorStandModel.createBodyLayer().mesh;
         inflate(mesh.getRoot(), inflate);
         return Parts1165.bake(LayerDefinition.create(mesh, 64, 64));
     }
@@ -454,12 +454,12 @@ public final class ClientCalls1165 {
 
     /** {@code new ChickenModel()}. */
     public static ModelPart chickenRoot() {
-        return Parts1165.bake(net.minecraft.client.model.ChickenModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.chicken.ChickenModel.createBodyLayer());
     }
 
     /** {@code new TurtleModel(scale)}: 1.16's body scale (0 for the vanilla turtle) is the cube inflation of vanilla's layer, which has none: its baked root. */
     public static ModelPart turtleRoot(float scale) {
-        return Parts1165.bake(net.minecraft.client.model.TurtleModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.turtle.TurtleModel.createBodyLayer());
     }
 
     /**
@@ -497,12 +497,12 @@ public final class ClientCalls1165 {
 
     /** {@code new ShieldModel()}. */
     public static ModelPart shieldRoot() {
-        return Parts1165.bake(net.minecraft.client.model.ShieldModel.createLayer());
+        return Parts1165.bake(net.minecraft.client.model.object.equipment.ShieldModel.createLayer());
     }
 
     /** {@code new ShulkerModel()}. */
     public static ModelPart shulkerRoot() {
-        return Parts1165.bake(net.minecraft.client.model.ShulkerModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.monster.shulker.ShulkerModel.createBodyLayer());
     }
 
     /** {@code new TropicalFishBModel(inflate)} (Mojang: {@code TropicalFishModelB}; 0.008 is the pattern layer). */
@@ -519,22 +519,22 @@ public final class ClientCalls1165 {
 
     /** {@code new CreeperModel(inflate)} (2.0 is the charge overlay). */
     public static ModelPart creeperRoot(float inflate) {
-        return Parts1165.bake(net.minecraft.client.model.CreeperModel.createBodyLayer(new CubeDeformation(inflate)));
+        return Parts1165.bake(net.minecraft.client.model.monster.creeper.CreeperModel.createBodyLayer(new CubeDeformation(inflate)));
     }
 
     /** {@code new LlamaModel(inflate)} (0.5 is the decor overlay). */
     public static ModelPart llamaRoot(float inflate) {
-        return Parts1165.bake(net.minecraft.client.model.LlamaModel.createBodyLayer(new CubeDeformation(inflate)));
+        return Parts1165.bake(net.minecraft.client.model.animal.llama.LlamaModel.createBodyLayer(new CubeDeformation(inflate)));
     }
 
     /** {@code new WitchModel(inflate)}: vanilla's witch layer (1.17's takes no inflation; vanilla passed 0). */
     public static ModelPart witchRoot(float inflate) {
-        return Parts1165.bake(net.minecraft.client.model.WitchModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.monster.witch.WitchModel.createBodyLayer());
     }
 
     /** {@code new DragonHeadModel(inflate)}: vanilla's dragon head layer (vanilla passed 0). */
     public static ModelPart dragonHeadRoot(float inflate) {
-        return Parts1165.bake(net.minecraft.client.model.dragon.DragonHeadModel.createHeadLayer());
+        return Parts1165.bake(net.minecraft.client.model.object.skull.DragonHeadModel.createHeadLayer());
     }
 
     /** {@code new SignTileEntityRenderer.SignModel()} (Mojang: {@code SignRenderer.SignModel}). */
@@ -544,62 +544,62 @@ public final class ClientCalls1165 {
 
     /** {@code new EvokerFangsModel()}. */
     public static ModelPart evokerFangsRoot() {
-        return Parts1165.bake(net.minecraft.client.model.EvokerFangsModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.effects.EvokerFangsModel.createBodyLayer());
     }
 
     /** {@code new LlamaSpitModel()}. */
     public static ModelPart llamaSpitRoot() {
-        return Parts1165.bake(net.minecraft.client.model.LlamaSpitModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.llama.LlamaSpitModel.createBodyLayer());
     }
 
     /** {@code new ParrotModel()}. */
     public static ModelPart parrotRoot() {
-        return Parts1165.bake(net.minecraft.client.model.ParrotModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.parrot.ParrotModel.createBodyLayer());
     }
 
     /** {@code new CodModel()}. */
     public static ModelPart codRoot() {
-        return Parts1165.bake(net.minecraft.client.model.CodModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.fish.CodModel.createBodyLayer());
     }
 
     /** {@code new EndermiteModel()}. */
     public static ModelPart endermiteRoot() {
-        return Parts1165.bake(net.minecraft.client.model.EndermiteModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.monster.endermite.EndermiteModel.createBodyLayer());
     }
 
     /** {@code new GhastModel()}. */
     public static ModelPart ghastRoot() {
-        return Parts1165.bake(net.minecraft.client.model.GhastModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.monster.ghast.GhastModel.createBodyLayer());
     }
 
     /** {@code new HoglinModel()}. */
     public static ModelPart hoglinRoot() {
-        return Parts1165.bake(net.minecraft.client.model.HoglinModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.monster.hoglin.HoglinModel.createBodyLayer());
     }
 
     /** {@code new PhantomModel()}. */
     public static ModelPart phantomRoot() {
-        return Parts1165.bake(net.minecraft.client.model.PhantomModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.monster.phantom.PhantomModel.createBodyLayer());
     }
 
     /** {@code new PufferfishBigModel()}. */
     public static ModelPart pufferfishBigRoot() {
-        return Parts1165.bake(net.minecraft.client.model.PufferfishBigModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.fish.PufferfishBigModel.createBodyLayer());
     }
 
     /** {@code new PufferfishMediumModel()} (Mojang: {@code PufferfishMidModel}). */
     public static ModelPart pufferfishMidRoot() {
-        return Parts1165.bake(net.minecraft.client.model.PufferfishMidModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.fish.PufferfishMidModel.createBodyLayer());
     }
 
     /** {@code new PufferfishSmallModel()}. */
     public static ModelPart pufferfishSmallRoot() {
-        return Parts1165.bake(net.minecraft.client.model.PufferfishSmallModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.fish.PufferfishSmallModel.createBodyLayer());
     }
 
     /** {@code new SquidModel()}. */
     public static ModelPart squidRoot() {
-        return Parts1165.bake(net.minecraft.client.model.SquidModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.animal.squid.SquidModel.createBodyLayer());
     }
 
     /**
@@ -620,9 +620,9 @@ public final class ClientCalls1165 {
      * NeoForge's own setter does, but at any time (Forge 36 had no loading-phase check; mods reset layers in resource reload listeners). A block no chunk layer
      * takes ({@code translucentNoCrumbling()}) is not drawn with the chunk, but still by itself: see {@link #drawnAlone}.
      */
-    public static void setBlockRenderLayer(net.minecraft.world.level.block.Block block, java.util.function.Predicate<net.minecraft.client.renderer.RenderType> predicate) {
-        net.minecraft.client.renderer.RenderType[] types = net.minecraft.client.renderer.RenderType.chunkBufferLayers().stream().filter(predicate)
-                .toArray(net.minecraft.client.renderer.RenderType[]::new);
+    public static void setBlockRenderLayer(net.minecraft.world.level.block.Block block, java.util.function.Predicate<net.minecraft.client.renderer.rendertype.RenderType> predicate) {
+        net.minecraft.client.renderer.rendertype.RenderType[] types = net.minecraft.client.renderer.rendertype.RenderType.chunkBufferLayers().stream().filter(predicate)
+                .toArray(net.minecraft.client.renderer.rendertype.RenderType[]::new);
         net.neoforged.neoforge.client.ChunkRenderTypeSet set = net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types);
         synchronized (net.minecraft.client.renderer.ItemBlockRenderTypes.class) {
             net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.put(block, set);
@@ -642,7 +642,7 @@ public final class ClientCalls1165 {
     }
 
     /** Forge 36's {@code RenderTypeLookup.setRenderLayer(block, type)}, at any time. */
-    public static void setBlockRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.RenderType type) {
+    public static void setBlockRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.rendertype.RenderType type) {
         setBlockRenderLayer(block, type::equals);
     }
 
@@ -651,8 +651,8 @@ public final class ClientCalls1165 {
      * type and drew a fluid of one that is no chunk layer ({@code translucentNoCrumbling()}) not at all. The section compiler of 1.21.1 needs a chunk layer,
      * so such a fluid is drawn as a translucent one here; no known mod has one.
      */
-    public static void setFluidRenderLayer(net.minecraft.world.level.material.Fluid fluid, net.minecraft.client.renderer.RenderType type) {
-        net.minecraft.client.renderer.RenderType layer = type.getChunkLayerId() >= 0 ? type : net.minecraft.client.renderer.RenderType.translucent();
+    public static void setFluidRenderLayer(net.minecraft.world.level.material.Fluid fluid, net.minecraft.client.renderer.rendertype.RenderType type) {
+        net.minecraft.client.renderer.rendertype.RenderType layer = type.getChunkLayerId() >= 0 ? type : net.minecraft.client.renderer.rendertype.RenderType.translucent();
         synchronized (net.minecraft.client.renderer.ItemBlockRenderTypes.class) {
             net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.put(fluid, layer);
         }
@@ -745,13 +745,13 @@ public final class ClientCalls1165 {
     };
 
     /** 1.16's {@code WitherModel.heads}: the center, right and left head, in 1.16's order. */
-    public static ModelPart[] witherHeads(net.minecraft.client.model.WitherBossModel<?> model) {
+    public static ModelPart[] witherHeads(net.minecraft.client.model.monster.wither.WitherBossModel<?> model) {
         ModelPart root = model.root();
         return new ModelPart[] {root.getChild("center_head"), root.getChild("right_head"), root.getChild("left_head")};
     }
 
     /** 1.16's {@code ShulkerModel.getBase()}: the first of its parts (base, lid). */
-    public static ModelPart shulkerBase(net.minecraft.client.model.ShulkerModel<?> model) {
+    public static ModelPart shulkerBase(net.minecraft.client.model.monster.shulker.ShulkerModel<?> model) {
         return model.parts().iterator().next();
     }
 
@@ -809,7 +809,7 @@ public final class ClientCalls1165 {
 
     /** 1.16's {@code EntityRendererManager.playerRenderer} (Mojang: {@code defaultPlayerRenderer}): the renderer of the wide ("default") skin. */
     public static net.minecraft.client.renderer.entity.player.PlayerRenderer defaultPlayerRenderer(net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher) {
-        return dispatcher.getSkinMap().get(net.minecraft.client.resources.PlayerSkin.Model.WIDE)
+        return dispatcher.getSkinMap().get(net.minecraft.world.entity.player.PlayerSkin.Model.WIDE)
                 instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player ? player : null;
     }
 
@@ -820,7 +820,7 @@ public final class ClientCalls1165 {
     }
 
     /** 1.16's {@code RenderType.asOptional()}: the type itself, wrapped (1.17 dropped the cached optional). */
-    public static java.util.Optional<net.minecraft.client.renderer.RenderType> renderTypeAsOptional(net.minecraft.client.renderer.RenderType type) {
+    public static java.util.Optional<net.minecraft.client.renderer.rendertype.RenderType> renderTypeAsOptional(net.minecraft.client.renderer.rendertype.RenderType type) {
         return java.util.Optional.of(type);
     }
 
@@ -833,15 +833,15 @@ public final class ClientCalls1165 {
      * dispatcher without an override), a state of another render shape than MODEL draws nothing and answers false, as 1.16's body did.
      */
     public static boolean renderModel(net.minecraft.client.renderer.block.BlockRenderDispatcher dispatcher, net.minecraft.world.level.block.state.BlockState state,
-            net.minecraft.core.BlockPos pos, net.minecraft.world.level.BlockAndTintGetter level, com.mojang.blaze3d.vertex.PoseStack pose,
-            com.mojang.blaze3d.vertex.VertexConsumer consumer, boolean checkSides, java.util.Random random, net.neoforged.neoforge.client.model.data.ModelData data) {
+            net.minecraft.core.BlockPos pos, net.minecraft.client.renderer.block.BlockAndTintGetter level, com.mojang.blaze3d.vertex.PoseStack pose,
+            com.mojang.blaze3d.vertex.VertexConsumer consumer, boolean checkSides, java.util.Random random, net.neoforged.neoforge.model.data.ModelData data) {
         boolean minecrafts = !OWN_RENDER_MODEL.get(dispatcher.getClass())
                 || org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.pending(dispatcher, RENDER_MODEL_KEY);
         if (minecrafts && state.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) return false;
         // a section mesher that tesselates models itself drew Minecraft's part already (DispatcherSections1165): only the mod's own draw is added
         if (minecrafts && org.kylebeep.legacyconnector.v1_16_5.client.DispatcherSections1165.inPass()) return true;
         dispatcher.renderBatched(state, pos, level, pose, consumer, checkSides, RandomSource.create(),
-                data != null ? data : net.neoforged.neoforge.client.model.data.ModelData.EMPTY, Render1165.getRenderLayer());
+                data != null ? data : net.neoforged.neoforge.model.data.ModelData.EMPTY, Render1165.getRenderLayer());
         return true;
     }
 
@@ -865,7 +865,7 @@ public final class ClientCalls1165 {
         protected Boolean computeValue(Class<?> type) {
             for (Class<?> k = type; k != null && k != net.minecraft.client.renderer.block.BlockRenderDispatcher.class; k = k.getSuperclass()) {
                 try {
-                    k.getDeclaredMethod("renderLiquid", net.minecraft.core.BlockPos.class, net.minecraft.world.level.BlockAndTintGetter.class,
+                    k.getDeclaredMethod("renderLiquid", net.minecraft.core.BlockPos.class, net.minecraft.client.renderer.block.BlockAndTintGetter.class,
                             com.mojang.blaze3d.vertex.VertexConsumer.class, net.minecraft.world.level.material.FluidState.class);
                     return true;
                 } catch (NoSuchMethodException e) {
@@ -883,9 +883,9 @@ public final class ClientCalls1165 {
             for (Class<?> k = type; k != null && k != net.minecraft.client.renderer.block.BlockRenderDispatcher.class; k = k.getSuperclass()) {
                 try {
                     k.getDeclaredMethod("renderModel", net.minecraft.world.level.block.state.BlockState.class, net.minecraft.core.BlockPos.class,
-                            net.minecraft.world.level.BlockAndTintGetter.class, com.mojang.blaze3d.vertex.PoseStack.class,
+                            net.minecraft.client.renderer.block.BlockAndTintGetter.class, com.mojang.blaze3d.vertex.PoseStack.class,
                             com.mojang.blaze3d.vertex.VertexConsumer.class, boolean.class, java.util.Random.class,
-                            net.neoforged.neoforge.client.model.data.ModelData.class);
+                            net.neoforged.neoforge.model.data.ModelData.class);
                     return true;
                 } catch (NoSuchMethodException e) {
                     // not this class
@@ -899,8 +899,8 @@ public final class ClientCalls1165 {
      * 1.16's {@code RenderType.Type.state} (the composite state of a render type built from one), read on {@code RenderType} since the 1.16.5 class
      * rows make {@code RenderType$Type} the render type itself: 1.21.1's composite type's state, null for a type that has none.
      */
-    public static net.minecraft.client.renderer.RenderType.CompositeState renderTypeState(net.minecraft.client.renderer.RenderType type) {
-        return type instanceof net.minecraft.client.renderer.RenderType.CompositeRenderType composite ? composite.state() : null;
+    public static net.minecraft.client.renderer.rendertype.RenderType.CompositeState renderTypeState(net.minecraft.client.renderer.rendertype.RenderType type) {
+        return type instanceof net.minecraft.client.renderer.rendertype.RenderType.CompositeRenderType composite ? composite.state() : null;
     }
 
     /**
@@ -909,7 +909,7 @@ public final class ClientCalls1165 {
      * under a made-up key when the lookup answers null (the usual 1.16 lazy-load) had its key loaded as a missing file and drew with an empty texture.
      */
     public static net.minecraft.client.renderer.texture.AbstractTexture getTexture(net.minecraft.client.renderer.texture.TextureManager manager,
-            net.minecraft.resources.ResourceLocation id) {
+            net.minecraft.resources.Identifier id) {
         return manager.getTexture(id, null);
     }
 

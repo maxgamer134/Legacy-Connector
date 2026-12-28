@@ -35,7 +35,7 @@ public final class MoCreaturesAquaticSelfTestB173 {
     @FunctionalInterface private interface Proof {void run(Context context)throws ReflectiveOperationException;}
     private record Case(String name,Proof proof){}
     private static void run(net.minecraft.server.level.ServerLevel level){var selected=ContentB173.entities().stream().filter(r->r.type().getPackageName().equals("legacyconnector_b173.mocreatures")).findFirst();if(selected.isEmpty())return;var cases=List.of(new Case("native squid typed legacy views",MoCreaturesAquaticSelfTestB173::squidIdentity),new Case("original native squid prey policies",MoCreaturesAquaticSelfTestB173::squidPrey),new Case("original aquatic prey policies",MoCreaturesAquaticSelfTestB173::prey),new Case("original aquatic contact damage",MoCreaturesAquaticSelfTestB173::contact),new Case("original fishy offspring",MoCreaturesAquaticSelfTestB173::offspring),new Case("original aquatic drops and persistence",MoCreaturesAquaticSelfTestB173::policies));var failures=new ArrayList<String>();for(var proof:cases)try(var c=new Context(level,selected.get())){proof.proof.run(c);LOG.info("B1.7.3 MOC AQUATIC TEST: {} passed using original callbacks",proof.name);}catch(ReflectiveOperationException|RuntimeException|LinkageError e){failures.add(proof.name+": "+e);LOG.error("B1.7.3 MOC AQUATIC TEST failed: {}",proof.name,e);}require(failures.isEmpty(),"B1.7.3 MOC AQUATIC TEST: "+failures);LOG.info("B1.7.3 MOC AQUATIC TEST: all {} specialized original-callback proofs passed",cases.size());}
-    private static net.minecraft.world.entity.animal.Squid squid(Context c){
+    private static net.minecraft.world.entity.animal.squid.Squid squid(Context c){
         var squid=net.minecraft.world.entity.EntityType.SQUID.create(c.level);require(squid!=null,"native squid constructed");
         squid.setPos(c.origin.getX()+1.5,c.origin.getY(),c.origin.getZ()+.5);squid.setNoAi(true);require(c.level.addFreshEntity(squid),"native squid enters loaded query sections");return squid;
     }
@@ -49,7 +49,7 @@ public final class MoCreaturesAquaticSelfTestB173 {
         var box=legacyconnector.vb1_7_3.net.minecraft.util.math.Box.create(c.origin.getX()-3,c.origin.getY()-2,c.origin.getZ()-3,c.origin.getX()+4,c.origin.getY()+4,c.origin.getZ()+4);
         require(c.world.collectEntitiesByClass(originalClass,box).contains(view)&&c.world.collectEntitiesByClass(legacyconnector.vb1_7_3.net.minecraft.entity.WaterCreatureEntity.class,box).contains(view),"actual World typed Squid and WaterCreature queries retain native squid");
         require(EntityViewsB173.wrap(squid)==view&&c.world.getEntities(null,box).contains(view),"typed and untyped native squid queries retain stable wrapper identity");
-        require(view.mcc$modern==squid&&squid.getClass()==net.minecraft.world.entity.animal.Squid.class&&squid.isNoAi(),"typed view keeps original native squid host and native AI state");
+        require(view.mcc$modern==squid&&squid.getClass()==net.minecraft.world.entity.animal.squid.Squid.class&&squid.isNoAi(),"typed view keeps original native squid host and native AI state");
     }
     private static void squidPrey(Context c)throws ReflectiveOperationException {
         var shark=c.spawn("EntityShark",0);var squid=squid(c);c.wet();squid.baseTick();var view=EntityViewsB173.wrap(squid);require(view instanceof LivingEntity&&view.isSubmergedInWater(),"native squid living view exposes actual wet state");

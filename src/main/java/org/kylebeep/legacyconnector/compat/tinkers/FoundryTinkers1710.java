@@ -15,7 +15,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraftforge.fluids.Fluid;
 import legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.LegacyConfig;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
@@ -359,7 +359,7 @@ public final class FoundryTinkers1710 {
 
     private static String nativeFluidOf(Fluid fluid) {
         if (fluid == null) return null;
-        return FoundryData1710.nativeFluid(fluid.getName(), id -> BuiltInRegistries.FLUID.containsKey(ResourceLocation.parse(id)));
+        return FoundryData1710.nativeFluid(fluid.getName(), id -> BuiltInRegistries.FLUID.containsKey(Identifier.parse(id)));
     }
 
     private static Set<String> nativeAlloys;

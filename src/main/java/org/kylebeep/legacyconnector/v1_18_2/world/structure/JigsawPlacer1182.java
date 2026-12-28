@@ -10,7 +10,7 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SequencedPriorityIterator;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -102,7 +102,7 @@ public final class JigsawPlacer1182 extends JigsawPlacement.Placer {
 
     /** 1.14 and 1.15: the constructor assembled the whole structure, and nothing is left to place. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static JigsawPlacement.Placer create(ResourceLocation pool, int maxDepth, JigsawPlacement1182.PieceFactory factory, ChunkGenerator generator,
+    public static JigsawPlacement.Placer create(Identifier pool, int maxDepth, JigsawPlacement1182.PieceFactory factory, ChunkGenerator generator,
             StructureTemplateManager templates, BlockPos pos, List<?> pieces, Random random) {
         org.kylebeep.legacyconnector.v1_15_2.migrate.Structures1152.addPieces(pool, maxDepth, factory, generator, templates, pos, (List) pieces, random);
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();

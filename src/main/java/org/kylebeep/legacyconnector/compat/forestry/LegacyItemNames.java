@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.compat.forestry;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
 
@@ -106,7 +106,7 @@ final class LegacyItemNames {
             for (int meta = 0; meta < paths.length; meta++) {
                 if (paths[meta] == null) continue;
                 for (String path : paths[meta].split("\\|")) {
-                    ResourceLocation rl = path.indexOf(':') >= 0 ? ResourceLocation.parse(path) : ResourceLocation.fromNamespaceAndPath("forestry", path);
+                    Identifier rl = path.indexOf(':') >= 0 ? Identifier.parse(path) : Identifier.fromNamespaceAndPath("forestry", path);
                     if (!BuiltInRegistries.ITEM.containsKey(rl)) continue;
                     modern[meta] = BuiltInRegistries.ITEM.get(rl);
                     any = true;

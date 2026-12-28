@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -34,7 +34,7 @@ public final class TabButtonSheetClient1201 implements ResourceManagerReloadList
             if (manager.getResource(TabButtonCompat.DEFAULT).isPresent()) return; // a pack ships the 1.20.1 sheet: the texture manager loads it
             NativeImage sheet = new NativeImage(SHEET, SHEET, true);
             for (int row = 0; row < ROWS.length; row++) {
-                ResourceLocation sprite = ResourceLocation.withDefaultNamespace("textures/gui/sprites/widget/" + ROWS[row] + ".png");
+                Identifier sprite = Identifier.withDefaultNamespace("textures/gui/sprites/widget/" + ROWS[row] + ".png");
                 Optional<Resource> res = manager.getResource(sprite);
                 if (res.isEmpty()) continue;
                 try (InputStream in = res.get().open(); NativeImage image = NativeImage.read(in)) {

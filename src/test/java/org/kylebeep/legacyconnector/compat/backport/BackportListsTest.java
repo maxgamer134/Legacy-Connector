@@ -27,7 +27,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -233,7 +233,7 @@ class BackportListsTest {
     @Test
     void missingEntriesNameTheKeyAndOthersKeepTheGamesMessage() {
         var original = Component.translatable("neoforge.network.registries.sync.server-with-unknown-keys", "x");
-        ResourceKey<?> concrete = ResourceKey.create(Registries.BLOCK, ResourceLocation.parse("etfuturum:concrete")), other = ResourceKey.create(Registries.BLOCK, ResourceLocation.parse("other:a"));
+        ResourceKey<?> concrete = ResourceKey.create(Registries.BLOCK, Identifier.parse("etfuturum:concrete")), other = ResourceKey.create(Registries.BLOCK, Identifier.parse("other:a"));
         var text = BackportHandshake.missing(original, List.of(concrete), BackportHandshake::inEffect, m -> m);
         assertEquals("legacyconnector.backports.missing", key(text));
         assertTrue(text.getSiblings().isEmpty());

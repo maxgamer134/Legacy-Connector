@@ -37,7 +37,7 @@ public class RenderSquid extends RenderLiving {
     protected void rotateCorpse(EntitySquid squid, float age, float bodyYaw, float partialTicks) {
         float pitch;
         float spin;
-        if (squid.mcc$entity instanceof net.minecraft.world.entity.animal.Squid modern) {
+        if (squid.mcc$entity instanceof net.minecraft.world.entity.animal.squid.Squid modern) {
             pitch = modern.xBodyRotO + (modern.xBodyRot - modern.xBodyRotO) * partialTicks;
             spin = modern.zBodyRotO + (modern.zBodyRot - modern.zBodyRotO) * partialTicks;
         } else {
@@ -53,7 +53,7 @@ public class RenderSquid extends RenderLiving {
 
     /** The age value fed to the model is the angle of the tentacles. */
     protected float handleRotationFloat(EntitySquid squid, float partialTicks) {
-        if (squid.mcc$entity instanceof net.minecraft.world.entity.animal.Squid modern) {
+        if (squid.mcc$entity instanceof net.minecraft.world.entity.animal.squid.Squid modern) {
             return modern.oldTentacleAngle + (modern.tentacleAngle - modern.oldTentacleAngle) * partialTicks;
         }
         return squid.lastTentacleAngle + (squid.tentacleAngle - squid.lastTentacleAngle) * partialTicks;

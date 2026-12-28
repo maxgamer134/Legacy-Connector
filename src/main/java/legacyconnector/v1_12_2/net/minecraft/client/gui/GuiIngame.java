@@ -89,7 +89,7 @@ public class GuiIngame extends Gui {
         drawKeepingBlend("renderVehicleHealth");
     }
 
-    private static final net.minecraft.resources.ResourceLocation PUMPKIN_BLUR = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/pumpkinblur.png");
+    private static final net.minecraft.resources.Identifier PUMPKIN_BLUR = net.minecraft.resources.Identifier.withDefaultNamespace("textures/misc/pumpkinblur.png");
 
     protected void renderPumpkinOverlay(ScaledResolution resolution) {
         drawKeepingBlend("renderTextureOverlay", PUMPKIN_BLUR, 1.0F);

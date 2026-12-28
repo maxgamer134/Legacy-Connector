@@ -4,21 +4,21 @@ import java.util.List;
 import java.util.Map;
 import legacyconnector.vb1_7_3.net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelProperty;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
 
 /** Selects Beta face sprites from the render region, including neighbour-dependent chest fronts. */
@@ -100,7 +100,7 @@ final class WorldTextureModelB173 extends BakedModelWrapper<BakedModel> {
             // a Forge renderer may switch sheets between faces (RedPower's wires on its own sheet, their covers on terrain.png)
             String ref=untextured?AssetsB173.WHITE:(a.sheet()==null?palette:AssetsB173.sheetTextures(a.sheet())).get(tileV*16+tileU);
             if(ref==null)continue;
-            var sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(ResourceLocation.parse(ref));
+            var sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(Identifier.parse(ref));
             if(untextured){tileU=0;tileV=0;}
             int[] packed=new int[32];int normalBits=((byte)(normal.x*127)&255)|(((byte)(normal.y*127)&255)<<8)|(((byte)(normal.z*127)&255)<<16);
             for(int i=0;i<4;i++){
@@ -118,7 +118,7 @@ final class WorldTextureModelB173 extends BakedModelWrapper<BakedModel> {
     }
     private BakedQuad retexture(BakedQuad quad,int index){
         String ref=palette.get(Math.abs(index));if(ref==null)return quad;
-        var sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(ResourceLocation.parse(ref));
+        var sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(Identifier.parse(ref));
         var old=quad.getSprite();if(sprite==old && index>=0)return quad;
         int[] vertices=quad.getVertices().clone();int stride=vertices.length/4;
         for(int i=0;i<4;i++){

@@ -125,8 +125,8 @@ class MissingMappingsQuestionTest {
     @Test
     void aBiomeAModStillRegistersIsNoLossAndARenamedOneIsFoundInTheWorld() throws Exception {
         var biomes = net.minecraft.core.registries.Registries.BIOME;
-        var id = net.minecraft.resources.ResourceLocation.parse("oldmod:hills");
-        var old = net.minecraft.resources.ResourceLocation.parse("oldmod:mounds");
+        var id = net.minecraft.resources.Identifier.parse("oldmod:hills");
+        var old = net.minecraft.resources.Identifier.parse("oldmod:mounds");
         var biome = net.minecraft.data.registries.VanillaRegistries.createLookup().lookupOrThrow(biomes).getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS).value();
         @SuppressWarnings({"unchecked", "rawtypes"})
         net.minecraft.core.Registry<net.minecraft.world.level.biome.Biome> code = (net.minecraft.core.Registry) org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.registry("BIOME");
@@ -188,7 +188,7 @@ class MissingMappingsQuestionTest {
     }
 
     private static void make(String name, boolean save) {
-        var id = net.minecraft.resources.ResourceLocation.parse(name);
+        var id = net.minecraft.resources.Identifier.parse(name);
         var builder = new legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder<Object>().setName(id);
         if (!save) builder.disableSaving();
         builder.mcc$runCreate(net.minecraft.resources.ResourceKey.createRegistryKey(id));
@@ -198,7 +198,7 @@ class MissingMappingsQuestionTest {
     @Test
     void aPaintingOfADeferredRegisterIsNoLoss() throws Exception {
         var paintings = net.minecraft.core.registries.Registries.PAINTING_VARIANT;
-        var made = new net.minecraft.world.entity.decoration.PaintingVariant(2, 1, net.minecraft.resources.ResourceLocation.parse("oldmod:sea"));
+        var made = new net.minecraft.world.entity.decoration.painting.PaintingVariant(2, 1, net.minecraft.resources.Identifier.parse("oldmod:sea"));
         var register = net.neoforged.neoforge.registries.DeferredRegister.create(paintings, "oldmod");
         legacyconnector.v1_20_1.ForgeApi1201.drRegister(register, "sea", () -> made);
         CompoundTag world = TagParser.parseTag("{Registries:{\"minecraft:painting_variant\":{ids:[{K:\"oldmod:sea\",V:0},{K:\"oldmod:lake\",V:1}]}},LegacyConnectorAsking:{oldmod:\"1.15.2\"}}");

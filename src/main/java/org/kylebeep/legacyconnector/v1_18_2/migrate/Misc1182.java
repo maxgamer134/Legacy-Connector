@@ -157,7 +157,7 @@ public final class Misc1182 {
      */
     private static final net.neoforged.neoforge.common.conditions.ICondition.IContext LEGACY_CONTEXT = new net.neoforged.neoforge.common.conditions.ICondition.IContext() {
         @Override
-        public <T> java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Collection<net.minecraft.core.Holder<T>>> getAllTags(
+        public <T> java.util.Map<net.minecraft.resources.Identifier, java.util.Collection<net.minecraft.core.Holder<T>>> getAllTags(
                 net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> key) {
             var reload = org.kylebeep.legacyconnector.core.event.GuardedReloadListeners.reloadContext();
             if (reload != null) {
@@ -172,11 +172,11 @@ public final class Misc1182 {
     };
 
     @SuppressWarnings("unchecked")
-    private static <T> java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Collection<net.minecraft.core.Holder<T>>> boundTags(
+    private static <T> java.util.Map<net.minecraft.resources.Identifier, java.util.Collection<net.minecraft.core.Holder<T>>> boundTags(
             net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> key) {
         var registry = (net.minecraft.core.Registry<T>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key.location());
         if (registry == null) return java.util.Map.of();
-        java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Collection<net.minecraft.core.Holder<T>>> out = new java.util.HashMap<>();
+        java.util.Map<net.minecraft.resources.Identifier, java.util.Collection<net.minecraft.core.Holder<T>>> out = new java.util.HashMap<>();
         registry.getTags().forEach(p -> out.put(p.getFirst().location(), p.getSecond().stream().toList()));
         return out;
     }
@@ -233,10 +233,10 @@ public final class Misc1182 {
      * 1.18.2's {@code EntityPredicate.Builder.catType(texture)}: a cat whose texture is that one. 1.19 made cat types a registry; the variant with that
      * texture is matched (none: the builder is left as it was, so the predicate matches any cat, which 1.18.2 did for an unknown texture only on load).
      */
-    public static net.minecraft.advancements.critereon.EntityPredicate.Builder catType(net.minecraft.advancements.critereon.EntityPredicate.Builder builder,
-            net.minecraft.resources.ResourceLocation texture) {
+    public static net.minecraft.advancements.criterion.EntityPredicate.Builder catType(net.minecraft.advancements.criterion.EntityPredicate.Builder builder,
+            net.minecraft.resources.Identifier texture) {
         for (var variant : net.minecraft.core.registries.BuiltInRegistries.CAT_VARIANT.holders().toList()) {
-            if (variant.value().texture().equals(texture)) return builder.subPredicate(net.minecraft.advancements.critereon.EntitySubPredicates.catVariant(variant));
+            if (variant.value().texture().equals(texture)) return builder.subPredicate(net.minecraft.advancements.criterion.EntitySubPredicates.catVariant(variant));
         }
         return builder;
     }

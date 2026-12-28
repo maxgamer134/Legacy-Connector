@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
 import org.kylebeep.legacyconnector.core.worldgen.LegacyWorldPresetPack;
@@ -17,13 +17,13 @@ import org.kylebeep.legacyconnector.core.worldgen.LegacyWorldPresetPack;
  * which builds the mod's generator with each world's seed.
  */
 public final class WorldPresets1182 {
-    private static final Map<ResourceLocation, ForgeWorldPreset1182> TYPES = new LinkedHashMap<>();
+    private static final Map<Identifier, ForgeWorldPreset1182> TYPES = new LinkedHashMap<>();
     private static boolean installed;
 
     private WorldPresets1182() {}
 
     /** The world types the register event left in its registry: offered from the next data pack build on. */
-    public static synchronized void offer(Map<ResourceLocation, ForgeWorldPreset1182> types) {
+    public static synchronized void offer(Map<Identifier, ForgeWorldPreset1182> types) {
         TYPES.putAll(types);
         LegacyWorldPresetPack.registerNames(presets());
         if (installed) return;
@@ -34,14 +34,14 @@ public final class WorldPresets1182 {
     }
 
     /** The world type a mod registered under {@code id}, or null. */
-    public static synchronized ForgeWorldPreset1182 get(ResourceLocation id) {
+    public static synchronized ForgeWorldPreset1182 get(Identifier id) {
         return id == null ? null : TYPES.get(id);
     }
 
     static synchronized List<LegacyWorldPresetPack.Preset> presets() {
         List<LegacyWorldPresetPack.Preset> out = new ArrayList<>();
         for (var e : TYPES.entrySet()) {
-            ResourceLocation id = e.getKey();
+            Identifier id = e.getKey();
             String key;
             try {
                 key = e.getValue().getTranslationKey();
@@ -56,7 +56,7 @@ public final class WorldPresets1182 {
     }
 
     /** The overworld generator of the type's preset (merged over vanilla's; the vanilla biome source and settings it keeps are not read). */
-    static JsonObject generator(ResourceLocation id) {
+    static JsonObject generator(Identifier id) {
         JsonObject g = new JsonObject();
         g.addProperty("type", "legacyconnector:forge_world_preset_1182");
         g.addProperty("world_preset", id.toString());

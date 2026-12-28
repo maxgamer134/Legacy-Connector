@@ -12,7 +12,7 @@ import java.util.function.IntSupplier;
 import legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureType;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.biome.Biome;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import org.kylebeep.legacyconnector.core.worldgen.OwnSurface;
 import org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122;
@@ -55,26 +55,26 @@ public final class LegacyBiomes1122 {
     }
 
     /** The mod biomes registered by now, in their data pack form (LateBiomes). */
-    public static Map<ResourceLocation, Supplier<JsonObject>> registered() {
-        Map<ResourceLocation, Supplier<JsonObject>> out = new java.util.LinkedHashMap<>();
+    public static Map<Identifier, Supplier<JsonObject>> registered() {
+        Map<Identifier, Supplier<JsonObject>> out = new java.util.LinkedHashMap<>();
         for (Biome b : modBiomes()) out.putIfAbsent(BiomeBridge1122.modernId(b), () -> biomeJson(b));
         return out;
     }
 
     /** These ids stand for new biome objects. */
-    public static void forget(java.util.Set<ResourceLocation> ids) {
+    public static void forget(java.util.Set<Identifier> ids) {
         byId = null;
         BiomeBridge1122.forget(ids);
     }
 
-    private static boolean validId(ResourceLocation id) {
-        return id != null && ResourceLocation.isValidNamespace(id.getNamespace()) && ResourceLocation.isValidPath(id.getPath());
+    private static boolean validId(Identifier id) {
+        return id != null && Identifier.isValidNamespace(id.getNamespace()) && Identifier.isValidPath(id.getPath());
     }
 
     public static void contribute(Map<String, Supplier<byte[]>> out) {
         int n = 0;
         // biomes the default overworld places (BiomeManager lists): they keep their analog's vanilla features and carvers and decorate through the legacy decorator
-        Map<ResourceLocation, String> placed = new java.util.HashMap<>();
+        Map<Identifier, String> placed = new java.util.HashMap<>();
         try {
             for (var e : LegacyBiomeClimate1122.entries()) placed.put(e.biome().location(), e.analog().location().getPath());
         } catch (RuntimeException | LinkageError e) {
@@ -82,7 +82,7 @@ public final class LegacyBiomes1122 {
         }
         for (Biome b : modBiomes()) {
             try {
-                ResourceLocation id = BiomeBridge1122.modernId(b);
+                Identifier id = BiomeBridge1122.modernId(b);
                 if (org.kylebeep.legacyconnector.core.worldgen.LateBiomes.isLate(id)) continue; // its mod makes it again with its world
                 JsonObject biome = biomeJson(b);
                 if (placed.containsKey(id)) inheritAnalog(biome, placed.get(id), b.decorator == null || b.decorator.generateFalls);
@@ -197,7 +197,7 @@ public final class LegacyBiomes1122 {
                 if (et == null) continue;
                 var category = Spawns1122.mobCategory(type);
                 if (info != null) Spawns1122.adoptCategory(et, type);
-                ResourceLocation typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(et);
+                Identifier typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(et);
                 int min = Math.max(1, e.minGroupCount);
                 JsonObject spawn = new JsonObject();
                 spawn.addProperty("type", typeId.toString());
@@ -244,20 +244,20 @@ public final class LegacyBiomes1122 {
     // ------------------------------------------------------------------ decoration in the default overworld
 
     private static final java.util.concurrent.atomic.AtomicInteger DECORATED = new java.util.concurrent.atomic.AtomicInteger();
-    private static volatile Map<ResourceLocation, Biome> byId;
+    private static volatile Map<Identifier, Biome> byId;
 
     public static void registerDecoration() {
         org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature.addHook(LegacyBiomes1122::decorate);
     }
 
     /** O(1): chunk generation asks for this per column; the registries are final once the first chunk generates, so the map is built once. */
-    private static Biome byModernId(ResourceLocation id) {
-        Map<ResourceLocation, Biome> m = byId;
+    private static Biome byModernId(Identifier id) {
+        Map<Identifier, Biome> m = byId;
         if (m == null) {
             synchronized (LegacyBiomes1122.class) {
                 m = byId;
                 if (m == null) {
-                    Map<ResourceLocation, Biome> built = new java.util.HashMap<>();
+                    Map<Identifier, Biome> built = new java.util.HashMap<>();
                     for (Biome b : modBiomes()) built.put(BiomeBridge1122.modernId(b), b);
                     byId = m = built;
                 }

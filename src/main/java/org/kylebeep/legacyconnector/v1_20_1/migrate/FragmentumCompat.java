@@ -9,7 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -22,7 +22,7 @@ public final class FragmentumCompat {
     private FragmentumCompat() {}
 
     private static final Map<Class<?>, CustomPacketPayload.Type<?>> TYPES = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, Class<?>> CLASSES = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Class<?>> CLASSES = new ConcurrentHashMap<>();
 
     /**
      * The payload type of a payload class: {@code legacyconnector:fragmentum/<class>}, lower case with every character an id cannot hold made {@code _}
@@ -37,8 +37,8 @@ public final class FragmentumCompat {
             known = TYPES.get(payload);
             if (known != null) return (CustomPacketPayload.Type<T>) known;
             String base = "fragmentum/" + clean(payload.getName());
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", base);
-            for (int n = 2; CLASSES.containsKey(id); n++) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", base + "_" + n);
+            Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", base);
+            for (int n = 2; CLASSES.containsKey(id); n++) id = Identifier.fromNamespaceAndPath("legacyconnector", base + "_" + n);
             CustomPacketPayload.Type<T> type = new CustomPacketPayload.Type<>(id);
             TYPES.put(payload, type);
             CLASSES.put(id, payload);
@@ -63,7 +63,7 @@ public final class FragmentumCompat {
 
     private static String clean(String s) {
         StringBuilder b = new StringBuilder(s.length());
-        for (char c : s.toLowerCase(Locale.ROOT).toCharArray()) b.append(ResourceLocation.validPathChar(c) ? c : '_');
+        for (char c : s.toLowerCase(Locale.ROOT).toCharArray()) b.append(Identifier.validPathChar(c) ? c : '_');
         return b.toString();
     }
 }

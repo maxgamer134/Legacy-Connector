@@ -75,7 +75,7 @@ public class ShaderGroup {
      */
     @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     private final class Chain extends PostChain {
-        Chain(net.minecraft.client.Minecraft mc, com.mojang.blaze3d.pipeline.RenderTarget target, net.minecraft.resources.ResourceLocation file)
+        Chain(net.minecraft.client.Minecraft mc, com.mojang.blaze3d.pipeline.RenderTarget target, net.minecraft.resources.Identifier file)
                 throws java.io.IOException {
             super(mc.getTextureManager(), mc.getResourceManager(), target, file);
         }

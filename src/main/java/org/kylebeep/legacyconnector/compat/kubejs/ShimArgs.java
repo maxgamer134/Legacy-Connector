@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.compat.kubejs;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Script values as the legacy MineTweaker 3 / CraftTweaker 4 API's values (the shims under {@code legacyconnector.v1_7_10.minetweaker}
@@ -41,7 +41,7 @@ final class ShimArgs {
     private static net.minecraft.world.item.ItemStack modernStack(Z z, ZItem i) {
         String id = i.modernId(z);
         if (id == null) return null;
-        var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        var item = BuiltInRegistries.ITEM.get(Identifier.parse(id));
         return new net.minecraft.world.item.ItemStack(item, Math.max(1, i.amount));
     }
 

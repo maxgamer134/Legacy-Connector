@@ -23,7 +23,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer;
 import legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.LegacyConfig;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
@@ -214,7 +214,7 @@ public final class FoundryTinkers1122 {
             w.skipped("materials (no tool stats)");
             return false;
         }
-        ResourceLocation id = ResourceLocation.parse(mat.id());
+        Identifier id = Identifier.parse(mat.id());
         String base = "data/" + id.getNamespace() + "/tinkering/materials/";
         boolean craftable = (boolean) m.getClass().getMethod("isCraftable").invoke(m);
         w.put(base + "definition/" + id.getPath() + ".json", FoundryData1122.definition(h == null ? 0 : h.harvestLevel(), craftable), "materials");
@@ -516,7 +516,7 @@ public final class FoundryTinkers1122 {
     private static void entityMelting(FoundryOut w, Class<?> registry) throws ReflectiveOperationException {
         for (var e : declaredMap(registry, "entityMeltingRegistry").entrySet()) {
             FluidStack result = e.getValue() instanceof FluidStack s ? s : null;
-            ResourceLocation entity = e.getKey() == null ? null : ResourceLocation.tryParse(e.getKey().toString().toLowerCase(java.util.Locale.ROOT));
+            Identifier entity = e.getKey() == null ? null : Identifier.tryParse(e.getKey().toString().toLowerCase(java.util.Locale.ROOT));
             String fluidId = result == null ? null : fluidId(result.getFluid());
             if (entity == null || fluidId == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(entity) || entity.getNamespace().equals("minecraft")) {
                 w.skipped("entity melting");
@@ -589,7 +589,7 @@ public final class FoundryTinkers1122 {
         for (Mat mat : materials(registry, nativeMaterials)) {
             if (mat.nativeOne()) continue;
             Object m = mat.material();
-            ResourceLocation id = ResourceLocation.parse(mat.id());
+            Identifier id = Identifier.parse(mat.id());
             Object color = field(m, "materialTextColor");
             JsonObject info = FoundryData1122.renderInfo(color instanceof Integer c ? c : 0xFFFFFF);
             byte[] bytes = info.toString().getBytes(StandardCharsets.UTF_8);
@@ -656,7 +656,7 @@ public final class FoundryTinkers1122 {
         if (legacy == null || legacy.isEmpty()) return null;
         String shape = Tinkers1122On1710.castShape(legacy);
         if (shape != null) { // a recipe that makes one of the original's casts: the native gold cast of the shape
-            var id = ResourceLocation.fromNamespaceAndPath(NativeTinkers.id(), shape + "_cast");
+            var id = Identifier.fromNamespaceAndPath(NativeTinkers.id(), shape + "_cast");
             return BuiltInRegistries.ITEM.containsKey(id) ? id.toString() : null;
         }
         try {
@@ -671,11 +671,11 @@ public final class FoundryTinkers1122 {
     /** The native fluid of the same name, else the hosted legacy fluid's modern id. */
     private static String fluidId(Fluid fluid) {
         if (fluid == null) return null;
-        String nativeFluid = FoundryData1710.nativeFluid(fluid.getName(), id -> BuiltInRegistries.FLUID.containsKey(ResourceLocation.parse(id)));
+        String nativeFluid = FoundryData1710.nativeFluid(fluid.getName(), id -> BuiltInRegistries.FLUID.containsKey(Identifier.parse(id)));
         if (nativeFluid != null) return nativeFluid;
         var modern = FluidBridge1122.modernOf(fluid);
         if (modern == null) return null;
-        ResourceLocation key = BuiltInRegistries.FLUID.getKey(modern);
+        Identifier key = BuiltInRegistries.FLUID.getKey(modern);
         return key == null || key.getPath().equals("empty") ? null : key.toString();
     }
 

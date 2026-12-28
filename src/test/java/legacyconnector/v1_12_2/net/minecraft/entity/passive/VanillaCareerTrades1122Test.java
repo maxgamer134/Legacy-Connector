@@ -110,10 +110,10 @@ class VanillaCareerTrades1122Test {
         assertFalse(VillagerRegistry.mcc$vanillaTrade(modTrade));
         var bus = net.neoforged.bus.api.BusBuilder.builder().build();
         org.kylebeep.legacyconnector.v1_12_2.entity.VillagerTrades1122.register(bus);
-        it.unimi.dsi.fastutil.ints.Int2ObjectMap<List<net.minecraft.world.entity.npc.VillagerTrades.ItemListing>> trades =
+        it.unimi.dsi.fastutil.ints.Int2ObjectMap<List<net.minecraft.world.item.trading.VillagerTrades.ItemListing>> trades =
                 new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
         for (int level = 1; level <= 5; level++) trades.put(level, new ArrayList<>());
-        bus.post(new net.neoforged.neoforge.event.village.VillagerTradesEvent(trades, net.minecraft.world.entity.npc.VillagerProfession.FARMER));
+        bus.post(new net.neoforged.neoforge.event.village.VillagerTradesEvent(trades, net.minecraft.world.entity.npc.villager.VillagerProfession.FARMER));
         int added = 0;
         for (var level : trades.values()) added += level.size();
         assertEquals(1, added);

@@ -93,8 +93,8 @@ class SpawnSchedulerB173Test {
         var raw=new RawBiome();raw.spawnablePassive.add(new legacyconnector.vb1_7_3.net.minecraft.world.biome.EntitySpawnGroup(RawCreature.class,8));
         var rules=new SpawnRulesB173.Registry();rules.capture(List.of(raw));
         var registry=new net.minecraft.core.MappedRegistry<net.minecraft.world.level.biome.Biome>(net.minecraft.core.registries.Registries.BIOME,com.mojang.serialization.Lifecycle.stable());
-        var firstKey=net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,net.minecraft.resources.ResourceLocation.parse("fixture:dimension_2/shared"));
-        var secondKey=net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,net.minecraft.resources.ResourceLocation.parse("fixture:dimension_3/shared"));
+        var firstKey=net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,net.minecraft.resources.Identifier.parse("fixture:dimension_2/shared"));
+        var secondKey=net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,net.minecraft.resources.Identifier.parse("fixture:dimension_3/shared"));
         var first=registry.register(firstKey,biome(),net.minecraft.core.RegistrationInfo.BUILT_IN);
         var second=registry.register(secondKey,biome(),net.minecraft.core.RegistrationInfo.BUILT_IN);
         var ordinary=registry.register(net.minecraft.world.level.biome.Biomes.FOREST,biome(),net.minecraft.core.RegistrationInfo.BUILT_IN);registry.freeze();

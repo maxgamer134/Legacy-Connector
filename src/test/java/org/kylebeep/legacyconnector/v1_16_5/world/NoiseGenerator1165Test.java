@@ -15,7 +15,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -48,7 +48,7 @@ class NoiseGenerator1165Test {
         lookup = net.minecraft.data.registries.VanillaRegistries.createLookup();
     }
 
-    private static final ResourceLocation TYPE = ResourceLocation.fromNamespaceAndPath("legacyconnector", "test_type");
+    private static final Identifier TYPE = Identifier.fromNamespaceAndPath("legacyconnector", "test_type");
 
     private static WorldTypeGenerator1165 decode(JsonObject json) {
         return WorldTypeGenerator1165.CODEC.codec().parse(JsonOps.INSTANCE, json).getOrThrow();

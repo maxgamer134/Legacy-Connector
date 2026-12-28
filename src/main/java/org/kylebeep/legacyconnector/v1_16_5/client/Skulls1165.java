@@ -2,12 +2,12 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 
 import java.util.HashSet;
 import java.util.Set;
-import net.minecraft.client.model.SkullModel;
+import net.minecraft.client.model.object.skull.SkullModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SkullBlock;
@@ -31,7 +31,7 @@ public final class Skulls1165 {
     }
 
     /** The head model of a type (1.16's {@code MODEL_BY_TYPE}), the player head for a type with none. */
-    public static net.minecraft.client.model.SkullModelBase model(SkullBlock.Type type) {
+    public static net.minecraft.client.model.object.skull.SkullModelBase model(SkullBlock.Type type) {
         var models = RemovedFields1165.skullModels();
         var model = models.get(type);
         return model != null ? model : models.get(SkullBlock.Types.PLAYER);
@@ -43,7 +43,7 @@ public final class Skulls1165 {
             if (!(block instanceof AbstractSkullBlock skull)) continue;
             SkullBlock.Type type = skull.getType();
             if (type == null || type instanceof SkullBlock.Types || done.contains(type)) continue;
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
             if (!Forge1201Runtime.upTo1165(id.getNamespace())) continue;
             done.add(type);
             LEGACY_TYPES.add(type);
@@ -61,7 +61,7 @@ public final class Skulls1165 {
                 net.minecraft.core.Direction.class, float.class, SkullBlock.Type.class, com.mojang.authlib.GameProfile.class, float.class,
                 com.mojang.blaze3d.vertex.PoseStack.class, net.minecraft.client.renderer.MultiBufferSource.class, int.class));
         static final java.lang.invoke.MethodHandle RENDER_TYPE = putBack("getRenderType", java.lang.invoke.MethodType.methodType(
-                net.minecraft.client.renderer.RenderType.class, SkullBlock.Type.class, com.mojang.authlib.GameProfile.class));
+                net.minecraft.client.renderer.rendertype.RenderType.class, SkullBlock.Type.class, com.mojang.authlib.GameProfile.class));
     }
 
     private static java.lang.invoke.MethodHandle putBack(String name, java.lang.invoke.MethodType type) {
@@ -90,9 +90,9 @@ public final class Skulls1165 {
     }
 
     /** 1.16's {@code SkullTileEntityRenderer.getRenderType(type, profile)}. */
-    public static net.minecraft.client.renderer.RenderType renderType(SkullBlock.Type type, com.mojang.authlib.GameProfile profile) {
+    public static net.minecraft.client.renderer.rendertype.RenderType renderType(SkullBlock.Type type, com.mojang.authlib.GameProfile profile) {
         try {
-            if (Handles.RENDER_TYPE != null) return (net.minecraft.client.renderer.RenderType) Handles.RENDER_TYPE.invokeExact(type, profile);
+            if (Handles.RENDER_TYPE != null) return (net.minecraft.client.renderer.rendertype.RenderType) Handles.RENDER_TYPE.invokeExact(type, profile);
         } catch (RuntimeException | Error e) {
             throw e;
         } catch (Throwable t) {

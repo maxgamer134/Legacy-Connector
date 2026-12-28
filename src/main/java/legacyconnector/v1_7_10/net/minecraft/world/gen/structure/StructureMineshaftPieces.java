@@ -199,7 +199,7 @@ public class StructureMineshaftPieces {
             world.setBlock(i, j, k, Blocks.rail, this.getMetadataWithOffset(Blocks.rail, along), 2);
             var table = ChestLootBridge1710.tableFor(ChestGenHooks.mcc$categoryOf(contents));
             if (table != null && world.mcc$access() instanceof net.minecraft.world.level.ServerLevelAccessor server) {
-                var cart = new net.minecraft.world.entity.vehicle.MinecartChest(server.getLevel(), i + 0.5D, j + 0.5D, k + 0.5D);
+                var cart = new net.minecraft.world.entity.vehicle.minecart.MinecartChest(server.getLevel(), i + 0.5D, j + 0.5D, k + 0.5D);
                 cart.setLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, table), rand.nextLong());
                 server.addFreshEntity(cart);
                 return true;

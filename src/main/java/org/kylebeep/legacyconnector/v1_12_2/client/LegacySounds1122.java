@@ -65,7 +65,7 @@ public final class LegacySounds1122 {
      * {@code createAccessor} picked, and a sound may answer that entry's own name as its location (a music handler's wrapper that forces one
      * track of an event does): played by that name the modern engine found no event and stayed silent.
      */
-    private static net.minecraft.client.resources.sounds.Sound fixedEntry(ISound sound, net.minecraft.resources.ResourceLocation id) {
+    private static net.minecraft.client.resources.sounds.Sound fixedEntry(ISound sound, net.minecraft.resources.Identifier id) {
         try {
             if (Minecraft.getInstance().getSoundManager().getSoundEvent(id) != null) return null;
             var entry = sound.getSound();
@@ -84,7 +84,7 @@ public final class LegacySounds1122 {
     }
 
     /** The sound event of an instance that plays a fixed file ({@link #fixedEntry}): resolving gives that file. */
-    private static net.minecraft.client.sounds.WeighedSoundEvents resolveFixed(net.minecraft.resources.ResourceLocation id) {
+    private static net.minecraft.client.sounds.WeighedSoundEvents resolveFixed(net.minecraft.resources.Identifier id) {
         return new net.minecraft.client.sounds.WeighedSoundEvents(id, null);
     }
 
@@ -92,7 +92,7 @@ public final class LegacySounds1122 {
     private static final class Simple extends SimpleSoundInstance {
         private final net.minecraft.client.resources.sounds.Sound entry;
 
-        Simple(net.minecraft.resources.ResourceLocation id, SoundSource source, float volume, float pitch, boolean looping, int delay,
+        Simple(net.minecraft.resources.Identifier id, SoundSource source, float volume, float pitch, boolean looping, int delay,
                 SoundInstance.Attenuation attenuation, double x, double y, double z, boolean relative, net.minecraft.client.resources.sounds.Sound entry) {
             super(id, source, volume, pitch, RandomSource.create(), looping, delay, attenuation, x, y, z, relative);
             this.entry = entry;
@@ -246,7 +246,7 @@ public final class LegacySounds1122 {
         private final ITickableSound legacy;
         private final net.minecraft.client.resources.sounds.Sound entry;
 
-        Tickable(ITickableSound legacy, net.minecraft.resources.ResourceLocation id, SoundSource source, net.minecraft.client.resources.sounds.Sound entry) {
+        Tickable(ITickableSound legacy, net.minecraft.resources.Identifier id, SoundSource source, net.minecraft.client.resources.sounds.Sound entry) {
             super(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id), source, RandomSource.create());
             this.legacy = legacy;
             this.entry = entry;

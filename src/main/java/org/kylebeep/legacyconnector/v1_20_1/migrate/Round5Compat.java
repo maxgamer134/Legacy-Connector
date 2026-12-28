@@ -6,7 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.block.ButtonBlock;
@@ -24,7 +24,7 @@ public final class Round5Compat {
     private Round5Compat() {}
 
     /** A 1.20.1 loot table id as the resource key 1.21.1 wants (structure chests, containers). */
-    public static ResourceKey<LootTable> lootKey(ResourceLocation id) {
+    public static ResourceKey<LootTable> lootKey(Identifier id) {
         return ResourceKey.create(Registries.LOOT_TABLE, id);
     }
 
@@ -53,7 +53,7 @@ public final class Round5Compat {
     }
 
     /** {@code CriterionTrigger.getId()}: the trigger's registry id (null while the trigger is not registered yet). */
-    public static ResourceLocation triggerId(net.minecraft.advancements.CriterionTrigger<?> trigger) {
+    public static Identifier triggerId(net.minecraft.advancements.CriterionTrigger<?> trigger) {
         return net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES.getKey(trigger);
     }
 
@@ -65,9 +65,9 @@ public final class Round5Compat {
         return builder.backgroundTexture(tabBackground(suffix));
     }
 
-    static ResourceLocation tabBackground(String suffix) {
+    static Identifier tabBackground(String suffix) {
         String file = suffix.endsWith(".png") ? suffix : suffix + ".png";
-        return ResourceLocation.withDefaultNamespace("textures/gui/container/creative_inventory/tab_" + file);
+        return Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_" + file);
     }
 
     /** The spawn dimensions scale {@code EntityType} gained as a constructor parameter (its default). */
@@ -76,7 +76,7 @@ public final class Round5Compat {
     }
 
     /** {@code BlockBehaviour.getLootTable()}: the table id (1.21.1 returns the resource key). */
-    public static ResourceLocation blockLootTable(net.minecraft.world.level.block.state.BlockBehaviour block) {
+    public static Identifier blockLootTable(net.minecraft.world.level.block.state.BlockBehaviour block) {
         return block.getLootTable().location();
     }
 
@@ -116,14 +116,14 @@ public final class Round5Compat {
     }
 
     /** {@code PortalShape.createPortalInfo(...)} of 1.20.1 (the arrival position inside a found portal rectangle), result in the stand-in for {@code PortalInfo}. */
-    public static LegacyPortalInfo createPortalInfo(net.minecraft.server.level.ServerLevel level, net.minecraft.BlockUtil.FoundRectangle rect,
+    public static LegacyPortalInfo createPortalInfo(net.minecraft.server.level.ServerLevel level, net.minecraft.util.BlockUtil.FoundRectangle rect,
             net.minecraft.core.Direction.Axis axis, net.minecraft.world.phys.Vec3 relative, net.minecraft.world.entity.Entity entity,
             net.minecraft.world.phys.Vec3 speed, float yRot, float xRot) {
         return createPortalInfo(level, rect, axis, relative, entity, entity.getDimensions(entity.getPose()), speed, yRot, xRot);
     }
 
     /** The same with the arriving entity's size given (1.19.2 passed only the size: {@code entity} may then be null). */
-    public static LegacyPortalInfo createPortalInfo(net.minecraft.server.level.ServerLevel level, net.minecraft.BlockUtil.FoundRectangle rect,
+    public static LegacyPortalInfo createPortalInfo(net.minecraft.server.level.ServerLevel level, net.minecraft.util.BlockUtil.FoundRectangle rect,
             net.minecraft.core.Direction.Axis axis, net.minecraft.world.phys.Vec3 relative, net.minecraft.world.entity.Entity entity,
             net.minecraft.world.entity.EntityDimensions dims, net.minecraft.world.phys.Vec3 speed, float yRot, float xRot) {
         net.minecraft.core.BlockPos corner = rect.minCorner;
@@ -186,7 +186,7 @@ public final class Round5Compat {
     }
 
     /** The two stacks {@code customArrow} gained (the weapon and the ammunition): unknown to a 1.20.1 call, so empty. */
-    public static net.minecraft.world.item.ItemStack noStack(net.minecraft.world.entity.projectile.AbstractArrow ignored) {
+    public static net.minecraft.world.item.ItemStack noStack(net.minecraft.world.entity.projectile.arrow.AbstractArrow ignored) {
         return net.minecraft.world.item.ItemStack.EMPTY;
     }
 

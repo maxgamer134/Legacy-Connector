@@ -9,7 +9,7 @@ import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk;
 import legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.BlockGetter;
@@ -453,7 +453,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
     }
 
     /** The 1.7.10 name of a vanilla structure (the names {@code World.findClosestStructure} took), null for any other. */
-    static String legacyStructureName(net.minecraft.resources.ResourceLocation id) {
+    static String legacyStructureName(net.minecraft.resources.Identifier id) {
         if (!"minecraft".equals(id.getNamespace())) return null;
         String path = id.getPath();
         if (path.equals("stronghold")) return "Stronghold";

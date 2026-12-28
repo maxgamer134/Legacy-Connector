@@ -42,7 +42,7 @@ public class EntitySmallFireball extends EntityFireball {
         } else if (result.getBlockPos() != null && result.sideHit != null) {
             var level = mcc$entity.level();
             var pos = result.getBlockPos().offset(result.sideHit).mcc$modern();
-            if (level.isEmptyBlock(pos) && level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)) {
+            if (level.isEmptyBlock(pos) && level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_MOBGRIEFING)) {
                 level.setBlockAndUpdate(pos, net.minecraft.world.level.block.BaseFireBlock.getState(level, pos));
             }
         }

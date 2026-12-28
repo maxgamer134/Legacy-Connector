@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 
 /**
@@ -35,7 +35,7 @@ public class ResourceCacheManager {
     }
 
     /** Nothing is cached: an empty answer (Forge's own callers only ask after {@link #hasCached}). */
-    public Collection<ResourceLocation> getResources(PackType type, String resourceNamespace, Path inputPath, Predicate<ResourceLocation> filter) {
+    public Collection<Identifier> getResources(PackType type, String resourceNamespace, Path inputPath, Predicate<Identifier> filter) {
         return List.of();
     }
 

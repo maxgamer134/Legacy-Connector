@@ -2,7 +2,7 @@ package legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity;
 
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityEndPortal;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.kylebeep.legacyconnector.core.client.PortalFaces;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 

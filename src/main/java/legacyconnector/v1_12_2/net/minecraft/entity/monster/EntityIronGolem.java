@@ -25,8 +25,8 @@ public class EntityIronGolem extends EntityGolem {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.IronGolem mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.IronGolem m ? m : null;
+    protected net.minecraft.world.entity.animal.golem.IronGolem mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.golem.IronGolem m ? m : null;
     }
 
     /** Phantom: the ticks until the golem looks for its village again. The game's golem has no such timer (it no longer keeps to a village), so for it

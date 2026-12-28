@@ -9,7 +9,7 @@ import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -112,9 +112,9 @@ class FabricModelPredicate1165Test {
                 return defineClass(name, b, 0, b.length);
             }
         };
-        ResourceLocation own = ResourceLocation.fromNamespaceAndPath("my", "own");
-        ResourceLocation generic = ResourceLocation.fromNamespaceAndPath("my", "generic");
-        loader.loadClass("my.mod.Client").getMethod("go", Item.class, ResourceLocation.class, ResourceLocation.class).invoke(null, Items.STICK, own, generic);
+        Identifier own = Identifier.fromNamespaceAndPath("my", "own");
+        Identifier generic = Identifier.fromNamespaceAndPath("my", "generic");
+        loader.loadClass("my.mod.Client").getMethod("go", Item.class, Identifier.class, Identifier.class).invoke(null, Items.STICK, own, generic);
 
         ItemStack stick = new ItemStack(Items.STICK);
         ItemPropertyFunction lambda = ItemProperties.getProperty(stick, own);
@@ -125,7 +125,7 @@ class FabricModelPredicate1165Test {
 
     @Test
     void aKeyBindingIsNamedAfterItsId() {
-        LegacyKeyBinding key = LegacyKeyBinding.Builder.create(ResourceLocation.fromNamespaceAndPath("my", "open"), InputConstants.Type.KEYSYM, 66, "key.categories.gameplay").build();
+        LegacyKeyBinding key = LegacyKeyBinding.Builder.create(Identifier.fromNamespaceAndPath("my", "open"), InputConstants.Type.KEYSYM, 66, "key.categories.gameplay").build();
         assertEquals("key.my.open", key.getName());
     }
 }

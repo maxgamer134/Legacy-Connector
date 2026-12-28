@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;

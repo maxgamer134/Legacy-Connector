@@ -26,7 +26,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
@@ -50,10 +50,10 @@ import snownee.jade.api.ui.TooltipRect;
  * classes registered in {@link ModuleRegistrar} add their lines to Jade's tooltip, and their NBT providers sync server data to the client.
  */
 final class LegacyJade1122 {
-    private static final ResourceLocation BLOCKS = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_blocks_1122");
-    private static final ResourceLocation ENTITIES = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_entities_1122");
-    private static final ResourceLocation BLOCK_DATA = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_block_data_1122");
-    private static final ResourceLocation ENTITY_DATA = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_entity_data_1122");
+    private static final Identifier BLOCKS = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_waila_blocks_1122");
+    private static final Identifier ENTITIES = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_waila_entities_1122");
+    private static final Identifier BLOCK_DATA = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_waila_block_data_1122");
+    private static final Identifier ENTITY_DATA = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_waila_entity_data_1122");
     /** Key of the synced legacy NBT in Jade's server data. */
     private static final String DATA_KEY = "mcc_waila_1122";
 
@@ -253,7 +253,7 @@ final class LegacyJade1122 {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return BLOCKS;
         }
     }
@@ -285,7 +285,7 @@ final class LegacyJade1122 {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return ENTITIES;
         }
     }
@@ -327,7 +327,7 @@ final class LegacyJade1122 {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return BLOCK_DATA;
         }
     }
@@ -364,7 +364,7 @@ final class LegacyJade1122 {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return ENTITY_DATA;
         }
     }

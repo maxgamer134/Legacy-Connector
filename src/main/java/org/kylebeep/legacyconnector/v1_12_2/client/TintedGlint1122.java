@@ -6,10 +6,10 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.io.IOException;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
@@ -39,7 +39,7 @@ public final class TintedGlint1122 extends RenderType {
         return current != null ? current : GameRenderer.getRendertypeGlintShader();
     });
 
-    private static RenderType copy(String name, ResourceLocation texture, TexturingStateShard texturing, OutputStateShard output) {
+    private static RenderType copy(String name, Identifier texture, TexturingStateShard texturing, OutputStateShard output) {
         CompositeState.CompositeStateBuilder state = CompositeState.builder()
                 .setShaderState(TINTED_SHADER)
                 .setTextureState(new TextureStateShard(texture, true, false))
@@ -113,7 +113,7 @@ public final class TintedGlint1122 extends RenderType {
     static void registerShader(RegisterShadersEvent event) {
         shader = null; // a resource reload closes the previous program
         try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath("legacyconnector", "tinted_glint"),
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Identifier.fromNamespaceAndPath("legacyconnector", "tinted_glint"),
                     DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> shader = loaded);
         } catch (IOException | RuntimeException e) {
             LOG.warn("Could not load the tinted glint shader; coremod glint colours stay vanilla", e);

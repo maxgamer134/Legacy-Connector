@@ -8,14 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.junit.jupiter.api.Test;
 
 /** A tag a 1.16/1.17 mod names by string under {@code forge:} is the {@code c:} tag the loader moved the data to. */
 class ForgeTagNames1171Test {
-    private static ResourceLocation rl(String s) {
-        return ResourceLocation.parse(s);
+    private static Identifier rl(String s) {
+        return Identifier.parse(s);
     }
 
     @Test

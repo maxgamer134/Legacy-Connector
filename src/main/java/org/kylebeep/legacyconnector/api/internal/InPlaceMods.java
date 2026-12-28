@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.api.internal;
 
 import java.util.Set;
 import java.util.TreeSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.api.LegacyVersion;
 import org.kylebeep.legacyconnector.core.LegacyMods;
 
@@ -22,7 +22,7 @@ public final class InPlaceMods {
         return org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().contains(namespace);
     }
 
-    public static boolean isInPlace(ResourceLocation id) {
+    public static boolean isInPlace(Identifier id) {
         return id != null && isInPlaceNamespace(id.getNamespace());
     }
 

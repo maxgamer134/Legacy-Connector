@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagLoader;
@@ -125,7 +125,7 @@ public final class FoodMeat1201 {
     }
 
     /** Adds the items whose food carries the flag to {@code minecraft:meat}, before the item tags are built. */
-    public static void addToTag(Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags) {
+    public static void addToTag(Map<Identifier, List<TagLoader.EntryWithSource>> tags) {
         addItems(tags, ItemTags.MEAT, item -> {
             FoodProperties food = item.components().get(DataComponents.FOOD);
             return food != null && marked(food);
@@ -133,7 +133,7 @@ public final class FoodMeat1201 {
     }
 
     /** Adds the items a test picks to an item tag that is about to be built. */
-    static void addItems(Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags, net.minecraft.tags.TagKey<Item> tag, java.util.function.Predicate<Item> test) {
+    static void addItems(Map<Identifier, List<TagLoader.EntryWithSource>> tags, net.minecraft.tags.TagKey<Item> tag, java.util.function.Predicate<Item> test) {
         List<TagLoader.EntryWithSource> found = TagBuilder1182.newList();
         for (Item item : BuiltInRegistries.ITEM) {
             if (test.test(item)) found.add(new TagLoader.EntryWithSource(TagEntry.element(BuiltInRegistries.ITEM.getKey(item)), "legacyconnector"));

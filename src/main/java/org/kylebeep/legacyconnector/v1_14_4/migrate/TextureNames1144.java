@@ -7,8 +7,8 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.14's {@code BlockModel.textureMap}: texture names as strings, a reference with a leading {@code #}. 1.15 keeps a material or a reference; this is the
@@ -27,7 +27,7 @@ final class TextureNames1144 extends AbstractMap<String, String> {
 
     static Either<Material, String> value(String name) {
         if (name == null) return null;
-        return name.startsWith("#") ? Either.right(name.substring(1)) : Either.left(new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.parse(name)));
+        return name.startsWith("#") ? Either.right(name.substring(1)) : Either.left(new Material(TextureAtlas.LOCATION_BLOCKS, Identifier.parse(name)));
     }
 
     @Override

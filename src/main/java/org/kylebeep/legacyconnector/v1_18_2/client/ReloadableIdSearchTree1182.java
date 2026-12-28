@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 import net.minecraft.client.searchtree.IntersectionIterator;
 import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.client.searchtree.SuffixArray;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * {@code ReloadableIdSearchTree} of Minecraft 1.16 to 1.18.2 (mc-classes.tsv renames it to this class for those jars; 1.19 made search trees immutable):
@@ -23,11 +23,11 @@ import net.minecraft.resources.ResourceLocation;
 public class ReloadableIdSearchTree1182<T> implements SearchTree<T> {
     public SuffixArray<T> namespaceTree = new SuffixArray<>();
     public SuffixArray<T> pathTree = new SuffixArray<>();
-    public final Function<T, Stream<ResourceLocation>> idGetter;
+    public final Function<T, Stream<Identifier>> idGetter;
     public final List<T> contents = new ArrayList<>();
     public final Object2IntMap<T> orderT = new Object2IntOpenHashMap<>();
 
-    public ReloadableIdSearchTree1182(Function<T, Stream<ResourceLocation>> idGetter) {
+    public ReloadableIdSearchTree1182(Function<T, Stream<Identifier>> idGetter) {
         this.idGetter = idGetter;
     }
 

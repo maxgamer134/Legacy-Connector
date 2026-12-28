@@ -184,7 +184,7 @@ public final class CoremodSitesGame1122b {
      */
     public static net.minecraft.world.inventory.ChestMenu chestMenu(int id, net.minecraft.world.entity.player.Inventory inventory, net.minecraft.world.Container container) {
         boolean ender = container instanceof net.minecraft.world.inventory.PlayerEnderChestContainer && ENDER_CHEST_SIZE.listed();
-        boolean cart = container instanceof net.minecraft.world.entity.vehicle.MinecartChest && MINECART_CHEST_SIZE.listed();
+        boolean cart = container instanceof net.minecraft.world.entity.vehicle.minecart.MinecartChest && MINECART_CHEST_SIZE.listed();
         if (!ender && !cart) return null;
         int size = container.getContainerSize();
         if (size == 27 || size < 9) return null;
@@ -707,7 +707,7 @@ public final class CoremodSitesGame1122b {
     }
 
     /** {@link #ADVANCEMENT_FILE_READ} and {@link #ADVANCEMENTS_ABOUT_TO_BUILD} over the files the game is about to load (changed in place). */
-    public static void advancementsAboutToLoad(java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> files) {
+    public static void advancementsAboutToLoad(java.util.Map<net.minecraft.resources.Identifier, com.google.gson.JsonElement> files) {
         org.kylebeep.legacyconnector.v1_12_2.advancement.BuiltAdvancements1122.reset();
         if (ADVANCEMENT_FILE_READ.active()) {
             for (var it = files.entrySet().iterator(); it.hasNext(); ) {
@@ -751,7 +751,7 @@ public final class CoremodSitesGame1122b {
             kept.add(id);
             if (views.get(id) == e.getValue()) continue;
             var modern = org.kylebeep.legacyconnector.v1_12_2.advancement.BuiltAdvancements1122.toModern(id, e.getValue());
-            var key = net.minecraft.resources.ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(id));
+            var key = net.minecraft.resources.Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(id));
             if (key == null) continue;
             if (modern != null) files.put(key, modern);
             else files.remove(key);

@@ -6,7 +6,7 @@ import legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_12_2.net.minecraft.potion.Potion;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import org.kylebeep.legacyconnector.core.Ids;
@@ -56,7 +56,7 @@ public final class Effects1122 {
         if ("minecraft".equals(name.getNamespace()) && org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.POTIONS.mcc$gameHas(name.getPath())) return;
         try {
             String path = Ids.normalizePath(name.getPath()).replace('/', '_');
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.owner(name.getNamespace(),
+            Identifier id = Identifier.fromNamespaceAndPath(org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.owner(name.getNamespace(),
                     legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId()), path);
             LegacyEffect effect = new LegacyEffect(potion);
             if (effect.ownAttributes) listen();
@@ -69,7 +69,7 @@ public final class Effects1122 {
                     case 2 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
                     default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
                 };
-                effect.addAttributeModifier(attribute, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + mod.getID().toString().toLowerCase(java.util.Locale.ROOT)),
+                effect.addAttributeModifier(attribute, Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + mod.getID().toString().toLowerCase(java.util.Locale.ROOT)),
                         mod.getAmount(), operation);
             }
             MobEffect registered = LegacyRegistrar.register(BuiltInRegistries.MOB_EFFECT, id, effect);

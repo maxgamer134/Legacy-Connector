@@ -239,7 +239,7 @@ public final class Forge1201Runtime {
         NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onLevelTickPost);
         NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onPlayerTickPre);
         NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onPlayerTickPost);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent e) -> {
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.GatherSkippedAttributeTooltipsEvent e) -> {
             if (org.kylebeep.legacyconnector.v1_20_1.migrate.TooltipHideFlags1201.hides(e.getStack(),
                     org.kylebeep.legacyconnector.v1_20_1.migrate.TooltipHideFlags1201.MODIFIERS)) e.setSkipAll(true);
         });

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
@@ -27,7 +27,7 @@ class CodeNamesTest {
         NamedItem(String path, java.util.function.Supplier<String> name) {
             super(new Properties());
             this.name = name;
-            Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("codenames", path), this);
+            Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("codenames", path), this);
         }
 
         @Override

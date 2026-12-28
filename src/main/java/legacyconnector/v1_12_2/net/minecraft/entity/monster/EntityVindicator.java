@@ -25,8 +25,8 @@ public class EntityVindicator extends AbstractIllager {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.Vindicator mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.Vindicator m ? m : null;
+    protected net.minecraft.world.entity.monster.illager.Vindicator mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.illager.Vindicator m ? m : null;
     }
 
     @Override

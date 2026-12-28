@@ -26,7 +26,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.LockCode;
@@ -283,7 +283,7 @@ final class PlacedData1122 {
         @Override
         protected boolean write(ItemStack stack, Tag value) {
             CompoundTag c = (CompoundTag) value;
-            ResourceLocation id = c.contains("LootTable", Tag.TAG_STRING) ? ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getString("LootTable"))) : null;
+            Identifier id = c.contains("LootTable", Tag.TAG_STRING) ? Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getString("LootTable"))) : null;
             if (id == null) return false;
             set(stack, DataComponents.CONTAINER_LOOT, new SeededContainerLoot(ResourceKey.create(Registries.LOOT_TABLE,
                     legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableList.mcc$game(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.toString()))), c.getLong("LootTableSeed")));
@@ -451,7 +451,7 @@ final class PlacedData1122 {
     static EntityType<?> entityType(String id) {
         if (!id.equals(id.toLowerCase(Locale.ROOT))) // "PigZombie" up to 1.10.2; 1.12.2 read any name in lower case
             id = legacyconnector.v1_12_2.net.minecraft.util.datafix.fixes.EntityId.OLD_TO_NEW_ID_MAP.getOrDefault(id, id).toLowerCase(Locale.ROOT);
-        var key = id.isEmpty() ? null : ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(Registries1122.modernEntityId(id)));
+        var key = id.isEmpty() ? null : Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(Registries1122.modernEntityId(id)));
         return key == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null);
     }
 

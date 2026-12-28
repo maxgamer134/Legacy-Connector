@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.neoforge.common.conditions.ICondition;
@@ -20,12 +20,12 @@ import org.junit.jupiter.api.Test;
 class RecipeFromJsonContext1201Test {
     /** A legacy serializer that only has Forge's three-argument method, and records what it was called with. */
     private static final class ContextSerializer implements RecipeSerializer<Recipe<?>> {
-        ResourceLocation id;
+        Identifier id;
         JsonObject json;
         ICondition.IContext context;
 
         @SuppressWarnings("unused") // called reflectively, as the translated mod's method
-        public Recipe<?> fromJson(ResourceLocation id, JsonObject json, ICondition.IContext context) {
+        public Recipe<?> fromJson(Identifier id, JsonObject json, ICondition.IContext context) {
             this.id = id;
             this.json = json;
             this.context = context;
@@ -43,7 +43,7 @@ class RecipeFromJsonContext1201Test {
         }
     }
 
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("lctest", "a_recipe");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("lctest", "a_recipe");
 
     @Test
     void theCallersContextReachesTheLegacyMethod() {
@@ -51,7 +51,7 @@ class RecipeFromJsonContext1201Test {
         JsonObject json = new JsonObject();
         ICondition.IContext context = new ICondition.IContext() {
             @Override
-            public <T> java.util.Map<ResourceLocation, java.util.Collection<net.minecraft.core.Holder<T>>> getAllTags(
+            public <T> java.util.Map<Identifier, java.util.Collection<net.minecraft.core.Holder<T>>> getAllTags(
                     net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registry) {
                 return java.util.Map.of();
             }

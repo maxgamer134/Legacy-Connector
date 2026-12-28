@@ -1,7 +1,7 @@
 package legacyconnector.v1_12_2.net.minecraft.client.gui.toasts;
 
 import legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.network.chat.Component;
@@ -107,7 +107,7 @@ public class SystemToast implements IToast {
     /** The modern toast: the advancement frame, a yellow title and a white subtitle, like the advancement toast's text. */
     static final class Framed implements Toast {
         static final long DISPLAY_MS = 5000L;
-        private static final net.minecraft.resources.ResourceLocation BACKGROUND = net.minecraft.resources.ResourceLocation.withDefaultNamespace("toast/advancement");
+        private static final net.minecraft.resources.Identifier BACKGROUND = net.minecraft.resources.Identifier.withDefaultNamespace("toast/advancement");
         private final SystemToast owner;
         private final Type type;
         private Component title;
@@ -129,7 +129,7 @@ public class SystemToast implements IToast {
         }
 
         @Override
-        public Visibility render(GuiGraphics gui, ToastComponent toasts, long time) {
+        public Visibility render(GuiGraphicsExtractor gui, ToastComponent toasts, long time) {
             if (changed) {
                 shownAt = time;
                 changed = false;
@@ -149,7 +149,7 @@ public class SystemToast implements IToast {
         }
 
         /** Draws the toast; true while it is still showing. */
-        boolean drawFrame(GuiGraphics gui, long time) {
+        boolean drawFrame(GuiGraphicsExtractor gui, long time) {
             return render(gui, net.minecraft.client.Minecraft.getInstance().getToasts(), time) == Visibility.SHOW;
         }
 

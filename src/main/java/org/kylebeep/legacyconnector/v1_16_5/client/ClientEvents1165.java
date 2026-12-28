@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -159,9 +159,9 @@ public final class ClientEvents1165 {
         return DefaultTooltipPositioner.INSTANCE;
     }
 
-    private static GuiGraphics graphics(PoseStack pose) {
+    private static GuiGraphicsExtractor graphics(PoseStack pose) {
         Minecraft mc = Minecraft.getInstance();
-        GuiGraphics g = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        GuiGraphicsExtractor g = new GuiGraphicsExtractor(mc, mc.renderBuffers().bufferSource());
         if (pose != null) g.pose().last().pose().mul(pose.last().pose());
         return g;
     }

@@ -155,7 +155,7 @@ public final class ClientGui {
             case "GuiSleepMP" -> mc.player == null || !mc.player.isSleeping() ? null : new net.minecraft.client.gui.screens.InBedChatScreen();
             case "GuiDownloadTerrain" -> new net.minecraft.client.gui.screens.ReceivingLevelScreen(
                     () -> mc.player == null || mc.level == null || mc.level.getChunkSource().hasChunk(mc.player.chunkPosition().x, mc.player.chunkPosition().z),
-                    net.minecraft.client.gui.screens.ReceivingLevelScreen.Reason.OTHER);
+                    net.minecraft.client.gui.screens.LevelLoadingScreen.Reason.OTHER);
             case "GuiScreenBook" -> screen instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreenBook book ? book.mcc$modern() : null;
             case "GuiConnecting" -> screen instanceof legacyconnector.v1_7_10.net.minecraft.client.multiplayer.GuiConnecting connecting
                     ? connecting.mcc$connect(parent) : null;
@@ -308,7 +308,7 @@ public final class ClientGui {
     }
 
     /** A click on the player's open window, sent to the server as the game's own screens send them. */
-    public static void clickOpenMenu(int windowId, int slotId, int button, net.minecraft.world.inventory.ClickType type) {
+    public static void clickOpenMenu(int windowId, int slotId, int button, net.minecraft.world.inventory.ContainerInput type) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gameMode != null && mc.player != null) mc.gameMode.handleInventoryMouseClick(windowId, slotId, button, type, mc.player);
     }

@@ -69,7 +69,7 @@ public final class Biomes1192 {
                         .waterFogColor(waterFogColor)
                         .fogColor(12638463)
                         .skyColor(skyColor(temperature))
-                        .ambientMoodSound(net.minecraft.world.level.biome.AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
+                        .ambientMoodSound(net.minecraft.world.attribute.AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .backgroundMusic(music)
                         .build())
                 .mobSpawnSettings(spawns.build())

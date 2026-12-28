@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,8 +29,8 @@ class RecipeRewritesItemsTest {
         Bootstrap.bootStrap();
     }
 
-    private static ResourceLocation rl(String s) {
-        return ResourceLocation.parse(s);
+    private static Identifier rl(String s) {
+        return Identifier.parse(s);
     }
 
     @Test

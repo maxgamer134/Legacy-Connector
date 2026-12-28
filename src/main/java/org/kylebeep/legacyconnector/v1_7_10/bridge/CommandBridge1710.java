@@ -289,7 +289,7 @@ public final class CommandBridge1710 {
         String[] out = args;
         for (int i = 0; i < args.length; i++) {
             if (args[i].indexOf(':') <= 0) continue;
-            var location = net.minecraft.resources.ResourceLocation.tryParse(args[i].toLowerCase(java.util.Locale.ROOT));
+            var location = net.minecraft.resources.Identifier.tryParse(args[i].toLowerCase(java.util.Locale.ROOT));
             Integer id = location == null ? null : switch (location.toString()) {
                 case "minecraft:overworld" -> Integer.valueOf(0);
                 case "minecraft:the_nether" -> Integer.valueOf(-1);

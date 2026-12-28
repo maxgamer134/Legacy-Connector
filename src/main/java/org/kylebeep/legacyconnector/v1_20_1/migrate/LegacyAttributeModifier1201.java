@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.google.common.collect.MapMaker;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
@@ -89,7 +89,7 @@ public abstract class LegacyAttributeModifier1201 {
     }
 
     /** The 1.21.1 id of the modifier, as for a modifier made with the same UUID. */
-    public ResourceLocation id() {
+    public Identifier id() {
         return HolderCompat.newModifier(id, getName(), 0, operation).id();
     }
 

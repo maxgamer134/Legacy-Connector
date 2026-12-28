@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** The flame, arrows and buttons a 1.13.2 to 1.20.1 mod draws from the game's window sheets are back at their old places. */
@@ -30,7 +30,7 @@ class LegacyWindowSheetsTest {
     }
 
     private static List<LegacyWindowSheets.Part> parts(String sheet) {
-        return LegacyWindowSheets.of(ResourceLocation.withDefaultNamespace("textures/gui/container/" + sheet + ".png"));
+        return LegacyWindowSheets.of(Identifier.withDefaultNamespace("textures/gui/container/" + sheet + ".png"));
     }
 
     @Test
@@ -83,8 +83,8 @@ class LegacyWindowSheetsTest {
     void onlyTheGamesOwnWindowSheetsAreMeant() {
         assertNotNull(parts("anvil"));
         assertNull(parts("dispenser"), "nothing was cut out of it");
-        assertNull(LegacyWindowSheets.of(ResourceLocation.fromNamespaceAndPath("somemod", "textures/gui/container/furnace.png")));
-        assertNull(LegacyWindowSheets.of(ResourceLocation.withDefaultNamespace("textures/gui/furnace.png")));
+        assertNull(LegacyWindowSheets.of(Identifier.fromNamespaceAndPath("somemod", "textures/gui/container/furnace.png")));
+        assertNull(LegacyWindowSheets.of(Identifier.withDefaultNamespace("textures/gui/furnace.png")));
     }
 
     /** Every sheet in the game's own size, read from its file: a part that lies outside, or a sheet of another size, was never put back. */
@@ -92,7 +92,7 @@ class LegacyWindowSheetsTest {
     void everySheetOfTheGameTakesItsParts() throws java.io.IOException {
         for (String name : LegacyWindowSheets.sheets().keySet()) {
             String path = "textures/gui/" + (name.equals("book") ? "" : "container/") + name + ".png";
-            List<LegacyWindowSheets.Part> parts = LegacyWindowSheets.of(ResourceLocation.withDefaultNamespace(path));
+            List<LegacyWindowSheets.Part> parts = LegacyWindowSheets.of(Identifier.withDefaultNamespace(path));
             assertNotNull(parts, path);
             try (var in = net.minecraft.client.Minecraft.class.getResourceAsStream("/assets/minecraft/" + path)) {
                 assertNotNull(in, path);
@@ -107,7 +107,7 @@ class LegacyWindowSheetsTest {
     /** PageButton of 1.13.2 to 1.20.1: blit(BOOK, x, y, highlighted ? 23 : 0, forward ? 192 : 205, 23, 13). */
     @Test
     void theBooksPageArrows() {
-        List<LegacyWindowSheets.Part> arrows = LegacyWindowSheets.of(ResourceLocation.withDefaultNamespace("textures/gui/book.png"));
+        List<LegacyWindowSheets.Part> arrows = LegacyWindowSheets.of(Identifier.withDefaultNamespace("textures/gui/book.png"));
         assertEquals(List.of("widget/page_forward 0 192", "widget/page_forward_highlighted 23 192", "widget/page_backward 0 205", "widget/page_backward_highlighted 23 205"),
                 arrows.stream().map(p -> p.sprite() + " " + p.x() + " " + p.y()).toList());
         assertNull(parts("book"));

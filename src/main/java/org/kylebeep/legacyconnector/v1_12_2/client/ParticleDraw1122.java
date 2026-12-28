@@ -15,7 +15,7 @@ import org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations;
  * bind their texture and draw themselves. Runs inside the world render context of {@code LegacyParticles1122}.
  */
 public final class ParticleDraw1122 implements ParticleManager.CustomRenderer {
-    private static final net.minecraft.resources.ResourceLocation SHEET = TextureLocations.modern("minecraft", "textures/particle/particles.png");
+    private static final net.minecraft.resources.Identifier SHEET = TextureLocations.modern("minecraft", "textures/particle/particles.png");
 
     private ParticleDraw1122() {}
 

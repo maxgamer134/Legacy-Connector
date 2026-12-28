@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -17,7 +17,7 @@ import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
@@ -37,9 +37,9 @@ import org.joml.Matrix4f;
  * GUI drawing of Minecraft 1.19.2 ({@code GuiComponent}, {@code PoseStack} parameters, {@code Font.draw}) on the 1.21.1 host (forward stage C, stage 3:
  * {@code forward/1.19.2/mc-calls.tsv}, {@code mc-bridges.tsv}).
  *
- * <p>How a 1.19.2 screen meets 1.21.1: the host calls {@code render(GuiGraphics, ...)}; the bridge the loader adds calls the mod's
- * {@code render(PoseStack, ...)} with {@link #pose(GuiGraphics)}, which remembers that graphics object as the current one. Drawing that needs a
- * {@code GuiGraphics} (tooltips, items) finds it again through {@link #graphics(PoseStack)}. Primitive drawing ({@code blit}, {@code fill},
+ * <p>How a 1.19.2 screen meets 1.21.1: the host calls {@code render(GuiGraphicsExtractor, ...)}; the bridge the loader adds calls the mod's
+ * {@code render(PoseStack, ...)} with {@link #pose(GuiGraphicsExtractor)}, which remembers that graphics object as the current one. Drawing that needs a
+ * {@code GuiGraphicsExtractor} (tooltips, items) finds it again through {@link #graphics(PoseStack)}. Primitive drawing ({@code blit}, {@code fill},
  * {@code fillGradient}, text) does what 1.19.2 did: it draws immediately with the matrix of the {@code PoseStack} it is given and the shader texture
  * the mod bound ({@code RenderSystem.setShaderTexture}), so it also works with a stack that is not the screen's (a block entity renderer drawing text).
  *
@@ -53,16 +53,16 @@ public final class Gui1192 {
 
     private Gui1192() {}
 
-    // ------------------------------------------------------------------ the current GuiGraphics
+    // ------------------------------------------------------------------ the current GuiGraphicsExtractor
 
-    private static GuiGraphics current;
-    private static GuiGraphics scratch;
+    private static GuiGraphicsExtractor current;
+    private static GuiGraphicsExtractor scratch;
 
     /**
-     * Bridge argument: the {@code PoseStack} of the {@code GuiGraphics} the host passes to a 1.21.1-shaped method, given to the mod's 1.19.2 method.
+     * Bridge argument: the {@code PoseStack} of the {@code GuiGraphicsExtractor} the host passes to a 1.21.1-shaped method, given to the mod's 1.19.2 method.
      * Remembers the graphics object for drawing that needs one.
      */
-    public static PoseStack pose(GuiGraphics graphics) {
+    public static PoseStack pose(GuiGraphicsExtractor graphics) {
         if (graphics == null) return new PoseStack();
         current = graphics;
         handedOut.set(graphics.pose().last().pose());
@@ -77,29 +77,29 @@ public final class Gui1192 {
     private static final org.joml.Matrix4f handedOut = new org.joml.Matrix4f();
 
     /** The graphics object last handed to a bridged method, or null before the first one. */
-    public static GuiGraphics current() {
+    public static GuiGraphicsExtractor current() {
         return current;
     }
 
     /**
-     * Bridge argument for a 1.21.1 method that gained a {@code GuiGraphics} the old caller has no way to pass (an {@code @Invoker} of a 1.16-1.19
+     * Bridge argument for a 1.21.1 method that gained a {@code GuiGraphicsExtractor} the old caller has no way to pass (an {@code @Invoker} of a 1.16-1.19
      * method that drew without a matrix argument, {@code EditBox.renderHighlight(int, int, int, int)}): the graphics of the frame being drawn, or a
      * scratch one with an identity matrix before any.
      */
-    public static GuiGraphics frameGraphics() {
+    public static GuiGraphicsExtractor frameGraphics() {
         return graphics(null);
     }
 
     /**
-     * A {@code GuiGraphics} drawing with the matrix of {@code ps}: the current one when {@code ps} is its stack (the usual case: the stack a bridge
+     * A {@code GuiGraphicsExtractor} drawing with the matrix of {@code ps}: the current one when {@code ps} is its stack (the usual case: the stack a bridge
      * handed out), otherwise a scratch one whose top matrix is a copy of {@code ps}'s (a stack the mod made itself, or one from a Forge event).
      */
-    public static GuiGraphics graphics(PoseStack ps) {
-        GuiGraphics g = current;
+    public static GuiGraphicsExtractor graphics(PoseStack ps) {
+        GuiGraphicsExtractor g = current;
         if (g != null && (ps == null || g.pose() == ps)) return g;
         Minecraft mc = Minecraft.getInstance();
-        GuiGraphics s = scratch;
-        if (s == null) scratch = s = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        GuiGraphicsExtractor s = scratch;
+        if (s == null) scratch = s = new GuiGraphicsExtractor(mc, mc.renderBuffers().bufferSource());
         PoseStack sp = s.pose();
         sp.setIdentity();
         if (ps != null) {
@@ -110,13 +110,13 @@ public final class Gui1192 {
     }
 
     /** {@link #graphics(PoseStack)} without a stack: the current graphics object, or a fresh one at the identity matrix. */
-    static GuiGraphics graphics() {
+    static GuiGraphicsExtractor graphics() {
         return graphics(null);
     }
 
     /** {@code Gui.renderTextureOverlay(texture, alpha)}: a texture over the whole screen (the frost of powder snow, mods' own vignettes). */
-    public static void textureOverlay(net.minecraft.client.gui.Gui gui, net.minecraft.resources.ResourceLocation texture, float alpha) {
-        GuiGraphics g = frameGraphics();
+    public static void textureOverlay(net.minecraft.client.gui.Gui gui, net.minecraft.resources.Identifier texture, float alpha) {
+        GuiGraphicsExtractor g = frameGraphics();
         int width = g.guiWidth(), height = g.guiHeight();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
@@ -134,16 +134,16 @@ public final class Gui1192 {
         static final boolean THERE = org.kylebeep.legacyconnector.core.HostHas.method(
                 net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.class, "getScopeOverlayTexture", net.minecraft.world.item.ItemStack.class);
     }
-    private static final net.minecraft.resources.ResourceLocation SPYGLASS_SCOPE =
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/spyglass_scope.png");
+    private static final net.minecraft.resources.Identifier SPYGLASS_SCOPE =
+            net.minecraft.resources.Identifier.withDefaultNamespace("textures/misc/spyglass_scope.png");
 
-    private static net.minecraft.resources.ResourceLocation scopeTexture(net.minecraft.world.item.ItemStack used) {
+    private static net.minecraft.resources.Identifier scopeTexture(net.minecraft.world.item.ItemStack used) {
         return ItemScopes.THERE ? net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.of(used).getScopeOverlayTexture(used) : SPYGLASS_SCOPE;
     }
 
     /** {@code Gui.renderSpyglassOverlay(scale)}: the scope of the item in use in a square of the screen, black around it. */
     public static void spyglassOverlay(net.minecraft.client.gui.Gui gui, float scale) {
-        GuiGraphics g = frameGraphics();
+        GuiGraphicsExtractor g = frameGraphics();
         int width = g.guiWidth(), height = g.guiHeight();
         int size = net.minecraft.util.Mth.floor(Math.min(width, height) * scale);
         int left = (width - size) / 2, top = (height - size) / 2, right = left + size, bottom = top + size;
@@ -152,7 +152,7 @@ public final class Gui1192 {
         RenderSystem.enableBlend();
         g.blit(scopeTexture(used), left, top, -90, 0, 0, size, size, size, size);
         RenderSystem.disableBlend();
-        var type = net.minecraft.client.renderer.RenderType.guiOverlay();
+        var type = net.minecraft.client.renderer.rendertype.RenderType.guiOverlay();
         g.fill(type, 0, bottom, width, height, -90, 0xFF000000);
         g.fill(type, 0, 0, width, top, -90, 0xFF000000);
         g.fill(type, 0, top, left, bottom, -90, 0xFF000000);
@@ -686,12 +686,12 @@ public final class Gui1192 {
     }
 
     /** Runs {@code draw} on the current graphics with the item blit offset applied as a z translation (1.19.2 put items at 100 + blitOffset). */
-    private static void items(java.util.function.Consumer<GuiGraphics> draw) {
+    private static void items(java.util.function.Consumer<GuiGraphicsExtractor> draw) {
         // 1.16-1.19.2 drew GUI items with the model-view matrix, uploaded by the item renderer itself; a mod that moved the item there (JEI 9's
         // ingredient grid: mulPoseMatrix onto RenderSystem.getModelViewStack(), then the item at 0, 0) relied on that upload. 1.21.1's
-        // GuiGraphics.renderItem does not upload, so every such item drew at the origin. GuiGraphics flushes the item before it returns.
+        // GuiGraphicsExtractor.renderItem does not upload, so every such item drew at the origin. GuiGraphicsExtractor flushes the item before it returns.
         com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
-        GuiGraphics g = graphics();
+        GuiGraphicsExtractor g = graphics();
         boolean handed = g == current;
         float z = itemBlitOffset;
         if (z == 0.0F && (!handed || g.pose().last().pose().equals(handedOut))) {
@@ -870,15 +870,15 @@ public final class Gui1192 {
 
     // ------------------------------------------------------------------ GuiComponent constants read through a subclass (mc-fields.tsv)
 
-    public static net.minecraft.resources.ResourceLocation backgroundLocation() {
+    public static net.minecraft.resources.Identifier backgroundLocation() {
         return LegacyGuiComponent.BACKGROUND_LOCATION;
     }
 
-    public static net.minecraft.resources.ResourceLocation statsIconLocation() {
+    public static net.minecraft.resources.Identifier statsIconLocation() {
         return LegacyGuiComponent.STATS_ICON_LOCATION;
     }
 
-    public static net.minecraft.resources.ResourceLocation guiIconsLocation() {
+    public static net.minecraft.resources.Identifier guiIconsLocation() {
         return LegacyGuiComponent.GUI_ICONS_LOCATION;
     }
 
@@ -914,7 +914,7 @@ public final class Gui1192 {
     }
 
     /**
-     * {@code screen.renderFloatingItem(stack, x, y, altText)} (the dragged item under the cursor): 1.20 takes the {@code GuiGraphics} first; the same
+     * {@code screen.renderFloatingItem(stack, x, y, altText)} (the dragged item under the cursor): 1.20 takes the {@code GuiGraphicsExtractor} first; the same
      * call of the 1.16.5 chain does the work.
      */
     public static void renderFloatingItem(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen,

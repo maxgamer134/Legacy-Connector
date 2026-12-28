@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.PacketSendListener;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** The parts of the Fabric API 1.20.1 helpers that need no running game: who receives a channel, what is sent, listeners. */
@@ -48,7 +48,7 @@ class FabricHelpersTest {
     }
 
     private record Hello(int number) implements LegacyFabricPacket {
-        static final LegacyPacketType<Hello> TYPE = LegacyPacketType.create(ResourceLocation.fromNamespaceAndPath("my_mod", "hello"), buf -> new Hello(buf.readVarInt()));
+        static final LegacyPacketType<Hello> TYPE = LegacyPacketType.create(Identifier.fromNamespaceAndPath("my_mod", "hello"), buf -> new Hello(buf.readVarInt()));
 
         @Override
         public void write(FriendlyByteBuf buf) {
@@ -68,7 +68,7 @@ class FabricHelpersTest {
         buf.writeByte(1);
         buf.writeByte(2);
         buf.readByte();
-        ResourceLocation channel = ResourceLocation.fromNamespaceAndPath("my_mod", "raw");
+        Identifier channel = Identifier.fromNamespaceAndPath("my_mod", "raw");
         for (int player = 0; player < 2; player++) {
             var payload = FabricNetworking.payload(channel, buf);
             assertEquals(channel, payload.id());

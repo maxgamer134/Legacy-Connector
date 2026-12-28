@@ -6,7 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -182,15 +182,15 @@ public final class HolderCompat {
     // ------------------------------------------------------------------ attributes
 
     /** A 1.20.1 modifier is identified by a UUID and a name; 1.21.1 by a resource location: the UUID keeps it unique. */
-    public static ResourceLocation modifierId(UUID uuid) {
+    public static Identifier modifierId(UUID uuid) {
         // the two vanilla base modifiers keep the vanilla ids: the tooltip shows them as the green "+x" lines (and "attack damage" of the weapon)
         if (uuid.equals(EntityCompat.baseAttackDamageUuid())) return net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID;
         if (uuid.equals(EntityCompat.baseAttackSpeedUuid())) return net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID;
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "modifier/" + uuid);
+        return Identifier.fromNamespaceAndPath("legacyconnector", "modifier/" + uuid);
     }
 
     /** The resource location of a 1.20.1 modifier given as a UUID string (anything that is not a valid path character is replaced). */
-    public static ResourceLocation modifierId(String uuid) {
+    public static Identifier modifierId(String uuid) {
         try {
             return modifierId(UUID.fromString(uuid));
         } catch (IllegalArgumentException notAUuid) {
@@ -198,7 +198,7 @@ public final class HolderCompat {
         }
         StringBuilder sb = new StringBuilder();
         for (char c : uuid.toLowerCase(java.util.Locale.ROOT).toCharArray()) sb.append(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_' || c == '-' || c == '.' ? c : '_');
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "modifier/" + sb);
+        return Identifier.fromNamespaceAndPath("legacyconnector", "modifier/" + sb);
     }
 
     /** 1.20.1 {@code MobEffect.addAttributeModifier(Attribute, String uuid, double, Operation)}: the attribute is a holder and the id a resource location now. */
@@ -303,7 +303,7 @@ public final class HolderCompat {
             return new net.minecraft.world.item.enchantment.EnchantmentInstance(holder(e), level);
         } catch (IllegalStateException beforeAWorld) {
             // 1.20.1's enchantments were static, so an instance made in a mod's setup (an IMC message) was valid: one by key, bound when read
-            ResourceLocation id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
+            Identifier id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
             if (id == null) throw beforeAWorld;
             return preWorldInstance(new LazyEnchantmentHolder(e, id), level, e.rarity != null ? e.rarity.getWeight() : 1);
         }
@@ -450,10 +450,10 @@ public final class HolderCompat {
     private static volatile net.minecraft.core.Registry<Enchantment> lazyView;
 
     /** The ids of vanilla's enchantments (its static keys, readable without a registry). */
-    static final java.util.Set<ResourceLocation> VANILLA_ENCHANTMENTS = vanillaEnchantmentIds();
+    static final java.util.Set<Identifier> VANILLA_ENCHANTMENTS = vanillaEnchantmentIds();
 
-    private static java.util.Set<ResourceLocation> vanillaEnchantmentIds() {
-        java.util.Set<ResourceLocation> ids = new java.util.HashSet<>();
+    private static java.util.Set<Identifier> vanillaEnchantmentIds() {
+        java.util.Set<Identifier> ids = new java.util.HashSet<>();
         for (java.lang.reflect.Field f : net.minecraft.world.item.enchantment.Enchantments.class.getFields()) {
             if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != net.minecraft.resources.ResourceKey.class) continue;
             try {
@@ -466,23 +466,23 @@ public final class HolderCompat {
     }
 
     /** Enchantment ids 1.21 renamed (1.20.1 name to 1.21.1 name). */
-    private static final java.util.Map<ResourceLocation, ResourceLocation> RENAMED_ENCHANTMENTS = java.util.Map.of(
-            ResourceLocation.withDefaultNamespace("sweeping"), ResourceLocation.withDefaultNamespace("sweeping_edge"));
+    private static final java.util.Map<Identifier, Identifier> RENAMED_ENCHANTMENTS = java.util.Map.of(
+            Identifier.withDefaultNamespace("sweeping"), Identifier.withDefaultNamespace("sweeping_edge"));
 
     public static Object renamedEnchantmentId(Object arg) {
-        if (arg instanceof ResourceLocation l) {
-            ResourceLocation to = RENAMED_ENCHANTMENTS.get(l);
+        if (arg instanceof Identifier l) {
+            Identifier to = RENAMED_ENCHANTMENTS.get(l);
             return to != null ? to : l;
         }
         if (arg instanceof net.minecraft.resources.ResourceKey<?> k && k.registry().equals(Registries.ENCHANTMENT.location())) {
-            ResourceLocation to = RENAMED_ENCHANTMENTS.get(k.location());
+            Identifier to = RENAMED_ENCHANTMENTS.get(k.location());
             return to != null ? net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, to) : k;
         }
         return arg;
     }
 
-    private static ResourceLocation idOf(Object arg) {
-        if (arg instanceof ResourceLocation l) return l;
+    private static Identifier idOf(Object arg) {
+        if (arg instanceof Identifier l) return l;
         if (arg instanceof net.minecraft.resources.ResourceKey<?> k) return k.location();
         return null;
     }
@@ -511,7 +511,7 @@ public final class HolderCompat {
                     // AncientTomesModule lists the enchantments' ids in its static initializer, during mod construction)
                     if (args != null && args.length == 1 && args[0] instanceof LegacyEnchantment e) {
                         // a mod's own enchantment wraps nothing: its id is the one it registered under
-                        ResourceLocation id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
+                        Identifier id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
                         if (name.equals("getKey")) return id;
                         if (name.equals("getResourceKey")) return id == null ? java.util.Optional.empty()
                                 : java.util.Optional.of(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, id));
@@ -541,7 +541,7 @@ public final class HolderCompat {
                         // answers the id of the entry it stands for, and an id reads back as the wrapper (before: -1, the reader failed and the
                         // client was disconnected)
                         if (args != null && args.length == 1 && (name.equals("getId") || name.equals("getIdOrThrow")) && args[0] instanceof LegacyEnchantment e) {
-                            ResourceLocation id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
+                            Identifier id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
                             Enchantment entry = id == null ? null : real.get(id);
                             int number = entry == null ? -1 : real.getId(entry);
                             if (number == -1 && name.equals("getIdOrThrow")) throw new IllegalArgumentException("Can't find id for '" + id + "' in map " + real);
@@ -555,7 +555,7 @@ public final class HolderCompat {
                             throw new IllegalArgumentException("No value with id " + n);
                         }
                         if (args != null && args.length == 1) {
-                            ResourceLocation id = idOf(args[0]);
+                            Identifier id = idOf(args[0]);
                             if (id != null && name.equals("get")) return LegacyEnchantments.lookupLegacy(id);
                             if (id != null && name.equals("getOptional")) return java.util.Optional.ofNullable(LegacyEnchantments.lookupLegacy(id));
                         }
@@ -565,7 +565,7 @@ public final class HolderCompat {
                                 || args != null && args.length == 1 && name.equals("forEach") && args[0] instanceof java.util.function.Consumer;
                         if (iterate) {
                             java.util.List<Object> all = new java.util.ArrayList<>();
-                            for (ResourceLocation id : real.keySet()) {
+                            for (Identifier id : real.keySet()) {
                                 LegacyEnchantment e = LegacyEnchantments.lookupLegacy(id);
                                 if (e != null) all.add(e);
                             }
@@ -690,7 +690,7 @@ public final class HolderCompat {
 
     /** {@code Registry.get(name)}: as {@link #registryGet}; the root registry of 1.18.2 to 1.20.1 held the enchantments' registry under its name. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Object registryGet(net.minecraft.core.Registry registry, net.minecraft.resources.ResourceLocation name) {
+    public static Object registryGet(net.minecraft.core.Registry registry, net.minecraft.resources.Identifier name) {
         Object particle = EffectParticles1201.inRegistry(registry, name);
         if (particle != null) return particle;
         Object own = registry.get(name);
@@ -698,7 +698,7 @@ public final class HolderCompat {
     }
 
     /** {@code Registry.containsKey(name)}: as {@link #registryGet}. */
-    public static boolean registryContainsKey(net.minecraft.core.Registry<?> registry, net.minecraft.resources.ResourceLocation name) {
+    public static boolean registryContainsKey(net.minecraft.core.Registry<?> registry, net.minecraft.resources.Identifier name) {
         return registry.containsKey(name) || EffectParticles1201.inRegistry(registry, name) != null || registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.location().equals(name);
     }
 

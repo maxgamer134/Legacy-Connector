@@ -8,8 +8,8 @@ import legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderGameOverlay
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
@@ -24,7 +24,7 @@ import org.kylebeep.legacyconnector.core.client.HudShown;
  * layers; legacy overlays draw in the Post events through the emulated GL state.
  */
 public final class HudEvents1710 {
-    private static final Map<ResourceLocation, ElementType> LAYERS = Map.ofEntries(
+    private static final Map<Identifier, ElementType> LAYERS = Map.ofEntries(
             Map.entry(VanillaGuiLayers.CROSSHAIR, ElementType.CROSSHAIRS),
             Map.entry(VanillaGuiLayers.HOTBAR, ElementType.HOTBAR),
             Map.entry(VanillaGuiLayers.PLAYER_HEALTH, ElementType.HEALTH),
@@ -107,7 +107,7 @@ public final class HudEvents1710 {
     private static final float LEGACY_OVERLAY_Z = 400.0F;
 
     /** The end of the render tick, as part of the frame's last drawing (the HUD, or the open screen). */
-    private static void postTickEnd(GuiGraphics graphics, float partial) {
+    private static void postTickEnd(GuiGraphicsExtractor graphics, float partial) {
         renderTickEndPosted = true;
         org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTick(legacyconnector.v1_7_10.cpw.mods.fml.common.gameevent.TickEvent.Phase.END, partial, graphics);
     }
@@ -137,7 +137,7 @@ public final class HudEvents1710 {
     private static org.joml.Matrix4f preTransform;
     /** The move of the experience element, also for the level number (a layer of its own now). */
     private static org.joml.Matrix4f experienceTransform;
-    private static ResourceLocation transformed;
+    private static Identifier transformed;
 
     private static void registerLayers() {
         // lowest priority: a layer another listener cancels gets no Post, which would leave the pose pushed
@@ -193,7 +193,7 @@ public final class HudEvents1710 {
         }
 
         @Override
-        public boolean pre(CameraOverlays.Part part, GuiGraphics graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
+        public boolean pre(CameraOverlays.Part part, GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
             ElementType type = type(part);
             if (type == null) return false;
             return switchedOff(type) || wants(RenderGameOverlayEvent.Pre.class) && hud.draws(type.name())
@@ -201,7 +201,7 @@ public final class HudEvents1710 {
         }
 
         @Override
-        public void post(CameraOverlays.Part part, GuiGraphics graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
+        public void post(CameraOverlays.Part part, GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
             ElementType type = type(part);
             if (type != null && wants(RenderGameOverlayEvent.Post.class) && hud.draws(type.name())) {
                 HudEvents1710.post(graphics, delta.getGameTimeDeltaPartialTick(false), type, true);
@@ -237,7 +237,7 @@ public final class HudEvents1710 {
     private static int chatX, chatY;
 
     /** The chat's own event stands for its first one, and says where the chat goes; whether a handler cancelled it. */
-    private static boolean chat(GuiGraphics graphics, float partial) {
+    private static boolean chat(GuiGraphicsExtractor graphics, float partial) {
         chatX = chatY = 0;
         if (!wants(RenderGameOverlayEvent.Chat.class)) return false;
         int y = graphics.guiHeight() - 48;
@@ -273,7 +273,7 @@ public final class HudEvents1710 {
      * {@code height - left_height} above the hotbar and landed on the experience bar and the slots. The rows are counted in for the HOTBAR event and
      * taken out again, the modern layers count them as they draw.
      */
-    private static boolean postWithRows(GuiGraphics graphics, float partial, ElementType type, boolean after) {
+    private static boolean postWithRows(GuiGraphicsExtractor graphics, float partial, ElementType type, boolean after) {
         if (type != ElementType.HOTBAR) return post(graphics, partial, type, after);
         int left = GuiIngameForge.left_height;
         int right = GuiIngameForge.right_height;
@@ -336,7 +336,7 @@ public final class HudEvents1710 {
     }
 
     /** GuiIngameForge.renderHelmet for an item of the layer: drawn with blending on, not while the HUD is hidden. */
-    static void helmetOverlay(net.minecraft.world.item.ItemStack worn, GuiGraphics graphics, float partial) {
+    static void helmetOverlay(net.minecraft.world.item.ItemStack worn, GuiGraphicsExtractor graphics, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (!HudShown.now()) return;
         var stack = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(worn);
@@ -363,7 +363,7 @@ public final class HudEvents1710 {
     }
 
     /** Posts an event with a type of its own (the text, the chat); whether it was cancelled. */
-    private static boolean post(GuiGraphics graphics, RenderGameOverlayEvent event) {
+    private static boolean post(GuiGraphicsExtractor graphics, RenderGameOverlayEvent event) {
         RenderContext.beginGui(graphics);
         try {
             return MinecraftForge.EVENT_BUS.post(event);
@@ -392,12 +392,12 @@ public final class HudEvents1710 {
     }
 
     /** Posts one element's event; whether a Pre listener cancelled it. */
-    private static boolean post(GuiGraphics graphics, float partial, ElementType type, boolean after) {
+    private static boolean post(GuiGraphicsExtractor graphics, float partial, ElementType type, boolean after) {
         return org.kylebeep.legacyconnector.core.client.ModRows.post(type.name(), () -> GuiIngameForge.left_height, () -> GuiIngameForge.right_height,
                 () -> send(graphics, partial, type, after));
     }
 
-    private static boolean send(GuiGraphics graphics, float partial, ElementType type, boolean after) {
+    private static boolean send(GuiGraphicsExtractor graphics, float partial, ElementType type, boolean after) {
         RenderGameOverlayEvent root = root(partial);
         RenderContext.beginGui(graphics);
         try {

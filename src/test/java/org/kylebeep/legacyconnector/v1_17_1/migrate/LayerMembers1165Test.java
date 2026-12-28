@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyArmorMaterials;
@@ -26,7 +26,7 @@ class LayerMembers1165Test {
     @Test
     void emptyContainerHasNoTags() {
         assertNotSame(TagContainer1171.host(), TagContainer1171.EMPTY);
-        assertTrue(TagContainer1171.EMPTY.getOrEmpty(ResourceKey.createRegistryKey(ResourceLocation.withDefaultNamespace("block"))).getAllTags().isEmpty());
+        assertTrue(TagContainer1171.EMPTY.getOrEmpty(ResourceKey.createRegistryKey(Identifier.withDefaultNamespace("block"))).getAllTags().isEmpty());
     }
 
     @Test

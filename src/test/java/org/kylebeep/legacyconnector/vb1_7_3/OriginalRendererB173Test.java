@@ -38,7 +38,7 @@ class OriginalRendererB173Test {
     }
     private static RenderContext.Capture capture(EntityRenderer renderer,LivingEntity entity,List<ModelGeometryB173.Draw> expected){
         var capture=RenderContext.beginCapture();
-        try(var scope=RendererContextB173.open(path->net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fixture",path.substring(1).toLowerCase(Locale.ROOT)),(draw,texture)->{if(expected!=null)expected.add(draw);RenderContext.bindTexture(texture);ModelPartsB173.draw(draw);})){
+        try(var scope=RendererContextB173.open(path->net.minecraft.resources.Identifier.fromNamespaceAndPath("fixture",path.substring(1).toLowerCase(Locale.ROOT)),(draw,texture)->{if(expected!=null)expected.add(draw);RenderContext.bindTexture(texture);ModelPartsB173.draw(draw);})){
             renderer.render(entity,0,0,0,0,.5F);return capture;
         }finally{RenderContext.endCapture();}
     }

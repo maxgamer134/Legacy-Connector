@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 
 /**
@@ -13,75 +13,75 @@ public final class TagStandIns1201 {
     private TagStandIns1201() {}
 
     public static TagKey glassWhite() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/white"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/white"));
     }
 
     public static TagKey glassOrange() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/orange"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/orange"));
     }
 
     public static TagKey glassMagenta() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/magenta"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/magenta"));
     }
 
     public static TagKey glassLightBlue() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/light_blue"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/light_blue"));
     }
 
     public static TagKey glassYellow() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/yellow"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/yellow"));
     }
 
     public static TagKey glassLime() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/lime"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/lime"));
     }
 
     public static TagKey glassPink() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/pink"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/pink"));
     }
 
     public static TagKey glassGray() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/gray"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/gray"));
     }
 
     public static TagKey glassLightGray() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/light_gray"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/light_gray"));
     }
 
     public static TagKey glassCyan() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/cyan"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/cyan"));
     }
 
     public static TagKey glassPurple() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/purple"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/purple"));
     }
 
     public static TagKey glassBlue() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/blue"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/blue"));
     }
 
     public static TagKey glassBrown() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/brown"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/brown"));
     }
 
     public static TagKey glassGreen() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/green"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/green"));
     }
 
     public static TagKey glassRed() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/red"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/red"));
     }
 
     public static TagKey glassBlack() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/black"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/black"));
     }
 
     public static TagKey stainedGlass() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/stained"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks/stained"));
     }
 
     public static TagKey heads() {
-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "heads"));
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "heads"));
     }
 
     /**
@@ -92,15 +92,15 @@ public final class TagStandIns1201 {
      * tags and the cycle makes TagLoader drop both sides. The rest stay empty unless a pack defines them.
      */
     public static TagKey itemTag(String field) {
-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path(field)));
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path(field)));
     }
 
     public static TagKey blockTag(String field) {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", path(field)));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", path(field)));
     }
 
     public static TagKey biomeTag(String field) {
-        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", path(field)));
+        return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("c", path(field)));
     }
 
     static String path(String field) {
@@ -138,7 +138,7 @@ public final class TagStandIns1201 {
             default -> null;
         };
         if (registry == null) return null;
-        return TagKey.create((net.minecraft.resources.ResourceKey) registry, ResourceLocation.withDefaultNamespace(field.toLowerCase(java.util.Locale.ROOT)));
+        return TagKey.create((net.minecraft.resources.ResourceKey) registry, Identifier.withDefaultNamespace(field.toLowerCase(java.util.Locale.ROOT)));
     }
 
     /**
@@ -159,15 +159,15 @@ public final class TagStandIns1201 {
                 : probe.contains("biome") ? Registries.BIOME
                 : Registries.ITEM;
         String path = "missing/" + (simple + "/" + field).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
-        return TagKey.create((net.minecraft.resources.ResourceKey) registry, ResourceLocation.fromNamespaceAndPath("legacyconnector", path));
+        return TagKey.create((net.minecraft.resources.ResourceKey) registry, Identifier.fromNamespaceAndPath("legacyconnector", path));
     }
 
     /** 1.20.1's {@code ItemTags.TOOLS} ({@code minecraft:tools}, gone in 1.21.1): the layer's data keeps the tag with its 1.20.1 contents. */
     public static TagKey tools() {
-        return TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace("tools"));
+        return TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("tools"));
     }
 
     public static TagKey isWater() {
-        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", "is_water"));
+        return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("c", "is_water"));
     }
 }

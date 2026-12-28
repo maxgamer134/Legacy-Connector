@@ -106,7 +106,7 @@ class PropertiesMaterial1192Test {
 
     private static void expect(LegacyMaterial1192 material, String blocks) {
         for (String id : blocks.split(" "))
-            assertSame(material, Materials1192.classify(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id))), id);
+            assertSame(material, Materials1192.classify(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.Identifier.withDefaultNamespace(id))), id);
     }
 
     /** Read from the lines of 1.19.2's {@code Blocks}: the blocks the guess by class, sound and push reaction had wrong. */

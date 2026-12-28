@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -36,16 +36,16 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
  */
 public final class ChosenBlockstates extends AbstractPackResources {
     /** The translated files of the generated pack built last: {@code namespace:blockstates/name.json}. */
-    private static volatile Map<ResourceLocation, Supplier<byte[]>> translated = Map.of();
+    private static volatile Map<Identifier, Supplier<byte[]>> translated = Map.of();
 
     /** One set per reload: the generated pack is built while the packs are opened, this pack is asked afterwards. */
-    private volatile Map<ResourceLocation, Supplier<byte[]>> files;
+    private volatile Map<Identifier, Supplier<byte[]>> files;
 
     ChosenBlockstates(PackLocationInfo location) {
         super(location);
     }
 
-    public static void publish(Map<ResourceLocation, Supplier<byte[]>> files) {
+    public static void publish(Map<Identifier, Supplier<byte[]>> files) {
         translated = Map.copyOf(files);
         if (!files.isEmpty()) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Pack").info("{} blockstate file(s) of 1.12.2 resource packs translated", files.size());
     }
@@ -55,7 +55,7 @@ public final class ChosenBlockstates extends AbstractPackResources {
      * every pack, lowest first: a later variant replaces the earlier one of its name, and a file with {@code multipart} first drops all variants so far
      * ({@code ModelBlockDefinition(List)}). Forge's own form ({@code forge_marker}) names its variants by property, so there the topmost file stands alone.
      */
-    public static JsonObject over(ResourceLocation file, JsonObject own) {
+    public static JsonObject over(Identifier file, JsonObject own) {
         JsonObject out = own;
         for (ChosenPacks.Found found : ChosenPacks.all(file)) {
             JsonObject state = parse(found.bytes());
@@ -66,7 +66,7 @@ public final class ChosenBlockstates extends AbstractPackResources {
     }
 
     /** Whether the topmost chosen pack that has the file has it in the old form: then the translation speaks for the block. */
-    public static boolean decides(ResourceLocation file) {
+    public static boolean decides(Identifier file) {
         ChosenPacks.Found found = ChosenPacks.find(file);
         JsonObject state = found == null ? null : parse(found.bytes());
         return state != null && old(file, state);
@@ -96,9 +96,9 @@ public final class ChosenBlockstates extends AbstractPackResources {
     }
 
     /** Whether a file asks for something the block of its name does not have today. */
-    private static boolean old(ResourceLocation file, JsonObject state) {
+    private static boolean old(Identifier file, JsonObject state) {
         if (state.has("forge_marker")) return true;
-        ResourceLocation id = file.withPath(p -> p.substring("blockstates/".length(), p.length() - ".json".length()));
+        Identifier id = file.withPath(p -> p.substring("blockstates/".length(), p.length() - ".json".length()));
         Optional<net.minecraft.world.level.block.Block> block = BuiltInRegistries.BLOCK.getOptional(id);
         if (block.isEmpty()) return false;
         var definition = block.get().getStateDefinition();
@@ -142,15 +142,15 @@ public final class ChosenBlockstates extends AbstractPackResources {
         if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
     }
 
-    private Map<ResourceLocation, Supplier<byte[]>> files() {
-        Map<ResourceLocation, Supplier<byte[]>> all = files;
+    private Map<Identifier, Supplier<byte[]>> files() {
+        Map<Identifier, Supplier<byte[]>> all = files;
         if (all == null) files = all = translated;
         return all;
     }
 
     @Override public IoSupplier<InputStream> getRootResource(String... elements) { return null; }
 
-    @Override public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
+    @Override public IoSupplier<InputStream> getResource(PackType type, Identifier location) {
         Supplier<byte[]> file = type == PackType.CLIENT_RESOURCES ? files().get(location) : null;
         return file == null ? null : () -> new ByteArrayInputStream(file.get());
     }
@@ -164,7 +164,7 @@ public final class ChosenBlockstates extends AbstractPackResources {
 
     @Override public Set<String> getNamespaces(PackType type) {
         Set<String> out = new java.util.HashSet<>();
-        if (type == PackType.CLIENT_RESOURCES) for (ResourceLocation id : files().keySet()) out.add(id.getNamespace());
+        if (type == PackType.CLIENT_RESOURCES) for (Identifier id : files().keySet()) out.add(id.getNamespace());
         return out;
     }
 
@@ -177,10 +177,10 @@ public final class ChosenBlockstates extends AbstractPackResources {
         return serializer.getMetadataSectionName().equals(ResourceFilterSection.TYPE.getMetadataSectionName()) ? (T) filter(files().keySet()) : null;
     }
 
-    static ResourceFilterSection filter(Set<ResourceLocation> files) {
+    static ResourceFilterSection filter(Set<Identifier> files) {
         if (files.isEmpty()) return null;
         com.google.gson.JsonArray block = new com.google.gson.JsonArray();
-        for (ResourceLocation id : files) {
+        for (Identifier id : files) {
             JsonObject pattern = new JsonObject();
             pattern.addProperty("namespace", "^" + java.util.regex.Pattern.quote(id.getNamespace()) + "$");
             pattern.addProperty("path", "^" + java.util.regex.Pattern.quote(id.getPath()) + "$");
@@ -195,16 +195,16 @@ public final class ChosenBlockstates extends AbstractPackResources {
      * What to serve for the translated files {@code decided}, out of all translated ones: the game asks a filter's namespaces and paths each on its own, so
      * a file of the same name in another of these namespaces is hidden too and has to be served from here as well.
      */
-    public static Map<ResourceLocation, Supplier<byte[]>> withHidden(Set<ResourceLocation> decided, Map<String, Supplier<byte[]>> generated) {
-        Map<ResourceLocation, Supplier<byte[]>> out = new HashMap<>();
+    public static Map<Identifier, Supplier<byte[]>> withHidden(Set<Identifier> decided, Map<String, Supplier<byte[]>> generated) {
+        Map<Identifier, Supplier<byte[]>> out = new HashMap<>();
         Set<String> namespaces = new java.util.HashSet<>(), paths = new java.util.HashSet<>();
-        for (ResourceLocation id : decided) {
+        for (Identifier id : decided) {
             namespaces.add(id.getNamespace());
             paths.add(id.getPath());
         }
         for (String namespace : namespaces) for (String path : paths) {
             Supplier<byte[]> file = generated.get("assets/" + namespace + "/" + path);
-            if (file != null) out.put(ResourceLocation.fromNamespaceAndPath(namespace, path), file);
+            if (file != null) out.put(Identifier.fromNamespaceAndPath(namespace, path), file);
         }
         return out;
     }

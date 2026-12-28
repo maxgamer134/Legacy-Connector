@@ -95,7 +95,7 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
     }
 
     @Override
-    public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
+    public void clicked(int slotId, int button, net.minecraft.world.inventory.ContainerInput type, Player player) {
         if (!overridesSlotClick || inSlotClick) {
             try {
                 super.clicked(slotId, button, type, player);
@@ -116,7 +116,7 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
 
     /** The modern click algorithm, for {@code Container.slotClick} to fall back to. */
     public void mcc$modernClick(int slotId, int button, ClickType type) {
-        super.clicked(slotId, button, type == null ? net.minecraft.world.inventory.ClickType.PICKUP : type.mcc$modern(), player);
+        super.clicked(slotId, button, type == null ? net.minecraft.world.inventory.ContainerInput.PICKUP : type.mcc$modern(), player);
     }
 
     /**

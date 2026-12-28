@@ -11,7 +11,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import org.junit.jupiter.api.BeforeAll;
@@ -45,7 +45,7 @@ class RegistryBiomeIds1165Test {
         // 1.21.1 raw ids 0, 1, 2 in this order
         Registry.register(registry, Biomes.DESERT, desert);
         Registry.register(registry, Biomes.PLAINS, plains);
-        ResourceKey<Biome> modKey = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("lc_test", "row103_hill"));
+        ResourceKey<Biome> modKey = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("lc_test", "row103_hill"));
         Registry.register(registry, modKey, hill);
 
         assertEquals(2, LegacyBiomeIds1165.registryGetId(registry, desert), "1.16's desert is 2");
@@ -63,9 +63,9 @@ class RegistryBiomeIds1165Test {
         mapper.addMapping("a", 7);
         assertEquals(7, LegacyBiomeIds1165.registryGetId(mapper, "a"));
         assertEquals("a", LegacyBiomeIds1165.registryById(mapper, 7));
-        MappedRegistry<String> other = new MappedRegistry<>(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lc_test", "strings")),
+        MappedRegistry<String> other = new MappedRegistry<>(ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("lc_test", "strings")),
                 com.mojang.serialization.Lifecycle.stable());
-        Registry.register(other, ResourceLocation.fromNamespaceAndPath("lc_test", "x"), "x");
+        Registry.register(other, Identifier.fromNamespaceAndPath("lc_test", "x"), "x");
         assertEquals(0, LegacyBiomeIds1165.registryGetId(other, "x"));
     }
 }

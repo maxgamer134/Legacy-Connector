@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
@@ -168,7 +168,7 @@ public final class HqmBridge {
             return HqmBridge.dimension(legacy);
         }
 
-        private static String findByPath(Iterable<ResourceLocation> keys, String legacyName, boolean fluid) {
+        private static String findByPath(Iterable<Identifier> keys, String legacyName, boolean fluid) {
             String lower = legacyName.toLowerCase(Locale.ROOT);
             String namespace = null;
             int dot = lower.indexOf('.');
@@ -181,7 +181,7 @@ public final class HqmBridge {
                 lower = lower.substring(dot + 1);
             }
             String snake = lower.replaceAll("[ .]", "_");
-            for (ResourceLocation key : keys) {
+            for (Identifier key : keys) {
                 if (namespace != null && !key.getNamespace().equals(namespace)) continue;
                 if (key.getPath().equals(lower) || key.getPath().equals(snake)) return key.toString();
             }

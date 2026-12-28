@@ -28,7 +28,7 @@ public final class FoundryFluids1122 {
             for (var field : holders.getDeclaredFields()) {
                 if (!field.getType().getSimpleName().equals("FluidMolten")) continue;
                 String path = field.getName().equals("searedStone") ? "seared_stone" : "molten_" + CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, field.getName());
-                var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(nativeId, path);
+                var id = net.minecraft.resources.Identifier.fromNamespaceAndPath(nativeId, path);
                 var nativeFluid = BuiltInRegistries.FLUID.getOptional(id).orElse(null);
                 if (nativeFluid == null) continue;
                 try {

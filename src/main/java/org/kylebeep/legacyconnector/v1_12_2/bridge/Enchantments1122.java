@@ -12,7 +12,7 @@ import legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment;
 import legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.EnchantmentIds;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.kylebeep.legacyconnector.v1_12_2.UnitIds1122;
@@ -41,7 +41,7 @@ public final class Enchantments1122 {
             "soul_speed", "swift_sneak", "density", "breach", "wind_burst");
 
     /**
-     * Whether a name is one of the game's own enchantments. A mod's registered as {@code new ResourceLocation("tb.tainted")} is in the game's namespace too
+     * Whether a name is one of the game's own enchantments. A mod's registered as {@code new Identifier("tb.tainted")} is in the game's namespace too
      * (Thaumic Bases' three are): {@code minecraft:} alone does not tell.
      */
     static boolean ofGame(String namespace, String path) {
@@ -52,16 +52,16 @@ public final class Enchantments1122 {
      * The modern id of a legacy enchantment's registry name. The mod chose that name as an id, so it stays; only where it is a translation key
      * ({@code setRegistryName(modid, getName())}: {@code enchantment.as.nightvision}) the enchantment is named by {@link EnchantmentIds}.
      */
-    public static ResourceLocation modernId(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
-        ResourceLocation former = formerId(name);
+    public static Identifier modernId(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
+        Identifier former = formerId(name);
         if (former == null || "minecraft".equals(former.getNamespace())) return former;
-        ResourceLocation id = ids.now().get(former);
+        Identifier id = ids.now().get(former);
         if (id == null && Registries1122.ENCHANTMENTS.containsKey(name) && named != Registries1122.ENCHANTMENTS.getValues().size()) id = name(false).now().get(former);
         return id == null ? former : id;
     }
 
     /** The enchantments by today's id and the ids by enchantment, as long as the registry and the given ids are the same. */
-    private record Index(java.util.List<Enchantment> registered, EnchantmentIds.Ids ids, Map<ResourceLocation, Enchantment> byId, Map<Enchantment, ResourceLocation> idOf) {}
+    private record Index(java.util.List<Enchantment> registered, EnchantmentIds.Ids ids, Map<Identifier, Enchantment> byId, Map<Enchantment, Identifier> idOf) {}
 
     private static volatile Index index;
 
@@ -75,14 +75,14 @@ public final class Enchantments1122 {
         // the registry gives the same list until something changes in it
         var registered = Registries1122.ENCHANTMENTS.getValues();
         if (known != null && known.registered == registered && known.ids == ids) return known;
-        Map<ResourceLocation, Enchantment> byId = new java.util.HashMap<>();
-        Map<Enchantment, ResourceLocation> idOf = new java.util.IdentityHashMap<>();
+        Map<Identifier, Enchantment> byId = new java.util.HashMap<>();
+        Map<Enchantment, Identifier> idOf = new java.util.IdentityHashMap<>();
         for (boolean again = true; again;) {
             EnchantmentIds.Ids before = ids;
             byId.clear();
             idOf.clear();
             for (Enchantment e : registered) {
-                ResourceLocation id = todaysId(e);
+                Identifier id = todaysId(e);
                 if (id == null) continue;
                 byId.putIfAbsent(id, e);
                 idOf.put(e, id);
@@ -93,22 +93,22 @@ public final class Enchantments1122 {
         return index = known;
     }
 
-    private static ResourceLocation todaysId(Enchantment enchantment) {
+    private static Identifier todaysId(Enchantment enchantment) {
         var name = enchantment == null ? null : enchantment.getRegistryName();
         if (name == null) return null;
-        if ("minecraft".equals(name.getNamespace()) && "sweeping".equals(name.getPath())) return ResourceLocation.withDefaultNamespace("sweeping_edge");
+        if ("minecraft".equals(name.getNamespace()) && "sweeping".equals(name.getPath())) return Identifier.withDefaultNamespace("sweeping_edge");
         return modernId(name);
     }
 
     /** The id the game has a legacy enchantment under, or null. */
-    static ResourceLocation idOf(Enchantment enchantment) {
+    static Identifier idOf(Enchantment enchantment) {
         if (enchantment == null) return null;
-        ResourceLocation id = index().idOf.get(enchantment);
+        Identifier id = index().idOf.get(enchantment);
         return id != null ? id : todaysId(enchantment); // one that is not registered
     }
 
     /** The legacy enchantment the game has under this id, or had under it earlier; null for none. */
-    static Enchantment byId(ResourceLocation id) {
+    static Enchantment byId(Identifier id) {
         if (id == null) return null;
         Index index = index();
         return index.byId.get(index.ids.current(id));
@@ -120,8 +120,8 @@ public final class Enchantments1122 {
     }
 
     /** The id earlier builds gave: the registry name as it is. */
-    private static ResourceLocation formerId(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
-        return name == null ? null : ResourceLocation.tryBuild(UnitIds1122.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()));
+    private static Identifier formerId(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
+        return name == null ? null : Identifier.tryBuild(UnitIds1122.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()));
     }
 
     private static synchronized EnchantmentIds.Ids name(boolean anew) {
@@ -129,10 +129,10 @@ public final class Enchantments1122 {
         if (naming || !anew && named == all.size()) return ids;
         naming = true;
         try {
-            Map<ResourceLocation, EnchantmentIds.Unnamed> unnamed = new TreeMap<>();
+            Map<Identifier, EnchantmentIds.Unnamed> unnamed = new TreeMap<>();
             for (Enchantment e : all) {
                 var name = e == null ? null : e.getRegistryName();
-                ResourceLocation former = formerId(name);
+                Identifier former = formerId(name);
                 if (former == null || "minecraft".equals(former.getNamespace()) || unnamed.containsKey(former)) continue;
                 String key = null;
                 Map<String, String> english = Map.of();
@@ -158,7 +158,7 @@ public final class Enchantments1122 {
         for (Enchantment enchantment : Registries1122.ENCHANTMENTS.getValues()) {
             var name = enchantment == null ? null : enchantment.getRegistryName();
             if (name == null || ofGame(name.getNamespace(), name.getPath())) continue;
-            ResourceLocation id = modernId(name);
+            Identifier id = modernId(name);
             if (id == null) continue;
             try {
                 String itemsTag = id.getNamespace() + ":enchantable/" + id.getPath();
@@ -207,7 +207,7 @@ public final class Enchantments1122 {
         Enchantment.getEnchantmentByLocation("minecraft:sharpness"); // vanilla's register when their holder class loads
         for (Enchantment other : Registries1122.ENCHANTMENTS.getValues()) {
             if (other == null || other == enchantment || other.getRegistryName() == null || safe(() -> enchantment.isCompatibleWith(other), true)) continue;
-            ResourceLocation id = modernId(other.getRegistryName());
+            Identifier id = modernId(other.getRegistryName());
             if (id == null) continue;
             out.add(id.toString().equals("minecraft:sweeping") ? "minecraft:sweeping_edge" : id.toString());
         }
@@ -399,7 +399,7 @@ public final class Enchantments1122 {
         if (FAILED_CALLS.add(what)) LOG.warn("a mod enchantment's combat hook failed ({}): {}", what, ex.toString());
     }
 
-    private static final Set<ResourceLocation> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static void put(Map<String, Supplier<byte[]>> out, String path, JsonObject json) {
         byte[] bytes = json.toString().getBytes(StandardCharsets.UTF_8);

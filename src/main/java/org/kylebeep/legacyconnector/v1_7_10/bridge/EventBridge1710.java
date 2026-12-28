@@ -39,7 +39,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.LevelAccessor;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
@@ -366,7 +366,7 @@ public final class EventBridge1710 {
             boolean refused = legacy.isCanceled() || legacy.useItem == Event.Result.DENY;
             if (refused) e.setCanceled(true);
             org.kylebeep.legacyconnector.core.BlockClickOnce.mainHand(e.getEntity(), new org.kylebeep.legacyconnector.core.BlockClickOnce.Answer(
-                    null, refused, net.neoforged.neoforge.common.util.TriState.DEFAULT, net.neoforged.neoforge.common.util.TriState.DEFAULT));
+                    null, refused, net.minecraft.util.TriState.DEFAULT, net.minecraft.util.TriState.DEFAULT));
         });
         // 1.7.10 fired RIGHT_CLICK_AIR on the client for an empty hand too (Fisk's Heroes shoots Spider-Man's web lines on it)
         gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickEmpty e) -> {
@@ -1057,7 +1057,7 @@ public final class EventBridge1710 {
      * FML's RenderTickEvent: posted once per frame at the start and the end of the HUD pass, inside a GUI render frame so the
      * legacy drawing that mods do from it (oxygen and radiation meters, custom HUDs) has somewhere to draw.
      */
-    public static void renderTick(TickEvent.Phase phase, float partial, net.minecraft.client.gui.GuiGraphics graphics) {
+    public static void renderTick(TickEvent.Phase phase, float partial, net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         if (!wants(fml(), TickEvent.RenderTickEvent.class) || org.kylebeep.legacyconnector.core.client.LegacyRenderTicks.transitionFrame()) return; // not in a world change's frames (LegacyRenderTicks)
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginGui(graphics);
         net.minecraft.world.entity.Entity local = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.localPlayer(); // via a client class: the verifier would load LocalPlayer on a server
@@ -1262,7 +1262,7 @@ public final class EventBridge1710 {
      * What a RenderPlayerEvent.Pre handler did to the legacy player model's parts ({@code showModel = false}: Legends' Kiryu hides the whole biped
      * and draws its own mech; or the part moved away) carries over to the modern model the game draws; the game sets every part visible again at the start of each render.
      */
-    private static void syncHiddenParts(net.minecraft.client.model.PlayerModel<?> model,
+    private static void syncHiddenParts(net.minecraft.client.model.player.PlayerModel<?> model,
             legacyconnector.v1_7_10.net.minecraft.client.model.ModelBiped legacy) {
         if (legacy == null) return;
         if (gone(legacy.bipedHead)) model.head.visible = false;
@@ -1302,7 +1302,7 @@ public final class EventBridge1710 {
      * #151) had 1.7.10 draw that part in the hat's place with the skin bound. The modern hat is hidden for that player (see the Pre listener) and the
      * part is drawn here, in the model's space, posed as the modern head.
      */
-    public static void drawReplacedHat(net.minecraft.world.entity.player.Player player, net.minecraft.client.model.PlayerModel<?> model,
+    public static void drawReplacedHat(net.minecraft.world.entity.player.Player player, net.minecraft.client.model.player.PlayerModel<?> model,
             com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
         if (replacedHatPlayer != player || !(player instanceof net.minecraft.client.player.AbstractClientPlayer skinned)) return;
         var renderer = legacyRenderPlayer();
@@ -1343,14 +1343,14 @@ public final class EventBridge1710 {
         specialsOpen = null;
         if (!(e.getEntity() instanceof net.minecraft.world.entity.LivingEntity entity)) return;
         if (e.getEntityRenderer() instanceof org.kylebeep.legacyconnector.v1_7_10.client.LegacyEntityRenderer) {
-            if (legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RendererLivingEntity.mcc$takeTagHidden(entity)) e.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);
+            if (legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RendererLivingEntity.mcc$takeTagHidden(entity)) e.setCanRender(net.minecraft.util.TriState.FALSE);
             return;
         }
         if (!(e.getEntityRenderer() instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?>)) return; // no Post would follow
         boolean pre = wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderLivingEvent.Specials.Pre.class);
         if (!pre && !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderLivingEvent.Specials.Post.class)) return;
         if (pre && postSpecials(entity, true, e.getPartialTick(), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight())) {
-            e.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);
+            e.setCanRender(net.minecraft.util.TriState.FALSE);
         } else {
             specialsOpen = entity;
         }
@@ -1987,8 +1987,8 @@ public final class EventBridge1710 {
     }
 
     private static int armorDisplayFailures;
-    private static final net.minecraft.resources.ResourceLocation ARMOR_DISPLAY =
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_armor_display");
+    private static final net.minecraft.resources.Identifier ARMOR_DISPLAY =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "legacy_armor_display");
 
     /**
      * The armor bar of worn {@code ISpecialArmor} pieces. Forge 1.7.10 showed {@code ForgeHooks.getTotalArmorValue}: such a piece counted

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.registries.Registries;
@@ -19,7 +19,7 @@ import org.kylebeep.legacyconnector.core.WorldStateReset;
 import org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors.Kind;
 
 class LegacyBiomeColorsTest {
-    private static final ResourceLocation PLAINS = ResourceLocation.withDefaultNamespace("plains"), DESERT = ResourceLocation.withDefaultNamespace("desert");
+    private static final Identifier PLAINS = Identifier.withDefaultNamespace("plains"), DESERT = Identifier.withDefaultNamespace("desert");
 
     @AfterEach
     void clear() {

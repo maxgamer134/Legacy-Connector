@@ -9,7 +9,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import java.util.List;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import org.junit.jupiter.api.Test;
 
@@ -85,6 +85,6 @@ class EvenSpritesTest {
     private static SpriteContents sprite(String name, int w, int h, int frames) {
         NativeImage image = new NativeImage(w, h * frames, false);
         for (int i = 0; i < w * h * frames; i++) image.setPixelRGBA(i % w, i / w, 0xFF000000 | i);
-        return new SpriteContents(ResourceLocation.withDefaultNamespace(name), new FrameSize(w, h), image, ResourceMetadata.EMPTY);
+        return new SpriteContents(Identifier.withDefaultNamespace(name), new FrameSize(w, h), image, ResourceMetadata.EMPTY);
     }
 }

@@ -15,8 +15,8 @@ public class RenderWolf extends RenderLiving<EntityWolf> {
         super(p_i47187_1_, new ModelWolf(), 0.5F);
     }
 
-    private static net.minecraft.world.entity.animal.Wolf modern(EntityWolf wolf) {
-        return wolf.mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w ? w : null;
+    private static net.minecraft.world.entity.animal.wolf.Wolf modern(EntityWolf wolf) {
+        return wolf.mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf w ? w : null;
     }
 
     @Override

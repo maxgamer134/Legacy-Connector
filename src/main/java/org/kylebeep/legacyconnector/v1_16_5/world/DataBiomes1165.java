@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 
 /**
@@ -74,7 +74,7 @@ public final class DataBiomes1165 {
 
     /** A 1.16 vanilla biome name as the 1.21.1 biome key. */
     public static ResourceKey<Biome> key(String name1165) {
-        return ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(TO_121.getOrDefault(name1165, name1165)));
+        return ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(TO_121.getOrDefault(name1165, name1165)));
     }
 
     /** 1.16's {@code Biomes.byId(id)}: the biome key of a 1.16 numeric id, null for an unknown id (as 1.16's map answered). */

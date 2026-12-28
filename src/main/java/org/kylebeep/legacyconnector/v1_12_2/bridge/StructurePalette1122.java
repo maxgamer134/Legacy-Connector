@@ -74,9 +74,9 @@ public final class StructurePalette1122 {
             String name = palette.getCompound(i).getString("Name");
             if (name.endsWith(UNNAMED)) palette.set(i, state("air", null, null));
             // 1.12.2 wrote names in small letters, and one no block has was air; the reader of today gives up on a building with a capital in one
-            else if (net.minecraft.resources.ResourceLocation.tryParse(name) == null) {
+            else if (net.minecraft.resources.Identifier.tryParse(name) == null) {
                 String lower = name.toLowerCase(java.util.Locale.ROOT);
-                if (net.minecraft.resources.ResourceLocation.tryParse(lower) == null) palette.set(i, state("air", null, null));
+                if (net.minecraft.resources.Identifier.tryParse(lower) == null) palette.set(i, state("air", null, null));
                 else palette.getCompound(i).putString("Name", lower);
             }
         }

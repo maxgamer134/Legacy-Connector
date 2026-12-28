@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.core.client;
 
-import net.minecraft.client.model.VillagerModel;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.client.model.npc.VillagerModel;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import org.kylebeep.legacyconnector.core.entity.LegacyProfessions;

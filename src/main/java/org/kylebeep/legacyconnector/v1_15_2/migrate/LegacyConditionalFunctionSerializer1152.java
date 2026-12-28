@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LootCompat;
@@ -14,7 +14,7 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.LootCompat;
  * The conditions are written by {@link LootCompat} (1.21.1 keeps them in the function object), so {@link #serialize} has nothing to add.
  */
 public abstract class LegacyConditionalFunctionSerializer1152<T extends LootItemConditionalFunction> extends LegacyFunctionSerializer1152<T> {
-    protected LegacyConditionalFunctionSerializer1152(ResourceLocation name, Class<T> clazz) {
+    protected LegacyConditionalFunctionSerializer1152(Identifier name, Class<T> clazz) {
         super(name, clazz);
     }
 

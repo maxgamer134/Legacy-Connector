@@ -129,11 +129,11 @@ public final class GuiGaps1192 {
     }
 
     /** {@code PlayerInfo.textureLocations}: the player's skin, cape and elytra textures by type, from 1.21.1's skin record. */
-    public static java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, net.minecraft.resources.ResourceLocation> textureLocations(
+    public static java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, net.minecraft.resources.Identifier> textureLocations(
             net.minecraft.client.multiplayer.PlayerInfo info) {
-        java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, net.minecraft.resources.ResourceLocation> map =
+        java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, net.minecraft.resources.Identifier> map =
                 new java.util.EnumMap<>(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.class);
-        net.minecraft.client.resources.PlayerSkin skin = info.getSkin();
+        net.minecraft.world.entity.player.PlayerSkin skin = info.getSkin();
         map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN, skin.texture());
         if (skin.capeTexture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.CAPE, skin.capeTexture());
         if (skin.elytraTexture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.ELYTRA, skin.elytraTexture());
@@ -145,7 +145,7 @@ public final class GuiGaps1192 {
      * since focus, so this counts ticks (50 ms) since then.
      */
     public static int editBoxFrame(net.minecraft.client.gui.components.EditBox box) {
-        return (int) ((net.minecraft.Util.getMillis() - box.focusedTime) / 50L);
+        return (int) ((net.minecraft.util.Util.getMillis() - box.focusedTime) / 50L);
     }
 
     /**

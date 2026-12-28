@@ -23,7 +23,7 @@ public final class MerchantBridge {
     public static void open(EntityPlayer player, IMerchant merchant, String name) {
         if (player == null || merchant == null || !(player.mcc$entity instanceof net.minecraft.server.level.ServerPlayer sp)) return;
         Merchant modern = merchant instanceof legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityVillager v
-                && v.mcc$entity instanceof net.minecraft.world.entity.npc.Villager villager && !v.mcc$hosted() ? villager : new Adapter(merchant);
+                && v.mcc$entity instanceof net.minecraft.world.entity.npc.villager.Villager villager && !v.mcc$hosted() ? villager : new Adapter(merchant);
         modern.setTradingPlayer(sp);
         Component title = name == null || name.isEmpty() ? Component.translatable("entity.minecraft.villager") : Component.literal(name);
         modern.openTradingScreen(sp, title, 1);

@@ -4,12 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Optional;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.NarratorStatus;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
@@ -193,7 +193,7 @@ public final class CoremodSitesR8C1122 {
     private static int worldListFailures;
 
     /** {@link #WORLD_LIST_DRAWN}, after {@code Screen.render} of the world selection screen. */
-    public static void worldListDrawn(GuiGraphics graphics, int width, int height) {
+    public static void worldListDrawn(GuiGraphicsExtractor graphics, int width, int height) {
         if (!WORLD_LIST_DRAWN.active()) return;
         RenderContext.beginGui(graphics);
         try {

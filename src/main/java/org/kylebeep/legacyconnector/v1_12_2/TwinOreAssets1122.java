@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.TwinOres1122;
 import org.slf4j.LoggerFactory;
 
@@ -44,23 +44,23 @@ final class TwinOreAssets1122 {
     /** The blockstate of a split block's other blocks (SubtypeBlocks1122): the original's, which names a model per metadata. */
     private void addSubtypes() {
         for (var parts : org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.splits()) {
-            ResourceLocation base = BuiltInRegistries.BLOCK.getKey(parts.get(0).block());
+            Identifier base = BuiltInRegistries.BLOCK.getKey(parts.get(0).block());
             JsonObject state = json("assets/" + base.getNamespace() + "/blockstates/" + base.getPath() + ".json");
             if (state == null) continue;
             for (int i = 1; i < parts.size(); i++) {
-                ResourceLocation id = BuiltInRegistries.BLOCK.getKey(parts.get(i).block());
+                Identifier id = BuiltInRegistries.BLOCK.getKey(parts.get(i).block());
                 put("assets/" + id.getNamespace() + "/blockstates/" + id.getPath() + ".json", state);
             }
         }
     }
 
     private void add(TwinOres1122.Twin t) {
-        ResourceLocation base = BuiltInRegistries.BLOCK.getKey(t.base());
-        ResourceLocation twin = BuiltInRegistries.BLOCK.getKey(t.block());
+        Identifier base = BuiltInRegistries.BLOCK.getKey(t.base());
+        Identifier twin = BuiltInRegistries.BLOCK.getKey(t.block());
         JsonObject state = json("assets/" + base.getNamespace() + "/blockstates/" + base.getPath() + ".json");
         if (state != null) put("assets/" + twin.getNamespace() + "/blockstates/" + twin.getPath() + ".json", repoint(state));
         for (var item : t.items().values()) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
             JsonObject model = new JsonObject();
             model.addProperty("parent", deep(baseModel(id, Assets1122.collidingItemModels())));
             put("assets/" + id.getNamespace() + "/models/item/" + id.getPath() + ".json", model);
@@ -71,9 +71,9 @@ final class TwinOreAssets1122 {
      * What the ore's own item draws: the model written for it elsewhere (from the "inventory" variant of its blockstate file, which is no
      * {@code models/item} file; {@code Assets1122.COLLIDING_ITEM_MODELS}), else the file of its name.
      */
-    static String baseModel(ResourceLocation twinItem, Map<ResourceLocation, ResourceLocation> elsewhere) {
-        ResourceLocation base = twinItem.withPath(p -> p.substring(0, p.length() - "_deepslate".length()));
-        ResourceLocation own = elsewhere.get(base);
+    static String baseModel(Identifier twinItem, Map<Identifier, Identifier> elsewhere) {
+        Identifier base = twinItem.withPath(p -> p.substring(0, p.length() - "_deepslate".length()));
+        Identifier own = elsewhere.get(base);
         return own != null ? own.toString() : base.withPrefix("item/").toString();
     }
 
@@ -99,7 +99,7 @@ final class TwinOreAssets1122 {
         Map<String, String> textures = new LinkedHashMap<>();
         String at = model;
         for (int depth = 0; at != null && depth < 16; depth++) {
-            ResourceLocation id = ResourceLocation.tryParse(at);
+            Identifier id = Identifier.tryParse(at);
             JsonObject json = id == null ? null : json("assets/" + id.getNamespace() + "/models/" + id.getPath() + ".json");
             if (json == null) break;
             if (json.get("textures") instanceof JsonObject tx) {
@@ -114,7 +114,7 @@ final class TwinOreAssets1122 {
         }
         String result = model;
         if (changed.size() > 0) {
-            ResourceLocation id = ResourceLocation.parse(model);
+            Identifier id = Identifier.parse(model);
             result = id.getNamespace() + ":block/deepslate_ore/" + id.getPath();
             JsonObject json = new JsonObject();
             json.addProperty("parent", model);
@@ -126,7 +126,7 @@ final class TwinOreAssets1122 {
     }
 
     private String texture(String sprite) {
-        ResourceLocation id = ResourceLocation.tryParse(sprite.toLowerCase(Locale.ROOT));
+        Identifier id = Identifier.tryParse(sprite.toLowerCase(Locale.ROOT));
         if (id == null) return null;
         if (id.getNamespace().equals("minecraft")) {
             return id.getPath().equals("block/stone") || id.getPath().equals("blocks/stone") ? "minecraft:block/deepslate" : null;

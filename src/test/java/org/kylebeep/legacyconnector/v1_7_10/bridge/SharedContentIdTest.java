@@ -13,7 +13,7 @@ import legacyconnector.v1_7_10.net.minecraft.block.material.Material;
 import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -89,7 +89,7 @@ class SharedContentIdTest {
         }
     }
 
-    private static ResourceLocation idOf(Block block) {
+    private static Identifier idOf(Block block) {
         return BuiltInRegistries.BLOCK.getKey((net.minecraft.world.level.block.Block) block.mcc$modern);
     }
 

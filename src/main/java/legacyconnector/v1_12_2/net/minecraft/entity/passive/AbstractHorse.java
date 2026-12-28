@@ -315,8 +315,8 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
         return closest;
     }
 
-    protected net.minecraft.world.entity.animal.horse.AbstractHorse mcc$horse() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h ? h : null;
+    protected net.minecraft.world.entity.animal.equine.AbstractHorse mcc$horse() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.animal.equine.AbstractHorse h ? h : null;
     }
 
     /** Phantom: the counters and the head, rearing and mouth animation of the game's horse. */

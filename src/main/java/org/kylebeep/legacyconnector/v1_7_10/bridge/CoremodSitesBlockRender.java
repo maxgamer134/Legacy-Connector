@@ -186,7 +186,7 @@ public final class CoremodSitesBlockRender {
      * hook starts from): each channel of the modern colour is scaled by answer / default, so an unchanged answer keeps the modern colour and a changed
      * one changes it as much as it changed 1.7.10's. Called on mesher threads: only reads the cache.
      */
-    public static int waterTint(net.minecraft.world.level.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos, int modern) {
+    public static int waterTint(net.minecraft.client.renderer.block.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos, int modern) {
         if (pos == null || !ownWorld(getter) || !WATER_COLOR.active()) return modern;
         net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return modern;
@@ -203,7 +203,7 @@ public final class CoremodSitesBlockRender {
     }
 
     /** The client level or a render region of it (vanilla's section region, Sodium's level slice); other getters (previews, schematics) keep their colour. */
-    private static boolean ownWorld(net.minecraft.world.level.BlockAndTintGetter getter) {
+    private static boolean ownWorld(net.minecraft.client.renderer.block.BlockAndTintGetter getter) {
         return getter instanceof net.minecraft.client.multiplayer.ClientLevel || getter instanceof net.minecraft.client.renderer.chunk.RenderChunkRegion
                 || getter != null && getter.getClass().getName().endsWith(".LevelSlice");
     }

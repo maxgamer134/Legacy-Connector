@@ -10,7 +10,7 @@ import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import org.kylebeep.legacyconnector.compat.IrisFixedState;
 import org.kylebeep.legacyconnector.compat.IrisState;

@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.client;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import java.nio.ByteBuffer;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;

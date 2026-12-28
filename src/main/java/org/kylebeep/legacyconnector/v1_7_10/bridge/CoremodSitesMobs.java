@@ -39,11 +39,11 @@ public final class CoremodSitesMobs {
     private static final List<ForClass> ATTRIBUTES = List.of(
             attributes("net/minecraft/entity/EntityLiving", Mob.class),
             attributes("net/minecraft/entity/monster/EntityMob", net.minecraft.world.entity.monster.Monster.class),
-            attributes("net/minecraft/entity/monster/EntityZombie", net.minecraft.world.entity.monster.Zombie.class),
-            attributes("net/minecraft/entity/monster/EntityPigZombie", net.minecraft.world.entity.monster.ZombifiedPiglin.class),
-            attributes("net/minecraft/entity/monster/EntitySkeleton", net.minecraft.world.entity.monster.AbstractSkeleton.class),
-            attributes("net/minecraft/entity/monster/EntitySpider", net.minecraft.world.entity.monster.Spider.class),
-            attributes("net/minecraft/entity/monster/EntityCaveSpider", net.minecraft.world.entity.monster.CaveSpider.class),
+            attributes("net/minecraft/entity/monster/EntityZombie", net.minecraft.world.entity.monster.zombie.Zombie.class),
+            attributes("net/minecraft/entity/monster/EntityPigZombie", net.minecraft.world.entity.monster.zombie.ZombifiedPiglin.class),
+            attributes("net/minecraft/entity/monster/EntitySkeleton", net.minecraft.world.entity.monster.skeleton.AbstractSkeleton.class),
+            attributes("net/minecraft/entity/monster/EntitySpider", net.minecraft.world.entity.monster.spider.Spider.class),
+            attributes("net/minecraft/entity/monster/EntityCaveSpider", net.minecraft.world.entity.monster.spider.CaveSpider.class),
             attributes("net/minecraft/entity/monster/EntityCreeper", net.minecraft.world.entity.monster.Creeper.class),
             attributes("net/minecraft/entity/monster/EntityEnderman", net.minecraft.world.entity.monster.EnderMan.class),
             attributes("net/minecraft/entity/monster/EntityBlaze", net.minecraft.world.entity.monster.Blaze.class),
@@ -52,18 +52,18 @@ public final class CoremodSitesMobs {
             attributes("net/minecraft/entity/monster/EntityWitch", net.minecraft.world.entity.monster.Witch.class),
             attributes("net/minecraft/entity/monster/EntitySlime", net.minecraft.world.entity.monster.Slime.class),
             attributes("net/minecraft/entity/monster/EntityGhast", net.minecraft.world.entity.monster.Ghast.class),
-            attributes("net/minecraft/entity/monster/EntityIronGolem", net.minecraft.world.entity.animal.IronGolem.class),
-            attributes("net/minecraft/entity/monster/EntitySnowman", net.minecraft.world.entity.animal.SnowGolem.class),
+            attributes("net/minecraft/entity/monster/EntityIronGolem", net.minecraft.world.entity.animal.golem.IronGolem.class),
+            attributes("net/minecraft/entity/monster/EntitySnowman", net.minecraft.world.entity.animal.golem.SnowGolem.class),
             attributes("net/minecraft/entity/boss/EntityWither", net.minecraft.world.entity.boss.wither.WitherBoss.class),
             attributes("net/minecraft/entity/boss/EntityDragon", net.minecraft.world.entity.boss.enderdragon.EnderDragon.class),
-            attributes("net/minecraft/entity/passive/EntityPig", net.minecraft.world.entity.animal.Pig.class),
-            attributes("net/minecraft/entity/passive/EntityCow", net.minecraft.world.entity.animal.Cow.class),
-            attributes("net/minecraft/entity/passive/EntitySheep", net.minecraft.world.entity.animal.Sheep.class),
-            attributes("net/minecraft/entity/passive/EntityChicken", net.minecraft.world.entity.animal.Chicken.class),
-            attributes("net/minecraft/entity/passive/EntityWolf", net.minecraft.world.entity.animal.Wolf.class),
-            attributes("net/minecraft/entity/passive/EntityHorse", net.minecraft.world.entity.animal.horse.AbstractHorse.class),
-            attributes("net/minecraft/entity/passive/EntityVillager", net.minecraft.world.entity.npc.Villager.class),
-            attributes("net/minecraft/entity/passive/EntitySquid", net.minecraft.world.entity.animal.Squid.class),
+            attributes("net/minecraft/entity/passive/EntityPig", net.minecraft.world.entity.animal.pig.Pig.class),
+            attributes("net/minecraft/entity/passive/EntityCow", net.minecraft.world.entity.animal.cow.Cow.class),
+            attributes("net/minecraft/entity/passive/EntitySheep", net.minecraft.world.entity.animal.sheep.Sheep.class),
+            attributes("net/minecraft/entity/passive/EntityChicken", net.minecraft.world.entity.animal.chicken.Chicken.class),
+            attributes("net/minecraft/entity/passive/EntityWolf", net.minecraft.world.entity.animal.wolf.Wolf.class),
+            attributes("net/minecraft/entity/passive/EntityHorse", net.minecraft.world.entity.animal.equine.AbstractHorse.class),
+            attributes("net/minecraft/entity/passive/EntityVillager", net.minecraft.world.entity.npc.villager.Villager.class),
+            attributes("net/minecraft/entity/passive/EntitySquid", net.minecraft.world.entity.animal.squid.Squid.class),
             attributes("net/minecraft/entity/passive/EntityBat", net.minecraft.world.entity.ambient.Bat.class));
 
     private static ForClass spawned(String legacy, Class<?> modern) {
@@ -80,9 +80,9 @@ public final class CoremodSitesMobs {
      * Values: mob, data (null).
      */
     public static final ForClass SPAWNED_LIVING = spawned("net/minecraft/entity/EntityLiving", Mob.class);
-    public static final ForClass SPAWNED_ZOMBIE = spawned("net/minecraft/entity/monster/EntityZombie", net.minecraft.world.entity.monster.Zombie.class);
-    public static final ForClass SPAWNED_SKELETON = spawned("net/minecraft/entity/monster/EntitySkeleton", net.minecraft.world.entity.monster.AbstractSkeleton.class);
-    public static final ForClass SPAWNED_SPIDER = spawned("net/minecraft/entity/monster/EntitySpider", net.minecraft.world.entity.monster.Spider.class);
+    public static final ForClass SPAWNED_ZOMBIE = spawned("net/minecraft/entity/monster/EntityZombie", net.minecraft.world.entity.monster.zombie.Zombie.class);
+    public static final ForClass SPAWNED_SKELETON = spawned("net/minecraft/entity/monster/EntitySkeleton", net.minecraft.world.entity.monster.skeleton.AbstractSkeleton.class);
+    public static final ForClass SPAWNED_SPIDER = spawned("net/minecraft/entity/monster/EntitySpider", net.minecraft.world.entity.monster.spider.Spider.class);
 
     /**
      * EntityVillager.getLivingSound / getHurtSound / getDeathSound, last thing: the hook changes the sound name (null: silent). Values: name, villager;
@@ -189,7 +189,7 @@ public final class CoremodSitesMobs {
         var attackDamage = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
         legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.AttributeModifier legacy = null;
         for (var m : potion.func_111186_k().values()) legacy = m;
-        net.minecraft.resources.ResourceLocation[] id = new net.minecraft.resources.ResourceLocation[1];
+        net.minecraft.resources.Identifier[] id = new net.minecraft.resources.Identifier[1];
         effect.value().createModifiers(0, (attribute, modifier) -> {
             if (attribute.value() == attackDamage.value()) id[0] = modifier.id();
         });
@@ -238,7 +238,7 @@ public final class CoremodSitesMobs {
     }
 
     /** {@link #VILLAGER_SOUND}: the sound the villager makes after the hooks, or {@code sound} itself when they leave it. */
-    public static SoundEvent villagerSound(net.minecraft.world.entity.npc.Villager villager, SoundEvent sound) {
+    public static SoundEvent villagerSound(net.minecraft.world.entity.npc.villager.Villager villager, SoundEvent sound) {
         if (sound == null || !VILLAGER_SOUND.active()) return sound;
         String name = sound == SoundEvents.VILLAGER_TRADE ? "mob.villager.haggle" : sound == SoundEvents.VILLAGER_AMBIENT ? "mob.villager.idle"
                 : sound == SoundEvents.VILLAGER_HURT ? "mob.villager.hit" : sound == SoundEvents.VILLAGER_DEATH ? "mob.villager.death" : null;

@@ -5,7 +5,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.IItemPropertyGetter;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import org.kylebeep.legacyconnector.v1_12_2.UnitIds1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
@@ -65,7 +65,7 @@ final class ItemProperties1122 {
     }
 
     static void registerProperty(legacyconnector.v1_12_2.net.minecraft.item.Item legacy,
-                                 net.minecraft.world.item.Item modern, ResourceLocation key, IItemPropertyGetter getter) {
+                                 net.minecraft.world.item.Item modern, Identifier key, IItemPropertyGetter getter) {
         // 1.12.2 override thresholds compare the raw value, including negatives and values above one.
         ItemProperties.register(modern, key, (stack, level, entity, seed) -> {
             try {

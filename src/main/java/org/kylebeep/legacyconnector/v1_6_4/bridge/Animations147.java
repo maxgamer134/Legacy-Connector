@@ -13,7 +13,7 @@ import legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMana
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Minecraft 1.4.7's animated tiles ({@code TextureFX}: a mod's water, lava, fire, portal or machine animation) on the cut sprite sheets. The game called
@@ -31,7 +31,7 @@ public final class Animations147 {
     private static final class Entry {
         final TextureFX fx;
         String sheet;
-        ResourceLocation sprite;
+        Identifier sprite;
         int lastIcon = Integer.MIN_VALUE;
         int errors;
         long frames;
@@ -169,7 +169,7 @@ public final class Animations147 {
             boolean items = SpriteSheets147.ITEMS.equals(SpriteSheets147.normalize(e.sheet));
             // a block that never set blockIndexInTexture had tile 0 in 1.4.7 (the shim keeps -1 for blocks that register icons)
             String id = SpriteSheets147.spriteId(e.sheet, Math.max(0, icon), !items);
-            e.sprite = ResourceLocation.tryParse(id);
+            e.sprite = Identifier.tryParse(id);
         }
     }
 

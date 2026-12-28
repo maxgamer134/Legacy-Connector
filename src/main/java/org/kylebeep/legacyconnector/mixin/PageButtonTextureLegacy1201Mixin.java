@@ -2,10 +2,10 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.PageButton;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPageDraw1201;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyShaderTexture1201;
 import org.spongepowered.asm.mixin.Final;
@@ -36,15 +36,15 @@ public abstract class PageButtonTextureLegacy1201Mixin {
     private Runnable legacyconnector$sprite;
 
     @Inject(method = "renderWidget", at = @At("HEAD"))
-    private void legacyconnector$markTexture(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void legacyconnector$markTexture(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         this.legacyconnector$texMark = LegacyShaderTexture1201.mark();
     }
 
     @WrapOperation(method = "renderWidget", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"))
-    private void legacyconnector$legacyTexture(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int width, int height,
-            Operation<Void> original, GuiGraphics same, int mouseX, int mouseY, float partialTick) {
-        ResourceLocation bound = LegacyShaderTexture1201.since(this.legacyconnector$texMark);
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/Identifier;IIII)V"))
+    private void legacyconnector$legacyTexture(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height,
+            Operation<Void> original, GuiGraphicsExtractor same, int mouseX, int mouseY, float partialTick) {
+        Identifier bound = LegacyShaderTexture1201.since(this.legacyconnector$texMark);
         if (bound == null) {
             this.legacyconnector$sprite = () -> original.call(graphics, sprite, x, y, width, height);
             try {
@@ -61,8 +61,8 @@ public abstract class PageButtonTextureLegacy1201Mixin {
 
     /** 1.20.1's draw of the button (PageButtonDrawLegacy1201Mixin): the vanilla texture is 1.21.1's sprite, another one was chosen by a mod's hook. */
     @WrapOperation(method = "lc$drawPage", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V"))
-    private void legacyconnector$pageTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v, int width, int height,
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIIII)V"))
+    private void legacyconnector$pageTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int u, int v, int width, int height,
             Operation<Void> original) {
         if (this.legacyconnector$sprite != null && BookViewScreen.BOOK_LOCATION.equals(texture)) this.legacyconnector$sprite.run();
         else original.call(graphics, texture, x, y, u, v, width, height);

@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
@@ -114,7 +114,7 @@ public final class OreTextureSweep implements GeneratedPack.Contributor {
         if (parts.length < 5) return false;
         String ns = parts[1];
         String path = file.substring(("assets/" + ns + "/textures/block/").length(), file.length() - 4);
-        ResourceLocation id = ResourceLocation.tryBuild(ns, path);
+        Identifier id = Identifier.tryBuild(ns, path);
         if (id == null) return false;
         var block = BuiltInRegistries.BLOCK.getOptional(id);
         if (block.isEmpty()) return false;
@@ -175,7 +175,7 @@ public final class OreTextureSweep implements GeneratedPack.Contributor {
             }
             for (String ns : res.getNamespaces(PackType.CLIENT_RESOURCES)) {
                 if (ns.equals("minecraft")) continue;
-                Map<ResourceLocation, IoSupplier<InputStream>> metas = new LinkedHashMap<>();
+                Map<Identifier, IoSupplier<InputStream>> metas = new LinkedHashMap<>();
                 res.listResources(PackType.CLIENT_RESOURCES, ns, "textures/block", (loc, supplier) -> {
                     String p = loc.getPath();
                     if (p.endsWith(".png.mcmeta")) {
@@ -200,7 +200,7 @@ public final class OreTextureSweep implements GeneratedPack.Contributor {
     private static BufferedImage vanilla(String name) {
         try {
             var res = Minecraft.getInstance().getVanillaPackResources()
-                    .getResource(PackType.CLIENT_RESOURCES, ResourceLocation.withDefaultNamespace("textures/block/" + name + ".png"));
+                    .getResource(PackType.CLIENT_RESOURCES, Identifier.withDefaultNamespace("textures/block/" + name + ".png"));
             if (res == null) return null;
             try (InputStream in = res.get()) {
                 return ImageIO.read(in);
@@ -214,7 +214,7 @@ public final class OreTextureSweep implements GeneratedPack.Contributor {
         Pack pack = repo.getPack("programmer_art");
         if (pack == null) return null;
         try (PackResources res = pack.open()) {
-            var r = res.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.withDefaultNamespace("textures/block/" + name + ".png"));
+            var r = res.getResource(PackType.CLIENT_RESOURCES, Identifier.withDefaultNamespace("textures/block/" + name + ".png"));
             if (r == null) return null;
             try (InputStream in = r.get()) {
                 return ImageIO.read(in);

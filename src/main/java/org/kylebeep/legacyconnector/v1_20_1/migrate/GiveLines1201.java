@@ -5,7 +5,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -26,9 +26,9 @@ public final class GiveLines1201 {
             if (!in.canRead()) return command;
             in.skip();
             int from = in.getCursor();
-            while (in.canRead() && ResourceLocation.isAllowedInResourceLocation(in.peek())) in.skip();
+            while (in.canRead() && Identifier.isAllowedInResourceLocation(in.peek())) in.skip();
             if (!in.canRead() || in.peek() != '{') return command;
-            ResourceLocation id = ResourceLocation.tryParse(command.substring(from, in.getCursor()));
+            Identifier id = Identifier.tryParse(command.substring(from, in.getCursor()));
             var item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
             if (item == null) return command;
             var tag = new TagParser(in).readStruct();

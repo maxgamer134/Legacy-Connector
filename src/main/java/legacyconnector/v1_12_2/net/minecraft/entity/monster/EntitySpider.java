@@ -25,8 +25,8 @@ public class EntitySpider extends EntityMob {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.Spider mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.Spider m ? m : null;
+    protected net.minecraft.world.entity.monster.spider.Spider mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.spider.Spider m ? m : null;
     }
 
     private static final DataParameter<Byte> CLIMBING = EntityDataManager.createKey(EntitySpider.class, DataSerializers.BYTE);

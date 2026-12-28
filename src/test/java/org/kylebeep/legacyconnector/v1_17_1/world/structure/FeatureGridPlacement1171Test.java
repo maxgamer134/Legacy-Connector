@@ -11,7 +11,7 @@ import java.lang.reflect.Method;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
@@ -76,9 +76,9 @@ class FeatureGridPlacement1171Test {
     @Test
     void itsSetPicksTheFeaturesOwnChunks() throws Exception {
         OwnGrid feature = new OwnGrid();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("examplemod", "own_grid_tower");
+        Identifier id = Identifier.fromNamespaceAndPath("examplemod", "own_grid_tower");
         Method other = Class.forName("org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192")
-                .getDeclaredMethod("other", ResourceKey.class, ResourceLocation.class, Object.class);
+                .getDeclaredMethod("other", ResourceKey.class, Identifier.class, Object.class);
         other.setAccessible(true);
         other.invoke(null, Registries.STRUCTURE, id, new ConfiguredStructureFeature1171<>(feature, NoneFeatureConfiguration.INSTANCE));
 

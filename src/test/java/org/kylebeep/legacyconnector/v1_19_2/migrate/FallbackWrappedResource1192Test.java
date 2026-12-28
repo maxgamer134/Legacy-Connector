@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
 import java.lang.reflect.Proxy;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.FallbackResourceManager;
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 /** ATM7 run 89: Repurposed Structures' invoker of FallbackResourceManager.getWrappedResource (removed in 1.19.3) opens the pack's resource. */
 class FallbackWrappedResource1192Test {
-    private static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath("lcpacktest", "pools/a.json");
+    private static final Identifier FILE = Identifier.fromNamespaceAndPath("lcpacktest", "pools/a.json");
 
     private static PackResources pack() {
         return (PackResources) Proxy.newProxyInstance(PackResources.class.getClassLoader(), new Class<?>[] {PackResources.class}, (p, m, a) -> switch (m.getName()) {

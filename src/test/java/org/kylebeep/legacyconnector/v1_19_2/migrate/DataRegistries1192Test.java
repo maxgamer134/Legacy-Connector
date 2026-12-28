@@ -9,7 +9,7 @@ import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import org.junit.jupiter.api.BeforeAll;
@@ -29,7 +29,7 @@ class DataRegistries1192Test {
     }
 
     private static ResourceKey<Registry<String>> key(String name) {
-        return ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("test", name));
+        return ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("test", name));
     }
 
     @Test

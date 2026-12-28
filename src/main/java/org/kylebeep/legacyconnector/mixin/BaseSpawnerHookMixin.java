@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SpawnData;
@@ -32,9 +32,9 @@ public abstract class BaseSpawnerHookMixin {
         if (answer != null) cir.setReturnValue(answer);
     }
 
-    @WrapOperation(method = "serverTick", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/event/EventHooks;checkSpawnPositionSpawner(Lnet/minecraft/world/entity/Mob;Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/entity/MobSpawnType;Lnet/minecraft/world/level/SpawnData;Lnet/minecraft/world/level/BaseSpawner;)Z"),
+    @WrapOperation(method = "serverTick", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/event/EventHooks;checkSpawnPositionSpawner(Lnet/minecraft/world/entity/Mob;Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/level/SpawnData;Lnet/minecraft/world/level/BaseSpawner;)Z"),
             require = 0)
-    private boolean legacyconnector$coremodSpawnerMob(Mob mob, net.minecraft.world.level.ServerLevelAccessor accessor, MobSpawnType type, SpawnData data, BaseSpawner spawner,
+    private boolean legacyconnector$coremodSpawnerMob(Mob mob, net.minecraft.world.level.ServerLevelAccessor accessor, EntitySpawnReason type, SpawnData data, BaseSpawner spawner,
             Operation<Boolean> original, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) BlockPos pos) {
         if (CoremodSitesWorld.SPAWNER_MOB.listed()) {
             Boolean answer = CoremodSitesWorld.spawnerMobAllowed(mob, level, pos);

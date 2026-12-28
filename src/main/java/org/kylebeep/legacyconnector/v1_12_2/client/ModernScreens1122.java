@@ -79,8 +79,8 @@ public final class ModernScreens1122 {
     }
 
     /** The mods' world types with their settings screens ({@code WorldType.onCustomizeButton}), by preset. */
-    static java.util.Map<net.minecraft.resources.ResourceLocation, org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type> worldTypes() {
-        java.util.Map<net.minecraft.resources.ResourceLocation, org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type> out = new java.util.HashMap<>();
+    static java.util.Map<net.minecraft.resources.Identifier, org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type> worldTypes() {
+        java.util.Map<net.minecraft.resources.Identifier, org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type> out = new java.util.HashMap<>();
         for (var type : org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.modTypes()) {
             out.put(type.mcc$presetId(), new org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type(type.getName(), !type.isCustomizable() ? null
                     : (screen, context) -> org.kylebeep.legacyconnector.core.client.WorldTypeEditors.open(screen, () -> {
@@ -141,12 +141,12 @@ public final class ModernScreens1122 {
                 shownIndex = selectedIndex;
                 return;
             }
-            net.minecraft.resources.ResourceLocation wanted = switch (type.getName()) {
-                case "default" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("normal");
-                case "flat" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("flat");
-                case "largeBiomes" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("large_biomes");
-                case "amplified" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("amplified");
-                case "debug_all_block_states" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("debug_all_block_states");
+            net.minecraft.resources.Identifier wanted = switch (type.getName()) {
+                case "default" -> net.minecraft.resources.Identifier.withDefaultNamespace("normal");
+                case "flat" -> net.minecraft.resources.Identifier.withDefaultNamespace("flat");
+                case "largeBiomes" -> net.minecraft.resources.Identifier.withDefaultNamespace("large_biomes");
+                case "amplified" -> net.minecraft.resources.Identifier.withDefaultNamespace("amplified");
+                case "debug_all_block_states" -> net.minecraft.resources.Identifier.withDefaultNamespace("debug_all_block_states");
                 default -> type.mcc$owner == null ? null : type.mcc$presetId();
             };
             var state = create.getUiState();

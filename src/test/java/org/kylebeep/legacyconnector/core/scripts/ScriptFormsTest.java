@@ -133,7 +133,7 @@ class ScriptFormsTest {
     void shapedRecipeWithRemaindersParses() {
         ScriptRecipeJson.Items items = new ScriptRecipeJson.Items() {
             @Override public String modernId(String name, int meta) { return name.indexOf(':') < 0 ? "minecraft:" + name : name; }
-            @Override public net.minecraft.resources.ResourceLocation tag(String ore) { return net.minecraft.resources.ResourceLocation.parse("c:" + ore); }
+            @Override public net.minecraft.resources.Identifier tag(String ore) { return net.minecraft.resources.Identifier.parse("c:" + ore); }
         };
         var shears = new ScriptParser.Conditioned(new ScriptParser.Item("minecraft:shears", 0, 1), -1, -1, "keep", 0, null);
         JsonObject json = ScriptRecipeJson.shaped(items, new ScriptParser.Item("minecraft:string", 0, 4),

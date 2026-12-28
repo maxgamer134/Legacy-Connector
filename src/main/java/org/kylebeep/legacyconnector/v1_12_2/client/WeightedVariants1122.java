@@ -11,12 +11,12 @@ import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.client.resources.model.WeightedBakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
@@ -28,9 +28,9 @@ import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
  * strands). Each alternative is a model of its own, already turned (see {@link VariantModel1122}).
  */
 public record WeightedVariants1122(List<Alternative> alternatives) implements IUnbakedGeometry<WeightedVariants1122> {
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "weighted1122");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath("legacyconnector", "weighted1122");
 
-    public record Alternative(ResourceLocation model, int weight) {}
+    public record Alternative(Identifier model, int weight) {}
 
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState,
@@ -41,7 +41,7 @@ public record WeightedVariants1122(List<Alternative> alternatives) implements IU
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, IGeometryBakingContext context) {
+    public void resolveParents(Function<Identifier, UnbakedModel> modelGetter, IGeometryBakingContext context) {
         for (Alternative a : alternatives) {
             UnbakedModel unbaked = modelGetter.apply(a.model());
             if (unbaked != null) unbaked.resolveParents(modelGetter);
@@ -59,7 +59,7 @@ public record WeightedVariants1122(List<Alternative> alternatives) implements IU
             List<Alternative> out = new ArrayList<>();
             for (JsonElement e : models) {
                 JsonObject o = e.getAsJsonObject();
-                out.add(new Alternative(ResourceLocation.parse(o.get("model").getAsString()), o.has("weight") ? Math.max(1, o.get("weight").getAsInt()) : 1));
+                out.add(new Alternative(Identifier.parse(o.get("model").getAsString()), o.has("weight") ? Math.max(1, o.get("weight").getAsInt()) : 1));
             }
             return new WeightedVariants1122(List.copyOf(out));
         }

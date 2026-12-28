@@ -1,10 +1,10 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MenuBackgrounds1201;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,9 +21,9 @@ public abstract class CreateWorldBackground1201Mixin extends Screen {
         super(title);
     }
 
-    @Inject(method = "renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At("HEAD"), cancellable = true, require = 0)
-    private void legacyconnector$lightDirt(GuiGraphics graphics, CallbackInfo ci) {
-        ResourceLocation tile = MenuBackgrounds1201.writtenLightDirt();
+    @Inject(method = "renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$lightDirt(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Identifier tile = MenuBackgrounds1201.writtenLightDirt();
         if (tile == null || minecraft == null || minecraft.level != null) return;
         graphics.blit(tile, 0, 0, 0, 0.0F, 0.0F, width, height, 32, 32);
         ci.cancel();

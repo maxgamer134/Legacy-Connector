@@ -14,7 +14,7 @@ import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementTree;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -32,32 +32,32 @@ class Advancements1165Test {
     }
 
     // ids built when used: a Minecraft class loaded before the bootstrap above would fix FMLEnvironment's dist as null for the other tests of the JVM
-    private static ResourceLocation table() {
-        return ResourceLocation.fromNamespaceAndPath("mod", "chests/a");
+    private static Identifier table() {
+        return Identifier.fromNamespaceAndPath("mod", "chests/a");
     }
 
-    private static ResourceLocation recipe() {
-        return ResourceLocation.fromNamespaceAndPath("mod", "r");
+    private static Identifier recipe() {
+        return Identifier.fromNamespaceAndPath("mod", "r");
     }
 
     @Test
     void builderListsReadAndAddThroughTheBuilder() {
         AdvancementRewards.Builder builder = new AdvancementRewards.Builder();
-        List<ResourceLocation> loot = Advancements1165.builderLoot(builder);
+        List<Identifier> loot = Advancements1165.builderLoot(builder);
         assertTrue(loot.isEmpty());
         loot.add(table());
         Advancements1165.builderRecipes(builder).add(recipe());
         assertEquals(List.of(table()), Advancements1165.builderLoot(builder));
         AdvancementRewards rewards = builder.build();
-        assertArrayEquals(new ResourceLocation[] {table()}, Advancements1165.rewardLoot(rewards));
-        assertArrayEquals(new ResourceLocation[] {recipe()}, Advancements1165.rewardRecipes(rewards));
+        assertArrayEquals(new Identifier[] {table()}, Advancements1165.rewardLoot(rewards));
+        assertArrayEquals(new Identifier[] {recipe()}, Advancements1165.rewardRecipes(rewards));
     }
 
     @Test
     void requirementGroupsAndTreeNodes() {
         Advancement root = new Advancement(Optional.empty(), Optional.empty(), AdvancementRewards.EMPTY, java.util.Map.of(),
                 new AdvancementRequirements(List.of(List.of("a", "b"), List.of("c"))), false);
-        AdvancementHolder holder = new AdvancementHolder(ResourceLocation.fromNamespaceAndPath("mod", "root"), root);
+        AdvancementHolder holder = new AdvancementHolder(Identifier.fromNamespaceAndPath("mod", "root"), root);
         assertEquals(2, Advancements1165.getMaxCriteraRequired(holder));
         AdvancementTree tree = new AdvancementTree();
         tree.addAll(List.of(holder));

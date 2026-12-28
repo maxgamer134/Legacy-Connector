@@ -289,7 +289,7 @@ public final class Generators1165 {
 
     /** 1.16 {@code BuiltinRegistries.register(registry, id, value)}: returns the value. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Object builtinRegister(Registry registry, net.minecraft.resources.ResourceLocation id, Object value) {
+    public static Object builtinRegister(Registry registry, net.minecraft.resources.Identifier id, Object value) {
         org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.register(registry, id, value);
         return value;
     }

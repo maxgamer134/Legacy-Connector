@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.function.Function;
 import legacyconnector.vb1_7_3.net.minecraft.client.render.entity.PlayerEntityRenderer;
 import legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 
 /** Graphics-free recording of original player callbacks, including their complete per-draw state. */
@@ -13,7 +13,7 @@ public final class PlayerRenderingB173 {
             legacyconnector.vb1_7_3.net.minecraft.entity.player.ClientPlayerEntity local){}
     private static final ThreadLocal<ClientIdentity> CLIENT_IDENTITY=new ThreadLocal<>();
     @FunctionalInterface public interface Models {
-        void draw(ModelGeometryB173.Draw draw,ResourceLocation texture,RendererContextB173.Style style,int argb);
+        void draw(ModelGeometryB173.Draw draw,Identifier texture,RendererContextB173.Style style,int argb);
     }
     private PlayerRenderingB173(){}
     /** Minecraft.player remains the local client, even when a different player's renderer is called. */
@@ -32,7 +32,7 @@ public final class PlayerRenderingB173 {
         return identity.rendered() instanceof PlayerViewB173 rendered&&rendered.mcc$modern==player?rendered:null;
     }
     public static PlayerRenderPhasesB173.Plan capture(PlayerEntityRenderer renderer,PlayerEntity player,float partial,
-            boolean hand,Function<String,ResourceLocation> textures,Models models,RendererContextB173.Extras extras){
+            boolean hand,Function<String,Identifier> textures,Models models,RendererContextB173.Extras extras){
         var capture=new RendererContextB173.Extras(){
             @Override public void item(legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity entity,
                     legacyconnector.vb1_7_3.net.minecraft.item.ItemStack stack,Matrix4f transform,RendererContextB173.Style style){
@@ -41,7 +41,7 @@ public final class PlayerRenderingB173 {
             @Override public void text(String text,float x,float y,int color,boolean shadow,Matrix4f transform,RendererContextB173.Style style){
                 PlayerRenderPhasesB173.emit(()->extras.text(text,x,y,color,shadow,transform,style));
             }
-            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,ResourceLocation texture,RendererContextB173.Style style){
+            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,Identifier texture,RendererContextB173.Style style){
                 var copy=List.copyOf(vertices);PlayerRenderPhasesB173.emit(()->extras.quad(copy,transform,texture,style));
             }
             @Override public void line(RendererContextB173.Vertex start,RendererContextB173.Vertex end,Matrix4f transform,RendererContextB173.Style style){
@@ -66,7 +66,7 @@ public final class PlayerRenderingB173 {
             }
         }
     }
-    public static ResourceLocation texture(RenderersB173.Info info,String path,ResourceLocation skin){
+    public static Identifier texture(RenderersB173.Info info,String path,Identifier skin){
         return "/mob/char.png".equals(path)||"mob/char.png".equals(path)?skin:EntityRenderingB173.texture(info.mod(),path);
     }
 }

@@ -43,7 +43,7 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
     private static final java.util.Set<ResourceLocation> ATLAS_ALIASES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** The modern texture a legacy location shows. */
-    public static net.minecraft.resources.ResourceLocation mcc$modern(ResourceLocation location) {
+    public static net.minecraft.resources.Identifier mcc$modern(ResourceLocation location) {
         String path = location.getPath();
         if (path.equals("textures/atlas/blocks.png") || ATLAS_ALIASES.contains(location)) return net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS;
         // 1.12's zombie pigman skin (64x64 biped) is gone; composed from the zombified piglin's (Techguns' pigman soldier drew the missing texture)
@@ -166,9 +166,9 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
     /** The block atlas, or a texture object registered under the location. */
     /** A texture the modern texture manager loads by location (bound by a mod without registering one): its GL id is the modern texture's. */
     private static final class BoundTexture extends AbstractTexture {
-        private final net.minecraft.resources.ResourceLocation modern;
+        private final net.minecraft.resources.Identifier modern;
 
-        BoundTexture(net.minecraft.resources.ResourceLocation modern) {
+        BoundTexture(net.minecraft.resources.Identifier modern) {
             this.modern = modern;
         }
 
@@ -210,7 +210,7 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
         try {
             var modern = mcc$modern(location);
             int id = net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(modern).getId();
-            com.mojang.blaze3d.platform.GlStateManager._bindTexture(id); // through the state cache: a raw bind left the modern renderer skipping its own next bind
+            com.mojang.blaze3d.opengl.GlStateManager._bindTexture(id); // through the state cache: a raw bind left the modern renderer skipping its own next bind
             int w = org.lwjgl.opengl.GL11C.glGetTexLevelParameteri(org.lwjgl.opengl.GL11C.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11C.GL_TEXTURE_WIDTH);
             int h = org.lwjgl.opengl.GL11C.glGetTexLevelParameteri(org.lwjgl.opengl.GL11C.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11C.GL_TEXTURE_HEIGHT);
             if (w <= 0 || h <= 0) return null;

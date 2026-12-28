@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,7 +18,7 @@ import org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192;
 
 /**
  * Screen methods 1.16.5 mods call whose shape changed (forward stage A1 rows of {@code forward/1.16.5/mc-calls.tsv}, section "screen calls"):
- * chat sent from a screen, Forge's screen factory lookup, and two drawing methods that take a {@code GuiGraphics} now. Render thread only.
+ * chat sent from a screen, Forge's screen factory lookup, and two drawing methods that take a {@code GuiGraphicsExtractor} now. Render thread only.
  */
 public final class ScreenCalls1165 {
     private ScreenCalls1165() {}
@@ -46,7 +46,7 @@ public final class ScreenCalls1165 {
         return MenuScreens.getScreenFactory(type);
     }
 
-    /** {@code LevelLoadingScreen.renderChunks(poseStack, ...)}: 1.20 draws through a {@code GuiGraphics}; the one of the mod's stack. */
+    /** {@code LevelLoadingScreen.renderChunks(poseStack, ...)}: 1.20 draws through a {@code GuiGraphicsExtractor}; the one of the mod's stack. */
     public static void renderChunks(PoseStack poseStack, StoringChunkProgressListener listener, int x, int y, int size, int spacing) {
         LevelLoadingScreen.renderChunks(Gui1192.graphics(poseStack), listener, x, y, size, spacing);
     }
@@ -55,14 +55,14 @@ public final class ScreenCalls1165 {
 
     /**
      * {@code screen.renderFloatingItem(stack, x, y, altText)} (the item under the cursor while dragging; a mod's own container screen calls its super
-     * method): 1.20 takes the {@code GuiGraphics} first. The game's method, with the graphics the screen is drawing with.
+     * method): 1.20 takes the {@code GuiGraphicsExtractor} first. The game's method, with the graphics the screen is drawing with.
      */
     public static void renderFloatingItem(AbstractContainerScreen<?> screen, ItemStack stack, int x, int y, String altText) {
-        GuiGraphics graphics = Gui1192.graphics(null);
+        GuiGraphicsExtractor graphics = Gui1192.graphics(null);
         Method m = floatingItem;
         if (m == null) {
             try {
-                m = AbstractContainerScreen.class.getDeclaredMethod("renderFloatingItem", GuiGraphics.class, ItemStack.class, int.class, int.class,
+                m = AbstractContainerScreen.class.getDeclaredMethod("renderFloatingItem", GuiGraphicsExtractor.class, ItemStack.class, int.class, int.class,
                         String.class);
                 m.setAccessible(true);
                 floatingItem = m;

@@ -116,7 +116,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
     private void mcc$shoot(double dx, double dy, double dz) {
         if (!(mcc$modern instanceof net.minecraft.world.entity.LivingEntity shooter) || shooter.level().isClientSide) return;
         var look = getLookVector(1.0F);
-        var ball = new net.minecraft.world.entity.projectile.LargeFireball(shooter.level(), shooter, mcc$aim(new java.util.Random(), dx, dy, dz), 1);
+        var ball = new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(shooter.level(), shooter, mcc$aim(new java.util.Random(), dx, dy, dz), 1);
         ball.setPos(x + look.x * 4.0, y + height / 2.0F + 0.5, z + look.z * 4.0);
         shooter.level().addFreshEntity(ball);
     }

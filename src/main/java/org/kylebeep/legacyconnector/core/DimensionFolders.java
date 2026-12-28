@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.dimension.end.EndDragonFight;
+import net.minecraft.world.level.dimension.end.EnderDragonFight;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -124,7 +124,7 @@ public final class DimensionFolders {
 
     /** The game keeps the dragon fight in the world's own file, where 1.7.10 had it only as the dragon in the End's chunks. */
     private static void freshDragonFight(MinecraftServer server) {
-        server.getWorldData().setEndDragonFightData(EndDragonFight.Data.DEFAULT);
+        server.getWorldData().setEndDragonFightData(EnderDragonFight.Data.DEFAULT);
         try {
             ((LevelStorageSource.LevelStorageAccess) RuntimeLevels.field(server, "storageSource"))
                     .saveDataTag(server.registryAccess(), server.getWorldData(), server.getPlayerList().getSingleplayerData());

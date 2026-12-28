@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -15,15 +15,15 @@ class SpecialSpawnStructure1201Test {
     @Test
     void modsBeforeTheFinalizeEventDoNotSeeStructureSpawns() {
         for (String v : new String[] {"1.16.5", "1.17.1", "1.18.2", "1.19.2"}) {
-            assertFalse(LoadGuard1201.specialSpawnPosted(v, MobSpawnType.STRUCTURE), v);
-            assertTrue(LoadGuard1201.specialSpawnPosted(v, MobSpawnType.NATURAL), v);
-            assertTrue(LoadGuard1201.specialSpawnPosted(v, MobSpawnType.SPAWNER), v);
+            assertFalse(LoadGuard1201.specialSpawnPosted(v, EntitySpawnReason.STRUCTURE), v);
+            assertTrue(LoadGuard1201.specialSpawnPosted(v, EntitySpawnReason.NATURAL), v);
+            assertTrue(LoadGuard1201.specialSpawnPosted(v, EntitySpawnReason.SPAWNER), v);
         }
     }
 
     @Test
     void modsOfTheFinalizeEventSeeEverySpawn() {
-        assertTrue(LoadGuard1201.specialSpawnPosted("1.20.1", MobSpawnType.STRUCTURE));
-        assertTrue(LoadGuard1201.specialSpawnPosted("1.20.1", MobSpawnType.NATURAL));
+        assertTrue(LoadGuard1201.specialSpawnPosted("1.20.1", EntitySpawnReason.STRUCTURE));
+        assertTrue(LoadGuard1201.specialSpawnPosted("1.20.1", EntitySpawnReason.NATURAL));
     }
 }

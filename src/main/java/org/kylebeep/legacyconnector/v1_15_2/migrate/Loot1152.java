@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
@@ -30,7 +30,7 @@ public final class Loot1152 {
     private static final Map<Class<?>, LootItemConditionType> CONDITION_TYPES = new ConcurrentHashMap<>();
     private static final Map<Class<?>, LootItemFunctionType<?>> FUNCTION_TYPES = new ConcurrentHashMap<>();
 
-    private static final Map<ResourceLocation, LegacyConditionSerializer1152<?>> CONDITION_SERIALIZERS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, LegacyConditionSerializer1152<?>> CONDITION_SERIALIZERS = new ConcurrentHashMap<>();
 
     private Loot1152() {}
 
@@ -42,7 +42,7 @@ public final class Loot1152 {
     }
 
     /** 1.15's {@code LootItemConditions.getSerializer(name)}: the mod's own serializer, else one over the registered 1.21.1 type's codec. */
-    public static LegacyConditionSerializer1152<?> conditionSerializer(ResourceLocation name) {
+    public static LegacyConditionSerializer1152<?> conditionSerializer(Identifier name) {
         LegacyConditionSerializer1152<?> own = CONDITION_SERIALIZERS.get(name);
         if (own != null) return own;
         LootItemConditionType type = net.minecraft.core.registries.BuiltInRegistries.LOOT_CONDITION_TYPE.getOptional(name)
@@ -55,7 +55,7 @@ public final class Loot1152 {
     private static final class RegisteredCondition extends LegacyConditionSerializer1152<LootItemCondition> {
         private final LegacyLootSerializer serializer;
 
-        RegisteredCondition(ResourceLocation name, LegacyLootSerializer serializer) {
+        RegisteredCondition(Identifier name, LegacyLootSerializer serializer) {
             super(name, LootItemCondition.class);
             this.serializer = serializer;
         }

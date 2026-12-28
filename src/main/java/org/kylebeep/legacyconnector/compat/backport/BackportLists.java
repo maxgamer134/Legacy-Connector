@@ -21,7 +21,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -73,7 +73,7 @@ public final class BackportLists {
             // the mod counted a whole layer per 100 percent; the game's composter gives one at most
             float chance = Math.min(1F, percent / 100F);
             for (net.minecraft.world.item.Item modern : items(stack.getItem(), stack.getItemDamage())) {
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+                Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                 if (ComposterBlock.COMPOSTABLES.containsKey(modern)) {
                     // the game's own chance stands; only one that a mod or script gave an item 1.7.10 had differs from it (the mod's list is the game's)
                     if (stack.getItem().mcc$vanilla == null || stack.getItem().mcc$vanilla.legacyId() < 0 || ComposterBlock.COMPOSTABLES.getFloat(modern) == chance) continue;

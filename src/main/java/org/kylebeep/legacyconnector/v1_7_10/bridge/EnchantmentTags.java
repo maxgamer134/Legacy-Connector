@@ -10,7 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.kylebeep.legacyconnector.core.EnchantmentLists;
@@ -33,29 +33,29 @@ public final class EnchantmentTags {
             Map.entry("fire_aspect", 20), Map.entry("looting", 21), Map.entry("efficiency", 32), Map.entry("silk_touch", 33),
             Map.entry("unbreaking", 34), Map.entry("fortune", 35), Map.entry("power", 48), Map.entry("punch", 49), Map.entry("flame", 50),
             Map.entry("infinity", 51), Map.entry("luck_of_the_sea", 61), Map.entry("lure", 62));
-    private static final Map<Integer, ResourceLocation> BY_ID = new HashMap<>();
+    private static final Map<Integer, Identifier> BY_ID = new HashMap<>();
 
     static {
-        IDS.forEach((path, id) -> BY_ID.put(id, ResourceLocation.withDefaultNamespace(path)));
+        IDS.forEach((path, id) -> BY_ID.put(id, Identifier.withDefaultNamespace(path)));
     }
 
     /** The modern id of vanilla's enchantment with this 1.7.10 number, or null. */
-    static ResourceLocation vanillaId(int id) {
+    static Identifier vanillaId(int id) {
         return BY_ID.get(id);
     }
 
     private static final EnchantmentLists.Names NAMES = new EnchantmentLists.Names() {
         @Override
-        public ResourceLocation modern(int id) {
-            ResourceLocation vanilla = BY_ID.get(id);
+        public Identifier modern(int id) {
+            Identifier vanilla = BY_ID.get(id);
             if (vanilla != null) return vanilla;
             var all = legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.enchantmentsList;
-            ResourceLocation own = id >= 0 && id < all.length ? Enchantments1710.modernId(all[id]) : null;
+            Identifier own = id >= 0 && id < all.length ? Enchantments1710.modernId(all[id]) : null;
             return own != null ? own : org.kylebeep.legacyconnector.compat.backport.BackportSwitches.enchantment(id); // on a stack saved with a copy of the game's
         }
 
         @Override
-        public int legacy(ResourceLocation id) {
+        public int legacy(Identifier id) {
             if (!"minecraft".equals(id.getNamespace())) return Enchantments1710.legacyId(id);
             Integer vanilla = IDS.get(id.getPath());
             return vanilla == null ? -1 : vanilla;

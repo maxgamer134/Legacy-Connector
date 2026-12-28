@@ -6,7 +6,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
 
@@ -23,7 +23,7 @@ public final class KnownPackEntries1201 {
         return info(FileToIdConverter.json(Registries.elementsDirPath(registry.key())).idToFile(key.location()), resource, info);
     }
 
-    static RegistrationInfo info(ResourceLocation file, Resource resource, RegistrationInfo info) {
+    static RegistrationInfo info(Identifier file, Resource resource, RegistrationInfo info) {
         return resource.source().getResource(PackType.SERVER_DATA, file) != null ? info : new RegistrationInfo(Optional.empty(), info.lifecycle());
     }
 }

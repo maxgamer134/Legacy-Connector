@@ -1,10 +1,10 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Stands in for 1.20.1's {@code TextAndImageButton} (a button with a label and a small icon cut from a texture sheet; 1.21.1 dropped it). The label is drawn in
@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
  * documented fields, not from its code.
  */
 public class LegacyTextAndImageButton extends Button {
-    protected final ResourceLocation resourceLocation;
+    protected final Identifier resourceLocation;
     protected final int xTexStart;
     protected final int yTexStart;
     protected final int yDiffTex;
@@ -24,7 +24,7 @@ public class LegacyTextAndImageButton extends Button {
     protected final int xOffset;
     protected final int yOffset;
 
-    protected LegacyTextAndImageButton(Component message, ResourceLocation texture, int xTexStart, int yTexStart, int yDiffTex, int usedWidth, int usedHeight,
+    protected LegacyTextAndImageButton(Component message, Identifier texture, int xTexStart, int yTexStart, int yDiffTex, int usedWidth, int usedHeight,
                                        int textureWidth, int textureHeight, int xOffset, int yOffset, Button.OnPress onPress) {
         super(0, 0, 150, 20, message, onPress, DEFAULT_NARRATION);
         this.resourceLocation = texture;
@@ -39,19 +39,19 @@ public class LegacyTextAndImageButton extends Button {
         this.yOffset = yOffset;
     }
 
-    public static Builder builder(Component message, ResourceLocation texture, Button.OnPress onPress) {
+    public static Builder builder(Component message, Identifier texture, Button.OnPress onPress) {
         return new Builder(message, texture, onPress);
     }
 
     @Override
-    public void renderString(GuiGraphics graphics, Font font, int color) {
+    public void renderString(GuiGraphicsExtractor graphics, Font font, int color) {
         int left = this.getX() + 2;
         int right = this.getX() + this.getWidth() - this.usedTextureWidth - 6;
         renderScrollingString(graphics, font, this.getMessage(), left, this.getY(), right, this.getY() + this.getHeight(), color);
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
         int x = this.getX() + this.getWidth() - this.usedTextureWidth - 6 + this.xOffset;
         int y = this.getY() + (this.getHeight() - this.usedTextureHeight) / 2 + this.yOffset;
@@ -61,7 +61,7 @@ public class LegacyTextAndImageButton extends Button {
 
     public static class Builder {
         private final Component message;
-        private final ResourceLocation texture;
+        private final Identifier texture;
         private final Button.OnPress onPress;
         private int xTexStart;
         private int yTexStart;
@@ -73,7 +73,7 @@ public class LegacyTextAndImageButton extends Button {
         private int xOffset;
         private int yOffset;
 
-        Builder(Component message, ResourceLocation texture, Button.OnPress onPress) {
+        Builder(Component message, Identifier texture, Button.OnPress onPress) {
             this.message = message;
             this.texture = texture;
             this.onPress = onPress;

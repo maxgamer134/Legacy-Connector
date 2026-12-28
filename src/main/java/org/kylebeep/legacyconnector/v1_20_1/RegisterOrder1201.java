@@ -82,7 +82,7 @@ public final class RegisterOrder1201 {
     private static final ThreadLocal<Consumer<Event>> CURRENT = new ThreadLocal<>();
     /** The key a timing read gets for an event its handler has again later: equal to no registry's key. */
     static final ResourceKey<? extends Registry<?>> HELD_KEY = ResourceKey.createRegistryKey(
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "held_until_blocks"));
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "held_until_blocks"));
 
     /**
      * The key of a register event, for a translated handler that reads nothing else of it (see the class comment): the real key, except at an event

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -31,12 +31,12 @@ public final class PackPaths1201 {
      * The location each resource handed out here was asked for by: up to 1.18.2 a {@code Resource} knew its location ({@code getLocation()}), the
      * 1.19+ class does not. Weak keys (a resource is a pack entry the mod drops after reading); identity, {@code Resource} keeps {@code Object.equals}.
      */
-    private static final Map<Resource, ResourceLocation> LOCATIONS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Resource, Identifier> LOCATIONS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
 
     private PackPaths1201() {}
 
     /** The location a resource from {@link #getResource}/{@link #getResourceStack} was asked for by, or null for one that came another way. */
-    public static ResourceLocation locationOf(Resource resource) {
+    public static Identifier locationOf(Resource resource) {
         return LOCATIONS.get(resource);
     }
 
@@ -84,8 +84,8 @@ public final class PackPaths1201 {
         return directory == null ? null : toLegacy(directory);
     }
 
-    public static ResourceLocation location(PackType type, ResourceLocation loc) {
-        return type == PackType.SERVER_DATA ? ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath())) : loc;
+    public static Identifier location(PackType type, Identifier loc) {
+        return type == PackType.SERVER_DATA ? Identifier.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath())) : loc;
     }
 
     public static String path(PackType type, String path) {
@@ -93,10 +93,10 @@ public final class PackPaths1201 {
     }
 
     /** A data location an old pack lists ({@code recipes/a.json}) in the 1.21.1 spelling ({@code recipe/a.json}); other pack types unchanged. */
-    public static ResourceLocation modernLocation(PackType type, ResourceLocation loc) {
+    public static Identifier modernLocation(PackType type, Identifier loc) {
         if (type != PackType.SERVER_DATA) return loc;
         String path = toModern(loc.getPath());
-        return path.equals(loc.getPath()) ? loc : ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), path);
+        return path.equals(loc.getPath()) ? loc : Identifier.fromNamespaceAndPath(loc.getNamespace(), path);
     }
 
     // ---- a mod's own reads ----------------------------------------------------------------------------------------------------------------------
@@ -105,28 +105,28 @@ public final class PackPaths1201 {
     // paths that still exist are unchanged.
 
     /** A location in the 1.21.1 spelling, or null when it is already spelt that way. */
-    private static ResourceLocation modern(ResourceLocation loc) {
+    private static Identifier modern(Identifier loc) {
         String path = toModern(loc.getPath());
-        return path.equals(loc.getPath()) ? null : ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), path);
+        return path.equals(loc.getPath()) ? null : Identifier.fromNamespaceAndPath(loc.getNamespace(), path);
     }
 
     /**
      * {@code resourceManager.listResources(directory, filter)} of a mod naming a 1.20.1 data folder ({@code structures/trees}): the 1.21.1 folder's
      * files and the folder as written, answered in the spelling the mod asked for (it strips that prefix, then reads each with {@link #getResource}).
      */
-    public static Map<ResourceLocation, Resource> listResources(ResourceManager manager, String directory, java.util.function.Predicate<ResourceLocation> filter) {
+    public static Map<Identifier, Resource> listResources(ResourceManager manager, String directory, java.util.function.Predicate<Identifier> filter) {
         String modern = toModern(directory);
         if (modern.equals(directory)) return manager.listResources(directory, filter);
-        Map<ResourceLocation, Resource> out = new java.util.LinkedHashMap<>();
-        manager.listResources(modern, loc -> filter.test(ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath()))))
-                .forEach((loc, r) -> out.put(ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath())), r));
+        Map<Identifier, Resource> out = new java.util.LinkedHashMap<>();
+        manager.listResources(modern, loc -> filter.test(Identifier.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath()))))
+                .forEach((loc, r) -> out.put(Identifier.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath())), r));
         manager.listResources(directory, filter).forEach(out::putIfAbsent);
         return out;
     }
 
     /** {@code ResourceProvider.getResource(location)}. */
-    public static Optional<Resource> getResource(ResourceProvider provider, ResourceLocation loc) {
-        ResourceLocation modern = modern(loc);
+    public static Optional<Resource> getResource(ResourceProvider provider, Identifier loc) {
+        Identifier modern = modern(loc);
         if (modern != null) {
             Optional<Resource> found = provider.getResource(modern);
             if (found.isPresent()) return remember(found.map(r -> legacyRecipe(loc, r)), loc);
@@ -140,7 +140,7 @@ public final class PackPaths1201 {
      * An asset the game's own code reads for a legacy event the layer posts early ({@link #duringEarlyClientEvent}): NeoForge's OBJ loader reading a
      * mod's {@code .obj}/{@code .mtl} for a model file the mod parses in its stitch handler. Outside such an event, the provider's answer.
      */
-    public static Optional<Resource> getEarlyAsset(ResourceProvider provider, ResourceLocation loc) {
+    public static Optional<Resource> getEarlyAsset(ResourceProvider provider, Identifier loc) {
         Optional<Resource> found = provider.getResource(loc);
         return found.isEmpty() && EARLY_CLIENT_EVENT.get() != null ? fromModFiles(loc) : found;
     }
@@ -164,7 +164,7 @@ public final class PackPaths1201 {
     }
 
     /** An asset in a mod's own file: the file of the mod named like the namespace first, then every mod file. */
-    static Optional<Resource> fromModFiles(ResourceLocation loc) {
+    static Optional<Resource> fromModFiles(Identifier loc) {
         String[] path = ("assets/" + loc.getNamespace() + "/" + loc.getPath()).split("/");
         try {
             net.neoforged.fml.ModList mods = net.neoforged.fml.ModList.get();
@@ -190,7 +190,7 @@ public final class PackPaths1201 {
      * the mod parses it itself in the shape it wrote (a library reading a recipe as a template for its generated ones reads {@code result.item}).
      * The file is handed over in that shape ({@link RecipeCompat#legacyFile}); a file that is not JSON is handed over unchanged.
      */
-    static Resource legacyRecipe(ResourceLocation asked, Resource found) {
+    static Resource legacyRecipe(Identifier asked, Resource found) {
         if (!asked.getPath().startsWith("recipes/") || !asked.getPath().endsWith(".json")) return found;
         return new Resource(found.source(), () -> {
             byte[] bytes;
@@ -210,18 +210,18 @@ public final class PackPaths1201 {
     }
 
     /** {@code ResourceProvider.getResourceOrThrow(location)}: the exception names the location as the mod asked for it. */
-    public static Resource getResourceOrThrow(ResourceProvider provider, ResourceLocation loc) throws FileNotFoundException {
+    public static Resource getResourceOrThrow(ResourceProvider provider, Identifier loc) throws FileNotFoundException {
         return getResource(provider, loc).orElseThrow(() -> new FileNotFoundException(loc.toString()));
     }
 
     /** {@code ResourceProvider.open(location)}. */
-    public static InputStream open(ResourceProvider provider, ResourceLocation loc) throws IOException {
+    public static InputStream open(ResourceProvider provider, Identifier loc) throws IOException {
         return getResourceOrThrow(provider, loc).open();
     }
 
     /** {@code ResourceManager.getResourceStack(location)}. */
-    public static List<Resource> getResourceStack(ResourceManager manager, ResourceLocation loc) {
-        ResourceLocation modern = modern(loc);
+    public static List<Resource> getResourceStack(ResourceManager manager, Identifier loc) {
+        Identifier modern = modern(loc);
         if (modern != null) {
             List<Resource> found = manager.getResourceStack(modern);
             if (!found.isEmpty()) return remember(found.stream().map(r -> legacyRecipe(loc, r)).toList(), loc);
@@ -229,12 +229,12 @@ public final class PackPaths1201 {
         return remember(manager.getResourceStack(loc), loc);
     }
 
-    private static Optional<Resource> remember(Optional<Resource> resource, ResourceLocation loc) {
+    private static Optional<Resource> remember(Optional<Resource> resource, Identifier loc) {
         resource.ifPresent(r -> LOCATIONS.put(r, loc));
         return resource;
     }
 
-    private static List<Resource> remember(List<Resource> resources, ResourceLocation loc) {
+    private static List<Resource> remember(List<Resource> resources, Identifier loc) {
         for (Resource r : resources) LOCATIONS.put(r, loc);
         return resources;
     }
@@ -259,8 +259,8 @@ public final class PackPaths1201 {
     /** The listing a bridged pack hands to the caller's output: 1.20.1 locations in the 1.21.1 spelling, recipes in the 1.21.1 shape. */
     private record ModernOutput(PackType type, PackResources.ResourceOutput out) implements PackResources.ResourceOutput {
         @Override
-        public void accept(ResourceLocation loc, IoSupplier<InputStream> in) {
-            ResourceLocation modern = ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), toModern(loc.getPath()));
+        public void accept(Identifier loc, IoSupplier<InputStream> in) {
+            Identifier modern = Identifier.fromNamespaceAndPath(loc.getNamespace(), toModern(loc.getPath()));
             out.accept(modern, content(in, type, modern));
         }
     }
@@ -277,7 +277,7 @@ public final class PackPaths1201 {
      * {@code PackResources.getResource(type, location)} of a mod's own pack (the bridge passes the 1.21.1 location asked for): a recipe is handed out
      * or loot table is handed out in the 1.21.1 shape; anything else, and a file the converter cannot read, unchanged.
      */
-    public static IoSupplier<InputStream> content(IoSupplier<InputStream> in, PackType type, ResourceLocation location) {
+    public static IoSupplier<InputStream> content(IoSupplier<InputStream> in, PackType type, Identifier location) {
         if (in == null || type != PackType.SERVER_DATA || location == null || !converted(location.getPath())
                 || !location.getPath().endsWith(".json") || converter() == null) return in;
         return () -> {
@@ -294,7 +294,7 @@ public final class PackPaths1201 {
     }
 
     /** A recipe or loot table file the mod wrote, in the shape the loader gives those files of a jar; the bytes themselves when it cannot be converted. */
-    static byte[] convertRecipe(ResourceLocation location, byte[] bytes) {
+    static byte[] convertRecipe(Identifier location, byte[] bytes) {
         java.lang.invoke.MethodHandle h = converter();
         if (h == null) return bytes;
         String modern = "data/" + location.getNamespace() + "/" + location.getPath();

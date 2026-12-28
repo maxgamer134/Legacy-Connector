@@ -5,7 +5,7 @@ import java.nio.file.Files;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.kylebeep.legacyconnector.core.LegacyMods;
@@ -29,15 +29,15 @@ public final class MobTexturesB173 implements GeneratedPack.Contributor {
         if(name==null)return null;String p=name.replace('\\','/');while(p.startsWith("/"))p=p.substring(1);
         if(p.isEmpty()||p.contains(":")||java.util.Arrays.asList(p.split("/")).contains(".."))return null;return p;
     }
-    private static ResourceLocation id(LegacyModRecord mod,String path){return ResourceLocation.fromNamespaceAndPath(mod.modernId,"textures/b173/entity/"+HexFormat.of().formatHex(path.getBytes(StandardCharsets.UTF_8))+".png");}
-    public static ResourceLocation resolve(LegacyModRecord mod,String name){
-        String p=path(name);if(p==null)return ResourceLocation.withDefaultNamespace("missingno");
+    private static Identifier id(LegacyModRecord mod,String path){return Identifier.fromNamespaceAndPath(mod.modernId,"textures/b173/entity/"+HexFormat.of().formatHex(path.getBytes(StandardCharsets.UTF_8))+".png");}
+    public static Identifier resolve(LegacyModRecord mod,String name){
+        String p=path(name);if(p==null)return Identifier.withDefaultNamespace("missingno");
         if(mod!=null&&Files.isRegularFile(mod.container.getModInfo().getOwningFile().getFile().findResource(p.split("/"))))return id(mod,p);
         for(var other:LegacyMods.all())if(PlatformB173.VERSION.equals(other.version)&&Files.isRegularFile(other.container.getModInfo().getOwningFile().getFile().findResource(p.split("/"))))return id(other,p);
-        String vanilla=VANILLA.get(p);if(vanilla!=null)return ResourceLocation.withDefaultNamespace(vanilla);
-        if(MOB_SHEETS.containsKey(p))return ResourceLocation.fromNamespaceAndPath("legacyconnector","textures/b173/"+p);
-        if(GUI_SHEETS.contains(p))return ResourceLocation.fromNamespaceAndPath("legacyconnector","textures/b173/gui/"+p.substring("gui/".length()));
-        return ResourceLocation.withDefaultNamespace("missingno");
+        String vanilla=VANILLA.get(p);if(vanilla!=null)return Identifier.withDefaultNamespace(vanilla);
+        if(MOB_SHEETS.containsKey(p))return Identifier.fromNamespaceAndPath("legacyconnector","textures/b173/"+p);
+        if(GUI_SHEETS.contains(p))return Identifier.fromNamespaceAndPath("legacyconnector","textures/b173/gui/"+p.substring("gui/".length()));
+        return Identifier.withDefaultNamespace("missingno");
     }
     /** Biped skins that are twice as high now (second layers below); the upper half is Beta's sheet. The pack carries it under the Beta path. */
     public static final Map<String,String> MOB_SHEETS=Map.of("mob/zombie.png","textures/entity/zombie/zombie.png","mob/pigzombie.png","textures/entity/piglin/zombified_piglin.png",

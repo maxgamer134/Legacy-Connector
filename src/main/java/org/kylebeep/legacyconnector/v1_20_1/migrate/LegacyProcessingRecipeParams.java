@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Create 0.5/6.0 (1.20.1) {@code ProcessingRecipeBuilder.ProcessingRecipeParams}: its constructor took the recipe id. Create 6 (1.21.1) keeps no id in the
@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 public class LegacyProcessingRecipeParams extends ProcessingRecipeParams {
     public boolean keepHeldItem;
 
-    public LegacyProcessingRecipeParams(ResourceLocation id) {
+    public LegacyProcessingRecipeParams(Identifier id) {
         super();
     }
 }

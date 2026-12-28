@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_6_4.bridge;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.Buffer;
@@ -15,7 +15,7 @@ import legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMana
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.client.StitchedAtlases;
 import org.kylebeep.legacyconnector.v1_7_10.client.ClasspathTextures;
 
@@ -81,7 +81,7 @@ public final class SheetWrites147 {
             var atlas = StitchedAtlases.blocks();
             if (tile <= 0 || atlas == null || !SpriteSheets147.isCutSheet(path)) return;
             for (int index : tiles(x, y, width, height, tile)) {
-                ResourceLocation id = ResourceLocation.tryParse(SpriteSheets147.spriteId(path, index, true));
+                Identifier id = Identifier.tryParse(SpriteSheets147.spriteId(path, index, true));
                 var sprite = id == null ? null : atlas.getSprite(id);
                 if (sprite == null || sprite.contents().name().getPath().equals("missingno")) continue;
                 Animations147.upload(atlas, sprite, tile(image, index, tile), mc.options.mipmapLevels().get());

@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
-import net.minecraft.client.renderer.block.model.FaceBakery;
+import net.minecraft.client.resources.model.cuboid.FaceBakery;
 import net.minecraft.core.Direction;
 import org.kylebeep.legacyconnector.v1_20_1.client.FaceNormals1201;
 import org.spongepowered.asm.mixin.Mixin;

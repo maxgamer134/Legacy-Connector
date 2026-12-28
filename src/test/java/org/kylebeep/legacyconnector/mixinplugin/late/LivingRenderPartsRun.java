@@ -12,7 +12,7 @@ import java.util.List;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.launch.MixinBootstrap;
 import org.spongepowered.asm.mixin.MixinEnvironment;
@@ -34,7 +34,7 @@ public final class LivingRenderPartsRun {
         }
 
         @Override
-        public ResourceLocation getTextureLocation(LivingEntity entity) {
+        public Identifier getTextureLocation(LivingEntity entity) {
             return null;
         }
     }

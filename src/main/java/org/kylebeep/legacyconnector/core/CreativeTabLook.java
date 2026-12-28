@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.core;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 
 /**
@@ -27,25 +27,25 @@ public final class CreativeTabLook {
     }
 
     /** The background to set for a tab's image ("namespace:path" or a path), or null for the default panel. */
-    static ResourceLocation background(String image) {
+    static Identifier background(String image) {
         return background(image, id -> true);
     }
 
     /** As {@link #background(String)}; an image nobody ships leaves the default panel too (the modern screen would draw the missing texture's checkerboard). */
-    static ResourceLocation background(String image, java.util.function.Predicate<ResourceLocation> shipped) {
+    static Identifier background(String image, java.util.function.Predicate<Identifier> shipped) {
         if (image == null) return null;
         int colon = image.indexOf(':');
         String ns = colon < 0 ? "minecraft" : Ids.namespace(image.substring(0, colon));
         String path = Ids.normalizePath(image.substring(colon + 1));
         if (ns.equals("minecraft") && (path.equals(FOLDER + DEFAULT) || path.equals(FOLDER))) return null;
-        ResourceLocation id = ResourceLocation.tryBuild(ns, path);
+        Identifier id = Identifier.tryBuild(ns, path);
         if (id == null) return null;
         boolean game = ns.equals("minecraft") && (path.equals(FOLDER + "item_search.png") || path.equals(FOLDER + "inventory.png"));
         return game || shipped.test(id) ? id : null;
     }
 
     /** Whether a mod file has the image. Asked while mods load, before there is a resource manager. */
-    private static boolean shipped(ResourceLocation id) {
+    private static boolean shipped(Identifier id) {
         var mods = net.neoforged.fml.ModList.get();
         if (mods == null) return true;
         for (var info : mods.getModFiles()) {
@@ -67,7 +67,7 @@ public final class CreativeTabLook {
     /** Gives the tab its look; a tab whose code throws keeps the normal one. Called after {@code withSearchBar}, which sets a background of its own. */
     public static void apply(CreativeModeTab.Builder builder, String label, Look look) {
         try {
-            ResourceLocation background = background(look.background(), CreativeTabLook::shipped);
+            Identifier background = background(look.background(), CreativeTabLook::shipped);
             if (background != null) builder.backgroundTexture(background);
             if (!look.title()) builder.hideTitle();
             if (!look.scrollBar()) builder.noScrollBar();

@@ -14,11 +14,11 @@ import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
+import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
@@ -29,8 +29,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,12 +69,12 @@ final class RemoteControlSurvey {
     private static boolean counting;
 
     private final boolean blocks;
-    private final List<ResourceLocation> ids = new ArrayList<>();
+    private final List<Identifier> ids = new ArrayList<>();
     private final File out;
 
     private final List<BufferedImage> thumbs = new ArrayList<>();
     private final SurveyFindings findings = new SurveyFindings();
-    private final List<ResourceLocation> models = new ArrayList<>();
+    private final List<Identifier> models = new ArrayList<>();
     /** Missing textures asked for while nothing stood on the stage (the hand, the sky): not the type's. */
     private Set<String> before = Set.of();
     private final List<String> errors = new ArrayList<>();
@@ -112,7 +112,7 @@ final class RemoteControlSurvey {
             }
         }
         var registry = blocks ? BuiltInRegistries.BLOCK : BuiltInRegistries.ENTITY_TYPE;
-        for (ResourceLocation id : registry.keySet().stream().sorted().toList()) {
+        for (Identifier id : registry.keySet().stream().sorted().toList()) {
             if (NOT_MODS.contains(id.getNamespace()) || !mods.isEmpty() && !mods.contains(id.getNamespace())) continue;
             if (!only.isEmpty() && !only.contains(id.toString()) || skip.contains(id.toString())) continue;
             if (blocks) models.add(id);
@@ -135,7 +135,7 @@ final class RemoteControlSurvey {
         ticks++;
         // blocks rebuild their chunk section off thread; a software renderer runs several ticks per frame, so frames are counted too
         if (ticks < (blocks ? 16 : 10) || frames - framesAt < (blocks ? 8 : 4)) return null;
-        ResourceLocation id = ids.get(index);
+        Identifier id = ids.get(index);
         try {
             step(mc, server, id);
         } catch (Throwable t) {
@@ -147,7 +147,7 @@ final class RemoteControlSurvey {
         return null;
     }
 
-    private void step(Minecraft mc, MinecraftServer server, ResourceLocation id) throws Exception {
+    private void step(Minecraft mc, MinecraftServer server, Identifier id) throws Exception {
         ServerLevel level = server.overworld();
         BlockPos at = new BlockPos(0, FLOOR, 3);
         switch (phase) {
@@ -265,7 +265,7 @@ final class RemoteControlSurvey {
         }
     }
 
-    private void record(ResourceLocation id, String status, int changed, Set<String> missing) {
+    private void record(Identifier id, String status, int changed, Set<String> missing) {
         String error = errors.isEmpty() ? "" : " error: " + errors.get(0);
         LOG.info("[survey] {} {} changed={} renderer={}{}{}", id, status, changed, renderer == null ? "none" : renderer.getClass().getName(), error,
                 missing.isEmpty() ? "" : " missing textures: " + missing);
@@ -276,7 +276,7 @@ final class RemoteControlSurvey {
 
     /** The models of all the mods' blocks: a face with the missing texture is a finding, also on a block no renderer draws. */
     private void searchModels() {
-        for (ResourceLocation id : models) {
+        for (Identifier id : models) {
             try {
                 BlockState state = MissingTextures.inModel(BuiltInRegistries.BLOCK.get(id), 512);
                 if (state == null) continue;
@@ -292,7 +292,7 @@ final class RemoteControlSurvey {
         entity.moveTo(0.5, FLOOR, 0.5 + distance(entity.getBbWidth(), entity.getBbHeight()), 150.0F, 0.0F);
         if (entity instanceof Mob mob) {
             try {
-                mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.COMMAND, null);
+                mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.COMMAND, null);
             } catch (Throwable t) {
                 LOG.error("[survey] finalizeSpawn of {} failed", BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()), t);
             }
@@ -446,7 +446,7 @@ final class RemoteControlSurvey {
         return n;
     }
 
-    private static BufferedImage label(BufferedImage thumb, ResourceLocation id, String status) {
+    private static BufferedImage label(BufferedImage thumb, Identifier id, String status) {
         try {
             Graphics2D g = thumb.createGraphics();
             if (!status.equals("OK")) {

@@ -166,7 +166,7 @@ public final class OldOptions {
             switch (count) {
                 case FRAMERATE -> o.framerateLimit().set(framerate(value));
                 case MIPMAPS -> o.mipmapLevels().set(Math.max(0, Math.min(4, value)));
-                case PARTICLES -> o.particles().set(net.minecraft.client.ParticleStatus.byId(value));
+                case PARTICLES -> o.particles().set(net.minecraft.server.level.ParticleStatus.byId(value));
                 case ATTACK_INDICATOR -> o.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.byId(value));
                 case OVERRIDE_WIDTH -> o.overrideWidth = value;
                 case OVERRIDE_HEIGHT -> o.overrideHeight = value;

@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.PlayerAdvancements;
 import org.kylebeep.legacyconnector.core.host.HostRegistries;
 
@@ -15,14 +15,14 @@ import org.kylebeep.legacyconnector.core.host.HostRegistries;
  * the trigger of the condition's id and reaches the registered trigger of that id each time it is used.
  */
 public final class LegacyPendingTrigger<T extends CriterionTriggerInstance> implements CriterionTrigger<T> {
-    private final ResourceLocation id;
+    private final Identifier id;
 
-    public LegacyPendingTrigger(ResourceLocation id) {
+    public LegacyPendingTrigger(Identifier id) {
         this.id = id;
     }
 
     /** The trigger id the condition names (null: the condition named none). */
-    public ResourceLocation id() {
+    public Identifier id() {
         return id;
     }
 

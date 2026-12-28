@@ -84,14 +84,14 @@ public abstract class LegacyPartialNBTIngredient extends AbstractIngredient {
     };
 
     private static Item itemOf(String id) {
-        var key = net.minecraft.resources.ResourceLocation.tryParse(id);
+        var key = net.minecraft.resources.Identifier.tryParse(id);
         Item item = key == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(key).orElse(null);
         if (item == null) throw new com.google.gson.JsonSyntaxException("Unknown item '" + id + "'");
         return item;
     }
 
     static {
-        CraftingHelper.register(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("forge", "partial_nbt"), SERIALIZER);
+        CraftingHelper.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("forge", "partial_nbt"), SERIALIZER);
     }
 
     @Override

@@ -1228,7 +1228,7 @@ public final class CoremodSites {
         if (gravity == 0.0) return gravity;
         Site site = entity instanceof net.minecraft.world.entity.LivingEntity ? GRAVITY_LIVING
                 : entity instanceof net.minecraft.world.entity.item.ItemEntity ? GRAVITY_ITEM
-                : entity instanceof net.minecraft.world.entity.projectile.AbstractArrow ? GRAVITY_ARROW : null;
+                : entity instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow ? GRAVITY_ARROW : null;
         if (site == null || !site.active()) return gravity;
         double constant = site == GRAVITY_LIVING ? 0.08 : site == GRAVITY_ITEM ? 0.03999999910593033 : 0.05;
         return scaleGravity(site, constant, gravity, EntityBridge.wrap(entity));
@@ -2034,7 +2034,7 @@ public final class CoremodSites {
             });
         }
         if (ARROW_TICK.listed()) gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) -> {
-            if (e.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow && ARROW_TICK.active()) ARROW_TICK.fire(EntityBridge.wrap(e.getEntity()));
+            if (e.getEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow && ARROW_TICK.active()) ARROW_TICK.fire(EntityBridge.wrap(e.getEntity()));
         });
         if (TICK_MILLIS.listed()) {
             float[] last = {20.0F};
@@ -2092,7 +2092,7 @@ public final class CoremodSites {
         }
         if (SQUID_TICK.listed()) {
             gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
-                if (e.getEntity() instanceof net.minecraft.world.entity.animal.Squid squid && SQUID_TICK.active()) SQUID_TICK.fire(EntityBridge.wrap(squid));
+                if (e.getEntity() instanceof net.minecraft.world.entity.animal.squid.Squid squid && SQUID_TICK.active()) SQUID_TICK.fire(EntityBridge.wrap(squid));
             });
         }
         if (BOW_DRAW_TIME.listed()) {

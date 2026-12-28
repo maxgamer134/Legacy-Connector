@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.GuiToast;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import org.kylebeep.legacyconnector.v1_12_2.client.LegacyToasts1122;
@@ -36,7 +36,7 @@ public abstract class ToastComponentLegacyStackMixin {
     }
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true, require = 0)
-    private void legacyconnector$drawLegacyStack(GuiGraphics graphics, CallbackInfo ci) {
+    private void legacyconnector$drawLegacyStack(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         LegacyToasts1122.renderAchievementWindow(graphics); // 1.8.9 drew it with the HUD hidden too, so before the game asks for that
         GuiToast stack = GuiToast.mcc$installed();
         if (stack == null) return;

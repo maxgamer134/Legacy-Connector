@@ -11,7 +11,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 import legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,7 @@ class Conditions1132Test {
     @Test
     @SuppressWarnings("unchecked")
     void aModsFunctionAnswersForItsRecipes() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("somemod", "enabled");
+        Identifier id = Identifier.fromNamespaceAndPath("somemod", "enabled");
         List<JsonObject> asked = new ArrayList<>();
         boolean[] on = {true};
         ConditionSerializer1132 own = json -> {

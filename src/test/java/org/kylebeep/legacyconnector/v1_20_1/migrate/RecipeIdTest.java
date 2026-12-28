@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -36,12 +36,12 @@ class RecipeIdTest {
     @Test
     void aRecipeBuiltInCodeAnswersTheIdItWasBuiltWith() {
         ShapelessRecipe built = recipe();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("somemod", "seed_crafting");
+        Identifier id = Identifier.fromNamespaceAndPath("somemod", "seed_crafting");
         RecipeCompat.rememberId(built, id);
         assertEquals(id, RecipeCompat.getId(built));
         // identity, not equality: another recipe with the same contents was not built with that id
         // (null on a server; the client's placeholder id when another test of this JVM made it a client)
-        ResourceLocation other = RecipeCompat.getId(recipe());
+        Identifier other = RecipeCompat.getId(recipe());
         org.junit.jupiter.api.Assertions.assertTrue(other == null || other.equals(RecipeCompat.UNKNOWN_ID), String.valueOf(other));
     }
 
@@ -50,8 +50,8 @@ class RecipeIdTest {
     void theIndexedIdFollowsTheManagersRecipes() {
         ShapelessRecipe first = recipe();
         ShapelessRecipe second = recipe();
-        ResourceLocation a = ResourceLocation.fromNamespaceAndPath("somemod", "a");
-        ResourceLocation b = ResourceLocation.fromNamespaceAndPath("somemod", "b");
+        Identifier a = Identifier.fromNamespaceAndPath("somemod", "a");
+        Identifier b = Identifier.fromNamespaceAndPath("somemod", "b");
         RecipeManager manager = new RecipeManager(net.minecraft.data.registries.VanillaRegistries.createLookup());
         manager.replaceRecipes(java.util.List.of(new net.minecraft.world.item.crafting.RecipeHolder<>(a, first)));
         assertEquals(a, RecipeCompat.indexedId(manager, first));
@@ -66,25 +66,25 @@ class RecipeIdTest {
     @Test
     void aNullKeyInTheRecipeMapTakesTheRecipesOwnIdOrIsLeftOut() {
         ShapelessRecipe named = recipe();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("somemod", "named");
+        Identifier id = Identifier.fromNamespaceAndPath("somemod", "named");
         RecipeCompat.rememberId(named, id);
         ShapelessRecipe anonymous = recipe();
-        ResourceLocation kept = ResourceLocation.fromNamespaceAndPath("somemod", "kept");
+        Identifier kept = Identifier.fromNamespaceAndPath("somemod", "kept");
         ShapelessRecipe plain = recipe();
 
-        java.util.Map<ResourceLocation, Recipe<?>> byId = new java.util.HashMap<>();
+        java.util.Map<Identifier, Recipe<?>> byId = new java.util.HashMap<>();
         byId.put(kept, plain);
         byId.put(null, named);
         java.util.Map<Object, Object> byType = new java.util.HashMap<>();
         byType.put(named.getType(), byId);
-        java.util.Map<ResourceLocation, Recipe<?>> second = new java.util.HashMap<>();
+        java.util.Map<Identifier, Recipe<?>> second = new java.util.HashMap<>();
         second.put(null, anonymous);
         byType.put("other", second);
 
         RecipeManager manager = new RecipeManager(net.minecraft.data.registries.VanillaRegistries.createLookup());
         Round6Compat.setRecipes(manager, byType);
 
-        java.util.Set<ResourceLocation> ids = new java.util.HashSet<>();
+        java.util.Set<Identifier> ids = new java.util.HashSet<>();
         manager.getRecipes().forEach(h -> ids.add(h.id()));
         assertEquals(java.util.Set.of(kept, id), ids);
         assertEquals(named, manager.byKey(id).orElseThrow().value());

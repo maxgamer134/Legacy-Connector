@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.ListModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
 
 /**
@@ -34,6 +34,6 @@ public abstract class ColorableListModel1165<E extends Entity> extends ListModel
 
     @Override
     public void renderToBuffer(PoseStack pose, VertexConsumer consumer, int light, int overlay, int color) {
-        super.renderToBuffer(pose, consumer, light, overlay, FastColor.ARGB32.multiply(color, FastColor.ARGB32.colorFromFloat(1.0F, r, g, b)));
+        super.renderToBuffer(pose, consumer, light, overlay, ARGB.ARGB32.multiply(color, ARGB.ARGB32.colorFromFloat(1.0F, r, g, b)));
     }
 }

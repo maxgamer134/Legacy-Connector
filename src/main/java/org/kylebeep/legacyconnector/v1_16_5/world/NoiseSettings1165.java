@@ -174,21 +174,21 @@ public final class NoiseSettings1165 {
 
     /** 1.16 {@code NoiseGeneratorSettings.overworld(structures, amplified, id)}: the game's overworld (amplified) settings, which 1.16's became. */
     public static NoiseGeneratorSettings overworld(org.kylebeep.legacyconnector.v1_17_1.world.structure.StructureSettings1171 structures, boolean amplified,
-            net.minecraft.resources.ResourceLocation id) {
+            net.minecraft.resources.Identifier id) {
         return preset(amplified ? NoiseGeneratorSettings.AMPLIFIED : NoiseGeneratorSettings.OVERWORLD);
     }
 
     /** 1.16 {@code NoiseGeneratorSettings.nether(structures, block, fluid, id)}: the nether settings (stone and water: 1.16's caves), with the blocks. */
     public static NoiseGeneratorSettings nether(org.kylebeep.legacyconnector.v1_17_1.world.structure.StructureSettings1171 structures,
             net.minecraft.world.level.block.state.BlockState block, net.minecraft.world.level.block.state.BlockState fluid,
-            net.minecraft.resources.ResourceLocation id) {
+            net.minecraft.resources.Identifier id) {
         return withBlocks(preset(stone(block) ? NoiseGeneratorSettings.CAVES : NoiseGeneratorSettings.NETHER), block, fluid);
     }
 
     /** 1.16 {@code NoiseGeneratorSettings.end(structures, block, fluid, id, ...)}: the end settings (stone: 1.16's floating islands), with the blocks. */
     public static NoiseGeneratorSettings end(org.kylebeep.legacyconnector.v1_17_1.world.structure.StructureSettings1171 structures,
             net.minecraft.world.level.block.state.BlockState block, net.minecraft.world.level.block.state.BlockState fluid,
-            net.minecraft.resources.ResourceLocation id, boolean disableMobGeneration, boolean islands) {
+            net.minecraft.resources.Identifier id, boolean disableMobGeneration, boolean islands) {
         return withBlocks(preset(stone(block) ? NoiseGeneratorSettings.FLOATING_ISLANDS : NoiseGeneratorSettings.END), block, fluid);
     }
 

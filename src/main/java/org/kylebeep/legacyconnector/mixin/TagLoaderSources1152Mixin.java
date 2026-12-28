@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagLoader;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.TagSources1152;
 import org.spongepowered.asm.mixin.Final;
@@ -20,7 +20,7 @@ public abstract class TagLoaderSources1152Mixin {
     private String directory;
 
     @Inject(method = "build(Ljava/util/Map;)Ljava/util/Map;", at = @At("RETURN"))
-    private void legacyconnector$keepSources(Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags, CallbackInfoReturnable<?> cir) {
+    private void legacyconnector$keepSources(Map<Identifier, List<TagLoader.EntryWithSource>> tags, CallbackInfoReturnable<?> cir) {
         TagSources1152.loaded(directory, tags);
     }
 }

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -31,14 +31,14 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     /** The registries read, each time (the server's change with every reload); null: an empty manager, or one that loads its own data. */
     private final Supplier<ReloadableServerRegistries.Holder> registries;
     /** What {@link #reload} loaded, by loot data type (null until a reload finished). */
-    private volatile java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<ResourceLocation, Object>> loaded;
+    private volatile java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<Identifier, Object>> loaded;
 
     /**
      * 1.20.1's map of the loaded loot data ({@code elements}) and its ids by type ({@code typeKeys}), filled by {@link #apply} on each loot load. Mods
      * hook {@code apply} and add entries of their own (a library registering loot tables it built in code); {@link #reloaded} registers what they added.
      */
     private java.util.Map<LegacyLootDataId<?>, ?> elements = java.util.Map.of();
-    private com.google.common.collect.Multimap<net.minecraft.world.level.storage.loot.LootDataType<?>, ResourceLocation> typeKeys = com.google.common.collect.ImmutableMultimap.of();
+    private com.google.common.collect.Multimap<net.minecraft.world.level.storage.loot.LootDataType<?>, Identifier> typeKeys = com.google.common.collect.ImmutableMultimap.of();
 
     /** {@code new LootDataManager()}: an empty one that nothing loads into (mods make it where there is no server, on a remote client). */
     public LegacyLootData() {
@@ -81,7 +81,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     }
 
     /** {@code getKeys(type)}: the ids of the loaded loot data of one type. */
-    public java.util.Collection<ResourceLocation> getKeys(net.minecraft.world.level.storage.loot.LootDataType<?> type) {
+    public java.util.Collection<Identifier> getKeys(net.minecraft.world.level.storage.loot.LootDataType<?> type) {
         var own = loaded;
         if (own != null) return java.util.Collections.unmodifiableSet(own.getOrDefault(type, java.util.Map.of()).keySet());
         ReloadableServerRegistries.Holder h = holder();
@@ -91,7 +91,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
 
     /** {@code getElementOptional(type, id)}: one loaded loot table, predicate or modifier. */
     @SuppressWarnings("unchecked")
-    public <T> java.util.Optional<T> getElementOptional(net.minecraft.world.level.storage.loot.LootDataType<T> type, ResourceLocation id) {
+    public <T> java.util.Optional<T> getElementOptional(net.minecraft.world.level.storage.loot.LootDataType<T> type, Identifier id) {
         var own = loaded;
         if (own != null) return java.util.Optional.ofNullable((T) own.getOrDefault(type, java.util.Map.of()).get(id));
         ReloadableServerRegistries.Holder h = holder();
@@ -100,7 +100,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     }
 
     /** {@code getElement(type, id)}: one loaded loot table, predicate or modifier, or null. */
-    public <T> T getElement(net.minecraft.world.level.storage.loot.LootDataType<T> type, ResourceLocation id) {
+    public <T> T getElement(net.minecraft.world.level.storage.loot.LootDataType<T> type, Identifier id) {
         return getElementOptional(type, id).orElse(null);
     }
 
@@ -121,9 +121,9 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
      * 1.20.1 {@code apply(collected)}: the loot data of one load, keyed by type and id, becomes {@link #elements} and {@link #typeKeys}. Mods inject
      * into this method (at its end) to add loot tables of their own; it runs once per 1.21.1 loot load, from {@link #reloaded}.
      */
-    private void apply(java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<ResourceLocation, ?>> collected) {
+    private void apply(java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<Identifier, ?>> collected) {
         com.google.common.collect.ImmutableMap.Builder<LegacyLootDataId<?>, Object> all = com.google.common.collect.ImmutableMap.builder();
-        com.google.common.collect.ImmutableMultimap.Builder<net.minecraft.world.level.storage.loot.LootDataType<?>, ResourceLocation> keys = com.google.common.collect.ImmutableMultimap.builder();
+        com.google.common.collect.ImmutableMultimap.Builder<net.minecraft.world.level.storage.loot.LootDataType<?>, Identifier> keys = com.google.common.collect.ImmutableMultimap.builder();
         // a loop, not Map.forEach: 1.19.2 hooks redirect the Map.forEach of every "apply" method of the loot class, meant for the one below
         for (var byType : collected.entrySet()) {
             for (var value : byType.getValue().entrySet()) {
@@ -133,7 +133,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
         }
         this.elements = all.build();
         this.typeKeys = keys.build();
-        java.util.Map<ResourceLocation, net.minecraft.world.level.storage.loot.LootTable> tables = new java.util.HashMap<>();
+        java.util.Map<Identifier, net.minecraft.world.level.storage.loot.LootTable> tables = new java.util.HashMap<>();
         collected.getOrDefault(net.minecraft.world.level.storage.loot.LootDataType.TABLE, java.util.Map.of())
                 .forEach((id, value) -> tables.put(id, (net.minecraft.world.level.storage.loot.LootTable) value));
         this.tables = tables;
@@ -144,13 +144,13 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
      * code copy it, add theirs and set it back from a hook on the load): the loot tables of this load, filled by {@link #apply}; what it holds when the
      * hooks are done is added to {@link #elements()} (a table in both: this map's).
      */
-    public java.util.Map<ResourceLocation, net.minecraft.world.level.storage.loot.LootTable> tables;
+    public java.util.Map<Identifier, net.minecraft.world.level.storage.loot.LootTable> tables;
 
     /** What parses one loot table's JSON during {@link #apply(java.util.Map, net.minecraft.server.packs.resources.ResourceManager, net.minecraft.util.profiling.ProfilerFiller)}. */
-    private java.util.function.BiConsumer<ResourceLocation, com.google.gson.JsonElement> tableParser = (id, json) -> {};
+    private java.util.function.BiConsumer<Identifier, com.google.gson.JsonElement> tableParser = (id, json) -> {};
 
     /** The parser of this load (package-private: a test's hook passes tables on as a 1.19.2 hook of the parse loop does). */
-    java.util.function.BiConsumer<ResourceLocation, com.google.gson.JsonElement> tableParser() {
+    java.util.function.BiConsumer<Identifier, com.google.gson.JsonElement> tableParser() {
         return tableParser;
     }
 
@@ -159,17 +159,17 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
      * hook that call (a script mod's loot table events read and change the JSON, add tables and remove them, then pass each on); it runs at each 1.21.1
      * loot load on the loot tables' JSON, before 1.21.1 parses it ({@link #applyTables}).
      */
-    protected void apply(java.util.Map<ResourceLocation, com.google.gson.JsonElement> json, net.minecraft.server.packs.resources.ResourceManager resources,
+    protected void apply(java.util.Map<Identifier, com.google.gson.JsonElement> json, net.minecraft.server.packs.resources.ResourceManager resources,
             net.minecraft.util.profiling.ProfilerFiller profiler) {
         json.forEach(tableParser);
     }
 
     /** The map a type's parsed entries went into in 1.20.1; here it takes the JSON the hooks let through, for 1.21.1's own parser. */
-    private static final class ParseStep extends java.util.HashMap<ResourceLocation, Object> {
-        final java.util.Map<ResourceLocation, com.google.gson.JsonElement> json;
-        final java.util.Map<ResourceLocation, com.google.gson.JsonElement> passed = new java.util.LinkedHashMap<>();
+    private static final class ParseStep extends java.util.HashMap<Identifier, Object> {
+        final java.util.Map<Identifier, com.google.gson.JsonElement> json;
+        final java.util.Map<Identifier, com.google.gson.JsonElement> passed = new java.util.LinkedHashMap<>();
 
-        ParseStep(java.util.Map<ResourceLocation, com.google.gson.JsonElement> json) {
+        ParseStep(java.util.Map<Identifier, com.google.gson.JsonElement> json) {
             this.json = json;
         }
     }
@@ -180,7 +180,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
      * them by these names: a script mod changes the map once it is read, another mod cancels single entries. Runs at each 1.21.1 loot load, for each type,
      * on the JSON 1.21.1 has read; what the hooks leave is what 1.21.1 parses.
      */
-    public static void parseHooks(net.minecraft.world.level.storage.loot.LootDataType<?> type, java.util.Map<ResourceLocation, com.google.gson.JsonElement> json,
+    public static void parseHooks(net.minecraft.world.level.storage.loot.LootDataType<?> type, java.util.Map<Identifier, com.google.gson.JsonElement> json,
             net.minecraft.server.packs.resources.ResourceManager resources) {
         ParseStep step = new ParseStep(json);
         try {
@@ -194,8 +194,8 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     }
 
     private static void lambda$scheduleElementParse$5(net.minecraft.server.packs.resources.ResourceManager resources,
-            net.minecraft.world.level.storage.loot.LootDataType<?> type, java.util.Map<ResourceLocation, Object> parsed) {
-        java.util.Map<ResourceLocation, com.google.gson.JsonElement> json = new java.util.HashMap<>(((ParseStep) parsed).json);
+            net.minecraft.world.level.storage.loot.LootDataType<?> type, java.util.Map<Identifier, Object> parsed) {
+        java.util.Map<Identifier, com.google.gson.JsonElement> json = new java.util.HashMap<>(((ParseStep) parsed).json);
         // hooks stand behind this call; 1.21.1 has read the resources already, so it is given none
         net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener.scanDirectory(net.minecraft.server.packs.resources.ResourceManager.Empty.INSTANCE,
                 net.minecraft.core.registries.Registries.elementsDirPath(type.registryKey()), GSON, json);
@@ -203,7 +203,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     }
 
     private static void lambda$scheduleElementParse$4(net.minecraft.world.level.storage.loot.LootDataType<?> type,
-            net.minecraft.server.packs.resources.ResourceManager resources, java.util.Map<ResourceLocation, Object> parsed, ResourceLocation id,
+            net.minecraft.server.packs.resources.ResourceManager resources, java.util.Map<Identifier, Object> parsed, Identifier id,
             com.google.gson.JsonElement json) {
         ((ParseStep) parsed).passed.put(id, json);
     }
@@ -212,8 +212,8 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
      * Called by the layer where 1.21.1 parses the loot tables' JSON ({@code ReloadableServerRegistries}): runs the 1.19.2 step above with 1.21.1's own
      * parser, so what mods' hooks on it do to the JSON reaches the loot table registry. Without such hooks it is 1.21.1's own {@code json.forEach(parse)}.
      */
-    public static void applyTables(java.util.Map<ResourceLocation, com.google.gson.JsonElement> json,
-            java.util.function.BiConsumer<ResourceLocation, com.google.gson.JsonElement> parse, net.minecraft.server.packs.resources.ResourceManager resources) {
+    public static void applyTables(java.util.Map<Identifier, com.google.gson.JsonElement> json,
+            java.util.function.BiConsumer<Identifier, com.google.gson.JsonElement> parse, net.minecraft.server.packs.resources.ResourceManager resources) {
         applyTables(json, parse, resources, com.mojang.serialization.JsonOps.INSTANCE);
     }
 
@@ -222,19 +222,19 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
      * (a library's loot system): the step starts with an empty map, and each table a hook put there under an id the JSON does not have goes to
      * 1.21.1's parser as JSON ({@code ops} encodes holders by id), so it is registered with the others.
      */
-    public static void applyTables(java.util.Map<ResourceLocation, com.google.gson.JsonElement> json,
-            java.util.function.BiConsumer<ResourceLocation, com.google.gson.JsonElement> parse, net.minecraft.server.packs.resources.ResourceManager resources,
+    public static void applyTables(java.util.Map<Identifier, com.google.gson.JsonElement> json,
+            java.util.function.BiConsumer<Identifier, com.google.gson.JsonElement> parse, net.minecraft.server.packs.resources.ResourceManager resources,
             com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> ops) {
         loading = new java.lang.ref.WeakReference<>(resources);
         run(new LegacyLootData(), json, parse, resources, ops);
     }
 
     /** {@link #applyTables} on a given step object (package-private: a test's subclass stands in for a hook at the method's end). */
-    static void run(LegacyLootData step, java.util.Map<ResourceLocation, com.google.gson.JsonElement> json,
-            java.util.function.BiConsumer<ResourceLocation, com.google.gson.JsonElement> parse, net.minecraft.server.packs.resources.ResourceManager resources,
+    static void run(LegacyLootData step, java.util.Map<Identifier, com.google.gson.JsonElement> json,
+            java.util.function.BiConsumer<Identifier, com.google.gson.JsonElement> parse, net.minecraft.server.packs.resources.ResourceManager resources,
             com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> ops) {
         // the tables handed to 1.21.1's parser: a hook that throws part way must not take the tables after it with it
-        java.util.Set<ResourceLocation> passed = new java.util.HashSet<>();
+        java.util.Set<Identifier> passed = new java.util.HashSet<>();
         step.tableParser = (id, table) -> {
             passed.add(id);
             LootRegistryRefs.prune(table);
@@ -288,12 +288,12 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static int reloaded(java.util.List<? extends net.minecraft.core.WritableRegistry<?>> registries) {
         java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, net.minecraft.core.WritableRegistry<?>> byType = new java.util.HashMap<>();
-        java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<ResourceLocation, ?>> collected = new java.util.LinkedHashMap<>();
+        java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<Identifier, ?>> collected = new java.util.LinkedHashMap<>();
         net.minecraft.world.level.storage.loot.LootDataType.values().forEach(type -> {
             for (net.minecraft.core.WritableRegistry<?> r : registries) {
                 if (!r.key().equals(type.registryKey())) continue;
                 byType.put(type, r);
-                java.util.Map<ResourceLocation, Object> values = new java.util.HashMap<>();
+                java.util.Map<Identifier, Object> values = new java.util.HashMap<>();
                 for (var e : r.entrySet()) values.put(e.getKey().location(), e.getValue());
                 collected.put(type, values);
             }
@@ -351,11 +351,11 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     }
 
     public static <T> java.util.Optional<T> getElementOptional(net.minecraft.core.HolderGetter.Provider resolver,
-            net.minecraft.world.level.storage.loot.LootDataType<T> type, ResourceLocation id) {
+            net.minecraft.world.level.storage.loot.LootDataType<T> type, Identifier id) {
         return getElementOptional(resolver, new LegacyLootDataId<T>(type, id));
     }
 
-    public static <T> T getElement(net.minecraft.core.HolderGetter.Provider resolver, net.minecraft.world.level.storage.loot.LootDataType<T> type, ResourceLocation id) {
+    public static <T> T getElement(net.minecraft.core.HolderGetter.Provider resolver, net.minecraft.world.level.storage.loot.LootDataType<T> type, Identifier id) {
         return getElement(resolver, new LegacyLootDataId<T>(type, id));
     }
 
@@ -403,15 +403,15 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     }
 
     /** Parses the loot data of {@code resources} with the registries of {@code lookup} (package-private for tests). */
-    static java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<ResourceLocation, Object>> load(
+    static java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<Identifier, Object>> load(
             net.minecraft.server.packs.resources.ResourceManager resources, net.minecraft.core.HolderLookup.Provider lookup) {
         net.minecraft.resources.RegistryOps<com.google.gson.JsonElement> ops = net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, lookup);
-        java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<ResourceLocation, Object>> out = new java.util.HashMap<>();
+        java.util.Map<net.minecraft.world.level.storage.loot.LootDataType<?>, java.util.Map<Identifier, Object>> out = new java.util.HashMap<>();
         int[] failed = {0};
         net.minecraft.world.level.storage.loot.LootDataType.values().forEach(type -> {
-            java.util.Map<ResourceLocation, com.google.gson.JsonElement> json = new java.util.HashMap<>();
+            java.util.Map<Identifier, com.google.gson.JsonElement> json = new java.util.HashMap<>();
             net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener.scanDirectory(resources, Registries.elementsDirPath(type.registryKey()), GSON, json);
-            java.util.Map<ResourceLocation, Object> values = new java.util.HashMap<>();
+            java.util.Map<Identifier, Object> values = new java.util.HashMap<>();
             json.forEach((id, element) -> {
                 try {
                     type.deserialize(id, ops, element).ifPresent(v -> values.put(id, v));
@@ -426,7 +426,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     }
 
     /** 1.19.2 {@code ItemModifierManager.get(id)}: a loaded item modifier, or null. */
-    public net.minecraft.world.level.storage.loot.functions.LootItemFunction getItemModifier(ResourceLocation id) {
+    public net.minecraft.world.level.storage.loot.functions.LootItemFunction getItemModifier(Identifier id) {
         if (loaded != null) return getElement(net.minecraft.world.level.storage.loot.LootDataType.MODIFIER, id);
         ReloadableServerRegistries.Holder h = holder();
         if (h == null) return null;
@@ -434,7 +434,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     }
 
     /** 1.19.2 {@code PredicateManager.get(id)}: a loaded predicate, or null. */
-    public net.minecraft.world.level.storage.loot.predicates.LootItemCondition getPredicate(ResourceLocation id) {
+    public net.minecraft.world.level.storage.loot.predicates.LootItemCondition getPredicate(Identifier id) {
         if (loaded != null) return getElement(net.minecraft.world.level.storage.loot.LootDataType.PREDICATE, id);
         ReloadableServerRegistries.Holder h = holder();
         if (h == null) return null;
@@ -442,7 +442,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     }
 
     /** {@code getLootTable(id)} (1.19.2: {@code LootTables.get(id)}). */
-    public LootTable getLootTable(ResourceLocation id) {
+    public LootTable getLootTable(Identifier id) {
         if (loaded != null) return getElementOptional(net.minecraft.world.level.storage.loot.LootDataType.TABLE, id).orElse(LootTable.EMPTY);
         ReloadableServerRegistries.Holder h = holder();
         if (h == null) return LootTable.EMPTY;

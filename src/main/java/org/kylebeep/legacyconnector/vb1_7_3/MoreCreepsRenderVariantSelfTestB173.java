@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.joml.Matrix4f;
@@ -14,18 +14,18 @@ import org.joml.Matrix4f;
 /** Actual conditional renderer callbacks exercise the native living immediate-mode sink. */
 public final class MoreCreepsRenderVariantSelfTestB173 {
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("LegacyConnector/B173CreepsRenderVariantTest");
-    private static final ResourceLocation TERRAIN=ResourceLocation.fromNamespaceAndPath("legacyconnector","b173/sheets/terrain");
-    private static final ResourceLocation FIRE=ResourceLocation.withDefaultNamespace("textures/block/fire_0.png");
+    private static final Identifier TERRAIN=Identifier.fromNamespaceAndPath("legacyconnector","b173/sheets/terrain");
+    private static final Identifier FIRE=Identifier.withDefaultNamespace("textures/block/fire_0.png");
     private MoreCreepsRenderVariantSelfTestB173(){}
     public static void register(IEventBus bus){if(Flags.ENTITY_SELF_TEST.on())bus.addListener((ServerStartedEvent event)->{try{run(event.getServer().overworld());}catch(RuntimeException|LinkageError error){LOG.error("B1.7.3 CREEPS RENDER VARIANT TEST failed",error);}});}
     private static void require(boolean value,String detail){if(!value)throw new IllegalStateException(detail);}
     private static void put(Object object,String name,Object value)throws ReflectiveOperationException {for(Class<?> type=object.getClass();type!=null;type=type.getSuperclass())try{Field field=type.getDeclaredField(name);field.setAccessible(true);field.set(object,value);return;}catch(NoSuchFieldException ignored){}throw new NoSuchFieldException(name);}
-    private record Quad(List<RendererContextB173.Vertex> vertices,ResourceLocation texture){}
+    private record Quad(List<RendererContextB173.Vertex> vertices,Identifier texture){}
     private static final class Capture implements RendererContextB173.Extras {
         final List<Quad> quads=new ArrayList<>();int modelDraws;LivingEntity eye;
         @Override public LivingEntity camera(){return eye;}
-        @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,ResourceLocation texture,RendererContextB173.Style style){quads.add(new Quad(List.copyOf(vertices),texture));}
-        void model(ModelGeometryB173.Draw draw,ResourceLocation texture){modelDraws++;}
+        @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,Identifier texture,RendererContextB173.Style style){quads.add(new Quad(List.copyOf(vertices),texture));}
+        void model(ModelGeometryB173.Draw draw,Identifier texture){modelDraws++;}
     }
     private static Capture living(LegacyB173Animal host){var capture=new Capture();AnimalRenderingB173.draw(host,.5F,capture::model,capture);return capture;}
     private static void run(net.minecraft.server.level.ServerLevel level){

@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Filters of a mod's own loot functions that name an entry its registry does not have (one an add-on that is not installed would register). The mod's 1.20.1
@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  * parsed. Rows are added by the {@code compat} package ({@link #add}).
  */
 public final class LootRegistryRefs {
-    private record Ref(String filter, String field, ResourceLocation registry) {}
+    private record Ref(String filter, String field, Identifier registry) {}
 
     private static final Map<String, Ref> REFS = new ConcurrentHashMap<>();
 
@@ -23,7 +23,7 @@ public final class LootRegistryRefs {
 
     /** Loot function {@code function}: its object {@code filter} names in {@code field} an entry of {@code registry}. */
     public static void add(String function, String filter, String field, String registry) {
-        REFS.put(function, new Ref(filter, field, ResourceLocation.parse(registry)));
+        REFS.put(function, new Ref(filter, field, Identifier.parse(registry)));
     }
 
     /** Takes the filters that name an absent entry out of {@code json} (a loot table, or any part of one). */
@@ -40,10 +40,10 @@ public final class LootRegistryRefs {
         }
     }
 
-    private static boolean absent(JsonElement name, ResourceLocation registry) {
+    private static boolean absent(JsonElement name, Identifier registry) {
         if (name == null || !name.isJsonPrimitive()) return false;
         Registry<?> entries = BuiltInRegistries.REGISTRY.get(registry); // null without the mod: its functions are unknown then too
-        ResourceLocation id = ResourceLocation.tryParse(name.getAsString());
+        Identifier id = Identifier.tryParse(name.getAsString());
         return entries != null && id != null && !entries.containsKey(id);
     }
 }

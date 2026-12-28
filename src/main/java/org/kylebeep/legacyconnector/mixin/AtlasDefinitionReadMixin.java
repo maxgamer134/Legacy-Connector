@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.spongepowered.asm.mixin.Mixin;
 
@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.Mixin;
  */
 @Mixin(SpriteSourceList.class)
 public abstract class AtlasDefinitionReadMixin {
-    @WrapMethod(method = "load(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/texture/atlas/SpriteSourceList;")
-    private static SpriteSourceList legacyconnector$atlasLoaderRead(ResourceManager manager, ResourceLocation id, Operation<SpriteSourceList> original) {
+    @WrapMethod(method = "load(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/texture/atlas/SpriteSourceList;")
+    private static SpriteSourceList legacyconnector$atlasLoaderRead(ResourceManager manager, Identifier id, Operation<SpriteSourceList> original) {
         Boolean previous = org.kylebeep.legacyconnector.core.pack.GeneratedPack.atlasLoaderReadStart();
         try {
             return original.call(manager, id);

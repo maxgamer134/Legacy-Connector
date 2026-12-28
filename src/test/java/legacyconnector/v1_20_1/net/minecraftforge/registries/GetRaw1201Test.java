@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import legacyconnector.v1_20_1.ForgeApi1201;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
@@ -31,8 +31,8 @@ class GetRaw1201Test {
     void getRawAnswersTheEntryOrNull() {
         @SuppressWarnings("unchecked")
         ForgeRegistry<Object> items = (ForgeRegistry<Object>) (Object) ForgeApi1201.wrap(BuiltInRegistries.ITEM);
-        assertSame(items.getValue(ResourceLocation.withDefaultNamespace("stick")), items.getRaw(ResourceLocation.withDefaultNamespace("stick")));
-        assertNull(items.getRaw(ResourceLocation.fromNamespaceAndPath("nomod", "nothing")), "no default (air) for an unknown id");
+        assertSame(items.getValue(Identifier.withDefaultNamespace("stick")), items.getRaw(Identifier.withDefaultNamespace("stick")));
+        assertNull(items.getRaw(Identifier.fromNamespaceAndPath("nomod", "nothing")), "no default (air) for an unknown id");
         assertSame(items.getValue(BuiltInRegistries.ITEM.getId(Items.STICK)), items.getRaw(BuiltInRegistries.ITEM.getId(Items.STICK)));
         assertNull(items.getRaw(null));
     }

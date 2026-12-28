@@ -12,11 +12,11 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -109,7 +109,7 @@ public final class ClientHooks1182 {
     public static TextureAtlasSprite[] getFluidSprites(BlockAndTintGetter level, BlockPos pos, FluidState fluid) {
         IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(fluid);
         TextureAtlas atlas = Minecraft.getInstance().getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS);
-        ResourceLocation overlay = ext.getOverlayTexture(fluid, level, pos);
+        Identifier overlay = ext.getOverlayTexture(fluid, level, pos);
         return new TextureAtlasSprite[] {
                 atlas.getSprite(ext.getStillTexture(fluid, level, pos)),
                 atlas.getSprite(ext.getFlowingTexture(fluid, level, pos)),
@@ -118,7 +118,7 @@ public final class ClientHooks1182 {
     }
 
     /** Forge 37 to 40's {@code ForgeModelBakery.getSpecialModels()}, an instance method: the models mods asked for with {@code addSpecialModel}. */
-    public static java.util.Set<net.minecraft.resources.ResourceLocation> specialModels(legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery bakery) {
+    public static java.util.Set<net.minecraft.resources.Identifier> specialModels(legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery bakery) {
         return legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery.specialModels();
     }
 

@@ -137,16 +137,16 @@ public final class ForgeApiTail1201 {
 
     // ---- interaction events
 
-    private static legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result fromTri(net.neoforged.neoforge.common.util.TriState s) {
-        return s == net.neoforged.neoforge.common.util.TriState.TRUE ? legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW
-                : s == net.neoforged.neoforge.common.util.TriState.FALSE ? legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DENY
+    private static legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result fromTri(net.minecraft.util.TriState s) {
+        return s == net.minecraft.util.TriState.TRUE ? legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW
+                : s == net.minecraft.util.TriState.FALSE ? legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DENY
                 : legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DEFAULT;
     }
 
-    private static net.neoforged.neoforge.common.util.TriState toTri(legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result r) {
-        return r == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW ? net.neoforged.neoforge.common.util.TriState.TRUE
-                : r == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DENY ? net.neoforged.neoforge.common.util.TriState.FALSE
-                : net.neoforged.neoforge.common.util.TriState.DEFAULT;
+    private static net.minecraft.util.TriState toTri(legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result r) {
+        return r == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW ? net.minecraft.util.TriState.TRUE
+                : r == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DENY ? net.minecraft.util.TriState.FALSE
+                : net.minecraft.util.TriState.DEFAULT;
     }
 
     public static legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result leftClickGetUseBlock(
@@ -368,7 +368,7 @@ public final class ForgeApiTail1201 {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static net.neoforged.neoforge.registries.DeferredHolder holderCreateWithNamespace(net.minecraft.resources.ResourceLocation name,
+    public static net.neoforged.neoforge.registries.DeferredHolder holderCreateWithNamespace(net.minecraft.resources.Identifier name,
             net.minecraft.resources.ResourceKey registry, String modid) {
         return net.neoforged.neoforge.registries.DeferredHolder.create(registrationKey(registry), name);
     }
@@ -390,28 +390,28 @@ public final class ForgeApiTail1201 {
      * legacy enchantments ({@link #registrationKey}).
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static net.neoforged.neoforge.registries.DeferredHolder holderCreateWithRegistryName(net.minecraft.resources.ResourceLocation name,
-            net.minecraft.resources.ResourceLocation registryName, String modid) {
+    public static net.neoforged.neoforge.registries.DeferredHolder holderCreateWithRegistryName(net.minecraft.resources.Identifier name,
+            net.minecraft.resources.Identifier registryName, String modid) {
         return net.neoforged.neoforge.registries.DeferredHolder.create((net.minecraft.resources.ResourceKey) net.minecraft.resources.ResourceKey.createRegistryKey(
                 hostRegistryName(registryName)), name);
     }
 
-    static net.minecraft.resources.ResourceLocation hostRegistryName(net.minecraft.resources.ResourceLocation registryName) {
+    static net.minecraft.resources.Identifier hostRegistryName(net.minecraft.resources.Identifier registryName) {
         // enchantments: the layer's registry of legacy enchantments, as for a holder made by key (registrationKey); Registrate makes its holders by name
         if (registryName.equals(net.minecraft.core.registries.Registries.ENCHANTMENT.location()))
             return org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.KEY.location();
         if (registryName.getNamespace().equals("forge")) {
-            net.minecraft.resources.ResourceLocation neo = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neoforge", registryName.getPath());
+            net.minecraft.resources.Identifier neo = net.minecraft.resources.Identifier.fromNamespaceAndPath("neoforge", registryName.getPath());
             if (neoForgeRegistryNames().contains(neo)) return neo;
         }
         return registryName;
     }
 
-    private static volatile java.util.Set<net.minecraft.resources.ResourceLocation> neoForgeRegistryNames;
+    private static volatile java.util.Set<net.minecraft.resources.Identifier> neoForgeRegistryNames;
 
     /** The names in {@code NeoForgeRegistries.Keys} (static: a holder is made while mods are constructed, before NeoForge adds its registries). */
-    private static java.util.Set<net.minecraft.resources.ResourceLocation> neoForgeRegistryNames() {
-        java.util.Set<net.minecraft.resources.ResourceLocation> names = neoForgeRegistryNames;
+    private static java.util.Set<net.minecraft.resources.Identifier> neoForgeRegistryNames() {
+        java.util.Set<net.minecraft.resources.Identifier> names = neoForgeRegistryNames;
         if (names != null) return names;
         names = new java.util.HashSet<>();
         for (java.lang.reflect.Field f : net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.class.getFields()) {
@@ -437,7 +437,7 @@ public final class ForgeApiTail1201 {
     // ---- spawning, bone meal, buckets, brewing
 
     public static net.minecraft.world.entity.SpawnGroupData onFinalizeSpawn(net.minecraft.world.entity.Mob mob, net.minecraft.world.level.ServerLevelAccessor level,
-            net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data,
+            net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.EntitySpawnReason type, net.minecraft.world.entity.SpawnGroupData data,
             net.minecraft.nbt.CompoundTag tag) {
         return net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(mob, level, difficulty, type, data);
     }
@@ -446,7 +446,7 @@ public final class ForgeApiTail1201 {
     public static net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent onFinalizeSpawnSpawner(net.minecraft.world.entity.Mob mob,
             net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.SpawnGroupData data,
             net.minecraft.nbt.CompoundTag tag, net.minecraft.world.level.BaseSpawner spawner) {
-        return net.neoforged.neoforge.event.EventHooks.finalizeMobSpawnSpawner(mob, level, difficulty, net.minecraft.world.entity.MobSpawnType.SPAWNER, data,
+        return net.neoforged.neoforge.event.EventHooks.finalizeMobSpawnSpawner(mob, level, difficulty, net.minecraft.world.entity.EntitySpawnReason.SPAWNER, data,
                 (net.neoforged.neoforge.common.extensions.IOwnedSpawner) (Object) spawner, false);
     }
 
@@ -550,8 +550,8 @@ public final class ForgeApiTail1201 {
      * {@code Stats.makeCustomStat(name, formatter)}: 1.20.1 parsed the name as a resource location (a mod passed {@code "modid:stat"}); 1.21.1 puts it behind the
      * {@code minecraft} namespace, which rejects the colon.
      */
-    public static net.minecraft.resources.ResourceLocation makeCustomStat(String name, net.minecraft.stats.StatFormatter formatter) {
-        net.minecraft.resources.ResourceLocation id = org.kylebeep.legacyconnector.v1_20_1.migrate.CustomStats1201.canonical(net.minecraft.resources.ResourceLocation.parse(name));
+    public static net.minecraft.resources.Identifier makeCustomStat(String name, net.minecraft.stats.StatFormatter formatter) {
+        net.minecraft.resources.Identifier id = org.kylebeep.legacyconnector.v1_20_1.migrate.CustomStats1201.canonical(net.minecraft.resources.Identifier.parse(name));
         // legacy mods make their stats in common setup, after 1.21.1 froze the stat registry: registered ahead from the loader's list (CustomStats1201)
         org.kylebeep.legacyconnector.v1_20_1.migrate.CustomStats1201.register(net.minecraft.core.registries.BuiltInRegistries.CUSTOM_STAT, id, id,
                 () -> net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.CUSTOM_STAT, id, id));
@@ -560,8 +560,8 @@ public final class ForgeApiTail1201 {
     }
 
     /** {@code BuiltInLootTables.all()}: a set of locations in 1.20.1, of resource keys in 1.21.1 (the same erased type, so a mod's lambda failed with a ClassCastException). */
-    public static java.util.Set<net.minecraft.resources.ResourceLocation> builtInLootTableIds() {
-        java.util.Set<net.minecraft.resources.ResourceLocation> out = new java.util.LinkedHashSet<>();
+    public static java.util.Set<net.minecraft.resources.Identifier> builtInLootTableIds() {
+        java.util.Set<net.minecraft.resources.Identifier> out = new java.util.LinkedHashSet<>();
         for (var key : net.minecraft.world.level.storage.loot.BuiltInLootTables.all()) out.add(key.location());
         return out;
     }
@@ -693,7 +693,7 @@ public final class ForgeApiTail1201 {
      * {@code ForgeHooks.loadLootTable(gson, name, data, custom)}: a loot table read from JSON a mod loads itself (loot injections, its own data folders), with
      * its id set as Forge did. The mod's Gson is not used: the 1.21.1 table is read by its codec, over the running game's registries.
      */
-    public static net.minecraft.world.level.storage.loot.LootTable loadLootTable(com.google.gson.Gson gson, net.minecraft.resources.ResourceLocation name,
+    public static net.minecraft.world.level.storage.loot.LootTable loadLootTable(com.google.gson.Gson gson, net.minecraft.resources.Identifier name,
             com.google.gson.JsonElement data, boolean custom) {
         net.minecraft.world.level.storage.loot.LootTable table = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootDeserializers.createLootTableSerializer()
                 .create().fromJson(data, net.minecraft.world.level.storage.loot.LootTable.class);

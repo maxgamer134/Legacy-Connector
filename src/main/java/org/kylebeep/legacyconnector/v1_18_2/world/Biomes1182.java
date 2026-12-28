@@ -13,7 +13,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.biome.Biome;
@@ -34,7 +34,7 @@ import org.slf4j.Logger;
  */
 public final class Biomes1182 {
     private static final Logger LOG = LogUtils.getLogger();
-    private static final ResourceLocation TYPE = ResourceLocation.fromNamespaceAndPath("legacyconnector", "biome_loading_1182");
+    private static final Identifier TYPE = Identifier.fromNamespaceAndPath("legacyconnector", "biome_loading_1182");
     private static final Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private Biomes1182() {}
@@ -71,7 +71,7 @@ public final class Biomes1182 {
      * naming the biome, its step and its place. Its data features are own copies already ({@code WorldgenData1192.ownFeatures1165}, which says why:
      * 1.16 decorated each biome in its own order, and shared features in another order than a game biome's are a feature order cycle).
      */
-    static int ownLoadedFeatures1165(ResourceLocation biome, net.neoforged.neoforge.common.world.BiomeGenerationSettingsBuilder generation) {
+    static int ownLoadedFeatures1165(Identifier biome, net.neoforged.neoforge.common.world.BiomeGenerationSettingsBuilder generation) {
         int copied = 0;
         for (GenerationStep.Decoration step : GenerationStep.Decoration.values()) {
             List<Holder<PlacedFeature>> features = generation.getFeatures(step);
@@ -122,7 +122,7 @@ public final class Biomes1182 {
      * direct features after {@link #internDirectFeatures}) is a cycle for 1.21.1's feature index, which orders features by value: every chunk's
      * decoration then fails ("Feature order cycle found"). The later repeat goes; the first keeps its place.
      */
-    static int dropRepeatedFeatures(ResourceLocation biome, net.neoforged.neoforge.common.world.BiomeGenerationSettingsBuilder generation) {
+    static int dropRepeatedFeatures(Identifier biome, net.neoforged.neoforge.common.world.BiomeGenerationSettingsBuilder generation) {
         int dropped = 0;
         for (GenerationStep.Decoration step : GenerationStep.Decoration.values()) {
             List<Holder<PlacedFeature>> features = generation.getFeatures(step);
@@ -255,7 +255,7 @@ public final class Biomes1182 {
         int sky = net.minecraft.util.Mth.hsvToRgb(0.62222224F - warmth * 0.05F, 0.5F + warmth * 0.1F, 1.0F);
         net.minecraft.world.level.biome.BiomeSpecialEffects.Builder effects = new net.minecraft.world.level.biome.BiomeSpecialEffects.Builder()
                 .waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(sky)
-                .ambientMoodSound(net.minecraft.world.level.biome.AmbientMoodSettings.LEGACY_CAVE_SETTINGS).backgroundMusic(music);
+                .ambientMoodSound(net.minecraft.world.attribute.AmbientMoodSettings.LEGACY_CAVE_SETTINGS).backgroundMusic(music);
         Biome.BiomeBuilder builder = new Biome.BiomeBuilder().hasPrecipitation(precipitation != Biome.Precipitation.NONE).temperature(temperature)
                 .downfall(downfall).specialEffects(effects.build()).mobSpawnSettings(spawns.build()).generationSettings(generation.build());
         return biomeCategory(builder, category).build();

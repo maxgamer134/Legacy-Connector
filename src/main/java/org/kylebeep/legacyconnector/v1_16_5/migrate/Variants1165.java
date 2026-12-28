@@ -4,13 +4,13 @@ import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.Cat;
-import net.minecraft.world.entity.animal.CatVariant;
-import net.minecraft.world.entity.animal.Parrot;
-import net.minecraft.world.entity.animal.Rabbit;
-import net.minecraft.world.entity.animal.TropicalFish;
-import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.feline.CatVariant;
+import net.minecraft.world.entity.animal.parrot.Parrot;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
+import net.minecraft.world.entity.animal.fish.TropicalFish;
+import net.minecraft.world.entity.animal.equine.Llama;
 
 /**
  * Forward stage A1, round 10 (entity-ai): the 1.16 mob variants were plain numbers ({@code Cat.getCatType}, {@code Rabbit.getRabbitType},
@@ -44,7 +44,7 @@ public final class Variants1165 {
     }
 
     /** {@code cat.getResourceLocation()}: the texture of the cat's variant. */
-    public static ResourceLocation catTexture(Cat cat) {
+    public static Identifier catTexture(Cat cat) {
         return cat.getTextureId();
     }
 
@@ -115,9 +115,9 @@ public final class Variants1165 {
     }
 
     /** {@code fish.getPatternTextureLocation()}: the pattern layer texture of the fish's base and pattern. */
-    public static ResourceLocation fishPatternTexture(TropicalFish fish) {
+    public static Identifier fishPatternTexture(TropicalFish fish) {
         int variant = fishVariant(fish);
-        return ResourceLocation.withDefaultNamespace("textures/entity/fish/tropical_" + (baseVariant(variant) == 0 ? "a" : "b") + "_pattern_"
+        return Identifier.withDefaultNamespace("textures/entity/fish/tropical_" + (baseVariant(variant) == 0 ? "a" : "b") + "_pattern_"
                 + (patternVariant(variant) + 1) + ".png");
     }
 
@@ -143,8 +143,8 @@ public final class Variants1165 {
      * {@code Motive.NAME} (1.16's painting types): the vanilla variant of that name. 1.21.1 keeps variants in a data registry with no value before a
      * world loads; the variant is a record, so this one equals the registered vanilla variant of the same size and asset.
      */
-    public static net.minecraft.world.entity.decoration.PaintingVariant motive(String name) {
+    public static net.minecraft.world.entity.decoration.painting.PaintingVariant motive(String name) {
         int[] size = MOTIVE_SIZES.getOrDefault(name, new int[] {1, 1});
-        return new net.minecraft.world.entity.decoration.PaintingVariant(size[0], size[1], ResourceLocation.withDefaultNamespace(name.toLowerCase(java.util.Locale.ROOT)));
+        return new net.minecraft.world.entity.decoration.painting.PaintingVariant(size[0], size[1], Identifier.withDefaultNamespace(name.toLowerCase(java.util.Locale.ROOT)));
     }
 }

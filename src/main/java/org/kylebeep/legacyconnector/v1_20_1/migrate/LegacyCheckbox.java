@@ -3,12 +3,12 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
@@ -17,10 +17,10 @@ import net.minecraft.util.Mth;
  * vanilla checkbox sprites, an optional label to its right, {@code onPress} toggles {@code selected}.
  */
 public class LegacyCheckbox extends AbstractButton {
-    private static final ResourceLocation SELECTED_HIGHLIGHTED = ResourceLocation.withDefaultNamespace("widget/checkbox_selected_highlighted");
-    private static final ResourceLocation SELECTED = ResourceLocation.withDefaultNamespace("widget/checkbox_selected");
-    private static final ResourceLocation HIGHLIGHTED = ResourceLocation.withDefaultNamespace("widget/checkbox_highlighted");
-    private static final ResourceLocation PLAIN = ResourceLocation.withDefaultNamespace("widget/checkbox");
+    private static final Identifier SELECTED_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/checkbox_selected_highlighted");
+    private static final Identifier SELECTED = Identifier.withDefaultNamespace("widget/checkbox_selected");
+    private static final Identifier HIGHLIGHTED = Identifier.withDefaultNamespace("widget/checkbox_highlighted");
+    private static final Identifier PLAIN = Identifier.withDefaultNamespace("widget/checkbox");
 
     private boolean selected;
     private final boolean showLabel;
@@ -63,13 +63,13 @@ public class LegacyCheckbox extends AbstractButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         RenderSystem.enableDepthTest();
         Font font = mc.font;
         graphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
         RenderSystem.enableBlend();
-        ResourceLocation sprite = this.selected ? (this.isFocused() ? SELECTED_HIGHLIGHTED : SELECTED) : (this.isFocused() ? HIGHLIGHTED : PLAIN);
+        Identifier sprite = this.selected ? (this.isFocused() ? SELECTED_HIGHLIGHTED : SELECTED) : (this.isFocused() ? HIGHLIGHTED : PLAIN);
         graphics.blitSprite(sprite, this.getX(), this.getY(), 20, 20);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.showLabel) {

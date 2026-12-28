@@ -8,7 +8,7 @@ import com.google.gson.JsonArray;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.Models1144;
 import org.kylebeep.legacyconnector.v1_16_5.client.OutlineTexturing1165;
@@ -48,12 +48,12 @@ class MissingMembers1152Test {
     @Test
     void aTagHoldsWhatItsEntriesAdd() {
         List<Entry> entries = List.of(new Entry("b"), new Entry("a"), new Entry("b"));
-        LegacyTag1152<String> tag = new LegacyTag1152<>(ResourceLocation.parse("mod:tag"), entries, true);
+        LegacyTag1152<String> tag = new LegacyTag1152<>(Identifier.parse("mod:tag"), entries, true);
         assertEquals(List.of("b", "a"), tag.getValues());
         assertTrue(tag.contains("a"));
         assertFalse(tag.contains("c"));
         assertEquals(entries, tag.getSource());
-        assertEquals(List.of(), new LegacyTag1152<String>(ResourceLocation.parse("mod:tag")).getValues());
+        assertEquals(List.of(), new LegacyTag1152<String>(Identifier.parse("mod:tag")).getValues());
     }
 
     /** {@code setupOutline}: the colour is the vertex's (GL_REPLACE of GL_PREVIOUS); {@code teardownOutline}: the texture times the vertex colour. */
@@ -76,7 +76,7 @@ class MissingMembers1152Test {
     /** 1.14's {@code Tag.TagEntry.canBuild}: false while the lookup has no such tag; the tag once found is kept. */
     @Test
     void aTagReferenceKeepsTheTagItFound() {
-        var entry = new org.kylebeep.legacyconnector.v1_18_2.migrate.TagEntries1182.TagRefEntry(ResourceLocation.parse("mod:tag"));
+        var entry = new org.kylebeep.legacyconnector.v1_18_2.migrate.TagEntries1182.TagRefEntry(Identifier.parse("mod:tag"));
         List<Object> asked = new java.util.ArrayList<>();
         assertFalse(entry.canBuild(id -> {
             asked.add(id);
@@ -86,7 +86,7 @@ class MissingMembers1152Test {
         assertTrue(entry.canBuild(id -> {
             throw new AssertionError("asked again");
         }));
-        assertEquals(List.of(ResourceLocation.parse("mod:tag")), asked);
+        assertEquals(List.of(Identifier.parse("mod:tag")), asked);
     }
 
     private abstract static class Base extends LegacyDimension1152 {
@@ -158,14 +158,14 @@ class MissingMembers1152Test {
     /** {@code Tag.getSource()} of a tag read from files: a TagEntry for each tag named there, a ValuesEntry of one value for each item; else one of all values. */
     @Test
     void aLoadedTagsSourceIsItsEntries() {
-        var key = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.parse("mod:ores"));
+        var key = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("mod:ores"));
         var tag = org.kylebeep.legacyconnector.v1_17_1.migrate.NamedTag1171.of(key);
         java.util.function.Function<net.minecraft.tags.TagEntry, net.minecraft.tags.TagLoader.EntryWithSource> of = e -> new net.minecraft.tags.TagLoader.EntryWithSource(e, "pack");
         TagSources1152.loaded("tags/item", java.util.Map.of(key.location(), List.of(
-                of.apply(net.minecraft.tags.TagEntry.tag(ResourceLocation.parse("mod:ores/tin"))),
-                of.apply(net.minecraft.tags.TagEntry.element(ResourceLocation.parse("minecraft:diamond_ore"))),
-                of.apply(net.minecraft.tags.TagEntry.element(ResourceLocation.parse("minecraft:diamond_ore"))),
-                of.apply(net.minecraft.tags.TagEntry.optionalElement(ResourceLocation.parse("absent:ore"))))));
+                of.apply(net.minecraft.tags.TagEntry.tag(Identifier.parse("mod:ores/tin"))),
+                of.apply(net.minecraft.tags.TagEntry.element(Identifier.parse("minecraft:diamond_ore"))),
+                of.apply(net.minecraft.tags.TagEntry.element(Identifier.parse("minecraft:diamond_ore"))),
+                of.apply(net.minecraft.tags.TagEntry.optionalElement(Identifier.parse("absent:ore"))))));
         List<net.minecraft.tags.TagEntry> source = TagSources1152.read(key, tag);
         assertEquals(2, source.size(), source.toString());
         assertEquals("mod:ores/tin", ((org.kylebeep.legacyconnector.v1_18_2.migrate.TagEntries1182.TagRefEntry) source.get(0)).id.toString());

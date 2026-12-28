@@ -11,7 +11,7 @@ import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -75,8 +75,8 @@ class RecipeCompatTest {
     @Test
     void legacyRecipeFilteringPreservesHolderAndId() {
         var manager = new RecipeManager(RegistryAccess.EMPTY);
-        var first = new RecipeHolder<>(ResourceLocation.parse("test:first"), recipe());
-        var second = new RecipeHolder<>(ResourceLocation.parse("test:second"), recipe());
+        var first = new RecipeHolder<>(Identifier.parse("test:first"), recipe());
+        var second = new RecipeHolder<>(Identifier.parse("test:second"), recipe());
         manager.replaceRecipes(List.of(first, second));
 
         assertEquals(List.of(first.value(), second.value()), RecipeCompat.getAllRecipesFor(manager, RecipeType.CRAFTING));
@@ -133,9 +133,9 @@ class RecipeCompatTest {
         com.google.gson.JsonObject modern = com.google.gson.JsonParser.parseString(
                 "{\"type\":\"othermod:mixing\",\"results\":[{\"id\":\"othermod:honey\",\"amount\":1000}],"
                         + "\"legacyconnector:original\":{\"results\":[{\"fluid\":\"othermod:honey\",\"amount\":1000}]}}").getAsJsonObject();
-        Map<ResourceLocation, com.google.gson.JsonElement> files = new java.util.HashMap<>();
-        files.put(ResourceLocation.fromNamespaceAndPath("examplemod", "honey"), hosted);
-        files.put(ResourceLocation.fromNamespaceAndPath("othermod", "honey"), modern);
+        Map<Identifier, com.google.gson.JsonElement> files = new java.util.HashMap<>();
+        files.put(Identifier.fromNamespaceAndPath("examplemod", "honey"), hosted);
+        files.put(Identifier.fromNamespaceAndPath("othermod", "honey"), modern);
         RecipeCompat.useHostedOriginals(files, type -> type.startsWith("examplemod:"));
 
         assertEquals("examplemod:mixing", hosted.get("type").getAsString());
@@ -156,12 +156,12 @@ class RecipeCompatTest {
     void aRecipeManagerContextReadBeforeTheReloadSeesItsTags() {
         var manager = new RecipeManager(RegistryAccess.EMPTY);
         var early = RecipeCompat.recipeManagerContext(manager);
-        var dirt = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.withDefaultNamespace("dirt"));
+        var dirt = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.withDefaultNamespace("dirt"));
         net.minecraft.core.Holder<Item> holder = net.minecraft.core.registries.BuiltInRegistries.ITEM.wrapAsHolder(Items.DIRT);
         var loaded = new net.neoforged.neoforge.common.conditions.ICondition.IContext() {
             @Override
             @SuppressWarnings("unchecked")
-            public <T> Map<ResourceLocation, java.util.Collection<net.minecraft.core.Holder<T>>> getAllTags(
+            public <T> Map<Identifier, java.util.Collection<net.minecraft.core.Holder<T>>> getAllTags(
                     net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registry) {
                 return registry.equals(net.minecraft.core.registries.Registries.ITEM)
                         ? Map.of(dirt.location(), List.of((net.minecraft.core.Holder<T>) (Object) holder)) : Map.of();
@@ -176,7 +176,7 @@ class RecipeCompatTest {
     /** A serializer whose library calls a method it does not have (a 1.20.1 mod beside a newer build of its library): its recipe fails, the data load goes on. */
     @Test
     void aSerializerWithALinkageErrorFailsOnlyItsRecipe() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", "tank");
+        Identifier id = Identifier.fromNamespaceAndPath("test", "tank");
         var broken = RecipeCompat.parsingRecipeFile(id, () -> {
             throw new AbstractMethodError("createInstance");
         });
@@ -197,9 +197,9 @@ class RecipeCompatTest {
             net.minecraft.core.NonNullList.create().set(0, "step");
             return com.mojang.serialization.DataResult.success(1);
         };
-        var skipped = RecipeCompat.parsingRecipeFile(ResourceLocation.fromNamespaceAndPath("oldtrains", "track"), reader);
+        var skipped = RecipeCompat.parsingRecipeFile(Identifier.fromNamespaceAndPath("oldtrains", "track"), reader);
         assertTrue(skipped.error().orElseThrow().message().contains("IndexOutOfBounds"));
         org.junit.jupiter.api.Assertions.assertThrows(IndexOutOfBoundsException.class,
-                () -> RecipeCompat.parsingRecipeFile(ResourceLocation.fromNamespaceAndPath("newtrains", "track"), reader), "another mod's recipe keeps the game's handling");
+                () -> RecipeCompat.parsingRecipeFile(Identifier.fromNamespaceAndPath("newtrains", "track"), reader), "another mod's recipe keeps the game's handling");
     }
 }

@@ -19,14 +19,14 @@ import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilit
 import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
 import legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -38,7 +38,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.CuriosCapability;
@@ -61,7 +61,7 @@ import top.theillusivec4.curios.api.type.util.ICuriosHelper;
 /**
  * Curios 5.x (Minecraft 1.20.1) against the installed Curios 9.x (1.21.1), called from the rewritten code of a translated Forge 1.20.1 mod
  * (rows of {@code forward/1.20.1/lib-*.tsv}). The API kept its shape; what changed is {@code LazyOptional} to {@code Optional}, capabilities to
- * the NeoForge keys, attribute modifier UUIDs to {@code ResourceLocation} ids and attribute keys to {@code Holder}s.
+ * the NeoForge keys, attribute modifier UUIDs to {@code Identifier} ids and attribute keys to {@code Holder}s.
  */
 public final class CuriosCompat {
     private CuriosCompat() {
@@ -141,12 +141,12 @@ public final class CuriosCompat {
     }
 
     /** A modifier id as the UUID the legacy code expects (and gets back from {@link #id}). */
-    public static UUID uuid(ResourceLocation id) {
+    public static UUID uuid(Identifier id) {
         return AccessoryModifiers.uuid(id);
     }
 
     /** The modifier id for a legacy UUID: the one {@code new AttributeModifier(uuid, ...)} gets, so a modifier added as an object is found again by its UUID. */
-    public static ResourceLocation id(UUID uuid) {
+    public static Identifier id(UUID uuid) {
         return HolderCompat.modifierId(uuid);
     }
 
@@ -361,7 +361,7 @@ public final class CuriosCompat {
     }
 
     /** Curios 5 let a mod leave the UUID out and made one up when it read the stack. */
-    private static ResourceLocation idOrNew(UUID uuid) {
+    private static Identifier idOrNew(UUID uuid) {
         return id(uuid == null ? UUID.randomUUID() : uuid);
     }
 

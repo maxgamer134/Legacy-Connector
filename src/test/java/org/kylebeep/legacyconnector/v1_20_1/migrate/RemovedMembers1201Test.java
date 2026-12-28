@@ -82,7 +82,7 @@ class RemovedMembers1201Test {
     void aFormerJsonCriterionAndALateRegisteredDistanceTrigger() {
         var json = com.google.gson.JsonParser.parseString("{\"trigger\":\"minecraft:impossible\"}").getAsJsonObject();
         assertSame(net.minecraft.advancements.CriteriaTriggers.IMPOSSIBLE, RemovedMembers1201.criterionFromJson(json, null).trigger());
-        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("test", "fall");
+        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("test", "fall");
         var trigger = RemovedMembers1201.newDistanceTrigger(id);
         assertEquals(id, Round19Compat.TRIGGER_IDS.remove(trigger));
         assertTrue(RemovedMembers1201.distanceCondition(id, null, null, null).distance().isEmpty());

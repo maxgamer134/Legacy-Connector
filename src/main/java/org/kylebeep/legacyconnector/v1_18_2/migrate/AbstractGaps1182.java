@@ -55,6 +55,6 @@ public final class AbstractGaps1182 {
 
     /** The sender of a system message (1.16 to 1.18 gave {@code sendMessage} one). */
     public static java.util.UUID nobody(net.minecraft.network.chat.Component message) {
-        return net.minecraft.Util.NIL_UUID;
+        return net.minecraft.util.Util.NIL_UUID;
     }
 }

@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -100,7 +100,7 @@ public final class HudParts {
     }
 
     /** Forge's HUD text from 1.8 to 1.18.2: left lines from the top left, right lines right-aligned, each on a translucent background. */
-    public static void drawText(GuiGraphics g, Font font, List<String> left, List<String> right) {
+    public static void drawText(GuiGraphicsExtractor g, Font font, List<String> left, List<String> right) {
         int top = 2;
         for (String msg : left) {
             if (msg == null) continue;
@@ -121,7 +121,7 @@ public final class HudParts {
     }
 
     /** 1.7.10's: white with a shadow, ten pixels a line, a null line leaves its place empty. */
-    public static void drawText1710(GuiGraphics g, Font font, List<String> left, List<String> right) {
+    public static void drawText1710(GuiGraphicsExtractor g, Font font, List<String> left, List<String> right) {
         for (int i = 0; i < left.size(); i++) {
             if (left.get(i) != null) g.drawString(font, left.get(i), 2, 2 + i * 10, 0xFFFFFF);
         }

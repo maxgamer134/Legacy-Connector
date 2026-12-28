@@ -15,7 +15,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
@@ -51,15 +51,15 @@ class RollTimeEnchantRandomly1201Test {
 
     private static Enchantment enchantment(String name) {
         return Enchantment.enchantment(Enchantment.definition(HolderSet.direct(), 1, 1, Enchantment.constantCost(1), Enchantment.constantCost(1), 1))
-                .build(ResourceLocation.fromNamespaceAndPath("test", name));
+                .build(Identifier.fromNamespaceAndPath("test", name));
     }
 
     @Test
     void theRollDrawsFromTheOnRandomLootTagOnly() throws Exception {
         MappedRegistry<Enchantment> registry = new MappedRegistry<>(Registries.ENCHANTMENT, Lifecycle.stable());
-        var discoverable = registry.register(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("test", "mending_like")),
+        var discoverable = registry.register(ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath("test", "mending_like")),
                 enchantment("mending_like"), RegistrationInfo.BUILT_IN);
-        var hidden = registry.register(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("test", "soul_speed_like")),
+        var hidden = registry.register(ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath("test", "soul_speed_like")),
                 enchantment("soul_speed_like"), RegistrationInfo.BUILT_IN);
         registry.bindTags(Map.of(EnchantmentTags.ON_RANDOM_LOOT, List.of(discoverable)));
         registry.freeze();

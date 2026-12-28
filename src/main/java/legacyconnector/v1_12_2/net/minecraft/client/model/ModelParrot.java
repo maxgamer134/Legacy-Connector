@@ -128,7 +128,7 @@ public class ModelParrot extends ModelBase {
 
     @Override
     public void setLivingAnimations(EntityLivingBase entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTickTime) {
-        var parrot = entitylivingbaseIn != null && entitylivingbaseIn.mcc$entity instanceof net.minecraft.world.entity.animal.Parrot p ? p : null;
+        var parrot = entitylivingbaseIn != null && entitylivingbaseIn.mcc$entity instanceof net.minecraft.world.entity.animal.parrot.Parrot p ? p : null;
         if (parrot == null) state = State.STANDING;
         else if (parrot.isPartyParrot()) state = State.PARTY;
         else if (parrot.isInSittingPose()) state = State.SITTING;

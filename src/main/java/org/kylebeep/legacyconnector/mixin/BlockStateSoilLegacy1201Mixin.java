@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.PlantSoil1201;
 import org.spongepowered.asm.mixin.Mixin;
 

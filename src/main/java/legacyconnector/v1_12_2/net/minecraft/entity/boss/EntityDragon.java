@@ -163,7 +163,7 @@ public class EntityDragon extends legacyconnector.v1_12_2.net.minecraft.entity.E
     }
 
     /** The hit box that stands for this one of the game's dragon, or null. */
-    public legacyconnector.v1_12_2.net.minecraft.entity.MultiPartEntityPart mcc$part(net.minecraft.world.entity.boss.EnderDragonPart part) {
+    public legacyconnector.v1_12_2.net.minecraft.entity.MultiPartEntityPart mcc$part(net.minecraft.world.entity.boss.enderdragon.EnderDragonPart part) {
         if (dragonPartArray != null) for (var known : dragonPartArray) if (known.mcc$entity == part) return known;
         return null;
     }
@@ -248,7 +248,7 @@ public class EntityDragon extends legacyconnector.v1_12_2.net.minecraft.entity.E
     public boolean attackEntityFromPart(legacyconnector.v1_12_2.net.minecraft.entity.MultiPartEntityPart part, DamageSource source, float damage) {
         var m = mcc$self();
         if (m != null && !mcc$hosted()) {
-            return part != null && part.mcc$entity instanceof net.minecraft.world.entity.boss.EnderDragonPart hit && source != null && m.hurt(hit, source.mcc$modern(m.level()), damage);
+            return part != null && part.mcc$entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragonPart hit && source != null && m.hurt(hit, source.mcc$modern(m.level()), damage);
         }
         if (part != dragonPartHead) damage = damage / 4.0F + Math.min(damage, 1.0F);
         if (damage < 0.01F) return false;

@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -15,14 +15,14 @@ import org.slf4j.LoggerFactory;
  */
 public final class LegacyEnchantingSheet {
     static final String PATH = "textures/gui/container/enchanting_table.png";
-    private static final ResourceLocation MODERN = ResourceLocation.withDefaultNamespace(PATH);
-    private static final ResourceLocation SHEET = ResourceLocation.withDefaultNamespace("textures/gui/legacy_enchanting_table.png");
+    private static final Identifier MODERN = Identifier.withDefaultNamespace(PATH);
+    private static final Identifier SHEET = Identifier.withDefaultNamespace("textures/gui/legacy_enchanting_table.png");
     private static boolean done, composed;
 
     private LegacyEnchantingSheet() {}
 
     /** The composed sheet, or the game's own when it cannot be composed. */
-    public static ResourceLocation location() {
+    public static Identifier location() {
         if (!done && RenderSystem.isOnRenderThread()) {
             done = true;
             composed = compose();
@@ -52,7 +52,7 @@ public final class LegacyEnchantingSheet {
     }
 
     private static void put(NativeImage sheet, String path, int x, int y) throws IOException {
-        var resource = Minecraft.getInstance().getResourceManager().getResourceOrThrow(ResourceLocation.withDefaultNamespace(path));
+        var resource = Minecraft.getInstance().getResourceManager().getResourceOrThrow(Identifier.withDefaultNamespace(path));
         try (InputStream in = resource.open(); NativeImage image = NativeImage.read(in)) {
             image.copyRect(sheet, 0, 0, x, y, Math.min(image.getWidth(), 256 - x), Math.min(image.getHeight(), 256 - y), false, false);
         }

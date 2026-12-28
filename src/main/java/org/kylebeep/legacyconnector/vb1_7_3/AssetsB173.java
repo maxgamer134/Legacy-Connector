@@ -25,7 +25,7 @@ import legacyconnector.vb1_7_3.net.minecraft.item.BlockItem;
 import legacyconnector.vb1_7_3.net.minecraft.item.Item;
 import legacyconnector.vb1_7_3.net.minecraft.src.forge.ITextureProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.LegacyMods;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
@@ -152,11 +152,11 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
     private static final Map<Block,Map<Integer,String>> WORLD_TEXTURES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<String,String> SPRITE_REFS=new java.util.concurrent.ConcurrentHashMap<>();
     /** Single-sprite texture used by original terrain/item particle renderers. */
-    public static ResourceLocation particleSprite(int group,int index){
+    public static Identifier particleSprite(int group,int index){
         String sheet=group==1?TERRAIN:group==2?ITEMS:null;if(sheet==null)return null;
         String reference=SPRITE_REFS.get(sheet+"#"+index);
         if(reference==null){String vanilla=(group==1?VANILLA_TERRAIN:VANILLA_ITEMS).get(index);if(vanilla!=null)reference="minecraft:"+(group==1?"block/":"item/")+vanilla;}
-        if(reference==null)return null;var id=ResourceLocation.parse(reference);return ResourceLocation.fromNamespaceAndPath(id.getNamespace(),"textures/"+id.getPath()+".png");
+        if(reference==null)return null;var id=Identifier.parse(reference);return Identifier.fromNamespaceAndPath(id.getNamespace(),"textures/"+id.getPath()+".png");
     }
 
     private static final Map<String,Map<Integer,String>> SHEET_TEXTURES=new java.util.concurrent.ConcurrentHashMap<>();
@@ -317,7 +317,7 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
     // ------------------------------------------------------------------------------------------------------------- blocks
 
     private void blockAssets(Block block, LegacyModRecord mod) {
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block.mcc$modern);
+        Identifier id = BuiltInRegistries.BLOCK.getKey(block.mcc$modern);
         String sheet = sheetOf(block, TERRAIN);
         int renderType = safe(block::getRenderType, 0);
         boolean opaque = safeBool(block::isOpaque, true);
@@ -374,7 +374,7 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
      * Beta drew a block in inventories with {@code getBlockTextureFromSideAndMetadata}, not the world lookup a block that reads its tile entity
      * (IC2 machines: their front by facing) answers without one: such blocks get item models from the inventory textures per metadata.
      */
-    private String[] inventoryModels(Block block, LegacyModRecord mod, String sheet, int renderType, boolean opaque, int layer, ResourceLocation id, String[] world) {
+    private String[] inventoryModels(Block block, LegacyModRecord mod, String sheet, int renderType, boolean opaque, int layer, Identifier id, String[] world) {
         String[] models = new String[16];
         Map<String, String> byJson = new LinkedHashMap<>();
         for (int meta = 0; meta < 16; meta++) {
@@ -409,7 +409,7 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
      * (every metadata, since overrides pick the last one whose threshold the value reaches).
      */
     private void itemModels(Block block, LegacyModRecord mod, String sheet, int renderType, boolean opaque, int layer, String[] metaModels, net.minecraft.world.item.Item item) {
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
         Item legacy = block.id >= 0 && block.id < Item.ITEMS.length ? Item.ITEMS[block.id] : null;
         boolean subtypes = item instanceof LegacyB173BlockItem bi && bi.hasSubtypes();
         boolean flat = !legacyconnector.vb1_7_3.net.minecraft.client.render.block.BlockRenderManager.isSideLit(renderType);
@@ -686,7 +686,7 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
     // ------------------------------------------------------------------------------------------------------------- items
 
     private void itemAssets(Item item, LegacyModRecord mod) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item.mcc$modern);
+        Identifier id = BuiltInRegistries.ITEM.getKey(item.mcc$modern);
         String sheet = sheetOf(item, ITEMS);
         JsonObject model = new JsonObject();
         model.addProperty("parent", safeBool(item::isHandheld, false) ? "minecraft:item/handheld" : "minecraft:item/generated");

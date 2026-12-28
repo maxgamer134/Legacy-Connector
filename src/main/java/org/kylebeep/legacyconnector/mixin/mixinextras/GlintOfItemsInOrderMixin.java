@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin.mixinextras;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import org.kylebeep.legacyconnector.client.DrawnInOrder;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ItemRenderer.class)
 public abstract class GlintOfItemsInOrderMixin {
     @ModifyExpressionValue(method = "getFoilBuffer", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/Sheets;translucentItemSheet()Lnet/minecraft/client/renderer/RenderType;"), require = 0)
+            target = "Lnet/minecraft/client/renderer/Sheets;translucentItemSheet()Lnet/minecraft/client/renderer/rendertype/RenderType;"), require = 0)
     private static RenderType legacyconnector$glintOfItemsInOrder(RenderType sheet, @Local(argsOnly = true) RenderType drawn) {
         return DrawnInOrder.itemSheet(drawn, sheet);
     }

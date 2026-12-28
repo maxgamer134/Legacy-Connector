@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.core.network.LegacyPayload;
 
@@ -21,7 +21,7 @@ class ArchitecturyNetCompatTest {
         buf.readByte();
         int reader = buf.readerIndex();
 
-        LegacyPayload p = ArchitecturyNetCompat.carrier(ResourceLocation.fromNamespaceAndPath("m", "attacker_data"), buf);
+        LegacyPayload p = ArchitecturyNetCompat.carrier(Identifier.fromNamespaceAndPath("m", "attacker_data"), buf);
 
         assertEquals(ArchitecturyNetCompat.FAMILY, p.version());
         assertEquals("m:attacker_data", p.channel());

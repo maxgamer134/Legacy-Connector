@@ -11,10 +11,10 @@ import javax.imageio.ImageIO;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import org.kylebeep.legacyconnector.vb1_7_3.AssetsB173;
 import org.kylebeep.legacyconnector.vb1_7_3.GuiDrawB173;
@@ -30,10 +30,10 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
     private static final Map<String, Integer> IDS = new ConcurrentHashMap<>();
     private static final Map<Integer, Texture> TEXTURES = new ConcurrentHashMap<>();
 
-    private static GuiGraphics graphics;
+    private static GuiGraphicsExtractor graphics;
     private static Texture bound;
     private static float red = 1.0F, green = 1.0F, blue = 1.0F, alpha = 1.0F;
-    public record Background(ResourceLocation texture,int u,int v,int width,int height) {}
+    public record Background(Identifier texture,int u,int v,int width,int height) {}
     private record BackgroundBounds(int x,int y,int width,int height) {}
     private static BackgroundBounds backgroundBounds;
     private static Background background;
@@ -51,7 +51,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
         final int id;
         final String path;
         BufferedImage image;
-        ResourceLocation location;
+        Identifier location;
 
         Texture(int id, String path, BufferedImage image) {
             this.id = id;
@@ -61,7 +61,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
     }
 
     /** Legacy drawing goes into {@code g} until {@link #end}. */
-    public static void begin(GuiGraphics g) {
+    public static void begin(GuiGraphicsExtractor g) {
         graphics = g;
         legacyconnector.vb1_7_3.net.minecraft.client.render.Tessellator.mcc$offset(null);
         red = green = blue = alpha = 1.0F;
@@ -75,14 +75,14 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
      * legacy drawing's own backdrop and bars (quads) are skipped, and so are the standard {@code standardText} strings the native screen
      * already shows. The legacy GL matrix's depth translation is ignored, so text lands at the screen's own depth.
      */
-    public static void beginOverlay(GuiGraphics g, java.util.Set<String> standardText) {
+    public static void beginOverlay(GuiGraphicsExtractor g, java.util.Set<String> standardText) {
         begin(g);
         overlay = true;
         overlayStandard = standardText;
     }
 
     /** Observe the original full background blit so attached native controls share its artwork. */
-    public static void begin(GuiGraphics g,int x,int y,int width,int height) {
+    public static void begin(GuiGraphicsExtractor g,int x,int y,int width,int height) {
         begin(g);backgroundBounds=new BackgroundBounds(x,y,width,height);
     }
     public static Background background(){return background;}
@@ -95,10 +95,10 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
 
     @Override
     public void blit(int x, int y, int u, int v, int width, int height) {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         Texture t = bound;
         if (g == null || t == null) return;
-        ResourceLocation rl = upload(t);
+        Identifier rl = upload(t);
         if (rl != null) {
             var bounds=backgroundBounds;
             if(bounds!=null&&background==null&&x==bounds.x()&&y==bounds.y()&&width==bounds.width()&&height==bounds.height())
@@ -111,19 +111,19 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
 
     @Override
     public void fill(int x1, int y1, int x2, int y2, int color) {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g != null) {lift(g);g.fill(x1, y1, x2, y2, color);drop(g);}
     }
 
     @Override
     public void fillGradient(int x1, int y1, int x2, int y2, int top, int bottom) {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g != null) {lift(g);g.fillGradient(x1, y1, x2, y2, top, bottom);drop(g);}
     }
 
     @Override
     public void item(net.minecraft.world.item.ItemStack stack, int x, int y, boolean decorations) {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g == null || stack.isEmpty()) return;
         int sx = (int) Math.round(x * orthoSx + orthoTx), sy = (int) Math.round(y * orthoSy + orthoTy);
         lift(g);
@@ -135,7 +135,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
     /** b1.7.3 text took its own colour, not the GL colour textures were tinted with. */
     @Override
     public void text(String text, int x, int y, int color, boolean shadow) {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g == null || overlay && overlayStandard.contains(text)) return;
         boolean tinted = red != 1.0F || green != 1.0F || blue != 1.0F || alpha != 1.0F;
         if (tinted) g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -193,25 +193,25 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
         green = g;
         blue = b;
         alpha = a;
-        GuiGraphics gg = graphics;
+        GuiGraphicsExtractor gg = graphics;
         if (gg != null) gg.setColor(r, g, b, a);
     }
 
     @Override
     public void push() {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g != null) g.pose().pushPose();
     }
 
     @Override
     public void pop() {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g != null) g.pose().popPose();
     }
 
     @Override
     public void translate(float x, float y, float z) {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g != null) g.pose().translate(x, y, overlay ? 0 : z);
     }
 
@@ -220,17 +220,17 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
     @Override public void depthTest(boolean enabled) {depthOff = !enabled;}
     /** A background drawn with the depth test off was lifted above the items ({@link #lift}): its depth goes, its picture stays, so the slots show over it. */
     @Override public void slotsNext() {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g == null || overlay) return;
         g.flush();
         com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
     }
-    private static void lift(GuiGraphics g) {if (depthOff) {g.pose().pushPose();g.pose().translate(0, 0, NO_DEPTH_Z);}}
-    private static void drop(GuiGraphics g) {if (depthOff) g.pose().popPose();}
+    private static void lift(GuiGraphicsExtractor g) {if (depthOff) {g.pose().pushPose();g.pose().translate(0, 0, NO_DEPTH_Z);}}
+    private static void drop(GuiGraphicsExtractor g) {if (depthOff) g.pose().popPose();}
     @Override public void matrixMode(int mode) {matrixMode = mode;}
 
     @Override public void loadIdentity() {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g == null) return;
         if (matrixMode == 5889) {orthoSx = orthoSy = 1;orthoTx = orthoTy = 0;}
         else if (matrixMode == 5888 && basePose != null) g.pose().last().pose().set(basePose);
@@ -238,7 +238,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
 
     /** The legacy coordinates (left to right, top to bottom) span the whole screen. */
     @Override public void ortho(double left, double right, double bottom, double top) {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g == null || matrixMode != 5889) return;
         double width = right - left, height = bottom - top;
         if (width == 0 || height == 0) return;
@@ -248,7 +248,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
 
     /** One Tessellator quad: transformed by the current pose and orthographic mapping, textured with the bound image unless GL_TEXTURE_2D is off. */
     @Override public void quad(double[] x, double[] y, double[] u, double[] v, int[] argb) {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g == null || x.length != 4 || overlay) return;
         var pose = g.pose().last().pose();
         float[] px = new float[4], py = new float[4];
@@ -257,7 +257,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
             pose.transformPosition((float) x[i], (float) y[i], 0, point);
             px[i] = (float) (point.x * orthoSx + orthoTx);py[i] = (float) (point.y * orthoSy + orthoTy);
         }
-        ResourceLocation rl = texture2d && bound != null ? upload(bound) : null;
+        Identifier rl = texture2d && bound != null ? upload(bound) : null;
         g.flush();
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
@@ -287,7 +287,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
 
     @Override
     public void scale(float x, float y, float z) {
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g != null) g.pose().scale(x, y, z);
     }
 
@@ -304,7 +304,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
 
     /** Render the client's entity through the native dispatcher under the original GUI's matrix and temporary pose. */
     @Override public void entity(Object raw,double x,double y,double z,float yaw,float partial) {
-        GuiGraphics g=graphics;
+        GuiGraphicsExtractor g=graphics;
         if(g==null||!(raw instanceof legacyconnector.vb1_7_3.net.minecraft.entity.Entity original))return;
         Minecraft mc=Minecraft.getInstance();
         if(mc.level==null)return;
@@ -360,7 +360,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
 
     // ------------------------------------------------------------------ textures
 
-    private static ResourceLocation upload(Texture t) {
+    private static Identifier upload(Texture t) {
         if (t.location != null) return t.location;
         BufferedImage img = t.image != null ? t.image : read(t.path);
         if (img == null) img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
@@ -371,7 +371,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
                 ni.setPixelRGBA(x, y, (argb & 0xFF00FF00) | ((argb >> 16) & 0xFF) | ((argb & 0xFF) << 16));
             }
         }
-        ResourceLocation rl = ResourceLocation.fromNamespaceAndPath("legacyconnector", "b173_gui/" + t.id);
+        Identifier rl = Identifier.fromNamespaceAndPath("legacyconnector", "b173_gui/" + t.id);
         Minecraft.getInstance().getTextureManager().register(rl, new DynamicTexture(ni));
         t.location = rl;
         return rl;
@@ -445,7 +445,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
     }
 
     private static BufferedImage vanilla(String location) {
-        try (InputStream in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.withDefaultNamespace(location))) {
+        try (InputStream in = Minecraft.getInstance().getResourceManager().open(Identifier.withDefaultNamespace(location))) {
             return ImageIO.read(in);
         } catch (IOException | RuntimeException e) {
             // while the pack is being built the game's resource manager is not there (yet): the client jar's own assets

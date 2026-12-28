@@ -707,7 +707,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     /** Shows the hopper window of a hopper cart (a vanilla one opens its own menu). */
     public void displayGUIHopperMinecart(legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecartHopper cart) {
         if (!(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) || cart == null) return;
-        if (cart.mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartHopper modern) {
+        if (cart.mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.MinecartHopper modern) {
             sp.openMenu(modern);
             return;
         }

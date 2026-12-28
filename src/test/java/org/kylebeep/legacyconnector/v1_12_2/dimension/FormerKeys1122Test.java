@@ -9,29 +9,29 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /** Which dimension of a world saved by an older version gets the folder with the plain name. */
 class FormerKeys1122Test {
-    private static final ResourceLocation TYPE = key("somemod:some_dimension"), CLASS = key("somemod:generic");
+    private static final Identifier TYPE = key("somemod:some_dimension"), CLASS = key("somemod:generic");
 
-    private static ResourceLocation key(String s) {
-        return ResourceLocation.parse(s);
+    private static Identifier key(String s) {
+        return Identifier.parse(s);
     }
 
     private static FormerKeys1122.Entry entry(int id) {
         return new FormerKeys1122.Entry(id, key("somemod:generic_" + id), List.of(TYPE, CLASS));
     }
 
-    private static void save(Path world, ResourceLocation key) throws IOException {
+    private static void save(Path world, Identifier key) throws IOException {
         Path region = FormerKeys1122.folder(world, key).resolve("region");
         Files.createDirectories(region);
         Files.writeString(region.resolve("r.0.0.mca"), key.toString());
     }
 
-    private static String saved(Path world, ResourceLocation key) throws IOException {
+    private static String saved(Path world, Identifier key) throws IOException {
         return Files.readString(FormerKeys1122.folder(world, key).resolve("region").resolve("r.0.0.mca"));
     }
 

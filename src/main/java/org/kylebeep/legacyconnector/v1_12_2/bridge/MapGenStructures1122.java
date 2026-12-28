@@ -18,7 +18,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.gen.structure.StructureBoundi
 import legacyconnector.v1_12_2.net.minecraft.world.gen.structure.StructureComponent;
 import legacyconnector.v1_12_2.net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.WorldGenLevel;
@@ -152,7 +152,7 @@ public final class MapGenStructures1122 {
         }
         List<Source> out = new ArrayList<>();
         Set<String> keys = new java.util.HashSet<>();
-        Set<ResourceLocation> ids = new java.util.HashSet<>();
+        Set<Identifier> ids = new java.util.HashSet<>();
         for (Source known : BY_GENERATOR.values()) { // a generator found later takes none of theirs
             keys.add(known.key);
             ids.add(known.id);
@@ -173,7 +173,7 @@ public final class MapGenStructures1122 {
             if (name == null || name.isBlank()) continue;
             String key = g.getClass().getName() + "#" + name;
             for (int n = 2; !keys.add(key); n++) key = g.getClass().getName() + "#" + name + "#" + n;
-            ResourceLocation id = org.kylebeep.legacyconnector.core.worldgen.LegacyStructureNames.id(t.namespace,
+            Identifier id = org.kylebeep.legacyconnector.core.worldgen.LegacyStructureNames.id(t.namespace,
                     org.kylebeep.legacyconnector.core.worldgen.LegacyStructureNames.own(t.namespace, name), sanitize(name), ids::contains);
             if (id == null) continue;
             ids.add(id);
@@ -233,11 +233,11 @@ public final class MapGenStructures1122 {
     private static final class Source implements LegacyStructureSource {
         final MapGenStructure generator;
         final String key;
-        final ResourceLocation id;
+        final Identifier id;
         final ReentrantLock lock;
         final boolean ofTheGame;
 
-        Source(MapGenStructure generator, String key, ResourceLocation id, boolean ofTheGame) {
+        Source(MapGenStructure generator, String key, Identifier id, boolean ofTheGame) {
             this.generator = generator;
             this.key = key;
             this.id = id;
@@ -256,12 +256,12 @@ public final class MapGenStructures1122 {
         }
 
         @Override
-        public ResourceLocation id() {
+        public Identifier id() {
             return id;
         }
 
         @Override
-        public List<ResourceLocation> biomes() {
+        public List<Identifier> biomes() {
             // 1.12.2 generators rarely keep a spawn-biome list; empty means the dimension's biomes (no restriction).
             return List.of();
         }

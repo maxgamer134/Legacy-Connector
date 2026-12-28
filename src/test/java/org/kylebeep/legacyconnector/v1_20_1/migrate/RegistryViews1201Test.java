@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,7 +30,7 @@ class RegistryViews1201Test {
     @Test
     @SuppressWarnings("unchecked")
     void aPotionRegisteredThroughTheOldDefaultedTypeIsInTheRegistry() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "view_potion");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "view_potion");
         Potion potion = new Potion();
         assertSame(potion, MiscCompat.registerLate((Registry<Potion>) RoundCompat.defaulted(BuiltInRegistries.POTION), id, potion));
         assertSame(potion, BuiltInRegistries.POTION.get(id));
@@ -41,7 +41,7 @@ class RegistryViews1201Test {
         int before = DataDrivenEntries1201.count();
         @SuppressWarnings({"unchecked", "rawtypes"})
         Registry<Object> paintings = (Registry) RoundCompat.paintingVariants();
-        MiscCompat.registerLate(paintings, ResourceLocation.fromNamespaceAndPath("lctest", "view_painting"), RoundCompat.newPaintingVariant(16, 32));
+        MiscCompat.registerLate(paintings, Identifier.fromNamespaceAndPath("lctest", "view_painting"), RoundCompat.newPaintingVariant(16, 32));
         assertEquals(before + 1, DataDrivenEntries1201.count());
     }
 

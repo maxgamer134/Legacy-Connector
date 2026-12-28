@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -54,9 +54,9 @@ class OwnSpriteTicks1122Test {
         TurningSprite1122 own = new TurningSprite1122("lctest:own", false, 1, 1, 2);
         map.setTextureEntry(own);
         map.setTextureEntry(new Plain("lctest:plain"));
-        assertTrue(OwnSpriteTicks1122.ownsTicks(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.parse("lctest:own")));
-        assertFalse(OwnSpriteTicks1122.ownsTicks(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.parse("lctest:plain")));
-        assertFalse(OwnSpriteTicks1122.ownsTicks(TextureAtlas.LOCATION_PARTICLES, ResourceLocation.parse("lctest:own")));
+        assertTrue(OwnSpriteTicks1122.ownsTicks(TextureAtlas.LOCATION_BLOCKS, Identifier.parse("lctest:own")));
+        assertFalse(OwnSpriteTicks1122.ownsTicks(TextureAtlas.LOCATION_BLOCKS, Identifier.parse("lctest:plain")));
+        assertFalse(OwnSpriteTicks1122.ownsTicks(TextureAtlas.LOCATION_PARTICLES, Identifier.parse("lctest:own")));
         map.mcc$listOwnAnimations();
         map.updateAnimations();
         assertEquals(1, own.ticks);
@@ -65,6 +65,6 @@ class OwnSpriteTicks1122Test {
         map.updateAnimations();
         assertEquals(2, own.ticks, "a sprite that fails is not asked again");
         map.mcc$stitchPre(() -> { });
-        assertFalse(OwnSpriteTicks1122.ownsTicks(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.parse("lctest:own")));
+        assertFalse(OwnSpriteTicks1122.ownsTicks(TextureAtlas.LOCATION_BLOCKS, Identifier.parse("lctest:own")));
     }
 }

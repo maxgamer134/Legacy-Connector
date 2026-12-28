@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.AbstractIllager;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyMobType;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MobTypes1201;
 import org.spongepowered.asm.mixin.Mixin;

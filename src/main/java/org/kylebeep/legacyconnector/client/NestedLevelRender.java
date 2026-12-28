@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.client;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import java.util.ArrayList;
@@ -84,14 +84,14 @@ public final class NestedLevelRender {
      * layer holds nothing here, Sodium knows only the game's layers, and Iris throws for any other: the game's translucent layer, sorted for the
      * player, stands in. A layer that is in the game's list has buffers of its own.
      */
-    public static net.minecraft.client.renderer.RenderType layer(net.minecraft.client.renderer.RenderType type) {
+    public static net.minecraft.client.renderer.rendertype.RenderType layer(net.minecraft.client.renderer.rendertype.RenderType type) {
         layerReplaced = false;
         if (current == null) return type;
         if (current.depth == 1 && probe != null) probe.layers++;
-        if (!type.sortOnUpload || net.minecraft.client.renderer.RenderType.chunkBufferLayers().contains(type)) return type;
+        if (!type.sortOnUpload || net.minecraft.client.renderer.rendertype.RenderType.chunkBufferLayers().contains(type)) return type;
         layerReplaced = true;
         if (current.depth == 1 && probe != null) probe.replaced++;
-        return net.minecraft.client.renderer.RenderType.translucent();
+        return net.minecraft.client.renderer.rendertype.RenderType.translucent();
     }
 
     /** The game's layer stands in for a mod's in the layer being drawn ({@link #layer}). */

@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.Ids;
 
 /**
@@ -63,11 +63,11 @@ public final class TextureLocations {
      * The modern texture of a legacy location. A plain location outside the vanilla namespace always maps to the same modern one (its
      * namespace and path normalized), so it is kept on the location (vanilla paths may name generated sheets that are made on demand; the block atlas is none of them).
      */
-    public static ResourceLocation modern(legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation legacy) {
-        ResourceLocation cached = legacy.mcc$texture;
+    public static Identifier modern(legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation legacy) {
+        Identifier cached = legacy.mcc$texture;
         int generation = ClasspathTextures.generation();
         if (cached != null && legacy.mcc$textureGeneration == generation) return cached;
-        ResourceLocation modern = modern(legacy.getResourceDomain(), legacy.getResourcePath());
+        Identifier modern = modern(legacy.getResourceDomain(), legacy.getResourcePath());
         if (CACHE && legacy.getClass() == legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation.class 
                 && (!modern.getNamespace().equals("minecraft") || modern.equals(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS))) {
             legacy.mcc$textureGeneration = generation;
@@ -76,9 +76,9 @@ public final class TextureLocations {
         return modern;
     }
 
-    public static ResourceLocation modern(String domain, String path) {
+    public static Identifier modern(String domain, String path) {
         // a domain a mod serves through its own manager in domainResourceManagers (DragonAPI's custom_path)
-        ResourceLocation served = ClasspathTextures.modServed(domain, path);
+        Identifier served = ClasspathTextures.modServed(domain, path);
         if (served != null) return served;
         String ns = Ids.namespace(domain);
         // "/Reika/RotaryCraft/Textures/GUI/x.png" in the default domain: a class path file, not an asset; a mod domain's leading slash
@@ -95,7 +95,7 @@ public final class TextureLocations {
                 String name = p.substring(p.indexOf('/', "textures/".length()) + 1, p.length() - 4);
                 String modern = org.kylebeep.legacyconnector.v1_7_10.Assets1710.texture((block ? "blocks/" : "items/") + name, block);
                 int colon = modern.indexOf(':');
-                if (colon > 0) return ResourceLocation.fromNamespaceAndPath(modern.substring(0, colon), "textures/" + modern.substring(colon + 1) + ".png");
+                if (colon > 0) return Identifier.fromNamespaceAndPath(modern.substring(0, colon), "textures/" + modern.substring(colon + 1) + ".png");
             }
         }
         // 1.7.10's default player skins are 64x32; modern 64x64 sheets make ModelBiped V-coordinates sample the torso/overlay
@@ -107,7 +107,7 @@ public final class TextureLocations {
         if (ns.equals("minecraft") && p.equals("textures/entity/bat.png")) return LegacyEntityTextures.bat();
         // the 128x128 horse skins of 1.6 to 1.12 (1.21.1's under the same names are for another model), composed from the modern ones
         String horse = ns.equals("minecraft") ? org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.sheetOf(p) : null;
-        if (horse != null) return ResourceLocation.withDefaultNamespace(horse);
+        if (horse != null) return Identifier.withDefaultNamespace(horse);
         // 1.7.10's single painting sheet (mods' painting item renderers draw from it), composed from the per-painting files
         if (ns.equals("minecraft") && p.equals("textures/painting/paintings_kristoffer_zetterstrand.png")) return LegacyEntityTextures.paintings();
         if (ns.equals("minecraft") && p.equals("textures/gui/icons.png")) LegacyIcons.ensure();
@@ -116,9 +116,9 @@ public final class TextureLocations {
         if (ns.equals("minecraft") && p.equals("textures/gui/toasts.png")) LegacyToastSheet.ensure();
         if (ns.equals("minecraft") && p.equals("textures/gui/container/creative_inventory/tabs.png")) LegacyCreativeTabs.ensure();
         if (ns.equals("minecraft") && (p.startsWith("textures/particle/") || p.equals("textures/entity/explosion.png") || p.equals("textures/entity/sweep.png"))) {
-            ResourceLocation sheet = LegacyParticleSheets.forPath(p);
+            Identifier sheet = LegacyParticleSheets.forPath(p);
             if (sheet != null) return sheet;
         }
-        return ResourceLocation.fromNamespaceAndPath(ns, p);
+        return Identifier.fromNamespaceAndPath(ns, p);
     }
 }

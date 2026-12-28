@@ -11,22 +11,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_12_2.client.WeightedVariants1122;
 
 /** The looks of a state beyond the metadata: a list of weighted alternatives stays a choice (The Betweenlands' mud under water). */
 class StateModelLooks1122Test {
-    private static final ResourceLocation BLOCK = ResourceLocation.fromNamespaceAndPath("modx", "mud");
+    private static final Identifier BLOCK = Identifier.fromNamespaceAndPath("modx", "mud");
 
     private final Map<String, Supplier<byte[]>> out = new HashMap<>();
 
-    private ResourceLocation write(String... variants) {
+    private Identifier write(String... variants) {
         return Assets1122.stateModelFile(BLOCK, "state_0", java.util.Arrays.stream(variants).map(JsonParser::parseString).toList(), out);
     }
 
     private JsonObject file(String model) {
-        ResourceLocation at = ResourceLocation.parse(model);
+        Identifier at = Identifier.parse(model);
         return JsonParser.parseString(new String(out.get("assets/" + at.getNamespace() + "/models/" + at.getPath() + ".json").get(), StandardCharsets.UTF_8)).getAsJsonObject();
     }
 

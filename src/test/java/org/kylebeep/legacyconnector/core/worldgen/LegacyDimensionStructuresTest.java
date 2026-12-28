@@ -33,7 +33,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerChunkCache;
@@ -58,11 +58,11 @@ import org.kylebeep.legacyconnector.GenRegionForTests;
  * The classes here say {@code enter} and {@code exit} as the loader writes it into a mod's ({@code BuildingMarks}).
  */
 class LegacyDimensionStructuresTest {
-    private static final ResourceLocation TOWER = id("tower"), HALL = id("hall"), MINE = id("mine");
+    private static final Identifier TOWER = id("tower"), HALL = id("hall"), MINE = id("mine");
     private static final long NONE = Long.MIN_VALUE;
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("mymod", path);
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath("mymod", path);
     }
 
     /** A cube of a block, each side {@code size} long. */
@@ -208,7 +208,7 @@ class LegacyDimensionStructuresTest {
         }
     }
 
-    private String found(ResourceLocation id, int x, int z) {
+    private String found(Identifier id, int x, int z) {
         long at = index.nearest(id, x, z);
         return at == NONE ? "none" : BlockPos.getX(at) + " " + BlockPos.getZ(at);
     }

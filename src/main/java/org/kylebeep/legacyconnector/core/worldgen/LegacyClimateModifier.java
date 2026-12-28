@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
@@ -56,7 +56,7 @@ public record LegacyClimateModifier(HolderSet<Biome> biomes, Optional<Float> tem
      * The modifier file of one vanilla biome a mod of {@code lane} changed. The legacy biome's fields are compared after every mod's init, so where several
      * mods of a lane write one biome the last write counts, as in the old game.
      */
-    public static void contribute(Map<String, Supplier<byte[]>> out, String lane, ResourceLocation biome, LegacyClimate.Change change) {
+    public static void contribute(Map<String, Supplier<byte[]>> out, String lane, Identifier biome, LegacyClimate.Change change) {
         JsonObject json = new JsonObject();
         json.addProperty("type", "legacyconnector:legacy_climate");
         json.addProperty("biomes", biome.toString());

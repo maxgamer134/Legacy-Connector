@@ -15,10 +15,10 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.EffectsChangedTrigger;
-import net.minecraft.advancements.critereon.ImpossibleTrigger;
-import net.minecraft.advancements.critereon.MobEffectsPredicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.EffectsChangedTrigger;
+import net.minecraft.advancements.criterion.ImpossibleTrigger;
+import net.minecraft.advancements.criterion.MobEffectsPredicate;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -38,17 +38,17 @@ class AdvancementJson1201Test {
 
     @Test
     void theOldReaderAnswersTheAdvancementTheGameRead() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", "one"), parent = ResourceLocation.fromNamespaceAndPath("test", "root");
+        Identifier id = Identifier.fromNamespaceAndPath("test", "one"), parent = Identifier.fromNamespaceAndPath("test", "root");
         AdvancementHolder read = Advancement.Builder.advancement().parent(parent).addCriterion("a", impossible()).addCriterion("b", impossible()).sendsTelemetryEvent().build(id);
         assertSame(read, AdvancementJson1201.built(Map.of(id, read), Map.of(id, new JsonObject()), AdvancementJson1201::fromJson).get(id));
         assertSame(read, AdvancementJson1201.built(Map.of(id, read), Map.of(), AdvancementJson1201::fromJson).get(id), "one that another mod added without a file");
-        Map<ResourceLocation, AdvancementHolder> all = Map.of(id, read);
+        Map<Identifier, AdvancementHolder> all = Map.of(id, read);
         assertSame(all, AdvancementJson1201.built(all, Map.of()), "no mod changed the reader");
     }
 
     @Test
     void whatAModBuildsThereLoads() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", "one"), bad = ResourceLocation.fromNamespaceAndPath("test", "bad");
+        Identifier id = Identifier.fromNamespaceAndPath("test", "one"), bad = Identifier.fromNamespaceAndPath("test", "bad");
         AdvancementHolder read = Advancement.Builder.advancement().addCriterion("a", impossible()).sendsTelemetryEvent().build(id);
         AdvancementHolder other = Advancement.Builder.advancement().addCriterion("a", impossible()).build(bad);
         var built = AdvancementJson1201.built(Map.of(id, read, bad, other), Map.of(), (json, context) -> {
@@ -67,7 +67,7 @@ class AdvancementJson1201Test {
     /** Abnormals Core: criteria put into the builder's own map, its requirements and a predicate's effects read and written by reflection. */
     @Test
     void aBuilderChangedInPlaceLoadsChanged() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", "one");
+        Identifier id = Identifier.fromNamespaceAndPath("test", "one");
         var speed = MobEffectsPredicate.Builder.effects().and(MobEffects.MOVEMENT_SPEED).build();
         AdvancementHolder read = Advancement.Builder.advancement().addCriterion("a", impossible()).addCriterion("fx",
                 CriteriaTriggers.EFFECTS_CHANGED.createCriterion(new EffectsChangedTrigger.TriggerInstance(Optional.empty(), speed, Optional.empty()))).build(id);

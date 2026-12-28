@@ -3,7 +3,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.common.crafting;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -15,8 +15,8 @@ class ConditionCodecOfCondition1201Test {
     }
 
     public static final class Concrete extends Base {
-        public ResourceLocation getID() {
-            return ResourceLocation.fromNamespaceAndPath("lctest", "tag_present");
+        public Identifier getID() {
+            return Identifier.fromNamespaceAndPath("lctest", "tag_present");
         }
     }
 

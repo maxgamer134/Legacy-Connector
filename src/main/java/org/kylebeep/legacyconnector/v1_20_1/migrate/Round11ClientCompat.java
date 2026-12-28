@@ -7,7 +7,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -70,7 +70,7 @@ public final class Round11ClientCompat {
     }
 
     /** {@code Gui.renderSlot(graphics, x, y, partialTick, player, stack, seed)}: private in 1.21.1 (access transformer) with a delta tracker. */
-    public static void guiRenderSlot(Gui gui, GuiGraphics graphics, int x, int y, float partialTick, Player player, ItemStack stack, int seed) {
+    public static void guiRenderSlot(Gui gui, GuiGraphicsExtractor graphics, int x, int y, float partialTick, Player player, ItemStack stack, int seed) {
         gui.renderSlot(graphics, x, y, tracker(partialTick), player, stack, seed);
     }
 
@@ -92,7 +92,7 @@ public final class Round11ClientCompat {
 
     /** {@code ModelPart.Cube.compile(pose, buffer, light, overlay, r, g, b, a)}: one packed colour in 1.21.1. */
     public static void cubeCompile(ModelPart.Cube cube, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, float r, float g, float b, float a) {
-        cube.compile(pose, buffer, light, overlay, FastColor.ARGB32.colorFromFloat(a, r, g, b));
+        cube.compile(pose, buffer, light, overlay, ARGB.ARGB32.colorFromFloat(a, r, g, b));
     }
 
     /** {@code EditBox.moveCursorTo(pos)} (1.20.1): the selection keeps its other end when the box's {@code shiftPressed} is set ({@link EditBoxShift1201}). */
@@ -142,9 +142,9 @@ public final class Round11ClientCompat {
     }
 
     /** {@code BeaconRenderer.renderBeaconBeam(..., float[] colours, ...)}: the colour is one packed int in 1.21.1. */
-    public static void beaconBeam(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, net.minecraft.resources.ResourceLocation texture,
+    public static void beaconBeam(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, net.minecraft.resources.Identifier texture,
             float partialTick, float textureScale, long gameTime, int yOffset, int height, float[] colors, float beamRadius, float glowRadius) {
-        int color = net.minecraft.util.FastColor.ARGB32.color(255, (int) (colors[0] * 255F), (int) (colors[1] * 255F), (int) (colors[2] * 255F));
+        int color = net.minecraft.util.ARGB.ARGB32.color(255, (int) (colors[0] * 255F), (int) (colors[1] * 255F), (int) (colors[2] * 255F));
         net.minecraft.client.renderer.blockentity.BeaconRenderer.renderBeaconBeam(pose, buffers, texture, partialTick, textureScale, gameTime, yOffset, height, color,
                 beamRadius, glowRadius);
     }

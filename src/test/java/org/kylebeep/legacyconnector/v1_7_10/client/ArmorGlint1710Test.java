@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -124,7 +124,7 @@ class ArmorGlint1710Test {
         var stack = new ItemStack(Items.STICK);
         var cost = Enchantment.constantCost(1);
         stack.enchant(Holder.direct(Enchantment.enchantment(Enchantment.definition(HolderSet.direct(), 1, 1, cost, cost, 1, EquipmentSlotGroup.ANY))
-                .build(ResourceLocation.withDefaultNamespace("test"))), 1);
+                .build(Identifier.withDefaultNamespace("test"))), 1);
         assertTrue(glints(stack));
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
         assertFalse(glints(stack));

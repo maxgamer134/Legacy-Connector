@@ -9,7 +9,7 @@ import java.io.FileNotFoundException;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
 class RuntimePackBlockstates1122Test {
     private static final byte[] FORGE = "{\"forge_marker\":1,\"variants\":{\"normal\":[{}]}}".getBytes(StandardCharsets.UTF_8);
 
-    private static ResourceLocation file(String path) {
-        return ResourceLocation.fromNamespaceAndPath("runtimepack1122", path);
+    private static Identifier file(String path) {
+        return Identifier.fromNamespaceAndPath("runtimepack1122", path);
     }
 
     @Test

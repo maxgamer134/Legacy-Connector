@@ -15,7 +15,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.Models1165;
 import org.slf4j.Logger;
@@ -31,7 +31,7 @@ public class ModelLoaderRegistry1144 {
     private static final List<ICustomModelLoader1144> LOADERS = new CopyOnWriteArrayList<>();
     private static final Set<String> FAILED = ConcurrentHashMap.newKeySet();
     /** Names being loaded on this thread: a loader that asks for the model it is asked for gets the file. */
-    private static final ThreadLocal<Set<ResourceLocation>> LOADING = ThreadLocal.withInitial(HashSet::new);
+    private static final ThreadLocal<Set<Identifier>> LOADING = ThreadLocal.withInitial(HashSet::new);
     /** Where {@code ForgeBlockstates1144} writes models with {@code custom} data. */
     private static final String CUSTOM_FILE = "block/legacyconnector_states/custom_";
     private static WeakReference<ModelBakery> prepared = new WeakReference<>(null);
@@ -41,12 +41,12 @@ public class ModelLoaderRegistry1144 {
     }
 
     /** The model a mod's loader makes for {@code location}, or null when none accepts it. */
-    public static UnbakedModel load(ModelBakery bakery, ResourceLocation location) {
+    public static UnbakedModel load(ModelBakery bakery, Identifier location) {
         if (LOADERS.isEmpty() || !LOADING.get().add(location)) return null;
         try {
             prepare(bakery);
             if (location.getPath().startsWith(CUSTOM_FILE)) return custom(bakery, location);
-            ResourceLocation actual = getActualLocation(location);
+            Identifier actual = getActualLocation(location);
             for (ICustomModelLoader1144 loader : LOADERS) {
                 try {
                     if (!loader.accepts(actual)) continue;
@@ -66,10 +66,10 @@ public class ModelLoaderRegistry1144 {
      * A model file the translator made of a Forge blockstate variant with {@code custom} data ({@code ForgeBlockstates1144}): the loader's model it names,
      * after its own {@code process(custom)} (and {@code retexture}); null, the file as it is, when that model has no such method or it failed.
      */
-    private static UnbakedModel custom(ModelBakery bakery, ResourceLocation location) {
+    private static UnbakedModel custom(ModelBakery bakery, Identifier location) {
         try (java.io.Reader in = Minecraft.getInstance().getResourceManager().openAsReader(location.withPath(p -> "models/" + p + ".json"))) {
             JsonObject file = JsonParser.parseReader(in).getAsJsonObject();
-            UnbakedModel base = Models1165.getModelOrMissing(bakery, ResourceLocation.parse(file.get("parent").getAsString()));
+            UnbakedModel base = Models1165.getModelOrMissing(bakery, Identifier.parse(file.get("parent").getAsString()));
             UnbakedModel made = apply(base, "process", file.getAsJsonObject("legacyconnector_custom"));
             return made == null || !(file.get("textures") instanceof JsonObject textures) ? made : java.util.Objects.requireNonNullElse(apply(made, "retexture", textures), made);
         } catch (Exception | LinkageError e) {
@@ -111,30 +111,30 @@ public class ModelLoaderRegistry1144 {
     }
 
     /** {@code mod:block/x} to {@code mod:models/block/x}. */
-    public static ResourceLocation getActualLocation(ResourceLocation location) {
+    public static Identifier getActualLocation(Identifier location) {
         return location.getPath().startsWith("builtin/") || location.getPath().startsWith("models/") ? location : location.withPrefix("models/");
     }
 
-    public static boolean loaded(ResourceLocation location) {
+    public static boolean loaded(Identifier location) {
         ModelBakery bakery = Models1165.modelLoaderInstance();
         return bakery != null && bakery.unbakedCache.containsKey(location);
     }
 
-    public static boolean isCustomModel(ResourceLocation location) {
-        ResourceLocation actual = getActualLocation(location);
+    public static boolean isCustomModel(Identifier location) {
+        Identifier actual = getActualLocation(location);
         for (ICustomModelLoader1144 loader : LOADERS) if (loader.accepts(actual)) return true;
         return false;
     }
 
-    public static UnbakedModel getModel(ResourceLocation location) throws Exception {
+    public static UnbakedModel getModel(Identifier location) throws Exception {
         return Models1165.getModelOrMissing(Models1165.modelLoaderInstance(), location);
     }
 
-    public static UnbakedModel getModelOrMissing(ResourceLocation location) {
+    public static UnbakedModel getModelOrMissing(Identifier location) {
         return Models1165.getModelOrMissing(Models1165.modelLoaderInstance(), location);
     }
 
-    public static UnbakedModel getModelOrLogError(ResourceLocation location, String error) {
+    public static UnbakedModel getModelOrLogError(Identifier location, String error) {
         try {
             return getModel(location);
         } catch (Exception e) {
@@ -148,7 +148,7 @@ public class ModelLoaderRegistry1144 {
     }
 
     /** {@code loadASM(file, parameters)}: the states of the file; the model does not move (Forge dropped these animations in 1.17). */
-    public static org.kylebeep.legacyconnector.v1_16_5.client.IAnimationStateMachine1165 loadASM(ResourceLocation location, ImmutableMap<String, ?> customParameters) {
+    public static org.kylebeep.legacyconnector.v1_16_5.client.IAnimationStateMachine1165 loadASM(Identifier location, ImmutableMap<String, ?> customParameters) {
         return new StateMachine1144(location);
     }
 }

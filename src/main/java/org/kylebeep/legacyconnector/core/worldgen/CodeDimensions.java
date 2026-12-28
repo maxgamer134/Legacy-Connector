@@ -16,7 +16,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -47,11 +47,11 @@ public final class CodeDimensions {
 
     /** A source whose generators are made from the level itself (1.15's {@code Dimension}); its stems only name the dimensions and their types. */
     public interface LevelSource extends Source {
-        ChunkGenerator generator(ResourceLocation id, net.minecraft.server.level.ServerLevel level);
+        ChunkGenerator generator(Identifier id, net.minecraft.server.level.ServerLevel level);
     }
 
     /** Whether {@code label}'s generator of {@code id} cannot be made yet: it needs its level, which does not exist. */
-    static boolean awaitsLevel(String label, ResourceLocation id) {
+    static boolean awaitsLevel(String label, Identifier id) {
         for (Named n : sources()) if (n.label.equals(label)) return n.source instanceof LevelSource && LevelUnderConstruction.find(id) == null;
         return false;
     }
@@ -111,7 +111,7 @@ public final class CodeDimensions {
      * The generator a source makes for its dimension {@code id} with {@code seed} (a world's), or null (no such source or dimension, or it threw:
      * logged). {@code registries}: the world's, or null without a server (a source that needs them then makes nothing).
      */
-    public static ChunkGenerator generator(String label, ResourceLocation id, long seed, RegistryAccess registries) {
+    public static ChunkGenerator generator(String label, Identifier id, long seed, RegistryAccess registries) {
         Source source = null;
         for (Named n : sources()) if (n.label.equals(label)) source = n.source;
         if (source == null) {
@@ -157,7 +157,7 @@ public final class CodeDimensions {
     public static int write(Map<String, Supplier<byte[]>> out, Registry<DimensionType> types, Registry<LevelStem> stems, RegistryOps<JsonElement> ops) {
         int files = 0;
         for (var e : types.entrySet()) {
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             var json = DimensionType.DIRECT_CODEC.encodeStart(ops, e.getValue());
             if (json.error().isPresent()) {
                 LOG.warn("The dimension type {} cannot be written as data: {}", id, json.error().get().message());
@@ -168,9 +168,9 @@ public final class CodeDimensions {
         }
         if (stems == null) return files;
         for (var e : stems.entrySet()) {
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             LevelStem stem = e.getValue();
-            ResourceLocation type = stem.type().unwrapKey().map(ResourceKey::location).orElseGet(() -> types.getKey(stem.type().value()));
+            Identifier type = stem.type().unwrapKey().map(ResourceKey::location).orElseGet(() -> types.getKey(stem.type().value()));
             if (type == null) {
                 LOG.warn("The dimension {} names a dimension type that was not registered; it is not written", id);
                 continue;

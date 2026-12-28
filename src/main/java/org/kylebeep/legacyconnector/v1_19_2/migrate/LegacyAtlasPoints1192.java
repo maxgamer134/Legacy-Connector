@@ -4,7 +4,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.texture.Stitcher;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -20,7 +20,7 @@ public interface LegacyAtlasPoints1192 {
      * {@code resourceManager} is the one the atlas loads from (legacy mixins read the texture's other metadata through it).
      */
     @Nullable
-    LegacySpriteInfo1192 legacyconnector$spriteInfo(ResourceLocation name, Resource resource, @Nullable ResourceManager resourceManager);
+    LegacySpriteInfo1192 legacyconnector$spriteInfo(Identifier name, Resource resource, @Nullable ResourceManager resourceManager);
 
     /** The stitched sprites as {@code getLoadedSprites} answers them: legacy mixins may have replaced some in the list. */
     List<TextureAtlasSprite> legacyconnector$loadedSprites(List<TextureAtlasSprite> stitched, Stitcher<?> stitcher, int width, int height, int mipLevel);

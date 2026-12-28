@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.google.gson.JsonElement;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.neoforge.common.loot.LootModifierManager;
@@ -25,8 +25,8 @@ public abstract class LootModifierListMissingEntryMixin {
 
     @Inject(method = "prepare(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/util/Map;",
             at = @At("RETURN"), require = 0)
-    private void legacyconnector$dropMissing(ResourceManager manager, ProfilerFiller profiler, CallbackInfoReturnable<Map<ResourceLocation, JsonElement>> cir) {
-        Map<ResourceLocation, JsonElement> map = cir.getReturnValue();
+    private void legacyconnector$dropMissing(ResourceManager manager, ProfilerFiller profiler, CallbackInfoReturnable<Map<Identifier, JsonElement>> cir) {
+        Map<Identifier, JsonElement> map = cir.getReturnValue();
         if (map == null) return;
         try {
             map.entrySet().removeIf(e -> {

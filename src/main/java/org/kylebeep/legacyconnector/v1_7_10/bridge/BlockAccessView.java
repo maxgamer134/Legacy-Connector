@@ -49,7 +49,7 @@ public final class BlockAccessView implements IBlockAccess {
     }
 
     public static int tint(BlockGetter getter, int x, int y, int z, int kind) {
-        if (!(getter instanceof net.minecraft.world.level.BlockAndTintGetter tinted)) return 0xFFFFFF;
+        if (!(getter instanceof net.minecraft.client.renderer.block.BlockAndTintGetter tinted)) return 0xFFFFFF;
         var resolver = resolver(kind, net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT);
         return tinted.getBlockTint(new BlockPos(x, y, z), resolver) & 0xFFFFFF;
     }
@@ -166,7 +166,7 @@ public final class BlockAccessView implements IBlockAccess {
      */
     @Override
     public int getLightBrightnessForSkyBlocks(int x, int y, int z, int min) {
-        if (!(getter instanceof net.minecraft.world.level.BlockAndTintGetter lit)) return 15 << 20 | Math.max(min, 0) << 4;
+        if (!(getter instanceof net.minecraft.client.renderer.block.BlockAndTintGetter lit)) return 15 << 20 | Math.max(min, 0) << 4;
         int sky, block;
         try {
             BlockPos p = at(x, y, z);

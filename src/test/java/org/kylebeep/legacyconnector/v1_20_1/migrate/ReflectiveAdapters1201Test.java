@@ -48,7 +48,7 @@ class ReflectiveAdapters1201Test {
     private static java.util.List<Original> originals() {
         var holder = net.neoforged.neoforge.registries.DeferredHolder.class; // Forge's RegistryObject
         var shaped = net.minecraft.world.item.crafting.ShapedRecipe.class;
-        var id = net.minecraft.resources.ResourceLocation.class;
+        var id = net.minecraft.resources.Identifier.class;
         var generator = net.minecraft.world.level.chunk.ChunkGenerator.class;
         var living = net.minecraft.world.entity.LivingEntity.class;
         var json = com.google.gson.JsonObject.class;
@@ -79,7 +79,7 @@ class ReflectiveAdapters1201Test {
                 new Original(false, net.minecraft.world.item.MobBucketItem.class, "getFishType", net.minecraft.world.entity.EntityType.class),
                 new Original(false, living, "onEffectUpdated", v, net.minecraft.world.effect.MobEffectInstance.class, boolean.class), // func_70695_b (1.16.5)
                 new Original(false, living, "dropAllDeathLoot", v, net.minecraft.world.damagesource.DamageSource.class), // m_6668_
-                new Original(false, net.minecraft.world.entity.projectile.ThrowableItemProjectile.class, "getItemRaw", stack), // m_37454_
+                new Original(false, net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile.class, "getItemRaw", stack), // m_37454_
                 new Original(true, net.minecraft.world.level.storage.loot.BuiltInLootTables.class, "register", id, id), // m_78769_
                 new Original(true, net.minecraft.advancements.CriteriaTriggers.class, "register", trigger, trigger), // m_10595_
                 new Original(true, poi, "register", poi, String.class, java.util.Set.class, i, i), // 1.14 to 1.16
@@ -123,19 +123,19 @@ class ReflectiveAdapters1201Test {
         assertTrue(ReflectiveAdapters1201.isAdapter(updated));
         Method loot = Round7Compat.findMethod(living, "dropAllDeathLoot", net.minecraft.world.damagesource.DamageSource.class);
         assertTrue(ReflectiveAdapters1201.isAdapter(loot));
-        Method raw = Round7Compat.findMethod(net.minecraft.world.entity.projectile.ThrowableItemProjectile.class, "getItemRaw");
+        Method raw = Round7Compat.findMethod(net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile.class, "getItemRaw");
         assertTrue(ReflectiveAdapters1201.isAdapter(raw));
     }
 
     @Test
     void aLootTableRegisteredByReflectionAnswersItsId() throws Exception {
         // private in 1.14.4 to 1.20.1: a mod without an access transformer calls it this way in a static initialiser
-        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("lctest", "dungeon_loot");
+        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("lctest", "dungeon_loot");
         var tables = net.minecraft.world.level.storage.loot.BuiltInLootTables.class;
-        Method byHelper = Round7Compat.findMethod(tables, "register", net.minecraft.resources.ResourceLocation.class);
+        Method byHelper = Round7Compat.findMethod(tables, "register", net.minecraft.resources.Identifier.class);
         assertTrue(ReflectiveAdapters1201.isAdapter(byHelper));
         assertEquals(id, legacyconnector.v1_20_1.Early1201.methodInvoke(byHelper, null, new Object[] {id}));
-        Method byClass = legacyconnector.v1_20_1.Early1201.classGetDeclaredMethod(tables, "register", net.minecraft.resources.ResourceLocation.class);
+        Method byClass = legacyconnector.v1_20_1.Early1201.classGetDeclaredMethod(tables, "register", net.minecraft.resources.Identifier.class);
         assertEquals(id, legacyconnector.v1_20_1.Reflect1201.methodInvoke(byClass, null, new Object[] {id}));
     }
 

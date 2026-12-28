@@ -22,8 +22,8 @@ class ArrowOwner1152Test {
     void theOwnersIdIsReadAndWritten() throws Exception {
         var unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         unsafe.setAccessible(true);
-        var arrow = (net.minecraft.world.entity.projectile.Arrow) ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(net.minecraft.world.entity.projectile.Arrow.class);
-        var shooter = (net.minecraft.world.entity.monster.Zombie) ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(net.minecraft.world.entity.monster.Zombie.class);
+        var arrow = (net.minecraft.world.entity.projectile.arrow.Arrow) ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(net.minecraft.world.entity.projectile.arrow.Arrow.class);
+        var shooter = (net.minecraft.world.entity.monster.zombie.Zombie) ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(net.minecraft.world.entity.monster.zombie.Zombie.class);
         UUID id = new UUID(1, 2);
         shooter.setUUID(id);
         arrow.setOwner(shooter);
@@ -38,8 +38,8 @@ class ArrowOwner1152Test {
         assertNull(arrow.getOwner());
         assertNull(Misc1152.arrowOwnerUuid(arrow));
         // the owner fields of the other projectiles (fireballs, thrown items)
-        var fireball = (net.minecraft.world.entity.projectile.SmallFireball) ((sun.misc.Unsafe) unsafe.get(null))
-                .allocateInstance(net.minecraft.world.entity.projectile.SmallFireball.class);
+        var fireball = (net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball) ((sun.misc.Unsafe) unsafe.get(null))
+                .allocateInstance(net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball.class);
         Misc1152.setProjectileOwner(fireball, shooter);
         assertSame(shooter, fireball.getOwner());
         Misc1152.setProjectileOwner(fireball, null);

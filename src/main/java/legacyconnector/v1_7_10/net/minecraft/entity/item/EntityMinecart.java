@@ -17,7 +17,7 @@ import legacyconnector.v1_7_10.net.minecraft.util.Vec3;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraftforge.common.IMinecartCollisionHandler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -1017,7 +1017,7 @@ public abstract class EntityMinecart extends Entity {
         double mx = mcc$get$motionX(this);
         double mz = mcc$get$motionZ(this);
         if (other instanceof EntityLivingBase && !(other instanceof EntityPlayer)
-                && !(other.mcc$entity instanceof net.minecraft.world.entity.animal.IronGolem) && canBeRidden() && mx * mx + mz * mz > 0.01D
+                && !(other.mcc$entity instanceof net.minecraft.world.entity.animal.golem.IronGolem) && canBeRidden() && mx * mx + mz * mz > 0.01D
                 && rider == null && mcc$get$ridingEntity(other) == null) {
             other.mountEntity(this);
         }

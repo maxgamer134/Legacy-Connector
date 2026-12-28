@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -616,7 +616,7 @@ public final class Harvest1165 {
     }
 
     private static TagKey<Block> diggerTag(int i) {
-        return BlockTags.create(ResourceLocation.fromNamespaceAndPath("legacyconnector", DIGGER_PREFIX + i));
+        return BlockTags.create(Identifier.fromNamespaceAndPath("legacyconnector", DIGGER_PREFIX + i));
     }
 
     private static final String DIGGER_PREFIX = "forge36_digger_";
@@ -665,14 +665,14 @@ public final class Harvest1165 {
                 Set<String> ids = tags.computeIfAbsent(diggerTag(i).location().toString(), k -> new TreeSet<>());
                 for (Object o : DIGGER_SETS.get(i).toArray()) {
                     if (o instanceof Block b) {
-                        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(b);
+                        Identifier key = BuiltInRegistries.BLOCK.getKey(b);
                         if (key != null && BuiltInRegistries.BLOCK.containsKey(key)) ids.add(key.toString());
                     }
                 }
             }
         }
         for (var e : tags.entrySet()) {
-            ResourceLocation rl = ResourceLocation.parse(e.getKey());
+            Identifier rl = Identifier.parse(e.getKey());
             JsonObject json = new JsonObject();
             json.addProperty("replace", false);
             JsonArray values = new JsonArray();

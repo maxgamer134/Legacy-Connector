@@ -46,7 +46,7 @@ public class Gui {
         // 1.12 drew the gradient at zLevel: tooltips raise it to 300 (and drop the depth test) to lie over the item icons and their counts,
         // which the modern screen draws at z 100 to 200; at z 0 the icons, the stack counts and tab titles covered the tooltip
         int z = Math.max(0, (int) zLevel);
-        var type = RenderContext.mcc$guiDepthOff() ? net.minecraft.client.renderer.RenderType.guiOverlay() : net.minecraft.client.renderer.RenderType.gui();
+        var type = RenderContext.mcc$guiDepthOff() ? net.minecraft.client.renderer.rendertype.RenderType.guiOverlay() : net.minecraft.client.renderer.rendertype.RenderType.gui();
         gui.fillGradient(type, left, top, right, bottom, startColor, endColor, z);
     }
 

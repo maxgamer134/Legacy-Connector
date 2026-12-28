@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 import org.kylebeep.legacyconnector.core.flags.Flags;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import org.kylebeep.legacyconnector.core.client.FaceCorners;
@@ -188,9 +188,9 @@ final class IsbrhQuads {
 
     /** The block atlas sprite of a non-square 1.4.7 image (a model texture) or an entity skin of the game the pack added whole; null for a tile sheet. */
     static TextureAtlasSprite wholeSprite(String sheet) {
-        net.minecraft.resources.ResourceLocation rl = WHOLE.computeIfAbsent(sheet, s -> {
+        net.minecraft.resources.Identifier rl = WHOLE.computeIfAbsent(sheet, s -> {
             var skin = org.kylebeep.legacyconnector.v1_6_4.bridge.EntitySheets147.sprite(s);
-            return skin != null ? skin : net.minecraft.resources.ResourceLocation.parse(
+            return skin != null ? skin : net.minecraft.resources.Identifier.parse(
                     "legacy147:blocks/whole/" + org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.slug(org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.normalize(s)));
         });
         try {
@@ -202,7 +202,7 @@ final class IsbrhQuads {
         }
     }
 
-    private static final java.util.concurrent.ConcurrentHashMap<String, net.minecraft.resources.ResourceLocation> WHOLE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, net.minecraft.resources.Identifier> WHOLE = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The tile (row * 16 + column) of its 1.4.7 sheet that quad {@code q} draws: the tile under the centre of its UVs, as 1.4.7's 16x16 sheets were cut. */
     static int sheetTileIndex(String sheet, RenderContext.Capture capture, int q) {
@@ -218,7 +218,7 @@ final class IsbrhQuads {
     static TextureAtlasSprite sheetTile(String sheet, int index) {
         var icon = org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.icon(sheet, index, true);
         String name = icon == null ? null : icon.mcc$modernName();
-        net.minecraft.resources.ResourceLocation rl = name == null ? null : net.minecraft.resources.ResourceLocation.tryParse(name);
+        net.minecraft.resources.Identifier rl = name == null ? null : net.minecraft.resources.Identifier.tryParse(name);
         if (rl == null) return null;
         try {
             var atlas = org.kylebeep.legacyconnector.core.client.StitchedAtlases.blocks();
@@ -227,7 +227,7 @@ final class IsbrhQuads {
             // a renderer that draws a tile of a sheet by UV (Xycraft's ores) on an ore's deepslate variant: the tile's deepslate form (see DeepSprites)
             String deep = missing ? null : DeepSprites.sprite(name);
             if (deep != null && !deep.equals(name)) {
-                net.minecraft.resources.ResourceLocation drl = net.minecraft.resources.ResourceLocation.tryParse(deep);
+                net.minecraft.resources.Identifier drl = net.minecraft.resources.Identifier.tryParse(deep);
                 TextureAtlasSprite d = drl == null ? null : atlas.getSprite(drl);
                 if (d != null && !d.contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation())) return d;
             }
@@ -359,7 +359,7 @@ final class IsbrhQuads {
             java.lang.reflect.Field f = net.minecraft.client.renderer.texture.TextureAtlas.class.getDeclaredField("texturesByName");
             f.setAccessible(true);
             @SuppressWarnings("unchecked")
-            java.util.Map<net.minecraft.resources.ResourceLocation, TextureAtlasSprite> sprites = (java.util.Map<net.minecraft.resources.ResourceLocation, TextureAtlasSprite>) f.get(atlas);
+            java.util.Map<net.minecraft.resources.Identifier, TextureAtlasSprite> sprites = (java.util.Map<net.minecraft.resources.Identifier, TextureAtlasSprite>) f.get(atlas);
             for (var e : sprites.entrySet()) {
                 TextureAtlasSprite s = e.getValue();
                 // strictly inside: a quad sampling a texel row or column shared by two sprites (a single-point quad on a sprite's edge,

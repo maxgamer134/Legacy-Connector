@@ -110,7 +110,7 @@ public final class Carvers1182 {
      * own stone (All the Modium's ancient stone); the read answers no list here, so a set written for it only adds to what the configuration carves.
      */
     public static boolean isGameCarver(WorldCarver<?> carver) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.CARVER.getKey(carver);
+        net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.CARVER.getKey(carver);
         return id != null && "minecraft".equals(id.getNamespace());
     }
 }

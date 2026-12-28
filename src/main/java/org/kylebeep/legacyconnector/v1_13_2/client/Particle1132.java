@@ -13,7 +13,7 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -166,7 +166,7 @@ public abstract class Particle1132 extends TextureSheetParticle {
 
     private static TextureAtlasSprite sheet(String name) {
         return Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES) instanceof TextureAtlas atlas
-                ? atlas.getSprite(ResourceLocation.withDefaultNamespace(name)) : null;
+                ? atlas.getSprite(Identifier.withDefaultNamespace(name)) : null;
     }
 
     /**

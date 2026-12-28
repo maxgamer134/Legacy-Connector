@@ -9,7 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,13 +29,13 @@ import org.kylebeep.legacyconnector.core.network.PacketFailures;
  * (its payload types have a different shape and the legacy classes are no {@code CustomPacketPayload}).
  */
 public final class LegacyLibChannel {
-    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "lib_packets"));
+    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("legacyconnector", "lib_packets"));
 
     /** A registered packet: how to write, read and handle it; a handler is null in the direction the packet does not travel. */
-    private record Reg(ResourceLocation id, Class<?> type, BiConsumer<Object, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, Object> decoder,
+    private record Reg(Identifier id, Class<?> type, BiConsumer<Object, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, Object> decoder,
             BiConsumer<Player, Object> onClient, BiConsumer<ServerPlayer, Object> onServer) {}
 
-    private static final Map<ResourceLocation, Reg> BY_ID = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Reg> BY_ID = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Reg> BY_CLASS = new ConcurrentHashMap<>();
     private static final ThreadLocal<IPayloadContext> REPLY = new ThreadLocal<>();
 
@@ -48,7 +48,7 @@ public final class LegacyLibChannel {
      * registries, which do not know the client's enchantment holders, and the connection was closed ("Failed to encode packet"). {@code message} is the
      * mod's packet object.
      */
-    public record Payload(ResourceLocation id, Object message, byte[] sent) implements CustomPacketPayload {
+    public record Payload(Identifier id, Object message, byte[] sent) implements CustomPacketPayload {
         @Override
         public Type<? extends CustomPacketPayload> type() {
             return TYPE;
@@ -59,7 +59,7 @@ public final class LegacyLibChannel {
 
     /** Balm's {@code registerClientboundPacket(id, class, encoder, decoder, handler)}. */
     @SuppressWarnings("unchecked")
-    public static <T> void registerClientbound(ResourceLocation id, Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, T> decoder,
+    public static <T> void registerClientbound(Identifier id, Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, T> decoder,
             BiConsumer<Player, T> handler) {
         add(new Reg(id, type, (BiConsumer<Object, FriendlyByteBuf>) (BiConsumer<?, FriendlyByteBuf>) encoder, (Function<FriendlyByteBuf, Object>) decoder,
                 (BiConsumer<Player, Object>) handler, null));
@@ -67,14 +67,14 @@ public final class LegacyLibChannel {
 
     /** Balm's {@code registerServerboundPacket(id, class, encoder, decoder, handler)}. */
     @SuppressWarnings("unchecked")
-    public static <T> void registerServerbound(ResourceLocation id, Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, T> decoder,
+    public static <T> void registerServerbound(Identifier id, Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, T> decoder,
             BiConsumer<ServerPlayer, T> handler) {
         add(new Reg(id, type, (BiConsumer<Object, FriendlyByteBuf>) (BiConsumer<?, FriendlyByteBuf>) encoder, (Function<FriendlyByteBuf, Object>) decoder,
                 null, (BiConsumer<ServerPlayer, Object>) handler));
     }
 
     /** A packet that travels either way (Resourceful Lib registers each direction on its own, with its own handler). */
-    public static void register(ResourceLocation id, Class<?> type, BiConsumer<Object, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, Object> decoder,
+    public static void register(Identifier id, Class<?> type, BiConsumer<Object, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, Object> decoder,
             BiConsumer<Player, Object> onClient, BiConsumer<ServerPlayer, Object> onServer) {
         Reg old = BY_ID.get(id);
         if (old != null) {
@@ -107,7 +107,7 @@ public final class LegacyLibChannel {
     }
 
     /** The payload of a packet object registered under {@code id}. */
-    public static Payload wrap(ResourceLocation id, Object message) {
+    public static Payload wrap(Identifier id, Object message) {
         Reg r = BY_ID.get(id);
         if (r == null) throw new IllegalArgumentException("Packet " + id + " was not registered on a legacy library network");
         return encoded(r, message);
@@ -190,7 +190,7 @@ public final class LegacyLibChannel {
     }
 
     private static Payload decode(RegistryFriendlyByteBuf buf) {
-        ResourceLocation id = buf.readResourceLocation();
+        Identifier id = buf.readResourceLocation();
         Reg r = BY_ID.get(id);
         if (r == null) throw new IllegalStateException("Unknown legacy library packet " + id);
         // the 1.20.1 libraries handed the decoder the payload's own buffer: bytes it left unread were dropped with it, where 1.21.1 rejects the packet

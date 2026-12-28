@@ -2,9 +2,9 @@ package org.kylebeep.legacyconnector.v1_13_2.migrate;
 
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ambient.AmbientCreature;
-import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.npc.Npc;
 
 /**

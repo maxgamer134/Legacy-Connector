@@ -45,13 +45,13 @@ public class EntityArrow extends Entity implements IProjectile {
      * vanilla arrow, with every modern rule (shields, impact events, other mods' hit checks) in effect. A mod's subclass keeps this class's
      * 1.7.10 flight.
      */
-    public EntityArrow(net.minecraft.world.entity.projectile.AbstractArrow modern) {
+    public EntityArrow(net.minecraft.world.entity.projectile.arrow.AbstractArrow modern) {
         super(modern);
     }
 
     /** The modern arrow this object is a view of, or null for a legacy arrow with a host of its own. */
-    private net.minecraft.world.entity.projectile.AbstractArrow mcc$vanilla() {
-        return mcc$entity instanceof net.minecraft.world.entity.projectile.AbstractArrow a ? a : null;
+    private net.minecraft.world.entity.projectile.arrow.AbstractArrow mcc$vanilla() {
+        return mcc$entity instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow a ? a : null;
     }
 
     public static Entity mcc$get$shootingEntity(EntityArrow e) {
@@ -73,7 +73,7 @@ public class EntityArrow extends Entity implements IProjectile {
         var a = mcc$vanilla();
         if (a == null) return;
         if (mcc$shooter != null && mcc$shooter.mcc$entity != null) a.setOwner(mcc$shooter.mcc$entity);
-        a.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.byOrdinal(Math.max(0, Math.min(2, canBePickedUp)));
+        a.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.byOrdinal(Math.max(0, Math.min(2, canBePickedUp)));
         // a bow that just used up a tipped, spectral or modern mod's arrow shoots that arrow (1.7.10 had only the plain one)
         var special = org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.special(a, a.getOwner());
         if (special != null) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, special);

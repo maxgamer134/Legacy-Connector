@@ -9,7 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import org.junit.jupiter.api.BeforeAll;
@@ -34,7 +34,7 @@ class RecipeSerializerCompatTest {
     @Test
     void shapedRecipeRoundTripsThroughJsonAndNetwork() {
         var serializer = new ShapedRecipe.Serializer();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", "pick");
+        Identifier id = Identifier.fromNamespaceAndPath("test", "pick");
         ShapedRecipe recipe = RecipeSerializerCompat.shapedFromJson(serializer, id, JsonParser.parseString(SHAPED).getAsJsonObject());
         assertEquals("tools", recipe.getGroup());
         assertEquals(2, recipe.getWidth());

@@ -6,7 +6,7 @@ import legacyconnector.v1_12_2.mcjty.theoneprobe.apiimpl.elements.ElementProgres
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.compat.top.TopNode;
 import org.kylebeep.legacyconnector.compat.top.TopServer1122;
@@ -30,10 +30,10 @@ import snownee.jade.api.ui.IElementHelper;
  * classes, item icons, progress bars. TOP shows extended information while the player sneaks; so does the server side here.
  */
 final class LegacyJadeTop1122 {
-    private static final ResourceLocation BLOCKS = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_top_blocks_1122");
-    private static final ResourceLocation ENTITIES = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_top_entities_1122");
-    private static final ResourceLocation BLOCK_DATA = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_top_block_data_1122");
-    private static final ResourceLocation ENTITY_DATA = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_top_entity_data_1122");
+    private static final Identifier BLOCKS = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_top_blocks_1122");
+    private static final Identifier ENTITIES = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_top_entities_1122");
+    private static final Identifier BLOCK_DATA = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_top_block_data_1122");
+    private static final Identifier ENTITY_DATA = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_top_entity_data_1122");
 
     private LegacyJadeTop1122() {}
 
@@ -69,7 +69,7 @@ final class LegacyJadeTop1122 {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return BLOCK_DATA;
         }
     }
@@ -87,7 +87,7 @@ final class LegacyJadeTop1122 {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return ENTITY_DATA;
         }
     }
@@ -99,7 +99,7 @@ final class LegacyJadeTop1122 {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return BLOCKS;
         }
     }
@@ -111,7 +111,7 @@ final class LegacyJadeTop1122 {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return ENTITIES;
         }
     }

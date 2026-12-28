@@ -3,11 +3,11 @@ package org.kylebeep.legacyconnector.core;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -43,12 +43,12 @@ public final class CodeNames {
 
     /** The key for {@code stack}: {@code key}, unless the item's own one leads to the name shown and {@code key} does not. */
     public static String itemKey(Named item, ItemStack stack, String key) {
-        ResourceLocation id = item instanceof net.minecraft.world.item.Item i ? BuiltInRegistries.ITEM.getResourceKey(i).map(k -> k.location()).orElse(null) : null;
+        Identifier id = item instanceof net.minecraft.world.item.Item i ? BuiltInRegistries.ITEM.getResourceKey(i).map(k -> k.location()).orElse(null) : null;
         return id == null ? key : choose(key, Util.makeDescriptionId("item", id), name(item, stack));
     }
 
     public static String blockKey(Named block, String key) {
-        ResourceLocation id = block instanceof net.minecraft.world.level.block.Block b ? BuiltInRegistries.BLOCK.getResourceKey(b).map(k -> k.location()).orElse(null) : null;
+        Identifier id = block instanceof net.minecraft.world.level.block.Block b ? BuiltInRegistries.BLOCK.getResourceKey(b).map(k -> k.location()).orElse(null) : null;
         return id == null ? key : choose(key, Util.makeDescriptionId("block", id), name(block, ItemStack.EMPTY));
     }
 
@@ -154,9 +154,9 @@ public final class CodeNames {
         int start = item ? 5 : 6, dot = key.indexOf('.', start);
         if (dot < 0) return null;
         String mod = key.substring(start, dot), path = key.substring(dot + 1);
-        String text = textOf(item, ResourceLocation.tryBuild(mod, path));
+        String text = textOf(item, Identifier.tryBuild(mod, path));
         // makeDescriptionId writes a slash of the id as a dot
-        return text != null || path.indexOf('.') < 0 ? text : textOf(item, ResourceLocation.tryBuild(mod, path.replace('.', '/')));
+        return text != null || path.indexOf('.') < 0 ? text : textOf(item, Identifier.tryBuild(mod, path.replace('.', '/')));
     }
 
     /** The text of a raw key that had none when it was asked for: the languages may have been loaded since. Else its words. */
@@ -165,7 +165,7 @@ public final class CodeNames {
         return text.equals(raw) ? words(raw) : text;
     }
 
-    private static String textOf(boolean item, ResourceLocation id) {
+    private static String textOf(boolean item, Identifier id) {
         if (id == null) return null;
         Built built = item ? BuiltInRegistries.ITEM.getOptional(id).map(i -> i instanceof Named n ? name(n, new ItemStack(i)) : null).orElse(null)
                 : BuiltInRegistries.BLOCK.getOptional(id).map(b -> b instanceof Named n ? name(n, ItemStack.EMPTY) : null).orElse(null);

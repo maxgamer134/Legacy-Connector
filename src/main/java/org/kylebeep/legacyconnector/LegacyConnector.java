@@ -654,7 +654,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.v1_12_2.bridge.EnergyBridge1122.registerItems(event);
         var type = org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.type();
         if (type == null) return;
-        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, type, (be, side) ->
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, type, (be, side) ->
                 org.kylebeep.legacyconnector.api.internal.BuiltinAdapters.inventory1710(be.legacy(), side, be));
     }
 }

@@ -7,7 +7,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
@@ -23,7 +23,7 @@ public abstract class CustomStatReregisterMixin<T> {
     @SuppressWarnings("unchecked")
     private Holder.Reference<T> legacyconnector$statRegisteredAhead(ResourceKey<T> key, T value, RegistrationInfo info, Operation<Holder.Reference<T>> original) {
         MappedRegistry<T> self = (MappedRegistry<T>) (Object) this;
-        if (value instanceof ResourceLocation id && self.key().equals(Registries.CUSTOM_STAT) && id.equals(key.location())) {
+        if (value instanceof Identifier id && self.key().equals(Registries.CUSTOM_STAT) && id.equals(key.location())) {
             var present = self.getHolder(key);
             if (present.isPresent() && id.equals(present.get().value())) return present.get();
         }

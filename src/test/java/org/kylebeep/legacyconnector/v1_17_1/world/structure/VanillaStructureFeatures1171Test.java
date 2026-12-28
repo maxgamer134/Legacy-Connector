@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -45,7 +45,7 @@ class VanillaStructureFeatures1171Test {
         SwamplandHutFeature1171 hut = VanillaStructures1165.swampHut(StructureFeature1171.SWAMP_HUT);
         assertTrue(hut.isVanillaView());
         assertEquals("swamp_hut", hut.getFeatureName());
-        assertEquals(java.util.Set.of(ResourceLocation.withDefaultNamespace("monument")), ((VanillaStructureFeature1171) StructureFeature1171.OCEAN_MONUMENT).structures());
+        assertEquals(java.util.Set.of(Identifier.withDefaultNamespace("monument")), ((VanillaStructureFeature1171) StructureFeature1171.OCEAN_MONUMENT).structures());
     }
 
     @Test

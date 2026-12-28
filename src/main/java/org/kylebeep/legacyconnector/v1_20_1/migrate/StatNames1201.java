@@ -8,7 +8,7 @@ import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatType;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -32,7 +32,7 @@ public final class StatNames1201 {
             if (contents == null) {
                 for (StatType<?> type : BuiltInRegistries.STAT_TYPE) {
                     if (type.getDisplayName() != this) continue;
-                    ResourceLocation id = BuiltInRegistries.STAT_TYPE.getKey(type);
+                    Identifier id = BuiltInRegistries.STAT_TYPE.getKey(type);
                     if (id != null) contents = new TranslatableContents(id.toLanguageKey("stat_type"), null, TranslatableContents.NO_ARGS);
                     break;
                 }

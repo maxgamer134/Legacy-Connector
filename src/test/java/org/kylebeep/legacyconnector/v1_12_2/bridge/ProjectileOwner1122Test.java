@@ -38,12 +38,12 @@ class ProjectileOwner1122Test {
 
     @Test
     void anArrowsViewIsTheArrow() throws Exception {
-        net.minecraft.world.entity.projectile.Arrow arrow = bare(net.minecraft.world.entity.projectile.Arrow.class);
-        net.minecraft.world.entity.monster.Zombie shooter = bare(net.minecraft.world.entity.monster.Zombie.class);
+        net.minecraft.world.entity.projectile.arrow.Arrow arrow = bare(net.minecraft.world.entity.projectile.arrow.Arrow.class);
+        net.minecraft.world.entity.monster.zombie.Zombie shooter = bare(net.minecraft.world.entity.monster.zombie.Zombie.class);
         shooter.setId(1);
         Zombie legacyShooter = bare(Zombie.class);
         EntityBridge1122.bind(legacyShooter, shooter);
-        arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY;
+        arrow.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.CREATIVE_ONLY;
         arrow.setOwner(shooter);
         EntityArrow view = new EntityBridge1122.ArrowView(arrow);
         assertSame(legacyShooter, ReflectionHelper.getPrivateValue(EntityArrow.class, view, "shootingEntity"), "what a mod's arrow handler reads at EntityJoinWorldEvent");
@@ -61,13 +61,13 @@ class ProjectileOwner1122Test {
         assertNull(EntityArrow.mcc$get$shootingEntity(view));
         EntityArrow.mcc$set$shootingEntity(view, legacyShooter);
         assertSame(shooter, arrow.getOwner());
-        assertEquals(net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY, arrow.pickup, "writing the field changes the shooter only");
+        assertEquals(net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.CREATIVE_ONLY, arrow.pickup, "writing the field changes the shooter only");
     }
 
     @Test
     void aThrownItemsViewNamesItsThrower() throws Exception {
-        net.minecraft.world.entity.projectile.Snowball ball = bare(net.minecraft.world.entity.projectile.Snowball.class);
-        net.minecraft.world.entity.monster.Zombie shooter = bare(net.minecraft.world.entity.monster.Zombie.class);
+        net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball ball = bare(net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball.class);
+        net.minecraft.world.entity.monster.zombie.Zombie shooter = bare(net.minecraft.world.entity.monster.zombie.Zombie.class);
         shooter.setId(2);
         Zombie legacyShooter = bare(Zombie.class);
         EntityBridge1122.bind(legacyShooter, shooter);

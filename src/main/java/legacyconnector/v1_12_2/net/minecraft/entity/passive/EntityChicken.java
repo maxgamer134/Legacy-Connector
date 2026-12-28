@@ -27,8 +27,8 @@ public class EntityChicken extends EntityAnimal {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.Chicken mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.Chicken m ? m : null;
+    protected net.minecraft.world.entity.animal.chicken.Chicken mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.chicken.Chicken m ? m : null;
     }
 
     public float wingRotation;

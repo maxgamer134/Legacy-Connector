@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.neoforged.neoforge.client.ClientHooks;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
  */
 @Mixin(value = ClientHooks.class, priority = 100)
 public abstract class ClientHooksPingInfoLegacy1201Mixin {
-    private static void drawForgePingInfo(JoinMultiplayerScreen screen, ServerData server, GuiGraphics graphics, int x, int y, int width,
+    private static void drawForgePingInfo(JoinMultiplayerScreen screen, ServerData server, GuiGraphicsExtractor graphics, int x, int y, int width,
             int relativeMouseX, int relativeMouseY) {
     }
 }

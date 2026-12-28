@@ -23,10 +23,10 @@ import legacyconnector.v1_12_2.net.minecraftforge.client.event.ScreenshotEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
@@ -47,7 +47,7 @@ public final class ClientEvents1122 {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/ClientEvents");
     private static final Map<String, Integer> FAILURES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final float LEGACY_OVERLAY_Z = 400.0F;
-    private static final Map<ResourceLocation, ElementType> LAYERS = Map.ofEntries(
+    private static final Map<Identifier, ElementType> LAYERS = Map.ofEntries(
             Map.entry(VanillaGuiLayers.CROSSHAIR, ElementType.CROSSHAIRS),
             Map.entry(VanillaGuiLayers.HOTBAR, ElementType.HOTBAR),
             Map.entry(VanillaGuiLayers.PLAYER_HEALTH, ElementType.HEALTH),
@@ -251,7 +251,7 @@ public final class ClientEvents1122 {
     }
 
     /** GuiIngameForge.renderHelmet for an item of the layer: drawn with blending on, not while the HUD is hidden. */
-    static void helmetOverlay(net.minecraft.world.item.ItemStack worn, GuiGraphics graphics, float partial) {
+    static void helmetOverlay(net.minecraft.world.item.ItemStack worn, GuiGraphicsExtractor graphics, float partial) {
         if (!hudShown()) return;
         var stack = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(worn);
         if (stack == null || stack.isEmpty()) return;
@@ -283,7 +283,7 @@ public final class ClientEvents1122 {
     }
 
     /** What GuiIngameForge.renderGameOverlay began with; true when a handler leaves the HUD out. */
-    static boolean hudStart(GuiGraphics graphics, float partial) {
+    static boolean hudStart(GuiGraphicsExtractor graphics, float partial) {
         GuiIngameForge.left_height = 39;
         GuiIngameForge.right_height = 39;
         // set each frame before the first event: a handler of that one switches them off, and none turned off before stays off
@@ -306,7 +306,7 @@ public final class ClientEvents1122 {
     }
 
     /** The end of the render tick; with a screen open it comes in that screen's drawing instead (ScreenEvents1122). */
-    private static void endFrame(GuiGraphics graphics, float partial) {
+    private static void endFrame(GuiGraphicsExtractor graphics, float partial) {
         if (Minecraft.getInstance().screen != null) return;
         RenderContext.beginGui(graphics);
         try {
@@ -322,7 +322,7 @@ public final class ClientEvents1122 {
         raised(e.getGuiGraphics(), () -> endFrame(e.getGuiGraphics(), partial));
     }
 
-    private static void raised(GuiGraphics graphics, Runnable drawing) {
+    private static void raised(GuiGraphicsExtractor graphics, Runnable drawing) {
         var pose = graphics.pose();
         pose.pushPose();
         pose.translate(0, 0, LEGACY_OVERLAY_Z);
@@ -334,7 +334,7 @@ public final class ClientEvents1122 {
     }
 
     /** What GuiIngameForge.renderGameOverlay ended with: the HUD text and its events. */
-    static void hudEnd(GuiGraphics graphics, float partial) {
+    static void hudEnd(GuiGraphicsExtractor graphics, float partial) {
         raised(graphics, () -> {
             // 1.12 posted the HUD text every frame and drew what handlers added (on top of the debug screen's lines when it was open)
             if (wantsHud(RenderGameOverlayEvent.Text.class) && !Minecraft.getInstance().getDebugOverlay().showDebugScreen()) {
@@ -383,7 +383,7 @@ public final class ClientEvents1122 {
     }
 
     /** Handlers that replace an element draw from the icon sheet without binding it (LegacyHudIcons); bound through 1.12.2's own texture manager. */
-    private static void bindIcons(ResourceLocation layer) {
+    private static void bindIcons(Identifier layer) {
         if (!org.kylebeep.legacyconnector.core.client.LegacyHudIcons.drawnFromIcons(layer)) return;
         try {
             legacyMc().getTextureManager().bindTexture(GuiIngameForge.ICONS);
@@ -419,7 +419,7 @@ public final class ClientEvents1122 {
     }
 
     /** Posts an element's first event when Forge drew the element; whether a handler cancelled it. */
-    private static boolean cancelled(ResourceLocation layer, GuiGraphics graphics, float partial, ElementType type) {
+    private static boolean cancelled(Identifier layer, GuiGraphicsExtractor graphics, float partial, ElementType type) {
         // the chat's own event stands for its first one, and says where the chat goes
         if (!wantsHud(type == ElementType.CHAT ? RenderGameOverlayEvent.Chat.class : RenderGameOverlayEvent.Pre.class) || !hud.draws(type.name())) return false;
         RenderContext.beginGui(graphics);
@@ -454,7 +454,7 @@ public final class ClientEvents1122 {
         after(e.getName(), e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false), type);
     }
 
-    private static void after(ResourceLocation layer, GuiGraphics graphics, float partial, ElementType type) {
+    private static void after(Identifier layer, GuiGraphicsExtractor graphics, float partial, ElementType type) {
         if (!wantsHud(RenderGameOverlayEvent.Post.class) || !hud.draws(type.name())) return;
         RenderContext.beginGui(graphics);
         try {
@@ -477,14 +477,14 @@ public final class ClientEvents1122 {
         }
 
         @Override
-        public boolean pre(CameraOverlays.Part part, GuiGraphics graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
+        public boolean pre(CameraOverlays.Part part, GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
             ElementType type = type(part);
             if (type == null || Hud1122.leavesOut(VanillaGuiLayers.CAMERA_OVERLAYS)) return false;
             return switchedOff(type) || cancelled(VanillaGuiLayers.CAMERA_OVERLAYS, graphics, delta.getGameTimeDeltaPartialTick(false), type);
         }
 
         @Override
-        public void post(CameraOverlays.Part part, GuiGraphics graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
+        public void post(CameraOverlays.Part part, GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
             ElementType type = type(part);
             if (type != null && !Hud1122.leavesOut(VanillaGuiLayers.CAMERA_OVERLAYS)) after(VanillaGuiLayers.CAMERA_OVERLAYS, graphics, delta.getGameTimeDeltaPartialTick(false), type);
         }
@@ -827,7 +827,7 @@ public final class ClientEvents1122 {
                 RenderContext.end();
             }
         }
-        if (hidden) e.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);
+        if (hidden) e.setCanRender(net.minecraft.util.TriState.FALSE);
         else specialsOpen = entity;
     }
 
@@ -857,7 +857,7 @@ public final class ClientEvents1122 {
         var manager = legacyMc().getRenderManager();
         if (manager == null) return null;
         String type = player instanceof net.minecraft.client.player.AbstractClientPlayer p
-                && p.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default";
+                && p.getSkin().model() == net.minecraft.world.entity.player.PlayerSkin.Model.SLIM ? "slim" : "default";
         try {
             return manager.getSkinMap().get(type);
         } catch (RuntimeException | LinkageError e) {
@@ -901,7 +901,7 @@ public final class ClientEvents1122 {
      * Parts a {@code RenderPlayerEvent.Pre} handler hid with {@code isHidden} or by an offset out of sight. ({@code showModel} does not count: 1.12.2's
      * RenderPlayer set it for every part after the event.)
      */
-    private static void hideParts(legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped legacy, net.minecraft.client.model.PlayerModel<?> model) {
+    private static void hideParts(legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped legacy, net.minecraft.client.model.player.PlayerModel<?> model) {
         if (gone(legacy.bipedHead)) model.head.visible = false;
         if (gone(legacy.bipedHeadwear)) model.hat.visible = false;
         if (gone(legacy.bipedBody)) model.body.visible = model.jacket.visible = false;
@@ -1078,7 +1078,7 @@ public final class ClientEvents1122 {
                 }
             }
             if (!render && !set) return;
-            int mode = e.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY ? -1 : 0;
+            int mode = e.getMode() == net.minecraft.client.renderer.fog.FogRenderer.FogMode.FOG_SKY ? -1 : 0;
             if (render) post(new EntityViewRenderEvent.RenderFogEvent(entityRenderer(), entity, state, e.getPartialTick(), mode, e.getFarPlaneDistance()), "fog");
             if (set) placed.fire(mode, (float) e.getPartialTick()); // setupFog's end
             boolean changed = false;

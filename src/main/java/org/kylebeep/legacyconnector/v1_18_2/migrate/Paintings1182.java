@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192;
 import org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime;
@@ -26,11 +26,11 @@ public final class Paintings1182 {
     /** {@code GeneratedPack.Contributor}. */
     public static void contribute(PackType type, Map<String, Supplier<byte[]>> out) {
         if (type != PackType.SERVER_DATA) return;
-        TreeSet<ResourceLocation> ids = new TreeSet<>();
-        for (ResourceLocation id : WorldgenData1192.recorded(Registries.PAINTING_VARIANT).keySet()) {
+        TreeSet<Identifier> ids = new TreeSet<>();
+        for (Identifier id : WorldgenData1192.recorded(Registries.PAINTING_VARIANT).keySet()) {
             if (beforeTheTag(Forge1201Runtime.sourceVersion(WorldgenData1192.lossOwner(id)))) ids.add(id);
         }
-        for (ResourceLocation id : DataDrivenEntries1201.ids(Registries.PAINTING_VARIANT)) {
+        for (Identifier id : DataDrivenEntries1201.ids(Registries.PAINTING_VARIANT)) {
             if (beforeTheTag(Forge1201Runtime.sourceVersion(id.getNamespace()))) ids.add(id);
         }
         if (ids.isEmpty()) return;
@@ -39,9 +39,9 @@ public final class Paintings1182 {
     }
 
     /** Entries that are not required: a painting that could not be written as data must not take the tag with it. */
-    static JsonObject tag(Collection<ResourceLocation> ids) {
+    static JsonObject tag(Collection<Identifier> ids) {
         JsonArray values = new JsonArray();
-        for (ResourceLocation id : ids) {
+        for (Identifier id : ids) {
             JsonObject value = new JsonObject();
             value.addProperty("id", id.toString());
             value.addProperty("required", false);

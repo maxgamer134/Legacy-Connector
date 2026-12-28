@@ -176,7 +176,7 @@ class OldGroundTest {
         var functions = game.lookupOrThrow(Registries.DENSITY_FUNCTION);
         for (String without : new String[] {"overworld/offset", "overworld/factor"}) assertNull(OldGround.wire(own, with(functions, without, null), ground(HILLS)), without);
         assertNotNull(OldGround.wire(own, with(functions, "overworld/jaggedness", null), ground(HILLS)));
-        var offset = functions.getOrThrow(ResourceKey.create(Registries.DENSITY_FUNCTION, net.minecraft.resources.ResourceLocation.withDefaultNamespace("overworld/offset")));
+        var offset = functions.getOrThrow(ResourceKey.create(Registries.DENSITY_FUNCTION, net.minecraft.resources.Identifier.withDefaultNamespace("overworld/offset")));
         assertNull(OldGround.wire(own, with(functions, "overworld/factor", offset), ground(HILLS)));
     }
 

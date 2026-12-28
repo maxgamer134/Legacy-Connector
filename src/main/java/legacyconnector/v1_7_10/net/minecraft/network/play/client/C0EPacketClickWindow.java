@@ -79,7 +79,7 @@ public class C0EPacketClickWindow extends Packet {
         static void click(int windowId, int slotId, int button, int mode) {
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc.gameMode == null || mc.player == null) return;
-            var types = net.minecraft.world.inventory.ClickType.values();
+            var types = net.minecraft.world.inventory.ContainerInput.values();
             mc.gameMode.handleInventoryMouseClick(windowId, slotId, button, mode >= 0 && mode < types.length ? types[mode] : types[0], mc.player);
         }
     }

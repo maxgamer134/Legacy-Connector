@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -57,7 +57,7 @@ class UncalledOverrides1122Test {
     void specialArmorIsShownInTheBarAlone() throws Exception {
         var items = OpenItemRegistry.open();
         try {
-            var suit = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("testmod", "overrides_suit"),
+            var suit = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("testmod", "overrides_suit"),
                     new Legacy1122Item(new Overrides1122.Suit(), 0, new net.minecraft.world.item.Item.Properties()));
             var player = AServerPlayer.of(BlocksLevel.of(Map.of()), GameType.SURVIVAL);
             assertEquals(3, ArmorBridge1122.displayed(player, 3), "nothing worn");

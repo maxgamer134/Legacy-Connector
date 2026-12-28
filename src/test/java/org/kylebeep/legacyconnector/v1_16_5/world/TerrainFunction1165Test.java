@@ -20,7 +20,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biomes;
@@ -57,7 +57,7 @@ class TerrainFunction1165Test {
 
     /** As the layer's deferred register adds a type in the game. */
     private static <T> void register(Registry<MapCodec<? extends T>> registry, String name, MapCodec<? extends T> codec) throws Exception {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", name);
+        Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", name);
         if (registry.containsKey(id)) return;
         var frozen = MappedRegistry.class.getDeclaredField("frozen");
         frozen.setAccessible(true);

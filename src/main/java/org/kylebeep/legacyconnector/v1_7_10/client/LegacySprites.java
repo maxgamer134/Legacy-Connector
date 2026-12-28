@@ -213,12 +213,12 @@ public final class LegacySprites {
 
         /** The file from a resource pack the player chose, or null; a vanilla texture may have its 1.7.10 name there or today's. */
         private static IResource chosen(String ns, String path) {
-            var found = org.kylebeep.legacyconnector.core.pack.ChosenPacks.find(net.minecraft.resources.ResourceLocation.tryBuild(ns, path));
+            var found = org.kylebeep.legacyconnector.core.pack.ChosenPacks.find(net.minecraft.resources.Identifier.tryBuild(ns, path));
             if (found == null && ns.equals("minecraft")) {
                 var moved = TextureLocations.modern(ns, path);
                 if (!moved.getPath().equals(path)) found = org.kylebeep.legacyconnector.core.pack.ChosenPacks.find(moved);
                 String renamed = renamedTexture(path);
-                if (found == null && renamed != null) found = org.kylebeep.legacyconnector.core.pack.ChosenPacks.find(net.minecraft.resources.ResourceLocation.tryParse(renamed));
+                if (found == null && renamed != null) found = org.kylebeep.legacyconnector.core.pack.ChosenPacks.find(net.minecraft.resources.Identifier.tryParse(renamed));
             }
             if (found == null) return null;
             byte[] bytes = legacyFontPixels(ns, path, found.bytes());
@@ -288,7 +288,7 @@ public final class LegacySprites {
 
         static byte[] readModern(String ns, String path) {
             try {
-                var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ns, path);
+                var id = net.minecraft.resources.Identifier.fromNamespaceAndPath(ns, path);
                 var mc = net.minecraft.client.Minecraft.getInstance();
                 // The vanilla pack is readable from the start of mod loading; the resource manager only after the first reload.
                 var vanilla = mc.getVanillaPackResources().getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, id);

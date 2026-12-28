@@ -148,7 +148,7 @@ public class GuiScreenCustomizePresets extends GuiScreen {
         /** The modern game kept one of the seven pictures (and a resource pack may have the others). */
         boolean hasPicture() {
             return net.minecraft.client.Minecraft.getInstance().getResourceManager()
-                    .getResource(net.minecraft.resources.ResourceLocation.withDefaultNamespace(texture.getPath())).isPresent();
+                    .getResource(net.minecraft.resources.Identifier.withDefaultNamespace(texture.getPath())).isPresent();
         }
     }
 

@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.advancements.critereon.FishingHookPredicate;
+import net.minecraft.advancements.criterion.FishingHookPredicate;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;

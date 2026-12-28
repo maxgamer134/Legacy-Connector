@@ -164,7 +164,7 @@ public final class Placements1171 {
             public <T> com.mojang.serialization.DataResult<ModDecorator> decode(com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.MapLike<T> input) {
                 T idValue = input.get("decorator");
                 if (idValue == null) return com.mojang.serialization.DataResult.success(new ModDecorator(null, null));
-                return net.minecraft.resources.ResourceLocation.CODEC.parse(ops, idValue).flatMap(id -> {
+                return net.minecraft.resources.Identifier.CODEC.parse(ops, idValue).flatMap(id -> {
                     FeatureDecorator1171<?> decorator = Features1171.decorator(id);
                     if (decorator == null || decorator.configCodec() == null) {
                         return com.mojang.serialization.DataResult.error(() -> "Unknown 1.16/1.17 decorator " + id);
@@ -179,7 +179,7 @@ public final class Placements1171 {
             @SuppressWarnings({"unchecked", "rawtypes"})
             public <T> com.mojang.serialization.RecordBuilder<T> encode(ModDecorator input, com.mojang.serialization.DynamicOps<T> ops,
                     com.mojang.serialization.RecordBuilder<T> prefix) {
-                net.minecraft.resources.ResourceLocation id = Features1171.decoratorId(input.decorator);
+                net.minecraft.resources.Identifier id = Features1171.decoratorId(input.decorator);
                 if (id == null || input.decorator.configCodec() == null) return prefix;
                 prefix.add("decorator", ops.createString(id.toString()));
                 prefix.add("config", ((com.mojang.serialization.Codec) input.decorator.configCodec()).encodeStart(ops, input.config));

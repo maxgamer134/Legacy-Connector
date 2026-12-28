@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -15,7 +15,7 @@ import net.minecraft.world.item.Item;
  * items and no other, so the slot stands for the tag; otherwise {@code tagSize} says how many it has, and only the page's own items are ever shown.
  * {@code tag} is null when no tag fits.
  */
-public record RecipeGroupName(Component title, ResourceLocation tag, boolean whole, int items, int tagSize) {
+public record RecipeGroupName(Component title, Identifier tag, boolean whole, int items, int tagSize) {
     /** A tag names the items when they are at least this share of it: three swords are not "everything that can be enchanted". */
     private static final int SHARE = 4;
 
@@ -58,17 +58,17 @@ public record RecipeGroupName(Component title, ResourceLocation tag, boolean who
     }
 
     /** Of tags with the same items: one with a name in the game's language, then the game's own, the common ones, and the shortest. */
-    static int rank(ResourceLocation tag) {
+    static int rank(Identifier tag) {
         int space = tag.getNamespace().equals("minecraft") ? 0 : tag.getNamespace().equals("c") ? 1 : 2;
         return (net.minecraft.locale.Language.getInstance().has(key(tag)) ? 0 : 10_000) + space * 1_000 + Math.min(999, tag.getPath().length());
     }
 
-    private static String key(ResourceLocation tag) {
+    private static String key(Identifier tag) {
         return "tag.item." + tag.getNamespace() + "." + tag.getPath().replace('/', '.');
     }
 
     /** The everyday word where the tag's own name is a technical one ({@code minecraft:foot_armor}: "Boots"), else the tag's name. */
-    static Component title(ResourceLocation tag) {
+    static Component title(Identifier tag) {
         String path = tag.getPath();
         String everyday = "legacyconnector.recipe_group.tag." + path.substring(path.lastIndexOf('/') + 1);
         if (tag.getNamespace().equals("minecraft") && net.minecraft.locale.Language.getInstance().has(everyday)) return Component.translatable(everyday);

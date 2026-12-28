@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import org.junit.jupiter.api.BeforeAll;
@@ -14,15 +14,15 @@ import org.kylebeep.legacyconnector.GameForTests;
 
 /** A recipe viewer's tooltip asked for in the middle of a legacy container screen waits; the screen's own does not. */
 class TooltipOnTopTest {
-    private static GuiGraphics graphics;
+    private static GuiGraphicsExtractor graphics;
 
     @BeforeAll
     static void boot() throws ReflectiveOperationException {
         GameForTests.boot();
         var u = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         u.setAccessible(true);
-        graphics = (GuiGraphics) ((sun.misc.Unsafe) u.get(null)).allocateInstance(GuiGraphics.class);
-        for (var f : GuiGraphics.class.getDeclaredFields()) {
+        graphics = (GuiGraphicsExtractor) ((sun.misc.Unsafe) u.get(null)).allocateInstance(GuiGraphicsExtractor.class);
+        for (var f : GuiGraphicsExtractor.class.getDeclaredFields()) {
             if (f.getType() != PoseStack.class) continue;
             f.setAccessible(true);
             f.set(graphics, new PoseStack());

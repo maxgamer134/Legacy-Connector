@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** The shared channel of the 1.20.1 libraries writes a packet when it is sent and gives the receiver its own copy, as Forge's {@code SimpleChannel} did. */
@@ -25,8 +25,8 @@ class LegacyLibChannelTest {
         org.kylebeep.legacyconnector.GameForTests.boot(); // the channel's registries are the game's, whichever test runs first
     }
 
-    private static ResourceLocation register(String path, AtomicInteger written) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lib_channel_test", path);
+    private static Identifier register(String path, AtomicInteger written) {
+        Identifier id = Identifier.fromNamespaceAndPath("lib_channel_test", path);
         LegacyLibChannel.registerServerbound(id, Note.class, (n, buf) -> {
             written.incrementAndGet();
             buf.writeUtf(n.text);
@@ -37,7 +37,7 @@ class LegacyLibChannelTest {
     @Test
     void thePacketIsWrittenWhenItIsSent() {
         AtomicInteger written = new AtomicInteger();
-        ResourceLocation id = register("sent", written);
+        Identifier id = register("sent", written);
         Note note = new Note("before");
         LegacyLibChannel.Payload p = LegacyLibChannel.wrap(id, note);
         assertEquals(1, written.get(), "the encoder ran on the sender's thread");
@@ -50,7 +50,7 @@ class LegacyLibChannelTest {
 
     @Test
     void theReceiverGetsItsOwnCopy() {
-        ResourceLocation id = register("copy", new AtomicInteger());
+        Identifier id = register("copy", new AtomicInteger());
         Note note = new Note("one");
         LegacyLibChannel.Payload p = LegacyLibChannel.wrap(id, note);
         Object first = LegacyLibChannel.received(p, RegistryAccess.EMPTY), second = LegacyLibChannel.received(p, RegistryAccess.EMPTY);
@@ -62,6 +62,6 @@ class LegacyLibChannelTest {
     @Test
     void anUnknownPacketIsRefused() {
         assertThrows(IllegalArgumentException.class,
-                () -> LegacyLibChannel.wrap(ResourceLocation.fromNamespaceAndPath("lib_channel_test", "never_registered"), new Note("x")));
+                () -> LegacyLibChannel.wrap(Identifier.fromNamespaceAndPath("lib_channel_test", "never_registered"), new Note("x")));
     }
 }

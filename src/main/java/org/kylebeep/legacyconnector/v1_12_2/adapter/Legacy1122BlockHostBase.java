@@ -142,7 +142,7 @@ public interface Legacy1122BlockHostBase {
 
     boolean mcc$super$isFlammable(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.core.Direction direction);
 
-    net.neoforged.neoforge.common.util.TriState mcc$super$canSustainPlant(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.core.Direction facing, BlockState plant);
+    net.minecraft.util.TriState mcc$super$canSustainPlant(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.core.Direction facing, BlockState plant);
 
     void mcc$super$onBlockExploded(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.Explosion explosion);
 

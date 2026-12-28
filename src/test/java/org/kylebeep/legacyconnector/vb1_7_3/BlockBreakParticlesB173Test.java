@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.ArrayList;
 import legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.core.Direction;
@@ -33,7 +33,7 @@ class BlockBreakParticlesB173Test {
         var state=Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.Z);
         assertTrue(net.minecraft.world.level.block.Block.getId(state)>0,"Portable fixture must include native baked state IDs");
         assertSame(state,net.minecraft.world.level.block.Block.stateById(net.minecraft.world.level.block.Block.getId(state)));
-        var original=new BlockBreakParticlesB173.Request(ResourceLocation.fromNamespaceAndPath("test","realm"),new BlockPos(21,64,-7),state);
+        var original=new BlockBreakParticlesB173.Request(Identifier.fromNamespaceAndPath("test","realm"),new BlockPos(21,64,-7),state);
         assertEquals(original,BlockBreakParticlesB173.decode(BlockBreakParticlesB173.encode(original)));
     }
     @Test void terminalInvalidFrameSuppressesOnlyItsWarningWithoutClampingOrChangingLifetime(){

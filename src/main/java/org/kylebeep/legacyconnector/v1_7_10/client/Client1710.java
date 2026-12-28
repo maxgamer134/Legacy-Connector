@@ -198,7 +198,7 @@ public final class Client1710 {
     }
 
     /** Blocks that colour themselves (leaves, grass, anything overriding colorMultiplier/getRenderColor) tint index 0 of their model. */
-    private static void onRegisterBlockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
+    private static void onRegisterBlockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) {
         for (legacyconnector.v1_7_10.net.minecraft.block.Block block : org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.modBlocks()) {
             if (block.mcc$modern == null || !org.kylebeep.legacyconnector.v1_7_10.Assets1710.tinted(block)) continue;
             event.register((state, level, pos, tint) -> {
@@ -311,7 +311,7 @@ public final class Client1710 {
             // Forge's Item.renderHelmetOverlay: what a worn helmet draws over the view (gas masks, goggles)
             @Override
             public void renderHelmetOverlay(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.player.Player player,
-                    net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.DeltaTracker partial) {
+                    net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker partial) {
                 HudEvents1710.helmetOverlay(stack, graphics, partial.getGameTimeDeltaPartialTick(false));
             }
         };
@@ -333,7 +333,7 @@ public final class Client1710 {
             // Forge's Item.renderHelmetOverlay: what a worn helmet draws over the view (gas masks, goggles)
             @Override
             public void renderHelmetOverlay(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.player.Player player,
-                    net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.DeltaTracker partial) {
+                    net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker partial) {
                 HudEvents1710.helmetOverlay(stack, graphics, partial.getGameTimeDeltaPartialTick(false));
             }
         };

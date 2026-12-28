@@ -11,7 +11,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -113,7 +113,7 @@ public final class BlockFlattening1710 {
             }
             owner[m] = dropped > 0 && itemsByMeta.containsKey(dropped) ? dropped : 0;
         }
-        ResourceLocation baseId = BuiltInRegistries.BLOCK.getKey(base.block());
+        Identifier baseId = BuiltInRegistries.BLOCK.getKey(base.block());
         LegacyBlockAdapter[] byMeta = new LegacyBlockAdapter[16];
         List<LegacyBlockAdapter> members = new ArrayList<>();
         for (var e : itemsByMeta.entrySet()) {
@@ -121,11 +121,11 @@ public final class BlockFlattening1710 {
             int[] metas = java.util.stream.IntStream.range(1, 16).filter(m -> owner[m] == key).toArray();
             // the subtype's own name (core/NameMappings), <base>_<key> only without one; a renamed one keeps <derived base>_<key> as an alias
             // the same id as the subtype's item (asked first, memoised by NameMappings); a block without one is named the same way
-            ResourceLocation id = org.kylebeep.legacyconnector.core.NameMappings.subtype(
+            Identifier id = org.kylebeep.legacyconnector.core.NameMappings.subtype(
                     org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM, baseId, key, null,
                     () -> BlockBridge.subtypeOwnName(item, key),
                     () -> BlockBridge.subtypeKey(item, key), BlockBridge::idTaken);
-            ResourceLocation derivedBase = org.kylebeep.legacyconnector.core.NameMappings.derived(
+            Identifier derivedBase = org.kylebeep.legacyconnector.core.NameMappings.derived(
                     org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM, baseId);
             if (BuiltInRegistries.BLOCK.containsKey(id)) {
                 LOG.debug("{} is taken: subtype {} of {} stays in the base block", id, key, baseId);
@@ -133,7 +133,7 @@ public final class BlockFlattening1710 {
             }
             LegacyBlockAdapter member = base.createMember(metas, key);
             LegacyRegistrar.register(BuiltInRegistries.BLOCK, id, (net.minecraft.world.level.block.Block) member);
-            BlockBridge.aliasRenamed(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(derivedBase.getNamespace(), derivedBase.getPath() + "_" + key), id);
+            BlockBridge.aliasRenamed(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath(derivedBase.getNamespace(), derivedBase.getPath() + "_" + key), id);
             for (int m : metas) byMeta[m] = member;
             members.add(member);
             // the item of this metadata: the subtype whose damage is the metadata, else the first that places it
@@ -166,11 +166,11 @@ public final class BlockFlattening1710 {
      * blocks, so deepslate tin and deepslate copper can only be told apart when they are two.
      */
     private static List<LegacyBlockAdapter> flattenDeep(LegacyBlockAdapter deep, List<LegacyBlockAdapter> like, ItemBlock ib) {
-        ResourceLocation deepId = BuiltInRegistries.BLOCK.getKey(deep.block());
+        Identifier deepId = BuiltInRegistries.BLOCK.getKey(deep.block());
         LegacyBlockAdapter[] byMeta = new LegacyBlockAdapter[16];
         List<LegacyBlockAdapter> members = new ArrayList<>();
         for (LegacyBlockAdapter other : like) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(deepId.getNamespace(), deepId.getPath() + "_" + other.keyMeta());
+            Identifier id = Identifier.fromNamespaceAndPath(deepId.getNamespace(), deepId.getPath() + "_" + other.keyMeta());
             if (BuiltInRegistries.BLOCK.containsKey(id)) continue;
             LegacyBlockAdapter member = deep.createMember(other.ownMetas(), other.keyMeta());
             LegacyRegistrar.register(BuiltInRegistries.BLOCK, id, (net.minecraft.world.level.block.Block) member);

@@ -6,7 +6,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -23,13 +23,13 @@ public final class MonsterLight1182 {
         return dark(level, pos, random, true);
     }
 
-    public static boolean checkMonsterSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
+    public static boolean checkMonsterSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         return rules(type, level, reason, pos, random, true);
     }
 
     /** {@code noBlockLight}: 1.18's limit, which 1.17.1 and older did not have. A trial spawner (new in 1.21) asks no light of any monster. */
-    public static boolean rules(EntityType<? extends Monster> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random, boolean noBlockLight) {
-        return level.getDifficulty() != Difficulty.PEACEFUL && (MobSpawnType.ignoresLightRequirements(reason) || dark(level, pos, random, noBlockLight))
+    public static boolean rules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random, boolean noBlockLight) {
+        return level.getDifficulty() != Difficulty.PEACEFUL && (EntitySpawnReason.ignoresLightRequirements(reason) || dark(level, pos, random, noBlockLight))
                 && Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 

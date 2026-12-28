@@ -10,17 +10,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.Models1165;
 import org.kylebeep.legacyconnector.v1_19_2.client.model.UnbakedModels1192;
 
@@ -28,14 +28,14 @@ import org.kylebeep.legacyconnector.v1_19_2.client.model.UnbakedModels1192;
 public final class ItemLayerModel1144 implements UnbakedModel, Models1144.OldBake, Models1144.Retexture, UnbakedModels1192.Materials {
     public static final ItemLayerModel1144 INSTANCE = new ItemLayerModel1144(ImmutableList.of());
 
-    private final ImmutableList<ResourceLocation> textures;
+    private final ImmutableList<Identifier> textures;
     private final ItemOverrides overrides;
 
-    public ItemLayerModel1144(ImmutableList<ResourceLocation> textures) {
+    public ItemLayerModel1144(ImmutableList<Identifier> textures) {
         this(textures, ItemOverrides.EMPTY);
     }
 
-    public ItemLayerModel1144(ImmutableList<ResourceLocation> textures, ItemOverrides overrides) {
+    public ItemLayerModel1144(ImmutableList<Identifier> textures, ItemOverrides overrides) {
         this.textures = textures;
         this.overrides = overrides;
     }
@@ -44,31 +44,31 @@ public final class ItemLayerModel1144 implements UnbakedModel, Models1144.OldBak
         this(layers(model), ItemOverrides.EMPTY);
     }
 
-    private static ImmutableList<ResourceLocation> layers(BlockModel model) {
-        ImmutableList.Builder<ResourceLocation> layers = ImmutableList.builder();
+    private static ImmutableList<Identifier> layers(BlockModel model) {
+        ImmutableList.Builder<Identifier> layers = ImmutableList.builder();
         for (int i = 0; model.hasTexture("layer" + i); i++) layers.add(model.getMaterial("layer" + i).texture());
         return layers.build();
     }
 
     @Override
-    public Collection<ResourceLocation> getDependencies() {
+    public Collection<Identifier> getDependencies() {
         return List.of();
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) {}
+    public void resolveParents(Function<Identifier, UnbakedModel> resolver) {}
 
     @Override
-    public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
+    public Collection<Material> getMaterials(Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
         return textures.stream().map(Models1144::blockMaterial).toList();
     }
 
     @Override
     public ItemLayerModel1144 retexture(ImmutableMap<String, String> replacements) {
-        ImmutableList.Builder<ResourceLocation> out = ImmutableList.builder();
+        ImmutableList.Builder<Identifier> out = ImmutableList.builder();
         for (int i = 0; i < textures.size() || replacements.containsKey("layer" + i); i++) {
             String own = replacements.get("layer" + i);
-            out.add(own != null ? ResourceLocation.parse(own) : textures.get(i));
+            out.add(own != null ? Identifier.parse(own) : textures.get(i));
         }
         return new ItemLayerModel1144(out.build(), overrides);
     }
@@ -79,12 +79,12 @@ public final class ItemLayerModel1144 implements UnbakedModel, Models1144.OldBak
     }
 
     @Override
-    public BakedModel bake(ModelBakery bakery, Function<ResourceLocation, TextureAtlasSprite> sprites, ModelState state, VertexFormat format) {
+    public BakedModel bake(ModelBakery bakery, Function<Identifier, TextureAtlasSprite> sprites, ModelState state, VertexFormat format) {
         IModelState1144 forge = States1144.getState(state);
         Optional<TRSRTransformation1144> root = States1144.apply(forge, Optional.empty());
         ImmutableList.Builder<BakedQuad> quads = ImmutableList.builder();
         for (int i = 0; i < textures.size(); i++) quads.addAll(getQuadsForSprite(i, sprites.apply(textures.get(i)), format, root));
-        TextureAtlasSprite particle = sprites.apply(textures.isEmpty() ? ResourceLocation.withDefaultNamespace("missingno") : textures.get(0));
+        TextureAtlasSprite particle = sprites.apply(textures.isEmpty() ? Identifier.withDefaultNamespace("missingno") : textures.get(0));
         return new BakedItemModel1144(quads.build(), particle, PerspectiveMapWrapper1144.getTransforms(forge), overrides,
                 root.map(TRSRTransformation1144::isIdentity).orElse(true));
     }

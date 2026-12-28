@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.function.Consumer;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import org.kylebeep.legacyconnector.core.worldgen.BiomePlacement;
@@ -22,7 +22,7 @@ import terrablender.api.Regions;
  * <p>TerraBlender is optional; this bridge is looked up by name from BiomePlacement so a linkage failure is caught there.
  */
 public final class LegacyRegion extends Region {
-    public static final ResourceLocation NAME = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_overworld");
+    public static final Identifier NAME = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_overworld");
 
     private final int index;
     private final int count;

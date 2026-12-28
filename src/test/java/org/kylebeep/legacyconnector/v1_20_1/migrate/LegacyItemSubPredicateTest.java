@@ -10,8 +10,8 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.SharedConstants;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,7 +33,7 @@ class LegacyItemSubPredicateTest {
     @Test
     void theRegisteredFactoryDecides() {
         AtomicInteger built = new AtomicInteger();
-        CritCompat.registerItemPredicate(ResourceLocation.fromNamespaceAndPath("testmod", "gem"), json -> {
+        CritCompat.registerItemPredicate(Identifier.fromNamespaceAndPath("testmod", "gem"), json -> {
             built.incrementAndGet();
             return ItemPredicate.Builder.item().of(json.get("diamond").getAsBoolean() ? Items.DIAMOND : Items.EMERALD).build();
         });

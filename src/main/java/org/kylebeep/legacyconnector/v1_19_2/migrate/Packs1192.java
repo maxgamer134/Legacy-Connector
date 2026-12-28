@@ -16,14 +16,14 @@ public final class Packs1192 {
      * {@code manager.listResources(path, filter)}: 1.19.2 took a directory with a trailing slash ({@code "shaders/"}); 1.19.3 rejects it
      * (MultiPackResourceManager.checkTrailingDirectoryPath), which failed a mod's reload listener and with it the whole resource reload.
      */
-    public static java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.server.packs.resources.Resource> listResources(
-            net.minecraft.server.packs.resources.ResourceManager manager, String path, java.util.function.Predicate<net.minecraft.resources.ResourceLocation> filter) {
+    public static java.util.Map<net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.Resource> listResources(
+            net.minecraft.server.packs.resources.ResourceManager manager, String path, java.util.function.Predicate<net.minecraft.resources.Identifier> filter) {
         return manager.listResources(directory(path), filter);
     }
 
     /** {@code manager.listResourceStacks(path, filter)}, the same. */
-    public static java.util.Map<net.minecraft.resources.ResourceLocation, java.util.List<net.minecraft.server.packs.resources.Resource>> listResourceStacks(
-            net.minecraft.server.packs.resources.ResourceManager manager, String path, java.util.function.Predicate<net.minecraft.resources.ResourceLocation> filter) {
+    public static java.util.Map<net.minecraft.resources.Identifier, java.util.List<net.minecraft.server.packs.resources.Resource>> listResourceStacks(
+            net.minecraft.server.packs.resources.ResourceManager manager, String path, java.util.function.Predicate<net.minecraft.resources.Identifier> filter) {
         return manager.listResourceStacks(directory(path), filter);
     }
 

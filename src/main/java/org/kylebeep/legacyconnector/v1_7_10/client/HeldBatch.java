@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 /**
  * Whether the geometry batched last may stay batched over a {@code glDepthMask}. Legacy GL drew at once, so a change of the mask draws what is batched

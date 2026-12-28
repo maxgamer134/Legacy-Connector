@@ -8,7 +8,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
  * A legacy block access as modern renderers read it (the liquid renderer, ambient occlusion): states bridged to modern ones, light from the
  * legacy combined light, biome tints and shading from the client level. Without an access it reads the client level.
  */
-public final class LegacyBlockGetter1122 implements net.minecraft.world.level.BlockAndTintGetter {
+public final class LegacyBlockGetter1122 implements net.minecraft.client.renderer.block.BlockAndTintGetter {
     private final IBlockAccess access;
 
     public LegacyBlockGetter1122(IBlockAccess access) {

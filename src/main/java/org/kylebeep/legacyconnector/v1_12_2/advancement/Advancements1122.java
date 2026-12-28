@@ -103,7 +103,7 @@ public final class Advancements1122 {
         @Override
         public String entity(String id) {
             String modern = Ids1122.entity(id);
-            var rl = net.minecraft.resources.ResourceLocation.tryParse(modern);
+            var rl = net.minecraft.resources.Identifier.tryParse(modern);
             return rl != null && BuiltInRegistries.ENTITY_TYPE.containsKey(rl) ? modern : null;
         }
 
@@ -111,7 +111,7 @@ public final class Advancements1122 {
         public String effect(String id) {
             var loc = Ids.location(id, "minecraft");
             String modern = UnitIds1122.modernModId(loc.getNamespace()) + ":" + loc.getPath().replace('/', '_');
-            var rl = net.minecraft.resources.ResourceLocation.tryParse(modern);
+            var rl = net.minecraft.resources.Identifier.tryParse(modern);
             return rl != null && BuiltInRegistries.MOB_EFFECT.containsKey(rl) ? modern : null;
         }
 
@@ -451,7 +451,7 @@ public final class Advancements1122 {
         int loaded = 0;
         List<String> missing = new ArrayList<>();
         for (String key : CONVERTED) {
-            var id = net.minecraft.resources.ResourceLocation.tryParse(key);
+            var id = net.minecraft.resources.Identifier.tryParse(key);
             if (id != null && server.getAdvancements().get(id) != null) loaded++;
             else if (missing.size() < 5) missing.add(key);
         }

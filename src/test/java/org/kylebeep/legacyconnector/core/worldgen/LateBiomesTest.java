@@ -15,7 +15,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -39,9 +39,9 @@ class LateBiomesTest {
         biomes.freeze();
         RegistryAccess access = new RegistryAccess.ImmutableRegistryAccess(List.<Registry<?>>of(biomes,
                 new MappedRegistry<>(Registries.PLACED_FEATURE, Lifecycle.stable()).freeze(), new MappedRegistry<>(Registries.CONFIGURED_CARVER, Lifecycle.stable()).freeze()));
-        var id = ResourceLocation.fromNamespaceAndPath("late_test", "overworld_ocean");
-        var broken = ResourceLocation.fromNamespaceAndPath("late_test", "broken");
-        Map<ResourceLocation, Supplier<JsonObject>> asked = Map.of(id, () -> JsonParser.parseString(BIOME).getAsJsonObject(), broken, JsonObject::new);
+        var id = Identifier.fromNamespaceAndPath("late_test", "overworld_ocean");
+        var broken = Identifier.fromNamespaceAndPath("late_test", "broken");
+        Map<Identifier, Supplier<JsonObject>> asked = Map.of(id, () -> JsonParser.parseString(BIOME).getAsJsonObject(), broken, JsonObject::new);
         var first = LateBiomes.add(access, asked);
         assertEquals(java.util.Set.of(id), first.keySet());
         assertTrue(LateBiomes.isLate(id));

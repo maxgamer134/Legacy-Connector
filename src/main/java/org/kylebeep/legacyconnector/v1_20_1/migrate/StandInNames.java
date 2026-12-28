@@ -4,7 +4,7 @@ import com.google.common.collect.MapMaker;
 import java.util.Map;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The names of the layer's objects that stand for a feature, a structure feature or a state provider type an old version registered and 1.21.1 no longer has
@@ -13,18 +13,18 @@ import net.minecraft.resources.ResourceLocation;
  * Particle types: {@link EffectParticles1201}.
  */
 public final class StandInNames {
-    private static final Map<Object, ResourceLocation> NAMES = new MapMaker().weakKeys().makeMap();
+    private static final Map<Object, Identifier> NAMES = new MapMaker().weakKeys().makeMap();
 
     private StandInNames() {}
 
     /** {@code object} stands for what an old version registered as {@code minecraft:path}. */
     public static <T> T named(T object, String path) {
-        NAMES.put(object, ResourceLocation.withDefaultNamespace(path));
+        NAMES.put(object, Identifier.withDefaultNamespace(path));
         return object;
     }
 
     /** The old name of a value of one of these registries, null for every other value and registry. */
-    public static ResourceLocation of(Registry<?> registry, Object value) {
+    public static Identifier of(Registry<?> registry, Object value) {
         if (value == null) return null;
         Object asked = registry;
         return asked == BuiltInRegistries.FEATURE || asked == BuiltInRegistries.STRUCTURE_TYPE || asked == BuiltInRegistries.BLOCKSTATE_PROVIDER_TYPE ? NAMES.get(value) : null;

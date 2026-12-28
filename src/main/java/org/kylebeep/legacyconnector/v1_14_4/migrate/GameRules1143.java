@@ -7,7 +7,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /**
  * Game rules by name, as they were until 1.14.3 (also 1.13.2): {@code getBoolean("doMobSpawning")}, {@code setOrCreateGameRule(name, text, server)} and a static

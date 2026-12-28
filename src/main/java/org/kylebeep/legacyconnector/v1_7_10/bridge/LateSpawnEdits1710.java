@@ -9,7 +9,7 @@ import java.util.Map;
 import legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -144,7 +144,7 @@ public final class LateSpawnEdits1710 {
     }
 
     private static void apply(LevelEvent.PotentialSpawns e, BiomeGenBase biome, EnumCreatureType type, Map<Class<?>, List<Entry>> edits) {
-        ResourceLocation id = LegacyEntitySpawns.modernBiome(biome);
+        Identifier id = LegacyEntitySpawns.modernBiome(biome);
         edits.forEach((cls, entries) -> {
             EntityType<?> modern = SpawnClasses.modernType(cls);
             if (modern == null || modern.getCategory() != e.getMobCategory()) return;
@@ -157,12 +157,12 @@ public final class LateSpawnEdits1710 {
 
     /** The biome whose lists hold for the modern one: its own, for another mod's the vanilla biome whose common family it is in, else none. */
     private static BiomeGenBase legacyBiome(Holder<Biome> holder) {
-        ResourceLocation id = holder.unwrapKey().map(k -> k.location()).orElse(null);
+        Identifier id = holder.unwrapKey().map(k -> k.location()).orElse(null);
         if (id == null) return null;
         if (id.getNamespace().equals("minecraft") || LegacyBiomes.byModernId(id) != null) return LegacyEntitySpawns.legacyBiome(id);
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
             if (biome == null || biome.mcc$isModBiome()) continue;
-            ResourceLocation modern = LegacyEntitySpawns.modernBiome(biome);
+            Identifier modern = LegacyEntitySpawns.modernBiome(biome);
             if (modern != null && LegacyEntitySpawns.matchesBiome(holder, List.of(modern.toString()))) return biome;
         }
         return null;

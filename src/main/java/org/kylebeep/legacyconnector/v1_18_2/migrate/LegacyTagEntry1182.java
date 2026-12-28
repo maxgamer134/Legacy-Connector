@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
 
@@ -32,7 +32,7 @@ import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
  */
 public abstract class LegacyTagEntry1182 extends TagEntry {
     /** The id this class hands {@code TagEntry}: an optional element no registry has, so vanilla code that reads the fields sees a harmless entry. */
-    public static final ResourceLocation PLACEHOLDER = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tag_entry");
+    public static final Identifier PLACEHOLDER = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_tag_entry");
 
     private static final Set<Class<?>> REPORTED = ConcurrentHashMap.newKeySet();
 
@@ -41,7 +41,7 @@ public abstract class LegacyTagEntry1182 extends TagEntry {
     }
 
     /** 1.18.2's {@code Tag.Entry.build(tagLookup, elementLookup, consumer)}: false when a required reference is missing. */
-    public abstract <T> boolean build(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements, Consumer<T> out);
+    public abstract <T> boolean build(Function<Identifier, Tag1171<T>> tags, Function<Identifier, T> elements, Consumer<T> out);
 
     @Override
     public <T> boolean build(TagEntry.Lookup<T> lookup, Consumer<T> out) {
@@ -74,17 +74,17 @@ public abstract class LegacyTagEntry1182 extends TagEntry {
 
     /** 1.18.2's default: no dependencies. */
     @Override
-    public void visitRequiredDependencies(Consumer<ResourceLocation> visitor) {
+    public void visitRequiredDependencies(Consumer<Identifier> visitor) {
     }
 
     /** 1.18.2's default: no dependencies. */
     @Override
-    public void visitOptionalDependencies(Consumer<ResourceLocation> visitor) {
+    public void visitOptionalDependencies(Consumer<Identifier> visitor) {
     }
 
     /** 1.18.2's default: present. */
     @Override
-    public boolean verifyIfPresent(Predicate<ResourceLocation> elements, Predicate<ResourceLocation> tags) {
+    public boolean verifyIfPresent(Predicate<Identifier> elements, Predicate<Identifier> tags) {
         return true;
     }
 

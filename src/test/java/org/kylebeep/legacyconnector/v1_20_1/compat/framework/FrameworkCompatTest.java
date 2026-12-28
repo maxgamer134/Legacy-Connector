@@ -24,7 +24,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.junit.jupiter.api.Test;
 
@@ -138,7 +138,7 @@ class FrameworkCompatTest {
         assertSame(builder, FrameworkCompat.registerPlayMessage(builder, Hold.class, MessageDirection.PLAY_SERVER_BOUND), "the calls are chained");
         assertSame(Hold.class, builder.type);
         assertSame(PacketFlow.SERVERBOUND, builder.flow);
-        assertEquals("a:play/" + builder.name, ResourceLocation.fromNamespaceAndPath("a", "play").withSuffix("/" + builder.name).toString(), "a valid id");
+        assertEquals("a:play/" + builder.name, Identifier.fromNamespaceAndPath("a", "play").withSuffix("/" + builder.name).toString(), "a valid id");
 
         RegistryFriendlyByteBuf wire = new RegistryFriendlyByteBuf(Unpooled.buffer(), null);
         builder.play.encode(wire, new Hold(true));
@@ -192,12 +192,12 @@ class FrameworkCompatTest {
             }
         }
         Builder builder = new Builder();
-        List<ResourceLocation> ids = new ArrayList<>();
+        List<Identifier> ids = new ArrayList<>();
         FrameworkAPI.builders = (id, version) -> {
             ids.add(id);
             return builder;
         };
-        FrameworkCompat.registerLoginData(ResourceLocation.fromNamespaceAndPath("a", "guns"), Data::new, FrameworkCompatTest.class.getClassLoader());
+        FrameworkCompat.registerLoginData(Identifier.fromNamespaceAndPath("a", "guns"), Data::new, FrameworkCompatTest.class.getClassLoader());
         assertEquals("a:login_data/guns", ids.get(0).toString());
         assertTrue(builder.built);
 

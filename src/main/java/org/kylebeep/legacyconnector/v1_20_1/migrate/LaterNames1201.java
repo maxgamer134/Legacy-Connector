@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.lang.reflect.Field;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /** Names a mod gave its own content that a later version of the game took for the same thing (mods that brought features of a coming version). */
 public final class LaterNames1201 {

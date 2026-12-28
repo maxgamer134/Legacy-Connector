@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -30,7 +30,7 @@ class JadeToolHandlerTag1201Test {
 
     @Test
     void aBlockOutsideTheTagGetsNoTool() {
-        var handler = new JadeCompat.TagGated(ResourceLocation.fromNamespaceAndPath("test", "pickaxe"), BlockTags.MINEABLE_WITH_PICKAXE,
+        var handler = new JadeCompat.TagGated(Identifier.fromNamespaceAndPath("test", "pickaxe"), BlockTags.MINEABLE_WITH_PICKAXE,
                 List.of(new ItemStack(Items.IRON_PICKAXE)));
         // tags are not bound here: stone is in no tag, so the handler does not apply to it
         assertFalse(handler.matchesBlock(Blocks.STONE.defaultBlockState()));
@@ -39,7 +39,7 @@ class JadeToolHandlerTag1201Test {
 
     @Test
     void theHandlerKeepsItsTools() {
-        var handler = new JadeCompat.TagGated(ResourceLocation.fromNamespaceAndPath("test", "axe"), null, List.of(new ItemStack(Items.IRON_AXE)));
+        var handler = new JadeCompat.TagGated(Identifier.fromNamespaceAndPath("test", "axe"), null, List.of(new ItemStack(Items.IRON_AXE)));
         assertTrue(handler.getTools().size() == 1 && handler.getTools().get(0).is(Items.IRON_AXE));
     }
 }

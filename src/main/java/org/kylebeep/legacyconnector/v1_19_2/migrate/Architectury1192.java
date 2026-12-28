@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -13,10 +13,10 @@ public final class Architectury1192 {
     private Architectury1192() {}
 
     /**
-     * {@code CreativeTabRegistry.create(ResourceLocation, Supplier<ItemStack>)}: on Forge, Architectury 6 made
+     * {@code CreativeTabRegistry.create(Identifier, Supplier<ItemStack>)}: on Forge, Architectury 6 made
      * {@code new CreativeModeTab("<namespace>.<path>")} with the supplier as its icon. This makes the same tab.
      */
-    public static LegacyCreativeModeTab1192 createTab(ResourceLocation id, Supplier<ItemStack> icon) {
+    public static LegacyCreativeModeTab1192 createTab(Identifier id, Supplier<ItemStack> icon) {
         return new LegacyCreativeModeTab1192(String.format("%s.%s", id.getNamespace(), id.getPath())) {
             @Override
             public ItemStack makeIcon() {

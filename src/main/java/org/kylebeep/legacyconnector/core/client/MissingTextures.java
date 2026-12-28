@@ -3,17 +3,17 @@ package org.kylebeep.legacyconnector.core.client;
 import java.util.Set;
 import java.util.TreeSet;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 
 /**
  * Names the textures that drawing asks for and that are not there, for the drawing survey: a sprite an atlas answers with its missing sprite, a texture
@@ -49,12 +49,12 @@ public final class MissingTextures {
     }
 
     /** An atlas answered its missing sprite for {@code name}. */
-    public static void sprite(ResourceLocation atlas, ResourceLocation name) {
+    public static void sprite(Identifier atlas, Identifier name) {
         if (name == null || !name.equals(MissingTextureAtlasSprite.getLocation())) add(name + " in " + atlas);
     }
 
     /** The texture manager answered {@code texture} for {@code name}. */
-    public static void texture(ResourceLocation name, AbstractTexture texture) {
+    public static void texture(Identifier name, AbstractTexture texture) {
         if (texture == MissingTextureAtlasSprite.getTexture() && !MissingTextureAtlasSprite.getLocation().equals(name)) add(String.valueOf(name));
     }
 

@@ -24,7 +24,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.CommonPlayerSpawnInfo;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.PackType;
@@ -147,7 +147,7 @@ public final class Removed1152 {
         return TOOL_BLOCKS.computeIfAbsent(tag, t -> {
             Set<Block> out = new LinkedHashSet<>();
             try (VanillaPackResources pack = ServerPacksSource.createVanillaPackSource()) {
-                addTag(pack, ResourceLocation.withDefaultNamespace(t), out, new HashSet<>());
+                addTag(pack, Identifier.withDefaultNamespace(t), out, new HashSet<>());
             } catch (IOException e) {
                 throw new IllegalStateException("The game's block tag " + t + " could not be read", e);
             }
@@ -155,7 +155,7 @@ public final class Removed1152 {
         });
     }
 
-    private static void addTag(VanillaPackResources pack, ResourceLocation tag, Set<Block> out, Set<ResourceLocation> seen) throws IOException {
+    private static void addTag(VanillaPackResources pack, Identifier tag, Set<Block> out, Set<Identifier> seen) throws IOException {
         if (!seen.add(tag)) return;
         IoSupplier<InputStream> file = pack.getResource(PackType.SERVER_DATA, tag.withPath(p -> "tags/block/" + p + ".json"));
         if (file == null) return;
@@ -165,8 +165,8 @@ public final class Removed1152 {
         }
         for (JsonElement value : values) {
             String id = value instanceof JsonObject o ? o.get("id").getAsString() : value.getAsString();
-            if (id.startsWith("#")) addTag(pack, ResourceLocation.parse(id.substring(1)), out, seen);
-            else BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).ifPresent(out::add);
+            if (id.startsWith("#")) addTag(pack, Identifier.parse(id.substring(1)), out, seen);
+            else BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id)).ifPresent(out::add);
         }
     }
 
@@ -240,8 +240,8 @@ public final class Removed1152 {
     }
 
     /** 1.15's {@code MappedRegistry.storage}: the names and values, a copy. */
-    public static <T> com.google.common.collect.BiMap<net.minecraft.resources.ResourceLocation, T> registryStorage(net.minecraft.core.MappedRegistry<T> registry) {
-        com.google.common.collect.BiMap<net.minecraft.resources.ResourceLocation, T> out = com.google.common.collect.HashBiMap.create();
+    public static <T> com.google.common.collect.BiMap<net.minecraft.resources.Identifier, T> registryStorage(net.minecraft.core.MappedRegistry<T> registry) {
+        com.google.common.collect.BiMap<net.minecraft.resources.Identifier, T> out = com.google.common.collect.HashBiMap.create();
         for (var entry : registry.entrySet()) out.put(entry.getKey().location(), entry.getValue());
         return out;
     }

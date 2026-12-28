@@ -7,21 +7,21 @@ import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemRecord;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.JukeboxSong;
 
 /** 1.12.2 mod music discs: a generated native jukebox song per disc, and the item's {@code jukebox_playable} component pointing at it. */
 public final class Records1122 {
     private Records1122() {}
 
-    private static ResourceLocation key(ItemRecord disc) {
+    private static Identifier key(ItemRecord disc) {
         var sound = disc.getSound();
         if (sound == null) return null;
         var event = sound.mcc$event();
         if (event == null) return null;
         var loc = event.getLocation();
         if (loc.getNamespace().equals("minecraft")) return null; // a vanilla disc has its song
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "records1122/" + loc.getNamespace() + "/" + loc.getPath());
+        return Identifier.fromNamespaceAndPath("legacyconnector", "records1122/" + loc.getNamespace() + "/" + loc.getPath());
     }
 
     public static ResourceKey<JukeboxSong> songKey(Object item) {
@@ -70,7 +70,7 @@ public final class Records1122 {
     public static void contribute(Map<String, Supplier<byte[]>> out) {
         for (ItemRecord disc : ItemRecord.mcc$all()) {
             try {
-                ResourceLocation id = key(disc);
+                Identifier id = key(disc);
                 if (id == null) continue;
                 JsonObject json = new JsonObject();
                 JsonObject event = new JsonObject();

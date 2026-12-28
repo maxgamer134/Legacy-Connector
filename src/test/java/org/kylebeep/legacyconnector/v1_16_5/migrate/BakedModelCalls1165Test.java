@@ -32,14 +32,14 @@ class BakedModelCalls1165Test {
         assertSame(inner, ClientCalls1165.getBakedModel(inner));
         BakedModel wrapper = new Wrapper(inner) {
             // the remaining BakedModel members are never called here
-            @Override public java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(net.minecraft.world.level.block.state.BlockState s, net.minecraft.core.Direction d, net.minecraft.util.RandomSource r) { return java.util.List.of(); }
+            @Override public java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(net.minecraft.world.level.block.state.BlockState s, net.minecraft.core.Direction d, net.minecraft.util.RandomSource r) { return java.util.List.of(); }
             @Override public boolean useAmbientOcclusion() { return false; }
             @Override public boolean isGui3d() { return false; }
             @Override public boolean usesBlockLight() { return false; }
             @Override public boolean isCustomRenderer() { return false; }
             @Override public net.minecraft.client.renderer.texture.TextureAtlasSprite getParticleIcon() { return null; }
             @Override public net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() { return null; }
-            @Override public net.minecraft.client.renderer.block.model.ItemTransforms getTransforms() { return null; }
+            @Override public net.minecraft.client.resources.model.cuboid.ItemTransforms getTransforms() { return null; }
         };
         assertSame(inner, ClientCalls1165.getBakedModel(wrapper));
         assertSame(wrapper, ClientCalls1165.baseGetBakedModel(wrapper));

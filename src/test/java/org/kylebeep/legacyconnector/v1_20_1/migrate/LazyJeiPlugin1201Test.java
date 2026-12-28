@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import mezz.jei.api.IModPlugin;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** A translated mod's recipe viewer plugin is built on the viewer's first call, once, and gets every call. */
@@ -22,8 +22,8 @@ class LazyJeiPlugin1201Test {
         }
 
         @Override
-        public ResourceLocation getPluginUid() {
-            return ResourceLocation.fromNamespaceAndPath("lctest", "plugin_" + seenAtConstruction);
+        public Identifier getPluginUid() {
+            return Identifier.fromNamespaceAndPath("lctest", "plugin_" + seenAtConstruction);
         }
 
         public void onRuntimeRefreshed() {

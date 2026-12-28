@@ -18,7 +18,7 @@ import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.compat.waila.WailaBridge;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
@@ -36,8 +36,8 @@ import snownee.jade.api.config.IPluginConfig;
  * the looked-at legacy block/tile entity/entity and add their lines to Jade's tooltip. Reached from {@link LegacyConnectorJadePlugin}, on a client only.
  */
 final class LegacyConnectorJadeClient {
-    private static final ResourceLocation BLOCKS = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_blocks");
-    private static final ResourceLocation ENTITIES = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_entities");
+    private static final Identifier BLOCKS = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_waila_blocks");
+    private static final Identifier ENTITIES = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_waila_entities");
 
     static void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(new Blocks(), net.minecraft.world.level.block.Block.class);
@@ -307,7 +307,7 @@ final class LegacyConnectorJadeClient {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return BLOCKS;
         }
     }
@@ -342,7 +342,7 @@ final class LegacyConnectorJadeClient {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return ENTITIES;
         }
     }

@@ -12,7 +12,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelRe
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.StateMapperBase;
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.BeforeAll;
@@ -49,7 +49,7 @@ class SharedStateMapper1122Test {
 
     @Test
     void aModelOfTheGameIsMadeTheBlocksOnce() {
-        Map<Direction, List<net.minecraft.client.renderer.block.model.BakedQuad>> sides = new java.util.EnumMap<>(Direction.class);
+        Map<Direction, List<net.minecraft.client.resources.model.geometry.BakedQuad>> sides = new java.util.EnumMap<>(Direction.class);
         for (Direction d : Direction.values()) sides.put(d, List.of());
         var model = new SimpleBakedModel(List.of(), sides, true, true, true, null, ItemTransforms.NO_TRANSFORMS, ItemOverrides.EMPTY);
         var ofBlock = Models1122.ofBlock(model);

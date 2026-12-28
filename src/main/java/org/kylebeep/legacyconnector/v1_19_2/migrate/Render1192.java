@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.BoatModel;
+import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.model.ChestBoatModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Rendering API of Minecraft 1.19.2 that 1.19.3 to 1.20 changed, on the 1.21.1 host ({@code forward/1.19.2/mc-calls.tsv}, stage 3).
@@ -40,7 +40,7 @@ public final class Render1192 {
 
     // ------------------------------------------------------------------ TextureAtlasSprite (1.19.3 moved the image data to SpriteContents)
 
-    public static ResourceLocation getName(TextureAtlasSprite sprite) {
+    public static Identifier getName(TextureAtlasSprite sprite) {
         return sprite.contents().name();
     }
 
@@ -70,7 +70,7 @@ public final class Render1192 {
      * paintings, map decorations, GUI sprites, particles: each its own {@code TextureAtlasHolder}), so those come from the texture manager, where every
      * atlas registers itself. Total: an unknown location answers the block atlas (never null, never throws).
      */
-    public static TextureAtlas atlasOf(Minecraft mc, ResourceLocation location) {
+    public static TextureAtlas atlasOf(Minecraft mc, Identifier location) {
         try {
             if (location != null) {
                 net.minecraft.client.renderer.texture.AbstractTexture t = mc.getTextureManager().getTexture(location, null);
@@ -202,7 +202,7 @@ public final class Render1192 {
      * draws them itself: that renderer's 1.19.2 {@code renderGuiItemDecorations} runs on {@code graphics}, as 1.19.2's {@code renderSlot} called it. False when
      * the game draws them (no such renderer, or it failed once).
      */
-    public static boolean slotDecorations(Object screen, net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.gui.Font font,
+    public static boolean slotDecorations(Object screen, net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font,
             net.minecraft.world.item.ItemStack stack, int x, int y, String text) {
         net.minecraft.client.renderer.entity.ItemRenderer own = SCREEN_ITEM_RENDERERS.isEmpty() ? null : SCREEN_ITEM_RENDERERS.get(screen);
         if (own == null || DECORATIONS_FAILED.contains(own.getClass())) return false;
@@ -236,7 +236,7 @@ public final class Render1192 {
      */
     public static void fillRect(int x, int y, int width, int height, int red, int green, int blue, int alpha) {
         int argb = (alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | blue & 0xFF;
-        net.minecraft.client.gui.GuiGraphics g = Gui1192.graphics(new com.mojang.blaze3d.vertex.PoseStack());
+        net.minecraft.client.gui.GuiGraphicsExtractor g = Gui1192.graphics(new com.mojang.blaze3d.vertex.PoseStack());
         g.fill(x, y, x + width, y + height, argb);
         g.flush();
     }

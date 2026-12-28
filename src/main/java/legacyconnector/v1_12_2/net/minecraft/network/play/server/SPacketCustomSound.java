@@ -86,7 +86,7 @@ public class SPacketCustomSound implements Packet<INetHandlerPlayClient> {
 
     @Override
     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
-        var id = net.minecraft.resources.ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(soundName));
+        var id = net.minecraft.resources.Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(soundName));
         if (id == null) return null;
         id = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.soundId(id);
         net.minecraft.sounds.SoundSource source;

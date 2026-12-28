@@ -44,7 +44,7 @@ class Casters1710Test {
     }
 
     /** What stands for a thrown thing in the level. */
-    private static final class Thrown extends net.minecraft.world.entity.projectile.Snowball implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
+    private static final class Thrown extends net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
         private Object view;
 
         Thrown(Level level) {

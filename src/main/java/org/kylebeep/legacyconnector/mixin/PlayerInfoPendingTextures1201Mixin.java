@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Round15ClientCompat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

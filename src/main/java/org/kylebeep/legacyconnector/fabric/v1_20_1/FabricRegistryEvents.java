@@ -11,13 +11,13 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.registry.RegistryIdRemapCallback;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.IdMappingEvent;
 
 /** Fabric API's {@code RegistryIdRemapCallback}, which Forgified Fabric API refuses with an exception that ends the start: NeoForge tells of the same moment. */
 public final class FabricRegistryEvents {
-    private static final Map<ResourceLocation, Event<?>> REMAPS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Event<?>> REMAPS = new ConcurrentHashMap<>();
     private static boolean listening;
 
     private FabricRegistryEvents() {}
@@ -36,7 +36,7 @@ public final class FabricRegistryEvents {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void remapped(IdMappingEvent event) {
-        for (ResourceLocation registry : event.getRegistries()) {
+        for (Identifier registry : event.getRegistries()) {
             Event<?> listeners = REMAPS.get(registry);
             ImmutableList<IdMappingEvent.ModRemapping> moved = event.getRemaps(registry);
             if (listeners != null && !moved.isEmpty()) ((RegistryIdRemapCallback) listeners.invoker()).onRemap(new Moved<>(moved));
@@ -46,7 +46,7 @@ public final class FabricRegistryEvents {
     /** The entries whose number changed. */
     private static final class Moved<T> implements RegistryIdRemapCallback.RemapState<T> {
         private final Int2IntMap ids = new Int2IntOpenHashMap();
-        private final Int2ObjectMap<ResourceLocation> old = new Int2ObjectOpenHashMap<>(), now = new Int2ObjectOpenHashMap<>();
+        private final Int2ObjectMap<Identifier> old = new Int2ObjectOpenHashMap<>(), now = new Int2ObjectOpenHashMap<>();
 
         Moved(ImmutableList<IdMappingEvent.ModRemapping> moved) {
             for (IdMappingEvent.ModRemapping m : moved) {
@@ -62,12 +62,12 @@ public final class FabricRegistryEvents {
         }
 
         @Override
-        public ResourceLocation getIdFromOld(int id) {
+        public Identifier getIdFromOld(int id) {
             return old.get(id);
         }
 
         @Override
-        public ResourceLocation getIdFromNew(int id) {
+        public Identifier getIdFromNew(int id) {
             return now.get(id);
         }
     }

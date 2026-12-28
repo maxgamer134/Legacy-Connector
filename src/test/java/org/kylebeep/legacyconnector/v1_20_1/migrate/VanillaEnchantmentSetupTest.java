@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.EquipmentSlot;
 import org.junit.jupiter.api.BeforeAll;
@@ -29,8 +29,8 @@ class VanillaEnchantmentSetupTest {
 
     @Test
     void standInStartsWithVanillaValues() {
-        LegacyEnchantment mending = LegacyEnchantment.ofId(ResourceLocation.withDefaultNamespace("mending"));
-        assertSame(mending, LegacyEnchantment.ofId(ResourceLocation.withDefaultNamespace("mending")));
+        LegacyEnchantment mending = LegacyEnchantment.ofId(Identifier.withDefaultNamespace("mending"));
+        assertSame(mending, LegacyEnchantment.ofId(Identifier.withDefaultNamespace("mending")));
         assertEquals(LegacyEnchantment.Rarity.RARE, mending.rarity);
         Map<String, Supplier<byte[]>> out = new HashMap<>();
         VanillaEnchantmentSetup.contribute(out, List.of(mending));
@@ -39,7 +39,7 @@ class VanillaEnchantmentSetupTest {
 
     @Test
     void writtenRarityAndSlotsGoIntoTheDefinition() {
-        LegacyEnchantment sharpness = LegacyEnchantment.ofId(ResourceLocation.withDefaultNamespace("sharpness"));
+        LegacyEnchantment sharpness = LegacyEnchantment.ofId(Identifier.withDefaultNamespace("sharpness"));
         sharpness.rarity = LegacyEnchantment.Rarity.VERY_RARE;
         sharpness.slots = new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
         Map<String, Supplier<byte[]>> out = new HashMap<>();

@@ -11,7 +11,7 @@ import legacyconnector.vb1_7_3.net.minecraft.item.Item;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -27,10 +27,10 @@ public final class CreativeTabsB173 {
     private CreativeTabsB173() {}
 
     /** The modern tab id of every Beta mod that has one (modern id of the mod -> tab id). */
-    private static final Map<String, ResourceLocation> TABS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, Identifier> TABS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The id of the creative tab made for the mod with this modern id (Beta has no tab objects: one tab per mod), or null. */
-    public static ResourceLocation tabOfMod(String modernModId) {
+    public static Identifier tabOfMod(String modernModId) {
         return TABS.get(modernModId);
     }
 
@@ -50,7 +50,7 @@ public final class CreativeTabsB173 {
         for (var e : byMod.entrySet()) {
             LegacyModRecord mod = e.getKey();
             List<Object> content = e.getValue();
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", mod.modernId.startsWith("b173_") ? mod.modernId : "b173_" + mod.modernId);
+            Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", mod.modernId.startsWith("b173_") ? mod.modernId : "b173_" + mod.modernId);
             TABS.put(mod.modernId, id);
             if (BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) continue;
             CreativeModeTab tab = CreativeModeTab.builder()

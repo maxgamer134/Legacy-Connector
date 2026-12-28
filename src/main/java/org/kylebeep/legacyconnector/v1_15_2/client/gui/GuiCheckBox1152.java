@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_15_2.client.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
@@ -15,7 +15,7 @@ public class GuiCheckBox1152 extends Button {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
         if (isChecked) graphics.drawCenteredString(Minecraft.getInstance().font, "x", getX() + 1, getY() + 1, 0xE0E0E0);
     }

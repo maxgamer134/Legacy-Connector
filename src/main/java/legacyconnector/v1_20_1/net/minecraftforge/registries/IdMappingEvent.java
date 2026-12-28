@@ -7,7 +7,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.Event;
 
 /**
@@ -17,11 +17,11 @@ import net.neoforged.bus.api.Event;
  * world in it (recipe managers, lookup caches, maps of vanilla blocks).
  */
 public class IdMappingEvent extends Event {
-    private final Map<ResourceLocation, ImmutableList<ModRemapping>> remaps = new HashMap<>();
-    private final ImmutableSet<ResourceLocation> keys;
+    private final Map<Identifier, ImmutableList<ModRemapping>> remaps = new HashMap<>();
+    private final ImmutableSet<Identifier> keys;
     private final boolean isFrozen;
 
-    public IdMappingEvent(Map<ResourceLocation, Map<ResourceLocation, IdRemapping>> remaps, boolean isFrozen) {
+    public IdMappingEvent(Map<Identifier, Map<Identifier, IdRemapping>> remaps, boolean isFrozen) {
         this.isFrozen = isFrozen;
         remaps.forEach((registry, changed) -> {
             List<ModRemapping> list = new ArrayList<>();
@@ -33,12 +33,12 @@ public class IdMappingEvent extends Event {
     }
 
     /** The registries whose ids were loaded, also those in which none changed. */
-    public ImmutableSet<ResourceLocation> getRegistries() {
+    public ImmutableSet<Identifier> getRegistries() {
         return keys;
     }
 
     /** The changed ids of a registry, by new id; {@code null} for a registry that is not among {@link #getRegistries} (as in Forge). */
-    public ImmutableList<ModRemapping> getRemaps(ResourceLocation registry) {
+    public ImmutableList<ModRemapping> getRemaps(Identifier registry) {
         return remaps.get(registry);
     }
 
@@ -48,12 +48,12 @@ public class IdMappingEvent extends Event {
 
     /** One entry whose id changed. */
     public static class ModRemapping {
-        public final ResourceLocation registry;
-        public final ResourceLocation key;
+        public final Identifier registry;
+        public final Identifier key;
         public final int oldId;
         public final int newId;
 
-        private ModRemapping(ResourceLocation registry, ResourceLocation key, int oldId, int newId) {
+        private ModRemapping(Identifier registry, Identifier key, int oldId, int newId) {
             this.registry = registry;
             this.key = key;
             this.oldId = oldId;

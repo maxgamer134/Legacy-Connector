@@ -9,7 +9,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper
 import legacyconnector.v1_20_1.net.minecraftforge.common.crafting.LegacyPartialNBTIngredient;
 import legacyconnector.v1_20_1.net.minecraftforge.common.crafting.PartialNBTIngredient$Serializer;
 import legacyconnector.v1_20_1.net.minecraftforge.common.crafting.StrictNBTIngredient$Serializer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
@@ -34,8 +34,8 @@ class IngredientSerializerFacades1201Test {
 
     @Test
     void theNestedSerializersAnswerForgesIds() {
-        assertEquals(ResourceLocation.fromNamespaceAndPath("forge", "partial_nbt"), CraftingHelper.getID(PartialNBTIngredient$Serializer.INSTANCE));
-        assertEquals(ResourceLocation.fromNamespaceAndPath("forge", "nbt"), CraftingHelper.getID(StrictNBTIngredient$Serializer.INSTANCE));
+        assertEquals(Identifier.fromNamespaceAndPath("forge", "partial_nbt"), CraftingHelper.getID(PartialNBTIngredient$Serializer.INSTANCE));
+        assertEquals(Identifier.fromNamespaceAndPath("forge", "nbt"), CraftingHelper.getID(StrictNBTIngredient$Serializer.INSTANCE));
     }
 
     @Test

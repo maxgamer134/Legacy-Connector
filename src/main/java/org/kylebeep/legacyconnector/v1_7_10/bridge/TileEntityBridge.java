@@ -8,7 +8,7 @@ import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
 import org.kylebeep.legacyconnector.util.Declared;
@@ -207,7 +207,7 @@ public final class TileEntityBridge {
         if (type != null) return;
         var blocks = adapters.stream().filter(a -> a instanceof LegacyEntityHost).toArray(net.minecraft.world.level.block.Block[]::new);
         BlockEntityType<LegacyBlockEntity> built = BlockEntityType.Builder.of(LegacyBlockEntity::new, blocks).build(null);
-        LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tile_1_7_10"),
+        LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("legacyconnector", "legacy_tile_1_7_10"),
                 (BlockEntityType<?>) built);
         type = built;
     }

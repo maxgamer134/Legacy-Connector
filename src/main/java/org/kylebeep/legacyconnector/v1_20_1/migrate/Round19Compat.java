@@ -16,9 +16,9 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.trading.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.tooltip.BundleTooltip;
@@ -69,7 +69,7 @@ public final class Round19Compat {
      */
     public static void setTridentItem(ThrownTrident trident, ItemStack stack) {
         try {
-            SET_PICKUP.invoke((net.minecraft.world.entity.projectile.AbstractArrow) trident, stack);
+            SET_PICKUP.invoke((net.minecraft.world.entity.projectile.arrow.AbstractArrow) trident, stack);
         } catch (Throwable t) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Compat").warn("ThrownTrident.tridentItem write not applied", t);
         }
@@ -79,8 +79,8 @@ public final class Round19Compat {
 
     private static java.lang.invoke.MethodHandle setPickup() {
         try {
-            return java.lang.invoke.MethodHandles.privateLookupIn(net.minecraft.world.entity.projectile.AbstractArrow.class, java.lang.invoke.MethodHandles.lookup())
-                    .findVirtual(net.minecraft.world.entity.projectile.AbstractArrow.class, "setPickupItemStack",
+            return java.lang.invoke.MethodHandles.privateLookupIn(net.minecraft.world.entity.projectile.arrow.AbstractArrow.class, java.lang.invoke.MethodHandles.lookup())
+                    .findVirtual(net.minecraft.world.entity.projectile.arrow.AbstractArrow.class, "setPickupItemStack",
                             java.lang.invoke.MethodType.methodType(void.class, ItemStack.class));
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
@@ -164,19 +164,19 @@ public final class Round19Compat {
         return new ItemStack(net.minecraft.world.item.Items.SPECTRAL_ARROW);
     }
     /** Ids of vanilla triggers a mod built with the 1.20.1 id constructor; {@link MiscCompat#registerTrigger} registers them under that id. */
-    static final java.util.Map<net.minecraft.advancements.CriterionTrigger<?>, net.minecraft.resources.ResourceLocation> TRIGGER_IDS =
+    static final java.util.Map<net.minecraft.advancements.CriterionTrigger<?>, net.minecraft.resources.Identifier> TRIGGER_IDS =
             java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
 
     /** {@code new KilledTrigger(id)}: 1.21.1 triggers carry no id (the registry names them); the id is kept for the registration that follows. */
-    public static net.minecraft.advancements.critereon.KilledTrigger newKilledTrigger(net.minecraft.resources.ResourceLocation id) {
-        var trigger = new net.minecraft.advancements.critereon.KilledTrigger();
+    public static net.minecraft.advancements.criterion.KilledTrigger newKilledTrigger(net.minecraft.resources.Identifier id) {
+        var trigger = new net.minecraft.advancements.criterion.KilledTrigger();
         TRIGGER_IDS.put(trigger, id);
         return trigger;
     }
 
     /** {@code new ItemUsedOnLocationTrigger(id)}, as {@link #newKilledTrigger}. */
-    public static net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger newItemUsedOnLocationTrigger(net.minecraft.resources.ResourceLocation id) {
-        var trigger = new net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger();
+    public static net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger newItemUsedOnLocationTrigger(net.minecraft.resources.Identifier id) {
+        var trigger = new net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger();
         TRIGGER_IDS.put(trigger, id);
         return trigger;
     }
@@ -187,15 +187,15 @@ public final class Round19Compat {
      * loot context predicate, as vanilla's {@code itemUsedOnBlock(location, tool)} still builds it (a {@code LocationCheck} and a {@code MatchTool}). A
      * null or absent part checks nothing, as the old {@code ANY} did. The condition is marked as the item-used-on-block trigger's for advancement builders.
      */
-    public static net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger.TriggerInstance newItemUsedOnBlockInstance(
-            net.minecraft.advancements.critereon.ContextAwarePredicate player, net.minecraft.advancements.critereon.LocationPredicate location,
-            net.minecraft.advancements.critereon.ItemPredicate item) {
+    public static net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger.TriggerInstance newItemUsedOnBlockInstance(
+            net.minecraft.advancements.criterion.ContextAwarePredicate player, net.minecraft.advancements.criterion.LocationPredicate location,
+            net.minecraft.advancements.criterion.ItemPredicate item) {
         java.util.List<net.minecraft.world.level.storage.loot.predicates.LootItemCondition> checks = new java.util.ArrayList<>(2);
         if (location != null) checks.add(new net.minecraft.world.level.storage.loot.predicates.LocationCheck(java.util.Optional.of(location),
                 net.minecraft.core.BlockPos.ZERO));
         if (item != null) checks.add(new net.minecraft.world.level.storage.loot.predicates.MatchTool(java.util.Optional.of(item)));
-        var instance = new net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger.TriggerInstance(java.util.Optional.ofNullable(player),
-                checks.isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(net.minecraft.advancements.critereon.ContextAwarePredicate.create(
+        var instance = new net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger.TriggerInstance(java.util.Optional.ofNullable(player),
+                checks.isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(net.minecraft.advancements.criterion.ContextAwarePredicate.create(
                         checks.toArray(new net.minecraft.world.level.storage.loot.predicates.LootItemCondition[0]))));
         return Round6Compat.condition(net.minecraft.advancements.CriteriaTriggers.ITEM_USED_ON_BLOCK.createCriterion(instance));
     }

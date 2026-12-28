@@ -1,10 +1,10 @@
 package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
-import net.minecraft.client.model.BoatModel;
+import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.model.ListModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.BoatRenderer;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 
 /**
  * 1.16's {@code BoatRenderer.model}: the one {@code BoatModel} every boat was drawn with. 1.21.1's renderer holds a model per boat type, so a read gets the

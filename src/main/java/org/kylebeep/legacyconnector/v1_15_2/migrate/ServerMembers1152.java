@@ -6,7 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.kylebeep.legacyconnector.core.ServerSpawnSwitches;
 
 /** Forward stage A0 (1.15.2): members of the server and of its settings that 1.16 dropped or gave another shape. */

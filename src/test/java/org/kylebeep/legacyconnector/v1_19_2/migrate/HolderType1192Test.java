@@ -6,7 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -19,7 +19,7 @@ class HolderType1192Test {
     @Test
     void aHolderAnswersItsType() {
         assertEquals(Holder.Reference.Type.INTRUSIVE, HolderSets1192.referenceType(Holder.Reference.createIntrusive(OWNER, new Object())));
-        ResourceKey<Object> key = ResourceKey.create((ResourceKey) Registries.ITEM, ResourceLocation.fromNamespaceAndPath("somemod", "thing"));
+        ResourceKey<Object> key = ResourceKey.create((ResourceKey) Registries.ITEM, Identifier.fromNamespaceAndPath("somemod", "thing"));
         assertEquals(Holder.Reference.Type.STAND_ALONE, HolderSets1192.referenceType(Holder.Reference.createStandAlone(OWNER, key)));
     }
 }

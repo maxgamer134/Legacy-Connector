@@ -329,16 +329,16 @@ public final class ForgeEvents1122 {
      * the shim's getCanSpawnHere, if its class gets there.
      */
     static void groundRefuses(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) {
-        if (!org.kylebeep.legacyconnector.core.SpawnAsk.due(e.getSpawnType()) || e.getSpawnType() == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION || e.getEntity() instanceof MobHost1122 || !asksTheGround(e.getEntity().getClass())) return;
+        if (!org.kylebeep.legacyconnector.core.SpawnAsk.due(e.getSpawnType()) || e.getSpawnType() == net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION || e.getEntity() instanceof MobHost1122 || !asksTheGround(e.getEntity().getClass())) return;
         var ground = e.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(e.getX(), e.getY(), e.getZ()).below());
         if (refusesSpawn(ground, e.getEntity())) e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
     }
 
     /** The game's kinds whose 1.12.2 getCanSpawnHere went past EntityLiving's (EntityOcelot, EntityWaterMob, EntityMagmaCube, EntityPigZombie), and their modern relatives. */
     static boolean asksTheGround(Class<?> mob) {
-        for (Class<?> never : new Class<?>[] {net.minecraft.world.entity.animal.Ocelot.class, net.minecraft.world.entity.animal.Cat.class,
-                net.minecraft.world.entity.animal.WaterAnimal.class, net.minecraft.world.entity.monster.MagmaCube.class,
-                net.minecraft.world.entity.monster.ZombifiedPiglin.class}) {
+        for (Class<?> never : new Class<?>[] {net.minecraft.world.entity.animal.feline.Ocelot.class, net.minecraft.world.entity.animal.feline.Cat.class,
+                net.minecraft.world.entity.animal.fish.WaterAnimal.class, net.minecraft.world.entity.monster.MagmaCube.class,
+                net.minecraft.world.entity.monster.zombie.ZombifiedPiglin.class}) {
             if (never.isAssignableFrom(mob)) return false;
         }
         return true;
@@ -378,7 +378,7 @@ public final class ForgeEvents1122 {
         });
         game.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e) -> {
             // Forge 1.12's performWorldGenSpawning calls onInitialSpawn directly, without posting SpecialSpawn.
-            if (e.getSpawnType() == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) return;
+            if (e.getSpawnType() == net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION) return;
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.SpecialSpawn.class)) return;
             if (!(entity(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving mob)) return;
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.SpecialSpawn(mob, WorldBridge1122.wrap(e.getLevel()),
@@ -528,7 +528,7 @@ public final class ForgeEvents1122 {
             if (now != null) e.setContinueSleeping(now);
         });
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
-            if (!(e.getTarget() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart)
+            if (!(e.getTarget() instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart)
                     || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.minecart.MinecartInteractEvent.class)) {
                 return;
             }
@@ -540,7 +540,7 @@ public final class ForgeEvents1122 {
             }
         });
         game.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
-            if (!(e.getEntity() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart modern) || modern.level().isClientSide()
+            if (!(e.getEntity() instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart modern) || modern.level().isClientSide()
                     || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.minecart.MinecartUpdateEvent.class)) {
                 return;
             }

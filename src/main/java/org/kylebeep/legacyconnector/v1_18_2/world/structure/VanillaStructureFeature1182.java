@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_18_2.world.structure;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
@@ -29,7 +29,7 @@ public final class VanillaStructureFeature1182 extends StructureFeature1182<Feat
     }
 
     /** Forge 1.18.2's {@code getRegistryName()}: the id of the structure type ({@code minecraft:mineshaft}). */
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return BuiltInRegistries.STRUCTURE_TYPE.getKey(type);
     }
 

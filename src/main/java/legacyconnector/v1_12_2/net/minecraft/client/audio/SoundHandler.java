@@ -54,7 +54,7 @@ public class SoundHandler implements legacyconnector.v1_12_2.net.minecraft.clien
 
     /** Stops the sounds with this event name (all when empty) in the category (all when null). */
     public void stop(String sound, legacyconnector.v1_12_2.net.minecraft.util.SoundCategory category) {
-        var id = sound == null || sound.isEmpty() ? null : net.minecraft.resources.ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(sound));
+        var id = sound == null || sound.isEmpty() ? null : net.minecraft.resources.Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(sound));
         if (id != null) id = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.soundId(id);
         net.minecraft.sounds.SoundSource source = null;
         if (category != null) {

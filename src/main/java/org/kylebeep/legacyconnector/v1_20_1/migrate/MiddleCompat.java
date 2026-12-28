@@ -468,7 +468,7 @@ public final class MiddleCompat {
     }
 
     /** {@code EntityType.getDefaultLootTable()}. */
-    public static net.minecraft.resources.ResourceLocation getDefaultLootTable(net.minecraft.world.entity.EntityType<?> type) {
+    public static net.minecraft.resources.Identifier getDefaultLootTable(net.minecraft.world.entity.EntityType<?> type) {
         return type.getDefaultLootTable().location();
     }
 
@@ -648,8 +648,8 @@ public final class MiddleCompat {
     }
 
     /** The answer of a bridged {@code canSustainPlant} override: a yes or a no, never "ask the default". */
-    public static net.neoforged.neoforge.common.util.TriState triState(boolean value) {
-        return value ? net.neoforged.neoforge.common.util.TriState.TRUE : net.neoforged.neoforge.common.util.TriState.FALSE;
+    public static net.minecraft.util.TriState triState(boolean value) {
+        return value ? net.minecraft.util.TriState.TRUE : net.minecraft.util.TriState.FALSE;
     }
 
     /**
@@ -715,9 +715,9 @@ public final class MiddleCompat {
     public static boolean stateCanSustainPlant(BlockState soil, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.core.Direction facing,
             legacyconnector.v1_20_1.net.minecraftforge.common.IPlantable plantable) {
         BlockState plant = plantableOf(plantable).getPlant(level, pos.relative(facing));
-        net.neoforged.neoforge.common.util.TriState answer = soil.canSustainPlant(level, pos, facing, plant);
-        if (answer == net.neoforged.neoforge.common.util.TriState.TRUE) return true;
-        if (answer == net.neoforged.neoforge.common.util.TriState.FALSE) return false;
+        net.minecraft.util.TriState answer = soil.canSustainPlant(level, pos, facing, plant);
+        if (answer == net.minecraft.util.TriState.TRUE) return true;
+        if (answer == net.minecraft.util.TriState.FALSE) return false;
         return defaultCanSustainPlant(soil, level, pos, facing, plantable);
     }
 
@@ -729,8 +729,8 @@ public final class MiddleCompat {
     // ------------------------------------------------------------------ enchantment tags, ingredients, server and level statics
 
     /** {@code EnchantmentHelper.getEnchantmentId(CompoundTag)}: the {@code id} of a stored enchantment entry. */
-    public static net.minecraft.resources.ResourceLocation getEnchantmentId(CompoundTag entry) {
-        return net.minecraft.resources.ResourceLocation.tryParse(entry.getString("id"));
+    public static net.minecraft.resources.Identifier getEnchantmentId(CompoundTag entry) {
+        return net.minecraft.resources.Identifier.tryParse(entry.getString("id"));
     }
 
     /** {@code EnchantmentHelper.getEnchantmentLevel(CompoundTag)}. */
@@ -739,7 +739,7 @@ public final class MiddleCompat {
     }
 
     /** {@code EnchantmentHelper.storeEnchantment(ResourceLocation, int)}. */
-    public static CompoundTag storeEnchantment(net.minecraft.resources.ResourceLocation id, int level) {
+    public static CompoundTag storeEnchantment(net.minecraft.resources.Identifier id, int level) {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", String.valueOf(id));
         tag.putShort("lvl", (short) level);
@@ -752,7 +752,7 @@ public final class MiddleCompat {
     }
 
     /** {@code EnchantmentHelper.getEnchantmentId(Enchantment)}. */
-    public static net.minecraft.resources.ResourceLocation getEnchantmentId(LegacyEnchantment enchantment) {
+    public static net.minecraft.resources.Identifier getEnchantmentId(LegacyEnchantment enchantment) {
         return HolderCompat.holder(enchantment).unwrapKey().map(ResourceKey::location).orElse(null);
     }
 
@@ -890,7 +890,7 @@ public final class MiddleCompat {
      * reads the name from an item's tag, which has none on a plain stack, and asks the answer for its effects).
      */
     public static net.minecraft.world.item.alchemy.Potion potionByName(String name) {
-        net.minecraft.resources.ResourceLocation id = name == null ? null : net.minecraft.resources.ResourceLocation.tryParse(name);
+        net.minecraft.resources.Identifier id = name == null ? null : net.minecraft.resources.Identifier.tryParse(name);
         net.minecraft.world.item.alchemy.Potion potion = id == null ? null
                 : org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, id);
         return potion != null ? potion : RoundCompat.defaultEntry(net.minecraft.core.registries.BuiltInRegistries.POTION);
@@ -1019,7 +1019,7 @@ public final class MiddleCompat {
     }
 
     /** The queried table id a 1.20.1 {@code LootContext.Builder.create(ResourceLocation)} passes. */
-    public static java.util.Optional<net.minecraft.resources.ResourceLocation> optionalId(net.minecraft.resources.ResourceLocation id) {
+    public static java.util.Optional<net.minecraft.resources.Identifier> optionalId(net.minecraft.resources.Identifier id) {
         return java.util.Optional.ofNullable(id);
     }
 

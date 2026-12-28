@@ -7,7 +7,7 @@ import java.lang.invoke.MethodType;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.SkullModel;
+import net.minecraft.client.model.object.skull.SkullModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.MinecartRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -193,7 +193,7 @@ public final class ClientLeftovers1144 {
     /** {@code renderBeaconBeam(x, y, z, partialTicks, textureScale, gameTime, yOffset, height, colour, beamRadius, glowRadius)}, with the beacon's own texture. */
     public static void renderBeaconBeam(double x, double y, double z, double partialTicks, double textureScale, long gameTime, int yOffset, int height, float[] colour,
             double beamRadius, double glowRadius) {
-        int packed = net.minecraft.util.FastColor.ARGB32.colorFromFloat(1.0F, colour[0], colour[1], colour[2]);
+        int packed = net.minecraft.util.ARGB.ARGB32.colorFromFloat(1.0F, colour[0], colour[1], colour[2]);
         Render1144.emit(x, y, z, (pose, buffers, light) -> net.minecraft.client.renderer.blockentity.BeaconRenderer.renderBeaconBeam(pose, buffers,
                 net.minecraft.client.renderer.blockentity.BeaconRenderer.BEAM_LOCATION, (float) partialTicks, (float) textureScale, gameTime, yOffset, height, packed,
                 (float) beamRadius, (float) glowRadius));
@@ -215,7 +215,7 @@ public final class ClientLeftovers1144 {
     /** The camera's place for the entity renderers: they are given the difference since 1.15. */
     public static void setPosition(EntityRenderDispatcher dispatcher, double x, double y, double z) {}
 
-    private static String coat(net.minecraft.world.entity.animal.horse.Horse horse) {
+    private static String coat(net.minecraft.world.entity.animal.equine.Horse horse) {
         return switch (horse.getVariant()) {
             case WHITE -> "white";
             case CREAMY -> "creamy";
@@ -227,7 +227,7 @@ public final class ClientLeftovers1144 {
         };
     }
 
-    private static String markings(net.minecraft.world.entity.animal.horse.Horse horse) {
+    private static String markings(net.minecraft.world.entity.animal.equine.Horse horse) {
         return switch (horse.getMarkings()) {
             case NONE -> null;
             case WHITE -> "white";
@@ -238,13 +238,13 @@ public final class ClientLeftovers1144 {
     }
 
     /** {@code horse.getLayeredTextureHashName()}: a texture name of its own for each coat and marking. */
-    public static String getLayeredTextureHashName(net.minecraft.world.entity.animal.horse.Horse horse) {
+    public static String getLayeredTextureHashName(net.minecraft.world.entity.animal.equine.Horse horse) {
         String markings = markings(horse);
         return "horse/" + coat(horse) + (markings == null ? "" : "_" + markings);
     }
 
     /** {@code horse.getLayeredTextureLayers()}: the coat, and the markings or null. */
-    public static String[] getLayeredTextureLayers(net.minecraft.world.entity.animal.horse.Horse horse) {
+    public static String[] getLayeredTextureLayers(net.minecraft.world.entity.animal.equine.Horse horse) {
         String markings = markings(horse);
         return new String[] {"textures/entity/horse/horse_" + coat(horse) + ".png", markings == null ? null : "textures/entity/horse/horse_markings_" + markings + ".png"};
     }
@@ -257,7 +257,7 @@ public final class ClientLeftovers1144 {
     }
 
     /** {@code shieldModel.render()} under the texture the mod bound: the plate and the handle. */
-    public static void render(net.minecraft.client.model.ShieldModel model) {
+    public static void render(net.minecraft.client.model.object.equipment.ShieldModel model) {
         Renderers1144.immediate(0.0625F, (pose, out) -> model.renderToBuffer(pose, out, 0xF000F0, OverlayTexture.NO_OVERLAY, -1));
     }
 
@@ -265,7 +265,7 @@ public final class ClientLeftovers1144 {
     public static void setSolidRendering(EntityRenderDispatcher dispatcher, boolean solid) {}
 
     /** {@code new Variant(model, rotation, uvLock, weight)}: the rotation as its transformation. */
-    public static com.mojang.math.Transformation rotation(net.minecraft.client.resources.model.BlockModelRotation rotation) {
+    public static com.mojang.math.Transformation rotation(net.minecraft.client.renderer.block.dispatch.BlockModelRotation rotation) {
         return rotation.getRotation();
     }
 }

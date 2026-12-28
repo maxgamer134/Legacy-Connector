@@ -847,7 +847,7 @@ public abstract class EntityLiving extends EntityLivingBase {
                 && (!(level instanceof net.minecraft.server.level.ServerLevel live) || live.getServer().isSameThread())) {
             // a mob of the game: its modern spawn setup, which gives it its gear
             modern.finalizeSpawn(level, difficulty == null ? level.getCurrentDifficultyAt(modern.blockPosition()) : mcc$modernDifficulty(difficulty, m),
-                    net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, org.kylebeep.legacyconnector.v1_12_2.entity.SpawnData1122.Group.modern(livingdata));
+                    net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED, org.kylebeep.legacyconnector.v1_12_2.entity.SpawnData1122.Group.modern(livingdata));
             return livingdata;
         }
         var follow = getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE);

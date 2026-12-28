@@ -1112,7 +1112,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     @SuppressWarnings("deprecation")
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
-            net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data) {
+            net.minecraft.world.entity.EntitySpawnReason type, net.minecraft.world.entity.SpawnGroupData data) {
         net.minecraft.world.entity.SpawnGroupData modern = super.finalizeSpawn(level, difficulty, type, data instanceof Group ? null : data);
         if (!(legacy instanceof EntityLiving l)) return modern;
         // during chunk generation `level` is the generation region, not the entity's level
@@ -1130,10 +1130,10 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     }
 
     @Override
-    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, net.minecraft.world.entity.MobSpawnType reason) {
+    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, net.minecraft.world.entity.EntitySpawnReason reason) {
         if (!(legacy instanceof EntityLiving l)) return super.checkSpawnRules(level, reason);
         // SpawnerAnimals.performWorldGenSpawning looked at the position only, never at getCanSpawnHere: the animals of a new chunk came on any solid ground
-        if (reason == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) return true;
+        if (reason == net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION) return true;
         // During chunk generation `level` is the generation region, not the entity's level.
         boolean region = !(level instanceof ServerLevel);
         if (region) l.mcc$worldOverride = level;
@@ -1141,7 +1141,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             boolean allowed = l.getCanSpawnHere();
             // a spawner's mob was asked only getCanSpawnHere in 1.7.10 (collision included, or not: the mod's rule decides alone); the game asks
             // checkSpawnObstruction right after, which must not veto what the mod allowed (a worm spawned inside its buried spawner's rock)
-            mcc$spawnerAllowed = reason == net.minecraft.world.entity.MobSpawnType.SPAWNER && allowed;
+            mcc$spawnerAllowed = reason == net.minecraft.world.entity.EntitySpawnReason.SPAWNER && allowed;
             return allowed;
         } catch (RuntimeException | LinkageError e) {
             // a rule that throws must not take the server tick with it: the mob does not spawn, noted once

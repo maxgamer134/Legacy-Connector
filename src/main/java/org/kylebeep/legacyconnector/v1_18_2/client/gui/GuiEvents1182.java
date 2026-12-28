@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
@@ -44,15 +44,15 @@ public final class GuiEvents1182 {
     }
 
     /** The 1.16/1.17 element types whose pre event is posted at a layer, whose post event follows it, and that span it. */
-    private static final Map<ResourceLocation, List<RenderGameOverlay1182.ElementType>> FIRST = new HashMap<>();
-    private static final Map<ResourceLocation, List<RenderGameOverlay1182.ElementType>> LAST = new HashMap<>();
-    private static final Map<ResourceLocation, List<RenderGameOverlay1182.ElementType>> SPAN = new HashMap<>();
+    private static final Map<Identifier, List<RenderGameOverlay1182.ElementType>> FIRST = new HashMap<>();
+    private static final Map<Identifier, List<RenderGameOverlay1182.ElementType>> LAST = new HashMap<>();
+    private static final Map<Identifier, List<RenderGameOverlay1182.ElementType>> SPAN = new HashMap<>();
     private static final EnumSet<RenderGameOverlay1182.ElementType> CANCELLED = EnumSet.noneOf(RenderGameOverlay1182.ElementType.class);
 
-    private static void element(RenderGameOverlay1182.ElementType type, ResourceLocation... layers) {
+    private static void element(RenderGameOverlay1182.ElementType type, Identifier... layers) {
         FIRST.computeIfAbsent(layers[0], k -> new ArrayList<>()).add(type);
         LAST.computeIfAbsent(layers[layers.length - 1], k -> new ArrayList<>()).add(type);
-        for (ResourceLocation layer : layers) SPAN.computeIfAbsent(layer, k -> new ArrayList<>()).add(type);
+        for (Identifier layer : layers) SPAN.computeIfAbsent(layer, k -> new ArrayList<>()).add(type);
     }
 
     static {
@@ -95,7 +95,7 @@ public final class GuiEvents1182 {
         NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(e.getGuiGraphics().pose(), partial, mc.getWindow(), RenderGameOverlay1182.ElementType.ALL));
     }
 
-    private static RenderGameOverlay1182.ElementType typeOf(ResourceLocation layer) {
+    private static RenderGameOverlay1182.ElementType typeOf(Identifier layer) {
         if (layer.equals(VanillaGuiLayers.TAB_LIST)) return RenderGameOverlay1182.ElementType.PLAYER_LIST;
         if (layer.equals(VanillaGuiLayers.DEBUG_OVERLAY)) return RenderGameOverlay1182.ElementType.DEBUG;
         return null;
@@ -111,7 +111,7 @@ public final class GuiEvents1182 {
     }
 
     private static void onLayerPre(RenderGuiLayerEvent.Pre e) {
-        ResourceLocation layer = e.getName();
+        Identifier layer = e.getName();
         if (OverlayRegistry1182.disabled(layer)) {
             cancel(e);
             return;
@@ -145,7 +145,7 @@ public final class GuiEvents1182 {
 
     private static void onLayerPost(RenderGuiLayerEvent.Post e) {
         if (!HudShown.now()) return;
-        ResourceLocation layer = e.getName();
+        Identifier layer = e.getName();
         Minecraft mc = Minecraft.getInstance();
         float partial = partial(e.getPartialTick());
         for (RenderGameOverlay1182.ElementType legacy : LAST.getOrDefault(layer, List.of())) {

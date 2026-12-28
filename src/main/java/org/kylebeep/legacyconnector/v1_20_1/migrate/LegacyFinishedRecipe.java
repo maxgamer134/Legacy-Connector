@@ -9,7 +9,7 @@ public interface LegacyFinishedRecipe {
     default com.google.gson.JsonObject serializeRecipe() {
         com.google.gson.JsonObject json = new com.google.gson.JsonObject();
         net.minecraft.world.item.crafting.RecipeSerializer<?> type = getType();
-        net.minecraft.resources.ResourceLocation typeId = type == null ? null : net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.getKey(type);
+        net.minecraft.resources.Identifier typeId = type == null ? null : net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.getKey(type);
         if (typeId != null) json.addProperty("type", typeId.toString());
         serializeRecipeData(json);
         return json;
@@ -17,12 +17,12 @@ public interface LegacyFinishedRecipe {
 
     default void serializeRecipeData(com.google.gson.JsonObject json) {}
 
-    default net.minecraft.resources.ResourceLocation id() {
+    default net.minecraft.resources.Identifier id() {
         return null;
     }
 
     /** The other members of the 1.20.1 interface a data generator reads; their defaults only keep callers linking. */
-    default net.minecraft.resources.ResourceLocation getId() {
+    default net.minecraft.resources.Identifier getId() {
         return id();
     }
 
@@ -34,7 +34,7 @@ public interface LegacyFinishedRecipe {
         return null;
     }
 
-    default net.minecraft.resources.ResourceLocation getAdvancementId() {
+    default net.minecraft.resources.Identifier getAdvancementId() {
         return null;
     }
 }

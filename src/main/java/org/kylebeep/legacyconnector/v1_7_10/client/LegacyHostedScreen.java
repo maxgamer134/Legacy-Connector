@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -94,7 +94,7 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (failed) {
             super.render(graphics, mouseX, mouseY, partialTick);
             return;
@@ -158,7 +158,7 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
     }
 
     /** The slots of a drag split: highlighted, each with the item and the count it gets when the button is released. */
-    private void renderDragSplit(GuiGraphics graphics) {
+    private void renderDragSplit(GuiGraphicsExtractor graphics) {
         var carried = menu.getCarried();
         if (carried.isEmpty()) return;
         graphics.pose().pushPose();
@@ -179,16 +179,16 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
         // the legacy drawScreen draws the background, the slots and the labels
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
@@ -210,7 +210,7 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
         if (click == null || click.slot() >= menu.slots.size()) return true;
         held = click;
         heldIsDoubleClick = click.button() == 0 && click.slot() == lastClickSlot
-                && net.minecraft.Util.getMillis() - lastClickTime < DOUBLE_CLICK_MILLIS;
+                && net.minecraft.util.Util.getMillis() - lastClickTime < DOUBLE_CLICK_MILLIS;
         rememberClick(click.button() == 0 ? click.slot() : -1);
         draggedOver.clear();
         addDragged(menu.getSlot(click.slot()));
@@ -219,7 +219,7 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
 
     private void rememberClick(int slot) {
         lastClickSlot = slot;
-        lastClickTime = net.minecraft.Util.getMillis();
+        lastClickTime = net.minecraft.util.Util.getMillis();
     }
 
     private net.minecraft.world.inventory.Slot slotAt(double x, double y) {
@@ -242,22 +242,22 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
         held = null;
         if (draggedOver.size() > 1) {
             int kind = click.button();
-            send(-999, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(0, kind), net.minecraft.world.inventory.ClickType.QUICK_CRAFT);
+            send(-999, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(0, kind), net.minecraft.world.inventory.ContainerInput.QUICK_CRAFT);
             for (var slot : draggedOver) {
-                send(slot.index, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(1, kind), net.minecraft.world.inventory.ClickType.QUICK_CRAFT);
+                send(slot.index, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(1, kind), net.minecraft.world.inventory.ContainerInput.QUICK_CRAFT);
             }
-            send(-999, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(2, kind), net.minecraft.world.inventory.ClickType.QUICK_CRAFT);
+            send(-999, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(2, kind), net.minecraft.world.inventory.ContainerInput.QUICK_CRAFT);
             lastClickSlot = -1;
         } else if (heldIsDoubleClick) {
-            send(click.slot(), 0, net.minecraft.world.inventory.ClickType.PICKUP_ALL);
+            send(click.slot(), 0, net.minecraft.world.inventory.ContainerInput.PICKUP_ALL);
             lastClickSlot = -1;
         } else {
-            send(click.slot(), click.button(), net.minecraft.world.inventory.ClickType.PICKUP);
+            send(click.slot(), click.button(), net.minecraft.world.inventory.ContainerInput.PICKUP);
         }
         draggedOver.clear();
     }
 
-    private void send(int slot, int button, net.minecraft.world.inventory.ClickType type) {
+    private void send(int slot, int button, net.minecraft.world.inventory.ContainerInput type) {
         if (minecraft != null && minecraft.gameMode != null && minecraft.player != null) {
             minecraft.gameMode.handleInventoryMouseClick(menu.containerId, slot, button, type, minecraft.player);
         }

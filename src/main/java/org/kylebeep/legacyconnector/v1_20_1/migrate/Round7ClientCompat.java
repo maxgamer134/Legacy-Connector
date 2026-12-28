@@ -9,13 +9,13 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.resources.SkinManager;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.Camera;
-import net.minecraft.client.model.BookModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.model.object.book.BookModel;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -127,9 +127,9 @@ public final class Round7ClientCompat {
     }
 
     /** {@code HumanoidArmorLayer.getArmorResource(entity, stack, slot, type)}: the item's own texture, else the first (or overlay) layer of its material. */
-    public static ResourceLocation armorResource(Object layer, Entity entity, ItemStack stack, EquipmentSlot slot, String type) {
+    public static Identifier armorResource(Object layer, Entity entity, ItemStack stack, EquipmentSlot slot, String type) {
         String custom = legacyArmorTexture(stack.getItem(), stack, entity, slot, type);
-        if (custom != null) return ResourceLocation.parse(custom);
+        if (custom != null) return Identifier.parse(custom);
         if (stack.getItem() instanceof ArmorItem armor) {
             var layers = armor.getMaterial().value().layers();
             if (!layers.isEmpty()) {
@@ -137,7 +137,7 @@ public final class Round7ClientCompat {
                 return l.texture(slot == EquipmentSlot.LEGS);
             }
         }
-        return ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
+        return Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
     }
 
     // ---- camera and book model
@@ -153,7 +153,7 @@ public final class Round7ClientCompat {
     }
 
     /** 1.20.1 {@code AbstractWidget.renderTexture}: the sprite row moves down by {@code diff} when hovered or focused, by twice that when inactive (gone in 1.21.1). */
-    public static void widgetRenderTexture(net.minecraft.client.gui.components.AbstractWidget widget, net.minecraft.client.gui.GuiGraphics graphics, ResourceLocation texture,
+    public static void widgetRenderTexture(net.minecraft.client.gui.components.AbstractWidget widget, net.minecraft.client.gui.GuiGraphicsExtractor graphics, Identifier texture,
                                            int x, int y, int u, int v, int diff, int width, int height, int textureWidth, int textureHeight) {
         int row = v;
         if (!widget.isActive()) row = v + diff * 2;

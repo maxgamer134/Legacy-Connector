@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_18_2.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import org.junit.jupiter.api.Test;
 
@@ -13,8 +13,8 @@ class TagAppender1165Test {
     void theAppenderWritesIntoTheModsBuilder() {
         TagBuilder1182 builder = new TagBuilder1182();
         var appender = TagEntries1182.appender(builder, null, "m");
-        appender.add(TagEntry.element(ResourceLocation.parse("m:chair")));
-        appender.addOptionalTag(ResourceLocation.parse("m:tables"));
+        appender.add(TagEntry.element(Identifier.parse("m:chair")));
+        appender.addOptionalTag(Identifier.parse("m:tables"));
         assertEquals(List.of("m:chair", "#m:tables?"), builder.stream().map(e -> e.entry().toString()).toList());
         assertEquals(List.of("m", "m"), builder.stream().map(e -> e.source()).toList());
     }
@@ -22,7 +22,7 @@ class TagAppender1165Test {
     @Test
     void the1192AppenderWritesIntoTheGamesBuilder() {
         var builder = net.minecraft.tags.TagBuilder.create();
-        TagEntries1182.appender(builder, null, "m").add(TagEntry.element(ResourceLocation.parse("m:chair")));
+        TagEntries1182.appender(builder, null, "m").add(TagEntry.element(Identifier.parse("m:chair")));
         assertEquals(List.of("m:chair"), builder.build().stream().map(TagEntry::toString).toList());
     }
 }

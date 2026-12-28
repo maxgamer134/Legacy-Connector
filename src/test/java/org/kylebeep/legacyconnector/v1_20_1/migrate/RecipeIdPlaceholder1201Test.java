@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -33,13 +33,13 @@ class RecipeIdPlaceholder1201Test {
 
     /** A 1.20.1 recipe class: it keeps the id its constructor got and answers it from its own getId(). */
     static final class LegacyRecipe implements Recipe<RecipeInput> {
-        private final ResourceLocation id;
+        private final Identifier id;
 
-        LegacyRecipe(ResourceLocation id) {
+        LegacyRecipe(Identifier id) {
             this.id = id;
         }
 
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return id;
         }
 
@@ -79,16 +79,16 @@ class RecipeIdPlaceholder1201Test {
         assertTrue(RecipeCompat.isPlaceholder(Round16Compat.UNKNOWN_RECIPE_ID));
         assertTrue(RecipeCompat.isPlaceholder(RecipeCompat.UNKNOWN_ID));
         LegacyRecipe recipe = new LegacyRecipe(Round16Compat.UNKNOWN_RECIPE_ID);
-        ResourceLocation real = ResourceLocation.fromNamespaceAndPath("legacytest", "machine/plate");
+        Identifier real = Identifier.fromNamespaceAndPath("legacytest", "machine/plate");
         RecipeCompat.rememberId(recipe, real);
         assertEquals(real, RecipeCompat.getId(recipe));
     }
 
     @Test
     void aRecipeWithItsOwnRealIdKeepsIt() {
-        ResourceLocation own = ResourceLocation.fromNamespaceAndPath("legacytest", "own");
+        Identifier own = Identifier.fromNamespaceAndPath("legacytest", "own");
         LegacyRecipe recipe = new LegacyRecipe(own);
-        RecipeCompat.rememberId(recipe, ResourceLocation.fromNamespaceAndPath("legacytest", "other"));
+        RecipeCompat.rememberId(recipe, Identifier.fromNamespaceAndPath("legacytest", "other"));
         assertEquals(own, RecipeCompat.getId(recipe));
     }
 
@@ -100,13 +100,13 @@ class RecipeIdPlaceholder1201Test {
 
     /** A 1.20.1 recipe serializer: writes one number, and records the id its fromNetwork was handed. */
     public static final class LegacySerializer {
-        ResourceLocation readId;
+        Identifier readId;
 
         public void toNetwork(net.minecraft.network.FriendlyByteBuf buf, Recipe<?> recipe) {
             buf.writeVarInt(7);
         }
 
-        public Recipe<?> fromNetwork(ResourceLocation id, net.minecraft.network.FriendlyByteBuf buf) {
+        public Recipe<?> fromNetwork(Identifier id, net.minecraft.network.FriendlyByteBuf buf) {
             readId = id;
             assertEquals(7, buf.readVarInt());
             return new LegacyRecipe(id);
@@ -116,7 +116,7 @@ class RecipeIdPlaceholder1201Test {
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void fromNetworkIsHandedTheIdTheRecipeWasSentUnder() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "generated_list");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "generated_list");
         LegacySerializer serializer = new LegacySerializer();
         net.minecraft.network.codec.StreamCodec codec = RecipeCompat.streamCodec(serializer);
         var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), net.minecraft.core.RegistryAccess.EMPTY,
@@ -134,7 +134,7 @@ class RecipeIdPlaceholder1201Test {
             buf.writeVarInt(7);
         }
 
-        public Recipe<?> fromNetwork(ResourceLocation id, net.minecraft.network.FriendlyByteBuf buf) {
+        public Recipe<?> fromNetwork(Identifier id, net.minecraft.network.FriendlyByteBuf buf) {
             buf.readVarInt();
             return null;
         }
@@ -143,7 +143,7 @@ class RecipeIdPlaceholder1201Test {
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void aNullAnswerOnASingleplayerConnectionTakesTheServersRecipe() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "null_answer");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "null_answer");
         net.minecraft.network.codec.StreamCodec codec = RecipeCompat.streamCodec(new NullAnsweringSerializer());
         LegacyRecipe sent = new LegacyRecipe(id);
         try {

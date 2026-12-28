@@ -110,7 +110,7 @@ public class StatList {
 
     private StatList() {}
 
-    private static StatBase custom(StatBasic stat, net.minecraft.resources.ResourceLocation modern) {
+    private static StatBase custom(StatBasic stat, net.minecraft.resources.Identifier modern) {
         if (INDEPENDENT.contains(stat.statId.substring(5))) stat.initIndependentStat();
         stat.mcc$bind(() -> net.minecraft.stats.Stats.CUSTOM.get(modern));
         ID_TO_STAT_MAP.put(stat.statId, stat);

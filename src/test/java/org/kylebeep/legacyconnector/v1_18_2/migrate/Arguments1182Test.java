@@ -15,7 +15,7 @@ import io.netty.buffer.Unpooled;
 import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -121,13 +121,13 @@ class Arguments1182Test {
         again.writeInt(0x5EED);
         var byId = Arguments1182.class.getDeclaredField("LATE_BY_ID");
         byId.setAccessible(true);
-        Map<ResourceLocation, ?> map = (Map<ResourceLocation, ?>) byId.get(null);
-        Object kept = map.remove(ResourceLocation.parse("legacytest:pair"));
+        Map<Identifier, ?> map = (Map<Identifier, ?>) byId.get(null);
+        Object kept = map.remove(Identifier.parse("legacytest:pair"));
         try {
             assertInstanceOf(StringArgumentType.class, late.deserializeFromNetwork(again).instantiate(context));
             assertEquals(0x5EED, again.readInt());
         } finally {
-            ((Map) map).put(ResourceLocation.parse("legacytest:pair"), kept);
+            ((Map) map).put(Identifier.parse("legacytest:pair"), kept);
             registered.set(null, false);
         }
     }
@@ -140,7 +140,7 @@ class Arguments1182Test {
         registered.setAccessible(true);
         var expectedField = Arguments1182.class.getDeclaredField("EXPECTED");
         expectedField.setAccessible(true);
-        Map<ResourceLocation, Arguments1182.Info> expected = (Map<ResourceLocation, Arguments1182.Info>) expectedField.get(null);
+        Map<Identifier, Arguments1182.Info> expected = (Map<Identifier, Arguments1182.Info>) expectedField.get(null);
         final class Triple implements ArgumentType<Integer> {
             @Override
             public Integer parse(StringReader reader) {
@@ -148,7 +148,7 @@ class Arguments1182Test {
             }
         }
         Arguments1182.Info waiting = new Arguments1182.Info(null);
-        ResourceLocation id = ResourceLocation.parse("legacytest:triple");
+        Identifier id = Identifier.parse("legacytest:triple");
         expected.put(id, waiting);
         registered.set(null, true);
         try {

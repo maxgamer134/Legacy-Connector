@@ -4,7 +4,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrappe
 import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegistryBuilder;
@@ -21,7 +21,7 @@ public final class Registries1152 {
     private static final Registry<Object> SOURCE_TYPES = create("biome_source_type_1152");
 
     private static Registry<Object> create(String name) {
-        ResourceKey<Registry<Object>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", name));
+        ResourceKey<Registry<Object>> key = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacyconnector", name));
         return new RegistryBuilder<>(key).sync(false).create();
     }
 

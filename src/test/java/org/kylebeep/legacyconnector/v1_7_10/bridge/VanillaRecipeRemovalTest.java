@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeManager;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -38,16 +38,16 @@ class VanillaRecipeRemovalTest {
             + "\"pattern\":[\"#\",\"#\"],\"result\":{\"count\":4,\"id\":\"minecraft:stick\"}}";
 
     @SuppressWarnings("unchecked")
-    private static void markView(Object view, ResourceLocation id) throws Exception {
+    private static void markView(Object view, Identifier id) throws Exception {
         Field f = VanillaRecipes1710.class.getDeclaredField("IDS");
         f.setAccessible(true);
-        ((Map<Object, ResourceLocation>) f.get(null)).put(view, id);
+        ((Map<Object, Identifier>) f.get(null)).put(view, id);
     }
 
     @Test
     void aRemovedViewIsDisabledInTheGeneratedPackAndTheRecipeManagerSkipsIt() throws Exception {
-        ResourceLocation removedId = ResourceLocation.fromNamespaceAndPath("minecraft", "test_removed_sticks");
-        ResourceLocation keptId = ResourceLocation.fromNamespaceAndPath("minecraft", "test_kept_sticks");
+        Identifier removedId = Identifier.fromNamespaceAndPath("minecraft", "test_removed_sticks");
+        Identifier keptId = Identifier.fromNamespaceAndPath("minecraft", "test_kept_sticks");
         Object view = new Object();
         markView(view, removedId);
         assertEquals(removedId, VanillaRecipes1710.remove(view));
@@ -60,7 +60,7 @@ class VanillaRecipeRemovalTest {
         assertTrue(file != null, "the removed recipe's file is overridden");
         assertFalse(VanillaRecipes1710.changedSinceGenerate(), "the pack holds every removal so far");
 
-        Map<ResourceLocation, JsonElement> recipes = new HashMap<>();
+        Map<Identifier, JsonElement> recipes = new HashMap<>();
         recipes.put(removedId, JsonParser.parseString(new String(file.get(), StandardCharsets.UTF_8)));
         recipes.put(keptId, JsonParser.parseString(STICKS));
         RecipeManager manager = new RecipeManager(net.minecraft.data.registries.VanillaRegistries.createLookup());
@@ -73,7 +73,7 @@ class VanillaRecipeRemovalTest {
         assertFalse(manager.hadErrorsLoading());
 
         Object later = new Object();
-        markView(later, ResourceLocation.fromNamespaceAndPath("minecraft", "test_removed_later"));
+        markView(later, Identifier.fromNamespaceAndPath("minecraft", "test_removed_later"));
         VanillaRecipes1710.remove(later);
         assertTrue(VanillaRecipes1710.changedSinceGenerate(), "a removal after the pack was built asks for a reload");
     }

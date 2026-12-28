@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -20,12 +20,12 @@ import org.slf4j.LoggerFactory;
  */
 public class LegacyGeneratorFeature extends Feature<LegacyGeneratorFeature.Config> {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
-    private static final Set<ResourceLocation> UNKNOWN = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> UNKNOWN = ConcurrentHashMap.newKeySet();
 
     /** The id of the legacy generator to run ({@code <modid>:legacy_worldgen/<name>}). */
-    public record Config(ResourceLocation generator) implements FeatureConfiguration {
+    public record Config(Identifier generator) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
-                ResourceLocation.CODEC.fieldOf("generator").forGetter(Config::generator)).apply(i, Config::new));
+                Identifier.CODEC.fieldOf("generator").forGetter(Config::generator)).apply(i, Config::new));
     }
 
     public LegacyGeneratorFeature() {
@@ -34,14 +34,14 @@ public class LegacyGeneratorFeature extends Feature<LegacyGeneratorFeature.Confi
 
     @Override
     public boolean place(FeaturePlaceContext<Config> ctx) {
-        ResourceLocation id = ctx.config().generator();
+        Identifier id = ctx.config().generator();
         if (LegacyWorldGenFeature.legacyGeneratorsOff() || RegionChunks.populatedBefore(ctx.level())) return false;
         if (LatePopulation.postpone(ctx.level(), ctx.origin(), id)) return true;
         return generate(ctx.level(), ctx.origin().getX() >> 4, ctx.origin().getZ() >> 4, id);
     }
 
     /** Runs a generator for one chunk. */
-    static boolean generate(WorldGenLevel level, int chunkX, int chunkZ, ResourceLocation id) {
+    static boolean generate(WorldGenLevel level, int chunkX, int chunkZ, Identifier id) {
         org.kylebeep.legacyconnector.core.ServerWork.enter(); // server work on a generation worker (see ServerWork)
         try {
             org.kylebeep.legacyconnector.core.SafeLog.repair(); // a thread whose log4j state broke (see SafeLog)

@@ -9,7 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions;
 import net.minecraft.world.level.block.EntityBlock;
@@ -92,7 +92,7 @@ public final class OriginalBlocks1710 implements OriginalLane {
     }
 
     @Override
-    public ResourceLocation biome(String name, int id) {
+    public Identifier biome(String name, int id) {
         // 1.7.10 saved no names: the number the mod registers now
         var all = BiomeGenBase.getBiomeGenArray();
         return id < all.length && all[id] != null && all[id].mcc$isModBiome() ? all[id].mcc$modernId() : null;

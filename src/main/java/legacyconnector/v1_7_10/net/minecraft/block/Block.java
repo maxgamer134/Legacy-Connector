@@ -1995,7 +1995,7 @@ public class Block {
         if (world.isRemote || world.restoringBlockSnapshots || stack == null || stack.mcc$count() <= 0) return;
         // 1.7.10 checked doTileDrops here, so mods' own drops (custom explosions, harvest code) obey the rule
         if (world.mcc$levelObject() instanceof net.minecraft.world.level.Level level
-                && !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS)) return;
+                && !level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOBLOCKDROPS)) return;
         if (captureDrops.get()) {
             capturedDrops.get().add(stack);
             return;

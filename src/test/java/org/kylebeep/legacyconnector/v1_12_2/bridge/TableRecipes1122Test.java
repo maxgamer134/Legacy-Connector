@@ -118,8 +118,8 @@ class TableRecipes1122Test {
         var file = pack.get("data/tabletest/recipe/panel_big_big_code.json");
         assertTrue(file != null, String.valueOf(pack.keySet().stream().filter(k -> k.contains("tabletest")).toList()));
         assertTrue(new String(file.get(), StandardCharsets.UTF_8).contains("tabletest:shaped"));
-        assertTrue(RecipeBridge1122.isGenerated(TABLE, net.minecraft.resources.ResourceLocation.parse("tabletest:panel_big_big_code")));
-        assertFalse(RecipeBridge1122.isGenerated(TABLE, net.minecraft.resources.ResourceLocation.parse("tabletest:panel_big")));
+        assertTrue(RecipeBridge1122.isGenerated(TABLE, net.minecraft.resources.Identifier.parse("tabletest:panel_big_big_code")));
+        assertFalse(RecipeBridge1122.isGenerated(TABLE, net.minecraft.resources.Identifier.parse("tabletest:panel_big")));
         assertFalse(RecipeBridge1122.changedSinceGenerate());
         REGISTERED.put(new ResourceLocation("tabletest", "late"), shaped());
         assertTrue(RecipeBridge1122.changedSinceGenerate());

@@ -4,7 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagManager;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
 
@@ -47,18 +47,18 @@ public final class Tags1182 {
      * being loaded through it). A read-only view.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Map<ResourceLocation, Tag1171<?>> loadResultTags(TagManager.LoadResult<?> result) {
-        Map<ResourceLocation, Collection<?>> tags = (Map) result.tags();
+    public static Map<Identifier, Tag1171<?>> loadResultTags(TagManager.LoadResult<?> result) {
+        Map<Identifier, Collection<?>> tags = (Map) result.tags();
         return Maps.transformValues(tags, values -> of((Collection) values));
     }
 
     /*
      * The vanilla tag classes' create(String) (BlockTags.create, ItemTags.bind, BiomeTags.create, ...), private there and opened by mods' access
-     * transformers to make their own tags: 1.18.2 read the name as a full id ({@code new ResourceLocation(name)}, "mod:path"), 1.21.1 puts every
+     * transformers to make their own tags: 1.18.2 read the name as a full id ({@code new Identifier(name)}, "mod:path"), 1.21.1 puts every
      * name under minecraft: and refuses one with a namespace.
      */
     private static <T> net.minecraft.tags.TagKey<T> tag(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registry, String name) {
-        return net.minecraft.tags.TagKey.create(registry, ResourceLocation.parse(name));
+        return net.minecraft.tags.TagKey.create(registry, Identifier.parse(name));
     }
 
     public static net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> blockTag(String name) {
@@ -94,12 +94,12 @@ public final class Tags1182 {
      * the values as tags (Tinkers' modifier tags: {@code GenericTagUtil.reverseTags}) failed with a ClassCastException and its reload listener lost its
      * data. The values come back as tags, in their order.
      */
-    public static <T> Map<ResourceLocation, Tag1171<T>> loadAndBuild(net.minecraft.tags.TagLoader<T> loader, net.minecraft.server.packs.resources.ResourceManager resources) {
+    public static <T> Map<Identifier, Tag1171<T>> loadAndBuild(net.minecraft.tags.TagLoader<T> loader, net.minecraft.server.packs.resources.ResourceManager resources) {
         return asTags(loader.loadAndBuild(resources));
     }
 
-    static <T> Map<ResourceLocation, Tag1171<T>> asTags(Map<ResourceLocation, ? extends Collection<T>> built) {
-        Map<ResourceLocation, Tag1171<T>> out = new java.util.LinkedHashMap<>();
+    static <T> Map<Identifier, Tag1171<T>> asTags(Map<Identifier, ? extends Collection<T>> built) {
+        Map<Identifier, Tag1171<T>> out = new java.util.LinkedHashMap<>();
         for (var e : built.entrySet()) out.put(e.getKey(), of(e.getValue()));
         return out;
     }

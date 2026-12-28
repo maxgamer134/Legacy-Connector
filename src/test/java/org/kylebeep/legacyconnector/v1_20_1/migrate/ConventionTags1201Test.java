@@ -9,15 +9,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagLoader;
 import org.junit.jupiter.api.Test;
 
 /** Forge 1.20.1's forge: tags are NeoForge's c: tags: code-built keys and tags written under forge: at run time meet the data the loader moved. */
 class ConventionTags1201Test {
-    private static ResourceLocation rl(String s) {
-        return ResourceLocation.parse(s);
+    private static Identifier rl(String s) {
+        return Identifier.parse(s);
     }
 
     @Test
@@ -39,15 +39,15 @@ class ConventionTags1201Test {
 
     @Test
     void otherNamespacesStay() {
-        ResourceLocation own = rl("mymod:ingots/steel");
+        Identifier own = rl("mymod:ingots/steel");
         assertSame(own, ConventionTags1201.map(own));
-        ResourceLocation c = rl("c:ingots/steel");
+        Identifier c = rl("c:ingots/steel");
         assertSame(c, ConventionTags1201.map(c));
     }
 
     @Test
     void builtConventionTagsAlsoAnswerUnderTheirForgeName() {
-        Map<ResourceLocation, java.util.Collection<String>> built = new HashMap<>();
+        Map<Identifier, java.util.Collection<String>> built = new HashMap<>();
         built.put(rl("c:ingots/steel"), List.of("a", "b"));
         built.put(rl("c:tools/shield"), List.of("shield"));      // Forge's name was tools/shields, which maps to c:tools/shield, not back
         built.put(rl("forge:plates/steel"), List.of("p"));      // a run-time forge: tag
@@ -64,7 +64,7 @@ class ConventionTags1201Test {
 
     @Test
     void runtimeForgeTagEntriesAreFoldedIntoTheTwin() {
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags = new HashMap<>();
+        Map<Identifier, List<TagLoader.EntryWithSource>> tags = new HashMap<>();
         List<TagLoader.EntryWithSource> forge = new ArrayList<>();
         forge.add(new TagLoader.EntryWithSource(TagEntry.element(rl("mymod:steel_ingot")), "generated"));
         forge.add(new TagLoader.EntryWithSource(TagEntry.tag(rl("c:ingots/steel")), "generated"));   // a reference to the twin itself: left out
@@ -86,7 +86,7 @@ class ConventionTags1201Test {
     }
     @Test
     void aLegacyTagHookSeesForgeNamesAndTheirTwinsAsOneTag() {
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags = new HashMap<>();
+        Map<Identifier, List<TagLoader.EntryWithSource>> tags = new HashMap<>();
         List<TagLoader.EntryWithSource> chests = new ArrayList<>(List.of(new TagLoader.EntryWithSource(TagEntry.element(rl("mymod:chest")), "jar"),
                 new TagLoader.EntryWithSource(TagEntry.optionalTag(rl("forge:chests")), "neoforge"))); // NeoForge's c: tags list their forge: name
         tags.put(rl("c:chests"), chests);
@@ -107,7 +107,7 @@ class ConventionTags1201Test {
     }
     @Test
     void aForgeTagMadeAfterTheFoldGetsItsTwin() {
-        Map<ResourceLocation, java.util.Collection<String>> built = new HashMap<>();
+        Map<Identifier, java.util.Collection<String>> built = new HashMap<>();
         built.put(rl("forge:mushroom_caps/red_mushroom"), List.of("red_mushroom_block"));
         built.put(rl("c:chests"), List.of("chest"));
         built.put(rl("forge:chests"), List.of("other"));

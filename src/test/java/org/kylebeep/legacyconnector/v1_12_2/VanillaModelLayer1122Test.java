@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** A mod block that draws one of vanilla's own models keeps the render layer of the mod block (the modern game picks the layer by block or by model). */
@@ -20,7 +20,7 @@ class VanillaModelLayer1122Test {
 
     @Test void aVanillaModelIsWrappedWithTheBlocksLayer() {
         Map<String, Supplier<byte[]>> out = new HashMap<>();
-        var id = ResourceLocation.fromNamespaceAndPath("somemod", "lit_glass");
+        var id = Identifier.fromNamespaceAndPath("somemod", "lit_glass");
         JsonObject variant = Assets1122.withRenderType(json("{\"model\":\"minecraft:block/glass\",\"y\":90}"), "minecraft:cutout", id, out).getAsJsonObject();
         assertEquals("somemod:block/lc1122/rt/minecraft_block_glass_cutout", variant.get("model").getAsString());
         assertEquals(90, variant.get("y").getAsInt());
@@ -33,7 +33,7 @@ class VanillaModelLayer1122Test {
 
     @Test void aSolidBlockKeepsTheVanillaModelItself() {
         Map<String, Supplier<byte[]>> out = new HashMap<>();
-        var id = ResourceLocation.fromNamespaceAndPath("somemod", "plain");
+        var id = Identifier.fromNamespaceAndPath("somemod", "plain");
         JsonObject variant = Assets1122.withRenderType(json("{\"model\":\"minecraft:block/stone\"}"), null, id, out).getAsJsonObject();
         assertEquals("minecraft:block/stone", variant.get("model").getAsString());
         assertTrue(out.isEmpty());
@@ -42,7 +42,7 @@ class VanillaModelLayer1122Test {
     /** A composite draws each child in the child's own layers: the block's layer goes to the children, one with a layer of its own keeps it. */
     @Test void aCompositesChildrenGetTheBlocksLayer() {
         Map<String, Supplier<byte[]>> out = new HashMap<>();
-        var id = ResourceLocation.fromNamespaceAndPath("somemod", "leaves");
+        var id = Identifier.fromNamespaceAndPath("somemod", "leaves");
         put(out, "block/layered", "{\"parent\":\"minecraft:block/stone\",\"render_type\":\"minecraft:translucent\"}");
         put(out, "block/fruit", "{\"parent\":\"minecraft:block/stone\"}");
         put(out, "block/both", """

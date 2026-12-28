@@ -25,8 +25,8 @@ public class EntityHusk extends EntityZombie {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.Husk mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.Husk m ? m : null;
+    protected net.minecraft.world.entity.monster.zombie.Husk mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.zombie.Husk m ? m : null;
     }
 
     @Override

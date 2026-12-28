@@ -4,7 +4,7 @@ import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,11 +20,11 @@ public final class LocalRecipes1201 {
     private LocalRecipes1201() {}
 
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Recipes");
-    private static final Map<ResourceLocation, WeakReference<Object>> WRITTEN = new ConcurrentHashMap<>();
+    private static final Map<Identifier, WeakReference<Object>> WRITTEN = new ConcurrentHashMap<>();
     private static final Set<String> SAID = ConcurrentHashMap.newKeySet();
 
     /** The server side wrote {@code recipe} under {@code id}; kept only when this game's own integrated server wrote it ({@code local}). */
-    static void written(ResourceLocation id, Object recipe, boolean local) {
+    static void written(Identifier id, Object recipe, boolean local) {
         if (!local || id == null || recipe == null) return;
         WRITTEN.put(id, new WeakReference<>(recipe));
     }
@@ -33,7 +33,7 @@ public final class LocalRecipes1201 {
      * The recipe this game's integrated server wrote under {@code id}, for a client of that server ({@code local}) whose legacy reader failed on it; null
      * otherwise. Said once per serializer.
      */
-    static Object fallback(ResourceLocation id, String serializer, boolean local, Throwable failure) {
+    static Object fallback(Identifier id, String serializer, boolean local, Throwable failure) {
         if (!local || id == null) return null;
         WeakReference<Object> ref = WRITTEN.get(id);
         Object recipe = ref == null ? null : ref.get();
@@ -48,7 +48,7 @@ public final class LocalRecipes1201 {
      * {@link #fallback} for a legacy reader that caught its own failure and answered no recipe (Forge 1.20.1's in-memory connection never ran it either):
      * the server's recipe for a client of that server, null otherwise.
      */
-    static Object noRecipeRead(ResourceLocation id, String serializer, boolean local) {
+    static Object noRecipeRead(Identifier id, String serializer, boolean local) {
         return fallback(id, serializer, local, new IllegalStateException("its reader answered no recipe"));
     }
 

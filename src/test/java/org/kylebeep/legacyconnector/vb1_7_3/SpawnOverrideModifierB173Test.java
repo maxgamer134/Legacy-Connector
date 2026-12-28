@@ -63,7 +63,7 @@ class SpawnOverrideModifierB173Test {
     @Test void vanillaWeightRequestsEmitAuthoritativeReplacementRatherThanDuplicateAdd(){
         var registry=new SpawnRulesB173.Registry();registry.add(legacyconnector.vb1_7_3.net.minecraft.entity.passive.CowEntity.class,3,legacyconnector.vb1_7_3.net.minecraft.entity.SpawnGroup.CREATURE,null);
         var out=new java.util.LinkedHashMap<String,java.util.function.Supplier<byte[]>>();
-        SpawnRulesB173.contribute(out,registry.changes(),type->net.minecraft.resources.ResourceLocation.withDefaultNamespace("cow"));
+        SpawnRulesB173.contribute(out,registry.changes(),type->net.minecraft.resources.Identifier.withDefaultNamespace("cow"));
         var json=com.google.gson.JsonParser.parseString(new String(out.values().iterator().next().get(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
         assertEquals("legacyconnector:beta_spawn_override",json.get("type").getAsString());assertEquals("minecraft:cow",json.get("entity").getAsString());assertEquals(3,json.get("weight").getAsInt());
         assertFalse(json.has("spawners"));

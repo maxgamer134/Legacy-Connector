@@ -7,8 +7,8 @@ import legacyconnector.v1_7_10.codechicken.nei.PositionedStack;
 import legacyconnector.v1_7_10.codechicken.nei.api.DefaultOverlayRenderer;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.inventory.Slot;
 
 /**
@@ -30,7 +30,7 @@ public final class GhostRecipes {
         return null;
     }
 
-    public static void draw(GuiGraphics graphics, GuiContainer gui, Slot slot) {
+    public static void draw(GuiGraphicsExtractor graphics, GuiContainer gui, Slot slot) {
         DefaultOverlayRenderer recipe = SHOWN.isEmpty() ? null : SHOWN.get(gui);
         if (recipe == null || slot.hasItem()) return;
         ItemStack ghost = at(recipe, slot.x, slot.y);

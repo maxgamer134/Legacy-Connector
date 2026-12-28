@@ -2,7 +2,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.event;
 
 import legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.GenericEvent;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 1.18.2's registry events (Forge 41 replaced them with {@code RegisterEvent}, {@code NewRegistryEvent} and {@code MissingMappingsEvent}).
@@ -19,16 +19,16 @@ public class RegistryEvent<T> extends GenericEvent<T> implements net.neoforged.f
     /** Posted once per registry; {@link #getRegistry()} takes the entries ({@code register(entry)}, {@code registerAll(...)}). */
     public static class Register<T> extends RegistryEvent<T> {
         private final IForgeRegistry<T> registry;
-        private final ResourceLocation name;
+        private final Identifier name;
 
-        public Register(ResourceLocation name, Class<T> type, IForgeRegistry<T> registry) {
+        public Register(Identifier name, Class<T> type, IForgeRegistry<T> registry) {
             super(type);
             this.name = name;
             this.registry = registry;
         }
 
         /** Forge 1.18.2's {@code new Register(name, registry)}: the entry type is the registry's. */
-        public Register(ResourceLocation name, IForgeRegistry<T> registry) {
+        public Register(Identifier name, IForgeRegistry<T> registry) {
             this(name, registry.getRegistrySuperType(), registry);
         }
 
@@ -36,7 +36,7 @@ public class RegistryEvent<T> extends GenericEvent<T> implements net.neoforged.f
             return registry;
         }
 
-        public ResourceLocation getName() {
+        public Identifier getName() {
             return name;
         }
 

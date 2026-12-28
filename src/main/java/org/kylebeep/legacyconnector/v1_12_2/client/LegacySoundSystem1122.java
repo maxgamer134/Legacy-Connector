@@ -12,7 +12,7 @@ import net.minecraft.client.sounds.JOrbisAudioStream;
 import net.minecraft.client.sounds.LoopingAudioStream;
 import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.client.sounds.WeighedSoundEvents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.ConstantFloat;
@@ -31,7 +31,7 @@ import legacyconnector.v1_12_2.paulscode.sound.libraries.ChannelLWJGLOpenAL;
  */
 public final class LegacySoundSystem1122 implements Library.Backend {
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Sound");
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_source");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_source");
 
     static {
         Library.mcc$setBackend(new LegacySoundSystem1122());
@@ -158,7 +158,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
                     LOGGER.warn("A legacy sound source could not be played from {}: {}", url, e.toString());
                     throw new java.util.concurrent.CompletionException(e);
                 }
-            }, net.minecraft.Util.backgroundExecutor());
+            }, net.minecraft.util.Util.backgroundExecutor());
         }
     }
 

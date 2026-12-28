@@ -112,7 +112,7 @@ public final class Entities1165 {
     }
 
     /** {@code mob.lootTable}: the table a mod or a spawn set for the mob, or null for its default. */
-    public static net.minecraft.resources.ResourceLocation mobLootTable(net.minecraft.world.entity.Mob mob) {
+    public static net.minecraft.resources.Identifier mobLootTable(net.minecraft.world.entity.Mob mob) {
         try {
             Object v = MOB_LOOT_TABLE == null ? null : MOB_LOOT_TABLE.get(mob);
             return v instanceof net.minecraft.resources.ResourceKey<?> key ? key.location() : null;
@@ -122,7 +122,7 @@ public final class Entities1165 {
     }
 
     /** {@code mob.lootTable = id}: null goes back to the mob's default table. */
-    public static void setMobLootTable(net.minecraft.world.entity.Mob mob, net.minecraft.resources.ResourceLocation id) {
+    public static void setMobLootTable(net.minecraft.world.entity.Mob mob, net.minecraft.resources.Identifier id) {
         if (MOB_LOOT_TABLE == null) return;
         try {
             MOB_LOOT_TABLE.set(mob, id == null ? null : net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id));
@@ -259,7 +259,7 @@ public final class Entities1165 {
      * a height band): 1.16's own rule, water at the position and above it.
      */
     public static boolean checkFishSpawnRules(net.minecraft.world.entity.EntityType<?> type, net.minecraft.world.level.LevelAccessor level,
-            net.minecraft.world.entity.MobSpawnType reason, net.minecraft.core.BlockPos pos, java.util.Random random) {
+            net.minecraft.world.entity.EntitySpawnReason reason, net.minecraft.core.BlockPos pos, java.util.Random random) {
         return level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.WATER)
                 && level.getBlockState(pos.above()).is(net.minecraft.world.level.block.Blocks.WATER);
     }
@@ -328,7 +328,7 @@ public final class Entities1165 {
         Object value = data.get(key);
         if (value instanceof net.minecraft.core.Holder<?> h && key == catVariantKey()) {
             return org.kylebeep.legacyconnector.v1_18_2.migrate.CatTypes1182.typeOf(
-                    ((net.minecraft.core.Holder<net.minecraft.world.entity.animal.CatVariant>) h).unwrapKey().orElse(null));
+                    ((net.minecraft.core.Holder<net.minecraft.world.entity.animal.feline.CatVariant>) h).unwrapKey().orElse(null));
         }
         return value;
     }

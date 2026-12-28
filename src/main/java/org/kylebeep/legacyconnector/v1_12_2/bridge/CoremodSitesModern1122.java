@@ -155,7 +155,7 @@ public final class CoremodSitesModern1122 {
                 FRAME + "after:getfield net/minecraft/client/Minecraft.field_71438_f Lnet/minecraft/client/renderer/RenderGlobal;").returns(void.class);
 
         /** Calls a GUI pass place with the legacy GL state drawing into the frame's GUI. */
-        public static void overlay(Site site, net.minecraft.client.gui.GuiGraphics graphics) {
+        public static void overlay(Site site, net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
             if (!site.listed() || !site.active()) return;
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginGui(graphics);
             try {
@@ -175,7 +175,7 @@ public final class CoremodSitesModern1122 {
         public static void worldDrawn(float partialTicks) {
             if (!WORLD_DRAWN.listed() || !WORLD_DRAWN.active()) return;
             var mc = net.minecraft.client.Minecraft.getInstance();
-            var gui = new net.minecraft.client.gui.GuiGraphics(mc, mc.renderBuffers().bufferSource());
+            var gui = new net.minecraft.client.gui.GuiGraphicsExtractor(mc, mc.renderBuffers().bufferSource());
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginGui(gui);
             try {
                 WORLD_DRAWN.fire(partialTicks);

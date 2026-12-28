@@ -13,7 +13,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -27,8 +27,8 @@ import org.kylebeep.legacyconnector.core.WorldStateReset;
  * world is found again by the world's own enchantment (a map filled while the mod loads, read in a world).
  */
 class EnchantmentListing1201Test {
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.withDefaultNamespace(path);
+    private static Identifier id(String path) {
+        return Identifier.withDefaultNamespace(path);
     }
 
     @BeforeAll
@@ -96,7 +96,7 @@ class EnchantmentListing1201Test {
      */
     @Test
     void aModsReplacementIsWhatTheRebuiltEnchantmentMapHolds() {
-        ResourceLocation probe = ResourceLocation.fromNamespaceAndPath("lctest", "replaced_sharpness");
+        Identifier probe = Identifier.fromNamespaceAndPath("lctest", "replaced_sharpness");
         LegacyEnchantment replacement = new LegacyEnchantment(LegacyEnchantment.Rarity.COMMON, LegacyEnchantmentCategory.WEAPON,
                 new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.MAINHAND});
         if (!LegacyEnchantments.REGISTRY.containsKey(probe)) net.minecraft.core.Registry.register(LegacyEnchantments.REGISTRY, probe, replacement);
@@ -119,7 +119,7 @@ class EnchantmentListing1201Test {
      */
     @Test
     void beforeAWorldAModsReplacementIsListedForItsVanillaId() {
-        ResourceLocation replaced = id("luck_of_the_sea");
+        Identifier replaced = id("luck_of_the_sea");
         LegacyEnchantment replacement;
         if (!LegacyEnchantments.REGISTRY.containsKey(replaced)) {
             replacement = new LegacyEnchantment(LegacyEnchantment.Rarity.RARE, LegacyEnchantmentCategory.FISHING_ROD,

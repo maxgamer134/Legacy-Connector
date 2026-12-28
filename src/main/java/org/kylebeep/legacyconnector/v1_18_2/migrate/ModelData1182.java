@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_18_2.migrate;
 
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelProperty;
 
 /**
  * Forge 1.18.2's model data ({@code IModelData}, {@code ModelDataMap}, {@code EmptyModelData}) on 1.21.1's {@code ModelData} (forward stage B maps

@@ -18,7 +18,7 @@ import java.util.WeakHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -26,7 +26,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
@@ -65,19 +65,19 @@ final class OldValues {
     static String itemId(String id) {
         String full = id.indexOf(':') < 0 ? "minecraft:" + id : id;
         String now = RENAMED.get(full);
-        ResourceLocation asked = now == null ? null : ResourceLocation.tryParse(full);
+        Identifier asked = now == null ? null : Identifier.tryParse(full);
         return asked == null || BuiltInRegistries.ITEM.containsKey(asked) ? id : now;
     }
 
     /** A tag id: a {@code forge:} tag no item, block or fluid of this game has under that name, as its {@code c:} name; anything else as it came. */
     static String tagId(Context cx, String id) {
         if (!id.startsWith("forge:")) return id;
-        ResourceLocation asked = ResourceLocation.tryParse(id);
+        Identifier asked = Identifier.tryParse(id);
         if (asked == null || tagExists(cx, asked)) return id;
         return ConventionTags1201.map(asked).toString();
     }
 
-    private static boolean tagExists(Context cx, ResourceLocation id) {
+    private static boolean tagExists(Context cx, Identifier id) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
         if (registries.cachedItemTags != null && registries.cachedItemTags.originalMap.containsKey(id)) return true;
         if (registries.cachedBlockTags != null && registries.cachedBlockTags.originalMap.containsKey(id)) return true;
@@ -169,7 +169,7 @@ final class OldValues {
     private static boolean areComponents(CompoundTag tag) {
         if (tag.isEmpty()) return false;
         for (String key : tag.getAllKeys()) {
-            ResourceLocation id = key.indexOf(':') < 0 ? null : ResourceLocation.tryParse(key);
+            Identifier id = key.indexOf(':') < 0 ? null : Identifier.tryParse(key);
             if (id == null || !BuiltInRegistries.DATA_COMPONENT_TYPE.containsKey(id)) return false;
         }
         return true;
@@ -196,7 +196,7 @@ final class OldValues {
      * keys stay as custom data. An unknown item is an error like any unknown item in a script.
      */
     static ItemStack stack(Context cx, String id, int count, CompoundTag nbt) {
-        ResourceLocation key = ResourceLocation.tryParse(id);
+        Identifier key = Identifier.tryParse(id);
         if (key == null || !BuiltInRegistries.ITEM.containsKey(key)) throw new IllegalArgumentException("Item with ID " + id + " does not exist!");
         ItemStack plain = new ItemStack(BuiltInRegistries.ITEM.get(key), count);
         if (nbt == null || nbt.isEmpty()) return plain;

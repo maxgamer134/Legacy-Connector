@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.neoforged.fml.ModList;
 
@@ -41,7 +41,7 @@ final class LightPacks {
     private static void read(Source source, Set<String> out) {
         try (Reader in = source.open()) {
             for (String key : JsonParser.parseReader(in).getAsJsonObject().keySet()) {
-                ResourceLocation id = ResourceLocation.tryParse(key);
+                Identifier id = Identifier.tryParse(key);
                 if (id != null) out.add(id.toString());
             }
         } catch (IOException | RuntimeException ex) {

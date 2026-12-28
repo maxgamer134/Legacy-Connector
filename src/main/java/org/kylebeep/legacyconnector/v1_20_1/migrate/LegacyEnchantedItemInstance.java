@@ -1,11 +1,11 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.google.gson.JsonObject;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.EnchantedItemTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EnchantedItemTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
  * {@link LegacyEnchantedItemTrigger}.
  */
 public class LegacyEnchantedItemInstance extends LegacyCriterionInstance {
-    static final ResourceLocation ID = ResourceLocation.withDefaultNamespace("enchanted_item");
+    static final Identifier ID = Identifier.withDefaultNamespace("enchanted_item");
 
     public final ItemPredicate item;
     public final MinMaxBounds.Ints levels;

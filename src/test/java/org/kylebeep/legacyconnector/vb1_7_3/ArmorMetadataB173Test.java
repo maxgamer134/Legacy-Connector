@@ -23,7 +23,7 @@ class ArmorMetadataB173Test {
         assertEquals(net.minecraft.world.item.ArmorItem.Type.BOOTS,ArmorMaterialsB173.type(3));
         var asset=ArmorMaterialsB173.asset("fixture","CaseSensitivePrefix");
         assertEquals("fixture:textures/models/armor/beta/4361736553656e736974697665507265666978_layer_1.png",ArmorMaterialsB173.texture(asset,1).toString());
-        var layer=new net.minecraft.world.item.ArmorMaterial.Layer(asset);
+        var layer=new net.minecraft.world.item.equipment.ArmorMaterial.Layer(asset);
         assertEquals(ArmorMaterialsB173.texture(asset,1),layer.texture(false));
         assertEquals(ArmorMaterialsB173.texture(asset,2),layer.texture(true));
         assertNotEquals(asset,ArmorMaterialsB173.asset("fixture","casesensitiveprefix"));

@@ -48,7 +48,7 @@ public class SoundEvent extends IForgeRegistryEntry.Impl<SoundEvent> {
         // the client plays the sound's own name (SoundEvent.getSoundName); a mod may register it under another
         ResourceLocation name = soundName != null ? soundName : getRegistryName();
         if (name == null) return null;
-        var id = net.minecraft.resources.ResourceLocation.tryBuild(UnitIds1122.modernModId(name.getNamespace()),
+        var id = net.minecraft.resources.Identifier.tryBuild(UnitIds1122.modernModId(name.getNamespace()),
                 org.kylebeep.legacyconnector.core.Ids.normalizePath(name.getPath())); // as the keys of the mod's sounds.json ("aztec roar")
         if (id == null) return null;
         var registered = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(id);
@@ -58,10 +58,10 @@ public class SoundEvent extends IForgeRegistryEntry.Impl<SoundEvent> {
         return m;
     }
 
-    private static final java.util.Map<net.minecraft.resources.ResourceLocation, SoundEvent> NAMED = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<net.minecraft.resources.Identifier, SoundEvent> NAMED = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** A mod's registered sound by the name it is played under, when that is not its registry name; else null. */
-    public static SoundEvent mcc$named(net.minecraft.resources.ResourceLocation played) {
+    public static SoundEvent mcc$named(net.minecraft.resources.Identifier played) {
         return NAMED.get(played);
     }
 }

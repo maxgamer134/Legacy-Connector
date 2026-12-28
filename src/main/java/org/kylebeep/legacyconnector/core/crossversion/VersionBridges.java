@@ -126,7 +126,7 @@ public final class VersionBridges {
         List<Option> out = new java.util.ArrayList<>();
         for (String option : target.split("\\|")) {
             if (option.trim().startsWith("=")) {
-                var id = net.minecraft.resources.ResourceLocation.tryParse(option.trim().substring(1));
+                var id = net.minecraft.resources.Identifier.tryParse(option.trim().substring(1));
                 if (id != null) out.add(new Option(id.getNamespace(), id.getPath(), MODERN));
                 continue;
             }
@@ -151,8 +151,8 @@ public final class VersionBridges {
         }
     }
 
-    private static net.minecraft.resources.ResourceLocation id(Option o) {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(o.namespace(), o.path());
+    private static net.minecraft.resources.Identifier id(Option o) {
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath(o.namespace(), o.path());
     }
 
     /** The modern block of a target's first existing modern id, for a hosted block that has no item; or null. */

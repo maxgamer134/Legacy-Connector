@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.Handle;
@@ -20,7 +20,7 @@ import org.objectweb.asm.Type;
 public final class RendererBlockEffectsB173 {
     private static final String ENTRY="(Llegacyconnector/vb1_7_3/net/minecraft/entity/Entity;DDDFF)V";
     private static final String WORLD="legacyconnector/vb1_7_3/net/minecraft/world/World";
-    private static final ResourceLocation NONE=ResourceLocation.withDefaultNamespace("missingno");
+    private static final Identifier NONE=Identifier.withDefaultNamespace("missingno");
     private static final ClassValue<Boolean> EFFECTS=new ClassValue<>(){
         @Override protected Boolean computeValue(Class<?> renderer){return new Scan(renderer).effects();}
     };

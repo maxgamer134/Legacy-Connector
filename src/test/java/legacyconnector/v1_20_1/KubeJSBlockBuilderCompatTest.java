@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** Regression tests for the KubeJS 6 BlockBuilder aliases exposed on KubeJS 7. */
@@ -17,10 +17,10 @@ class KubeJSBlockBuilderCompatTest {
     }
 
     public static final class FakeModelGenerator {
-        public ResourceLocation parent;
+        public Identifier parent;
         public final Map<String, String> textures = new HashMap<>();
 
-        public void parent(ResourceLocation value) {
+        public void parent(Identifier value) {
             parent = value;
         }
 
@@ -42,7 +42,7 @@ class KubeJSBlockBuilderCompatTest {
 
         Object returned = KubeJSBlockBuilderCompat.model(builder, "minecraft:block/orientable");
 
-        ResourceLocation expected = ResourceLocation.parse("minecraft:block/orientable");
+        Identifier expected = Identifier.parse("minecraft:block/orientable");
         assertSame(builder, returned, "the legacy method remains chainable");
         assertEquals(expected, builder.parentModel);
         assertEquals(expected, builder.itemBuilder.parentModel);
@@ -59,7 +59,7 @@ class KubeJSBlockBuilderCompatTest {
     @Test
     void emptyModelAliasRestoresTheGeneratedDefault() {
         FakeBlockBuilder builder = new FakeBlockBuilder();
-        builder.parentModel = ResourceLocation.parse("minecraft:block/orientable");
+        builder.parentModel = Identifier.parse("minecraft:block/orientable");
         builder.itemBuilder.parentModel = builder.parentModel;
 
         KubeJSBlockBuilderCompat.model(builder, "");

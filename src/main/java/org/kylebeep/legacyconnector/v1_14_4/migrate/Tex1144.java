@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** 1.14 texture entry points 1.15 changed (forward/1.14.4/mc-calls.tsv). */
 public final class Tex1144 {
@@ -16,7 +16,7 @@ public final class Tex1144 {
     }
 
     /** {@code TextureManager.register(location, texture)}: 1.14 answered whether the texture loaded; 1.15 loads it and answers nothing. */
-    public static boolean register(TextureManager manager, ResourceLocation location, AbstractTexture texture) {
+    public static boolean register(TextureManager manager, Identifier location, AbstractTexture texture) {
         manager.register(location, texture);
         return manager.getTexture(location, null) == texture;
     }

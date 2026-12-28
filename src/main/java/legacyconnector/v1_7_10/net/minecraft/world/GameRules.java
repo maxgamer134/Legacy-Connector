@@ -3,9 +3,9 @@ package legacyconnector.v1_7_10.net.minecraft.world;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.world.level.GameRules.BooleanValue;
-import net.minecraft.world.level.GameRules.IntegerValue;
-import net.minecraft.world.level.GameRules.Key;
+import net.minecraft.world.level.gamerules.GameRules.BooleanValue;
+import net.minecraft.world.level.gamerules.GameRules.IntegerValue;
+import net.minecraft.world.level.gamerules.GameRules.Key;
 import net.minecraft.world.level.Level;
 
 /**
@@ -23,14 +23,14 @@ public class GameRules {
     private static final Map<Level, GameRules> BY_LEVEL = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     static {
-        net.minecraft.world.level.GameRules.visitGameRuleTypes(new net.minecraft.world.level.GameRules.GameRuleTypeVisitor() {
+        net.minecraft.world.level.gamerules.GameRules.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRules.GameRuleTypeVisitor() {
             @Override
-            public void visitBoolean(Key<BooleanValue> key, net.minecraft.world.level.GameRules.Type<BooleanValue> type) {
+            public void visitBoolean(Key<BooleanValue> key, net.minecraft.world.level.gamerules.GameRules.Type<BooleanValue> type) {
                 BOOLEANS.put(key.getId(), key);
             }
 
             @Override
-            public void visitInteger(Key<IntegerValue> key, net.minecraft.world.level.GameRules.Type<IntegerValue> type) {
+            public void visitInteger(Key<IntegerValue> key, net.minecraft.world.level.gamerules.GameRules.Type<IntegerValue> type) {
                 INTEGERS.put(key.getId(), key);
             }
         });

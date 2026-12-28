@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.kylebeep.legacyconnector.core.original.OriginalDimensions;
@@ -36,9 +36,9 @@ public abstract class DimensionStorageFolderMixin {
             return;
         }
         if (Files.isDirectory(folder)) return;
-        java.util.List<ResourceLocation> others = new java.util.ArrayList<>(LegacyDimensions.otherKeys(key.location()));
+        java.util.List<Identifier> others = new java.util.ArrayList<>(LegacyDimensions.otherKeys(key.location()));
         others.addAll(org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.otherKeys(key.location()));
-        for (ResourceLocation other : others) {
+        for (Identifier other : others) {
             Path old = levelFolder.resolve("dimensions").resolve(other.getNamespace()).resolve(other.getPath());
             if (Files.isDirectory(old)) {
                 if (LEGACYCONNECTOR$LOGGED.add(key.location() + " " + old)) { // the game asks for the folder several times per level

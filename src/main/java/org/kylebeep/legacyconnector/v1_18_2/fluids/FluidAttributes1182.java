@@ -2,12 +2,12 @@ package org.kylebeep.legacyconnector.v1_18_2.fluids;
 
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,7 +15,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -31,9 +31,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public class FluidAttributes1182 {
     public static final int BUCKET_VOLUME = 1000;
 
-    private final ResourceLocation stillTexture;
-    private final ResourceLocation flowingTexture;
-    private final ResourceLocation overlayTexture;
+    private final Identifier stillTexture;
+    private final Identifier flowingTexture;
+    private final Identifier overlayTexture;
     private final SoundEvent fillSound;
     private final SoundEvent emptySound;
     private final int luminosity;
@@ -68,7 +68,7 @@ public class FluidAttributes1182 {
         this(new Builder(null, null, null), fluid);
     }
 
-    public static Builder builder(ResourceLocation stillTexture, ResourceLocation flowingTexture) {
+    public static Builder builder(Identifier stillTexture, Identifier flowingTexture) {
         return new Builder(stillTexture, flowingTexture, FluidAttributes1182::new);
     }
 
@@ -128,7 +128,7 @@ public class FluidAttributes1182 {
 
     public String getTranslationKey() {
         if (translationKey == null) {
-            ResourceLocation id = fluid == null ? null : BuiltInRegistries.FLUID.getKey(fluid);
+            Identifier id = fluid == null ? null : BuiltInRegistries.FLUID.getKey(fluid);
             return id == null ? "fluid.unregistered" : Util.makeDescriptionId("fluid", id);
         }
         return translationKey;
@@ -162,15 +162,15 @@ public class FluidAttributes1182 {
         return color;
     }
 
-    public ResourceLocation getStillTexture() {
+    public Identifier getStillTexture() {
         return stillTexture;
     }
 
-    public ResourceLocation getFlowingTexture() {
+    public Identifier getFlowingTexture() {
         return flowingTexture;
     }
 
-    public ResourceLocation getOverlayTexture() {
+    public Identifier getOverlayTexture() {
         return overlayTexture;
     }
 
@@ -210,11 +210,11 @@ public class FluidAttributes1182 {
         return getColor();
     }
 
-    public ResourceLocation getStillTexture(FluidStack stack) {
+    public Identifier getStillTexture(FluidStack stack) {
         return getStillTexture();
     }
 
-    public ResourceLocation getFlowingTexture(FluidStack stack) {
+    public Identifier getFlowingTexture(FluidStack stack) {
         return getFlowingTexture();
     }
 
@@ -254,11 +254,11 @@ public class FluidAttributes1182 {
         return getColor();
     }
 
-    public ResourceLocation getStillTexture(BlockAndTintGetter world, BlockPos pos) {
+    public Identifier getStillTexture(BlockAndTintGetter world, BlockPos pos) {
         return getStillTexture();
     }
 
-    public ResourceLocation getFlowingTexture(BlockAndTintGetter world, BlockPos pos) {
+    public Identifier getFlowingTexture(BlockAndTintGetter world, BlockPos pos) {
         return getFlowingTexture();
     }
 
@@ -270,15 +270,15 @@ public class FluidAttributes1182 {
         return getEmptySound();
     }
 
-    public Stream<ResourceLocation> getTextures() {
+    public Stream<Identifier> getTextures() {
         return Stream.of(getStillTexture(), getFlowingTexture(), getOverlayTexture()).filter(java.util.Objects::nonNull);
     }
 
     /** Forge 40's builder: the same defaults. */
     public static class Builder {
-        private final ResourceLocation stillTexture;
-        private final ResourceLocation flowingTexture;
-        private ResourceLocation overlayTexture;
+        private final Identifier stillTexture;
+        private final Identifier flowingTexture;
+        private Identifier overlayTexture;
         private int color = 0xFFFFFFFF;
         private String translationKey;
         private SoundEvent fillSound;
@@ -291,7 +291,7 @@ public class FluidAttributes1182 {
         private Rarity rarity = Rarity.COMMON;
         private final BiFunction<Builder, Fluid, FluidAttributes1182> factory;
 
-        protected Builder(ResourceLocation stillTexture, ResourceLocation flowingTexture, BiFunction<Builder, Fluid, FluidAttributes1182> factory) {
+        protected Builder(Identifier stillTexture, Identifier flowingTexture, BiFunction<Builder, Fluid, FluidAttributes1182> factory) {
             this.factory = factory;
             this.stillTexture = stillTexture;
             this.flowingTexture = flowingTexture;
@@ -307,7 +307,7 @@ public class FluidAttributes1182 {
             return this;
         }
 
-        public final Builder overlay(ResourceLocation texture) {
+        public final Builder overlay(Identifier texture) {
             this.overlayTexture = texture;
             return this;
         }
@@ -369,7 +369,7 @@ public class FluidAttributes1182 {
             return FluidClient1182.waterColor(world, pos, getColor());
         }
 
-        public static Builder builder(ResourceLocation stillTexture, ResourceLocation flowingTexture) {
+        public static Builder builder(Identifier stillTexture, Identifier flowingTexture) {
             return new Builder(stillTexture, flowingTexture, Water::new);
         }
     }
@@ -402,9 +402,9 @@ public class FluidAttributes1182 {
         @Override public int getViscosity() { return type.getViscosity(); }
         @Override public boolean isGaseous() { return type.isLighterThanAir(); }
         @Override public int getColor() { return FluidClient1182.tint(type, null); }
-        @Override public ResourceLocation getStillTexture() { return FluidClient1182.still(type, null); }
-        @Override public ResourceLocation getFlowingTexture() { return FluidClient1182.flowing(type, null); }
-        @Override public ResourceLocation getOverlayTexture() { return FluidClient1182.overlay(type); }
+        @Override public Identifier getStillTexture() { return FluidClient1182.still(type, null); }
+        @Override public Identifier getFlowingTexture() { return FluidClient1182.flowing(type, null); }
+        @Override public Identifier getOverlayTexture() { return FluidClient1182.overlay(type); }
         @Override public SoundEvent getFillSound() { return type.getSound(net.neoforged.neoforge.common.SoundActions.BUCKET_FILL); }
         @Override public SoundEvent getEmptySound() { return type.getSound(net.neoforged.neoforge.common.SoundActions.BUCKET_EMPTY); }
         @Override public int getLuminosity(FluidStack stack) { return type.getLightLevel(stack); }
@@ -414,8 +414,8 @@ public class FluidAttributes1182 {
         @Override public boolean isGaseous(FluidStack stack) { return type.isLighterThanAir(); }
         @Override public Rarity getRarity(FluidStack stack) { return type.getRarity(stack); }
         @Override public int getColor(FluidStack stack) { return FluidClient1182.tint(type, stack); }
-        @Override public ResourceLocation getStillTexture(FluidStack stack) { return FluidClient1182.still(type, stack); }
-        @Override public ResourceLocation getFlowingTexture(FluidStack stack) { return FluidClient1182.flowing(type, stack); }
+        @Override public Identifier getStillTexture(FluidStack stack) { return FluidClient1182.still(type, stack); }
+        @Override public Identifier getFlowingTexture(FluidStack stack) { return FluidClient1182.flowing(type, stack); }
         @Override public SoundEvent getFillSound(FluidStack stack) { return type.getSound(stack, net.neoforged.neoforge.common.SoundActions.BUCKET_FILL); }
         @Override public SoundEvent getEmptySound(FluidStack stack) { return type.getSound(stack, net.neoforged.neoforge.common.SoundActions.BUCKET_EMPTY); }
         @Override public int getLuminosity(BlockAndTintGetter world, BlockPos pos) { return type.getLightLevel(world.getFluidState(pos), world, pos); }
@@ -425,7 +425,7 @@ public class FluidAttributes1182 {
         @Override public boolean isGaseous(BlockAndTintGetter world, BlockPos pos) { return type.isLighterThanAir(); }
         @Override public Rarity getRarity(BlockAndTintGetter world, BlockPos pos) { return type.getRarity(); }
         @Override public int getColor(BlockAndTintGetter world, BlockPos pos) { return FluidClient1182.tintAt(type, world, pos); }
-        @Override public ResourceLocation getStillTexture(BlockAndTintGetter world, BlockPos pos) { return FluidClient1182.still(type, null); }
-        @Override public ResourceLocation getFlowingTexture(BlockAndTintGetter world, BlockPos pos) { return FluidClient1182.flowing(type, null); }
+        @Override public Identifier getStillTexture(BlockAndTintGetter world, BlockPos pos) { return FluidClient1182.still(type, null); }
+        @Override public Identifier getFlowingTexture(BlockAndTintGetter world, BlockPos pos) { return FluidClient1182.flowing(type, null); }
     }
 }

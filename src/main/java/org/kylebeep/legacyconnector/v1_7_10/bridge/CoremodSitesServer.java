@@ -117,17 +117,17 @@ public final class CoremodSitesServer {
      * a changed child flag becomes new zombie data. A changed villager flag is not applied: a villager zombie is its own entity type in 1.21,
      * chosen before finalizeSpawn runs (the view still tells the hook which kind this is).
      */
-    public static net.minecraft.world.entity.SpawnGroupData zombieGroup(net.minecraft.world.entity.monster.Zombie zombie,
+    public static net.minecraft.world.entity.SpawnGroupData zombieGroup(net.minecraft.world.entity.monster.zombie.Zombie zombie,
             net.minecraft.world.entity.SpawnGroupData data) {
-        if (!ZOMBIE_GROUP.listed() || !ZOMBIE_GROUP.active() || !(data instanceof net.minecraft.world.entity.monster.Zombie.ZombieGroupData zd)) return data;
+        if (!ZOMBIE_GROUP.listed() || !ZOMBIE_GROUP.active() || !(data instanceof net.minecraft.world.entity.monster.zombie.Zombie.ZombieGroupData zd)) return data;
         Object legacy = EntityBridge.wrap(zombie);
         if (!(legacy instanceof EntityZombie z)) return data;
-        boolean villager = zombie instanceof net.minecraft.world.entity.monster.ZombieVillager;
+        boolean villager = zombie instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager;
         EntityZombie.GroupData view = new EntityZombie.GroupData(zd.isBaby, villager);
         Object[] a = ZOMBIE_GROUP.answer(view, z);
         EntityZombie.GroupData out = a != null && a[0] instanceof EntityZombie.GroupData g ? g : view;
         boolean baby = out.field_142048_a;
-        return baby == zd.isBaby ? data : new net.minecraft.world.entity.monster.Zombie.ZombieGroupData(baby, zd.canSpawnJockey);
+        return baby == zd.isBaby ? data : new net.minecraft.world.entity.monster.zombie.Zombie.ZombieGroupData(baby, zd.canSpawnJockey);
     }
 
     // ------------------------------------------------------------------ server loop

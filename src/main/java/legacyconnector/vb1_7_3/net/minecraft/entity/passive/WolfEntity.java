@@ -13,7 +13,7 @@ public class WolfEntity extends AnimalEntity {
 
     public WolfEntity(World world){super(world);}
 
-    private boolean nativeWolf(){return mcc$modern instanceof net.minecraft.world.entity.animal.Wolf;}
+    private boolean nativeWolf(){return mcc$modern instanceof net.minecraft.world.entity.animal.wolf.Wolf;}
 
     public boolean isTamed(){return nativeWolf()?((net.minecraft.world.entity.TamableAnimal)mcc$modern).isTame():mcc$tamed;}
     public void setTamed(boolean tamed){if(nativeWolf())((net.minecraft.world.entity.TamableAnimal)mcc$modern).setTame(tamed,true);else mcc$tamed=tamed;}
@@ -29,10 +29,10 @@ public class WolfEntity extends AnimalEntity {
     /** Beta's tail angle: raised when angry, lowered with lost health when tamed. */
     public float getTailAngle(){if(isAngry())return 1.5393804F;if(isTamed())return (0.55F-(20-health)*0.02F)*(float)Math.PI;return (float)Math.PI/5.0F;}
     /** Beta's wolf render helpers, answered by the native wolf's own animation state (a mod's wolf shows none). */
-    public boolean isFurWet(){return nativeWolf()&&((net.minecraft.world.entity.animal.Wolf)mcc$modern).getWetShade(1.0F)<1.0F;}
-    public float getFurBrightnessMultiplier(float partial){return nativeWolf()?((net.minecraft.world.entity.animal.Wolf)mcc$modern).getWetShade(partial):1.0F;}
-    public float getBegAnimationProgress(float partial){return nativeWolf()?((net.minecraft.world.entity.animal.Wolf)mcc$modern).getHeadRollAngle(partial):0.0F;}
-    public float getShakeAnimationProgress(float partial,float offset){return nativeWolf()?((net.minecraft.world.entity.animal.Wolf)mcc$modern).getBodyRollAngle(partial,offset):0.0F;}
+    public boolean isFurWet(){return nativeWolf()&&((net.minecraft.world.entity.animal.wolf.Wolf)mcc$modern).getWetShade(1.0F)<1.0F;}
+    public float getFurBrightnessMultiplier(float partial){return nativeWolf()?((net.minecraft.world.entity.animal.wolf.Wolf)mcc$modern).getWetShade(partial):1.0F;}
+    public float getBegAnimationProgress(float partial){return nativeWolf()?((net.minecraft.world.entity.animal.wolf.Wolf)mcc$modern).getHeadRollAngle(partial):0.0F;}
+    public float getShakeAnimationProgress(float partial,float offset){return nativeWolf()?((net.minecraft.world.entity.animal.wolf.Wolf)mcc$modern).getBodyRollAngle(partial,offset):0.0F;}
     /** Beta's status byte 7 (hearts) or 6 (smoke) around a wolf. */
     public void showFeedParticles(boolean hearts){
         if(nativeWolf()&&mcc$modern.level() instanceof net.minecraft.server.level.ServerLevel level)level.broadcastEntityEvent(mcc$modern,(byte)(hearts?7:6));

@@ -9,7 +9,7 @@ import java.util.List;
 import legacyconnector.v1_20_1.net.minecraftforge.network.LoginExchange;
 import legacyconnector.v1_20_1.net.minecraftforge.network.NetworkEvent;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +18,7 @@ class LoginPayloads1201Test {
     public static final class Handler {
         @SubscribeEvent
         public void onGather(NetworkEvent.GatherLoginPayloadsEvent event) {
-            event.add(new FriendlyByteBuf(Unpooled.wrappedBuffer(new byte[] {1, 2, 3})), ResourceLocation.fromNamespaceAndPath("test", "login"),
+            event.add(new FriendlyByteBuf(Unpooled.wrappedBuffer(new byte[] {1, 2, 3})), Identifier.fromNamespaceAndPath("test", "login"),
                     event.isLocal() ? "local" : "remote");
         }
 
@@ -44,12 +44,12 @@ class LoginPayloads1201Test {
 
     @Test
     void theGatherEventCollectsEveryChannelsPayloadsInOrder() {
-        EventNetworkChannel first = new EventNetworkChannel(ResourceLocation.fromNamespaceAndPath("test", "login"));
+        EventNetworkChannel first = new EventNetworkChannel(Identifier.fromNamespaceAndPath("test", "login"));
         first.registerObject(new Handler());
-        EventNetworkChannel second = new EventNetworkChannel(ResourceLocation.fromNamespaceAndPath("test", "gather"));
+        EventNetworkChannel second = new EventNetworkChannel(Identifier.fromNamespaceAndPath("test", "gather"));
         second.<NetworkEvent.GatherLoginPayloadsEvent>addGatherListener(e -> e.add(new FriendlyByteBuf(Unpooled.buffer()),
-                ResourceLocation.fromNamespaceAndPath("test", "gather"), "second", false));
-        EventNetworkChannel play = new EventNetworkChannel(ResourceLocation.fromNamespaceAndPath("test", "play"));
+                Identifier.fromNamespaceAndPath("test", "gather"), "second", false));
+        EventNetworkChannel play = new EventNetworkChannel(Identifier.fromNamespaceAndPath("test", "play"));
         play.registerObject(new PlayOnly());
 
         assertTrue(first.loginChannel() && second.loginChannel());

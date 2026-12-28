@@ -5,7 +5,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +25,7 @@ public final class LegacyRlNetwork {
 
     /** {@code networking.base.Packet}. */
     public interface LegacyRlPacket<T extends LegacyRlPacket<T>> {
-        ResourceLocation getID();
+        Identifier getID();
 
         LegacyRlPacketHandler<T> getHandler();
     }
@@ -141,7 +141,7 @@ public final class LegacyRlNetwork {
         public LegacyRlChannel(String modId, int version, String name, BooleanSupplier optional) {}
 
         @SuppressWarnings({"unchecked", "rawtypes"})
-        public final <T extends LegacyRlPacket<T>> void registerPacket(LegacyRlDirection direction, ResourceLocation id, LegacyRlPacketHandler<T> handler, Class<T> type) {
+        public final <T extends LegacyRlPacket<T>> void registerPacket(LegacyRlDirection direction, Identifier id, LegacyRlPacketHandler<T> handler, Class<T> type) {
             if (direction == LegacyRlDirection.SERVER_TO_CLIENT) {
                 LegacyLibChannel.register(id, type, (o, buf) -> handler.encode((T) o, buf), buf -> handler.decode(buf),
                         (player, msg) -> handler.handle((T) msg).apply(player, player.level()), null);

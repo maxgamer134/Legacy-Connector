@@ -9,11 +9,11 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import net.minecraft.advancements.critereon.BlockPredicate;
-import net.minecraft.advancements.critereon.EnchantmentPredicate;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.NbtPredicate;
+import net.minecraft.advancements.criterion.BlockPredicate;
+import net.minecraft.advancements.criterion.EnchantmentPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.NbtPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentMap;
@@ -23,7 +23,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
@@ -62,7 +62,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoulFireBlock;
 import net.minecraft.world.level.block.StemBlock;
@@ -125,7 +125,7 @@ public final class BlockItem1165 {
     }
 
     /** {@code props.drops = lootTable} (a block that drops another block's loot): the loot table of that name. */
-    public static void setPropsDrops(BlockBehaviour.Properties props, ResourceLocation lootTable) {
+    public static void setPropsDrops(BlockBehaviour.Properties props, Identifier lootTable) {
         props.drops = lootTable == null ? null : ResourceKey.create(Registries.LOOT_TABLE, lootTable);
     }
 
@@ -162,9 +162,9 @@ public final class BlockItem1165 {
         level.playSound(null, pos, opening ? type.doorOpen() : type.doorClose(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
     }
 
-    /** 1.16's static {@code FarmBlock.turnToDirt(state, level, pos)}: 1.19 added the entity that trampled it (none). */
+    /** 1.16's static {@code FarmlandBlock.turnToDirt(state, level, pos)}: 1.19 added the entity that trampled it (none). */
     public static void turnToDirt(BlockState state, Level level, BlockPos pos) {
-        FarmBlock.turnToDirt(null, state, level, pos);
+        FarmlandBlock.turnToDirt(null, state, level, pos);
     }
 
     /** The trampling entity 1.19 added to {@code turnToDirt} and the opener {@code DoorBlock.setOpen} takes: none for a 1.16 caller. */
@@ -247,16 +247,16 @@ public final class BlockItem1165 {
     }
 
     /** Forge 36's {@code type.getTags()}: the names of the tags that hold the type. */
-    public static Set<ResourceLocation> blockEntityTypeTags(BlockEntityType<?> type) {
+    public static Set<Identifier> blockEntityTypeTags(BlockEntityType<?> type) {
         return tagNames(BuiltInRegistries.BLOCK_ENTITY_TYPE.wrapAsHolder(type).tags());
     }
 
     /** Forge 36's {@code potion.getTags()}: the names of the tags that hold the potion. */
-    public static Set<ResourceLocation> potionTags(Potion potion) {
+    public static Set<Identifier> potionTags(Potion potion) {
         return tagNames(BuiltInRegistries.POTION.wrapAsHolder(potion).tags());
     }
 
-    private static <T> Set<ResourceLocation> tagNames(java.util.stream.Stream<TagKey<T>> tags) {
+    private static <T> Set<Identifier> tagNames(java.util.stream.Stream<TagKey<T>> tags) {
         return Collections.unmodifiableSet(tags.map(TagKey::location).collect(Collectors.toSet()));
     }
 
@@ -382,7 +382,7 @@ public final class BlockItem1165 {
     public static void furnaceBurn(AbstractFurnaceBlockEntity furnace, net.minecraft.world.item.crafting.Recipe<?> recipe) {
         if (recipe == null || furnace.getLevel() == null) return;
         // 1.21.1's burn reads only the recipe of the holder
-        var holder = new net.minecraft.world.item.crafting.RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "furnace_burn"), recipe);
+        var holder = new net.minecraft.world.item.crafting.RecipeHolder<>(Identifier.fromNamespaceAndPath("legacyconnector", "furnace_burn"), recipe);
         AbstractFurnaceBlockEntity.burn(furnace.getLevel().registryAccess(), holder, furnace.items, furnace.getMaxStackSize(), furnace);
     }
 
@@ -505,7 +505,7 @@ public final class BlockItem1165 {
     }
 
     /** 1.16's {@code jigsaw.getPool()}: the pool's name (1.18 answers its key). */
-    public static ResourceLocation jigsawPool(JigsawBlockEntity jigsaw) {
+    public static Identifier jigsawPool(JigsawBlockEntity jigsaw) {
         return jigsaw.getPool().location();
     }
 
@@ -838,7 +838,7 @@ public final class BlockItem1165 {
                 }
             }
         }
-        if (holder == null) holder = new net.minecraft.world.item.crafting.RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "menu_recipe"), recipe);
+        if (holder == null) holder = new net.minecraft.world.item.crafting.RecipeHolder<>(Identifier.fromNamespaceAndPath("legacyconnector", "menu_recipe"), recipe);
         return ((net.minecraft.world.inventory.RecipeBookMenu) menu).recipeMatches(holder);
     }
 

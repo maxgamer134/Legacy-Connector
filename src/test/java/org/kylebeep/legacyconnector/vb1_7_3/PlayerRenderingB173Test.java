@@ -9,12 +9,12 @@ import legacyconnector.vb1_7_3.net.minecraft.entity.Entity;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity;
 import legacyconnector.vb1_7_3.org.lwjgl.opengl.GL11;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 class PlayerRenderingB173Test {
-    private static final ResourceLocation SKIN=ResourceLocation.withDefaultNamespace("skin");
+    private static final Identifier SKIN=Identifier.withDefaultNamespace("skin");
     private static final class Player extends legacyconnector.vb1_7_3.net.minecraft.entity.player.ClientPlayerEntity {Player(){super(null);}}
     private static class Original extends PlayerEntityRenderer {
         final ModelPart extra=new ModelPart(0,0);
@@ -28,17 +28,17 @@ class PlayerRenderingB173Test {
         @Override public void renderMore(LivingEntity player,float partial){more++;extra.render(.0625F);}
     }
     @Test void nativeBaseHasOneMarkerAndOriginalModelStateSurvivesDeferredReplay(){
-        var renderer=new Original();var player=new Player();var colors=new ArrayList<Integer>();var textures=new ArrayList<ResourceLocation>();
+        var renderer=new Original();var player=new Player();var colors=new ArrayList<Integer>();var textures=new ArrayList<Identifier>();
         var transforms=new ArrayList<org.joml.Matrix4f>();
         var styles=new ArrayList<RendererContextB173.Style>();
         var plan=PlayerRenderingB173.capture(renderer,player,.5F,false,
-                path->path.equals("/mob/char.png")?SKIN:ResourceLocation.withDefaultNamespace("extra"),
+                path->path.equals("/mob/char.png")?SKIN:Identifier.withDefaultNamespace("extra"),
                 (part,texture,style,color)->{colors.add(color);textures.add(texture);transforms.add(part.transform());styles.add(style);},new RendererContextB173.Extras(){});
         assertFalse(RendererContextB173.active());assertFalse(PlayerRenderPhasesB173.active());
         assertTrue(plan.nativeBase());assertEquals(1,renderer.bases);assertEquals(1,renderer.more);
         assertTrue(colors.isEmpty());plan.beforeBase();assertEquals(List.of(0xFFFF0000),colors);
         plan.afterBase();assertEquals(List.of(0xFFFF0000,0xFFFF0000,0x800000FF),colors);
-        assertEquals(List.of(SKIN,SKIN,ResourceLocation.withDefaultNamespace("extra")),textures);
+        assertEquals(List.of(SKIN,SKIN,Identifier.withDefaultNamespace("extra")),textures);
         assertFalse(styles.get(0).blend());assertTrue(styles.get(2).blend());
         // Original player yOffset is removed once; the Beta model is scaled .9375 and translated -1.5078125.
         var origin=transforms.get(1).transformPosition(new Vector3f());

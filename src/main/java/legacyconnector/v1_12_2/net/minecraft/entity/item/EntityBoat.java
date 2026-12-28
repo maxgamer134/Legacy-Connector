@@ -67,9 +67,9 @@ public class EntityBoat extends Entity {
         super(modern);
     }
 
-    private static final java.lang.reflect.Method MCC$TICK_LERP = mcc$method(net.minecraft.world.entity.vehicle.Boat.class, "tickLerp");
-    private static final java.lang.reflect.Method MCC$CONTROL = mcc$method(net.minecraft.world.entity.vehicle.Boat.class, "controlBoat");
-    private static final java.lang.reflect.Method MCC$FLOAT = mcc$method(net.minecraft.world.entity.vehicle.Boat.class, "floatBoat");
+    private static final java.lang.reflect.Method MCC$TICK_LERP = mcc$method(net.minecraft.world.entity.vehicle.boat.Boat.class, "tickLerp");
+    private static final java.lang.reflect.Method MCC$CONTROL = mcc$method(net.minecraft.world.entity.vehicle.boat.Boat.class, "controlBoat");
+    private static final java.lang.reflect.Method MCC$FLOAT = mcc$method(net.minecraft.world.entity.vehicle.boat.Boat.class, "floatBoat");
 
     private boolean mcc$invoke(java.lang.reflect.Method method) {
         var b = mcc$boat();
@@ -186,8 +186,8 @@ public class EntityBoat extends Entity {
         mcc$set$motionY(this, motionY);
     }
 
-    private net.minecraft.world.entity.vehicle.Boat mcc$boat() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.vehicle.Boat b ? b : null;
+    private net.minecraft.world.entity.vehicle.boat.Boat mcc$boat() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.vehicle.boat.Boat b ? b : null;
     }
 
     public static Status mcc$get$status(EntityBoat e) {
@@ -479,7 +479,7 @@ public class EntityBoat extends Entity {
         setDamageTaken(getDamageTaken() + amount * 10.0F);
         boolean creative = attacker instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p && p.isCreative();
         if (!creative && getDamageTaken() <= 40.0F) return true;
-        if (!creative && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
+        if (!creative && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS)) {
             var item = getItemBoat();
             if (item != null) entityDropItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(item), 0.0F);
         }
@@ -664,11 +664,11 @@ public class EntityBoat extends Entity {
             return OAK;
         }
 
-        public net.minecraft.world.entity.vehicle.Boat.Type mcc$modern() {
-            return net.minecraft.world.entity.vehicle.Boat.Type.byName(name);
+        public net.minecraft.world.entity.vehicle.boat.Boat.Type mcc$modern() {
+            return net.minecraft.world.entity.vehicle.boat.Boat.Type.byName(name);
         }
 
-        public static Type mcc$of(net.minecraft.world.entity.vehicle.Boat.Type modern) {
+        public static Type mcc$of(net.minecraft.world.entity.vehicle.boat.Boat.Type modern) {
             return modern == null ? OAK : getTypeFromString(modern.getName());
         }
     }
@@ -763,7 +763,7 @@ public class EntityBoat extends Entity {
                 fall(fallen, 1.0F);
                 if (!world.isRemote && !mcc$get$isDead(this)) {
                     setDead();
-                    if (mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
+                    if (mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS)) {
                         for (int i = 0; i < 3; i++) {
                             entityDropItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(
                                     legacyconnector.v1_12_2.net.minecraft.init.Blocks.PLANKS), 1, getBoatType().getMetadata()), 0.0F);

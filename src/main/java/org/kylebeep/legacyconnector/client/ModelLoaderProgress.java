@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.client;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.loading.progress.ProgressMeter;
 import net.neoforged.fml.loading.progress.StartupNotificationManager;
 
@@ -57,7 +57,7 @@ public final class ModelLoaderProgress {
 
     private static String name(Object model) {
         if (model instanceof net.minecraft.client.resources.model.ModelResourceLocation mrl) return mrl.id().toString();
-        if (model instanceof ResourceLocation rl) return rl.toString();
+        if (model instanceof Identifier rl) return rl.toString();
         return String.valueOf(model);
     }
 }

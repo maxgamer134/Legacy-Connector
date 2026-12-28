@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.kylebeep.legacyconnector.core.client.ContainerBackgrounds;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Screen.class)
 public abstract class ScreenTransparentBackgroundEventMixin {
-    @Inject(method = "renderTransparentBackground(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At("TAIL"), require = 0)
-    private void legacyconnector$backgroundDrawn(GuiGraphics graphics, CallbackInfo ci) {
+    @Inject(method = "renderTransparentBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"), require = 0)
+    private void legacyconnector$backgroundDrawn(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         ContainerBackgrounds.drawn((Screen) (Object) this, graphics);
     }
 }

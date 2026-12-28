@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -22,15 +22,15 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * {@code ServerPacketListenerPayload1201Mixin}), which makes the old call, and translation moves mods' injectors at that call into it (S rows of
  * {@code forward/1.20.1/mixin-targets.tsv}). A packet no injector takes ends as before this layer put the call back: ignored, one line per channel.
  */
-public record LegacyRawPayload(ResourceLocation id, byte[] data) implements CustomPacketPayload {
-    public static final Type<LegacyRawPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_raw_payload"));
+public record LegacyRawPayload(Identifier id, byte[] data) implements CustomPacketPayload {
+    public static final Type<LegacyRawPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("legacyconnector", "legacy_raw_payload"));
 
     /** Channel id, then the bytes as they are (no length prefix: the rest of the packet). */
     public static final StreamCodec<FriendlyByteBuf, LegacyRawPayload> CODEC = StreamCodec.of((buf, payload) -> {
         buf.writeResourceLocation(payload.id());
         buf.writeBytes(payload.data());
     }, buf -> {
-        ResourceLocation id = buf.readResourceLocation();
+        Identifier id = buf.readResourceLocation();
         byte[] bytes = new byte[buf.readableBytes()];
         buf.readBytes(bytes);
         return new LegacyRawPayload(id, bytes);
@@ -120,7 +120,7 @@ public record LegacyRawPayload(ResourceLocation id, byte[] data) implements Cust
     }
 
     /** The channel id of a raw payload ({@code ClientboundCustomPayloadPacket.getIdentifier()} of 1.20.1). */
-    public static ResourceLocation idOf(CustomPacketPayload payload) {
+    public static Identifier idOf(CustomPacketPayload payload) {
         if (payload instanceof legacyconnector.v1_20_1.net.minecraftforge.network.RawChannels.WireBytes wire) return wire.channel();
         return payload instanceof LegacyRawPayload raw ? raw.id() : payload.type().id();
     }

@@ -7,7 +7,7 @@ import java.util.Map;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -55,8 +55,8 @@ public final class ArchitecturyNetCompat {
                 Class<?> context = Class.forName("dev.architectury.networking.NetworkManager$PacketContext", true, cl);
                 Field adaptor = aggregator.getField("ADAPTOR");
                 api = new Api((Map<?, ?>) aggregator.getField("S2C_TYPE").get(null), (Map<?, ?>) aggregator.getField("S2C_RECEIVER").get(null), adaptor,
-                        manager.getMethod("sendToPlayer", ServerPlayer.class, ResourceLocation.class, RegistryFriendlyByteBuf.class),
-                        manager.getMethod("sendToPlayers", Iterable.class, ResourceLocation.class, RegistryFriendlyByteBuf.class),
+                        manager.getMethod("sendToPlayer", ServerPlayer.class, Identifier.class, RegistryFriendlyByteBuf.class),
+                        manager.getMethod("sendToPlayers", Iterable.class, Identifier.class, RegistryFriendlyByteBuf.class),
                         buf.getConstructor(CustomPacketPayload.Type.class, byte[].class), receiver.getMethod("receive", Object.class, context));
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 apiFailed = true;
@@ -74,7 +74,7 @@ public final class ArchitecturyNetCompat {
     }
 
     /** {@code NetworkManager.sendToPlayer(player, id, buf)} of Architectury 9. */
-    public static void sendToPlayer(ServerPlayer player, ResourceLocation id, FriendlyByteBuf buf) {
+    public static void sendToPlayer(ServerPlayer player, Identifier id, FriendlyByteBuf buf) {
         Api a = api();
         if (a == null || a.s2cTypes().containsKey(id)) {
             invoke(a, a == null ? null : a.sendToPlayer(), player, id, buf);
@@ -84,7 +84,7 @@ public final class ArchitecturyNetCompat {
     }
 
     /** {@code NetworkManager.sendToPlayers(players, id, buf)} of Architectury 9. */
-    public static void sendToPlayers(Iterable<ServerPlayer> players, ResourceLocation id, FriendlyByteBuf buf) {
+    public static void sendToPlayers(Iterable<ServerPlayer> players, Identifier id, FriendlyByteBuf buf) {
         Api a = api();
         if (a == null || a.s2cTypes().containsKey(id)) {
             invoke(a, a == null ? null : a.sendToPlayers(), players, id, buf);
@@ -94,13 +94,13 @@ public final class ArchitecturyNetCompat {
         for (ServerPlayer p : players) PacketDistributor.sendToPlayer(p, payload);
     }
 
-    static LegacyPayload carrier(ResourceLocation id, FriendlyByteBuf buf) {
+    static LegacyPayload carrier(Identifier id, FriendlyByteBuf buf) {
         byte[] bytes = new byte[buf.readableBytes()];
         buf.getBytes(buf.readerIndex(), bytes);
         return new LegacyPayload(FAMILY, id.toString(), 0, bytes);
     }
 
-    private static void invoke(Api a, Method send, Object to, ResourceLocation id, FriendlyByteBuf buf) {
+    private static void invoke(Api a, Method send, Object to, Identifier id, FriendlyByteBuf buf) {
         if (a == null) throw new IllegalStateException("Architectury networking is not available to send " + id);
         try {
             send.invoke(null, to, id, Round3Compat.registryBuffer(buf));
@@ -118,7 +118,7 @@ public final class ArchitecturyNetCompat {
         if (!context.flow().isClientbound()) return;
         Api a = api();
         if (a == null) return;
-        ResourceLocation id = ResourceLocation.tryParse(payload.channel());
+        Identifier id = Identifier.tryParse(payload.channel());
         Object receiver = id == null ? null : a.s2cReceivers().get(id);
         if (receiver == null) {
             LOG.debug("No Architectury receiver for {} on this client; packet dropped", payload.channel());

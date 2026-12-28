@@ -3,8 +3,8 @@ package org.kylebeep.legacyconnector.vb1_7_3;
 import legacyconnector.vb1_7_3.net.minecraft.entity.vehicle.BoatEntity;
 import legacyconnector.vb1_7_3.net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 
 /** Minecarts and boats of Beta mods over the native vehicles: views of native ones, and native ones for a mod's {@code new MinecartEntity(...)}. */
 public final class VehiclesB173 {
@@ -13,7 +13,7 @@ public final class VehiclesB173 {
     /** The typed view of a native cart, with Beta's cart type and wobble. */
     public static MinecartEntity view(legacyconnector.vb1_7_3.net.minecraft.world.World world, AbstractMinecart cart) {
         var view = new MinecartEntity(world);
-        view.type = cart instanceof net.minecraft.world.entity.vehicle.MinecartChest ? 1 : cart instanceof net.minecraft.world.entity.vehicle.MinecartFurnace ? 2 : 0;
+        view.type = cart instanceof net.minecraft.world.entity.vehicle.minecart.MinecartChest ? 1 : cart instanceof net.minecraft.world.entity.vehicle.minecart.MinecartFurnace ? 2 : 0;
         view.damageWobbleTicks = cart.getHurtTime();
         view.damageWobbleStrength = (int) cart.getDamage();
         view.damageWobbleSide = cart.getHurtDir();

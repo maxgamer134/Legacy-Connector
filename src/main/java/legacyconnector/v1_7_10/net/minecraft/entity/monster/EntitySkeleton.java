@@ -205,14 +205,14 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
     }
 
     public int getSkeletonType() {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton s && !mcc$hosted())
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton s && !mcc$hosted())
             return org.kylebeep.legacyconnector.core.EntityKinds.typeOf(s) == net.minecraft.world.entity.EntityType.WITHER_SKELETON ? 1 : 0;
         return dataWatcher.getWatchableObjectByte(13);
     }
 
     /** A vanilla skeleton becomes the modern entity of that type; a mod's own keeps the value. */
     public void setSkeletonType(int type) {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton s && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton s && !mcc$hosted()) {
             if (type != getSkeletonType()) org.kylebeep.legacyconnector.core.EntityKinds.become(s, type == 1 ? net.minecraft.world.entity.EntityType.WITHER_SKELETON
                     : net.minecraft.world.entity.EntityType.SKELETON, e -> org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, e));
             return;
@@ -237,7 +237,7 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
      */
     public void setCombatTask() {
         if (!mcc$hosted()) {
-            if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton s) s.reassessWeaponGoal();
+            if (mcc$entity instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton s) s.reassessWeaponGoal();
             return;
         }
         mcc$attacks();
@@ -252,7 +252,7 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
     @Override
     public void attackEntityWithRangedAttack(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase target, float distanceFactor) {
         if (!mcc$hosted()) {
-            if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton s && target != null
+            if (mcc$entity instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton s && target != null
                     && target.mcc$entity instanceof net.minecraft.world.entity.LivingEntity living) {
                 s.performRangedAttack(living, distanceFactor);
             }

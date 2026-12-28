@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
@@ -44,7 +44,7 @@ class WorldTypeGenerator1165Test {
 
     @Test
     void codecWritesOnlyTheWorldTypeAndReadsItBack() {
-        WorldTypeGenerator1165 g = new WorldTypeGenerator1165(ResourceLocation.fromNamespaceAndPath("m", "islands"));
+        WorldTypeGenerator1165 g = new WorldTypeGenerator1165(Identifier.fromNamespaceAndPath("m", "islands"));
         JsonObject json = WorldTypeGenerator1165.CODEC.codec().encodeStart(JsonOps.INSTANCE, g).getOrThrow().getAsJsonObject();
         assertEquals("{\"world_type\":\"m:islands\"}", json.toString());
         // a preset's generator object also carries vanilla's biome source and settings (merged over vanilla's preset): ignored
@@ -83,7 +83,7 @@ class WorldTypeGenerator1165Test {
 
     @Test
     void eachSeedGetsItsOwnGeneratorAndEveryCallGoesToIt() {
-        WorldTypeGenerator1165 g = new WorldTypeGenerator1165(ResourceLocation.fromNamespaceAndPath("m", "islands"));
+        WorldTypeGenerator1165 g = new WorldTypeGenerator1165(Identifier.fromNamespaceAndPath("m", "islands"));
         Fake seven = new Fake(40);
         Fake nine = new Fake(50);
         g.bySeed.put(7L, seven);

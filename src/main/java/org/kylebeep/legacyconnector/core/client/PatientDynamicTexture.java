@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.nio.file.Path;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * A dynamic texture that may be closed before it is set up. The game's own, made off the render thread, sets itself up from the render queue and fails
@@ -120,7 +120,7 @@ public class PatientDynamicTexture extends DynamicTexture {
     }
 
     @Override
-    public void dumpContents(ResourceLocation location, Path folder) throws IOException {
+    public void dumpContents(Identifier location, Path folder) throws IOException {
         getPixels();
         super.dumpContents(location, folder);
     }

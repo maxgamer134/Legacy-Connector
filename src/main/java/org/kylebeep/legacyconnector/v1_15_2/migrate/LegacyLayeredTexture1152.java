@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.util.List;
 import legacyconnector.v1_20_1.net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 /** 1.14's and 1.15's {@code LayeredTexture} (a horse's coat): the images drawn over one another; the first gives the size, null names are left out. */
@@ -25,7 +25,7 @@ public class LegacyLayeredTexture1152 extends AbstractTexture {
         try {
             for (String path : layerPaths) {
                 if (path == null) continue;
-                NativeImage layer = MinecraftForgeClient.getImageLayer(ResourceLocation.parse(path), resources);
+                NativeImage layer = MinecraftForgeClient.getImageLayer(Identifier.parse(path), resources);
                 if (base == null) {
                     base = layer;
                     continue;

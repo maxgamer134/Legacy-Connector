@@ -5,7 +5,7 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /** The 20x20 globe button of the title screen that opens the language list (the modern language icon on a button face). */
 public class GuiButtonLanguage extends GuiButton {
-    private static final net.minecraft.resources.ResourceLocation ICON = net.minecraft.resources.ResourceLocation.withDefaultNamespace("icon/language");
+    private static final net.minecraft.resources.Identifier ICON = net.minecraft.resources.Identifier.withDefaultNamespace("icon/language");
 
     public GuiButtonLanguage(int buttonID, int xPos, int yPos) {
         super(buttonID, xPos, yPos, 20, 20, "");

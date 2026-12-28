@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.core.worldgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
@@ -16,16 +16,16 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 public final class CodeDimensionGenerator extends SeededChunkGenerator {
     public static final MapCodec<CodeDimensionGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.fieldOf("source").forGetter(g -> g.source),
-            ResourceLocation.CODEC.fieldOf("dimension").forGetter(g -> g.dimension))
+            Identifier.CODEC.fieldOf("dimension").forGetter(g -> g.dimension))
             .apply(i, CodeDimensionGenerator::new));
 
     /** The biome source's codec: the same two fields. */
     public static final MapCodec<BiomeSource> SOURCE_CODEC = CODEC.xmap(g -> g.biomeSource, s -> (CodeDimensionGenerator) ((Source) s).owner());
 
     private final String source;
-    private final ResourceLocation dimension;
+    private final Identifier dimension;
 
-    public CodeDimensionGenerator(String source, ResourceLocation dimension) {
+    public CodeDimensionGenerator(String source, Identifier dimension) {
         super(new Source(SOURCE_CODEC));
         this.source = source;
         this.dimension = dimension;
@@ -35,7 +35,7 @@ public final class CodeDimensionGenerator extends SeededChunkGenerator {
         return source;
     }
 
-    public ResourceLocation dimension() {
+    public Identifier dimension() {
         return dimension;
     }
 

@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -18,8 +18,8 @@ public interface PlayerTabOverlayAccessor {
     Component legacyconnector$footer();
 
     @Invoker("renderPingIcon")
-    void legacyconnector$renderPingIcon(GuiGraphics gui, int width, int x, int y, PlayerInfo info);
+    void legacyconnector$renderPingIcon(GuiGraphicsExtractor gui, int width, int x, int y, PlayerInfo info);
 
     @Invoker("renderTablistHearts")
-    void legacyconnector$renderHearts(int y, int minX, int maxX, java.util.UUID player, GuiGraphics gui, int health);
+    void legacyconnector$renderHearts(int y, int minX, int maxX, java.util.UUID player, GuiGraphicsExtractor gui, int health);
 }

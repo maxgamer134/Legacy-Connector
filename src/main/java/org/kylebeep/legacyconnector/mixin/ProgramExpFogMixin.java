@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(Program.class)
 public abstract class ProgramExpFogMixin {
     @ModifyArg(method = "compileShaderInternal", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;glShaderSource(ILjava/util/List;)V"), index = 1, require = 0)
+            target = "Lcom/mojang/blaze3d/opengl/GlStateManager;glShaderSource(ILjava/util/List;)V"), index = 1, require = 0)
     private static List<String> legacyconnector$expFog(List<String> source) {
         if (source == null) return null;
         String joined = String.join("", source);

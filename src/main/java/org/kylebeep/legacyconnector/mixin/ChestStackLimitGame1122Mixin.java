@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122;

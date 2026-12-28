@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.world;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -63,7 +63,7 @@ public final class OverworldSurface1165 {
     @SuppressWarnings("unchecked")
     private static SurfaceRules.RuleSource legacySurfaces() {
         ResourceKey<Biome>[] biomes = BiomeTerrain1165.surfaceIds().stream()
-                .map(id -> ResourceKey.create(Registries.BIOME, ResourceLocation.parse(id))).toArray(ResourceKey[]::new);
+                .map(id -> ResourceKey.create(Registries.BIOME, Identifier.parse(id))).toArray(ResourceKey[]::new);
         return SurfaceRules.ifTrue(SurfaceRules.isBiome(biomes), rule());
     }
 
@@ -76,7 +76,7 @@ public final class OverworldSurface1165 {
     /** The namespaces of the 1.16 biomes that brought a surface builder (TerraBlender picks a biome's surface rule by its namespace). */
     public static java.util.Set<String> namespaces() {
         java.util.Set<String> out = new java.util.TreeSet<>();
-        for (String id : BiomeTerrain1165.surfaceIds()) out.add(ResourceLocation.parse(id).getNamespace());
+        for (String id : BiomeTerrain1165.surfaceIds()) out.add(Identifier.parse(id).getNamespace());
         return out;
     }
 

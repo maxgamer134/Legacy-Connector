@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.common.collect.Multimap;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -36,7 +36,7 @@ class AttributeSlots1201Test {
     }
 
     private static AttributeModifier mod(String id, double v) {
-        return new AttributeModifier(ResourceLocation.fromNamespaceAndPath("test", id), v, AttributeModifier.Operation.ADD_VALUE);
+        return new AttributeModifier(Identifier.fromNamespaceAndPath("test", id), v, AttributeModifier.Operation.ADD_VALUE);
     }
 
     /** A sword's own modifiers (the item's component, which a bare bootstrap does not bind). */

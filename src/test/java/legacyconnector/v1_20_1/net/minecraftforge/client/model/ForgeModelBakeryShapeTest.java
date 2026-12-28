@@ -12,14 +12,14 @@ class ForgeModelBakeryShapeTest {
     void theShimsMembersStayStaticAndTheInstanceFormHasAHelper() throws Exception {
         assertTrue(Modifier.isStatic(ForgeModelBakery.class.getMethod("getSpecialModels").getModifiers()));
         assertTrue(Modifier.isStatic(org.kylebeep.legacyconnector.v1_18_2.client.ClientHooks1182.class.getMethod("specialModels", ForgeModelBakery.class).getModifiers()));
-        assertTrue(Modifier.isStatic(ForgeModelBakery.class.getMethod("addSpecialModel", net.minecraft.resources.ResourceLocation.class).getModifiers()));
+        assertTrue(Modifier.isStatic(ForgeModelBakery.class.getMethod("addSpecialModel", net.minecraft.resources.Identifier.class).getModifiers()));
         assertTrue(Modifier.isStatic(ForgeModelBakery.class.getMethod("specialModels").getModifiers()));
     }
 
     /** Forge 37-40's set was the bakery's own: a mod adds its sub-models to it while its geometry is read (Integrated Dynamics' variable model). */
     @Test
     void addingToTheSpecialModelsAsksForTheModel() {
-        net.minecraft.resources.ResourceLocation model = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("lctest", "block/special_view_" + System.nanoTime());
+        net.minecraft.resources.Identifier model = net.minecraft.resources.Identifier.fromNamespaceAndPath("lctest", "block/special_view_" + System.nanoTime());
         assertTrue(ForgeModelBakery.getSpecialModels().add(model));
         assertFalse(ForgeModelBakery.getSpecialModels().add(model));
         assertTrue(ForgeModelBakery.specialModels().contains(model));

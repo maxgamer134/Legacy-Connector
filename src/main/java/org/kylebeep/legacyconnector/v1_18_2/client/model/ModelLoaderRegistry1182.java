@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -25,12 +25,12 @@ import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.neoforged.neoforge.client.RenderTypeGroup;
@@ -50,7 +50,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class ModelLoaderRegistry1182 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/1.18.2");
-    private static final Map<ResourceLocation, IModelLoader1182<?>> LOADERS = new LinkedHashMap<>();
+    private static final Map<Identifier, IModelLoader1182<?>> LOADERS = new LinkedHashMap<>();
     private static final List<IModelLoader1182<?>> LISTENERS_PENDING = new ArrayList<>();
     private static final Set<String> LOGGED_FAILURES = ConcurrentHashMap.newKeySet();
     private static boolean listenersOpen = true;
@@ -58,7 +58,7 @@ public final class ModelLoaderRegistry1182 {
 
     private ModelLoaderRegistry1182() {}
 
-    public static synchronized void registerLoader(ResourceLocation id, IModelLoader1182<?> loader) {
+    public static synchronized void registerLoader(Identifier id, IModelLoader1182<?> loader) {
         // after the first ModelRegistryEvent Forge refused every loader; the layer still takes new ones, but none in the place of one in use
         if (frozen && LOADERS.containsKey(id)) return;
         // Forge kept them in a map: a second one under the same id took the first one's place
@@ -75,11 +75,11 @@ public final class ModelLoaderRegistry1182 {
 
     /** {@code ModelLoaderRegistry.blockMaterial(String)}. */
     public static Material blockMaterial(String location) {
-        return new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.parse(location));
+        return new Material(TextureAtlas.LOCATION_BLOCKS, Identifier.parse(location));
     }
 
-    /** {@code ModelLoaderRegistry.blockMaterial(ResourceLocation)}. */
-    public static Material blockMaterial(ResourceLocation location) {
+    /** {@code ModelLoaderRegistry.blockMaterial(Identifier)}. */
+    public static Material blockMaterial(Identifier location) {
         return new Material(TextureAtlas.LOCATION_BLOCKS, location);
     }
 
@@ -102,8 +102,8 @@ public final class ModelLoaderRegistry1182 {
                 RenderTypeGroup.EMPTY);
     }
 
-    /** {@code ModelLoaderRegistry.getModel(ResourceLocation, JsonDeserializationContext, JsonObject)}. */
-    public static synchronized IModelGeometry1182<?> getModel(ResourceLocation loaderId, JsonDeserializationContext deserializationContext,
+    /** {@code ModelLoaderRegistry.getModel(Identifier, JsonDeserializationContext, JsonObject)}. */
+    public static synchronized IModelGeometry1182<?> getModel(Identifier loaderId, JsonDeserializationContext deserializationContext,
             JsonObject data) {
         IModelLoader1182<?> loader = LOADERS.get(loaderId);
         if (loader == null) {
@@ -135,7 +135,7 @@ public final class ModelLoaderRegistry1182 {
         listenersOpen = false;
     }
 
-    private static IGeometryLoader<Geometry1182> wrap(ResourceLocation id, IModelLoader1182<?> loader) {
+    private static IGeometryLoader<Geometry1182> wrap(Identifier id, IModelLoader1182<?> loader) {
         return (json, context) -> {
             // a model the loader names while it reads (ModelLoader.defaultModelGetter()) is resolved by this load's bakery later
             org.kylebeep.legacyconnector.v1_20_1.DeferredUnbakedModel1201.enter();
@@ -154,14 +154,14 @@ public final class ModelLoaderRegistry1182 {
     }
 
     /** A loader registered after NeoForge built its table (a mod registering in {@code ModelRegistryEvent}): added to the table of this reload. */
-    private static void addToBuiltTable(ResourceLocation id, IModelLoader1182<?> loader, boolean replace) {
+    private static void addToBuiltTable(Identifier id, IModelLoader1182<?> loader, boolean replace) {
         try {
             Field field = GeometryLoaderManager.class.getDeclaredField("LOADERS");
             field.setAccessible(true);
             @SuppressWarnings("unchecked")
-            Map<ResourceLocation, IGeometryLoader<?>> built = (Map<ResourceLocation, IGeometryLoader<?>>) field.get(null);
+            Map<Identifier, IGeometryLoader<?>> built = (Map<Identifier, IGeometryLoader<?>>) field.get(null);
             if (built == null || built.containsKey(id) && !replace) return;
-            Map<ResourceLocation, IGeometryLoader<?>> copy = new LinkedHashMap<>(built);
+            Map<Identifier, IGeometryLoader<?>> copy = new LinkedHashMap<>(built);
             copy.put(id, wrap(id, loader));
             field.set(null, com.google.common.collect.ImmutableMap.copyOf(copy));
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -193,7 +193,7 @@ public final class ModelLoaderRegistry1182 {
 
         @Override
         public void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, ModelBakery bakery,
-                Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ResourceLocation modelLocation) {
+                Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation) {
             for (BlockElement blockPart : elements) {
                 for (Map.Entry<Direction, BlockElementFace> entry : blockPart.faces.entrySet()) {
                     Direction direction = entry.getKey();
@@ -210,7 +210,7 @@ public final class ModelLoaderRegistry1182 {
         }
 
         @Override
-        public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<ResourceLocation, UnbakedModel> modelGetter,
+        public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
                 Set<Pair<String, String>> missingTextureErrors) {
             Set<Material> textures = new HashSet<>();
             for (BlockElement part : elements) {

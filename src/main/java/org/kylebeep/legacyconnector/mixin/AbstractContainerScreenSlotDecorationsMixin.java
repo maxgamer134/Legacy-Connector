@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.Render1192;
@@ -18,9 +18,9 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenSlotDecorationsMixin {
     @WrapOperation(method = "renderSlotContents", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"),
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"),
             require = 0)
-    private void legacyconnector$screenItemRenderer(GuiGraphics graphics, Font font, ItemStack stack, int x, int y, String text, Operation<Void> original) {
+    private void legacyconnector$screenItemRenderer(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y, String text, Operation<Void> original) {
         if (!Render1192.slotDecorations(this, graphics, font, stack, x, y, text)) original.call(graphics, font, stack, x, y, text);
     }
 }

@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagFile;
 import net.minecraft.tags.TagLoader;
@@ -28,14 +28,14 @@ import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
  * {@link LegacyTagEntry1182} (loader test {@code Stage1182ChainTest}); these classes stand for the translated mod classes.
  */
 class LegacyTagEntry1182Test {
-    private static ResourceLocation id(String s) {
-        return ResourceLocation.parse(s);
+    private static Identifier id(String s) {
+        return Identifier.parse(s);
     }
 
     /** A 1.18.2 entry kind: every value of the tag {@code ns:base} plus the element {@code ns:extra} (as a mod wrote it against Tag.Entry). */
     static final class ModEntry extends LegacyTagEntry1182 {
         @Override
-        public <T> boolean build(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements, Consumer<T> out) {
+        public <T> boolean build(Function<Identifier, Tag1171<T>> tags, Function<Identifier, T> elements, Consumer<T> out) {
             Tag1171<T> base = tags.apply(id("ns:base"));
             if (base == null) return false;
             base.getValues().forEach(out);
@@ -45,7 +45,7 @@ class LegacyTagEntry1182Test {
         }
 
         @Override
-        public void visitRequiredDependencies(Consumer<ResourceLocation> visitor) {
+        public void visitRequiredDependencies(Consumer<Identifier> visitor) {
             visitor.accept(id("ns:base"));
         }
     }
@@ -53,7 +53,7 @@ class LegacyTagEntry1182Test {
     /** A kind whose library state was never set (its mixin did not apply): build throws. */
     static final class BrokenEntry extends LegacyTagEntry1182 {
         @Override
-        public <T> boolean build(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements, Consumer<T> out) {
+        public <T> boolean build(Function<Identifier, Tag1171<T>> tags, Function<Identifier, T> elements, Consumer<T> out) {
             throw new NullPointerException("registry");
         }
     }
@@ -70,27 +70,27 @@ class LegacyTagEntry1182Test {
 
     @Test
     void theTagLoaderResolvesAModsEntryThroughItsOwnBuild() {
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> builders = new HashMap<>();
+        Map<Identifier, List<TagLoader.EntryWithSource>> builders = new HashMap<>();
         // the custom entry's tag comes first in the map; its required dependency on ns:base orders the build
         builders.put(id("ns:custom"), list(TagEntry.element(id("ns:own")), new ModEntry()));
         builders.put(id("ns:base"), list(TagEntry.element(id("ns:a")), TagEntry.element(id("ns:b"))));
-        Map<ResourceLocation, Collection<String>> tags = loader().build(builders);
+        Map<Identifier, Collection<String>> tags = loader().build(builders);
         assertEquals(List.of("own", "a", "b", "extra"), List.copyOf(tags.get(id("ns:custom"))));
     }
 
     @Test
     void aMissingTagIsAMissingReferenceAsIn1182() {
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> builders = new HashMap<>();
+        Map<Identifier, List<TagLoader.EntryWithSource>> builders = new HashMap<>();
         builders.put(id("ns:custom"), list(new ModEntry()));
         assertFalse(loader().build(builders).containsKey(id("ns:custom")), "ns:base does not exist: the tag is not built");
     }
 
     @Test
     void aThrowingEntryAddsNothingAndTheOtherTagsLoad() {
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> builders = new HashMap<>();
+        Map<Identifier, List<TagLoader.EntryWithSource>> builders = new HashMap<>();
         builders.put(id("ns:custom"), list(TagEntry.element(id("ns:own")), new BrokenEntry()));
         builders.put(id("ns:base"), list(TagEntry.element(id("ns:a"))));
-        Map<ResourceLocation, Collection<String>> tags = loader().build(builders);
+        Map<Identifier, Collection<String>> tags = loader().build(builders);
         assertEquals(List.of("own"), List.copyOf(tags.get(id("ns:custom"))));
         assertEquals(List.of("a"), List.copyOf(tags.get(id("ns:base"))));
     }
@@ -98,7 +98,7 @@ class LegacyTagEntry1182Test {
     @Test
     void withoutOverridesThe1182DefaultsApplyNotThePlaceholders() {
         BrokenEntry e = new BrokenEntry();
-        List<ResourceLocation> deps = new ArrayList<>();
+        List<Identifier> deps = new ArrayList<>();
         e.visitRequiredDependencies(deps::add);
         e.visitOptionalDependencies(deps::add);
         assertTrue(deps.isEmpty());

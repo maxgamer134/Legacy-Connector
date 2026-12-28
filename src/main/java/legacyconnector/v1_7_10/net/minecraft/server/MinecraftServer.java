@@ -452,7 +452,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
 
     /** Whether an achievement is announced in chat (the host's {@code announceAdvancements} rule). */
     public boolean isAnnouncingPlayerAchievements() {
-        return mcc$server == null || mcc$server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_ANNOUNCE_ADVANCEMENTS);
+        return mcc$server == null || mcc$server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_ANNOUNCE_ADVANCEMENTS);
     }
 
     public boolean getCanSpawnAnimals() {

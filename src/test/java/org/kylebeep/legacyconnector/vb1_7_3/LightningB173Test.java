@@ -68,7 +68,7 @@ class LightningB173Test {
     @Test void triangleStripAlternatesWindingWithoutDrawingExtraTriangle(){
         var quads=new ArrayList<List<RendererContextB173.Vertex>>();
         try(var scope=RendererContextB173.open(path->null,(draw,texture)->{},new RendererContextB173.Extras(){
-            @Override public void quad(List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f transform,net.minecraft.resources.ResourceLocation texture,RendererContextB173.Style style){quads.add(vertices);}
+            @Override public void quad(List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f transform,net.minecraft.resources.Identifier texture,RendererContextB173.Style style){quads.add(vertices);}
         })){
             var t=Tessellator.INSTANCE;t.start(5);t.vertex(0,0,0);t.vertex(1,0,0);t.vertex(0,1,0);t.vertex(1,1,0);t.draw();
         }
@@ -78,7 +78,7 @@ class LightningB173Test {
     private static List<List<RendererContextB173.Vertex>> geometry(long seed){
         var result=new ArrayList<List<RendererContextB173.Vertex>>();var bolt=new LightningEntity(null,0,0,0);bolt.seed=seed;
         try(var scope=RendererContextB173.open(path->null,(draw,texture)->{},new RendererContextB173.Extras(){
-            @Override public void quad(List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f transform,net.minecraft.resources.ResourceLocation texture,RendererContextB173.Style style){assertFalse(style.texture2d());assertTrue(style.blend());result.add(vertices);}
+            @Override public void quad(List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f transform,net.minecraft.resources.Identifier texture,RendererContextB173.Style style){assertFalse(style.texture2d());assertTrue(style.blend());result.add(vertices);}
         })){new LightningEntityRenderer().render(bolt,0,0,0,0,0);}
         return result;
     }

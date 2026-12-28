@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.data.registries.VanillaRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.Noises;
@@ -41,7 +41,7 @@ class SurfaceNoise1182Test {
     @Test
     void randomFactorIsTheRandomStatesFactory() {
         RandomState state = RandomState.create(VanillaRegistries.createLookup().asGetterLookup(), NoiseGeneratorSettings.OVERWORLD, 7L);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("blue_skies", "test");
+        Identifier id = Identifier.fromNamespaceAndPath("blue_skies", "test");
         PositionalRandomFactory bridged = NoiseChunks1182.getOrCreateRandomFactory(state.surfaceSystem(), id);
         PositionalRandomFactory own = state.getOrCreateRandomFactory(id);
         assertEquals(own.at(3, 64, -9).nextLong(), bridged.at(3, 64, -9).nextLong());

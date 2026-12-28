@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +17,7 @@ class BannerOrdinal1165Test {
             assertEquals(i, Banners1165.ordinal(vanilla[i]));
             assertEquals(i, Banners1165.ordinal(new BannerPattern(vanilla[i].assetId(), "another key")));
         }
-        int own = Banners1165.ordinal(new BannerPattern(ResourceLocation.fromNamespaceAndPath("testmod", "own"), "x"));
+        int own = Banners1165.ordinal(new BannerPattern(Identifier.fromNamespaceAndPath("testmod", "own"), "x"));
         assertEquals(vanilla.length, own);
         int[] table = new int[vanilla.length];
         table[vanilla.length - 1] = 7;

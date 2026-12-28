@@ -3,12 +3,12 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * NeoForge's {@code IModelBakerExtension} methods for a 1.20.1 mod's own {@link ModelBaker} (a wrapper a model hands to its parts while baking), which
@@ -24,7 +24,7 @@ public final class ModelBakerDefaults1201 {
     }
 
     /** The model at {@code location} (the baker's own {@code getModel}) baked with the given sprites, as the game's baker does. */
-    public static BakedModel bake(Object baker, ResourceLocation location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public static BakedModel bake(Object baker, Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
         ModelBaker self = (ModelBaker) baker;
         UnbakedModel model = self.getModel(location);
         return model == null ? null : model.bake(self, sprites, state);

@@ -5,7 +5,7 @@ import com.mojang.serialization.Dynamic;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.fixes.References;
 import org.kylebeep.legacyconnector.core.EntityUpgrade;
@@ -30,7 +30,7 @@ public abstract class DataFixTypesModEntitiesMixin {
                 one -> (CompoundTag) fixer.update(References.ENTITY, new Dynamic<>(NbtOps.INSTANCE, one), version, newVersion).getValue(),
                 one -> (CompoundTag) fixer.update(References.ITEM_STACK, new Dynamic<>(NbtOps.INSTANCE, one), version, newVersion).getValue(),
                 id -> {
-                    ResourceLocation key = ResourceLocation.tryParse(id);
+                    Identifier key = Identifier.tryParse(id);
                     return key != null && BuiltInRegistries.ENTITY_TYPE.containsKey(key);
                 }));
         if (upgraded != null) cir.setReturnValue(upgraded);

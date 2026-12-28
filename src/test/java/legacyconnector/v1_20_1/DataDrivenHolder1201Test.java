@@ -10,7 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BannerPattern;
@@ -36,8 +36,8 @@ class DataDrivenHolder1201Test {
 
     @Test
     void beforeAWorldTheModsOwnValueAnswersAndKeepsItsKey() {
-        BannerPattern own = new BannerPattern(ResourceLocation.fromNamespaceAndPath("legacyconnector", "mymod_dread"), "block.legacyconnector.banner.mymod_dread");
-        ResourceKey<BannerPattern> key = ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.fromNamespaceAndPath("mymod", "dread"));
+        BannerPattern own = new BannerPattern(Identifier.fromNamespaceAndPath("legacyconnector", "mymod_dread"), "block.legacyconnector.banner.mymod_dread");
+        ResourceKey<BannerPattern> key = ResourceKey.create(Registries.BANNER_PATTERN, Identifier.fromNamespaceAndPath("mymod", "dread"));
         EarlyHolder1201<BannerPattern, BannerPattern> holder = new EarlyHolder1201<>(key, new EarlyHolder1201.Entry<>(() -> own));
 
         assertSame(own, holder.value());
@@ -52,7 +52,7 @@ class DataDrivenHolder1201Test {
 
     @Test
     void aDirectPatternNobodyRegisteredUsesItsAssetId() {
-        BannerPattern loose = new BannerPattern(ResourceLocation.fromNamespaceAndPath("mymod", "loose"), "x");
+        BannerPattern loose = new BannerPattern(Identifier.fromNamespaceAndPath("mymod", "loose"), "x");
         CompoundTag tag = new LegacyBannerPatternBuilder().addPattern(Holder.direct(loose), DyeColor.RED).toListTag().getCompound(0);
         assertEquals("mymod:loose", tag.getString("Pattern"));
     }

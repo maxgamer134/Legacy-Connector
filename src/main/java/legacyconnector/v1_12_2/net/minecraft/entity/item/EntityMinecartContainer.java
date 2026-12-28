@@ -26,8 +26,8 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
     @Deprecated
     public long lootTableSeed;
 
-    private net.minecraft.world.entity.vehicle.AbstractMinecartContainer mcc$container() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecartContainer c ? c : null;
+    private net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer mcc$container() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer c ? c : null;
     }
 
     private legacyconnector.v1_12_2.net.minecraft.util.NonNullList<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> mcc$items() {

@@ -147,7 +147,7 @@ public class FMLCommonHandler {
         /** As FML: on Windows only (it marks a window that does not answer as hung). GLFW allows it on the window's own thread only. */
         static void pumpWindow() {
             var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc != null && mc.isSameThread() && net.minecraft.Util.getPlatform() == net.minecraft.Util.OS.WINDOWS) org.lwjgl.glfw.GLFW.glfwPollEvents();
+            if (mc != null && mc.isSameThread() && net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.WINDOWS) org.lwjgl.glfw.GLFW.glfwPollEvents();
         }
     }
 

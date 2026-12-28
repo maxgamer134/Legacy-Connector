@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
@@ -26,7 +26,7 @@ class EntityConditions1201Test {
 
     private static ContextAwarePredicate read(String json) {
         return CritCompat.entityFromJson(JsonParser.parseString(json).getAsJsonObject(), "player",
-                new LegacyDeserializationContext(net.minecraft.resources.ResourceLocation.parse("test:trigger")));
+                new LegacyDeserializationContext(net.minecraft.resources.Identifier.parse("test:trigger")));
     }
 
     @Test
@@ -51,8 +51,8 @@ class EntityConditions1201Test {
         ContextAwarePredicate[] seen = new ContextAwarePredicate[1];
         var trigger = new LegacySimpleCriterionTrigger<LegacyCriterionInstance>() {
             @Override
-            public net.minecraft.resources.ResourceLocation getId() {
-                return net.minecraft.resources.ResourceLocation.parse("test:trigger");
+            public net.minecraft.resources.Identifier getId() {
+                return net.minecraft.resources.Identifier.parse("test:trigger");
             }
 
             @Override

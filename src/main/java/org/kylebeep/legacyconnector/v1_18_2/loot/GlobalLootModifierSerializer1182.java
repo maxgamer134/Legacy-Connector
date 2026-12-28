@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 
@@ -19,7 +19,7 @@ public abstract class GlobalLootModifierSerializer1182<T extends IGlobalLootModi
 
     public GlobalLootModifierSerializer1182() {}
 
-    public final ResourceLocation getRegistryName() {
+    public final Identifier getRegistryName() {
         return org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.getRegistryName(this);
     }
 
@@ -27,7 +27,7 @@ public abstract class GlobalLootModifierSerializer1182<T extends IGlobalLootModi
      * Forge's {@code ForgeRegistryEntry.setRegistryName}, typed as this class: Forge 36 mods compiled the call with this return type, which the
      * rows on {@code Object} (1.18.2 stage) do not match. (Restored: an integration merge had dropped them; their loot modifiers failed to link.)
      */
-    public GlobalLootModifierSerializer1182<T> setRegistryName(ResourceLocation name) {
+    public GlobalLootModifierSerializer1182<T> setRegistryName(Identifier name) {
         org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.setRegistryName(this, name);
         return this;
     }
@@ -42,7 +42,7 @@ public abstract class GlobalLootModifierSerializer1182<T extends IGlobalLootModi
         return this;
     }
 
-    public abstract T read(ResourceLocation location, JsonObject object, LootItemCondition[] conditions);
+    public abstract T read(Identifier location, JsonObject object, LootItemCondition[] conditions);
 
     public abstract JsonObject write(T instance);
 

@@ -13,7 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -35,11 +35,11 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * {@code condition}) by their {@code ScriptFunctions} key, each of which the stack must pass; a side that did not run the scripts lets the
  * stack through (the server, which crafts, ran them).
  */
-public record ScriptIngredient(Optional<Ingredient> base, Optional<ResourceLocation> fluid, int amount, int minDamage, int maxDamage,
+public record ScriptIngredient(Optional<Ingredient> base, Optional<Identifier> fluid, int amount, int minDamage, int maxDamage,
                                Optional<String> nbt, java.util.List<String> conditions) implements ICustomIngredient {
     public static final MapCodec<ScriptIngredient> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Ingredient.CODEC_NONEMPTY.optionalFieldOf("base").forGetter(ScriptIngredient::base),
-            ResourceLocation.CODEC.optionalFieldOf("fluid").forGetter(ScriptIngredient::fluid),
+            Identifier.CODEC.optionalFieldOf("fluid").forGetter(ScriptIngredient::fluid),
             Codec.INT.optionalFieldOf("amount", 1).forGetter(ScriptIngredient::amount),
             Codec.INT.optionalFieldOf("min_damage", -1).forGetter(ScriptIngredient::minDamage),
             Codec.INT.optionalFieldOf("max_damage", -1).forGetter(ScriptIngredient::maxDamage),

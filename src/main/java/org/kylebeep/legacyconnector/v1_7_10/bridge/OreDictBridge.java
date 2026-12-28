@@ -13,7 +13,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -103,27 +103,27 @@ public final class OreDictBridge {
         return BlockTagMirror.itemsOf(BlockTagMirror.woodBlocks());
     }
 
-    private static final java.util.concurrent.ConcurrentHashMap<String, ResourceLocation> TAG_FOR = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, Identifier> TAG_FOR = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The tag of an ore name (a fixed answer: remembered, since recipes and lookups ask for the same names over and over). */
-    public static ResourceLocation tagFor(String oreName) {
-        ResourceLocation known = TAG_FOR.get(oreName);
+    public static Identifier tagFor(String oreName) {
+        Identifier known = TAG_FOR.get(oreName);
         if (known != null) return known;
-        ResourceLocation tag = computeTagFor(oreName);
+        Identifier tag = computeTagFor(oreName);
         TAG_FOR.putIfAbsent(oreName, tag);
         return tag;
     }
 
-    private static ResourceLocation computeTagFor(String oreName) {
+    private static Identifier computeTagFor(String oreName) {
         String special = SPECIAL.get(oreName);
-        if (special != null) return ResourceLocation.parse(special);
+        if (special != null) return Identifier.parse(special);
         for (var e : PREFIXES.entrySet()) {
             String p = e.getKey();
             if (oreName.length() > p.length() && oreName.startsWith(p) && Character.isUpperCase(oreName.charAt(p.length()))) {
-                return ResourceLocation.parse(e.getValue() + snake(oreName.substring(p.length())));
+                return Identifier.parse(e.getValue() + snake(oreName.substring(p.length())));
             }
         }
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "oredict/" + snake(oreName));
+        return Identifier.fromNamespaceAndPath("legacyconnector", "oredict/" + snake(oreName));
     }
 
     static String snake(String camel) {
@@ -158,7 +158,7 @@ public final class OreDictBridge {
             Map<String, String> map = new java.util.HashMap<>();
             for (String name : names) {
                 if (name == null || name.isEmpty()) continue;
-                ResourceLocation tag;
+                Identifier tag;
                 try {
                     tag = tagFor(name);
                 } catch (RuntimeException e) {
@@ -185,7 +185,7 @@ public final class OreDictBridge {
             return words(path.substring("oredict/".length()));
         }
         if (!ns.equals("c")) return null;
-        ResourceLocation tag = ResourceLocation.tryBuild(ns, path);
+        Identifier tag = Identifier.tryBuild(ns, path);
         String ore = tag == null ? null : oreNameFor(tag);
         return ore == null ? null : displayName(ore);
     }
@@ -219,9 +219,9 @@ public final class OreDictBridge {
     }
 
     /** Reverse of {@link #tagFor} for tags that follow a known convention. */
-    private static final java.util.concurrent.ConcurrentHashMap<ResourceLocation, String> ORE_NAME_FOR = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<Identifier, String> ORE_NAME_FOR = new java.util.concurrent.ConcurrentHashMap<>();
 
-    public static String oreNameFor(ResourceLocation tag) {
+    public static String oreNameFor(Identifier tag) {
         String known = ORE_NAME_FOR.get(tag);
         if (known == null) {
             String name = computeOreNameFor(tag);
@@ -231,7 +231,7 @@ public final class OreDictBridge {
         return known.isEmpty() ? null : known;
     }
 
-    private static String computeOreNameFor(ResourceLocation tag) {
+    private static String computeOreNameFor(Identifier tag) {
         for (var e : SPECIAL.entrySet()) if (e.getValue().equals(tag.toString())) return e.getKey();
         String s = tag.toString();
         for (var e : PREFIXES.entrySet()) {

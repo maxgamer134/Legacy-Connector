@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collection;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -43,10 +43,10 @@ public abstract class LegacyAbstractPackResources1192 extends AbstractPackResour
     protected abstract boolean hasResource(String path);
 
     @Override
-    public abstract Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter);
+    public abstract Collection<Identifier> getResources(PackType type, String namespace, String path, Predicate<Identifier> filter);
 
     @Override
-    public boolean hasResource(PackType type, ResourceLocation id) {
+    public boolean hasResource(PackType type, Identifier id) {
         return hasResource(path(type, id));
     }
 
@@ -66,14 +66,14 @@ public abstract class LegacyAbstractPackResources1192 extends AbstractPackResour
         LOG.warn("ResourcePack: ignored non-lowercase namespace: {} in {}", message, file);
     }
 
-    private static String path(PackType type, ResourceLocation id) {
+    private static String path(PackType type, Identifier id) {
         return type.getDirectory() + "/" + id.getNamespace() + "/" + id.getPath();
     }
 
     // ---- 1.21.1 ---------------------------------------------------------------------------------------------------------------------
 
     @Override
-    public IoSupplier<InputStream> getResource(PackType type, ResourceLocation id) {
+    public IoSupplier<InputStream> getResource(PackType type, Identifier id) {
         String path = path(type, id);
         return hasResource(path) ? () -> getResource(path) : null;
     }
@@ -95,9 +95,9 @@ public abstract class LegacyAbstractPackResources1192 extends AbstractPackResour
 
     @Override
     public void listResources(PackType type, String namespace, String path, ResourceOutput output) {
-        Collection<ResourceLocation> ids = getResources(type, namespace, path, id -> true);
+        Collection<Identifier> ids = getResources(type, namespace, path, id -> true);
         if (ids == null) return;
-        for (ResourceLocation id : ids) {
+        for (Identifier id : ids) {
             String file = path(type, id);
             output.accept(id, () -> getResource(file));
         }

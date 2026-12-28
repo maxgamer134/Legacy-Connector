@@ -1,0 +1,11 @@
+# old name, new name ("-" = the generated pair is wrong: a different class with the same simple name)
+net/minecraft/client/gui/GuiGraphics	net/minecraft/client/gui/GuiGraphicsExtractor
+net/minecraft/client/RecipeBookCategories	-
+net/minecraft/core/particles/ParticleGroup	-
+net/minecraft/world/entity/schedule/Keyframe	-
+net/minecraft/world/entity/schedule/Timeline	-
+net/minecraft/data/tags/ItemTagsProvider	-
+net/minecraft/data/models/blockstates/Condition	-
+net/minecraft/util/CubicSampler	-
+net/minecraft/server/players/GameProfileCache	-
+net/minecraft/util/FastColor	net/minecraft/util/ARGB

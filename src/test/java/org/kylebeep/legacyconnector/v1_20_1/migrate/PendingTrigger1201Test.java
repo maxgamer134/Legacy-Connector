@@ -8,10 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.advancements.criterion.PlayerTrigger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -34,14 +34,14 @@ class PendingTrigger1201Test {
     }
 
     private static final class Condition extends LegacyCriterionInstance {
-        Condition(ResourceLocation id) {
+        Condition(Identifier id) {
             super(id, null);
         }
     }
 
     @Test
     void aCriterionOfATriggerNotYetRegisteredIsBuiltAndNamesItsId() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "later_builtin");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "later_builtin");
         Criterion<?> criterion = Round6Compat.newCriterion(new Condition(id));
         LegacyPendingTrigger<?> pending = assertInstanceOf(LegacyPendingTrigger.class, criterion.trigger());
         assertEquals(id, pending.id());
@@ -52,7 +52,7 @@ class PendingTrigger1201Test {
 
     @Test
     void aRegisteredTriggerIsUsedAsBefore() {
-        ResourceLocation tick = ResourceLocation.withDefaultNamespace("tick");
+        Identifier tick = Identifier.withDefaultNamespace("tick");
         Criterion<?> criterion = Round6Compat.newCriterion(new Condition(tick));
         assertSame(CriteriaTriggers.TICK, criterion.trigger());
         assertInstanceOf(PlayerTrigger.class, criterion.trigger());
@@ -62,11 +62,11 @@ class PendingTrigger1201Test {
     void aLegacyBannerPatternIsWrittenUnderItsRegistryId() {
         BannerPattern made = RoundCompat.newBannerPattern("supplementaries:dragon");
         assertEquals("legacyconnector", made.assetId().getNamespace(), "a hash name with a colon no longer fails");
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("supplementaries", "dragon");
+        Identifier id = Identifier.fromNamespaceAndPath("supplementaries", "dragon");
         BannerPattern written = (BannerPattern) DataDrivenEntries1201.adapt(Registries.BANNER_PATTERN, id, made);
         assertEquals(id, written.assetId(), "1.20.1 drew textures/entity/banner/<path>.png of the registry id");
         assertEquals("block.minecraft.banner.supplementaries.dragon", written.translationKey());
-        BannerPattern own = new BannerPattern(ResourceLocation.fromNamespaceAndPath("lctest", "own"), "lctest.own");
+        BannerPattern own = new BannerPattern(Identifier.fromNamespaceAndPath("lctest", "own"), "lctest.own");
         assertSame(own, DataDrivenEntries1201.adapt(Registries.BANNER_PATTERN, id, own), "a pattern built the 1.21.1 way stays");
         assertSame(made, DataDrivenEntries1201.adapt(ResourceKey.createRegistryKey(id), id, made), "other registries stay");
     }

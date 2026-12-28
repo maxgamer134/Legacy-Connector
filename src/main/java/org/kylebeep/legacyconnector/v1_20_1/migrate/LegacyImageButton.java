@@ -1,22 +1,22 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Stands in for 1.20.1's {@code ImageButton} (a region of a texture, drawn with an offset when hovered). 1.21.1's takes sprites from the GUI atlas; this subclass
  * keeps the old constructors and drawing, so mods' screens that draw their buttons from their own texture sheets look the same.
  */
 public class LegacyImageButton extends ImageButton {
-    private static final WidgetSprites NONE = new WidgetSprites(ResourceLocation.withDefaultNamespace("widget/button"), ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-            ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
+    private static final WidgetSprites NONE = new WidgetSprites(Identifier.withDefaultNamespace("widget/button"), Identifier.withDefaultNamespace("widget/button_disabled"),
+            Identifier.withDefaultNamespace("widget/button_highlighted"));
 
-    protected final ResourceLocation resourceLocation;
+    protected final Identifier resourceLocation;
     /** Public and not final: legacy access transformers widen vanilla's {@code ImageButton.xTexStart} and {@code yTexStart}. */
     public int xTexStart;
     public int yTexStart;
@@ -24,20 +24,20 @@ public class LegacyImageButton extends ImageButton {
     protected final int textureWidth;
     protected final int textureHeight;
 
-    public LegacyImageButton(int x, int y, int w, int h, int xTexStart, int yTexStart, ResourceLocation texture, Button.OnPress onPress) {
+    public LegacyImageButton(int x, int y, int w, int h, int xTexStart, int yTexStart, Identifier texture, Button.OnPress onPress) {
         this(x, y, w, h, xTexStart, yTexStart, h, texture, 256, 256, onPress);
     }
 
-    public LegacyImageButton(int x, int y, int w, int h, int xTexStart, int yTexStart, int yDiffTex, ResourceLocation texture, Button.OnPress onPress) {
+    public LegacyImageButton(int x, int y, int w, int h, int xTexStart, int yTexStart, int yDiffTex, Identifier texture, Button.OnPress onPress) {
         this(x, y, w, h, xTexStart, yTexStart, yDiffTex, texture, 256, 256, onPress);
     }
 
-    public LegacyImageButton(int x, int y, int w, int h, int xTexStart, int yTexStart, int yDiffTex, ResourceLocation texture, int textureWidth, int textureHeight,
+    public LegacyImageButton(int x, int y, int w, int h, int xTexStart, int yTexStart, int yDiffTex, Identifier texture, int textureWidth, int textureHeight,
                              Button.OnPress onPress) {
         this(x, y, w, h, xTexStart, yTexStart, yDiffTex, texture, textureWidth, textureHeight, onPress, CommonComponents.EMPTY);
     }
 
-    public LegacyImageButton(int x, int y, int w, int h, int xTexStart, int yTexStart, int yDiffTex, ResourceLocation texture, int textureWidth, int textureHeight,
+    public LegacyImageButton(int x, int y, int w, int h, int xTexStart, int yTexStart, int yDiffTex, Identifier texture, int textureWidth, int textureHeight,
                              Button.OnPress onPress, Component message) {
         super(x, y, w, h, NONE, onPress, message);
         this.resourceLocation = texture;
@@ -64,7 +64,7 @@ public class LegacyImageButton extends ImageButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int v = this.yTexStart;
         if (!this.isActive()) v += this.yDiffTex * 2;
         else if (this.isHoveredOrFocused()) v += this.yDiffTex;

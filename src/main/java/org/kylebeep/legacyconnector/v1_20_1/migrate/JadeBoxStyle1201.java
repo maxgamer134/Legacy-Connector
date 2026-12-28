@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import snownee.jade.api.ui.BoxStyle;
 
@@ -31,7 +31,7 @@ public class JadeBoxStyle1201 {
     public boolean roundCorner;
     public int progressColor;
     public float progress;
-    private ResourceLocation tag;
+    private Identifier tag;
 
     /** As Jade 11: transparent, no border width, the border colour of {@link #DEFAULT}. */
     public JadeBoxStyle1201() {
@@ -42,12 +42,12 @@ public class JadeBoxStyle1201 {
         return borderWidth;
     }
 
-    public void tag(ResourceLocation tag) {
+    public void tag(Identifier tag) {
         this.tag = tag;
     }
 
     /** Jade 11's own drawing: the background, then the border. */
-    public void render(GuiGraphics graphics, float x, float y, float w, float h) {
+    public void render(GuiGraphicsExtractor graphics, float x, float y, float w, float h) {
         int x0 = Mth.floor(x), y0 = Mth.floor(y), x1 = Mth.floor(x + w), y1 = Mth.floor(y + h);
         if (bgColor != 0) graphics.fill(x0, y0, x1, y1, bgColor);
         int b = Math.max(0, Math.round(borderWidth));

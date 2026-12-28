@@ -231,17 +231,17 @@ public final class EntityBridge {
         }
         if (modern instanceof ItemEntity item) return new EntityItem(item);
         if (modern instanceof net.minecraft.world.entity.ExperienceOrb orb) return new legacyconnector.v1_7_10.net.minecraft.entity.item.EntityXPOrb(orb);
-        if (modern instanceof net.minecraft.world.entity.npc.Villager villager) return new VillagerView(villager);
-        if (modern instanceof net.minecraft.world.entity.vehicle.AbstractMinecartContainer cart) return new MinecartContainerView(cart);
-        if (modern instanceof net.minecraft.world.entity.vehicle.AbstractMinecart cart) return new MinecartView(cart);
-        if (modern instanceof net.minecraft.world.entity.vehicle.Boat boat) return new legacyconnector.v1_7_10.net.minecraft.entity.item.EntityBoat(boat);
+        if (modern instanceof net.minecraft.world.entity.npc.villager.Villager villager) return new VillagerView(villager);
+        if (modern instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer cart) return new MinecartContainerView(cart);
+        if (modern instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart cart) return new MinecartView(cart);
+        if (modern instanceof net.minecraft.world.entity.vehicle.boat.Boat boat) return new legacyconnector.v1_7_10.net.minecraft.entity.item.EntityBoat(boat);
         if (modern instanceof net.minecraft.world.entity.decoration.ItemFrame frame) return new legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItemFrame(frame);
-        if (modern instanceof net.minecraft.world.entity.decoration.Painting painting) return new legacyconnector.v1_7_10.net.minecraft.entity.item.EntityPainting(painting);
+        if (modern instanceof net.minecraft.world.entity.decoration.painting.Painting painting) return new legacyconnector.v1_7_10.net.minecraft.entity.item.EntityPainting(painting);
         if (modern instanceof net.minecraft.world.entity.decoration.LeashFenceKnotEntity knot) return new legacyconnector.v1_7_10.net.minecraft.entity.EntityLeashKnot(knot);
         if (modern instanceof net.minecraft.world.entity.item.FallingBlockEntity falling) return new legacyconnector.v1_7_10.net.minecraft.entity.item.EntityFallingBlock(falling);
         if (modern instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal crystal) return new legacyconnector.v1_7_10.net.minecraft.entity.item.EntityEnderCrystal(crystal);
         if (modern instanceof net.minecraft.world.entity.LightningBolt bolt) return new legacyconnector.v1_7_10.net.minecraft.entity.effect.EntityLightningBolt(bolt);
-        if (modern instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow && !(modern instanceof net.minecraft.world.entity.projectile.ThrownTrident)) {
+        if (modern instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow && !(modern instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident)) {
             return new legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityArrow(arrow);
         }
         if (modern instanceof net.minecraft.world.entity.projectile.FishingHook hook) return new legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityFishHook(hook);
@@ -249,7 +249,7 @@ public final class EntityBridge {
             Entity typed = VanillaMobViews.create(living);
             return typed != null ? typed : new LivingView(living);
         }
-        if (modern instanceof net.minecraft.world.entity.boss.EnderDragonPart part && wrap(part.parentMob) instanceof legacyconnector.v1_7_10.net.minecraft.entity.boss.EntityDragon dragon) {
+        if (modern instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragonPart part && wrap(part.parentMob) instanceof legacyconnector.v1_7_10.net.minecraft.entity.boss.EntityDragon dragon) {
             var known = dragon.mcc$part(part);
             if (known != null) return known;
         }
@@ -484,37 +484,37 @@ public final class EntityBridge {
 
     /** View for modern villagers. */
     public static final class VillagerView extends legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityVillager {
-        VillagerView(net.minecraft.world.entity.npc.Villager modern) {
+        VillagerView(net.minecraft.world.entity.npc.villager.Villager modern) {
             super(modern);
         }
     }
 
     /** View for modern minecarts; the legacy cart types are numbered like the modern ones. */
     public static final class MinecartView extends legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart {
-        MinecartView(net.minecraft.world.entity.vehicle.AbstractMinecart modern) {
+        MinecartView(net.minecraft.world.entity.vehicle.minecart.AbstractMinecart modern) {
             super(modern);
         }
 
         @Override
         public int getMinecartType() {
-            return ((net.minecraft.world.entity.vehicle.AbstractMinecart) mcc$entity).getMinecartType().ordinal();
+            return ((net.minecraft.world.entity.vehicle.minecart.AbstractMinecart) mcc$entity).getMinecartType().ordinal();
         }
     }
 
     /** View for modern chest and hopper carts. */
     public static final class MinecartContainerView extends legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecartContainer {
-        MinecartContainerView(net.minecraft.world.entity.vehicle.AbstractMinecartContainer modern) {
+        MinecartContainerView(net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer modern) {
             super(modern);
         }
 
         @Override
         public int getMinecartType() {
-            return ((net.minecraft.world.entity.vehicle.AbstractMinecart) mcc$entity).getMinecartType().ordinal();
+            return ((net.minecraft.world.entity.vehicle.minecart.AbstractMinecart) mcc$entity).getMinecartType().ordinal();
         }
 
         @Override
         public int getSizeInventory() {
-            return ((net.minecraft.world.entity.vehicle.AbstractMinecartContainer) mcc$entity).getContainerSize();
+            return ((net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer) mcc$entity).getContainerSize();
         }
     }
 

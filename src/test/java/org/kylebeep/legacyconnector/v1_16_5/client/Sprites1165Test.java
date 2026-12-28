@@ -12,20 +12,20 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.Stitcher;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import org.junit.jupiter.api.Test;
 
 /** 1.16's sprite info, the contents its constructor makes, and the ticker of a sprite class that animates itself. */
 class Sprites1165Test {
-    private static final ResourceLocation NAME = ResourceLocation.parse("m:block/glow");
+    private static final Identifier NAME = Identifier.parse("m:block/glow");
 
     /** A 1.16 sprite class: its own cycleFrames, counted. */
     static final class Own extends TextureAtlasSprite {
         int cycles;
 
         Own(SpriteContents contents) {
-            super(ResourceLocation.parse("minecraft:textures/atlas/blocks.png"), contents, 64, 64, 0, 0);
+            super(Identifier.parse("minecraft:textures/atlas/blocks.png"), contents, 64, 64, 0, 0);
         }
 
         public void cycleFrames() {
@@ -39,7 +39,7 @@ class Sprites1165Test {
 
     static final class Plain extends TextureAtlasSprite {
         Plain(SpriteContents contents) {
-            super(ResourceLocation.parse("minecraft:textures/atlas/blocks.png"), contents, 64, 64, 0, 0);
+            super(Identifier.parse("minecraft:textures/atlas/blocks.png"), contents, 64, 64, 0, 0);
         }
     }
 
@@ -96,7 +96,7 @@ class Sprites1165Test {
     void theItemFramesOfASpriteAreThoseOfItsContents() {
         SpriteContents contents = Sprites1165.contents(new SpriteInfo1165(NAME, 16, 16, null), 0, new NativeImage(16, 16, false));
         TextureAtlasSprite sprite = new Plain(contents);
-        net.minecraft.client.renderer.block.model.ItemModelGenerator generator = new net.minecraft.client.renderer.block.model.ItemModelGenerator();
+        net.minecraft.client.resources.model.cuboid.ItemModelGenerator generator = new net.minecraft.client.resources.model.cuboid.ItemModelGenerator();
         assertEquals(generator.processFrames(0, "layer0", contents).size(), Sprites1165.processFrames(generator, 0, "layer0", sprite).size());
     }
 }

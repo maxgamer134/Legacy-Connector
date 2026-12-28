@@ -6,7 +6,7 @@ import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.FontSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forward stage A1, 1.16's {@code Minecraft.selectMainFont(forceUnicode)}: the font manager renamed the default font to the uniform (unicode) one
@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  * font up as {@code minecraft:uniform} while it is on, the same rename, without touching the option.
  */
 public final class MainFont1165 {
-    private static final Map<Font, Function<ResourceLocation, FontSet>> ORIGINAL = new IdentityHashMap<>();
+    private static final Map<Font, Function<Identifier, FontSet>> ORIGINAL = new IdentityHashMap<>();
 
     private MainFont1165() {
     }
@@ -27,11 +27,11 @@ public final class MainFont1165 {
 
     static synchronized void select(Font font, boolean forceUnicode) {
         if (font == null) return;
-        Function<ResourceLocation, FontSet> original = ORIGINAL.computeIfAbsent(font, f -> f.fonts);
+        Function<Identifier, FontSet> original = ORIGINAL.computeIfAbsent(font, f -> f.fonts);
         font.fonts = forceUnicode ? renamed(original) : original;
     }
 
-    static Function<ResourceLocation, FontSet> renamed(Function<ResourceLocation, FontSet> original) {
+    static Function<Identifier, FontSet> renamed(Function<Identifier, FontSet> original) {
         return id -> original.apply(Minecraft.DEFAULT_FONT.equals(id) ? Minecraft.UNIFORM_FONT : id);
     }
 }

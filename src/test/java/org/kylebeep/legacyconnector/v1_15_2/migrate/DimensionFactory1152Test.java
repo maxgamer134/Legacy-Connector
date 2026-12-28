@@ -10,7 +10,7 @@ import java.lang.reflect.Modifier;
 import java.util.function.BiFunction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_15_2.world.LegacyModDimension1152;
@@ -26,7 +26,7 @@ class DimensionFactory1152Test {
 
     @Test
     void aModDimensionIsMadeByItsFactoryUntilAModReplacesIt() {
-        var type = LegacyDimensionType1152.of(ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("lctest", "factory")));
+        var type = LegacyDimensionType1152.of(ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("lctest", "factory")));
         assertNull(type.make(null), "no level and no mod dimension: nothing to make");
         LegacyDimension1152[] made = new LegacyDimension1152[1];
         int[] asked = new int[2];

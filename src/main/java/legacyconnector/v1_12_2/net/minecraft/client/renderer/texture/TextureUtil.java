@@ -91,7 +91,7 @@ public class TextureUtil extends legacyconnector.v1_7_10.net.minecraft.client.re
         if (atlas != null && glTextureId == atlas.getId()) return; // every legacy TextureMap reports the block atlas: never reallocate it
         // 1.12 deleted the name and bound it again, which a compatibility context allows; the core profile makes that bind an error (the
         // upload then went to whatever texture was bound). Respecifying the levels of the live texture gives the same result.
-        com.mojang.blaze3d.platform.GlStateManager._bindTexture(glTextureId); // through the state cache: a raw bind left the modern renderer skipping its own next bind
+        com.mojang.blaze3d.opengl.GlStateManager._bindTexture(glTextureId); // through the state cache: a raw bind left the modern renderer skipping its own next bind
         if (mipmapLevels >= 0) {
             org.lwjgl.opengl.GL11C.glTexParameteri(3553, 33085, mipmapLevels);
             org.lwjgl.opengl.GL11C.glTexParameteri(3553, 33082, 0);

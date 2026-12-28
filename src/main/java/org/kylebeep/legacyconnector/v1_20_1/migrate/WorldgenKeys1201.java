@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -16,14 +16,14 @@ public final class WorldgenKeys1201 {
     private WorldgenKeys1201() {}
 
     public static ResourceKey<ConfiguredFeature<?, ?>> configuredFeature(String name) {
-        return ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(name));
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(name));
     }
 
     public static ResourceKey<PlacedFeature> placedFeature(String name) {
-        return ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse(name));
+        return ResourceKey.create(Registries.PLACED_FEATURE, Identifier.parse(name));
     }
 
     public static ResourceKey<StructureTemplatePool> templatePool(String name) {
-        return ResourceKey.create(Registries.TEMPLATE_POOL, ResourceLocation.parse(name));
+        return ResourceKey.create(Registries.TEMPLATE_POOL, Identifier.parse(name));
     }
 }

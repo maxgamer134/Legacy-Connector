@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import org.joml.Vector2ic;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /** Asks the screen's put-back {@code renderTooltipInternal} where 1.21.1 draws the tooltip's box and images, only when a translated mixin hooks it. */
-@Mixin(GuiGraphics.class)
+@Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsTooltipLegacy1192Mixin {
     @Unique
     private static byte legacyconnector$path;
@@ -32,9 +32,9 @@ public abstract class GuiGraphicsTooltipLegacy1192Mixin {
         return b == 2 ? h : null;
     }
 
-    @WrapOperation(method = "renderTooltipInternal", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawManaged(Ljava/lang/Runnable;)V"),
+    @WrapOperation(method = "renderTooltipInternal", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;drawManaged(Ljava/lang/Runnable;)V"),
             require = 0)
-    private void legacyconnector$box(GuiGraphics self, Runnable draw, Operation<Void> original, @Local(argsOnly = true) List<ClientTooltipComponent> components,
+    private void legacyconnector$box(GuiGraphicsExtractor self, Runnable draw, Operation<Void> original, @Local(argsOnly = true) List<ClientTooltipComponent> components,
             @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true, ordinal = 1) int mouseY, @Local Vector2ic at,
             @Local RenderTooltipEvent.Color c) {
         Tooltip1192.Host screen = legacyconnector$screen();
@@ -46,7 +46,7 @@ public abstract class GuiGraphicsTooltipLegacy1192Mixin {
     @WrapOperation(method = "renderTooltipInternal", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent;renderImage(Lnet/minecraft/client/gui/Font;IILnet/minecraft/client/gui/GuiGraphics;)V"),
             require = 0)
-    private void legacyconnector$image(ClientTooltipComponent component, Font font, int x, int y, GuiGraphics g, Operation<Void> original,
+    private void legacyconnector$image(ClientTooltipComponent component, Font font, int x, int y, GuiGraphicsExtractor g, Operation<Void> original,
             @Local(argsOnly = true) List<ClientTooltipComponent> components, @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true, ordinal = 1) int mouseY) {
         Tooltip1192.Host screen = legacyconnector$screen();
         if (screen == null) original.call(component, font, x, y, g);

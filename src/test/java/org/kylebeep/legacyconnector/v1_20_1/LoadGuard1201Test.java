@@ -123,7 +123,7 @@ class LoadGuard1201Test {
     @Test
     void gameBusFailuresAreContainedInDataSetupAndRethrownElsewhere() {
         Consumer<Event> throwing = event -> { throw new IllegalStateException("handler broke"); };
-        var loot = new net.neoforged.neoforge.event.LootTableLoadEvent(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("m", "chests/x"), null);
+        var loot = new net.neoforged.neoforge.event.LootTableLoadEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath("m", "chests/x"), null);
 
         LoadGuard1201.gameListener("gamemod", throwing, true, () -> true).accept(loot);
         org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
@@ -265,7 +265,7 @@ class LoadGuard1201Test {
         assertTrue(org.kylebeep.legacyconnector.core.problems.LegacyProblems.count("additivemod", org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.RUNTIME_ERROR) >= 1);
 
         assertTrue(LoadGuard1201.additiveModEvent(net.neoforged.neoforge.event.AddPackFindersEvent.class));
-        assertTrue(LoadGuard1201.additiveModEvent(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block.class), "subclasses count");
+        assertTrue(LoadGuard1201.additiveModEvent(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources.class), "subclasses count");
         assertTrue(LoadGuard1201.additiveModEvent(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class));
         assertTrue(LoadGuard1201.additiveModEvent(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional.class));
         assertTrue(LoadGuard1201.additiveModEvent(net.neoforged.neoforge.client.event.ModelEvent.BakingCompleted.class));
@@ -293,10 +293,10 @@ class LoadGuard1201Test {
     @Test
     void aFailingOverlayPreHandlerSkipsTheOverlayAsForgeDid() {
         Consumer<Event> throwing = event -> { throw new java.util.NoSuchElementException("No value present"); };
-        var pre = new net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre(null, null, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("m", "hud"), null);
+        var pre = new net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre(null, null, net.minecraft.resources.Identifier.fromNamespaceAndPath("m", "hud"), null);
         LoadGuard1201.gameListener("hudmod", throwing, true, () -> true).accept(pre);
         assertTrue(pre.isCanceled(), "the overlay is not drawn this frame");
-        var post = new net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Post(null, null, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("m", "hud"), null);
+        var post = new net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Post(null, null, net.minecraft.resources.Identifier.fromNamespaceAndPath("m", "hud"), null);
         LoadGuard1201.gameListener("hudmod", throwing, true, () -> true).accept(post);
     }
 

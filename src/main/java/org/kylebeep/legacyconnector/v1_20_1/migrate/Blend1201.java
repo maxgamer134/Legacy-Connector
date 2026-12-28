@@ -6,7 +6,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.shaders.BlendMode;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.Reader;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.GsonHelper;
 
@@ -123,8 +123,8 @@ public final class Blend1201 {
     }
 
     /** The 1.20.1 blend state of the core shader {@code name} as its definition lists it under {@link #KEY}, or null. */
-    public static Mode read(ResourceProvider provider, ResourceLocation name) {
-        ResourceLocation definition = ResourceLocation.fromNamespaceAndPath(name.getNamespace(), "shaders/core/" + name.getPath() + ".json");
+    public static Mode read(ResourceProvider provider, Identifier name) {
+        Identifier definition = Identifier.fromNamespaceAndPath(name.getNamespace(), "shaders/core/" + name.getPath() + ".json");
         try (Reader reader = provider.openAsReader(definition)) {
             JsonElement root = JsonParser.parseReader(reader);
             if (!root.isJsonObject()) return null;

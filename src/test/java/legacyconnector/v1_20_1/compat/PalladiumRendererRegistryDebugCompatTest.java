@@ -3,14 +3,14 @@ package legacyconnector.v1_20_1.compat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 class PalladiumRendererRegistryDebugCompatTest {
     @Test
     void formatsResolvedEntityTypeRegistryKeyWithoutGlobalBootstrap() {
         assertEquals("minecraft:pig",
-                PalladiumRendererRegistryDebugCompat.formatEntityTypeKey(ResourceLocation.parse("minecraft:pig")));
+                PalladiumRendererRegistryDebugCompat.formatEntityTypeKey(Identifier.parse("minecraft:pig")));
     }
 
     @Test

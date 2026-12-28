@@ -49,14 +49,14 @@ class SpawnCapsB173Test {
     }
 
     @Test void originalAncestryTakesPrecedenceOverNativeHostAndGroupsCanOverlap() {
-        assertTrue(SpawnCapsB173.countsType(SpawnGroup.MONSTER,legacyconnector.vb1_7_3.net.minecraft.entity.mob.MonsterEntity.class,net.minecraft.world.entity.animal.Cow.class));
-        assertFalse(SpawnCapsB173.countsType(SpawnGroup.CREATURE,legacyconnector.vb1_7_3.net.minecraft.entity.mob.MonsterEntity.class,net.minecraft.world.entity.animal.Cow.class));
-        assertTrue(SpawnCapsB173.countsType(SpawnGroup.CREATURE,legacyconnector.vb1_7_3.net.minecraft.entity.passive.AnimalEntity.class,net.minecraft.world.entity.monster.Zombie.class));
+        assertTrue(SpawnCapsB173.countsType(SpawnGroup.MONSTER,legacyconnector.vb1_7_3.net.minecraft.entity.mob.MonsterEntity.class,net.minecraft.world.entity.animal.cow.Cow.class));
+        assertFalse(SpawnCapsB173.countsType(SpawnGroup.CREATURE,legacyconnector.vb1_7_3.net.minecraft.entity.mob.MonsterEntity.class,net.minecraft.world.entity.animal.cow.Cow.class));
+        assertTrue(SpawnCapsB173.countsType(SpawnGroup.CREATURE,legacyconnector.vb1_7_3.net.minecraft.entity.passive.AnimalEntity.class,net.minecraft.world.entity.monster.zombie.Zombie.class));
         assertTrue(SpawnCapsB173.countsType(SpawnGroup.WATER_CREATURE,legacyconnector.vb1_7_3.net.minecraft.entity.WaterCreatureEntity.class,Object.class));
         assertFalse(SpawnCapsB173.countsType(SpawnGroup.WATER_CREATURE,legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity.class,Object.class));
-        assertTrue(SpawnCapsB173.countsType(SpawnGroup.MONSTER,null,net.minecraft.world.entity.monster.Zombie.class));
-        assertTrue(SpawnCapsB173.countsType(SpawnGroup.CREATURE,null,net.minecraft.world.entity.animal.Cow.class));
-        assertTrue(SpawnCapsB173.countsType(SpawnGroup.WATER_CREATURE,null,net.minecraft.world.entity.animal.Squid.class));
+        assertTrue(SpawnCapsB173.countsType(SpawnGroup.MONSTER,null,net.minecraft.world.entity.monster.zombie.Zombie.class));
+        assertTrue(SpawnCapsB173.countsType(SpawnGroup.CREATURE,null,net.minecraft.world.entity.animal.cow.Cow.class));
+        assertTrue(SpawnCapsB173.countsType(SpawnGroup.WATER_CREATURE,null,net.minecraft.world.entity.animal.squid.Squid.class));
         assertTrue(SpawnCapsB173.countsType(SpawnGroup.CREATURE,OriginalEnemyAnimal.class,Object.class));
         assertTrue(SpawnCapsB173.countsType(SpawnGroup.MONSTER,OriginalEnemyAnimal.class,Object.class));
     }

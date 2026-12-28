@@ -61,7 +61,7 @@ public final class Round2Compat {
     }
 
     /** {@code Screen.renderDirtBackground(GuiGraphics)}: the dirt over the whole screen. */
-    public static void renderDirtBackground(net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.GuiGraphics graphics) {
+    public static void renderDirtBackground(net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         MenuBackgrounds1201.drawDirt(graphics, screen.width, screen.height, 0, 0.25F);
     }
 

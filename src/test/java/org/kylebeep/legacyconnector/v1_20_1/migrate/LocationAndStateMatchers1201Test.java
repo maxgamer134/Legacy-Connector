@@ -11,13 +11,13 @@ import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
-import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -71,8 +71,8 @@ class LocationAndStateMatchers1201Test {
         size.addProperty("min", 2);
         JsonObject json = new JsonObject();
         json.add("size", size);
-        net.minecraft.advancements.critereon.SlimePredicate read =
-                assertInstanceOf(net.minecraft.advancements.critereon.SlimePredicate.class, slime.deserialize(json));
+        net.minecraft.advancements.criterion.SlimePredicate read =
+                assertInstanceOf(net.minecraft.advancements.criterion.SlimePredicate.class, slime.deserialize(json));
         assertEquals(MinMaxBounds.Ints.atLeast(2), read.size());
     }
 
@@ -86,7 +86,7 @@ class LocationAndStateMatchers1201Test {
 
     @Test
     void locationConstructorFieldsReadBack() {
-        ResourceKey<Biome> plains = ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("plains"));
+        ResourceKey<Biome> plains = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace("plains"));
         LocationPredicate p = PredicateGaps1201.newLocation(MinMaxBounds.Doubles.atLeast(10), MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY,
                 plains, null, Level.NETHER, Boolean.TRUE, PredicateGaps1201.lightAny(), PredicateGaps1201.blockAny(), PredicateGaps1201.fluidAny());
         assertEquals(MinMaxBounds.Doubles.atLeast(10), PredicateGaps1201.locationX(p));

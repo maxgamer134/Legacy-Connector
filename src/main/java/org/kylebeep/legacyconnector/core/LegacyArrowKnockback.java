@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.core;
 
 import java.util.concurrent.atomic.AtomicBoolean;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 

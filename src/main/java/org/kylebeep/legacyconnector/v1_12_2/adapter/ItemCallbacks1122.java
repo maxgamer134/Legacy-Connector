@@ -288,7 +288,7 @@ public final class ItemCallbacks1122 {
         }
     }
 
-    private static volatile java.util.Map<net.minecraft.resources.ResourceLocation, legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment> legacyEnchantments;
+    private static volatile java.util.Map<net.minecraft.resources.Identifier, legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment> legacyEnchantments;
 
     /** The 1.12 enchantment behind a modern one (vanilla ids, mods' ids as {@code Enchantments1122} registers them), or null. */
     public static legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment legacyEnchantment(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> holder) {
@@ -296,7 +296,7 @@ public final class ItemCallbacks1122 {
         if (key == null) return null;
         var map = legacyEnchantments;
         if (map == null || !map.containsKey(key.location()) && map.size() < legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.REGISTRY.getKeys().size()) {
-            java.util.Map<net.minecraft.resources.ResourceLocation, legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment> built = new java.util.HashMap<>();
+            java.util.Map<net.minecraft.resources.Identifier, legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment> built = new java.util.HashMap<>();
             for (var name : legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.REGISTRY.getKeys()) {
                 var id = org.kylebeep.legacyconnector.v1_12_2.bridge.Enchantments1122.modernId(name);
                 var e = legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.REGISTRY.getObject(name);

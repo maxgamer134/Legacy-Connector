@@ -39,8 +39,8 @@ class SmithingAsIn1192Test {
         var transform = new SmithingTransformRecipe(Ingredient.EMPTY, Ingredient.of(Items.DIAMOND_SWORD), Ingredient.of(Items.NETHERITE_INGOT),
                 new ItemStack(Items.NETHERITE_SWORD));
         var trim = new SmithingTrimRecipe(Ingredient.EMPTY, Ingredient.of(Items.DIAMOND_CHESTPLATE), Ingredient.of(Items.REDSTONE));
-        var up = net.minecraft.resources.ResourceLocation.withDefaultNamespace("netherite_sword_smithing");
-        var tr = net.minecraft.resources.ResourceLocation.withDefaultNamespace("coast_armor_trim_smithing_template_smithing_trim");
+        var up = net.minecraft.resources.Identifier.withDefaultNamespace("netherite_sword_smithing");
+        var tr = net.minecraft.resources.Identifier.withDefaultNamespace("coast_armor_trim_smithing_template_smithing_trim");
         java.util.Map<Object, Object> all = new java.util.LinkedHashMap<>();
         all.put(up, transform);
         all.put(tr, trim);

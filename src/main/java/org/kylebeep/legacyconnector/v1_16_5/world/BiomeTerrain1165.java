@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165;
 
@@ -23,13 +23,13 @@ public final class BiomeTerrain1165 {
     private static final Map<Biome, Object> BUILT_SURFACE = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<String, Object> SURFACE_BY_ID = new ConcurrentHashMap<>();
     /** 1.16 {@code StructureFeatures} constants a biome built in code was given (their 1.21.1 structure ids), until the biome has its id. */
-    private static final Map<Object, java.util.List<ResourceLocation>> PENDING_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<Object, java.util.List<ResourceLocation>> SETTINGS_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<Biome, java.util.List<ResourceLocation>> BUILT_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object, java.util.List<Identifier>> PENDING_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object, java.util.List<Identifier>> SETTINGS_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Biome, java.util.List<Identifier>> BUILT_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static final Map<Biome.BiomeBuilder, Object> PENDING_CATEGORY = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Biome, Object> BUILT_CATEGORY = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<ResourceLocation, Object> CATEGORY_BY_ID = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, Object> CATEGORY_BY_ID = new java.util.concurrent.ConcurrentHashMap<>();
 
     private BiomeTerrain1165() {}
 
@@ -51,7 +51,7 @@ public final class BiomeTerrain1165 {
     }
 
     /** The {@code BiomeCategory1182} the biome registered under {@code id} was built with in code, or null. */
-    public static Object categoryOf(ResourceLocation id) {
+    public static Object categoryOf(Identifier id) {
         return CATEGORY_BY_ID.get(id);
     }
 
@@ -62,7 +62,7 @@ public final class BiomeTerrain1165 {
         if (terrain != null) BUILT.put(biome, terrain.clone());
         Object surface = SETTINGS_SURFACE.get(biome.getGenerationSettings());
         if (surface != null) BUILT_SURFACE.put(biome, surface);
-        java.util.List<ResourceLocation> starts = SETTINGS_STARTS.get(biome.getGenerationSettings());
+        java.util.List<Identifier> starts = SETTINGS_STARTS.get(biome.getGenerationSettings());
         if (starts != null) BUILT_STARTS.put(biome, starts);
         Object category = PENDING_CATEGORY.get(builder);
         if (category != null) BUILT_CATEGORY.put(biome, category);
@@ -80,7 +80,7 @@ public final class BiomeTerrain1165 {
     public static void surfaceBuilder(Object generationBuilder, Object surface) {
         PENDING_SURFACE.put(generationBuilder, surface);
         // a biome being loaded (Forge's BiomeLoadingEvent let a mod change its surface builder): the biome's surface from now on
-        ResourceLocation loading = org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182.biomeOf(generationBuilder);
+        Identifier loading = org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182.biomeOf(generationBuilder);
         if (loading != null && surface != null) {
             SURFACE_BY_ID.put(loading.toString(), surface);
             SurfaceExtensions1165.surfaceRecorded();
@@ -91,7 +91,7 @@ public final class BiomeTerrain1165 {
     public static void settingsBuilt(Object generationBuilder, Object settings) {
         Object surface = PENDING_SURFACE.get(generationBuilder);
         if (surface != null) SETTINGS_SURFACE.put(settings, surface);
-        java.util.List<ResourceLocation> starts = PENDING_STARTS.get(generationBuilder);
+        java.util.List<Identifier> starts = PENDING_STARTS.get(generationBuilder);
         if (starts != null) SETTINGS_STARTS.put(settings, starts);
     }
 
@@ -106,17 +106,17 @@ public final class BiomeTerrain1165 {
     }
 
     /** A vanilla structure written to settings not yet tied to a biome id: it joins the structure's biome tag with the biome built from them. */
-    public static void settingsStart(Object settings, ResourceLocation structure) {
+    public static void settingsStart(Object settings, Identifier structure) {
         SETTINGS_STARTS.computeIfAbsent(settings, k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(structure);
     }
 
     /** A vanilla structure (1.16 {@code StructureFeatures}) added to a biome built in code: it joins the structure's biome tag once the biome has an id. */
-    public static void structureStart(Object generationBuilder, ResourceLocation structure) {
+    public static void structureStart(Object generationBuilder, Identifier structure) {
         PENDING_STARTS.computeIfAbsent(generationBuilder, k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(structure);
     }
 
     /** The vanilla structures added to a generation builder of a biome built in code, waiting for the biome's id; for tests. */
-    static java.util.List<ResourceLocation> pendingStarts(Object generationBuilder) {
+    static java.util.List<Identifier> pendingStarts(Object generationBuilder) {
         return PENDING_STARTS.getOrDefault(generationBuilder, java.util.List.of());
     }
 
@@ -160,7 +160,7 @@ public final class BiomeTerrain1165 {
         Object surface = resolve(PENDING_SURFACE.get(generationBuilder));
         if (surface instanceof ConfiguredSurfaceBuilder1165 configured) return configured;
         // a biome being loaded (Forge's BiomeLoadingEvent): the builder starts with the biome's own surface, as Forge 36's did
-        ResourceLocation loading = org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182.biomeOf(generationBuilder);
+        Identifier loading = org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182.biomeOf(generationBuilder);
         return loading != null ? surfaceOfId(loading.toString()) : null;
     }
 
@@ -230,7 +230,7 @@ public final class BiomeTerrain1165 {
     }
 
     /** A biome object registered under {@code id} (any registration path of the layer): its recorded terrain, if any, gets the id. */
-    public static void named(ResourceLocation id, Object value) {
+    public static void named(Identifier id, Object value) {
         if (!(value instanceof Biome biome)) return;
         Object category = BUILT_CATEGORY.get(biome);
         if (category != null) CATEGORY_BY_ID.put(id, category);
@@ -241,8 +241,8 @@ public final class BiomeTerrain1165 {
             SURFACE_BY_ID.put(id.toString(), surface);
             SurfaceExtensions1165.surfaceRecorded();
         }
-        java.util.List<ResourceLocation> starts = BUILT_STARTS.get(biome);
-        if (starts != null) for (ResourceLocation s : starts) StructureFeatures1165.addBiome(s, id);
+        java.util.List<Identifier> starts = BUILT_STARTS.get(biome);
+        if (starts != null) for (Identifier s : starts) StructureFeatures1165.addBiome(s, id);
     }
 
     /**

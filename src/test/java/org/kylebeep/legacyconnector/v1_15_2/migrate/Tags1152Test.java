@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.function.Function;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -24,7 +24,7 @@ import org.kylebeep.legacyconnector.v1_18_2.migrate.TagBuilder1182;
 
 /** 1.15's tag entries (values, a mod's own kind) resolved by the 1.21.1 tag loader's question, and the registry's id map. */
 class Tags1152Test {
-    private static final ResourceLocation LOGS = ResourceLocation.parse("test:logs");
+    private static final Identifier LOGS = Identifier.parse("test:logs");
 
     @BeforeAll
     static void boot() {
@@ -36,12 +36,12 @@ class Tags1152Test {
     private static TagEntry.Lookup<Holder<Block>> lookup(boolean known) {
         return new TagEntry.Lookup<>() {
             @Override
-            public Holder<Block> element(ResourceLocation id) {
+            public Holder<Block> element(Identifier id) {
                 return BuiltInRegistries.BLOCK.getHolder(id).orElse(null);
             }
 
             @Override
-            public Collection<Holder<Block>> tag(ResourceLocation id) {
+            public Collection<Holder<Block>> tag(Identifier id) {
                 return known && id.equals(LOGS) ? List.of(Blocks.OAK_LOG.builtInRegistryHolder()) : null;
             }
         };
@@ -73,7 +73,7 @@ class Tags1152Test {
     @Test
     void aModsOwnEntryGetsPlainValuesAndGivesHolders() {
         Own own = new Own();
-        List<ResourceLocation> needed = new ArrayList<>();
+        List<Identifier> needed = new ArrayList<>();
         own.visitOptionalDependencies(needed::add);
         assertEquals(List.of(LOGS), needed);
 
@@ -102,12 +102,12 @@ class Tags1152Test {
 
     @Test
     void theRegistrysIdMapIsAView() {
-        BiMap<ResourceLocation, Block> map = RegistryViews1152.view(BuiltInRegistries.BLOCK);
+        BiMap<Identifier, Block> map = RegistryViews1152.view(BuiltInRegistries.BLOCK);
         assertEquals(BuiltInRegistries.BLOCK.size(), map.size());
-        assertEquals(Blocks.STONE, map.get(ResourceLocation.parse("stone")));
-        assertNull(map.get(ResourceLocation.parse("test:nothing")), "not the registry's default");
+        assertEquals(Blocks.STONE, map.get(Identifier.parse("stone")));
+        assertNull(map.get(Identifier.parse("test:nothing")), "not the registry's default");
         assertTrue(map.values().contains(Blocks.STONE));
-        assertEquals(ResourceLocation.parse("stone"), map.inverse().get(Blocks.STONE));
+        assertEquals(Identifier.parse("stone"), map.inverse().get(Blocks.STONE));
     }
 
     @Test
@@ -126,7 +126,7 @@ class Tags1152Test {
         Own own = new Own();
         own.tag = Tags1152.build(new TagBuilder1182(), LOGS);
         builder.add(own, "test");
-        Tag1171 tag = Tags1152.build(builder, ResourceLocation.parse("test:stones"));
+        Tag1171 tag = Tags1152.build(builder, Identifier.parse("test:stones"));
         assertEquals(List.of(Blocks.STONE), tag.getValues());
         assertTrue(tag.contains(Blocks.STONE));
         assertFalse(tag.contains(Blocks.DIRT));

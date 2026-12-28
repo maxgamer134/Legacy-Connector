@@ -148,7 +148,7 @@ public class EntitySpider extends EntityMob {
         if (world.rand.nextInt(100) != 0) return;
         var skeleton = new EntitySkeleton(world);
         skeleton.setLocationAndAngles(mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this), mcc$get$rotationYaw(this), 0.0F);
-        mcc$setUp(skeleton, net.minecraft.world.entity.MobSpawnType.JOCKEY);
+        mcc$setUp(skeleton, net.minecraft.world.entity.EntitySpawnReason.JOCKEY);
         mcc$addRider(skeleton);
     }
 

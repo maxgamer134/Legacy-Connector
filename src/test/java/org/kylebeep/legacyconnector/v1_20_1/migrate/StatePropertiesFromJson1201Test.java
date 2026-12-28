@@ -8,7 +8,7 @@ import com.google.gson.JsonParser;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +36,7 @@ class StatePropertiesFromJson1201Test {
     @Test
     void aGivenStateStillChecks() {
         var p = Round4Compat.statePropertiesFromJson(JsonParser.parseString("{\"moisture\":\"7\"}"));
-        assertTrue(p.matches(Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7)));
+        assertTrue(p.matches(Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7)));
         assertFalse(p.matches(Blocks.FARMLAND.defaultBlockState()));
     }
 }

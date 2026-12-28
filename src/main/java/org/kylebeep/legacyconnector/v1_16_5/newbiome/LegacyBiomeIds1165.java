@@ -7,7 +7,7 @@ import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import org.kylebeep.legacyconnector.v1_16_5.world.DataBiomes1165;
 
@@ -19,8 +19,8 @@ import org.kylebeep.legacyconnector.v1_16_5.world.DataBiomes1165;
  */
 public final class LegacyBiomeIds1165 {
     private static final int FIRST_OTHER = 174;
-    private static final Object2IntOpenHashMap<ResourceLocation> IDS = new Object2IntOpenHashMap<>();
-    private static final Int2ObjectOpenHashMap<ResourceLocation> KEYS = new Int2ObjectOpenHashMap<>();
+    private static final Object2IntOpenHashMap<Identifier> IDS = new Object2IntOpenHashMap<>();
+    private static final Int2ObjectOpenHashMap<Identifier> KEYS = new Int2ObjectOpenHashMap<>();
     private static int next = FIRST_OTHER;
     private static boolean seeded;
 
@@ -41,13 +41,13 @@ public final class LegacyBiomeIds1165 {
     public static synchronized void seed(Registry<Biome> registry) {
         if (seeded || registry == null) return;
         seeded = true;
-        List<ResourceLocation> others = new ArrayList<>();
-        for (ResourceLocation id : registry.keySet()) if (!IDS.containsKey(id)) others.add(id);
+        List<Identifier> others = new ArrayList<>();
+        for (Identifier id : registry.keySet()) if (!IDS.containsKey(id)) others.add(id);
         others.sort(null);
-        for (ResourceLocation id : others) assign(id);
+        for (Identifier id : others) assign(id);
     }
 
-    private static int assign(ResourceLocation id) {
+    private static int assign(Identifier id) {
         int n = next++;
         IDS.put(id, n);
         KEYS.put(n, id);
@@ -55,7 +55,7 @@ public final class LegacyBiomeIds1165 {
     }
 
     /** The 1.16 number of a biome id. */
-    public static synchronized int id(ResourceLocation id) {
+    public static synchronized int id(Identifier id) {
         if (id == null) return -1;
         if (!seeded) seed(currentRegistry());
         int n = IDS.getInt(id);
@@ -65,7 +65,7 @@ public final class LegacyBiomeIds1165 {
     /** The biome of a 1.16 number, or null. */
     public static synchronized ResourceKey<Biome> key(int id) {
         if (!seeded) seed(currentRegistry());
-        ResourceLocation location = KEYS.get(id);
+        Identifier location = KEYS.get(id);
         return location == null ? null : ResourceKey.create(Registries.BIOME, location);
     }
 
@@ -97,7 +97,7 @@ public final class LegacyBiomeIds1165 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static int registryGetId(net.minecraft.core.IdMap map, Object value) {
         if (!(map instanceof Registry<?> registry) || !registry.key().equals(Registries.BIOME) || !(value instanceof Biome)) return map.getId(value);
-        ResourceLocation key = ((Registry) registry).getKey(value);
+        Identifier key = ((Registry) registry).getKey(value);
         if (key == null) key = beforeWorld(value);
         return key == null ? -1 : id(key);
     }
@@ -111,8 +111,8 @@ public final class LegacyBiomeIds1165 {
     }
 
     /** The id of a biome object got before a world: a mod's, registered in code then, or one of the game's own; else null. */
-    private static ResourceLocation beforeWorld(Object value) {
-        ResourceLocation key = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.keyBeforeWorld(Registries.BIOME, value);
+    private static Identifier beforeWorld(Object value) {
+        Identifier key = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.keyBeforeWorld(Registries.BIOME, value);
         return key != null ? key : org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.bootstrapName(Registries.BIOME, value);
     }
 
@@ -127,14 +127,14 @@ public final class LegacyBiomeIds1165 {
     public static int forgeGetID(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry registry, Object value) {
         if (!biomes(registry)) return registry.getID(value);
         if (value == null) return -1;
-        ResourceLocation key = registry.getKey(value);
+        Identifier key = registry.getKey(value);
         if (key == null) key = beforeWorld(value);
         return key == null ? -1 : id(key);
     }
 
     /** {@code ForgeRegistry.getID(id)}: on the biome registry the 1.16 number. */
     @SuppressWarnings("rawtypes")
-    public static int forgeGetID(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry registry, ResourceLocation key) {
+    public static int forgeGetID(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry registry, Identifier key) {
         if (!biomes(registry)) return registry.getID(key);
         return id(key);
     }
@@ -149,7 +149,7 @@ public final class LegacyBiomeIds1165 {
 
     /** {@code ForgeRegistry.getKey(number)}: on the biome registry the id of a 1.16 number. */
     @SuppressWarnings("rawtypes")
-    public static ResourceLocation forgeGetKey(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry registry, int id) {
+    public static Identifier forgeGetKey(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry registry, int id) {
         if (!biomes(registry)) return registry.getKey(id);
         ResourceKey<Biome> key = key(id);
         return key == null ? null : key.location();

@@ -12,7 +12,7 @@ import legacyconnector.v1_7_10.codechicken.nei.PositionedStack;
 import legacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -51,7 +51,7 @@ class NeiRecipeIdsTest {
         var stick = new ItemStack(Items.STICK);
         var coal = new ItemStack(Items.COAL);
         var torch = new ItemStack(Items.TORCH);
-        ResourceLocation base = id(List.of(stick, coal));
+        Identifier base = id(List.of(stick, coal));
         assertNotNull(base);
         assertEquals(base, id(List.of(coal, stick.copy())));
         assertNotEquals(base, id(List.of(stick, torch)));
@@ -77,7 +77,7 @@ class NeiRecipeIdsTest {
         assertNotEquals(base, new NeiRecipeIds(ExampleHandler.class).next(List.of(), List.of(), slots));
     }
 
-    private static ResourceLocation id(List<ItemStack> alternatives) {
+    private static Identifier id(List<ItemStack> alternatives) {
         return new NeiRecipeIds(ExampleHandler.class).next(
                 List.of(new NeiBridge.Slot(10, 20, alternatives)), List.of(), List.of());
     }

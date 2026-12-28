@@ -10,7 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -129,7 +129,7 @@ public final class LegacyFluidTag {
     }
 
     private static Fluid fluid(String name) {
-        ResourceLocation id = name.isEmpty() ? null : ResourceLocation.tryParse(name);
+        Identifier id = name.isEmpty() ? null : Identifier.tryParse(name);
         return id == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.getOptional(id).orElse(Fluids.EMPTY);
     }
 }

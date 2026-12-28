@@ -15,7 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -38,7 +38,7 @@ class EnchantmentWireId1201Test {
         var vanilla = VanillaRegistries.createLookup().lookupOrThrow(Registries.ENCHANTMENT);
         var enchantments = new MappedRegistry<>(Registries.ENCHANTMENT, com.mojang.serialization.Lifecycle.stable());
         for (String p : List.of("protection", "fortune", "sweeping_edge")) {
-            ResourceKey<Enchantment> k = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace(p));
+            ResourceKey<Enchantment> k = ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(p));
             enchantments.register(k, vanilla.getOrThrow(k).value(), RegistrationInfo.BUILT_IN);
         }
         enchantments.freeze();
@@ -56,7 +56,7 @@ class EnchantmentWireId1201Test {
     }
 
     private static LegacyEnchantment named(String path) {
-        return ForgeRegistries.ENCHANTMENTS.getValue(ResourceLocation.withDefaultNamespace(path));
+        return ForgeRegistries.ENCHANTMENTS.getValue(Identifier.withDefaultNamespace(path));
     }
 
     private static FriendlyByteBuf buffer() {
@@ -73,7 +73,7 @@ class EnchantmentWireId1201Test {
             ForgeApi1201.writeRegistryId(buf, ForgeRegistries.ENCHANTMENTS, e);
             ForgeApi1201.writeRegistryId(buf, ForgeRegistries.ENCHANTMENTS, e);
             org.kylebeep.legacyconnector.v1_18_2.migrate.Misc1182.writeRegistryId(buf, e);
-            ForgeApi1201.writeRegistryIdUnsafeKey(buf, ForgeRegistries.ENCHANTMENTS, ResourceLocation.withDefaultNamespace(path));
+            ForgeApi1201.writeRegistryIdUnsafeKey(buf, ForgeRegistries.ENCHANTMENTS, Identifier.withDefaultNamespace(path));
             assertEquals(e, ForgeApi1201.readRegistryIdUnsafe(buf, ForgeRegistries.ENCHANTMENTS), path);
             assertEquals(e, ForgeApi1201.readRegistryId(buf, ForgeRegistries.ENCHANTMENTS), path);
             assertEquals(e, ForgeApi1201.readRegistryIdAny(buf), path);
@@ -89,9 +89,9 @@ class EnchantmentWireId1201Test {
         ForgeRegistry<LegacyEnchantment> registry = (ForgeRegistry<LegacyEnchantment>) ForgeRegistries.ENCHANTMENTS;
         LegacyEnchantment fortune = named("fortune");
         assertEquals(1, registry.getID(fortune));
-        assertEquals(1, registry.getID(ResourceLocation.withDefaultNamespace("fortune")));
+        assertEquals(1, registry.getID(Identifier.withDefaultNamespace("fortune")));
         assertEquals(fortune, registry.getValue(1));
-        assertEquals(ResourceLocation.withDefaultNamespace("fortune"), registry.getKey(1));
+        assertEquals(Identifier.withDefaultNamespace("fortune"), registry.getKey(1));
         assertTrue(registry.getValue(99) == null);
     }
 }

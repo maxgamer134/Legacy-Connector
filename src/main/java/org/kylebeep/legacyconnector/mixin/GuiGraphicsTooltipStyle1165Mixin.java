@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * elements it was wrapped from, and when a {@code Pre} listener set another width the tooltip is measured and drawn wrapped again with it. Each
  * handler is one flag test while no 1.16 mod touched a tooltip.
  */
-@Mixin(GuiGraphics.class)
+@Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsTooltipStyle1165Mixin {
     @ModifyExpressionValue(method = "*", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/neoforged/neoforge/client/ClientHooks;gatherTooltipComponents(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;Ljava/util/Optional;IIILnet/minecraft/client/gui/Font;)Ljava/util/List;"))
@@ -43,8 +43,8 @@ public abstract class GuiGraphicsTooltipStyle1165Mixin {
     }
 
     @WrapOperation(method = "renderTooltipInternal", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/neoforged/neoforge/client/ClientHooks;onRenderTooltipPre(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/gui/GuiGraphics;IIIILjava/util/List;Lnet/minecraft/client/gui/Font;Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)Lnet/neoforged/neoforge/client/event/RenderTooltipEvent$Pre;"))
-    private RenderTooltipEvent.Pre legacyconnector$pre(ItemStack stack, GuiGraphics graphics, int x, int y, int screenWidth, int screenHeight,
+            target = "Lnet/neoforged/neoforge/client/ClientHooks;onRenderTooltipPre(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIILjava/util/List;Lnet/minecraft/client/gui/Font;Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)Lnet/neoforged/neoforge/client/event/RenderTooltipEvent$Pre;"))
+    private RenderTooltipEvent.Pre legacyconnector$pre(ItemStack stack, GuiGraphicsExtractor graphics, int x, int y, int screenWidth, int screenHeight,
             List<ClientTooltipComponent> components, Font font, ClientTooltipPositioner positioner, Operation<RenderTooltipEvent.Pre> original) {
         RenderTooltipEvent.Pre pre = original.call(stack, graphics, x, y, screenWidth, screenHeight, components, font, positioner);
         TooltipStyle1165.afterPre(pre, components, x);

@@ -26,8 +26,8 @@ public class EntityMooshroom extends EntityCow implements legacyconnector.v1_12_
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.MushroomCow mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.MushroomCow m ? m : null;
+    protected net.minecraft.world.entity.animal.cow.MushroomCow mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.cow.MushroomCow m ? m : null;
     }
 
     @Override

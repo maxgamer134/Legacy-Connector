@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,7 +38,7 @@ public final class Cures1201 {
     public static ItemStack stackOf(EffectCure cure) {
         if (cure == EffectCures.MILK) return new ItemStack(Items.MILK_BUCKET);
         if (cure == EffectCures.HONEY) return new ItemStack(Items.HONEY_BOTTLE);
-        ResourceLocation id = cure != null && cure.name().startsWith(ITEM) ? ResourceLocation.tryParse(cure.name().substring(ITEM.length())) : null;
+        Identifier id = cure != null && cure.name().startsWith(ITEM) ? Identifier.tryParse(cure.name().substring(ITEM.length())) : null;
         return id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(id));
     }
 
@@ -68,7 +68,7 @@ public final class Cures1201 {
         for (EffectCure c : instance.getCures()) {
             if (c == EffectCures.MILK) out.add(new ItemStack(Items.MILK_BUCKET));
             else if (c.name().startsWith(ITEM)) {
-                ResourceLocation id = ResourceLocation.tryParse(c.name().substring(ITEM.length()));
+                Identifier id = Identifier.tryParse(c.name().substring(ITEM.length()));
                 Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
                 if (item != Items.AIR) out.add(new ItemStack(item));
             }

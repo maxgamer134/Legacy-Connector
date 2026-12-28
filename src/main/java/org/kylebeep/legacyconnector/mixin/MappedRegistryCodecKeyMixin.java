@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.core.MappedRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MappedRegistry.class)
 public abstract class MappedRegistryCodecKeyMixin {
     @Inject(method = "getKey", at = @At("RETURN"), cancellable = true, require = 0)
-    private void legacyconnector$keyOfLegacyCodec(Object value, CallbackInfoReturnable<ResourceLocation> ci) {
+    private void legacyconnector$keyOfLegacyCodec(Object value, CallbackInfoReturnable<Identifier> ci) {
         if (ci.getReturnValue() != null) return;
         Object mapCodec = org.kylebeep.legacyconnector.v1_20_1.migrate.EntityCompat.mapCodecFor(value);
         if (mapCodec != null) ci.setReturnValue(((MappedRegistry<Object>) (Object) this).getKey(mapCodec));

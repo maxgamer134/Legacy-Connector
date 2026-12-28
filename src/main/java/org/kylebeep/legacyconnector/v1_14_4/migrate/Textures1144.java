@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures;
 
@@ -55,11 +55,11 @@ public final class Textures1144 {
 
     // ------------------------------------------------------------------ new TextureAtlasSprite(name, width, height): a sprite of a mod's own, alone on its sheet
 
-    public static ResourceLocation blocks() {
+    public static Identifier blocks() {
         return TextureAtlas.LOCATION_BLOCKS;
     }
 
-    public static SpriteContents contents(ResourceLocation name, int width, int height) {
+    public static SpriteContents contents(Identifier name, int width, int height) {
         return new SpriteContents(name, new FrameSize(width, height), new NativeImage(width, height, true), ResourceMetadata.EMPTY);
     }
 

@@ -3,9 +3,9 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.function.Function;
-import net.minecraft.Util;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 
 /**
  * Render types for legacy geometry drawn after {@code glDisable(GL_DEPTH_TEST)}: the entity types the emulation normally uses always
@@ -26,7 +26,7 @@ public final class LegacyRenderTypes extends RenderType {
     };
 
     /** The texture as the old game drew it: smoothed when its .mcmeta says {@code "blur"}, which a render type of today overrules at every draw. */
-    private static TextureStateShard textured(ResourceLocation texture) {
+    private static TextureStateShard textured(Identifier texture) {
         return new TextureStateShard(texture, false, false) {
             @Override
             public void setupRenderState() {
@@ -41,7 +41,7 @@ public final class LegacyRenderTypes extends RenderType {
         super(name, format, mode, size, crumbling, sort, setup, clear);
     }
 
-    private static final Function<ResourceLocation, RenderType> CUTOUT_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
+    private static final Function<Identifier, RenderType> CUTOUT_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
             "legacyconnector_cutout_no_depth", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
@@ -58,7 +58,7 @@ public final class LegacyRenderTypes extends RenderType {
      * block outline and RenderWorldLastEvent): the entity shader's directional light and lightmap darkened Thaumcraft's aspect icons
      * over an aura node to about 0.72 of their colour. The eyes shader is plain texture times vertex colour.
      */
-    private static final Function<ResourceLocation, RenderType> TRANSLUCENT_UNLIT_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
+    private static final Function<Identifier, RenderType> TRANSLUCENT_UNLIT_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
             "legacyconnector_translucent_unlit_no_depth", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_EYES_SHADER)
@@ -69,11 +69,11 @@ public final class LegacyRenderTypes extends RenderType {
                     .setWriteMaskState(COLOR_WRITE)
                     .createCompositeState(false)), "WATER_MASK"));
 
-    public static RenderType translucentUnlitNoDepth(ResourceLocation texture) {
+    public static RenderType translucentUnlitNoDepth(Identifier texture) {
         return TRANSLUCENT_UNLIT_NO_DEPTH.apply(texture);
     }
 
-    private static final Function<ResourceLocation, RenderType> TRANSLUCENT_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
+    private static final Function<Identifier, RenderType> TRANSLUCENT_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
             "legacyconnector_translucent_no_depth", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
@@ -127,7 +127,7 @@ public final class LegacyRenderTypes extends RenderType {
      * glBlendFunc(GL_SRC_ALPHA, GL_ONE) with a texture: additive light weighted by alpha (Thaumcraft's aura nodes, beams and
      * glows). The eyes type adds ONE, ONE and ignores alpha, so faint layers stacked into solid white.
      */
-    private static final Function<ResourceLocation, RenderType> ADDITIVE_ALPHA = Util.memoize(texture -> create(
+    private static final Function<Identifier, RenderType> ADDITIVE_ALPHA = Util.memoize(texture -> create(
             "legacyconnector_additive_alpha", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_EYES_SHADER)
@@ -158,7 +158,7 @@ public final class LegacyRenderTypes extends RenderType {
         com.mojang.blaze3d.systems.RenderSystem.setShaderFogColor(0.0F, 0.0F, 0.0F, fog[3]);
     }, () -> com.mojang.blaze3d.systems.RenderSystem.setShaderFogColor(SAVED_FOG[0], SAVED_FOG[1], SAVED_FOG[2], SAVED_FOG[3]));
 
-    private static final Function<ResourceLocation, RenderType> ADDITIVE_CUTOUT = Util.memoize(texture -> create(
+    private static final Function<Identifier, RenderType> ADDITIVE_CUTOUT = Util.memoize(texture -> create(
             "legacyconnector_additive_cutout", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
@@ -171,7 +171,7 @@ public final class LegacyRenderTypes extends RenderType {
                     .setLayeringState(BLACK_FOG)
                     .createCompositeState(false)));
 
-    public static RenderType additiveCutout(ResourceLocation texture) {
+    public static RenderType additiveCutout(Identifier texture) {
         return ADDITIVE_CUTOUT.apply(texture);
     }
 
@@ -180,7 +180,7 @@ public final class LegacyRenderTypes extends RenderType {
      * did, and what a mod draws with blending on and depth writes shows it: a closed tube whose near side comes first let the sky through, because
      * the far side then failed the depth test. Sorted, the far side was drawn first and filled the see-through texels.
      */
-    private static final java.util.function.BiFunction<ResourceLocation, Boolean, RenderType> TRANSLUCENT = Util.memoize((texture, cull) -> create(
+    private static final java.util.function.BiFunction<Identifier, Boolean, RenderType> TRANSLUCENT = Util.memoize((texture, cull) -> create(
             cull ? "legacyconnector_translucent_cull" : "legacyconnector_translucent", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
             CompositeState.builder()
                     .setShaderState(cull ? RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER : RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
@@ -192,7 +192,7 @@ public final class LegacyRenderTypes extends RenderType {
                     .createCompositeState(true)));
 
     /** Blended textured geometry of legacy code, in its own order; {@code cull} as the game's entityTranslucentCull. */
-    public static RenderType translucent(ResourceLocation texture, boolean cull) {
+    public static RenderType translucent(Identifier texture, boolean cull) {
         return TRANSLUCENT.apply(texture, cull);
     }
 
@@ -213,7 +213,7 @@ public final class LegacyRenderTypes extends RenderType {
      * See-through armour: blended, and in front of the body it lies on like the game's own armour type. Not sorted by distance: the old game drew the
      * faces in the model's order, and they write depth.
      */
-    private static final Function<ResourceLocation, RenderType> ARMOR_TRANSLUCENT = Util.memoize(texture -> create(
+    private static final Function<Identifier, RenderType> ARMOR_TRANSLUCENT = Util.memoize(texture -> create(
             "legacyconnector_armor_translucent", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
@@ -225,11 +225,11 @@ public final class LegacyRenderTypes extends RenderType {
                     .setLayeringState(VIEW_OFFSET_Z_LAYERING)
                     .createCompositeState(true)));
 
-    public static RenderType armorTranslucent(ResourceLocation texture) {
+    public static RenderType armorTranslucent(Identifier texture) {
         return ARMOR_TRANSLUCENT.apply(texture);
     }
 
-    private static final Function<ResourceLocation, RenderType> ADDITIVE_ALPHA_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
+    private static final Function<Identifier, RenderType> ADDITIVE_ALPHA_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
             "legacyconnector_additive_alpha_no_depth", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_EYES_SHADER)
@@ -244,7 +244,7 @@ public final class LegacyRenderTypes extends RenderType {
      * Additive (GL_SRC_ALPHA, GL_ONE) textured geometry in screens: the eyes shader applies the world's fog, which at GUI
      * depths faded it to black (Thaumcraft's glowing aspect icons in the Thaumonomicon).
      */
-    private static final Function<ResourceLocation, RenderType> GUI_ADDITIVE = Util.memoize(texture -> create(
+    private static final Function<Identifier, RenderType> GUI_ADDITIVE = Util.memoize(texture -> create(
             "legacyconnector_gui_additive", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
             CompositeState.builder()
                     .setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader))
@@ -255,7 +255,7 @@ public final class LegacyRenderTypes extends RenderType {
                     .createCompositeState(false)));
 
     /** Legacy GL_GREATER 0.1 depth mask, alpha-tested after texture and vertex/global color modulation. */
-    private static final Function<ResourceLocation, RenderType> GUI_DEPTH_MASK = Util.memoize(texture -> create(
+    private static final Function<Identifier, RenderType> GUI_DEPTH_MASK = Util.memoize(texture -> create(
             "legacyconnector_gui_depth_mask", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false,
             CompositeState.builder()
                     .setShaderState(new ShaderStateShard(LegacyDepthMaskShader::get))
@@ -263,12 +263,12 @@ public final class LegacyRenderTypes extends RenderType {
                     .setCullState(NO_CULL)
                     .createCompositeState(false)));
 
-    static RenderType guiDepthMask(ResourceLocation texture) {
+    static RenderType guiDepthMask(Identifier texture) {
         return GUI_DEPTH_MASK.apply(texture);
     }
 
     /** Unlit textured geometry in screens with GL lighting off (alpha blended): no entity shading, no world fog. */
-    private static final Function<ResourceLocation, RenderType> GUI_UNLIT = Util.memoize(texture -> create(
+    private static final Function<Identifier, RenderType> GUI_UNLIT = Util.memoize(texture -> create(
             "legacyconnector_gui_unlit", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
             CompositeState.builder()
                     .setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader))
@@ -278,7 +278,7 @@ public final class LegacyRenderTypes extends RenderType {
                     .createCompositeState(false)));
 
     /** {@link #guiUnlit} with GL_BLEND off: texels drawn opaque (the shader still drops those below 0.1 alpha, the legacy alpha test's default). */
-    private static final Function<ResourceLocation, RenderType> GUI_UNLIT_SOLID = Util.memoize(texture -> create(
+    private static final Function<Identifier, RenderType> GUI_UNLIT_SOLID = Util.memoize(texture -> create(
             "legacyconnector_gui_unlit_solid", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
             CompositeState.builder()
                     .setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader))
@@ -287,15 +287,15 @@ public final class LegacyRenderTypes extends RenderType {
                     .setCullState(NO_CULL)
                     .createCompositeState(false)));
 
-    public static RenderType guiUnlitSolid(ResourceLocation texture) {
+    public static RenderType guiUnlitSolid(Identifier texture) {
         return GUI_UNLIT_SOLID.apply(texture);
     }
 
     /** Unlit screen quads keep their original blend mode with legacy depth disabled. */
-    private static final Function<ResourceLocation, RenderType> GUI_UNLIT_NO_DEPTH_BLEND = Util.memoize(texture -> guiUnlitNoDepthType(texture, true));
-    private static final Function<ResourceLocation, RenderType> GUI_UNLIT_NO_DEPTH_SOLID = Util.memoize(texture -> guiUnlitNoDepthType(texture, false));
+    private static final Function<Identifier, RenderType> GUI_UNLIT_NO_DEPTH_BLEND = Util.memoize(texture -> guiUnlitNoDepthType(texture, true));
+    private static final Function<Identifier, RenderType> GUI_UNLIT_NO_DEPTH_SOLID = Util.memoize(texture -> guiUnlitNoDepthType(texture, false));
 
-    private static RenderType guiUnlitNoDepthType(ResourceLocation texture, boolean blend) {
+    private static RenderType guiUnlitNoDepthType(Identifier texture, boolean blend) {
         // POSITION_TEX_COLOR discards alpha below 0.1, the same cutoff as the former entity cutout shader.
         return batchingClass(create("legacyconnector_gui_unlit_no_depth", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS,
                 1536, false, false, CompositeState.builder()
@@ -308,7 +308,7 @@ public final class LegacyRenderTypes extends RenderType {
                         .createCompositeState(false)), "WATER_MASK");
     }
 
-    public static RenderType guiUnlitNoDepth(ResourceLocation texture, boolean blend) {
+    public static RenderType guiUnlitNoDepth(Identifier texture, boolean blend) {
         return (blend ? GUI_UNLIT_NO_DEPTH_BLEND : GUI_UNLIT_NO_DEPTH_SOLID).apply(texture);
     }
 
@@ -355,7 +355,7 @@ public final class LegacyRenderTypes extends RenderType {
     // (gbuffers_beaconbeam in every phase; the eyes shader becomes the lit gbuffers_block while block entities draw).
 
     /** Legacy sky geometry: unlit, no depth writes (1.7.10's renderSky ran with glDepthMask(false)). */
-    private static final java.util.function.BiFunction<ResourceLocation, Boolean, RenderType> SKY_TEXTURED = Util.memoize((texture, blend) -> create(
+    private static final java.util.function.BiFunction<Identifier, Boolean, RenderType> SKY_TEXTURED = Util.memoize((texture, blend) -> create(
             "legacyconnector_sky_textured", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
             CompositeState.builder()
                     .setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader))
@@ -375,7 +375,7 @@ public final class LegacyRenderTypes extends RenderType {
                     .createCompositeState(false));
 
     /** Legacy particles as vanilla's particle sheets draw: the particle shader, lightmap, depth writes, both sides. */
-    private static final java.util.function.BiFunction<ResourceLocation, Boolean, RenderType> PARTICLE = Util.memoize((texture, blend) -> create(
+    private static final java.util.function.BiFunction<Identifier, Boolean, RenderType> PARTICLE = Util.memoize((texture, blend) -> create(
             "legacyconnector_particle", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 1536, false, blend,
             CompositeState.builder()
                     .setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getParticleShader))
@@ -385,7 +385,7 @@ public final class LegacyRenderTypes extends RenderType {
                     .setLightmapState(LIGHTMAP)
                     .createCompositeState(false)));
 
-    private record GlowKey(ResourceLocation texture, boolean alphaWeighted, boolean depthTest) {}
+    private record GlowKey(Identifier texture, boolean alphaWeighted, boolean depthTest) {}
 
     /** Additive light (GL_SRC_ALPHA or GL_ONE, GL_ONE) through the beacon beam shader: no depth writes, both sides. */
     private static final Function<GlowKey, RenderType> GLOW = Util.memoize(k -> {
@@ -402,7 +402,7 @@ public final class LegacyRenderTypes extends RenderType {
         return k.depthTest() ? type : batchingClass(type, "WATER_MASK");
     });
 
-    public static RenderType skyTextured(ResourceLocation texture, boolean blend) {
+    public static RenderType skyTextured(Identifier texture, boolean blend) {
         return SKY_TEXTURED.apply(texture, blend);
     }
 
@@ -482,7 +482,7 @@ public final class LegacyRenderTypes extends RenderType {
      * Textured sky geometry blended with GL_ONE (moons, star boxes, glows): the sky's unfogged position_tex_color shader, no depth writes.
      * The world's additive types fog it: at 100 blocks, past the fog of a short render distance, a night moon added nothing.
      */
-    private static final java.util.function.BiFunction<ResourceLocation, Boolean, RenderType> SKY_TEXTURED_ADDITIVE = Util.memoize((texture, alpha) -> create(
+    private static final java.util.function.BiFunction<Identifier, Boolean, RenderType> SKY_TEXTURED_ADDITIVE = Util.memoize((texture, alpha) -> create(
             "legacyconnector_sky_textured_additive", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
             CompositeState.builder()
                     .setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader))
@@ -492,7 +492,7 @@ public final class LegacyRenderTypes extends RenderType {
                     .setWriteMaskState(COLOR_WRITE)
                     .createCompositeState(false)));
 
-    public static RenderType skyTexturedAdditive(ResourceLocation texture, boolean alpha) {
+    public static RenderType skyTexturedAdditive(Identifier texture, boolean alpha) {
         return SKY_TEXTURED_ADDITIVE.apply(texture, alpha);
     }
 
@@ -514,16 +514,16 @@ public final class LegacyRenderTypes extends RenderType {
         return k.depthTest() ? type : batchingClass(type, "WATER_MASK");
     });
 
-    static RenderType itemGlow(ResourceLocation texture, boolean alphaWeighted, boolean depthTest) {
+    static RenderType itemGlow(Identifier texture, boolean alphaWeighted, boolean depthTest) {
         return ITEM_GLOW.apply(new GlowKey(texture, alphaWeighted, depthTest));
     }
 
-    public static RenderType particle(ResourceLocation texture, boolean blend) {
+    public static RenderType particle(Identifier texture, boolean blend) {
         return PARTICLE.apply(texture, blend);
     }
 
     /** Additive textured light under a shader pack; {@code alphaWeighted}: GL_SRC_ALPHA, GL_ONE rather than GL_ONE, GL_ONE. */
-    public static RenderType glow(ResourceLocation texture, boolean alphaWeighted, boolean depthTest) {
+    public static RenderType glow(Identifier texture, boolean alphaWeighted, boolean depthTest) {
         return GLOW.apply(new GlowKey(texture, alphaWeighted, depthTest));
     }
 
@@ -556,23 +556,23 @@ public final class LegacyRenderTypes extends RenderType {
                         depthTest ? "LINES" : "WATER_MASK"));
     }
 
-    public static RenderType guiUnlit(ResourceLocation texture) {
+    public static RenderType guiUnlit(Identifier texture) {
         return GUI_UNLIT.apply(texture);
     }
 
-    public static RenderType guiAdditive(ResourceLocation texture) {
+    public static RenderType guiAdditive(Identifier texture) {
         return GUI_ADDITIVE.apply(texture);
     }
 
-    public static RenderType additiveAlpha(ResourceLocation texture, boolean depthTest) {
+    public static RenderType additiveAlpha(Identifier texture, boolean depthTest) {
         return depthTest ? ADDITIVE_ALPHA.apply(texture) : ADDITIVE_ALPHA_NO_DEPTH.apply(texture);
     }
 
-    public static RenderType cutoutNoDepth(ResourceLocation texture) {
+    public static RenderType cutoutNoDepth(Identifier texture) {
         return CUTOUT_NO_DEPTH.apply(texture);
     }
 
-    public static RenderType translucentNoDepth(ResourceLocation texture) {
+    public static RenderType translucentNoDepth(Identifier texture) {
         return TRANSLUCENT_NO_DEPTH.apply(texture);
     }
 

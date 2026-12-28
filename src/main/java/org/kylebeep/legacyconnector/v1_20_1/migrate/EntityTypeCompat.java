@@ -11,7 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 
 /**
  * Adapters for the Forge 1.20.1 EntityType spawn/create overloads that carried
@@ -28,7 +28,7 @@ public final class EntityTypeCompat {
             CompoundTag tag,
             Consumer consumer,
             BlockPos pos,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnType,
             boolean alignPosition,
             boolean invertY
     ) {
@@ -43,7 +43,7 @@ public final class EntityTypeCompat {
             CompoundTag tag,
             Consumer consumer,
             BlockPos pos,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnType,
             boolean alignPosition,
             boolean invertY
     ) {

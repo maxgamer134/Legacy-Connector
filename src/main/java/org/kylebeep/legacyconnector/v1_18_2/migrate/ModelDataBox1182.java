@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_18_2.migrate;
 
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelProperty;
 
 /**
  * A mod's own model data class ({@link LegacyModelData1182}) where 1.21.1 takes a {@code ModelData}: {@link #box} puts it inside one (under

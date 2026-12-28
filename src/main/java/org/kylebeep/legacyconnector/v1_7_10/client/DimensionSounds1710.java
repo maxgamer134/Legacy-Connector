@@ -5,7 +5,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
@@ -138,7 +138,7 @@ public final class DimensionSounds1710 {
     }
 
     private record Scaled(SoundInstance base, float divisor) implements SoundInstance {
-        @Override public ResourceLocation getLocation() { return base.getLocation(); }
+        @Override public Identifier getLocation() { return base.getLocation(); }
         @Override public WeighedSoundEvents resolve(SoundManager manager) { return base.resolve(manager); }
         @Override public net.minecraft.client.resources.sounds.Sound getSound() { return base.getSound(); }
         @Override public SoundSource getSource() { return base.getSource(); }

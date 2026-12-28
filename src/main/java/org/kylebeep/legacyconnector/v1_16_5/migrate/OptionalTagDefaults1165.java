@@ -9,7 +9,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagLoader;
 
@@ -23,13 +23,13 @@ public final class OptionalTagDefaults1165 {
 
     static final String SOURCE = "legacyconnector optional tag defaults";
 
-    private record Defaults(ResourceKey<? extends Registry<?>> registry, Map<ResourceLocation, Set<?>> tags) {}
+    private record Defaults(ResourceKey<? extends Registry<?>> registry, Map<Identifier, Set<?>> tags) {}
 
     /** NeoForge's tag directory of a registry -> its optional tags' defaults. */
     private static final Map<String, Defaults> BY_DIRECTORY = new ConcurrentHashMap<>();
 
     /** Records the defaults of an optional tag ({@code Set<Supplier<T>>}); an empty or absent set records nothing. */
-    public static void add(ResourceKey<? extends Registry<?>> registry, ResourceLocation tag, Set<?> defaults) {
+    public static void add(ResourceKey<? extends Registry<?>> registry, Identifier tag, Set<?> defaults) {
         if (registry == null || tag == null || defaults == null || defaults.isEmpty()) return;
         Defaults d = BY_DIRECTORY.computeIfAbsent(Registries.tagsDirPath(registry), k -> new Defaults(registry, new ConcurrentHashMap<>()));
         d.tags().merge(tag, Set.copyOf(defaults), (a, b) -> {
@@ -40,16 +40,16 @@ public final class OptionalTagDefaults1165 {
     }
 
     /** Adds the defaults of every optional tag of {@code directory}'s registry that {@code tags} (the loaded tag files) does not hold. */
-    public static void addMissing(String directory, Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags,
+    public static void addMissing(String directory, Map<Identifier, List<TagLoader.EntryWithSource>> tags,
             Supplier<List<TagLoader.EntryWithSource>> newList) {
         Defaults d = directory == null ? null : BY_DIRECTORY.get(directory);
         if (d == null) return;
         Registry<?> registry = BuiltInRegistries.REGISTRY.get(d.registry().location());
-        for (Map.Entry<ResourceLocation, Set<?>> e : d.tags().entrySet()) {
+        for (Map.Entry<Identifier, Set<?>> e : d.tags().entrySet()) {
             if (tags.containsKey(e.getKey())) continue;
             List<TagLoader.EntryWithSource> list = newList.get();
             for (Object o : e.getValue()) {
-                ResourceLocation id = idOf(registry, o);
+                Identifier id = idOf(registry, o);
                 if (id != null) list.add(new TagLoader.EntryWithSource(TagEntry.element(id), SOURCE));
             }
             tags.put(e.getKey(), list);
@@ -58,7 +58,7 @@ public final class OptionalTagDefaults1165 {
 
     /** The id of a default: a supplier of a registry value (Forge 36's form), or the value itself. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static ResourceLocation idOf(Registry registry, Object value) {
+    static Identifier idOf(Registry registry, Object value) {
         try {
             Object v = value instanceof Supplier<?> s ? s.get() : value;
             if (v == null || registry == null) return null;

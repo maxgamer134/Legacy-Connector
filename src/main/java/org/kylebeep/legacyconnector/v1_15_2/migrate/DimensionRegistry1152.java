@@ -9,7 +9,7 @@ import java.util.Set;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Minecraft 1.15's {@code Registry.DIMENSION_TYPE}: the registry of the dimensions' identities ({@link LegacyDimensionType1152}, a level key here). The
@@ -19,7 +19,7 @@ public final class DimensionRegistry1152 extends MappedRegistry<LegacyDimensionT
     private static DimensionRegistry1152 instance;
 
     private DimensionRegistry1152() {
-        super(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "dimension_type_1152")), Lifecycle.stable());
+        super(ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacyconnector", "dimension_type_1152")), Lifecycle.stable());
     }
 
     /** The {@code Registry.DIMENSION_TYPE} read of a 1.15 jar (mc-fields.tsv). */
@@ -35,7 +35,7 @@ public final class DimensionRegistry1152 extends MappedRegistry<LegacyDimensionT
     }
 
     @Override
-    public ResourceLocation getKey(LegacyDimensionType1152 type) {
+    public Identifier getKey(LegacyDimensionType1152 type) {
         return LegacyDimensionType1152.getName(type);
     }
 
@@ -51,18 +51,18 @@ public final class DimensionRegistry1152 extends MappedRegistry<LegacyDimensionT
     }
 
     @Override
-    public LegacyDimensionType1152 get(ResourceLocation name) {
+    public LegacyDimensionType1152 get(Identifier name) {
         return LegacyDimensionType1152.getByName(name);
     }
 
     @Override
-    public boolean containsKey(ResourceLocation name) {
+    public boolean containsKey(Identifier name) {
         return get(name) != null;
     }
 
     @Override
-    public Set<ResourceLocation> keySet() {
-        Set<ResourceLocation> out = new LinkedHashSet<>();
+    public Set<Identifier> keySet() {
+        Set<Identifier> out = new LinkedHashSet<>();
         for (LegacyDimensionType1152 t : all()) out.add(t.getRegistryName());
         return out;
     }

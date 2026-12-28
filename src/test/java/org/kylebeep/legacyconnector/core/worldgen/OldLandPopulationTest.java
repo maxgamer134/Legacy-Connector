@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
@@ -72,7 +72,7 @@ class OldLandPopulationTest {
         // what ChunkStorage.upgradeChunkTag does
         root = DataFixTypes.CHUNK.update(DataFixers.getDataFixer(), root, -1, 1493);
         ChunkStorage.injectDatafixingContext(root, Level.OVERWORLD, Optional.of(net.minecraft.resources.ResourceKey.create(
-                net.minecraft.core.registries.Registries.CHUNK_GENERATOR, ResourceLocation.withDefaultNamespace("noise"))));
+                net.minecraft.core.registries.Registries.CHUNK_GENERATOR, Identifier.withDefaultNamespace("noise"))));
         root = DataFixTypes.CHUNK.updateToCurrentVersion(DataFixers.getDataFixer(), root, 1493);
         assertEquals("minecraft:empty", root.getString("Status"), "it is generated again");
         return BelowZeroRetrogen.read(root.getCompound("below_zero_retrogen"));
@@ -86,11 +86,11 @@ class OldLandPopulationTest {
     }
 
     private static LegacyGeneratorFeature feature() throws ReflectiveOperationException {
-        ResourceLocation id = ResourceLocation.parse("a:legacy_worldgen/old_land_test");
+        Identifier id = Identifier.parse("a:legacy_worldgen/old_land_test");
         var byId = LegacyGenerators.class.getDeclaredField("BY_ID");
         byId.setAccessible(true);
         @SuppressWarnings("unchecked")
-        var map = (java.util.Map<ResourceLocation, LegacyGenerators.Generator>) byId.get(null);
+        var map = (java.util.Map<Identifier, LegacyGenerators.Generator>) byId.get(null);
         map.put(id, new LegacyGenerators.Generator(GENERATOR, "a", (level, x, z) -> RUNS.incrementAndGet()));
         return new LegacyGeneratorFeature();
     }
@@ -98,7 +98,7 @@ class OldLandPopulationTest {
     private static int runs(WorldGenRegion region) throws ReflectiveOperationException {
         RUNS.set(0);
         feature().place(new FeaturePlaceContext<>(Optional.empty(), region, null, null, BlockPos.ZERO,
-                new LegacyGeneratorFeature.Config(ResourceLocation.parse("a:legacy_worldgen/old_land_test"))));
+                new LegacyGeneratorFeature.Config(Identifier.parse("a:legacy_worldgen/old_land_test"))));
         return RUNS.get();
     }
 

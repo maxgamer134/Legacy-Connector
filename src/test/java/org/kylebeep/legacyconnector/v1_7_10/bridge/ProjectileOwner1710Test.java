@@ -36,7 +36,7 @@ class ProjectileOwner1710Test {
     }
 
     /** The mixin that gives entities their view slot is not applied in a unit test. */
-    private static class Shooter extends net.minecraft.world.entity.monster.Zombie implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
+    private static class Shooter extends net.minecraft.world.entity.monster.zombie.Zombie implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
         private Object view;
 
         Shooter() {
@@ -56,12 +56,12 @@ class ProjectileOwner1710Test {
 
     @Test
     void anArrowsViewIsTheArrow() throws Exception {
-        net.minecraft.world.entity.projectile.Arrow arrow = bare(net.minecraft.world.entity.projectile.Arrow.class);
-        net.minecraft.world.entity.monster.Zombie shooter = bare(Shooter.class);
+        net.minecraft.world.entity.projectile.arrow.Arrow arrow = bare(net.minecraft.world.entity.projectile.arrow.Arrow.class);
+        net.minecraft.world.entity.monster.zombie.Zombie shooter = bare(Shooter.class);
         shooter.setId(1);
         Zombie legacyShooter = bare(Zombie.class);
         EntityBridge.bind(legacyShooter, shooter);
-        arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY;
+        arrow.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.CREATIVE_ONLY;
         arrow.setOwner(shooter);
         EntityArrow view = new EntityArrow(arrow);
         assertSame(legacyShooter, ReflectionHelper.getPrivateValue(EntityArrow.class, view, "shootingEntity"), "what a mod's arrow handler reads at EntityJoinWorldEvent");
@@ -79,6 +79,6 @@ class ProjectileOwner1710Test {
         assertNull(EntityArrow.mcc$get$shootingEntity(view));
         EntityArrow.mcc$set$shootingEntity(view, legacyShooter);
         assertSame(shooter, arrow.getOwner());
-        assertEquals(net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY, arrow.pickup, "writing the field changes the shooter only");
+        assertEquals(net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.CREATIVE_ONLY, arrow.pickup, "writing the field changes the shooter only");
     }
 }

@@ -13,7 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType;
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import org.junit.jupiter.api.BeforeAll;
@@ -31,7 +31,7 @@ class VanillaVariants1122Test {
         net.minecraft.server.Bootstrap.bootStrap();
     }
 
-    private static final ResourceLocation LEVER = ResourceLocation.withDefaultNamespace("lever");
+    private static final Identifier LEVER = Identifier.withDefaultNamespace("lever");
 
     @Test
     void theLeversOldOrientationsAreFound() {
@@ -56,10 +56,10 @@ class VanillaVariants1122Test {
 
     @Test
     void aModsLeverDrawnAsTheGamesHasAModelForEveryState() throws Exception {
-        var translate = Assets1122.class.getDeclaredMethod("resolveState", com.google.gson.JsonObject.class, ResourceLocation.class, IBlockState.class,
+        var translate = Assets1122.class.getDeclaredMethod("resolveState", com.google.gson.JsonObject.class, Identifier.class, IBlockState.class,
                 legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation.class, String.class, java.util.Map.class);
         translate.setAccessible(true);
-        var id = ResourceLocation.fromNamespaceAndPath("somemod", "resetting_lever");
+        var id = Identifier.fromNamespaceAndPath("somemod", "resetting_lever");
         var mapper = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.StateMapperBase() {
             @Override
             public legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation getModelResourceLocation(IBlockState state) {
@@ -86,8 +86,8 @@ class VanillaVariants1122Test {
     void whatTheTableDoesNotKnowIsLeftToTheOtherWays() {
         assertNull(Assets1122.flattened(LEVER, "facing=sideways,powered=true"));
         assertNull(Assets1122.flattened(LEVER, "normal"));
-        assertNull(Assets1122.flattened(ResourceLocation.withDefaultNamespace("leaves"), "variant=oak"), "not all of the state's properties");
-        assertNull(Assets1122.flattened(ResourceLocation.fromNamespaceAndPath("somemod", "lever"), "facing=up_z,powered=true"));
+        assertNull(Assets1122.flattened(Identifier.withDefaultNamespace("leaves"), "variant=oak"), "not all of the state's properties");
+        assertNull(Assets1122.flattened(Identifier.fromNamespaceAndPath("somemod", "lever"), "facing=up_z,powered=true"));
     }
 
     private static class Portal extends Block {
@@ -116,9 +116,9 @@ class VanillaVariants1122Test {
             var statsType = Class.forName(Assets1122.class.getName() + "$Stats");
             var constructor = statsType.getDeclaredConstructor();
             constructor.setAccessible(true);
-            var translate = Assets1122.class.getDeclaredMethod("translate", Block.class, ResourceLocation.class, Map.class, statsType);
+            var translate = Assets1122.class.getDeclaredMethod("translate", Block.class, Identifier.class, Map.class, statsType);
             translate.setAccessible(true);
-            translate.invoke(null, block, ResourceLocation.fromNamespaceAndPath("testmod", "mapper_snapshot"), new java.util.HashMap<>(), constructor.newInstance());
+            translate.invoke(null, block, Identifier.fromNamespaceAndPath("testmod", "mapper_snapshot"), new java.util.HashMap<>(), constructor.newInstance());
             assertEquals(1, calls.get(), "the fallback and model generation must use the same answer");
         } finally {
             ModelLoader.setCustomStateMapper(block, null);

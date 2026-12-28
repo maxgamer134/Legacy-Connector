@@ -4,7 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "slimeknights.mantle.registration.MantleAttributes", remap = false)
 public abstract class MantleBlockDropsAttributeGuardMixin {
     private static final ResourceKey<Attribute> LEGACYCONNECTOR$EXPERIENCE_MULTIPLIER = ResourceKey.create(
-            Registries.ATTRIBUTE, ResourceLocation.fromNamespaceAndPath("mantle", "experience_multiplier"));
+            Registries.ATTRIBUTE, Identifier.fromNamespaceAndPath("mantle", "experience_multiplier"));
 
     @Inject(method = "blockDrops", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
     private static void legacyconnector$skipUnregisteredExperienceMultiplier(BlockDropsEvent event, CallbackInfo ci) {

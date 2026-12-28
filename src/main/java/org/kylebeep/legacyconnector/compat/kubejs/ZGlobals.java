@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.scripts.ScriptParser;
 import org.kylebeep.legacyconnector.core.scripts.ScriptRecipeJson;
 
@@ -184,7 +184,7 @@ final class ZGlobals {
     static ScriptRecipeJson.Items items(Z z) {
         return new ScriptRecipeJson.Items() {
             @Override public String modernId(String name, int meta) { return z.host().modernItemId(z.version(), name, meta); }
-            @Override public ResourceLocation tag(String ore) { return ResourceLocation.parse(z.host().oreTag(ore)); }
+            @Override public Identifier tag(String ore) { return Identifier.parse(z.host().oreTag(ore)); }
             @Override public ScriptRecipeJson.TagForm tagged(String name, int meta, Map<String, Object> tag) {
                 return z.host().tagged(z.version(), name, meta, tag);
             }
@@ -257,7 +257,7 @@ final class ZGlobals {
                     if (args.isEmpty()) return badArgs(z, kind);
                     boolean exact = member.equals("remove") && args.size() > 1 && Z.truthyStatic(args.get(1)) && args.get(0) instanceof ZItem;
                     if (args.get(0) instanceof String s) {
-                        ResourceLocation id = ResourceLocation.tryParse(s);
+                        Identifier id = Identifier.tryParse(s);
                         if (id != null) z.changes().removals.ids().add(id);
                         return null;
                     }
@@ -285,7 +285,7 @@ final class ZGlobals {
                 }
                 case "removeByRecipeName", "removeByName" -> {
                     z.changes().count(kind);
-                    ResourceLocation id = args.isEmpty() ? null : ResourceLocation.tryParse(Z.str(args.get(0)));
+                    Identifier id = args.isEmpty() ? null : Identifier.tryParse(Z.str(args.get(0)));
                     if (id == null) return badArgs(z, kind);
                     z.changes().removals.ids().add(id);
                     return null;

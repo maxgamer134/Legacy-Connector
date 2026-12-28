@@ -178,7 +178,7 @@ class SlimeLife1710Test {
     }
 
     private static void place(legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving mob, net.minecraft.world.level.LevelAccessor level) throws Exception {
-        var body = Allocated.of(net.minecraft.world.entity.monster.Zombie.class);
+        var body = Allocated.of(net.minecraft.world.entity.monster.zombie.Zombie.class);
         Allocated.set(body, net.minecraft.world.entity.Entity.class, "bb", new net.minecraft.world.phys.AABB(0.2, 64, 0.2, 0.8, 65.5, 0.8));
         mob.mcc$entity = body;
         mob.mcc$worldOverride = level;

@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -255,13 +255,13 @@ public abstract class LegacySlotList1152 extends AbstractContainerEventHandler i
     }
 
     @Override
-    public final void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public final void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         this.render(mouseX, mouseY, partialTick);
     }
 
     public void render(int mouseX, int mouseY, float partialTick) {
         if (!this.visible) return;
-        GuiGraphics g = Gui1152.graphics();
+        GuiGraphicsExtractor g = Gui1152.graphics();
         if (g == null) return;
         this.renderBackground();
         int bar = this.getScrollbarPosition();
@@ -290,7 +290,7 @@ public abstract class LegacySlotList1152 extends AbstractContainerEventHandler i
     }
 
     public void renderList(int x, int y, int mouseX, int mouseY, float partialTick) {
-        GuiGraphics g = Gui1152.graphics();
+        GuiGraphicsExtractor g = Gui1152.graphics();
         for (int i = 0; i < this.getItemCount(); i++) {
             int rowY = y + i * this.itemHeight + this.headerHeight;
             int inner = this.itemHeight - 4;
@@ -307,7 +307,7 @@ public abstract class LegacySlotList1152 extends AbstractContainerEventHandler i
     }
 
     public void renderHoleBackground(int from, int to, int alphaFrom, int alphaTo) {
-        GuiGraphics g = Gui1152.graphics();
+        GuiGraphicsExtractor g = Gui1152.graphics();
         if (g != null) LegacyListDirt1201.drawHole(g, this.x0, this.width, from, to, alphaFrom, alphaTo);
     }
 

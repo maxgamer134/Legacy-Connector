@@ -53,8 +53,8 @@ public class EntityIronGolem extends EntityGolem {
         targetTasks.addTask(3, new EntityAINearestAttackableTarget(this, EntityLiving.class, 0, false, true, IMob.mobSelector));
     }
 
-    private net.minecraft.world.entity.animal.IronGolem mcc$golem() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.IronGolem g && !mcc$hosted() ? g : null;
+    private net.minecraft.world.entity.animal.golem.IronGolem mcc$golem() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.golem.IronGolem g && !mcc$hosted() ? g : null;
     }
 
     @Override

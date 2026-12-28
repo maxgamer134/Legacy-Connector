@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -25,7 +25,7 @@ public final class LegacyProfessions {
     /** A share of unemployed villagers become a modded profession when they first appear. */
     private static final float ADOPTION_CHANCE = 0.3F;
 
-    private record Entry(ResourceLocation key, Supplier<ResourceLocation> skin, Supplier<ResourceLocation> zombieSkin) {}
+    private record Entry(Identifier key, Supplier<Identifier> skin, Supplier<Identifier> zombieSkin) {}
 
     private static final Map<VillagerProfession, Entry> ALL = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>());
     private static boolean registered;
@@ -38,7 +38,7 @@ public final class LegacyProfessions {
      * @param skin the texture of its villagers, or null while the mod named none
      * @param zombieSkin the texture of its zombie villagers; null: they look like any other zombie villager
      */
-    public static synchronized void add(VillagerProfession profession, ResourceLocation key, Supplier<ResourceLocation> skin, Supplier<ResourceLocation> zombieSkin) {
+    public static synchronized void add(VillagerProfession profession, Identifier key, Supplier<Identifier> skin, Supplier<Identifier> zombieSkin) {
         ALL.put(profession, new Entry(key, skin, zombieSkin));
         if (registered) return;
         registered = true;
@@ -105,17 +105,17 @@ public final class LegacyProfessions {
         for (Entry e : ALL.values()) {
             String folder = "assets/" + e.key().getNamespace() + "/textures/entity/";
             String file = "/profession/" + e.key().getPath() + ".png";
-            ResourceLocation skin = e.skin().get();
+            Identifier skin = e.skin().get();
             if (skin != null) skin(out, folder + "villager" + file, skin);
             else out.put(folder + "villager" + file, LegacyProfessions::blank);
-            ResourceLocation zombie = e.zombieSkin() == null ? null : e.zombieSkin().get();
+            Identifier zombie = e.zombieSkin() == null ? null : e.zombieSkin().get();
             // a profession without a layer of its own would be drawn with the missing texture
             if (zombie != null) skin(out, folder + "zombie_villager" + file, zombie);
             else out.put(folder + "zombie_villager" + file, LegacyProfessions::blank);
         }
     }
 
-    private static void skin(Map<String, Supplier<byte[]>> out, String target, ResourceLocation from) {
+    private static void skin(Map<String, Supplier<byte[]>> out, String target, Identifier from) {
         out.put(target, () -> withoutHat(read(from)));
         // a legacy skin was the whole villager: the biome type's hat (the swamp's and taiga's hoods) is not drawn over it
         out.put(target + ".mcmeta", () -> "{\"villager\":{\"hat\":\"full\"}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -153,7 +153,7 @@ public final class LegacyProfessions {
         }
     }
 
-    private static byte[] read(ResourceLocation location) {
+    private static byte[] read(Identifier location) {
         try {
             var found = net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(location);
             if (found.isPresent()) {

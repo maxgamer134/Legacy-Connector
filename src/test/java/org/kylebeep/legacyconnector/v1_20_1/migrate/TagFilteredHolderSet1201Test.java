@@ -10,13 +10,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.SharedConstants;
-import net.minecraft.advancements.critereon.BlockPredicate;
+import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -35,15 +35,15 @@ class TagFilteredHolderSet1201Test {
 
     @Test
     void aMemberOutsideTheTagDoesNotMatch() {
-        ResourceKey<Registry<String>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("test", "things"));
+        ResourceKey<Registry<String>> key = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("test", "things"));
         MappedRegistry<String> registry = new MappedRegistry<>(key, Lifecycle.stable());
-        Holder.Reference<String> inTag = registry.register(ResourceKey.create(key, ResourceLocation.fromNamespaceAndPath("test", "in_tag")), "in_tag",
+        Holder.Reference<String> inTag = registry.register(ResourceKey.create(key, Identifier.fromNamespaceAndPath("test", "in_tag")), "in_tag",
                 RegistrationInfo.BUILT_IN);
-        Holder.Reference<String> notInTag = registry.register(ResourceKey.create(key, ResourceLocation.fromNamespaceAndPath("test", "not_in_tag")),
+        Holder.Reference<String> notInTag = registry.register(ResourceKey.create(key, Identifier.fromNamespaceAndPath("test", "not_in_tag")),
                 "not_in_tag", RegistrationInfo.BUILT_IN);
-        Holder.Reference<String> tagOnly = registry.register(ResourceKey.create(key, ResourceLocation.fromNamespaceAndPath("test", "tag_only")),
+        Holder.Reference<String> tagOnly = registry.register(ResourceKey.create(key, Identifier.fromNamespaceAndPath("test", "tag_only")),
                 "tag_only", RegistrationInfo.BUILT_IN);
-        TagKey<String> tag = TagKey.create(key, ResourceLocation.fromNamespaceAndPath("test", "tag"));
+        TagKey<String> tag = TagKey.create(key, Identifier.fromNamespaceAndPath("test", "tag"));
         // built before the tag is bound, as mods build predicates in static initialisers
         TagFilteredHolderSet1201<String> both = new TagFilteredHolderSet1201<>(List.of(inTag, notInTag), tag);
         registry.bindTags(Map.of(tag, List.of(inTag, tagOnly)));

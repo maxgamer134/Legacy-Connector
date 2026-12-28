@@ -13,17 +13,17 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,7 +32,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.kylebeep.legacyconnector.core.LegacyMods;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
@@ -104,7 +104,7 @@ public final class FaintCutout {
     private static void wrap(Map<ModelResourceLocation, BakedModel> models, Function<Material, TextureAtlasSprite> atlas) {
         if (idle()) return;
         Map<TextureAtlasSprite, Boolean> sprites = new ConcurrentHashMap<>(); // the meshing threads ask it too
-        Map<ResourceLocation, HoledSprites.Pair> copies = HoledSprites.pairs(atlas);
+        Map<Identifier, HoledSprites.Pair> copies = HoledSprites.pairs(atlas);
         Holes holes = new Holes(quad -> copy(quad, copies), quad -> faint(quad, sprites));
         baked = holes;
         Map<BakedModel, BakedModel> done = new IdentityHashMap<>();
@@ -164,7 +164,7 @@ public final class FaintCutout {
         }
     }
 
-    private static BakedQuad copy(BakedQuad quad, Map<ResourceLocation, HoledSprites.Pair> copies) {
+    private static BakedQuad copy(BakedQuad quad, Map<Identifier, HoledSprites.Pair> copies) {
         TextureAtlasSprite sprite = quad.getSprite();
         if (sprite == null || copies.isEmpty() || !TextureAtlas.LOCATION_BLOCKS.equals(sprite.atlasLocation())) return quad;
         HoledSprites.Pair pair = copies.get(sprite.contents().name());

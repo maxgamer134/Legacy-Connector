@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_16_5.client.SpriteInfo1165;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacySpriteInfo1192;
 
@@ -18,7 +18,7 @@ public final class SpriteConstruction1192 {
     private SpriteConstruction1192() {}
 
     /** The atlas of that location; null while it is loaded for the first time, before the game knows it. */
-    public static TextureAtlas atlas(ResourceLocation location) {
+    public static TextureAtlas atlas(Identifier location) {
         Minecraft game = Minecraft.getInstance();
         if (game == null || game.getTextureManager() == null) return null;
         return game.getTextureManager().getTexture(location, null) instanceof TextureAtlas atlas ? atlas : null;

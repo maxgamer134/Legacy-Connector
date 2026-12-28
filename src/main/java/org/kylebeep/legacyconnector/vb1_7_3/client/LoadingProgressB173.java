@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.vb1_7_3.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
@@ -34,7 +34,7 @@ public final class LoadingProgressB173 {
                 || screen instanceof GenericMessageScreen || screen instanceof ProgressScreen;
     }
 
-    private static void render(Screen screen, GuiGraphics graphics) {
+    private static void render(Screen screen, GuiGraphicsExtractor graphics) {
         if (failed || !loadingScreen(screen)) return;
         var minecraft = legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$instance();
         Object renderer = Synth.getField(minecraft, RENDERER, null);

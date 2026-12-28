@@ -18,7 +18,7 @@ public class Achievement extends StatBase {
      * Set when this achievement stands for an advancement of another version's mod (1.12 replaced achievements with advancements): it is
      * unlocked when the player has that advancement ({@code Achievements1710.ofAdvancement}).
      */
-    public net.minecraft.resources.ResourceLocation mcc$advancement;
+    public net.minecraft.resources.Identifier mcc$advancement;
 
     public Achievement(String id, String name, int column, int row, Item icon, Achievement parent) {
         this(id, name, column, row, new ItemStack(icon), parent);

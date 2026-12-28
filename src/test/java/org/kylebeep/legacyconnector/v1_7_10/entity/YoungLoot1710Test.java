@@ -56,7 +56,7 @@ class YoungLoot1710Test {
     /** MineFactory Reloaded's breeder writes the number itself; the cow in the world has to be in love then (#766). */
     @Test
     void theLoveAModWritesIsTheVanillaAnimals() throws Exception {
-        var cow = Allocated.of(net.minecraft.world.entity.animal.Cow.class);
+        var cow = Allocated.of(net.minecraft.world.entity.animal.cow.Cow.class);
         var view = Allocated.of(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityCow.class);
         view.mcc$entity = cow;
         EntityAnimal.mcc$set$inLove(view, 600);

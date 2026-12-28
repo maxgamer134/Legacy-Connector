@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.AtlasStitch1201;
 import org.objectweb.asm.ClassReader;
@@ -39,6 +39,6 @@ class AtlasStitch1201Test {
 
     @Test
     void nothingIsAddedWhenNoModHooksIt() {
-        assertEquals(Set.of(), AtlasStitch1201.added(null, Set.of(ResourceLocation.withDefaultNamespace("block/stone")), null));
+        assertEquals(Set.of(), AtlasStitch1201.added(null, Set.of(Identifier.withDefaultNamespace("block/stone")), null));
     }
 }

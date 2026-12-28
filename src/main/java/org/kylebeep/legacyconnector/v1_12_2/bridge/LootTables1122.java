@@ -96,7 +96,7 @@ public final class LootTables1122 {
      * The shared {@code LootTable.EMPTY} is never given an id: an empty table of its own stands in for it.
      */
     public static net.minecraft.world.level.storage.loot.LootTable named(net.minecraft.world.level.storage.loot.LootTable table,
-            net.minecraft.resources.ResourceLocation id) {
+            net.minecraft.resources.Identifier id) {
         if (table == null || table == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
             table = net.minecraft.world.level.storage.loot.LootTable.lootTable().build();
         }

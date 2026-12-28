@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -21,7 +21,7 @@ import org.kylebeep.legacyconnector.mixinplugin.LegacyHookTargets;
  * ({@code mixin-targets.tsv}), and the game's own questions come here: a scaling mod multiplies the range, one with moving blocks measures to where they are.
  */
 public interface ForgeReach1201 extends IPlayerExtension {
-    ResourceLocation CREATIVE_BLOCK = ResourceLocation.withDefaultNamespace("creative_mode_block_range"), CREATIVE_ENTITY = ResourceLocation.withDefaultNamespace("creative_mode_entity_range");
+    Identifier CREATIVE_BLOCK = Identifier.withDefaultNamespace("creative_mode_block_range"), CREATIVE_ENTITY = Identifier.withDefaultNamespace("creative_mode_entity_range");
 
     private Player self() {
         return (Player) (Object) this;
@@ -116,14 +116,14 @@ public interface ForgeReach1201 extends IPlayerExtension {
      * to the value, so a mod that does that itself counted it twice.
      */
     static double valueWithoutCreative(LivingEntity entity, Holder<Attribute> attribute) {
-        ResourceLocation creative = attribute.is(Attributes.BLOCK_INTERACTION_RANGE.unwrapKey().orElseThrow()) ? CREATIVE_BLOCK
+        Identifier creative = attribute.is(Attributes.BLOCK_INTERACTION_RANGE.unwrapKey().orElseThrow()) ? CREATIVE_BLOCK
                 : attribute.is(Attributes.ENTITY_INTERACTION_RANGE.unwrapKey().orElseThrow()) ? CREATIVE_ENTITY : null;
         AttributeInstance held = creative == null || !(entity instanceof Player) ? null : entity.getAttribute(attribute);
         return held == null || held.getModifier(creative) == null ? entity.getAttributeValue(attribute) : without(held, creative);
     }
 
     /** {@code AttributeInstance.calculateValue} without one modifier. */
-    static double without(AttributeInstance held, ResourceLocation left) {
+    static double without(AttributeInstance held, Identifier left) {
         double base = held.getBaseValue(), value, total = 1.0D, share = 0.0D;
         for (AttributeModifier m : held.getModifiers()) {
             if (m.id().equals(left)) continue;

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** Which weighted alternative a submodel of a mod loader's variant belongs to, read from the key its model is made under. */
@@ -13,7 +13,7 @@ class LoaderSubKeys1122Test {
     private static Assets1122.LoaderSub sub(String key) {
         var matcher = Assets1122.modelKey(key);
         assertTrue(matcher.matches(), key);
-        return Assets1122.loaderSub(matcher, ResourceLocation.parse("test:pile"), 3, "test", "block/part", new JsonObject(), null);
+        return Assets1122.loaderSub(matcher, Identifier.parse("test:pile"), 3, "test", "block/part", new JsonObject(), null);
     }
 
     @Test

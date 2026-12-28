@@ -10,7 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyAbstractPackResources1192;
 
@@ -73,22 +73,22 @@ public class FolderPackResources1165 extends LegacyAbstractPackResources1192 imp
 
     /** 1.18 {@code getResources(type, namespace, path, maxDepth, filter)}: the files below a folder, the filter on their names. */
     @Override
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+    public Collection<Identifier> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
         File root = new File(file, type.getDirectory());
-        List<ResourceLocation> out = new ArrayList<>();
+        List<Identifier> out = new ArrayList<>();
         listResources(new File(new File(root, namespace), path), maxDepth, namespace, out, path + "/", filter);
         return out;
     }
 
     /** 1.18 {@code listResources(dir, maxDepth, namespace, out, prefix, filter)}: the walk of {@link #getResources(PackType, String, String, int, Predicate)}. */
-    private void listResources(File dir, int maxDepth, String namespace, List<ResourceLocation> out, String prefix, Predicate<String> filter) {
+    private void listResources(File dir, int maxDepth, String namespace, List<Identifier> out, String prefix, Predicate<String> filter) {
         File[] files = dir.listFiles();
         if (files == null) return;
         for (File f : files) {
             if (f.isDirectory()) {
                 if (maxDepth > 0) listResources(f, maxDepth - 1, namespace, out, prefix + f.getName() + "/", filter);
             } else if (!f.getName().endsWith(".mcmeta") && filter.test(f.getName())) {
-                ResourceLocation id = ResourceLocation.tryBuild(namespace, prefix + f.getName());
+                Identifier id = Identifier.tryBuild(namespace, prefix + f.getName());
                 if (id != null) out.add(id);
                 else LOGGER.error("Invalid path in pack: {}:{}, ignoring", namespace, prefix + f.getName());
             }
@@ -99,14 +99,14 @@ public class FolderPackResources1165 extends LegacyAbstractPackResources1192 imp
      * 1.19.2 {@code listResources(dir, namespace, out, prefix, filter)}: the walk of 1.19.2's listing at any depth, the filter on the location. Legacy
      * mixins of the class shadow it to list another folder the same way (a library adds a pack's overrides folder to the listing).
      */
-    private void listResources(File dir, String namespace, List<ResourceLocation> out, String prefix, Predicate<ResourceLocation> filter) {
+    private void listResources(File dir, String namespace, List<Identifier> out, String prefix, Predicate<Identifier> filter) {
         File[] files = dir.listFiles();
         if (files == null) return;
         for (File f : files) {
             if (f.isDirectory()) {
                 listResources(f, namespace, out, prefix + f.getName() + "/", filter);
             } else if (!f.getName().endsWith(".mcmeta")) {
-                ResourceLocation id = ResourceLocation.tryBuild(namespace, prefix + f.getName());
+                Identifier id = Identifier.tryBuild(namespace, prefix + f.getName());
                 if (id == null) LOGGER.warn("Invalid path in pack: {}:{}, ignoring", namespace, prefix + f.getName());
                 else if (filter.test(id)) out.add(id);
             }
@@ -115,9 +115,9 @@ public class FolderPackResources1165 extends LegacyAbstractPackResources1192 imp
 
     /** 1.19.2's listing: the 1.18 one at any depth, filtered by id. */
     @Override
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
-        List<ResourceLocation> out = new ArrayList<>();
-        for (ResourceLocation id : getResources(type, namespace, path, Integer.MAX_VALUE, name -> true)) if (filter.test(id)) out.add(id);
+    public Collection<Identifier> getResources(PackType type, String namespace, String path, Predicate<Identifier> filter) {
+        List<Identifier> out = new ArrayList<>();
+        for (Identifier id : getResources(type, namespace, path, Integer.MAX_VALUE, name -> true)) if (filter.test(id)) out.add(id);
         return out;
     }
 

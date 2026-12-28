@@ -2,8 +2,8 @@ package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import java.util.UUID;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.resources.Identifier;
 
 /**
  * The two default skins of Minecraft 1.16 to 1.19.2 ({@code DefaultPlayerSkin.STEVE_SKIN_LOCATION}, {@code ALEX_SKIN_LOCATION}, {@code isAlexDefault};
@@ -12,16 +12,16 @@ import net.minecraft.resources.ResourceLocation;
 public final class DefaultSkins1192 {
     private DefaultSkins1192() {}
 
-    private static final ResourceLocation STEVE = ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png");
-    private static final ResourceLocation ALEX = ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png");
+    private static final Identifier STEVE = Identifier.withDefaultNamespace("textures/entity/player/wide/steve.png");
+    private static final Identifier ALEX = Identifier.withDefaultNamespace("textures/entity/player/slim/alex.png");
 
     /** {@code DefaultPlayerSkin.STEVE_SKIN_LOCATION}. */
-    public static ResourceLocation steve() {
+    public static Identifier steve() {
         return STEVE;
     }
 
     /** {@code DefaultPlayerSkin.ALEX_SKIN_LOCATION}. */
-    public static ResourceLocation alex() {
+    public static Identifier alex() {
         return ALEX;
     }
 

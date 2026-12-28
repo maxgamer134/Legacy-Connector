@@ -18,7 +18,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -82,12 +82,12 @@ public final class FabricTransfer {
     }
 
     public static FluidVariant fluidFromNbt(CompoundTag nbt) {
-        ResourceLocation id = ResourceLocation.tryParse(nbt.getString("fluid"));
+        Identifier id = Identifier.tryParse(nbt.getString("fluid"));
         return id == null ? FluidVariant.blank() : fluid(BuiltInRegistries.FLUID.get(id), nbt.contains("tag") ? nbt.getCompound("tag") : null);
     }
 
     public static ItemVariant itemFromNbt(CompoundTag nbt) {
-        ResourceLocation id = ResourceLocation.tryParse(nbt.getString("item"));
+        Identifier id = Identifier.tryParse(nbt.getString("item"));
         return id == null ? ItemVariant.blank() : item(BuiltInRegistries.ITEM.get(id), nbt.contains("tag") ? nbt.getCompound("tag") : null);
     }
 

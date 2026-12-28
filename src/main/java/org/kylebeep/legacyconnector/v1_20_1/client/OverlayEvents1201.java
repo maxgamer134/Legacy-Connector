@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.client;
 
 import legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.LayeredDraw;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
@@ -36,12 +36,12 @@ public final class OverlayEvents1201 implements CameraOverlays.Events {
     }
 
     @Override
-    public boolean pre(CameraOverlays.Part part, GuiGraphics graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
+    public boolean pre(CameraOverlays.Part part, GuiGraphicsExtractor graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
         return bus.post(new RenderGuiLayerEvent.Pre(graphics, delta, overlay(part).id(), layer)).isCanceled();
     }
 
     @Override
-    public void post(CameraOverlays.Part part, GuiGraphics graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
+    public void post(CameraOverlays.Part part, GuiGraphicsExtractor graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
         bus.post(new RenderGuiLayerEvent.Post(graphics, delta, overlay(part).id(), layer));
     }
 }

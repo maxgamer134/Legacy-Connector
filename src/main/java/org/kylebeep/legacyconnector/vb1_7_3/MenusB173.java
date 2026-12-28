@@ -86,7 +86,7 @@ public final class MenusB173 {
         String clipboard();
         void remoteFrame(net.minecraft.nbt.CompoundTag frame);
         default Player localPlayer(){return null;}
-        default boolean hasAchievement(net.minecraft.resources.ResourceLocation id){return false;}
+        default boolean hasAchievement(net.minecraft.resources.Identifier id){return false;}
     }
 
     private MenusB173() {}
@@ -293,5 +293,5 @@ public final class MenusB173 {
         Client c = client;
         return c == null ? "" : c.clipboard();
     }
-    public static boolean hasAchievement(net.minecraft.resources.ResourceLocation id){Client current=client;return current!=null&&current.hasAchievement(id);}
+    public static boolean hasAchievement(net.minecraft.resources.Identifier id){Client current=client;return current!=null&&current.hasAchievement(id);}
 }

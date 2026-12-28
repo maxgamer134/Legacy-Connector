@@ -39,7 +39,7 @@ public class EntityMinecartTNT extends EntityMinecart {
     private int mcc$fuse = -1;
 
     public void ignite() {
-        if (mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartTNT t && !mcc$hosted()) t.primeFuse();
+        if (mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.MinecartTNT t && !mcc$hosted()) t.primeFuse();
         else {
             mcc$fuse = 80;
             World world = mcc$get$world(this);
@@ -53,12 +53,12 @@ public class EntityMinecartTNT extends EntityMinecart {
     }
 
     public int getFuseTicks() {
-        if (mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartTNT t && !mcc$hosted()) return t.getFuse();
+        if (mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.MinecartTNT t && !mcc$hosted()) return t.getFuse();
         return mcc$fuse;
     }
 
     public boolean isIgnited() {
-        if (mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartTNT t && !mcc$hosted()) return t.isPrimed();
+        if (mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.MinecartTNT t && !mcc$hosted()) return t.isPrimed();
         return mcc$fuse > -1;
     }
 

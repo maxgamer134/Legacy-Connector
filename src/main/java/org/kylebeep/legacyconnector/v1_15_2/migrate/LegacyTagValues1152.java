@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 import com.google.gson.JsonArray;
 import java.util.Collection;
 import java.util.function.Function;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** 1.14 and 1.15's {@code Tag.ValuesEntry}: an entry of given blocks, items ... (1.16 names each by its id, {@code Tag.ElementEntry}). */
 @SuppressWarnings({"rawtypes", "unchecked"})
@@ -22,7 +22,7 @@ public class LegacyTagValues1152 extends LegacyTagEntry1152 {
     @Override
     public void serializeTo(JsonArray array, Function idOf) {
         for (Object value : values) {
-            ResourceLocation id = (ResourceLocation) idOf.apply(value);
+            Identifier id = (Identifier) idOf.apply(value);
             if (id == null) throw new IllegalStateException("Unable to serialize an anonymous value to json!");
             array.add(id.toString());
         }

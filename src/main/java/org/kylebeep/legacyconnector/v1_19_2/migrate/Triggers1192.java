@@ -1,8 +1,8 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.PlayerTrigger;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Round16Compat;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Round6Compat;
 

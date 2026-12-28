@@ -304,7 +304,7 @@ public abstract class GuiSlot {
         var gui = RenderContext.gui();
         if (gui == null || x2 <= x1 || y2 <= y1) return;
         gui.setColor((rgb >> 16 & 255) / 255.0F, (rgb >> 8 & 255) / 255.0F, (rgb & 255) / 255.0F, 1.0F);
-        gui.blit(net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/block/dirt.png"), x1, y1, x2 - x1, y2 - y1, x1, y1 + vScroll,
+        gui.blit(net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/dirt.png"), x1, y1, x2 - x1, y2 - y1, x1, y1 + vScroll,
                 x2 - x1, y2 - y1, 32, 32);
         gui.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }

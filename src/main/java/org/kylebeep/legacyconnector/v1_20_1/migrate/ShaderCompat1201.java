@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import java.util.List;
 import org.kylebeep.legacyconnector.core.glsl.LegacyShaderSources;
 import org.lwjgl.opengl.ARBFragmentShader;

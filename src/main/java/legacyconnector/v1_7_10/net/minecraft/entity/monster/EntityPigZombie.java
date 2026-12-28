@@ -34,7 +34,7 @@ public class EntityPigZombie extends EntityZombie {
 
     /** Turns hostile towards the entity (for 20-40 seconds); a modern zombified piglin gets angry by its own rules. */
     public void becomeAngryAt(legacyconnector.v1_7_10.net.minecraft.entity.Entity target) {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.ZombifiedPiglin piglin && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.zombie.ZombifiedPiglin piglin && !mcc$hosted()) {
             if (target != null && target.mcc$entity instanceof net.minecraft.world.entity.LivingEntity living) {
                 piglin.setTarget(living);
                 piglin.setPersistentAngerTarget(living.getUUID());
@@ -57,14 +57,14 @@ public class EntityPigZombie extends EntityZombie {
     public void writeEntityToNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
         if (mcc$keepsOwn(tag)) return;
-        tag.setShort("Anger", (short) (mcc$entity instanceof net.minecraft.world.entity.monster.ZombifiedPiglin p && !mcc$hosted() ? p.getRemainingPersistentAngerTime() : angerLevel));
+        tag.setShort("Anger", (short) (mcc$entity instanceof net.minecraft.world.entity.monster.zombie.ZombifiedPiglin p && !mcc$hosted() ? p.getRemainingPersistentAngerTime() : angerLevel));
     }
 
     @Override
     public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
         if (mcc$keepsOwn(tag, "Anger")) return;
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.ZombifiedPiglin p && !mcc$hosted()) p.setRemainingPersistentAngerTime(tag.getShort("Anger"));
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.zombie.ZombifiedPiglin p && !mcc$hosted()) p.setRemainingPersistentAngerTime(tag.getShort("Anger"));
         else angerLevel = tag.getShort("Anger");
     }
 

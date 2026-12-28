@@ -162,7 +162,7 @@ public interface LegacyBlockHostBase {
 
     boolean mcc$super$onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, net.minecraft.world.level.material.FluidState fluid);
 
-    net.neoforged.neoforge.common.util.TriState mcc$super$canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant);
+    net.minecraft.util.TriState mcc$super$canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant);
 
     void mcc$super$onBlockExploded(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.Explosion explosion);
 

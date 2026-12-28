@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 import org.junit.jupiter.api.Test;
 
 /** The 1.16-1.19.2 default skin members {@link DefaultSkins1192} answers, on the 1.21.1 classes. */

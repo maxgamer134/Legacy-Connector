@@ -2,9 +2,9 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyShaderTexture1201;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -23,15 +23,15 @@ public abstract class BookViewScreenTextureLegacy1201Mixin {
     private int legacyconnector$texMark;
 
     @Inject(method = "renderBackground", at = @At("HEAD"))
-    private void legacyconnector$markTexture(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void legacyconnector$markTexture(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         this.legacyconnector$texMark = LegacyShaderTexture1201.mark();
     }
 
     @WrapOperation(method = "renderBackground", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V"))
-    private void legacyconnector$legacyTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v, int width, int height,
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIIII)V"))
+    private void legacyconnector$legacyTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int u, int v, int width, int height,
             Operation<Void> original) {
-        ResourceLocation bound = LegacyShaderTexture1201.since(this.legacyconnector$texMark);
+        Identifier bound = LegacyShaderTexture1201.since(this.legacyconnector$texMark);
         original.call(graphics, bound != null ? bound : texture, x, y, u, v, width, height);
     }
 }

@@ -7,7 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -42,7 +42,7 @@ class EntitySelfTestTest {
 
     @Test
     void anEffectOfAnotherModCameFromAnotherSpawn() {
-        var cow = ResourceLocation.fromNamespaceAndPath("moda", "cow");
+        var cow = Identifier.fromNamespaceAndPath("moda", "cow");
         assertTrue(EntitySelfTest.ofAnotherMod(cow, effect("modb", "infection")));
         assertFalse(EntitySelfTest.ofAnotherMod(cow, effect("moda", "rage")));
         assertFalse(EntitySelfTest.ofAnotherMod(cow, effect("minecraft", "poison")));
@@ -50,6 +50,6 @@ class EntitySelfTestTest {
     }
 
     private static ResourceKey<MobEffect> effect(String mod, String name) {
-        return ResourceKey.create(Registries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(mod, name));
+        return ResourceKey.create(Registries.MOB_EFFECT, Identifier.fromNamespaceAndPath(mod, name));
     }
 }

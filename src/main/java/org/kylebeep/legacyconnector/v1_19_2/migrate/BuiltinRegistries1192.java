@@ -22,7 +22,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -121,7 +121,7 @@ public final class BuiltinRegistries1192 {
      * driven registry of 1.21.1 (world generation, dimension types, damage types, trims, jukebox songs, wolf variants, chat types...) as a
      * stand-in that answers from the loaded world's registry.
      */
-    static Registry<?> rootExtra(ResourceLocation id) {
+    static Registry<?> rootExtra(Identifier id) {
         if (id == null || BuiltInRegistries.REGISTRY.containsKey(id)) return null;
         if (id.equals(Registries.ENCHANTMENT.location())) return org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat.enchantmentRegistry();
         if (id.equals(Registries.PAINTING_VARIANT.location())) return org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.paintingVariants();
@@ -137,13 +137,13 @@ public final class BuiltinRegistries1192 {
         return null;
     }
 
-    private static volatile Map<ResourceLocation, ResourceKey<? extends Registry<?>>> dataDriven;
+    private static volatile Map<Identifier, ResourceKey<? extends Registry<?>>> dataDriven;
 
     /** The registry keys of 1.21.1's data driven registries (loaded per world from data packs), by id. */
-    static Map<ResourceLocation, ResourceKey<? extends Registry<?>>> dataDriven() {
-        Map<ResourceLocation, ResourceKey<? extends Registry<?>>> m = dataDriven;
+    static Map<Identifier, ResourceKey<? extends Registry<?>>> dataDriven() {
+        Map<Identifier, ResourceKey<? extends Registry<?>>> m = dataDriven;
         if (m == null) {
-            Map<ResourceLocation, ResourceKey<? extends Registry<?>>> out = new java.util.LinkedHashMap<>();
+            Map<Identifier, ResourceKey<? extends Registry<?>>> out = new java.util.LinkedHashMap<>();
             for (var list : List.of(net.minecraft.resources.RegistryDataLoader.WORLDGEN_REGISTRIES, net.minecraft.resources.RegistryDataLoader.DIMENSION_REGISTRIES)) {
                 for (var data : list) out.put(data.key().location(), data.key());
             }
@@ -161,7 +161,7 @@ public final class BuiltinRegistries1192 {
             if (name.equals("hashCode") && method.getParameterCount() == 0) return System.identityHashCode(proxy);
             if (name.equals("toString") && method.getParameterCount() == 0) return "LegacyBuiltinRegistries[root]";
             if (args != null && args.length == 1 && (name.equals("get") || name.equals("getOptional") || name.equals("containsKey"))) {
-                ResourceLocation id = args[0] instanceof ResourceLocation rl ? rl
+                Identifier id = args[0] instanceof Identifier rl ? rl
                         : args[0] instanceof ResourceKey<?> k && k.registry().equals(Registries.ROOT_REGISTRY_NAME) ? k.location() : null;
                 Registry<?> extra = rootExtra(id);
                 if (extra != null) {
@@ -189,11 +189,11 @@ public final class BuiltinRegistries1192 {
 
     /** {@code BuiltinRegistries.register(registry, name, value)} (and {@code registerExact}): {@code name} is a resource location string. */
     public static <T> Holder<T> register(Registry<T> registry, String name, T value) {
-        return register(registry, ResourceLocation.parse(name), value);
+        return register(registry, Identifier.parse(name), value);
     }
 
     /** {@code BuiltinRegistries.register(registry, id, value)}. */
-    public static <T> Holder<T> register(Registry<T> registry, ResourceLocation id, T value) {
+    public static <T> Holder<T> register(Registry<T> registry, Identifier id, T value) {
         return register(registry, ResourceKey.create(registry.key(), id), value);
     }
 
@@ -260,7 +260,7 @@ public final class BuiltinRegistries1192 {
      * ({@code ForgeRegistries.BIOMES} among them); NeoForge 1.21.1 posts none, since they are data now.
      */
     /** The ids mods registered in code into the stand-in of {@code key} so far (diagnostics). */
-    public static java.util.Set<ResourceLocation> registeredIds(ResourceKey<? extends Registry<?>> key) {
+    public static java.util.Set<Identifier> registeredIds(ResourceKey<? extends Registry<?>> key) {
         return new java.util.TreeSet<>(local(key).keySet());
     }
 
@@ -272,7 +272,7 @@ public final class BuiltinRegistries1192 {
      * 1.16-1.19 mods check a biome before naming it): an entry a mod registered in code so far, or one of the game's own (its worldgen bootstrap).
      * Null for a registry that is not one of 1.19.2's built-in world generation registries.
      */
-    public static Boolean containsBeforeWorld(ResourceKey<? extends Registry<?>> key, ResourceLocation id) {
+    public static Boolean containsBeforeWorld(ResourceKey<? extends Registry<?>> key, Identifier id) {
         if (id == null || !KEYS.containsValue(key)) return null;
         if (local(key).containsKey(id)) return true;
         net.minecraft.core.HolderLookup.Provider v = vanilla;
@@ -300,7 +300,7 @@ public final class BuiltinRegistries1192 {
      * in code so far, else the game's own. Null when there is none, or for a registry that is not one of 1.19.2's built-in world generation registries.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Object getBeforeWorld(ResourceKey<? extends Registry<?>> key, ResourceLocation id) {
+    public static Object getBeforeWorld(ResourceKey<? extends Registry<?>> key, Identifier id) {
         if (id == null || !KEYS.containsValue(key)) return null;
         Object own = local(key).get(id);
         if (own != null) return own;
@@ -321,14 +321,14 @@ public final class BuiltinRegistries1192 {
     }
 
     /** The id of the mod entry with a number of {@link #idBeforeWorld} (null for any other number). */
-    public static ResourceLocation keyBeforeWorld(ResourceKey<? extends Registry<?>> key, int number) {
+    public static Identifier keyBeforeWorld(ResourceKey<? extends Registry<?>> key, int number) {
         Object value = KEYS.containsValue(key) ? local(key).byId(number) : null;
         return value == null ? null : keyBeforeWorld(key, value);
     }
 
     /** The id of a mod entry registered in code before any world (null for any other value). */
     @SuppressWarnings("unchecked")
-    public static ResourceLocation keyBeforeWorld(ResourceKey<? extends Registry<?>> key, Object value) {
+    public static Identifier keyBeforeWorld(ResourceKey<? extends Registry<?>> key, Object value) {
         if (value == null || !KEYS.containsValue(key)) return null;
         return ((MappedRegistry<Object>) (MappedRegistry<?>) local(key)).getKey(value);
     }
@@ -431,7 +431,7 @@ public final class BuiltinRegistries1192 {
     }
 
     /** The game's own objects {@link #vanillaValue} handed out, by identity: their ids. */
-    private static final Map<Object, ResourceLocation> VANILLA_NAMES = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+    private static final Map<Object, Identifier> VANILLA_NAMES = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
 
     /**
      * One of the game's own world generation entries ({@code minecraft:village/plains/houses}) read by id before a world exists: 1.18.2/1.19.2 built
@@ -439,7 +439,7 @@ public final class BuiltinRegistries1192 {
      * they are data. The value from the game's worldgen bootstrap (what 1.21.1 ships), or null.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Object vanillaValue(ResourceKey<? extends Registry<?>> registry, ResourceLocation id) {
+    public static Object vanillaValue(ResourceKey<? extends Registry<?>> registry, Identifier id) {
         if (id == null || !id.getNamespace().equals("minecraft") || vanillaDataFailed) return null;
         try {
             Optional<? extends net.minecraft.core.HolderLookup.RegistryLookup<?>> lookup = vanillaLookup().lookup((ResourceKey) registry);
@@ -457,28 +457,28 @@ public final class BuiltinRegistries1192 {
     }
 
     /** The id of an object {@link #vanillaValue} handed out, or null. */
-    public static ResourceLocation vanillaName(Object value) {
+    public static Identifier vanillaName(Object value) {
         return value == null ? null : VANILLA_NAMES.get(value);
     }
 
     /** Per bootstrap lookup and registry: its objects, by identity, and their ids. */
-    private static final Map<Object, Map<ResourceKey<?>, Map<Object, ResourceLocation>>> BOOTSTRAP_NAMES = new ConcurrentHashMap<>();
+    private static final Map<Object, Map<ResourceKey<?>, Map<Object, Identifier>>> BOOTSTRAP_NAMES = new ConcurrentHashMap<>();
 
     /**
      * The id of one of the game's own objects as a holder read before a world ({@link #reference}, bound by {@link #bindVanilla}) or a lookup by id
      * handed it out, or null. The bootstrap is not built for the question: before it was, nobody can hold an object of it.
      */
-    public static ResourceLocation bootstrapName(ResourceKey<? extends Registry<?>> registry, Object value) {
-        ResourceLocation id = vanillaName(value);
+    public static Identifier bootstrapName(ResourceKey<? extends Registry<?>> registry, Object value) {
+        Identifier id = vanillaName(value);
         if (id == null) id = nameIn(vanillaData, registry, value);
         return id != null ? id : nameIn(vanilla, registry, value);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static ResourceLocation nameIn(net.minecraft.core.HolderLookup.Provider data, ResourceKey<? extends Registry<?>> registry, Object value) {
+    static Identifier nameIn(net.minecraft.core.HolderLookup.Provider data, ResourceKey<? extends Registry<?>> registry, Object value) {
         if (data == null || value == null) return null;
         return BOOTSTRAP_NAMES.computeIfAbsent(data, d -> new ConcurrentHashMap<>()).computeIfAbsent(registry, r -> {
-            Map<Object, ResourceLocation> names = new java.util.IdentityHashMap<>();
+            Map<Object, Identifier> names = new java.util.IdentityHashMap<>();
             Optional<net.minecraft.core.HolderLookup.RegistryLookup<Object>> lookup = data.lookup((ResourceKey) registry);
             lookup.ifPresent(l -> l.listElements().filter(Holder.Reference::isBound).forEach(h -> names.put(h.value(), h.key().location())));
             return names;
@@ -490,9 +490,9 @@ public final class BuiltinRegistries1192 {
      * running world's (a holder constant read while a world runs is the world's holder, {@link #reference}). Null for an object of no registry.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static ResourceLocation nameOf(ResourceKey<? extends Registry<?>> registry, Object value) {
+    public static Identifier nameOf(ResourceKey<? extends Registry<?>> registry, Object value) {
         if (value == null) return null;
-        ResourceLocation id = keyBeforeWorld(registry, value);
+        Identifier id = keyBeforeWorld(registry, value);
         if (id == null) id = bootstrapName(registry, value);
         if (id != null) return id;
         RegistryAccess world = worldAccess();
@@ -614,12 +614,12 @@ public final class BuiltinRegistries1192 {
             if (target == local && key.equals(Registries.TEMPLATE_POOL) && args != null && args.length == 1 && (method.getName().equals("get") && out == null
                     || method.getName().equals("getOptional") && out instanceof Optional<?> o && o.isEmpty())) {
                 // one of the game's own entries read before a world exists (1.18.2/1.19.2 built them in code): the game's bootstrap value
-                ResourceLocation id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location()
-                        : args[0] instanceof ResourceLocation rl ? rl : null;
+                Identifier id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location()
+                        : args[0] instanceof Identifier rl ? rl : null;
                 Object vanilla = vanillaValue(key, id);
                 if (vanilla != null) return method.getName().equals("get") ? vanilla : Optional.of(vanilla);
             }
-            if (target != local && args != null && args.length == 1 && !(args[0] instanceof ResourceKey<?>) && !(args[0] instanceof ResourceLocation)
+            if (target != local && args != null && args.length == 1 && !(args[0] instanceof ResourceKey<?>) && !(args[0] instanceof Identifier)
                     && (method.getName().equals("getResourceKey") && out instanceof Optional<?> o && o.isEmpty()
                         || method.getName().equals("getKey") && out == null)) {
                 // the key of an object a mod registered in code, asked once a world exists: the world's registry holds the entry decoded from the data
@@ -690,8 +690,8 @@ public final class BuiltinRegistries1192 {
             if (!key.equals(Registries.BIOME) && !key.equals(Registries.NOISE_SETTINGS) || args.length != 1) return null;
             String name = method.getName();
             if (!name.equals("get") && !name.equals("getOrThrow") && !name.equals("getOptional") && !name.equals("getValue")) return null;
-            ResourceLocation id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location()
-                    : args[0] instanceof ResourceLocation rl ? rl : null;
+            Identifier id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location()
+                    : args[0] instanceof Identifier rl ? rl : null;
             if (id == null || !id.getNamespace().equals("minecraft")) return null;
             synchronized (local) {
                 if (local.containsKey(id)) return null;
@@ -705,11 +705,11 @@ public final class BuiltinRegistries1192 {
         /** {@code getKey(value)} or {@code getResourceKey(value)} of one of the game's own objects read before a world ({@link #bootstrapName}): its id. Null otherwise. */
         @SuppressWarnings({"unchecked", "rawtypes"})
         private Object vanillaKeyOf(Method method, Object[] args) {
-            if (args == null || args.length != 1 || args[0] instanceof ResourceKey<?> || args[0] instanceof ResourceLocation) return null;
-            boolean getKey = method.getName().equals("getKey") && method.getReturnType() == ResourceLocation.class;
+            if (args == null || args.length != 1 || args[0] instanceof ResourceKey<?> || args[0] instanceof Identifier) return null;
+            boolean getKey = method.getName().equals("getKey") && method.getReturnType() == Identifier.class;
             boolean getResourceKey = method.getName().equals("getResourceKey") && method.getReturnType() == Optional.class;
             if (!getKey && !getResourceKey) return null;
-            ResourceLocation id = bootstrapName(key, args[0]);
+            Identifier id = bootstrapName(key, args[0]);
             if (id == null) return null;
             return getKey ? id : Optional.of(ResourceKey.create((ResourceKey) key, id));
         }
@@ -723,7 +723,7 @@ public final class BuiltinRegistries1192 {
         @SuppressWarnings({"unchecked", "rawtypes"})
         private Object vanillaPoolBeforeWorld(Method method, Object[] args) {
             if (!key.equals(net.minecraft.core.registries.Registries.TEMPLATE_POOL) || !method.getName().equals("get") || args.length != 1) return null;
-            ResourceLocation id = args[0] instanceof ResourceLocation rl ? rl : args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location() : null;
+            Identifier id = args[0] instanceof Identifier rl ? rl : args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location() : null;
             if (id == null || !id.getNamespace().equals("minecraft") || !method.getReturnType().isAssignableFrom(net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.class)) return null;
             synchronized (local) {
                 if (local.containsKey(id)) return null;
@@ -741,7 +741,7 @@ public final class BuiltinRegistries1192 {
             for (Object arg : args) {
                 ResourceKey<?> id = null;
                 if (arg instanceof ResourceKey<?> k && k.registry().equals(key.location())) id = k;
-                else if (arg instanceof ResourceLocation rl) id = ResourceKey.create((ResourceKey) key, rl);
+                else if (arg instanceof Identifier rl) id = ResourceKey.create((ResourceKey) key, rl);
                 if (id == null) continue;
                 boolean present;
                 synchronized (local) {
@@ -867,7 +867,7 @@ public final class BuiltinRegistries1192 {
      * registries, so the world's registry has it under its id. False when {@code registry} is not data driven.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static boolean registerData(ResourceKey<? extends Registry<?>> registry, ResourceLocation id, Object value) {
+    public static boolean registerData(ResourceKey<? extends Registry<?>> registry, Identifier id, Object value) {
         if (!dataRegistries().containsKey(registry)) return false;
         if (KEYS.containsValue(registry)) register((Registry) standIn(registry), ResourceKey.create((ResourceKey) registry, id), value);
         else WorldgenData1192.other(registry, id, value);
@@ -896,7 +896,7 @@ public final class BuiltinRegistries1192 {
         if (had != null) return (net.minecraft.core.DefaultedRegistry<T>) had;
         Registry<T> registry;
         try {
-            registry = new net.neoforged.neoforge.registries.RegistryBuilder<T>((ResourceKey) key).defaultKey(net.minecraft.resources.ResourceLocation.parse(defaultId)).create();
+            registry = new net.neoforged.neoforge.registries.RegistryBuilder<T>((ResourceKey) key).defaultKey(net.minecraft.resources.Identifier.parse(defaultId)).create();
         } catch (IllegalStateException afterNewRegistryEvent) {
             return (net.minecraft.core.DefaultedRegistry<T>) late(key,
                     new net.minecraft.core.DefaultedMappedRegistry<>(defaultId, (ResourceKey) key, com.mojang.serialization.Lifecycle.stable(), false));
@@ -948,7 +948,7 @@ public final class BuiltinRegistries1192 {
     private static final java.util.Map<ResourceKey<?>, Registry<?>> LATE = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** For a diagnostic: ", late copy with N entries" when a registry of this name was made late, else "". */
-    static String lateSize(net.minecraft.resources.ResourceLocation name) {
+    static String lateSize(net.minecraft.resources.Identifier name) {
         Registry<?> late = LATE.get(ResourceKey.createRegistryKey(name));
         return late == null ? "" : ", late copy with " + late.size() + " entries";
     }

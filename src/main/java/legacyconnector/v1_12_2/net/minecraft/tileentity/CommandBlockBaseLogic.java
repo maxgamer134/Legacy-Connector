@@ -193,7 +193,7 @@ public abstract class CommandBlockBaseLogic implements legacyconnector.v1_12_2.n
     @Override
     public boolean sendCommandFeedback() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return getServer() == null || server == null || server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_COMMANDBLOCKOUTPUT);
+        return getServer() == null || server == null || server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_COMMANDBLOCKOUTPUT);
     }
 
     private net.minecraft.commands.CommandSource mcc$source() {
@@ -222,12 +222,12 @@ public abstract class CommandBlockBaseLogic implements legacyconnector.v1_12_2.n
 
     /** Client only: what the edit packet starts with, 0 for a block and 1 for a minecart. */
     public int getCommandBlockType() {
-        return mcc$modern instanceof net.minecraft.world.entity.vehicle.MinecartCommandBlock.MinecartCommandBase ? 1 : 0;
+        return mcc$modern instanceof net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock.MinecartCommandBase ? 1 : 0;
     }
 
     /** Client only: writes where the command block is into the edit packet: a block's position, a minecart's entity number. */
     public void fillInInfo(io.netty.buffer.ByteBuf buf) {
-        if (mcc$modern instanceof net.minecraft.world.entity.vehicle.MinecartCommandBlock.MinecartCommandBase cart) {
+        if (mcc$modern instanceof net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock.MinecartCommandBase cart) {
             buf.writeInt(cart.getMinecart().getId());
             return;
         }

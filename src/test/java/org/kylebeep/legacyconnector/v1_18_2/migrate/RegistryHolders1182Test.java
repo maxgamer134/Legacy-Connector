@@ -18,7 +18,7 @@ class RegistryHolders1182Test {
     @Test
     void theOldHoldersFieldsReachTheUnregisteredIntrusiveHolders() {
         MappedRegistry<Object> registry = new MappedRegistry<>(ResourceKey.createRegistryKey(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("test", "things")), Lifecycle.stable(), true);
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("test", "things")), Lifecycle.stable(), true);
         Object fake = new Object();
         registry.createIntrusiveHolder(fake);
         Object wrapper = ReflectiveFields1201.getPrivateValue(registry.getClass(), registry, "holders");

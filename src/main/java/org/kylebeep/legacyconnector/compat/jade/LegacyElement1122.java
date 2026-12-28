@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.compat.jade;
 import java.awt.Dimension;
 import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec2;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import snownee.jade.api.ui.Element;
@@ -33,7 +33,7 @@ final class LegacyElement1122 extends Element {
     }
 
     @Override
-    public void render(GuiGraphics graphics, float x, float y, float maxX, float maxY) {
+    public void render(GuiGraphicsExtractor graphics, float x, float y, float maxX, float maxY) {
         if (broken) return;
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0);

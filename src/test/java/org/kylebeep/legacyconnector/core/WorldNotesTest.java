@@ -81,11 +81,11 @@ class WorldNotesTest {
     void aRuleOfA1122ModIsSavedWithTheWorld() throws Exception {
         var type = legacyconnector.v1_12_2.net.minecraft.world.GameRules.ValueType.NUMERICAL_VALUE;
         var server = bare(DedicatedServer.class);
-        var rules = legacyconnector.v1_12_2.net.minecraft.world.GameRules.mcc$of(new net.minecraft.world.level.GameRules(), server);
+        var rules = legacyconnector.v1_12_2.net.minecraft.world.GameRules.mcc$of(new net.minecraft.world.level.gamerules.GameRules(), server);
         rules.addGameRule("wnSpeed", "3", type);
         rules.setOrCreateGameRule("wnSpeed", "8");
         reopen();
-        var again = legacyconnector.v1_12_2.net.minecraft.world.GameRules.mcc$of(new net.minecraft.world.level.GameRules(), server);
+        var again = legacyconnector.v1_12_2.net.minecraft.world.GameRules.mcc$of(new net.minecraft.world.level.gamerules.GameRules(), server);
         assertTrue(again.hasRule("wnSpeed"));
         assertEquals(8, again.getInt("wnSpeed"));
     }

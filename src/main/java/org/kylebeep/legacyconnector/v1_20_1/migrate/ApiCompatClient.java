@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -14,15 +14,15 @@ public final class ApiCompatClient {
 
     /** {@code ModelEvent.RegisterGeometryLoaders.register(String, loader)}: the loader's name is in the namespace of the registering mod. */
     public static void registerGeometryLoader(ModelEvent.RegisterGeometryLoaders event, String name, IGeometryLoader<?> loader) {
-        event.register(ResourceLocation.fromNamespaceAndPath(legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name), loader);
+        event.register(Identifier.fromNamespaceAndPath(legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name), loader);
     }
 
     /**
-     * {@code ModelEvent.RegisterAdditional.register(ResourceLocation)}, reached through a method reference ({@code event::register}); direct calls take
+     * {@code ModelEvent.RegisterAdditional.register(Identifier)}, reached through a method reference ({@code event::register}); direct calls take
      * the Forge tail. Both answer as {@link ModelLocationCompat#registerAdditional}: a legacy {@code ns:path#inventory} side-loads {@code ns:item/path}
      * (1.20.1 read that file), a plain location is a standalone model.
      */
-    public static void registerAdditionalModel(ModelEvent.RegisterAdditional event, ResourceLocation model) {
+    public static void registerAdditionalModel(ModelEvent.RegisterAdditional event, Identifier model) {
         ModelLocationCompat.registerAdditional(event, model);
     }
 
@@ -37,8 +37,8 @@ public final class ApiCompatClient {
         return tracker.getGameTimeDeltaPartialTick(false);
     }
 
-    /** {@code ModelManager.getModel(ResourceLocation)}: standalone models are looked up by {@code ModelResourceLocation.standalone}. */
-    public static net.minecraft.client.resources.model.BakedModel getModel(net.minecraft.client.resources.model.ModelManager manager, ResourceLocation id) {
+    /** {@code ModelManager.getModel(Identifier)}: standalone models are looked up by {@code ModelResourceLocation.standalone}. */
+    public static net.minecraft.client.resources.model.BakedModel getModel(net.minecraft.client.resources.model.ModelManager manager, Identifier id) {
         return manager.getModel(ModelResourceLocation.standalone(id));
     }
 

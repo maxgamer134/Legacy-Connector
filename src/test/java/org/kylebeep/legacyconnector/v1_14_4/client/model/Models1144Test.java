@@ -5,8 +5,8 @@ import com.mojang.math.Transformation;
 import java.util.Optional;
 import javax.vecmath.Vector3f;
 import javax.vecmath.Vector4f;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 

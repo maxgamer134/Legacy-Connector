@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_17_1.migrate;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Minecraft 1.17's {@code TagContainer} ({@code level.getTagManager()}, {@code SerializationTags.getInstance()}): the tag collections of every registry.
@@ -34,16 +34,16 @@ public class TagContainer1171 {
         return getOrEmpty(registry);
     }
 
-    public <T, E extends Exception> Tag1171<T> getTagOrThrow(ResourceKey<? extends Registry<T>> registry, ResourceLocation name,
-            Function<ResourceLocation, E> error) throws E {
+    public <T, E extends Exception> Tag1171<T> getTagOrThrow(ResourceKey<? extends Registry<T>> registry, Identifier name,
+            Function<Identifier, E> error) throws E {
         Tag1171<T> t = getOrEmpty(registry).getTag(name);
         if (t == null) throw error.apply(name);
         return t;
     }
 
-    public <T, E extends Exception> ResourceLocation getIdOrThrow(ResourceKey<? extends Registry<T>> registry, Tag1171<T> tag,
+    public <T, E extends Exception> Identifier getIdOrThrow(ResourceKey<? extends Registry<T>> registry, Tag1171<T> tag,
             java.util.function.Supplier<E> error) throws E {
-        ResourceLocation id = getOrEmpty(registry).getId(tag);
+        Identifier id = getOrEmpty(registry).getId(tag);
         if (id == null) throw error.get();
         return id;
     }
@@ -73,7 +73,7 @@ public class TagContainer1171 {
 
     /** Forge 36's {@code ITagCollectionSupplier.getCustomTypeCollection(registryName)}. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public <T> TagCollection1171<T> getCustomTypeCollection(ResourceLocation registryName) {
+    public <T> TagCollection1171<T> getCustomTypeCollection(Identifier registryName) {
         return getOrEmpty((ResourceKey) ResourceKey.createRegistryKey(registryName));
     }
 

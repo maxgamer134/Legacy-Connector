@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_12_2.net.minecraft.world.biome.Biome;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Modern biome -> the 1.12.2 biome legacy code sees there: a vanilla biome as its 1.12 counterpart (the {@code Biomes} constant of
@@ -15,7 +15,7 @@ public final class BiomeBridge1122 {
 
     /** modern vanilla biome path -> 1.12 Biomes field. */
     private static final Map<String, String> VANILLA = new HashMap<>();
-    private static final Map<ResourceLocation, Biome> CACHE = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Biome> CACHE = new ConcurrentHashMap<>();
 
     /** 1.12 Biomes field -> the one modern biome that is it (the others are later biomes that only read as it). */
     private static final Map<String, String> MAIN = new HashMap<>();
@@ -71,17 +71,17 @@ public final class BiomeBridge1122 {
         map("PLAINS", "dripstone_caves", "lush_caves", "deep_dark");
     }
 
-    static void forget(java.util.Set<ResourceLocation> ids) {
+    static void forget(java.util.Set<Identifier> ids) {
         CACHE.keySet().removeAll(ids);
     }
 
     /** The legacy biome at a modern biome (plains when there is none). */
     public static Biome legacy(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> holder) {
-        ResourceLocation key = holder == null ? null : holder.unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
+        Identifier key = holder == null ? null : holder.unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
         return legacy(key);
     }
 
-    public static Biome legacy(ResourceLocation key) {
+    public static Biome legacy(Identifier key) {
         if (key == null) return fallback();
         Biome cached = CACHE.get(key);
         if (cached != null) return cached;
@@ -107,7 +107,7 @@ public final class BiomeBridge1122 {
      * by registry name alone, every Galacticraft planet biome ("Outer Space") answered as plains, which decorated the Moon with oak trees and flowers
      * and left Kepler-22b without its trees and ores (#336, #375).
      */
-    private static Biome byModernId(ResourceLocation key) {
+    private static Biome byModernId(Identifier key) {
         for (Biome b : Registries1122.BIOMES.getValuesCollection()) {
             if (b != null && isModBiome(b) && b.getRegistryName() != null && key.equals(modernId(b))) return b;
         }
@@ -124,17 +124,17 @@ public final class BiomeBridge1122 {
      * The modern biomes a legacy biome stands for: a 1.12 vanilla biome's modern counterparts (hills, edges and mutated variants
      * fall back to their base biome), the main one first (an ocean is the ocean before it is a warm one), or nothing for a mod biome.
      */
-    public static java.util.List<ResourceLocation> modernIds(Biome biome) {
-        java.util.List<ResourceLocation> out = new java.util.ArrayList<>();
+    public static java.util.List<Identifier> modernIds(Biome biome) {
+        java.util.List<Identifier> out = new java.util.ArrayList<>();
         var name = biome == null ? null : biome.getRegistryName();
         if (name == null || !"minecraft".equals(name.getNamespace())) return out;
         String field = VanillaBiomeNames1122.constant(name.getPath());
         for (String candidate : new String[] {field, field.replace("_EDGE", ""), field.replace("_HILLS", "").replace("_EDGE", ""), field.replace("MUTATED_", ""),
                 field.replace("MUTATED_", "").replace("_HILLS", "").replace("_EDGE", "").replace("_ROCK", "")}) {
             String main = MAIN.get(candidate);
-            if (main != null) out.add(ResourceLocation.withDefaultNamespace(main));
+            if (main != null) out.add(Identifier.withDefaultNamespace(main));
             for (var e : VANILLA.entrySet()) {
-                if (e.getValue().equals(candidate) && !e.getKey().equals(main)) out.add(ResourceLocation.withDefaultNamespace(e.getKey()));
+                if (e.getValue().equals(candidate) && !e.getKey().equals(main)) out.add(Identifier.withDefaultNamespace(e.getKey()));
             }
             if (!out.isEmpty()) break;
         }
@@ -152,7 +152,7 @@ public final class BiomeBridge1122 {
         for (Biome b : Registries1122.BIOMES.getValuesCollection()) {
             var change = b == null || b.getRegistryName() == null ? null : b.mcc$climateChange();
             String modern = change == null ? null : MAIN.get(VanillaBiomeNames1122.constant(b.getRegistryName().getPath()));
-            if (modern != null) org.kylebeep.legacyconnector.core.worldgen.LegacyClimateModifier.contribute(out, "1122", ResourceLocation.withDefaultNamespace(modern), change);
+            if (modern != null) org.kylebeep.legacyconnector.core.worldgen.LegacyClimateModifier.contribute(out, "1122", Identifier.withDefaultNamespace(modern), change);
         }
     }
 
@@ -166,12 +166,12 @@ public final class BiomeBridge1122 {
      * The modern biome a legacy biome is placed as: a mod biome as its own generated biome ({@code <namespace>:<name>}, see
      * {@link LegacyBiomes1122}), a vanilla one as its first modern counterpart, plains for anything else.
      */
-    public static ResourceLocation modernId(Biome biome) {
+    public static Identifier modernId(Biome biome) {
         if (biome != null) {
             var name = biome.getRegistryName();
             // 1.12 registry names could hold anything (Galacticraft's "outer space"); a modern path is [a-z0-9/._-]
             if (isModBiome(biome)) {
-                var derived = ResourceLocation.fromNamespaceAndPath(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(name.getNamespace()), name.getPath().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
+                var derived = Identifier.fromNamespaceAndPath(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(name.getNamespace()), name.getPath().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
                 // a mapping list may rename it (biomes.names, keyed by the numeric id or the registry path; the derived id stays an alias)
                 return org.kylebeep.legacyconnector.core.NameMappings.mapped(org.kylebeep.legacyconnector.core.NameMappings.Kind.BIOME, derived,
                         null, legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.getIdForBiome(biome), name.getPath());
@@ -179,16 +179,16 @@ public final class BiomeBridge1122 {
             var modern = modernIds(biome);
             if (!modern.isEmpty()) return modern.get(0);
         }
-        return ResourceLocation.withDefaultNamespace("plains");
+        return Identifier.withDefaultNamespace("plains");
     }
 
     /** The 1.12 biome the modern one is (not merely reads as: a meadow reads as plains), or null. */
-    static Biome ownLegacy(ResourceLocation modern) {
+    static Biome ownLegacy(Identifier modern) {
         Biome legacy = legacy(modern);
         if (legacy == null || legacy.getRegistryName() == null) return null;
         if (isModBiome(legacy)) return modern.equals(modernId(legacy)) ? legacy : null;
         String main = MAIN.get(VanillaBiomeNames1122.constant(legacy.getRegistryName().getPath()));
-        return main != null && modern.equals(ResourceLocation.withDefaultNamespace(main)) ? legacy : null;
+        return main != null && modern.equals(Identifier.withDefaultNamespace(main)) ? legacy : null;
     }
 
     /** The paths of the modern vanilla biomes that have a 1.12 counterpart. */

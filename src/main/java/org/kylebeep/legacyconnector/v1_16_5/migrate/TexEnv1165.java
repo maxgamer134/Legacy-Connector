@@ -48,7 +48,7 @@ public final class TexEnv1165 {
     /** The active texture unit (0 without GL state, in unit tests). */
     static int activeUnit() {
         try {
-            int u = com.mojang.blaze3d.platform.GlStateManager._getActiveTexture() - GL_TEXTURE0;
+            int u = com.mojang.blaze3d.opengl.GlStateManager._getActiveTexture() - GL_TEXTURE0;
             return u >= 0 && u < UNITS ? u : 0;
         } catch (Throwable noGl) {
             return 0;

@@ -53,7 +53,7 @@ public enum AdvancementTabType {
         var gui = RenderContext.gui();
         if (gui == null) return;
         String part = index == 0 ? first : index == max - 1 ? last : middle;
-        var sprite = net.minecraft.resources.ResourceLocation.withDefaultNamespace("advancements/tab_" + side + "_" + part + (selected ? "_selected" : ""));
+        var sprite = net.minecraft.resources.Identifier.withDefaultNamespace("advancements/tab_" + side + "_" + part + (selected ? "_selected" : ""));
         gui.blitSprite(sprite, x + getX(index), y + getY(index), width, height);
     }
 

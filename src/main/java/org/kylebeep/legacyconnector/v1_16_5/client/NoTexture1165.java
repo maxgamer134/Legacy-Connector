@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 
 import java.util.Optional;
 import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.16's "no texture" shard: {@code new RenderState.TextureState()} and the {@code NO_TEXTURE} constant were a {@code TextureState} that bound nothing.
@@ -15,7 +15,7 @@ public final class NoTexture1165 extends RenderStateShard.TextureStateShard {
 
     private NoTexture1165() {
         // the location is never bound: setup is overridden below
-        super(ResourceLocation.withDefaultNamespace("textures/misc/white.png"), false, false);
+        super(Identifier.withDefaultNamespace("textures/misc/white.png"), false, false);
     }
 
     /** {@code new TextureState()} and {@code RenderState.NO_TEXTURE} of 1.16. */
@@ -32,7 +32,7 @@ public final class NoTexture1165 extends RenderStateShard.TextureStateShard {
     }
 
     @Override
-    protected Optional<ResourceLocation> cutoutTexture() {
+    protected Optional<Identifier> cutoutTexture() {
         return Optional.empty();
     }
 

@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacySpriteInfo1192;
@@ -17,7 +17,7 @@ import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacySpriteInfo1192;
  * calls {@link #loadContents} for those textures, then {@link #makeSprite} for the contents it returned ({@code ForgeSpriteLoaders1201}).
  */
 public interface ITextureAtlasSpriteLoader {
-    SpriteContents loadContents(ResourceLocation name, Resource resource, FrameSize frameSize, NativeImage image, AnimationMetadataSection animationMeta,
+    SpriteContents loadContents(Identifier name, Resource resource, FrameSize frameSize, NativeImage image, AnimationMetadataSection animationMeta,
             ForgeTextureMetadata forgeMetaData);
 
     /**
@@ -38,7 +38,7 @@ public interface ITextureAtlasSpriteLoader {
         return null;
     }
 
-    default TextureAtlasSprite makeSprite(ResourceLocation atlasName, SpriteContents contents, int atlasWidth, int atlasHeight, int spriteX, int spriteY,
+    default TextureAtlasSprite makeSprite(Identifier atlasName, SpriteContents contents, int atlasWidth, int atlasHeight, int spriteX, int spriteY,
             int mipmapLevel) {
         return new TextureAtlasSprite(atlasName, contents, atlasWidth, atlasHeight, spriteX, spriteY) {};
     }

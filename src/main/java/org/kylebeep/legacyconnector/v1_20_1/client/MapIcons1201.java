@@ -52,7 +52,7 @@ public final class MapIcons1201 {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc != null) {
             var supplier = mc.getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES,
-                    net.minecraft.resources.ResourceLocation.withDefaultNamespace(path));
+                    net.minecraft.resources.Identifier.withDefaultNamespace(path));
             if (supplier != null) return supplier.get();
         }
         ClassLoader loader = MapIcons1201.class.getClassLoader();

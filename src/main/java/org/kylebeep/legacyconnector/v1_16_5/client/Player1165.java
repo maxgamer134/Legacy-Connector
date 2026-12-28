@@ -11,8 +11,8 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.Input;
-import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringUtil;
 
 /**
@@ -35,13 +35,13 @@ public final class Player1165 {
     // ------------------------------------------------------------------ AbstractClientPlayer.getSkinLocation(name)
 
     /** {@code AbstractClientPlayer.getSkinLocation(name)}: where 1.16 stored the downloaded skin of a player name (gone in 1.20.2: same formula). */
-    public static ResourceLocation getSkinLocation(String name) {
-        return ResourceLocation.withDefaultNamespace("skins/" + Hashing.sha1().hashUnencodedChars(StringUtil.stripColor(name)));
+    public static Identifier getSkinLocation(String name) {
+        return Identifier.withDefaultNamespace("skins/" + Hashing.sha1().hashUnencodedChars(StringUtil.stripColor(name)));
     }
 
     // ------------------------------------------------------------------ PlayerInfo.textureLocations
 
-    private static final Map<PlayerInfo, EnumMap<MinecraftProfileTexture.Type, ResourceLocation>> OVERRIDES = new MapMaker().weakKeys().makeMap();
+    private static final Map<PlayerInfo, EnumMap<MinecraftProfileTexture.Type, Identifier>> OVERRIDES = new MapMaker().weakKeys().makeMap();
     private static volatile Field skinLookup;
 
     /**
@@ -49,19 +49,19 @@ public final class Player1165 {
      * supplier. The map answers the current textures; a texture put into it (a mod giving a player its cape) replaces that one from then on, as a
      * write into 1.16's map did.
      */
-    public static Map<MinecraftProfileTexture.Type, ResourceLocation> textureLocations(PlayerInfo info) {
+    public static Map<MinecraftProfileTexture.Type, Identifier> textureLocations(PlayerInfo info) {
         return new Textures(info);
     }
 
-    private static final class Textures extends AbstractMap<MinecraftProfileTexture.Type, ResourceLocation> {
+    private static final class Textures extends AbstractMap<MinecraftProfileTexture.Type, Identifier> {
         private final PlayerInfo info;
 
         Textures(PlayerInfo info) {
             this.info = info;
         }
 
-        private EnumMap<MinecraftProfileTexture.Type, ResourceLocation> current() {
-            EnumMap<MinecraftProfileTexture.Type, ResourceLocation> out = new EnumMap<>(MinecraftProfileTexture.Type.class);
+        private EnumMap<MinecraftProfileTexture.Type, Identifier> current() {
+            EnumMap<MinecraftProfileTexture.Type, Identifier> out = new EnumMap<>(MinecraftProfileTexture.Type.class);
             PlayerSkin skin = info.getSkin();
             if (skin.texture() != null) out.put(MinecraftProfileTexture.Type.SKIN, skin.texture());
             if (skin.capeTexture() != null) out.put(MinecraftProfileTexture.Type.CAPE, skin.capeTexture());
@@ -70,27 +70,27 @@ public final class Player1165 {
         }
 
         @Override
-        public Set<Entry<MinecraftProfileTexture.Type, ResourceLocation>> entrySet() {
+        public Set<Entry<MinecraftProfileTexture.Type, Identifier>> entrySet() {
             return current().entrySet();
         }
 
         @Override
-        public ResourceLocation get(Object key) {
+        public Identifier get(Object key) {
             return current().get(key);
         }
 
         @Override
-        public ResourceLocation put(MinecraftProfileTexture.Type type, ResourceLocation texture) {
-            ResourceLocation old = get(type);
+        public Identifier put(MinecraftProfileTexture.Type type, Identifier texture) {
+            Identifier old = get(type);
             override(info, type, texture);
             return old;
         }
     }
 
     @SuppressWarnings("unchecked")
-    private static void override(PlayerInfo info, MinecraftProfileTexture.Type type, ResourceLocation texture) {
+    private static void override(PlayerInfo info, MinecraftProfileTexture.Type type, Identifier texture) {
         if (info == null || type == null) return;
-        EnumMap<MinecraftProfileTexture.Type, ResourceLocation> own = OVERRIDES.get(info);
+        EnumMap<MinecraftProfileTexture.Type, Identifier> own = OVERRIDES.get(info);
         if (own == null) {
             try {
                 Field f = skinLookup;
@@ -100,7 +100,7 @@ public final class Player1165 {
                     skinLookup = f;
                 }
                 Supplier<PlayerSkin> original = (Supplier<PlayerSkin>) f.get(info);
-                EnumMap<MinecraftProfileTexture.Type, ResourceLocation> map = new EnumMap<>(MinecraftProfileTexture.Type.class);
+                EnumMap<MinecraftProfileTexture.Type, Identifier> map = new EnumMap<>(MinecraftProfileTexture.Type.class);
                 f.set(info, (Supplier<PlayerSkin>) () -> withOverrides(original.get(), map));
                 OVERRIDES.put(info, map);
                 own = map;
@@ -113,7 +113,7 @@ public final class Player1165 {
         }
     }
 
-    static PlayerSkin withOverrides(PlayerSkin skin, EnumMap<MinecraftProfileTexture.Type, ResourceLocation> own) {
+    static PlayerSkin withOverrides(PlayerSkin skin, EnumMap<MinecraftProfileTexture.Type, Identifier> own) {
         synchronized (own) {
             if (own.isEmpty()) return skin;
             return new PlayerSkin(own.getOrDefault(MinecraftProfileTexture.Type.SKIN, skin.texture()), skin.textureUrl(),

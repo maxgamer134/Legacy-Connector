@@ -66,11 +66,11 @@ class RegistryHandleIdentityTest {
     @Test
     void anUnknownIdIsNotInADefaultedRegistry() {
         // the item and block registries answer an unknown id with air; Forge's containsKey said false (mods register block items for the ids it lacks)
-        var unknown = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacytest", "no_such_entry");
+        var unknown = net.minecraft.resources.Identifier.fromNamespaceAndPath("legacytest", "no_such_entry");
         org.junit.jupiter.api.Assertions.assertFalse(ForgeRegistries.ITEMS.containsKey(unknown));
         org.junit.jupiter.api.Assertions.assertFalse(ForgeRegistries.BLOCKS.containsKey(unknown));
-        org.junit.jupiter.api.Assertions.assertTrue(ForgeRegistries.ITEMS.containsKey(net.minecraft.resources.ResourceLocation.withDefaultNamespace("stone")));
-        org.junit.jupiter.api.Assertions.assertTrue(ForgeRegistries.ITEMS.containsKey(net.minecraft.resources.ResourceLocation.withDefaultNamespace("air")));
+        org.junit.jupiter.api.Assertions.assertTrue(ForgeRegistries.ITEMS.containsKey(net.minecraft.resources.Identifier.withDefaultNamespace("stone")));
+        org.junit.jupiter.api.Assertions.assertTrue(ForgeRegistries.ITEMS.containsKey(net.minecraft.resources.Identifier.withDefaultNamespace("air")));
     }
 
     /** Forge 36-47's private {@code RegistryManager.registries}, which mods find by scanning the declared fields: every registry by name, one handle each. */

@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.16/1.17's {@code StaticTagHelper} (SRG {@code TagRegistry}): the object behind a tags class ({@code BlockTags.HELPER}, ...) that bound the game's and
@@ -23,7 +23,7 @@ public final class StaticTagHelper1171<T> {
     private final String directory;
     /** A helper a mod made itself (1.16.1, for a registry of its own): no registry here, its tags are the collection it was last reset with. */
     private volatile TagCollection1171<T> own;
-    private final java.util.Map<ResourceLocation, Tag1171.Named<T>> ownNames = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<Identifier, Tag1171.Named<T>> ownNames = new java.util.concurrent.ConcurrentHashMap<>();
 
     private StaticTagHelper1171(ResourceKey<? extends Registry<T>> registry, Class<?> owner, String directory) {
         this.registry = registry;
@@ -36,10 +36,10 @@ public final class StaticTagHelper1171<T> {
         this(null, null, null);
     }
 
-    private Tag1171.Named<T> ownNamed(ResourceLocation id) {
+    private Tag1171.Named<T> ownNamed(Identifier id) {
         return ownNames.computeIfAbsent(id, name -> new Tag1171.Named<T>() {
             @Override
-            public ResourceLocation getName() {
+            public Identifier getName() {
                 return name;
             }
 
@@ -90,16 +90,16 @@ public final class StaticTagHelper1171<T> {
     }
 
     public Tag1171.Named<T> bind(String id) {
-        if (registry == null) return ownNamed(ResourceLocation.parse(id));
+        if (registry == null) return ownNamed(Identifier.parse(id));
         return Tags1171.bound(Tags1171.named(registry, id));
     }
 
-    public Tag1171.Named<T> createOptional(ResourceLocation id) {
+    public Tag1171.Named<T> createOptional(Identifier id) {
         if (registry == null) return ownNamed(id);
         return Tags1171.bound(NamedTag1171.of(registry, id));
     }
 
-    public Tag1171.Named<T> createOptional(ResourceLocation id, Set<Supplier<T>> defaults) {
+    public Tag1171.Named<T> createOptional(Identifier id, Set<Supplier<T>> defaults) {
         return createOptional(id);
     }
 
@@ -144,7 +144,7 @@ public final class StaticTagHelper1171<T> {
                 new StaticTagHelper1171<>(Registries.BLOCK_ENTITY_TYPE, All.class, "tags/block_entity_types"));
 
         /** Forge 37's {@code StaticTags.get(registry name)}: null for a registry without tags (a mod's own registry with a tag folder is not known here). */
-        public static StaticTagHelper1171<?> get(ResourceLocation registry) {
+        public static StaticTagHelper1171<?> get(Identifier registry) {
             for (StaticTagHelper1171<?> helper : KNOWN) {
                 if (helper.registry.location().equals(registry)) return helper;
             }

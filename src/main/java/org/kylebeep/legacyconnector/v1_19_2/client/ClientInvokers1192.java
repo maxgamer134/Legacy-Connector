@@ -3,16 +3,16 @@ package org.kylebeep.legacyconnector.v1_19_2.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.net.URI;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 
 /**
  * Client methods of 1.19.2 that mods reach through their own {@code @Invoker}s and that 1.21.1 removed or reshaped (rows of
@@ -36,7 +36,7 @@ public final class ClientInvokers1192 {
     }
 
     /** As {@link #debugDrawChart(net.minecraft.client.gui.components.DebugScreenOverlay, PoseStack, org.kylebeep.legacyconnector.v1_20_1.migrate.FrameTimer1201, int, int, boolean)}, 1.20.1's form. */
-    public static void debugDrawChart(net.minecraft.client.gui.components.DebugScreenOverlay overlay, net.minecraft.client.gui.GuiGraphics graphics,
+    public static void debugDrawChart(net.minecraft.client.gui.components.DebugScreenOverlay overlay, net.minecraft.client.gui.GuiGraphicsExtractor graphics,
             org.kylebeep.legacyconnector.v1_20_1.migrate.FrameTimer1201 timer, int x, int width, boolean left) {
         if (timer != null && timer.server()) overlay.tpsChart.drawChart(graphics, x, overlay.tpsChart.getWidth(width));
         else overlay.fpsChart.drawChart(graphics, x, overlay.fpsChart.getWidth(width));
@@ -47,8 +47,8 @@ public final class ClientInvokers1192 {
      * texture, tinted, through the armour foil buffer when it glints (1.21.1 draws the glint in a separate pass and takes a packed colour).
      */
     public static void armorRenderModel(HumanoidArmorLayer<?, ?, ?> layer, PoseStack poseStack, MultiBufferSource buffers, int light, boolean glint, Model model,
-            float red, float green, float blue, ResourceLocation texture) {
+            float red, float green, float blue, Identifier texture) {
         VertexConsumer consumer = ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(texture), glint);
-        model.renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.colorFromFloat(1.0F, red, green, blue));
+        model.renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, ARGB.ARGB32.colorFromFloat(1.0F, red, green, blue));
     }
 }

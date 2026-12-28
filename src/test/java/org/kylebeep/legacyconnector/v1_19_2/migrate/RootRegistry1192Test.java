@@ -12,7 +12,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -37,7 +37,7 @@ class RootRegistry1192Test {
     @Test
     void rootFindsTheEnchantmentRegistryBeforeAWorld() {
         Registry<?> root = BuiltinRegistries1192.registry("REGISTRY");
-        ResourceLocation enchantment = Registries.ENCHANTMENT.location();
+        Identifier enchantment = Registries.ENCHANTMENT.location();
         assertFalse(BuiltInRegistries.REGISTRY.containsKey(enchantment), "enchantments are data driven in 1.21.1");
         assertTrue(root.containsKey(enchantment));
         Object found = root.get(enchantment);
@@ -52,7 +52,7 @@ class RootRegistry1192Test {
         Object biome = root.get(Registries.BIOME.location());
         assertSame(BuiltinRegistries1192.registry("BIOME"), biome);
         assertSame(BuiltInRegistries.BLOCK, root.get(Registries.BLOCK.location()));
-        assertFalse(root.containsKey(ResourceLocation.fromNamespaceAndPath("mod", "no_such_registry")));
+        assertFalse(root.containsKey(Identifier.fromNamespaceAndPath("mod", "no_such_registry")));
         assertSame(root, BuiltinRegistries1192.registry("REGISTRY"));
     }
 
@@ -65,7 +65,7 @@ class RootRegistry1192Test {
                 Registries.WOLF_VARIANT, Registries.CHAT_TYPE, Registries.DIMENSION_TYPE, Registries.BIOME, Registries.CONFIGURED_FEATURE,
                 Registries.PLACED_FEATURE, Registries.STRUCTURE, Registries.LEVEL_STEM);
         for (var key : moved) {
-            ResourceLocation id = key.location();
+            Identifier id = key.location();
             assertFalse(BuiltInRegistries.REGISTRY.containsKey(id), id + " is not static");
             assertTrue(root.containsKey(id), id.toString());
             Object found = root.get(id);

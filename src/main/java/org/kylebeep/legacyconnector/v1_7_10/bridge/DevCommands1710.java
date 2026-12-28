@@ -11,12 +11,12 @@ import legacyconnector.v1_7_10.net.minecraft.world.WorldProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -60,28 +60,28 @@ public final class DevCommands1710 {
                                         .executes(ctx -> gui(ctx.getSource(), StringArgumentType.getString(ctx, "mod"), IntegerArgumentType.getInteger(ctx, "id"),
                                                 BlockPosArgument.getBlockPos(ctx, "pos")))))));
         root.then(dev("place")
-                .then(Commands.argument("block", ResourceLocationArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(legacyBlockIds(), b))
-                        .executes(ctx -> place(ctx.getSource(), ResourceLocationArgument.getId(ctx, "block"), 0))
+                .then(Commands.argument("block", IdentifierArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(legacyBlockIds(), b))
+                        .executes(ctx -> place(ctx.getSource(), IdentifierArgument.getId(ctx, "block"), 0))
                         .then(Commands.argument("meta", IntegerArgumentType.integer(0, 15))
-                                .executes(ctx -> place(ctx.getSource(), ResourceLocationArgument.getId(ctx, "block"), IntegerArgumentType.getInteger(ctx, "meta"))))));
+                                .executes(ctx -> place(ctx.getSource(), IdentifierArgument.getId(ctx, "block"), IntegerArgumentType.getInteger(ctx, "meta"))))));
         root.then(dev("give")
-                .then(Commands.argument("item", ResourceLocationArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(legacyItemIds(), b))
-                        .executes(ctx -> give(ctx.getSource(), ResourceLocationArgument.getId(ctx, "item"), 0, 1))
+                .then(Commands.argument("item", IdentifierArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(legacyItemIds(), b))
+                        .executes(ctx -> give(ctx.getSource(), IdentifierArgument.getId(ctx, "item"), 0, 1))
                         .then(Commands.argument("meta", IntegerArgumentType.integer(0))
-                                .executes(ctx -> give(ctx.getSource(), ResourceLocationArgument.getId(ctx, "item"), IntegerArgumentType.getInteger(ctx, "meta"), 1))
+                                .executes(ctx -> give(ctx.getSource(), IdentifierArgument.getId(ctx, "item"), IntegerArgumentType.getInteger(ctx, "meta"), 1))
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
-                                        .executes(ctx -> give(ctx.getSource(), ResourceLocationArgument.getId(ctx, "item"), IntegerArgumentType.getInteger(ctx, "meta"),
+                                        .executes(ctx -> give(ctx.getSource(), IdentifierArgument.getId(ctx, "item"), IntegerArgumentType.getInteger(ctx, "meta"),
                                                 IntegerArgumentType.getInteger(ctx, "count")))))));
         root.then(dev("spawn")
-                .then(Commands.argument("entity", ResourceLocationArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(legacyEntityIds(), b))
-                        .executes(ctx -> spawn(ctx.getSource(), ResourceLocationArgument.getId(ctx, "entity"), 1))
+                .then(Commands.argument("entity", IdentifierArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(legacyEntityIds(), b))
+                        .executes(ctx -> spawn(ctx.getSource(), IdentifierArgument.getId(ctx, "entity"), 1))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 32))
-                                .executes(ctx -> spawn(ctx.getSource(), ResourceLocationArgument.getId(ctx, "entity"), IntegerArgumentType.getInteger(ctx, "count"))))));
+                                .executes(ctx -> spawn(ctx.getSource(), IdentifierArgument.getId(ctx, "entity"), IntegerArgumentType.getInteger(ctx, "count"))))));
         root.then(dev("biome")
-                .then(Commands.argument("biome", ResourceLocationArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(
+                .then(Commands.argument("biome", IdentifierArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(
                         c.getSource().getServer().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).keySet().stream()
                                 .filter(k -> !k.getNamespace().equals("minecraft")), b))
-                        .executes(ctx -> biome(ctx.getSource(), ResourceLocationArgument.getId(ctx, "biome")))));
+                        .executes(ctx -> biome(ctx.getSource(), IdentifierArgument.getId(ctx, "biome")))));
         root.then(dev("list")
                 .then(Commands.argument("kind", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("blocks", "items", "entities"), b))
                         .then(Commands.argument("namespace", StringArgumentType.word()).executes(ctx -> list(ctx.getSource(),
@@ -97,20 +97,20 @@ public final class DevCommands1710 {
 
     // ------------------------------------------------------------------ id lists
 
-    private static List<ResourceLocation> legacyBlockIds() {
-        List<ResourceLocation> out = new ArrayList<>();
+    private static List<Identifier> legacyBlockIds() {
+        List<Identifier> out = new ArrayList<>();
         for (var e : BuiltInRegistries.BLOCK.entrySet()) if (e.getValue() instanceof LegacyBlockAdapter a && !a.isFlattenedMember()) out.add(e.getKey().location());
         return out;
     }
 
-    private static List<ResourceLocation> legacyItemIds() {
-        List<ResourceLocation> out = new ArrayList<>();
+    private static List<Identifier> legacyItemIds() {
+        List<Identifier> out = new ArrayList<>();
         for (var e : BuiltInRegistries.ITEM.entrySet()) if (!e.getKey().location().getNamespace().equals("minecraft")) out.add(e.getKey().location());
         return out;
     }
 
-    private static List<ResourceLocation> legacyEntityIds() {
-        List<ResourceLocation> out = new ArrayList<>();
+    private static List<Identifier> legacyEntityIds() {
+        List<Identifier> out = new ArrayList<>();
         for (var e : BuiltInRegistries.ENTITY_TYPE.entrySet()) if (!e.getKey().location().getNamespace().equals("minecraft")) out.add(e.getKey().location());
         return out;
     }
@@ -118,12 +118,12 @@ public final class DevCommands1710 {
     // ------------------------------------------------------------------ commands
 
     private static int list(CommandSourceStack source, String kind, String namespace) {
-        List<ResourceLocation> ids = switch (kind) {
+        List<Identifier> ids = switch (kind) {
             case "blocks" -> legacyBlockIds();
             case "entities" -> legacyEntityIds();
             default -> legacyItemIds();
         };
-        var names = ids.stream().filter(i -> i.getNamespace().equals(namespace)).map(ResourceLocation::getPath).sorted().toList();
+        var names = ids.stream().filter(i -> i.getNamespace().equals(namespace)).map(Identifier::getPath).sorted().toList();
         source.sendSuccess(() -> Component.literal(names.size() + " " + kind + " of " + namespace + ": " + String.join(" ", names)), false);
         return names.size();
     }
@@ -204,7 +204,7 @@ public final class DevCommands1710 {
         return 1;
     }
 
-    private static int place(CommandSourceStack source, ResourceLocation id, int meta) throws CommandSyntaxException {
+    private static int place(CommandSourceStack source, Identifier id, int meta) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         var block = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, id);
         if (!(block instanceof LegacyBlockAdapter adapter)) {
@@ -235,7 +235,7 @@ public final class DevCommands1710 {
         return new ItemStack(item, count);
     }
 
-    private static int give(CommandSourceStack source, ResourceLocation id, int meta, int count) throws CommandSyntaxException {
+    private static int give(CommandSourceStack source, Identifier id, int meta, int count) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (!BuiltInRegistries.ITEM.containsKey(id)) {
             source.sendFailure(Component.literal("Unknown item " + id + " (tab completion lists the legacy items)"));
@@ -243,7 +243,7 @@ public final class DevCommands1710 {
         }
         var item = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
         if (meta != 0) {
-            ResourceLocation variant = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + meta);
+            Identifier variant = Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + meta);
             if (BuiltInRegistries.ITEM.containsKey(variant)) item = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, variant);
         }
         if (!BuiltInRegistries.ITEM.containsKey(BuiltInRegistries.ITEM.getKey(item)) || item == net.minecraft.world.item.Items.AIR) {
@@ -256,7 +256,7 @@ public final class DevCommands1710 {
         return 1;
     }
 
-    private static int spawn(CommandSourceStack source, ResourceLocation id, int count) throws CommandSyntaxException {
+    private static int spawn(CommandSourceStack source, Identifier id, int count) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
             source.sendFailure(Component.literal("Unknown entity " + id));
@@ -270,7 +270,7 @@ public final class DevCommands1710 {
             if (entity == null) continue;
             entity.moveTo(player.getX() + look.x * 4 + (i % 4) * 1.5, player.getY(), player.getZ() + look.z * 4 + (i / 4) * 1.5, player.getYRot() + 180.0F, 0.0F);
             if (entity instanceof Mob mob) mob.finalizeSpawn(player.serverLevel(), player.serverLevel().getCurrentDifficultyAt(player.blockPosition()),
-                    net.minecraft.world.entity.MobSpawnType.COMMAND, null);
+                    net.minecraft.world.entity.EntitySpawnReason.COMMAND, null);
             if (player.serverLevel().addFreshEntity(entity)) made++;
         }
         int total = made;
@@ -278,11 +278,11 @@ public final class DevCommands1710 {
         return made;
     }
 
-    private static int biome(CommandSourceStack source, ResourceLocation id) throws CommandSyntaxException {
+    private static int biome(CommandSourceStack source, Identifier id) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = player.serverLevel();
         var registry = source.getServer().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
-        var holder = registry.getHolder(ResourceLocation.parse(id.toString()));
+        var holder = registry.getHolder(Identifier.parse(id.toString()));
         if (holder.isEmpty()) {
             source.sendFailure(Component.literal("Unknown biome " + id));
             return 0;

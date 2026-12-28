@@ -163,7 +163,7 @@ public final class BiomeSources1192 {
             net.minecraft.world.level.biome.Biome biome) {
         var key = registry.getResourceKey(biome);
         if (key.isPresent()) return registry.getHolderOrThrow(key.get());
-        net.minecraft.resources.ResourceLocation id = BuiltinRegistries1192.registeredHolder(net.minecraft.core.registries.Registries.BIOME, biome)
+        net.minecraft.resources.Identifier id = BuiltinRegistries1192.registeredHolder(net.minecraft.core.registries.Registries.BIOME, biome)
                 .flatMap(net.minecraft.core.Holder::unwrapKey).map(net.minecraft.resources.ResourceKey::location)
                 .orElseGet(() -> WorldgenData1192.idOf(net.minecraft.core.registries.Registries.BIOME, biome));
         // one of the game's own biomes read before a world (ForgeRegistries.BIOMES.getValue in a mod's class initializer): the world's copy has another object

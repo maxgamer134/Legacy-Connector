@@ -120,7 +120,7 @@ public final class EventPoseGuard {
         try {
             Object out = m.invoke(event);
             if (out instanceof PoseStack p) return p;
-            if (out instanceof net.minecraft.client.gui.GuiGraphics g) return g.pose();
+            if (out instanceof net.minecraft.client.gui.GuiGraphicsExtractor g) return g.pose();
             return null;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
@@ -132,7 +132,7 @@ public final class EventPoseGuard {
             try {
                 Method m = type.getMethod(name);
                 Class<?> r = m.getReturnType();
-                if (PoseStack.class.isAssignableFrom(r) || net.minecraft.client.gui.GuiGraphics.class.isAssignableFrom(r)) return m;
+                if (PoseStack.class.isAssignableFrom(r) || net.minecraft.client.gui.GuiGraphicsExtractor.class.isAssignableFrom(r)) return m;
             } catch (NoSuchMethodException ignored) {
                 // next
             }

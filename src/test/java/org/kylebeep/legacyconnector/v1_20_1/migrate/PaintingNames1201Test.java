@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
@@ -20,7 +20,7 @@ import org.kylebeep.legacyconnector.GameForTests;
  * tags from these names and lost the rest of its setup to a null.
  */
 class PaintingNames1201Test {
-    private static final ResourceLocation KEBAB = ResourceLocation.withDefaultNamespace("kebab");
+    private static final Identifier KEBAB = Identifier.withDefaultNamespace("kebab");
 
     @BeforeAll
     static void boot() {
@@ -30,7 +30,7 @@ class PaintingNames1201Test {
     @Test
     void theHandleKnowsWhatTheModRegistered() {
         ForgeRegistryWrapper<PaintingVariant> registry = new ForgeRegistryWrapper<>(Registries.PAINTING_VARIANT);
-        ResourceLocation bio = ResourceLocation.parse("paintingnames:hazard_bio"), trip = ResourceLocation.parse("paintingnames:hazard_trip");
+        Identifier bio = Identifier.parse("paintingnames:hazard_bio"), trip = Identifier.parse("paintingnames:hazard_trip");
         PaintingVariant first = RoundCompat.newPaintingVariant(16, 16), second = RoundCompat.newPaintingVariant(16, 16);
         registry.register(bio, first);
         DataDrivenEntries1201.record(Registries.PAINTING_VARIANT, trip, () -> second);
@@ -46,7 +46,7 @@ class PaintingNames1201Test {
     @Test
     void theGamesOwnAndTheDefault() {
         ForgeRegistryWrapper<PaintingVariant> registry = new ForgeRegistryWrapper<>(Registries.PAINTING_VARIANT);
-        ResourceLocation none = ResourceLocation.parse("paintingnames:none"), wither = ResourceLocation.withDefaultNamespace("wither");
+        Identifier none = Identifier.parse("paintingnames:none"), wither = Identifier.withDefaultNamespace("wither");
         assertEquals(wither, registry.getKey(registry.getValue(wither)));
         assertFalse(registry.containsKey(none));
         assertNull(registry.getRaw(none));
@@ -58,7 +58,7 @@ class PaintingNames1201Test {
     @Test
     @SuppressWarnings("unchecked")
     void theOldFieldAnswersTheSame() {
-        ResourceLocation id = ResourceLocation.parse("paintingnames:by_field");
+        Identifier id = Identifier.parse("paintingnames:by_field");
         PaintingVariant own = RoundCompat.newPaintingVariant(32, 32);
         Registry<PaintingVariant> field = (Registry<PaintingVariant>) RoundCompat.paintingVariants();
         MiscCompat.registerLate(field, id, own);

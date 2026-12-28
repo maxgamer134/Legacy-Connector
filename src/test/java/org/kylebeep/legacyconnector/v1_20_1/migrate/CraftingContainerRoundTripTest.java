@@ -80,7 +80,7 @@ class CraftingContainerRoundTripTest {
             }
         };
         var manager = new net.minecraft.world.item.crafting.RecipeManager(net.minecraft.core.RegistryAccess.EMPTY);
-        var holder = new net.minecraft.world.item.crafting.RecipeHolder<>(net.minecraft.resources.ResourceLocation.parse("x:tool"), recipe);
+        var holder = new net.minecraft.world.item.crafting.RecipeHolder<>(net.minecraft.resources.Identifier.parse("x:tool"), recipe);
         manager.replaceRecipes(java.util.List.of(holder));
         var input = (BridgeHelpers.ContainerInput) BridgeHelpers.input(building, inv);
         assertSame(holder, manager.getRecipeFor(building, input, null).orElse(null));

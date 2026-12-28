@@ -41,7 +41,7 @@ public final class MoCreaturesWaterSpawnSelfTestB173 {
                         candidate.moveTo(center.getX()+.5,center.getY(),center.getZ()+.5,0,0);
                         require(candidate.legacy() instanceof legacyconnector.vb1_7_3.net.minecraft.entity.WaterCreatureEntity,"actual original water superclass: "+name);
                         require(net.minecraft.world.entity.SpawnPlacements.getPlacementType(type).isSpawnPositionOk(level,center,type),"native water placement admits habitat: "+name);
-                        require(candidate.checkSpawnRules(level,net.minecraft.world.entity.MobSpawnType.NATURAL),"unchanged original aquatic frequency/difficulty/entity-overlap predicate admits habitat: "+name);
+                        require(candidate.checkSpawnRules(level,net.minecraft.world.entity.EntitySpawnReason.NATURAL),"unchanged original aquatic frequency/difficulty/entity-overlap predicate admits habitat: "+name);
                         require(candidate.checkSpawnObstruction(level),"native final obstruction admits original water creature in water: "+name);
                     }finally{candidate.discard();EntityViewsB173.flush();}
                     var spawned=new ArrayList<net.minecraft.world.entity.Mob>();

@@ -6,15 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.client.renderer.DimensionSpecialEffects;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** Loss row 59: effects a Forge 36-40 mod put into DimensionSpecialEffects.EFFECTS are the effects of its id. */
 class DimensionEffects1165Test {
     @Test
     void putEffectsAreAnsweredForTheirIdOnly() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("examplemod", "sky");
-        ResourceLocation other = ResourceLocation.fromNamespaceAndPath("examplemod", "other");
+        Identifier id = Identifier.fromNamespaceAndPath("examplemod", "sky");
+        Identifier other = Identifier.fromNamespaceAndPath("examplemod", "other");
         DimensionSpecialEffects mine = new DimensionSpecialEffects.EndEffects();
         try {
             assertNull(DimensionEffects1165.effects().put(id, mine));

@@ -81,7 +81,7 @@ public class TileEntitySkull extends TileEntity {
 
     /** A profile known only by its name (the modern profile needs an id: the nil one). */
     private static GameProfile mcc$named(String name) {
-        return new GameProfile(net.minecraft.Util.NIL_UUID, name);
+        return new GameProfile(net.minecraft.util.Util.NIL_UUID, name);
     }
 
     @Override
@@ -92,7 +92,7 @@ public class TileEntitySkull extends TileEntity {
         if (field_152110_j != null) {
             NBTTagCompound owner = new NBTTagCompound();
             if (field_152110_j.getName() != null && !field_152110_j.getName().isEmpty()) owner.setString("Name", field_152110_j.getName());
-            if (field_152110_j.getId() != null && !net.minecraft.Util.NIL_UUID.equals(field_152110_j.getId())) owner.setString("Id", field_152110_j.getId().toString());
+            if (field_152110_j.getId() != null && !net.minecraft.util.Util.NIL_UUID.equals(field_152110_j.getId())) owner.setString("Id", field_152110_j.getId().toString());
             tag.setTag("Owner", owner);
         }
     }
@@ -106,13 +106,13 @@ public class TileEntitySkull extends TileEntity {
             if (tag.hasKey("Owner", 10)) {
                 NBTTagCompound owner = tag.getCompoundTag("Owner");
                 String name = owner.getString("Name");
-                java.util.UUID id = net.minecraft.Util.NIL_UUID;
+                java.util.UUID id = net.minecraft.util.Util.NIL_UUID;
                 try {
                     if (owner.hasKey("Id", 8)) id = java.util.UUID.fromString(owner.getString("Id"));
                 } catch (IllegalArgumentException ignored) {
                     // not a uuid: the profile is known by name only
                 }
-                field_152110_j = name.isEmpty() && id.equals(net.minecraft.Util.NIL_UUID) ? null : new GameProfile(id, name);
+                field_152110_j = name.isEmpty() && id.equals(net.minecraft.util.Util.NIL_UUID) ? null : new GameProfile(id, name);
             } else if (tag.hasKey("ExtraType", 8) && !tag.getString("ExtraType").isEmpty()) {
                 field_152110_j = mcc$named(tag.getString("ExtraType"));
             }

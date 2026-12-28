@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
@@ -30,34 +30,34 @@ import org.slf4j.LoggerFactory;
  */
 public final class Client1182 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/1.18.2");
-    private static final java.util.List<java.util.function.BiConsumer<TextureAtlas, java.util.function.Consumer<ResourceLocation>>> EXTRA_PRE_STITCH =
+    private static final java.util.List<java.util.function.BiConsumer<TextureAtlas, java.util.function.Consumer<Identifier>>> EXTRA_PRE_STITCH =
             new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /** Registers an extra pre-stitch callback (e.g. Architectury 1.19.2's ClientTextureStitchEvent.PRE) without coupling Client1182 to optional libraries. */
-    public static void registerPreStitch(java.util.function.BiConsumer<TextureAtlas, java.util.function.Consumer<ResourceLocation>> hook) {
+    public static void registerPreStitch(java.util.function.BiConsumer<TextureAtlas, java.util.function.Consumer<Identifier>> hook) {
         if (hook != null) EXTRA_PRE_STITCH.add(hook);
     }
 
     /** The atlases Forge 1.18.2 posted the stitch event for, with the 1.19.3+ atlas definition ({@code assets/<ns>/atlases/<path>.json}) of each. */
-    private static Map<ResourceLocation, ResourceLocation> atlases;
+    private static Map<Identifier, Identifier> atlases;
 
     /**
      * Built lazily on first client resource reload rather than in {@code <clinit>}: {@link #install} runs during mod construction, when touching
      * {@link Sheets} triggers NeoForge's {@code Sheets loaded too early} guard.
      */
-    static Map<ResourceLocation, ResourceLocation> atlases() {
+    static Map<Identifier, Identifier> atlases() {
         if (atlases != null) return atlases;
-        Map<ResourceLocation, ResourceLocation> map = new LinkedHashMap<>();
-        map.put(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.withDefaultNamespace("blocks"));
-        map.put(Sheets.BANNER_SHEET, ResourceLocation.withDefaultNamespace("banner_patterns"));
-        map.put(Sheets.BED_SHEET, ResourceLocation.withDefaultNamespace("beds"));
-        map.put(Sheets.CHEST_SHEET, ResourceLocation.withDefaultNamespace("chests"));
-        map.put(Sheets.SHIELD_SHEET, ResourceLocation.withDefaultNamespace("shield_patterns"));
-        map.put(Sheets.SIGN_SHEET, ResourceLocation.withDefaultNamespace("signs"));
-        map.put(Sheets.SHULKER_SHEET, ResourceLocation.withDefaultNamespace("shulker_boxes"));
-        map.put(ResourceLocation.withDefaultNamespace("textures/atlas/particles.png"), ResourceLocation.withDefaultNamespace("particles"));
-        map.put(ResourceLocation.withDefaultNamespace("textures/atlas/paintings.png"), ResourceLocation.withDefaultNamespace("paintings"));
-        map.put(ResourceLocation.withDefaultNamespace("textures/atlas/mob_effects.png"), ResourceLocation.withDefaultNamespace("mob_effects"));
+        Map<Identifier, Identifier> map = new LinkedHashMap<>();
+        map.put(TextureAtlas.LOCATION_BLOCKS, Identifier.withDefaultNamespace("blocks"));
+        map.put(Sheets.BANNER_SHEET, Identifier.withDefaultNamespace("banner_patterns"));
+        map.put(Sheets.BED_SHEET, Identifier.withDefaultNamespace("beds"));
+        map.put(Sheets.CHEST_SHEET, Identifier.withDefaultNamespace("chests"));
+        map.put(Sheets.SHIELD_SHEET, Identifier.withDefaultNamespace("shield_patterns"));
+        map.put(Sheets.SIGN_SHEET, Identifier.withDefaultNamespace("signs"));
+        map.put(Sheets.SHULKER_SHEET, Identifier.withDefaultNamespace("shulker_boxes"));
+        map.put(Identifier.withDefaultNamespace("textures/atlas/particles.png"), Identifier.withDefaultNamespace("particles"));
+        map.put(Identifier.withDefaultNamespace("textures/atlas/paintings.png"), Identifier.withDefaultNamespace("paintings"));
+        map.put(Identifier.withDefaultNamespace("textures/atlas/mob_effects.png"), Identifier.withDefaultNamespace("mob_effects"));
         atlases = map;
         return map;
     }
@@ -72,7 +72,7 @@ public final class Client1182 {
      * Forge 40 to 43's {@code ForgeHooksClient.onTextureStitchedPre(atlas, sprites)}: a mod that stitches an atlas of its own posts the stitch event for
      * it, and the mods' handlers add to its sprites.
      */
-    public static void postStitchPre(TextureAtlas atlas, Set<ResourceLocation> sprites) {
+    public static void postStitchPre(TextureAtlas atlas, Set<Identifier> sprites) {
         Buses1182.postEach(hostedMods, () -> new TextureStitchPre1182(atlas, sprites), "TextureStitchEvent.Pre");
     }
 
@@ -110,8 +110,8 @@ public final class Client1182 {
     }
 
     /** The definitions of the atlases Forge posted the stitch event for (the values of {@link #atlases()}, named without touching {@code Sheets}). */
-    private static final java.util.List<ResourceLocation> ATLAS_DEFINITIONS = java.util.stream.Stream.of("blocks", "banner_patterns", "beds", "chests",
-            "shield_patterns", "signs", "shulker_boxes", "particles", "paintings", "mob_effects").map(ResourceLocation::withDefaultNamespace).toList();
+    private static final java.util.List<Identifier> ATLAS_DEFINITIONS = java.util.stream.Stream.of("blocks", "banner_patterns", "beds", "chests",
+            "shield_patterns", "signs", "shulker_boxes", "particles", "paintings", "mob_effects").map(Identifier::withDefaultNamespace).toList();
 
     /** Counted down once every mod's client setup has run ({@code CommonModLoader.load}, before its registration task; {@code ClientSetupDone1182Mixin}). */
     private static final java.util.concurrent.CountDownLatch SIDED_SETUP = new java.util.concurrent.CountDownLatch(1);
@@ -128,7 +128,7 @@ public final class Client1182 {
      * managed block: the reload's worker pool starts a compensating thread, so the setup work and the rest of the reload, which run on the same
      * pool, keep going while atlases wait (several atlases load at once, each would hold a worker).
      */
-    private static void awaitSidedSetup(ResourceLocation definition) {
+    private static void awaitSidedSetup(Identifier definition) {
         long start = System.nanoTime();
         long deadline = start + java.util.concurrent.TimeUnit.SECONDS.toNanos(120);
         try {
@@ -163,7 +163,7 @@ public final class Client1182 {
      * this waits for it. The sprites the mods add join the definition. One atlas at a time and in the old order, as Forge stitched them
      * ({@link StitchOrder1182}).
      */
-    static java.util.Collection<ResourceLocation> lateStitch(Collection<String> modIds, ResourceLocation definition) {
+    static java.util.Collection<Identifier> lateStitch(Collection<String> modIds, Identifier definition) {
         if (SIDED_SETUP.getCount() > 0 && !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) awaitSidedSetup(definition);
         synchronized (STITCH_LOCK) {
             geometryLoadersReady();
@@ -174,12 +174,12 @@ public final class Client1182 {
     private static final StitchOrder1182 STITCH_ORDER = new StitchOrder1182();
 
     /** Posts the stitch event for the atlas of {@code definition}: the sprites the mods add. */
-    private static java.util.Collection<ResourceLocation> stitch(Collection<String> modIds, ResourceLocation definition) {
-        ResourceLocation location = null;
+    private static java.util.Collection<Identifier> stitch(Collection<String> modIds, Identifier definition) {
+        Identifier location = null;
         for (var atlas : atlases().entrySet()) if (atlas.getValue().equals(definition)) location = atlas.getKey();
         TextureAtlas texture = location == null ? null : atlas(location);
         if (texture == null) return java.util.List.of();
-        Set<ResourceLocation> sprites = new LinkedHashSet<>();
+        Set<Identifier> sprites = new LinkedHashSet<>();
         // Forge 40 stitched every fluid's textures into the block atlas
         if (location.equals(TextureAtlas.LOCATION_BLOCKS)) org.kylebeep.legacyconnector.v1_18_2.fluids.FluidClient1182.addTextures(sprites);
         org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.duringEarlyClientEvent(() ->
@@ -242,7 +242,7 @@ public final class Client1182 {
     private static final ThreadLocal<Boolean> EARLY_LOADERS = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     /** The atlas texture, without registering a texture of that name when there is none yet (TextureManager.getTexture would). */
-    private static TextureAtlas atlas(ResourceLocation location) {
+    private static TextureAtlas atlas(Identifier location) {
         try {
             AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(location, null);
             return texture instanceof TextureAtlas atlas ? atlas : null;

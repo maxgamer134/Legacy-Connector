@@ -1,9 +1,9 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import java.util.Set;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * {@code ModelBakery.UNREFERENCED_TEXTURES} of 1.19.2: textures no model names (chest and sign renderers' materials) that mods added so they would be
@@ -29,8 +29,8 @@ public final class UnreferencedTextures1192 {
         return MATERIALS;
     }
 
-    static void stitch(TextureAtlas atlas, java.util.function.Consumer<ResourceLocation> add) {
-        ResourceLocation location = atlas.location();
+    static void stitch(TextureAtlas atlas, java.util.function.Consumer<Identifier> add) {
+        Identifier location = atlas.location();
         for (Material m : MATERIALS) if (location.equals(m.atlasLocation())) add.accept(m.texture());
     }
 
@@ -40,8 +40,8 @@ public final class UnreferencedTextures1192 {
     }
 
     /** Tests: the materials recorded for {@code atlas}. */
-    static java.util.List<ResourceLocation> texturesFor(ResourceLocation atlas) {
-        java.util.List<ResourceLocation> out = new java.util.ArrayList<>();
+    static java.util.List<Identifier> texturesFor(Identifier atlas) {
+        java.util.List<Identifier> out = new java.util.ArrayList<>();
         for (Material m : MATERIALS) if (atlas.equals(m.atlasLocation())) out.add(m.texture());
         return out;
     }

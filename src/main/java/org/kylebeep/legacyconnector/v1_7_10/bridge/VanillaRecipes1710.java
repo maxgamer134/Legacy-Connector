@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.item.crafting.IRecipe;
 import legacyconnector.v1_7_10.net.minecraft.item.crafting.ShapedRecipes;
@@ -41,9 +41,9 @@ public final class VanillaRecipes1710 {
     private static volatile List<IRecipe> cached = List.of();
 
     /** The recipe id of each view, so a removal names the recipe it takes out. */
-    private static final Map<Object, ResourceLocation> IDS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+    private static final Map<Object, Identifier> IDS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
     /** Recipes a mod removed from the list; the generated pack disables them. */
-    private static final Set<ResourceLocation> REMOVED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> REMOVED = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static volatile int generatedRemovals = -1;
 
     private VanillaRecipes1710() {}
@@ -52,8 +52,8 @@ public final class VanillaRecipes1710 {
      * A mod removed this view from {@code CraftingManager.getRecipeList()}: its recipe leaves the game when the data packs next load (at server
      * start, or by the reload {@link #changedSinceGenerate} asks for). Returns the recipe's id, or null for an object that is no view.
      */
-    public static ResourceLocation remove(Object view) {
-        ResourceLocation id = IDS.get(view);
+    public static Identifier remove(Object view) {
+        Identifier id = IDS.get(view);
         if (id != null && REMOVED.add(id)) LOG.info("A legacy mod removed the crafting recipe {} from the recipe list: it is taken out of the game", id);
         return id;
     }
@@ -64,16 +64,16 @@ public final class VanillaRecipes1710 {
     }
 
     /** Recipes mods removed so far. */
-    public static Set<ResourceLocation> removed() {
+    public static Set<Identifier> removed() {
         return Set.copyOf(REMOVED);
     }
 
     /** The override of every removed recipe: a file whose only content is a condition that never holds, so the recipe manager skips it. */
     public static void generateRemovals(Map<String, Supplier<byte[]>> out) {
-        Set<ResourceLocation> ids = removed();
+        Set<Identifier> ids = removed();
         generatedRemovals = ids.size();
         byte[] bytes = DISABLED.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        for (ResourceLocation id : ids) out.put("data/" + id.getNamespace() + "/recipe/" + id.getPath() + ".json", () -> bytes);
+        for (Identifier id : ids) out.put("data/" + id.getNamespace() + "/recipe/" + id.getPath() + ".json", () -> bytes);
         if (!ids.isEmpty()) LOG.info("Took {} crafting recipe(s) legacy mods removed out of the game", ids.size());
     }
 

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,14 +20,14 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class DebugScreenOverlayDrawPathMixin {
     @Unique private static final ThreadLocal<List<String>> legacyconnector$lines = new ThreadLocal<>();
 
-    @Shadow protected abstract void drawGameInformation(GuiGraphics graphics);
+    @Shadow protected abstract void drawGameInformation(GuiGraphicsExtractor graphics);
 
-    @Shadow protected abstract void drawSystemInformation(GuiGraphics graphics);
+    @Shadow protected abstract void drawSystemInformation(GuiGraphicsExtractor graphics);
 
     @WrapOperation(method = "lambda$render$2", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;renderLines(Lnet/minecraft/client/gui/GuiGraphics;Ljava/util/List;Z)V"),
+            target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;renderLines(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/util/List;Z)V"),
             require = 0)
-    private void legacyconnector$throughOldDrawMethods(DebugScreenOverlay self, GuiGraphics graphics, List<String> lines, boolean left,
+    private void legacyconnector$throughOldDrawMethods(DebugScreenOverlay self, GuiGraphicsExtractor graphics, List<String> lines, boolean left,
             Operation<Void> original) {
         legacyconnector$lines.set(lines);
         try {

@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
  * <p>Steps aside with ModernFix: its dynamic resources bake item models on demand, and reading every model here would bake them all.
  */
 public final class SharedItemModels {
-    private static final Map<ResourceLocation, String> FILES = new ConcurrentHashMap<>();
+    private static final Map<Identifier, String> FILES = new ConcurrentHashMap<>();
     private static final boolean ENABLED = org.kylebeep.legacyconnector.core.LegacyConfig.perfShareItemModels()
             && !org.kylebeep.legacyconnector.core.NativeMods.isLoaded("modernfix");
     private static boolean registered;
@@ -36,7 +36,7 @@ public final class SharedItemModels {
     }
 
     /** The content of the generated model file of an item ({@code models/item/<path>.json}). */
-    public static void note(ResourceLocation item, String json) {
+    public static void note(Identifier item, String json) {
         if (ENABLED && item != null && json != null) FILES.put(item, json);
     }
 

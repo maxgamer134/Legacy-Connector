@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_18_2.migrate;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Optional;
@@ -31,27 +31,27 @@ public final class TagEntries1182 {
     private TagEntries1182() {}
 
     public static class ElementEntry extends TagEntry {
-        public final ResourceLocation id;
+        public final Identifier id;
 
-        public ElementEntry(ResourceLocation id) {
+        public ElementEntry(Identifier id) {
             super(id, false, true);
             this.id = id;
         }
     }
 
     public static class OptionalElementEntry extends TagEntry {
-        public final ResourceLocation id;
+        public final Identifier id;
 
-        public OptionalElementEntry(ResourceLocation id) {
+        public OptionalElementEntry(Identifier id) {
             super(id, false, false);
             this.id = id;
         }
     }
 
     public static class TagRefEntry extends TagEntry {
-        public final ResourceLocation id;
+        public final Identifier id;
 
-        public TagRefEntry(ResourceLocation id) {
+        public TagRefEntry(Identifier id) {
             super(id, true, true);
             this.id = id;
         }
@@ -67,9 +67,9 @@ public final class TagEntries1182 {
     }
 
     public static class OptionalTagEntry extends TagEntry {
-        public final ResourceLocation id;
+        public final Identifier id;
 
-        public OptionalTagEntry(ResourceLocation id) {
+        public OptionalTagEntry(Identifier id) {
             super(id, true, false);
             this.id = id;
         }
@@ -116,15 +116,15 @@ public final class TagEntries1182 {
         }
     }
 
-    private static <T> TagEntry.Lookup<T> lookup(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements) {
+    private static <T> TagEntry.Lookup<T> lookup(Function<Identifier, Tag1171<T>> tags, Function<Identifier, T> elements) {
         return new TagEntry.Lookup<>() {
             @Override
-            public T element(ResourceLocation id) {
+            public T element(Identifier id) {
                 return elements.apply(id);
             }
 
             @Override
-            public Collection<T> tag(ResourceLocation id) {
+            public Collection<T> tag(Identifier id) {
                 Tag1171<T> tag = tags.apply(id);
                 return tag == null ? null : tag.getValues();
             }
@@ -135,7 +135,7 @@ public final class TagEntries1182 {
      * {@code builder.build(tags, elements)}: the tag of the builder's entries (the removal entries of a NeoForge tag file taken out), or empty when a
      * required element or tag is missing, as 1.16-1.18 answered.
      */
-    public static <T> Optional<Tag1171<T>> build(TagBuilder1182 builder, Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements) {
+    public static <T> Optional<Tag1171<T>> build(TagBuilder1182 builder, Function<Identifier, Tag1171<T>> tags, Function<Identifier, T> elements) {
         TagEntry.Lookup<T> lookup = lookup(tags, elements);
         Set<T> values = new LinkedHashSet<>();
         for (TagLoader.EntryWithSource e : builder) {
@@ -149,8 +149,8 @@ public final class TagEntries1182 {
     }
 
     /** {@code builder.getUnresolvedEntries(tags, elements)}: the entries whose required element or tag the lookups do not have. */
-    public static <T> Stream<TagLoader.EntryWithSource> getUnresolvedEntries(TagBuilder1182 builder, Function<ResourceLocation, Tag1171<T>> tags,
-            Function<ResourceLocation, T> elements) {
+    public static <T> Stream<TagLoader.EntryWithSource> getUnresolvedEntries(TagBuilder1182 builder, Function<Identifier, Tag1171<T>> tags,
+            Function<Identifier, T> elements) {
         return builder.stream().filter(e -> !e.remove() && !e.entry().verifyIfPresent(id -> elements.apply(id) != null, id -> tags.apply(id) != null));
     }
 }

@@ -32,13 +32,13 @@ public class ModelSheep2 extends ModelQuadruped {
 
     /** 1.12's {@code EntitySheep.getHeadRotationPointY}: how far the head is lowered to eat (the modern sheep's eat animation). */
     static float mcc$headRotationPointY(Entity entity, float partialTicks) {
-        if (entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.animal.Sheep sheep) return sheep.getHeadEatPositionScale(partialTicks);
+        if (entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep sheep) return sheep.getHeadEatPositionScale(partialTicks);
         return 0.0F;
     }
 
     /** 1.12's {@code EntitySheep.getHeadRotationAngleX}: the head's pitch, nodding while it eats. */
     static float mcc$headRotationAngleX(Entity entity, float partialTicks) {
-        if (entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.animal.Sheep sheep) return sheep.getHeadEatAngleScale(partialTicks);
+        if (entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep sheep) return sheep.getHeadEatAngleScale(partialTicks);
         return entity == null ? 0.0F : Entity.mcc$get$rotationPitch(entity) * 0.017453292F;
     }
 }

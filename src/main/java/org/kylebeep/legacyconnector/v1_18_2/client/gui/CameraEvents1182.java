@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_18_2.client.gui;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.world.effect.MobEffects;
 import net.neoforged.bus.api.Event;
@@ -53,7 +53,7 @@ final class CameraEvents1182 implements CameraOverlays.Events {
     }
 
     @Override
-    public boolean pre(CameraOverlays.Part part, GuiGraphics graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
+    public boolean pre(CameraOverlays.Part part, GuiGraphicsExtractor graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
         IIngameOverlay1182 element = element(part);
         if (OverlayRegistry1182.disabled(element)) return true;
         var window = Minecraft.getInstance().getWindow();
@@ -64,7 +64,7 @@ final class CameraEvents1182 implements CameraOverlays.Events {
     }
 
     @Override
-    public void post(CameraOverlays.Part part, GuiGraphics graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
+    public void post(CameraOverlays.Part part, GuiGraphicsExtractor graphics, DeltaTracker delta, LayeredDraw.Layer layer) {
         var window = Minecraft.getInstance().getWindow();
         float partial = delta.getGameTimeDeltaPartialTick(false);
         ElementType type = type(part);

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
@@ -46,7 +46,7 @@ class HolderRewraps1201Test {
     void aReplacedRecipeKeepsTheCallsIdWhenItCarriesNone() {
         ShapelessRecipe a = new ShapelessRecipe("", CraftingBookCategory.MISC, net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.core.NonNullList.create());
         ShapelessRecipe b = new ShapelessRecipe("", CraftingBookCategory.MISC, net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.core.NonNullList.create());
-        RecipeHolder<ShapelessRecipe> holder = new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("test", "a"), a);
+        RecipeHolder<ShapelessRecipe> holder = new RecipeHolder<>(Identifier.fromNamespaceAndPath("test", "a"), a);
         assertSame(holder, MixinTargetCompat.withRecipe(holder, a), "unchanged: the call's holder");
         RecipeHolder<?> swapped = MixinTargetCompat.withRecipe(holder, b);
         assertSame(b, swapped.value());

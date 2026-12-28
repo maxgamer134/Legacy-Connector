@@ -41,7 +41,7 @@ class LegacyModPacksTest {
         assertEquals("new", read(packs, "textures/items/iconcar.png"));
         assertEquals("{\"item.a.name\":\"A\",\"item.b.name\":\"B\"}", read(packs, "lang/en_us.json"));
         assertEquals("{\"horn\":{\"sounds\":[\"cars:horn\"]},\"brake\":{\"sounds\":[\"cars:brake\"]}}", read(packs, "sounds.json"));
-        assertNull(LegacyModPacks.added(packs, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("cars", "textures/items/other.png")));
+        assertNull(LegacyModPacks.added(packs, net.minecraft.resources.Identifier.fromNamespaceAndPath("cars", "textures/items/other.png")));
         var listed = new java.util.HashSet<String>();
         packs.get(0).listResources(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, "cars", "textures/items", (id, data) -> listed.add(id.toString()));
         assertEquals(Set.of("cars:textures/items/iconcar.png"), listed);
@@ -49,7 +49,7 @@ class LegacyModPacksTest {
     }
 
     private static String read(java.util.List<net.minecraft.server.packs.PackResources> packs, String path) throws Exception {
-        try (var in = LegacyModPacks.added(packs, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("cars", path)).get()) {
+        try (var in = LegacyModPacks.added(packs, net.minecraft.resources.Identifier.fromNamespaceAndPath("cars", path)).get()) {
             return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }
     }

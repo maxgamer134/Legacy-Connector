@@ -1,7 +1,7 @@
 package legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes;
 
 import java.util.UUID;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class AttributeModifier {
     private final double amount;
@@ -10,9 +10,9 @@ public class AttributeModifier {
     private final UUID id;
     private boolean isSaved = true;
     /** The id of the game's own modifier this one was read from; put back under another one the game could not take it off again. */
-    private ResourceLocation mcc$origin;
+    private Identifier mcc$origin;
 
-    public AttributeModifier mcc$readFrom(ResourceLocation origin) {
+    public AttributeModifier mcc$readFrom(Identifier origin) {
         this.mcc$origin = origin;
         return this;
     }
@@ -72,8 +72,8 @@ public class AttributeModifier {
 
     // ------------------------------------------------------------------ modern conversion
 
-    public static ResourceLocation mcc$id(UUID id) {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy/" + id);
+    public static Identifier mcc$id(UUID id) {
+        return Identifier.fromNamespaceAndPath("legacyconnector", "legacy/" + id);
     }
 
     public net.minecraft.world.entity.ai.attributes.AttributeModifier mcc$modern() {
@@ -86,7 +86,7 @@ public class AttributeModifier {
     }
 
     public static AttributeModifier mcc$wrap(net.minecraft.world.entity.ai.attributes.AttributeModifier m) {
-        ResourceLocation rl = m.id();
+        Identifier rl = m.id();
         UUID id;
         if (rl.getNamespace().equals("legacyconnector") && rl.getPath().startsWith("legacy/")) {
             try {

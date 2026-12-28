@@ -9,13 +9,13 @@ import java.lang.reflect.Constructor;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.junit.jupiter.api.Test;
 
 /** Forge's tolerance of the same object registered twice under one name ({@link ForgeApi1201#alreadyRegistered}). */
 class ForgeApiRegisterTwice1201Test {
-    private static final ResourceKey<Registry<Object>> KEY = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lctest", "things"));
+    private static final ResourceKey<Registry<Object>> KEY = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("lctest", "things"));
 
     private static RegisterEvent event(Registry<?> registry) throws ReflectiveOperationException {
         Constructor<RegisterEvent> c = RegisterEvent.class.getDeclaredConstructor(ResourceKey.class, Registry.class);
@@ -27,7 +27,7 @@ class ForgeApiRegisterTwice1201Test {
     void theSameObjectTwiceIsRegisteredOnce() throws ReflectiveOperationException {
         MappedRegistry<Object> registry = new MappedRegistry<>(KEY, Lifecycle.stable());
         RegisterEvent event = event(registry);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "thing");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "thing");
         Object thing = new Object();
         // a DeferredRegister entry and a RegisterEvent handler of one mod, both registering the same object
         ForgeApi1201.registerEventValue(event, KEY, id, () -> thing);
@@ -40,7 +40,7 @@ class ForgeApiRegisterTwice1201Test {
     void anotherObjectUnderATakenNameStillFails() throws ReflectiveOperationException {
         MappedRegistry<Object> registry = new MappedRegistry<>(KEY, Lifecycle.stable());
         RegisterEvent event = event(registry);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "thing");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "thing");
         ForgeApi1201.registerEventValue(event, KEY, id, Object::new);
         assertThrows(IllegalStateException.class, () -> ForgeApi1201.registerEventValue(event, KEY, id, Object::new));
     }
@@ -51,7 +51,7 @@ class ForgeApiRegisterTwice1201Test {
         // and the replacement's intrusive holder is used, so the registry still freezes (RegistryOverrides1201)
         MappedRegistry<Object> registry = new MappedRegistry<>(KEY, Lifecycle.stable(), true);
         RegisterEvent event = event(registry);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("minecraft", "thing");
+        Identifier id = Identifier.fromNamespaceAndPath("minecraft", "thing");
         Object vanilla = new Object();
         Object override = new Object();
         Object later = new Object();
@@ -77,7 +77,7 @@ class ForgeApiRegisterTwice1201Test {
         // mob effects, POI types: the vanilla holder (a MobEffects constant) answers the replacement
         MappedRegistry<Object> registry = new MappedRegistry<>(KEY, Lifecycle.stable());
         RegisterEvent event = event(registry);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("minecraft", "thing");
+        Identifier id = Identifier.fromNamespaceAndPath("minecraft", "thing");
         Object vanilla = new Object();
         Object override = new Object();
         ForgeApi1201.registerEventValue(event, KEY, id, () -> vanilla);

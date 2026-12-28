@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -122,7 +122,7 @@ public final class ForgeApi1201 {
      * registry handle) that is in the registry already: the native build's entry. 1.21.1 refuses the second key ("Adding duplicate key") and the copy's
      * whole RegisterEvent handler failed; the copy's holders resolve to the native entries anyway, so the native entry stays and the call is skipped.
      */
-    public static boolean copyDuplicate(net.minecraft.core.Registry<?> registry, ResourceLocation id) {
+    public static boolean copyDuplicate(net.minecraft.core.Registry<?> registry, Identifier id) {
         if (registry == null || id == null || !registry.containsKey(id)) return false;
         if (net.neoforged.fml.ModList.get() == null) return false;   // no mods loaded: no copy
         var active = legacyconnector.v1_20_1.net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.activeContainer(net.neoforged.fml.ModLoadingContext.get());
@@ -181,7 +181,7 @@ public final class ForgeApi1201 {
      * native build fail ("Registry with name aether:... was already instantiated once"). The copy is handed the registry of that name once it exists.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Supplier nativeRegistry(net.minecraft.resources.ResourceLocation name) {
+    private static Supplier nativeRegistry(net.minecraft.resources.Identifier name) {
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/Registry").info("Legacy Connector: registry {} of a side-by-side library copy is the native build's", name);
         return () -> {
             net.minecraft.core.Registry reg = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(name);
@@ -207,11 +207,11 @@ public final class ForgeApi1201 {
      * Forge's {@code GameData.checkPrefix(name, warnOverrides)} (NeoForge removed it): a registry name without a namespace gets the namespace of the mod
      * being loaded ("minecraft" outside a mod), as Forge did; one with a namespace keeps it.
      */
-    public static net.minecraft.resources.ResourceLocation gameDataCheckPrefix(String name, boolean warnOverrides) {
+    public static net.minecraft.resources.Identifier gameDataCheckPrefix(String name, boolean warnOverrides) {
         int colon = name.lastIndexOf(':');
-        if (colon >= 0) return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(name.substring(0, colon), name.substring(colon + 1));
+        if (colon >= 0) return net.minecraft.resources.Identifier.fromNamespaceAndPath(name.substring(0, colon), name.substring(colon + 1));
         String mod = org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201.activeMod();
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mod == null ? "minecraft" : mod, name);
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath(mod == null ? "minecraft" : mod, name);
     }
 
     // ---- entities ------------------------------------------------------------------------------------------------------------
@@ -408,7 +408,7 @@ public final class ForgeApi1201 {
             java.util.Map<net.neoforged.neoforge.registries.DeferredHolder<?, ?>, Supplier<?>> entries = isolatedEntries(register);
             int added = 0, kept = 0;
             for (var e : entries.entrySet()) {
-                ResourceLocation id = e.getKey().getId();
+                Identifier id = e.getKey().getId();
                 if (registry.containsKey(id) || !ADDON_ENTRIES.contains(register.getRegistryKey().location() + "|" + id)) {
                     kept++;
                     continue;
@@ -992,22 +992,22 @@ public final class ForgeApi1201 {
      * Forge 1.20.1, which let an entry be registered again; 1.21.1 refuses the deferred register's own registration that follows ("Adding duplicate key").
      * That inner registration is left to the deferred register.
      */
-    public static boolean suppliedByDeferredRegister(net.minecraft.core.Registry<?> registry, ResourceLocation id) {
+    public static boolean suppliedByDeferredRegister(net.minecraft.core.Registry<?> registry, Identifier id) {
         String[] s = SUPPLYING.get();
         return s != null && s[1].equals(id.toString()) && s[0].equals(registry.key().location().toString());
     }
 
     /** The id whose deferred-register supplier for {@code registry} runs on this thread, or null (a constructor that needs its entry's id). */
-    public static ResourceLocation supplyingId(net.minecraft.resources.ResourceKey<?> registry) {
+    public static Identifier supplyingId(net.minecraft.resources.ResourceKey<?> registry) {
         String[] s = SUPPLYING.get();
-        return s != null && s[0].equals(registry.location().toString()) ? ResourceLocation.tryParse(s[1]) : null;
+        return s != null && s[0].equals(registry.location().toString()) ? Identifier.tryParse(s[1]) : null;
     }
 
     public static DeferredHolder drRegister(DeferredRegister register, String name, Supplier supplier) {
         if (addonCallIntoCopy()) ADDON_ENTRIES.add(register.getRegistryKey().location() + "|" + register.getNamespace() + ":" + name);
         // Forge 1.20.1 let a mod replace a built-in entry (a deferred register in the minecraft namespace re-registering minecraft:poison); 1.21.1 refuses
         // ("Adding duplicate key") and the whole RegisterEvent fails. The built-in entry stays and the mod's holder points at it.
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(register.getNamespace(), name);
+        Identifier id = Identifier.fromNamespaceAndPath(register.getNamespace(), name);
         net.minecraft.core.Registry<?> builtIn = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(register.getRegistryKey().location());
         if (builtIn != null && builtIn.containsKey(id)) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Registry").warn(
@@ -1055,7 +1055,7 @@ public final class ForgeApi1201 {
      * stands.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static DeferredHolder registerLate(DeferredRegister register, ResourceLocation id, EarlyHolder1201.Entry<Object> entry, IllegalStateException late) {
+    private static DeferredHolder registerLate(DeferredRegister register, Identifier id, EarlyHolder1201.Entry<Object> entry, IllegalStateException late) {
         String why = late.getMessage();
         if (why == null || !why.contains("after RegisterEvent has been fired")) throw late;
         net.minecraft.core.Registry registry = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(register.getRegistryKey().location());
@@ -1113,7 +1113,7 @@ public final class ForgeApi1201 {
                 "Legacy Connector: {} entry {} " + org.kylebeep.legacyconnector.v1_20_1.migrate.FailureAttribution1201.STAND_IN + ": {}",
                 registry.location(), id, why.toString(), why);
         // the player sees missing content, not an error: the report lists every id that is only a stand-in
-        ResourceLocation rl = ResourceLocation.tryParse(id);
+        Identifier rl = Identifier.tryParse(id);
         if (rl != null) org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.STAND_IN, rl,
                 registry.location().getPath() + ": " + why);
         return stub;
@@ -1132,7 +1132,7 @@ public final class ForgeApi1201 {
      * 1.21.1 throws "Adding duplicate value". Only for lambdas of interfaces: the second instance forwards every call to the first.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Object unregistered(ResourceLocation registry, Object value) {
+    private static Object unregistered(Identifier registry, Object value) {
         Class<?> type = value.getClass();
         if (!type.isHidden() || type.getInterfaces().length == 0) return value;
         net.minecraft.core.Registry r = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(registry);
@@ -1184,7 +1184,7 @@ public final class ForgeApi1201 {
         value = org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyStructures1152.entry(key, value);
         // 1.20.1's decorated pot pattern registry held the texture name (a String); 1.21.1 holds DecoratedPotPattern(assetId)
         if (value instanceof String texture && net.minecraft.core.registries.Registries.DECORATED_POT_PATTERN.equals(key)) {
-            return new net.minecraft.world.level.block.entity.DecoratedPotPattern(ResourceLocation.parse(texture));
+            return new net.minecraft.world.level.block.entity.DecoratedPotPattern(Identifier.parse(texture));
         }
         // a Forge 1.18.2 loot modifier serializer (JSON read/write) is registered as its map codec
         if (net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS.equals(key)) value = org.kylebeep.legacyconnector.v1_18_2.loot.Loot1182.registryValue(value);
@@ -1204,7 +1204,7 @@ public final class ForgeApi1201 {
      * registration of the same object is dropped, as Forge did; a different object under a taken name still fails.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static boolean alreadyRegistered(RegisterEvent event, net.minecraft.resources.ResourceKey key, ResourceLocation id, Object value) {
+    static boolean alreadyRegistered(RegisterEvent event, net.minecraft.resources.ResourceKey key, Identifier id, Object value) {
         net.minecraft.core.Registry registry = event.getRegistry(key);
         if (registry == null || !registry.containsKey(id)) return false;
         if (registry.get(id) != value) return vanillaOverride(registry, id, value);
@@ -1223,7 +1223,7 @@ public final class ForgeApi1201 {
      * a different object under a mod's name still fails, as a conflict between mods.
      */
     @SuppressWarnings({"rawtypes"})
-    public static boolean vanillaOverride(net.minecraft.core.Registry registry, ResourceLocation id, Object value) {
+    public static boolean vanillaOverride(net.minecraft.core.Registry registry, Identifier id, Object value) {
         if (!"minecraft".equals(id.getNamespace()) || !registry.containsKey(id) || registry.get(id) == value) return false;
         if (registry instanceof net.minecraft.core.MappedRegistry mapped
                 && org.kylebeep.legacyconnector.v1_20_1.migrate.RegistryOverrides1201.take(mapped, id, value)) return true;
@@ -1286,7 +1286,7 @@ public final class ForgeApi1201 {
 
     /** RegisterEvent also accepts legacy codecs for host registries whose entries became map codecs. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void registerEventValue(RegisterEvent event, net.minecraft.resources.ResourceKey key, ResourceLocation id, Supplier supplier) {
+    public static void registerEventValue(RegisterEvent event, net.minecraft.resources.ResourceKey key, Identifier id, Supplier supplier) {
         if (!event.getRegistryKey().equals(key)) return; // NeoForge's register does nothing for the other registries either (the supplier is not called)
         if (org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.EVENT_KEYS.contains(key)) {
             org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.record(key, id, supplier);
@@ -1313,7 +1313,7 @@ public final class ForgeApi1201 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerEventHelper(RegisterEvent event, net.minecraft.resources.ResourceKey key, java.util.function.Consumer consumer) {
         if (org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.EVENT_KEYS.contains(key)) {
-            RegisterEvent.RegisterHelper recording = (id, value) -> org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.record(key, (ResourceLocation) id, () -> value);
+            RegisterEvent.RegisterHelper recording = (id, value) -> org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.record(key, (Identifier) id, () -> value);
             if (event.getRegistryKey().equals(key)) consumer.accept(recording);
             return;
         }
@@ -1322,7 +1322,7 @@ public final class ForgeApi1201 {
             RegisterEvent.RegisterHelper converting = (id, value) -> {
                 calls[0]++;
                 Object converted = legacyCodecValue(key, value);
-                if (!alreadyRegistered(event, key, (ResourceLocation) id, converted)) helper.register((ResourceLocation) id, converted);
+                if (!alreadyRegistered(event, key, (Identifier) id, converted)) helper.register((Identifier) id, converted);
             };
             consumer.accept(converting);
             if (calls[0] == 0) org.kylebeep.legacyconnector.v1_20_1.RegisterOrder1201.registeredNothing(key, consumer);
@@ -1333,7 +1333,7 @@ public final class ForgeApi1201 {
     /** {@code RegisterHelper.register(String, value)}: the name is in the namespace of the mod being loaded. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerHelper(RegisterEvent.RegisterHelper helper, String name, Object value) {
-        ResourceLocation id = name.contains(":") ? ResourceLocation.parse(name) : ResourceLocation.fromNamespaceAndPath(legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
+        Identifier id = name.contains(":") ? Identifier.parse(name) : Identifier.fromNamespaceAndPath(legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
         helper.register(id, value);
     }
 
@@ -1725,7 +1725,7 @@ public final class ForgeApi1201 {
 
     /** {@code DeferredRegister.createOptional(registryName, modid)}: the registry named by its id. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static DeferredRegister createDeferredOptional(ResourceLocation registryName, String modid) {
+    public static DeferredRegister createDeferredOptional(Identifier registryName, String modid) {
         return createDeferredKey(net.minecraft.resources.ResourceKey.createRegistryKey(registryName), modid);
     }
 
@@ -1740,7 +1740,7 @@ public final class ForgeApi1201 {
 
     /** {@code RegistryObject.create(name, registry)}. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static DeferredHolder holderCreate(ResourceLocation name, IForgeRegistry registry) {
+    public static DeferredHolder holderCreate(Identifier name, IForgeRegistry registry) {
         return DeferredHolder.create(ForgeApiTail1201.registrationKey(registry.getRegistryKey()), name);
     }
 
@@ -1777,7 +1777,7 @@ public final class ForgeApi1201 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static DeferredHolder holderFilterSelf(DeferredHolder holder, Predicate predicate) {
         if (holder.isBound() && predicate.test(holder.get())) return holder;
-        return DeferredHolder.create(net.minecraft.resources.ResourceKey.create(holder.getKey().registryKey(), net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "empty")));
+        return DeferredHolder.create(net.minecraft.resources.ResourceKey.create(holder.getKey().registryKey(), net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "empty")));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -1885,7 +1885,7 @@ public final class ForgeApi1201 {
 
     /** {@code writeRegistryIdUnsafe(registry, key)}: the numeric id of the entry with that name (Forge's overload taking the entry's key). */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void writeRegistryIdUnsafeKey(net.minecraft.network.FriendlyByteBuf buf, IForgeRegistry registry, net.minecraft.resources.ResourceLocation key) {
+    public static void writeRegistryIdUnsafeKey(net.minecraft.network.FriendlyByteBuf buf, IForgeRegistry registry, net.minecraft.resources.Identifier key) {
         writeRegistryIdUnsafe(buf, registry, registry.getValue(key));
     }
 
@@ -1904,7 +1904,7 @@ public final class ForgeApi1201 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Object readRegistryIdAny(Object buf) {
         net.minecraft.network.FriendlyByteBuf b = (net.minecraft.network.FriendlyByteBuf) buf;
-        net.minecraft.resources.ResourceLocation name = b.readResourceLocation();
+        net.minecraft.resources.Identifier name = b.readResourceLocation();
         net.minecraft.core.Registry registry = org.kylebeep.legacyconnector.v1_20_1.migrate.RegistryNumbers1201.named(name);
         if (registry == null) throw new io.netty.handler.codec.DecoderException("Unknown registry " + name);
         return registry.byId(b.readVarInt());
@@ -1929,16 +1929,16 @@ public final class ForgeApi1201 {
         return (int) event.getCost();
     }
 
-    private static legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result fromTri(net.neoforged.neoforge.common.util.TriState s) {
-        return s == net.neoforged.neoforge.common.util.TriState.TRUE ? legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW
-                : s == net.neoforged.neoforge.common.util.TriState.FALSE ? legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DENY
+    private static legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result fromTri(net.minecraft.util.TriState s) {
+        return s == net.minecraft.util.TriState.TRUE ? legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW
+                : s == net.minecraft.util.TriState.FALSE ? legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DENY
                 : legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DEFAULT;
     }
 
-    private static net.neoforged.neoforge.common.util.TriState toTri(legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result r) {
-        return r == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW ? net.neoforged.neoforge.common.util.TriState.TRUE
-                : r == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DENY ? net.neoforged.neoforge.common.util.TriState.FALSE
-                : net.neoforged.neoforge.common.util.TriState.DEFAULT;
+    private static net.minecraft.util.TriState toTri(legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result r) {
+        return r == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW ? net.minecraft.util.TriState.TRUE
+                : r == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DENY ? net.minecraft.util.TriState.FALSE
+                : net.minecraft.util.TriState.DEFAULT;
     }
 
     public static legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result rightClickGetUseBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {

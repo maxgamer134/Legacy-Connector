@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.client.renderoracle;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -15,14 +15,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
@@ -127,12 +127,12 @@ public final class RenderOracle {
         RenderSystem.setShaderColor(1, 1, 1, 1);
         modernDefaults();
         long quads0 = RenderContext.quadCount();
-        GuiGraphics gui = null;
+        GuiGraphicsExtractor gui = null;
         Throwable error = null;
         List<RenderTrace.Op> ops;
         try {
             if (frame == OracleScenarios.Frame.GUI) {
-                gui = new GuiGraphics(mc, buffers);
+                gui = new GuiGraphicsExtractor(mc, buffers);
                 RenderContext.beginGui(gui);
             } else {
                 RenderContext.beginWorld(new PoseStack(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
@@ -161,7 +161,7 @@ public final class RenderOracle {
         }
         // leave the legacy state as the game expects it, then the modern one
         try {
-            if (gui != null) RenderContext.beginGui(gui = new GuiGraphics(mc, buffers));
+            if (gui != null) RenderContext.beginGui(gui = new GuiGraphicsExtractor(mc, buffers));
             else RenderContext.beginWorld(new PoseStack(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                     frame == OracleScenarios.Frame.SKY ? RenderContext.KIND_SKY : RenderContext.KIND_WORLD);
             OracleScenarios.epilogue(ctx);
@@ -499,7 +499,7 @@ public final class RenderOracle {
 
         @Override
         public RefGl.Tex textureByLocation(Object legacy) {
-            ResourceLocation modern = Convert1122.modernLocation(legacy);
+            Identifier modern = Convert1122.modernLocation(legacy);
             if (modern == null) return null;
             AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(modern, null);
             return t == null ? null : readTexture(t.getId(), modern.toString());
@@ -533,8 +533,8 @@ public final class RenderOracle {
     }
 
     /** A synthetic texture registered for the scenarios. */
-    static ResourceLocation register(String name, NativeImage image) {
-        ResourceLocation modern = TextureLocations.modern("legacyconnector", "textures/render_oracle/" + name + ".png");
+    static Identifier register(String name, NativeImage image) {
+        Identifier modern = TextureLocations.modern("legacyconnector", "textures/render_oracle/" + name + ".png");
         DynamicTexture tex = new DynamicTexture(image);
         Minecraft.getInstance().getTextureManager().register(modern, tex);
         GlStateManager._bindTexture(tex.getId());

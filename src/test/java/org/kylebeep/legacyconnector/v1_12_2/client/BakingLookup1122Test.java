@@ -9,7 +9,7 @@ import java.util.Map;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -26,8 +26,8 @@ class BakingLookup1122Test {
                 (p, m, a) -> m.getName().equals("hashCode") ? System.identityHashCode(p) : m.getName().equals("equals") ? p == a[0] : null);
     }
 
-    private static final ModelResourceLocation KNOWN = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("m", "known"));
-    private static final ModelResourceLocation UNKNOWN = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("m", "unknown"));
+    private static final ModelResourceLocation KNOWN = ModelResourceLocation.standalone(Identifier.fromNamespaceAndPath("m", "known"));
+    private static final ModelResourceLocation UNKNOWN = ModelResourceLocation.standalone(Identifier.fromNamespaceAndPath("m", "unknown"));
 
     @Test
     void theMissingModelOfALazyRegistryIsNoModel() {

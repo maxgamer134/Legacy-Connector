@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 /**
@@ -21,7 +21,7 @@ public final class RegistryNumbers1201 {
     /** The number of {@code value} in {@code real}, the current registry of {@code key}; -1 for a stranger. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static int of(Registry real, ResourceKey<?> key, Object value) {
-        ResourceLocation inCode = DataDrivenEntries1201.registeredName(key, value);
+        Identifier inCode = DataDrivenEntries1201.registeredName(key, value);
         // a biome or feature registered in code (until 1.19.2): the world has its own object, read from the written file, under the same name
         if (inCode == null) inCode = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.keyBeforeWorld((ResourceKey) key, value);
         Object entry = inCode == null ? null : real.get(inCode);
@@ -29,7 +29,7 @@ public final class RegistryNumbers1201 {
     }
 
     /** The registry a packet names, with the entries as a 1.20.1 mod knows them, or null: a static one, or one of the world the packet belongs to. */
-    public static Registry<?> named(ResourceLocation name) {
+    public static Registry<?> named(Identifier name) {
         if (name.equals(Registries.ENCHANTMENT.location())) return HolderCompat.enchantmentRegistry();
         Registry<?> fixed = BuiltInRegistries.REGISTRY.get(name);
         return fixed != null ? fixed : MigrateContext.registries().registry(ResourceKey.createRegistryKey(name)).orElse(null);

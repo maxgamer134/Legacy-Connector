@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.vb1_7_3;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 
 /** Explicit original health writes can establish capacity without owning native bases or foreign modifiers. */
 public final class PlayerHealthCapacityB173 {
-    static final ResourceLocation MODIFIER=ResourceLocation.fromNamespaceAndPath("legacyconnector","beta_health_capacity");
+    static final Identifier MODIFIER=Identifier.fromNamespaceAndPath("legacyconnector","beta_health_capacity");
     static final String FLOOR="legacyconnector:beta_health_capacity_floor";
     private static boolean installed;
     private PlayerHealthCapacityB173(){}

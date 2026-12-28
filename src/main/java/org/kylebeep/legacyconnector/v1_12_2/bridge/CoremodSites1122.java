@@ -104,7 +104,7 @@ public final class CoremodSites1122 {
         if (gravity == 0.0) return gravity;
         Site site = entity instanceof net.minecraft.world.entity.LivingEntity ? GRAVITY_LIVING
                 : entity instanceof net.minecraft.world.entity.item.ItemEntity ? GRAVITY_ITEM
-                : entity instanceof net.minecraft.world.entity.projectile.AbstractArrow ? GRAVITY_ARROW : null;
+                : entity instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow ? GRAVITY_ARROW : null;
         if (site == null || !site.active()) return gravity;
         double constant = site == GRAVITY_LIVING ? 0.08 : site == GRAVITY_ITEM ? 0.03999999910593033 : 0.05;
         return CoremodSites.scaleGravity(site, constant, gravity, EntityBridge1122.wrap(entity));
@@ -589,8 +589,8 @@ public final class CoremodSites1122 {
 
     /** {@link #BOAT_DROPS} and {@link #MINECART_DROPS}. */
     public static void vehicleDestroyed(net.minecraft.world.entity.Entity vehicle) {
-        Site site = vehicle instanceof net.minecraft.world.entity.vehicle.Boat ? BOAT_DROPS
-                : vehicle instanceof net.minecraft.world.entity.vehicle.AbstractMinecart ? MINECART_DROPS : null;
+        Site site = vehicle instanceof net.minecraft.world.entity.vehicle.boat.Boat ? BOAT_DROPS
+                : vehicle instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart ? MINECART_DROPS : null;
         if (site != null && site.active()) site.fire(EntityBridge1122.wrap(vehicle));
     }
 
@@ -705,7 +705,7 @@ public final class CoremodSites1122 {
     public static legacyconnector.v1_12_2.net.minecraft.potion.Potion legacyPotion(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
         legacyconnector.v1_12_2.net.minecraft.potion.Potion mod = org.kylebeep.legacyconnector.v1_12_2.entity.Effects1122.legacy(effect.value());
         if (mod != null) return mod;
-        net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect.value());
+        net.minecraft.resources.Identifier key = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect.value());
         return key == null ? null : legacyconnector.v1_12_2.net.minecraft.potion.Potion.getPotionFromResourceLocation(key.toString());
     }
 
@@ -738,12 +738,12 @@ public final class CoremodSites1122 {
     }
 
     /** {@link #SHOULDER_TEXTURE}: the texture of a parrot on a shoulder after the hooks ({@code texture} when none changed it). */
-    public static net.minecraft.resources.ResourceLocation shoulderTexture(net.minecraft.resources.ResourceLocation texture, net.minecraft.nbt.CompoundTag tag) {
+    public static net.minecraft.resources.Identifier shoulderTexture(net.minecraft.resources.Identifier texture, net.minecraft.nbt.CompoundTag tag) {
         if (!SHOULDER_TEXTURE.active() || tag == null) return texture;
         Object changed = SHOULDER_TEXTURE.modify(0, new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(texture.toString()),
                 new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(tag.copy()));
         if (!(changed instanceof legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation rl)) return texture;
-        net.minecraft.resources.ResourceLocation modern = net.minecraft.resources.ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(rl.toString()));
+        net.minecraft.resources.Identifier modern = net.minecraft.resources.Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(rl.toString()));
         return modern == null ? texture : modern;
     }
 

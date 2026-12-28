@@ -46,7 +46,7 @@ public final class SpawnCapsB173 {
         return switch(group){
             case MONSTER->net.minecraft.world.entity.monster.Enemy.class.isAssignableFrom(nativeType);
             case CREATURE->net.minecraft.world.entity.animal.Animal.class.isAssignableFrom(nativeType);
-            case WATER_CREATURE->net.minecraft.world.entity.animal.WaterAnimal.class.isAssignableFrom(nativeType);
+            case WATER_CREATURE->net.minecraft.world.entity.animal.fish.WaterAnimal.class.isAssignableFrom(nativeType);
         };
     }
 

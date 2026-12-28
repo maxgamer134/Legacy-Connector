@@ -15,7 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -34,10 +34,10 @@ public final class EnchantmentLists {
     /** The enchantment ids of one old version. */
     public interface Names {
         /** The modern id of a legacy numeric id, or null when nothing has that id. */
-        ResourceLocation modern(int id);
+        Identifier modern(int id);
 
         /** The legacy numeric id of a modern enchantment, or -1 when the old version cannot name it. */
-        int legacy(ResourceLocation id);
+        int legacy(Identifier id);
 
         /** The level the game gets for an entry's {@code lvl}; 0 or less for none. */
         default int level(int lvl) {
@@ -86,7 +86,7 @@ public final class EnchantmentLists {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
             if (!entry.contains("id", Tag.TAG_ANY_NUMERIC)) return false;
-            ResourceLocation first = VERSIONS.get(0).names.modern(entry.getShort("id"));
+            Identifier first = VERSIONS.get(0).names.modern(entry.getShort("id"));
             for (Version version : VERSIONS) if (!Objects.equals(first, version.names.modern(entry.getShort("id")))) return false;
         }
         return true;
@@ -97,16 +97,16 @@ public final class EnchantmentLists {
         return MigrateContext.registries().registry(Registries.ENCHANTMENT).orElse(null);
     }
 
-    private static ResourceLocation id(Map.Entry<net.minecraft.core.Holder<Enchantment>, Integer> entry) {
+    private static Identifier id(Map.Entry<net.minecraft.core.Holder<Enchantment>, Integer> entry) {
         return entry.getKey().unwrapKey().map(ResourceKey::location).orElse(null);
     }
 
-    private static boolean registered(Registry<Enchantment> registry, ResourceLocation id) {
+    private static boolean registered(Registry<Enchantment> registry, Identifier id) {
         return registry.getHolder(ResourceKey.create(Registries.ENCHANTMENT, id)).isPresent();
     }
 
     /** Whether the old version can name this enchantment. */
-    public static boolean named(ResourceLocation id, Names names) {
+    public static boolean named(Identifier id, Names names) {
         return id != null && names.legacy(id) >= 0;
     }
 
@@ -125,13 +125,13 @@ public final class EnchantmentLists {
         }
         var result = new ItemEnchantments.Mutable(old);
         for (var entry : old.entrySet()) {
-            ResourceLocation id = id(entry);
+            Identifier id = id(entry);
             if (named(id, names) && (registry == null || registered(registry, id))) result.set(entry.getKey(), 0);
         }
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
             if (!entry.contains("id", Tag.TAG_ANY_NUMERIC)) continue;
-            ResourceLocation id = names.modern(entry.getShort("id"));
+            Identifier id = names.modern(entry.getShort("id"));
             int level = names.level(entry.getShort("lvl"));
             if (id == null || level <= 0) continue;
             registry.getHolder(ResourceKey.create(Registries.ENCHANTMENT, id)).ifPresent(holder -> result.set(holder, level));
@@ -158,7 +158,7 @@ public final class EnchantmentLists {
         Map<Integer, Integer> levels = new TreeMap<>();
         if (component != null) {
             for (var entry : component.entrySet()) {
-                ResourceLocation id = id(entry);
+                Identifier id = id(entry);
                 int numeric = id == null ? -1 : names.legacy(id);
                 if (numeric >= 0 && numeric <= Short.MAX_VALUE) levels.put(numeric, entry.getIntValue());
             }
@@ -175,7 +175,7 @@ public final class EnchantmentLists {
             for (int i = 0; i < existing.size(); i++) {
                 CompoundTag entry = existing.getCompound(i);
                 int numeric = entry.getShort("id");
-                ResourceLocation id = entry.contains("id", Tag.TAG_ANY_NUMERIC) ? names.modern(numeric) : null;
+                Identifier id = entry.contains("id", Tag.TAG_ANY_NUMERIC) ? names.modern(numeric) : null;
                 Integer level = id == null ? null : levels.get(numeric);
                 if (level != null) {
                     CompoundTag copy = entry.copy();
@@ -207,7 +207,7 @@ public final class EnchantmentLists {
     private static boolean expressed(CompoundTag entry, Registry<Enchantment> registry, Names names) {
         if (entry.size() != 2 || !entry.contains("id", Tag.TAG_ANY_NUMERIC) || !entry.contains("lvl", Tag.TAG_ANY_NUMERIC)) return false;
         int level = entry.getShort("lvl");
-        ResourceLocation id = level < 1 || level > 255 ? null : names.modern(entry.getShort("id"));
+        Identifier id = level < 1 || level > 255 ? null : names.modern(entry.getShort("id"));
         return id != null && registered(registry, id);
     }
 
@@ -239,17 +239,17 @@ public final class EnchantmentLists {
      * Takes the lists of a version that wait for a world out of the stack's custom data and returns what their components will say, by name. An entry no
      * component expresses stays. Empty once there is a registry: the lists have been written to the components then.
      */
-    public static Map<DataComponentType<ItemEnchantments>, Map<ResourceLocation, Integer>> takeWaiting(ItemStack stack, Names names) {
-        Map<DataComponentType<ItemEnchantments>, Map<ResourceLocation, Integer>> out = new java.util.LinkedHashMap<>();
+    public static Map<DataComponentType<ItemEnchantments>, Map<Identifier, Integer>> takeWaiting(ItemStack stack, Names names) {
+        Map<DataComponentType<ItemEnchantments>, Map<Identifier, Integer>> out = new java.util.LinkedHashMap<>();
         if (registry() != null) return out;
         for (var key : KEYS.entrySet()) {
             CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
             if (data == null || !(data.getUnsafe().get(key.getKey()) instanceof ListTag list)) continue;
-            Map<ResourceLocation, Integer> levels = new java.util.LinkedHashMap<>();
+            Map<Identifier, Integer> levels = new java.util.LinkedHashMap<>();
             ListTag rest = new ListTag();
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag entry = list.getCompound(i);
-                ResourceLocation id = entry.contains("id", Tag.TAG_ANY_NUMERIC) ? names.modern(entry.getShort("id")) : null;
+                Identifier id = entry.contains("id", Tag.TAG_ANY_NUMERIC) ? names.modern(entry.getShort("id")) : null;
                 int level = given(entry, names);
                 if (id != null && level > 0) levels.put(id, level);
                 if (id == null || level <= 0 || entry.size() != 2 || entry.getShort("lvl") > 255) rest.add(entry.copy());

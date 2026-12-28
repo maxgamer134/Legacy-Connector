@@ -44,8 +44,8 @@ class EnchantmentIds1122Test {
         Enchantments1122.contribute(pack);
         assertTrue(pack.containsKey("data/enchidstest/enchantment/as_smelting.json"), () -> "files: " + pack.keySet());
         int number = Enchantment.getEnchantmentID(e);
-        assertEquals(number, StoredEnchantments1122.NAMES.legacy(net.minecraft.resources.ResourceLocation.parse("enchidstest:as_smelting")));
-        assertEquals(number, StoredEnchantments1122.NAMES.legacy(net.minecraft.resources.ResourceLocation.parse("enchidstest:enchantment.as.smelting")));
+        assertEquals(number, StoredEnchantments1122.NAMES.legacy(net.minecraft.resources.Identifier.parse("enchidstest:as_smelting")));
+        assertEquals(number, StoredEnchantments1122.NAMES.legacy(net.minecraft.resources.Identifier.parse("enchidstest:enchantment.as.smelting")));
         assertEquals("enchidstest:as_smelting", StoredEnchantments1122.NAMES.modern(number).toString());
     }
 
@@ -53,21 +53,21 @@ class EnchantmentIds1122Test {
     @Test
     void anEnchantmentRegisteredLaterIsFoundToo() {
         var names = StoredEnchantments1122.NAMES;
-        var later = net.minecraft.resources.ResourceLocation.parse("enchidstest:as_later");
+        var later = net.minecraft.resources.Identifier.parse("enchidstest:as_later");
         assertEquals(-1, names.legacy(later));
         assertEquals(Enchantment.getEnchantmentID(Enchantment.getEnchantmentByLocation("sweeping")),
-                names.legacy(net.minecraft.resources.ResourceLocation.withDefaultNamespace("sweeping_edge")));
+                names.legacy(net.minecraft.resources.Identifier.withDefaultNamespace("sweeping_edge")));
         Enchantment e = ench("enchantment.as.later", "as.later");
         int number = Enchantment.getEnchantmentID(e);
         assertEquals(number, names.legacy(later));
         assertSame(names.modern(number), names.modern(number));
         assertSame(e, Enchantments1122.byId(later));
-        assertEquals(-1, names.legacy(net.minecraft.resources.ResourceLocation.withDefaultNamespace("mending_of_tomorrow")));
+        assertEquals(-1, names.legacy(net.minecraft.resources.Identifier.withDefaultNamespace("mending_of_tomorrow")));
     }
 
     private static net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> holder(String id) {
         return net.minecraft.core.Holder.Reference.createStandAlone(new net.minecraft.core.HolderOwner<>() {},
-                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.ResourceLocation.parse(id)));
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.Identifier.parse(id)));
     }
 
     /** 1.12.2 asked getTranslatedName(level) for the tooltip and drew every line but the first in grey. */

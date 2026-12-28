@@ -9,13 +9,13 @@ import com.mojang.blaze3d.platform.NativeImage;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.neoforged.api.distmarker.Dist;
@@ -36,8 +36,8 @@ class HoledSpritesTest {
         Bootstrap.bootStrap();
     }
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.withDefaultNamespace(path);
+    private static Identifier id(String path) {
+        return Identifier.withDefaultNamespace(path);
     }
 
     /** A sprite of 2 x 2 texels; {@code colours} row by row, frame below frame. */

@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -51,13 +51,13 @@ public final class ModernNames {
      * modern namespace. Null when no table serves the namespace. Used where legacy code names a native mod's content (API libraries' object
      * holders, v1_12_2/bridge/ApiLibraryHolders1122).
      */
-    public static ResourceLocation modernIdOf(String namespace, String path) {
+    public static Identifier modernIdOf(String namespace, String path) {
         if (namespace == null || path == null) return null;
         String ns = namespace.toLowerCase(Locale.ROOT);
         for (Table t : cachedTables()) {
             if (!t.from().contains(ns) && !t.modern().equals(ns)) continue;
             String p = t.ids().getOrDefault(path.toLowerCase(Locale.ROOT), path.toLowerCase(Locale.ROOT));
-            return ResourceLocation.tryBuild(t.modern(), p);
+            return Identifier.tryBuild(t.modern(), p);
         }
         return null;
     }
@@ -71,14 +71,14 @@ public final class ModernNames {
     }
 
     /** A legacy item and its English name (lower case). */
-    private record Named(ResourceLocation id, String english) {}
+    private record Named(Identifier id, String english) {}
 
     /** Modern mod ids a table serves in this game. */
     private static final Set<String> SERVED = ConcurrentHashMap.newKeySet();
     /** Every alias added: modern id -> the legacy id it resolves to. */
-    private static final Map<ResourceLocation, ResourceLocation> ALIASES = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Identifier> ALIASES = new ConcurrentHashMap<>();
     /** Item tags of served mods: tag id -> legacy item ids. */
-    private static final Map<ResourceLocation, List<ResourceLocation>> TAGS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, List<Identifier>> TAGS = new ConcurrentHashMap<>();
     private static boolean contributing;
 
     private ModernNames() {}
@@ -93,7 +93,7 @@ public final class ModernNames {
         long start = System.currentTimeMillis();
         Map<String, List<Named>> byNamespace = new HashMap<>();
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            ResourceLocation id = entry.getKey().location();
+            Identifier id = entry.getKey().location();
             if (!LegacyMods.shimHostedId(id.getNamespace())) continue;
             String english = english(entry.getValue(), id.getNamespace());
             if (english != null) byNamespace.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>()).add(new Named(id, english));
@@ -105,13 +105,13 @@ public final class ModernNames {
             for (String ns : t.from()) pool.addAll(byNamespace.getOrDefault(ns, List.of()));
             if (pool.isEmpty()) continue;
             SERVED.add(t.modern());
-            Map<String, ResourceLocation> byEnglish = new HashMap<>();
+            Map<String, Identifier> byEnglish = new HashMap<>();
             for (Named n : pool) byEnglish.putIfAbsent(n.english(), n.id());
             for (var row : t.items().entrySet()) {
                 for (String name : row.getValue()) {
-                    ResourceLocation target = byEnglish.get(name.toLowerCase(Locale.ROOT));
+                    Identifier target = byEnglish.get(name.toLowerCase(Locale.ROOT));
                     if (target != null) {
-                        if (alias(ResourceLocation.fromNamespaceAndPath(t.modern(), row.getKey()), target)) added++;
+                        if (alias(Identifier.fromNamespaceAndPath(t.modern(), row.getKey()), target)) added++;
                         break;
                     }
                 }
@@ -121,13 +121,13 @@ public final class ModernNames {
                 if (!ns.equals(t.modern())) added += byEnglishName(t.modern(), byNamespace.getOrDefault(ns, List.of()));
             }
             for (var tag : t.tags().entrySet()) {
-                List<ResourceLocation> values = new ArrayList<>();
+                List<Identifier> values = new ArrayList<>();
                 for (String path : tag.getValue()) {
-                    ResourceLocation wanted = ResourceLocation.fromNamespaceAndPath(t.modern(), path);
-                    ResourceLocation real = ALIASES.getOrDefault(wanted, BuiltInRegistries.ITEM.containsKey(wanted) ? wanted : null);
+                    Identifier wanted = Identifier.fromNamespaceAndPath(t.modern(), path);
+                    Identifier real = ALIASES.getOrDefault(wanted, BuiltInRegistries.ITEM.containsKey(wanted) ? wanted : null);
                     if (real != null && !values.contains(real)) values.add(real);
                 }
-                if (!values.isEmpty()) TAGS.put(ResourceLocation.fromNamespaceAndPath(t.modern(), tag.getKey()), values);
+                if (!values.isEmpty()) TAGS.put(Identifier.fromNamespaceAndPath(t.modern(), tag.getKey()), values);
             }
         }
         for (var e : byNamespace.entrySet()) added += byEnglishName(e.getKey(), e.getValue());
@@ -141,7 +141,7 @@ public final class ModernNames {
 
     /** {@code <namespace>:<English name>} for each item whose English name no other item of the list shares. */
     private static int byEnglishName(String namespace, List<Named> items) {
-        Map<String, ResourceLocation> unique = new LinkedHashMap<>();
+        Map<String, Identifier> unique = new LinkedHashMap<>();
         for (Named n : items) {
             String path = NameMappings.ownPath(n.english());
             if (path == null) continue;
@@ -150,12 +150,12 @@ public final class ModernNames {
         }
         int added = 0;
         for (var e : unique.entrySet()) {
-            if (e.getValue() != null && alias(ResourceLocation.fromNamespaceAndPath(namespace, e.getKey()), e.getValue())) added++;
+            if (e.getValue() != null && alias(Identifier.fromNamespaceAndPath(namespace, e.getKey()), e.getValue())) added++;
         }
         return added;
     }
 
-    private static boolean alias(ResourceLocation from, ResourceLocation to) {
+    private static boolean alias(Identifier from, Identifier to) {
         if (from.equals(to) || ALIASES.containsKey(from) || BuiltInRegistries.ITEM.containsKey(from)) return false;
         if (!addAlias(BuiltInRegistries.ITEM, from, to)) return false;
         ALIASES.put(from, to);
@@ -163,7 +163,7 @@ public final class ModernNames {
         return true;
     }
 
-    private static boolean addAlias(Registry<?> registry, ResourceLocation from, ResourceLocation to) {
+    private static boolean addAlias(Registry<?> registry, Identifier from, Identifier to) {
         try {
             registry.addAlias(from, to);
             return true;

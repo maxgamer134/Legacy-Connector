@@ -24,7 +24,7 @@ public final class PalladiumFlightDebugCompat {
     }
 
     /** Opt-in trace of the network messages of a channel (the SimpleChannel shim calls this for every registration and dispatch). */
-    public static void traceNetwork(String stage, net.minecraft.resources.ResourceLocation channel, Object message, String direction) {
+    public static void traceNetwork(String stage, net.minecraft.resources.Identifier channel, Object message, String direction) {
         if (!DEBUG.on() || message == null) return;
         String messageName = message instanceof Class<?> type ? type.getName() : message.getClass().getName();
         String lower = messageName.toLowerCase(java.util.Locale.ROOT);

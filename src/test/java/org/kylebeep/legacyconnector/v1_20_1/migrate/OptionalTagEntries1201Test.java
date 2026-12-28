@@ -27,8 +27,8 @@ class OptionalTagEntries1201Test {
     void anUnreadableLegacyTagIsCountedOnce() {
         var kind = org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.DROPPED_DATA;
         long before = org.kylebeep.legacyconnector.core.problems.LegacyProblems.count("testtagmod", kind);
-        Object[] args = {net.minecraft.resources.ResourceLocation.parse("testtagmod:invalid_targets"),
-                net.minecraft.resources.ResourceLocation.parse("testtagmod:tags/block/invalid_targets.json"), "legacyconnector_legacy_data",
+        Object[] args = {net.minecraft.resources.Identifier.parse("testtagmod:invalid_targets"),
+                net.minecraft.resources.Identifier.parse("testtagmod:tags/block/invalid_targets.json"), "legacyconnector_legacy_data",
                 new IllegalStateException("Failed to parse either")};
         org.junit.jupiter.api.Assertions.assertSame(args, DataContainment1201.countUnreadableTag(args));
         DataContainment1201.countUnreadableTag(args);

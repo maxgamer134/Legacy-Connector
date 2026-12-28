@@ -55,7 +55,7 @@ class ModEnchantmentTableTest {
                 if (c[0].equals("id")) continue;
                 Enchantment e = byName.get(c[0]);
                 assertNotNull(e, c[0]);
-                var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(c[1]));
+                var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.withDefaultNamespace(c[1]));
                 ItemStack stack = Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(item));
                 String got = (e.canApply(stack) ? "1" : "0") + (e.canApplyAtEnchantingTable(stack) ? "1" : "0") + (stack.getItem().canApplyAtEnchantingTable(stack, e) ? "1" : "0");
                 if (!got.equals(c[2] + c[3] + c[4])) wrong.add(c[0] + " on " + c[1] + ": " + got + ", Forge " + c[2] + c[3] + c[4]);

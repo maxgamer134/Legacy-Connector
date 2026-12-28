@@ -8,7 +8,7 @@ import java.util.List;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -35,7 +35,7 @@ class LegacySearchRegistryCreativeTest {
         var search = registry.getTree(LegacySearchRegistry.RECIPE_COLLECTIONS);
         var recipe = new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(Items.NETHER_STAR),
                 NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.STICK)));
-        var collection = new RecipeCollection(RegistryAccess.EMPTY, List.of(new RecipeHolder<>(ResourceLocation.parse("test:star"), recipe)));
+        var collection = new RecipeCollection(RegistryAccess.EMPTY, List.of(new RecipeHolder<>(Identifier.parse("test:star"), recipe)));
         org.kylebeep.legacyconnector.v1_18_2.client.SearchTrees1182.clear(search);
         org.kylebeep.legacyconnector.v1_18_2.client.SearchTrees1182.add(search, collection);
         LegacySearchRegistry.refresh(search);

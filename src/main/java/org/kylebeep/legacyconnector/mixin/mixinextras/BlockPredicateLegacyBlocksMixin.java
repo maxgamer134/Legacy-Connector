@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin.mixinextras;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.Optional;
-import net.minecraft.advancements.critereon.BlockPredicate;
+import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.core.HolderSet;
 import net.minecraft.world.level.block.Block;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.Predicates1192;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(BlockPredicate.class)
 public abstract class BlockPredicateLegacyBlocksMixin {
     @ModifyExpressionValue(method = "matchesState", at = @At(value = "FIELD",
-            target = "Lnet/minecraft/advancements/critereon/BlockPredicate;blocks:Ljava/util/Optional;"))
+            target = "Lnet/minecraft/advancements/criterion/BlockPredicate;blocks:Ljava/util/Optional;"))
     private Optional<HolderSet<Block>> legacyconnector$legacyBlocks(Optional<HolderSet<Block>> original) {
         return Predicates1192.blocksFor((BlockPredicate) (Object) this, original);
     }

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_13_2.client;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.Gui1152;
 
@@ -41,7 +41,7 @@ public class Label1132 {
 
     /** {@code render(mouseX, mouseY, partialTicks)}. */
     public void func_194997_a(int mouseX, int mouseY, float partialTick) {
-        GuiGraphics g = Gui1152.graphics();
+        GuiGraphicsExtractor g = Gui1152.graphics();
         if (!field_146172_j || g == null) return;
         int y = field_146174_h + field_146161_f / 2 - lines.size() * 10 / 2;
         for (int i = 0; i < lines.size(); i++) {

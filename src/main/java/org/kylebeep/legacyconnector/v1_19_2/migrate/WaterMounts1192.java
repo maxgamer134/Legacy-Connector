@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.horse.SkeletonHorse;
+import net.minecraft.world.entity.animal.equine.SkeletonHorse;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
 
 /**

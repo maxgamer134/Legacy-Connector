@@ -8,7 +8,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -51,7 +51,7 @@ public final class BaubleRender1122 implements ICurioRenderer {
         if (!(EntityBridge1122.wrap(player) instanceof EntityPlayer legacyPlayer)) return;
         LegacyEntityRenderer1122.updateView(RenderManager.mcc$instance(), partialTicks);
         if (parent.getModel() instanceof PlayerModel<?> model) {
-            RenderPlayer renderer = RenderManager.mcc$instance().getSkinMap().get(player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default");
+            RenderPlayer renderer = RenderManager.mcc$instance().getSkinMap().get(player.getSkin().model() == net.minecraft.world.entity.player.PlayerSkin.Model.SLIM ? "slim" : "default");
             @SuppressWarnings("unchecked") PlayerModel<AbstractClientPlayer> playerModel = (PlayerModel<AbstractClientPlayer>) model;
             if (renderer != null) LegacyPlayerLayer1122.pose(renderer.getMainModel(), playerModel, player);
         }

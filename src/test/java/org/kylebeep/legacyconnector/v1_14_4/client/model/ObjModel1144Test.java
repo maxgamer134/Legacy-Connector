@@ -5,14 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** What Forge 25's and 28's OBJ models hand to NeoForge's loader. */
 class ObjModel1144Test {
     @Test
     void theFileIsReadFromTheModelsFolder() {
-        ResourceLocation plain = ResourceLocation.fromNamespaceAndPath("example", "block/wheel.obj");
+        Identifier plain = Identifier.fromNamespaceAndPath("example", "block/wheel.obj");
         assertEquals("example:models/block/wheel.obj", ObjModel1144.json(plain, false).get("model").getAsString());
         assertEquals("example:models/block/wheel.obj", ObjModel1144.json(plain.withPrefix("models/"), false).get("model").getAsString());
         assertFalse(ObjModel1144.json(plain, false).has("flip_v"));

@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -28,16 +28,16 @@ public final class FeatureGridPlacement1171 extends RandomSpreadStructurePlaceme
     public static final MapCodec<FeatureGridPlacement1171> CODEC = RecordCodecBuilder.mapCodec(i -> placementCodec(i).and(i.group(
             Codec.intRange(0, 4096).fieldOf("spacing").forGetter(RandomSpreadStructurePlacement::spacing),
             Codec.intRange(0, 4096).fieldOf("separation").forGetter(RandomSpreadStructurePlacement::separation),
-            ResourceLocation.CODEC.fieldOf("structure").forGetter(FeatureGridPlacement1171::structure))).apply(i, FeatureGridPlacement1171::new));
+            Identifier.CODEC.fieldOf("structure").forGetter(FeatureGridPlacement1171::structure))).apply(i, FeatureGridPlacement1171::new));
     public static final StructurePlacementType<FeatureGridPlacement1171> TYPE = () -> CODEC;
-    public static final ResourceLocation TYPE_ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "feature_grid");
+    public static final Identifier TYPE_ID = Identifier.fromNamespaceAndPath("legacyconnector", "feature_grid");
 
-    private final ResourceLocation structure;
+    private final Identifier structure;
     private volatile StructureFeature1171<?> feature;
     private volatile boolean looked;
 
     public FeatureGridPlacement1171(Vec3i locateOffset, FrequencyReductionMethod reduction, float frequency, int salt,
-            Optional<StructurePlacement.ExclusionZone> exclusionZone, int spacing, int separation, ResourceLocation structure) {
+            Optional<StructurePlacement.ExclusionZone> exclusionZone, int spacing, int separation, Identifier structure) {
         super(locateOffset, reduction, frequency, salt, exclusionZone, spacing, separation, RandomSpreadType.LINEAR);
         this.structure = structure;
     }
@@ -48,7 +48,7 @@ public final class FeatureGridPlacement1171 extends RandomSpreadStructurePlaceme
                 structure);
     }
 
-    public ResourceLocation structure() {
+    public Identifier structure() {
         return structure;
     }
 

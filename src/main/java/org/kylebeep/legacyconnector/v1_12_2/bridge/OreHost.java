@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Pattern;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Which ground an old ore sits in, told by its names and harvest tool (1.12 had no such notion beyond them). */
 public final class OreHost {
@@ -32,7 +32,7 @@ public final class OreHost {
      *
      * @param files the text of an asset path, or null
      */
-    public static String drawnOn(ResourceLocation block, Function<String, String> files) {
+    public static String drawnOn(Identifier block, Function<String, String> files) {
         Set<String> seen = new LinkedHashSet<>();
         Deque<String> todo = new ArrayDeque<>(List.of("assets/" + block.getNamespace() + "/blockstates/" + block.getPath() + ".json"));
         String ground = null;
@@ -49,7 +49,7 @@ public final class OreHost {
                 else if (texture.startsWith("end_stone")) ground = "end_stone";
             }
             for (var m = MODEL.matcher(text); m.find(); ) {
-                ResourceLocation model = ResourceLocation.tryParse(m.group(1));
+                Identifier model = Identifier.tryParse(m.group(1));
                 if (model == null) continue;
                 String name = model.getPath();
                 // the game's own shapes name no ground; 1.12's blockstates leave the block/ folder out

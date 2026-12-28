@@ -214,14 +214,14 @@ public final class SelfTestB173 {
                         }
                         if (playerSlot >= 0) {
                             player.getInventory().setItem(9, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL, 16));
-                            menu.clicked(playerSlot, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, player);
+                            menu.clicked(playerSlot, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
                             int into = -1;
                             for (int i = 0; i < menu.slots.size(); i++) {
                                 if (menu.slots.get(i) instanceof LegacySlotB173 ls && ls.getItem().is(net.minecraft.world.item.Items.COAL)) into = i;
                             }
                             if (into >= 0 && player.getInventory().getItem(9).getCount() < 16) {
                                 shiftIn++;
-                                menu.clicked(into, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, player);
+                                menu.clicked(into, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
                                 if (!menu.slots.get(into).getItem().is(net.minecraft.world.item.Items.COAL)) shiftOut++;
                             }
                         }
@@ -233,7 +233,7 @@ public final class SelfTestB173 {
                             var out = menu.slots.get(result).getItem().copy();
                             if (!out.isEmpty()) {
                                 menu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
-                                menu.clicked(result, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+                                menu.clicked(result, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
                                 if (!menu.getCarried().isEmpty() && menu.slots.get(grid).getItem().isEmpty()) crafted++;
                                 else notes.add(name + ": crafting result " + out + " not taken (carried " + menu.getCarried() + ")");
                                 menu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
@@ -323,7 +323,7 @@ public final class SelfTestB173 {
         public void send(net.minecraft.network.protocol.Packet<?> packet, net.minecraft.network.PacketSendListener listener) {}
 
         @Override
-        public boolean hasChannel(net.minecraft.resources.ResourceLocation id) {
+        public boolean hasChannel(net.minecraft.resources.Identifier id) {
             return false;
         }
 

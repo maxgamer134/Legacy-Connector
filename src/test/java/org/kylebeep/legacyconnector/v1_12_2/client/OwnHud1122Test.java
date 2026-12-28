@@ -66,7 +66,7 @@ class OwnHud1122Test {
     void theGamesHudIsNoReplacement() {
         assertFalse(Hud1122.replaces(null));
         assertFalse(Hud1122.replaces(GuiIngame.mcc$INSTANCE));
-        assertFalse(Hud1122.leavesOut(net.minecraft.resources.ResourceLocation.withDefaultNamespace("hotbar")), "outside of a mod's HUD every layer is drawn");
+        assertFalse(Hud1122.leavesOut(net.minecraft.resources.Identifier.withDefaultNamespace("hotbar")), "outside of a mod's HUD every layer is drawn");
     }
 
     /** F1 without a screen: the old game drew no HUD then, whoever made it. */

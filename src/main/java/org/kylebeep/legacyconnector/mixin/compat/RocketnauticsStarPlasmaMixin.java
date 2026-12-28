@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "dev.devce.rocketnautics.client.SkyHandler", remap = false)
 public abstract class RocketnauticsStarPlasmaMixin {
     @Shadow(remap = false)
-    private static net.minecraft.resources.ResourceLocation STAR_PLASMA_TEXTURE_ID;
+    private static net.minecraft.resources.Identifier STAR_PLASMA_TEXTURE_ID;
 
     @Inject(method = "ensureStarPlasmaTexture()V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private static void legacyconnector$throttlePlasma(CallbackInfo ci) {

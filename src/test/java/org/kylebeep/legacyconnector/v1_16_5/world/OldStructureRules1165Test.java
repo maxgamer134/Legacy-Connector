@@ -12,7 +12,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -70,7 +70,7 @@ class OldStructureRules1165Test {
 
     @Test
     void aBiomeOfTheGameAnswersItsNameBeforeAWorld() {
-        ResourceLocation id = ResourceLocation.withDefaultNamespace("windswept_hills");
+        Identifier id = Identifier.withDefaultNamespace("windswept_hills");
         Object biome = BuiltinRegistries1192.vanillaValue(Registries.BIOME, id);
         assertNotNull(biome);
         assertEquals(id, RegistryNames1182.getRegistryName(biome));
@@ -86,11 +86,11 @@ class OldStructureRules1165Test {
 
     @Test
     void theTextOfABiomesNameIsTheOldOne() {
-        ResourceLocation id = ResourceLocation.withDefaultNamespace("old_growth_pine_taiga");
+        Identifier id = Identifier.withDefaultNamespace("old_growth_pine_taiga");
         assertEquals("giant_tree_taiga", BiomeNames1165.oldPath(id));
         assertEquals("minecraft:giant_tree_taiga", BiomeNames1165.oldString(id));
-        assertEquals("nether", BiomeNames1165.oldPath1152(ResourceLocation.withDefaultNamespace("nether_wastes")));
-        assertEquals("nether_wastes", BiomeNames1165.oldPath(ResourceLocation.withDefaultNamespace("nether_wastes")));
-        assertEquals("windswept_hills", BiomeNames1165.oldPath(ResourceLocation.fromNamespaceAndPath("m", "windswept_hills")));
+        assertEquals("nether", BiomeNames1165.oldPath1152(Identifier.withDefaultNamespace("nether_wastes")));
+        assertEquals("nether_wastes", BiomeNames1165.oldPath(Identifier.withDefaultNamespace("nether_wastes")));
+        assertEquals("windswept_hills", BiomeNames1165.oldPath(Identifier.fromNamespaceAndPath("m", "windswept_hills")));
     }
 }

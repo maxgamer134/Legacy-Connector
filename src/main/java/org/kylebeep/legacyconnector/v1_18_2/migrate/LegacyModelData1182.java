@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_18_2.migrate;
 
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.model.data.ModelProperty;
 
 /**
  * A mod's own Forge 1.18.2 {@code IModelData} class (Forge 41 made model data one final {@code ModelData} class, which nothing can implement): forward

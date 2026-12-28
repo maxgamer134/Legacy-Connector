@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
@@ -25,15 +25,15 @@ public final class BannerData1165 {
     private record Made(BannerPattern pattern, String hash, boolean hasItem, String enumName) {}
 
     /** Made patterns by asset id. */
-    private static final Map<ResourceLocation, Made> MADE = new ConcurrentHashMap<>();
-    private static final Map<String, ResourceLocation> BY_HASH = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Made> MADE = new ConcurrentHashMap<>();
+    private static final Map<String, Identifier> BY_HASH = new ConcurrentHashMap<>();
     private static volatile boolean contributing;
 
     private BannerData1165() {}
 
     /** {@code BannerPattern.create(enumName, fileName, hashName, hasPatternItem)}. */
     public static BannerPattern create(String enumName, String fileName, String hashName, boolean hasPatternItem) {
-        ResourceLocation id = ResourceLocation.withDefaultNamespace(fileName);
+        Identifier id = Identifier.withDefaultNamespace(fileName);
         BannerPattern pattern = new BannerPattern(id, "block.minecraft.banner." + fileName);
         MADE.put(id, new Made(pattern, hashName, hasPatternItem, enumName));
         if (hashName != null) BY_HASH.put(hashName, id);
@@ -65,7 +65,7 @@ public final class BannerData1165 {
         Made made = MADE.get(pattern.assetId());
         if (made != null) return made.hasItem();
         // the base layer is no loom choice at all (not in no_item_required either); up to 1.19.2 it had no item
-        if (pattern.assetId().equals(ResourceLocation.withDefaultNamespace("base"))) return false;
+        if (pattern.assetId().equals(Identifier.withDefaultNamespace("base"))) return false;
         try {
             net.minecraft.core.RegistryAccess access = null;
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
@@ -86,7 +86,7 @@ public final class BannerData1165 {
         return "minecraft".equals(pattern.assetId().getNamespace()) && VANILLA_ITEM_PATTERNS.contains(pattern.assetId().getPath());
     }
 
-    private static final Map<ResourceLocation, String> VANILLA_NAMES = new ConcurrentHashMap<>();
+    private static final Map<Identifier, String> VANILLA_NAMES = new ConcurrentHashMap<>();
 
     /**
      * {@code pattern.name()} (1.16's patterns were an enum): the constant name a mod gave its pattern, the old constant of a game pattern
@@ -114,11 +114,11 @@ public final class BannerData1165 {
      */
     public static BannerPattern byHash(String hash) {
         if (hash == null) return null;
-        ResourceLocation id = BY_HASH.get(hash);
+        Identifier id = BY_HASH.get(hash);
         if (id == null) {
             String path = org.kylebeep.legacyconnector.v1_20_1.migrate.Round9Compat.patternPath(hash);
             if (path == null) return null;
-            id = ResourceLocation.withDefaultNamespace(path);
+            id = Identifier.withDefaultNamespace(path);
         }
         BannerPattern registered = registered(id);
         if (registered != null) return registered;
@@ -131,11 +131,11 @@ public final class BannerData1165 {
      * upgrade knows only vanilla's codes); null for any other code.
      */
     public static String idOfHash(String hash) {
-        ResourceLocation id = hash == null ? null : BY_HASH.get(hash);
+        Identifier id = hash == null ? null : BY_HASH.get(hash);
         return id == null ? null : id.toString();
     }
 
-    private static BannerPattern registered(ResourceLocation id) {
+    private static BannerPattern registered(Identifier id) {
         try {
             RegistryAccess access = null;
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
@@ -161,7 +161,7 @@ public final class BannerData1165 {
         if (type != PackType.SERVER_DATA || MADE.isEmpty()) return;
         JsonArray free = new JsonArray();
         for (Made made : MADE.values()) {
-            ResourceLocation id = made.pattern().assetId();
+            Identifier id = made.pattern().assetId();
             // a mod's create of one of vanilla's own patterns (the old list's names): vanilla's entry stands
             if (!org.kylebeep.legacyconnector.v1_20_1.migrate.Round9Compat.hashname(made.pattern()).equals(id.getPath())) continue;
             JsonObject pattern = new JsonObject();

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BannerPattern;
@@ -18,12 +18,12 @@ import net.minecraft.world.level.block.entity.BannerPattern;
  * draws every pattern as a layer of its own and removed it.
  */
 public final class BannerTextures1144 {
-    public static final TextureCache BANNER_CACHE = new TextureCache("banner_", ResourceLocation.withDefaultNamespace("textures/entity/banner_base.png"),
+    public static final TextureCache BANNER_CACHE = new TextureCache("banner_", Identifier.withDefaultNamespace("textures/entity/banner_base.png"),
             "textures/entity/banner/");
-    public static final TextureCache SHIELD_CACHE = new TextureCache("shield_", ResourceLocation.withDefaultNamespace("textures/entity/shield_base.png"),
+    public static final TextureCache SHIELD_CACHE = new TextureCache("shield_", Identifier.withDefaultNamespace("textures/entity/shield_base.png"),
             "textures/entity/shield/");
-    public static final ResourceLocation NO_PATTERN_SHIELD = ResourceLocation.withDefaultNamespace("textures/entity/shield_base_nopattern.png");
-    public static final ResourceLocation DEFAULT_PATTERN_BANNER = ResourceLocation.withDefaultNamespace("textures/entity/banner/base.png");
+    public static final Identifier NO_PATTERN_SHIELD = Identifier.withDefaultNamespace("textures/entity/shield_base_nopattern.png");
+    public static final Identifier DEFAULT_PATTERN_BANNER = Identifier.withDefaultNamespace("textures/entity/banner/base.png");
 
     private static final int LIMIT = 256; // 1.14's
     private static int created;
@@ -32,21 +32,21 @@ public final class BannerTextures1144 {
 
     /** One kind of face; the least recently used texture makes room for a new one. */
     public static class TextureCache {
-        private final Map<String, ResourceLocation> cache = new LinkedHashMap<>(16, 0.75F, true);
+        private final Map<String, Identifier> cache = new LinkedHashMap<>(16, 0.75F, true);
         private final String prefix;
-        private final ResourceLocation base;
+        private final Identifier base;
         private final String folder;
 
-        public TextureCache(String prefix, ResourceLocation base, String folder) {
+        public TextureCache(String prefix, Identifier base, String folder) {
             this.prefix = prefix;
             this.base = base;
             this.folder = folder;
         }
 
         /** The texture of these layers, or null for an empty hash; {@code patterns} and {@code colors} start with the base layer. */
-        public ResourceLocation getTextureLocation(String hash, List<BannerPattern> patterns, List<DyeColor> colors) {
+        public Identifier getTextureLocation(String hash, List<BannerPattern> patterns, List<DyeColor> colors) {
             if (hash == null || hash.isEmpty()) return null;
-            ResourceLocation known = cache.get(hash);
+            Identifier known = cache.get(hash);
             if (known != null) return known;
             var textures = Minecraft.getInstance().getTextureManager();
             if (cache.size() >= LIMIT) {
@@ -54,7 +54,7 @@ public final class BannerTextures1144 {
                 textures.release(oldest.next().getValue());
                 oldest.remove();
             }
-            ResourceLocation location = ResourceLocation.fromNamespaceAndPath("legacyconnector", "dynamic/" + prefix + created++);
+            Identifier location = Identifier.fromNamespaceAndPath("legacyconnector", "dynamic/" + prefix + created++);
             textures.register(location, new Layered(base, folder, List.copyOf(patterns), List.copyOf(colors)));
             cache.put(hash, location);
             return location;
@@ -63,19 +63,19 @@ public final class BannerTextures1144 {
 
     /** Composed whenever the game (re)loads its textures, from the resource packs of that moment. */
     private static final class Layered extends AbstractTexture {
-        private final ResourceLocation base;
+        private final Identifier base;
         private final String folder;
         private final List<BannerPattern> patterns;
         private final List<DyeColor> colors;
 
-        Layered(ResourceLocation base, String folder, List<BannerPattern> patterns, List<DyeColor> colors) {
+        Layered(Identifier base, String folder, List<BannerPattern> patterns, List<DyeColor> colors) {
             this.base = base;
             this.folder = folder;
             this.patterns = patterns;
             this.colors = colors;
         }
 
-        private static NativeImage read(ResourceManager resources, ResourceLocation location) throws IOException {
+        private static NativeImage read(ResourceManager resources, Identifier location) throws IOException {
             try (var in = resources.open(location)) {
                 return NativeImage.read(in);
             }
@@ -86,7 +86,7 @@ public final class BannerTextures1144 {
             NativeImage image = read(resources, base);
             try {
                 for (int i = 0; i < patterns.size() && i < colors.size(); i++) {
-                    ResourceLocation pattern = patterns.get(i).assetId().withPath(path -> folder + path + ".png");
+                    Identifier pattern = patterns.get(i).assetId().withPath(path -> folder + path + ".png");
                     try (NativeImage layer = read(resources, pattern)) {
                         blend(image, layer, colors.get(i).getTextureDiffuseColor());
                     } catch (IOException missing) {

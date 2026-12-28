@@ -2483,7 +2483,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (mcc$entity == null) return false;
         var call = mcc$waterCall;
         // 1.12 went by the water material: a mod's own water fluid counts (its pushing is the fluid type's, done by the game); nobody in a boat is in water
-        if (mcc$entity.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat
+        if (mcc$entity.getVehicle() instanceof net.minecraft.world.entity.vehicle.boat.Boat
                 || !mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D)
                 && !org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.inWater(mcc$entity)) {
             if (call != null) call.inWater = false;
@@ -2497,7 +2497,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public boolean isInsideOfMaterial(legacyconnector.v1_12_2.net.minecraft.block.material.Material material) {
         if (mcc$entity == null || material == null) return false;
-        if (mcc$entity.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat) return false; // as 1.12.2: the first thing it asks
+        if (mcc$entity.getVehicle() instanceof net.minecraft.world.entity.vehicle.boat.Boat) return false; // as 1.12.2: the first thing it asks
         World world = mcc$get$world(this);
         double eyes = mcc$get$posY(this) + getEyeHeight();
         var state = world == null ? null : world.getBlockState(new BlockPos(mcc$get$posX(this), eyes, mcc$get$posZ(this)));
@@ -3430,8 +3430,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     private float mcc$local_nextFlap = 1.0F;
 
     private static org.kylebeep.legacyconnector.v1_12_2.entity.ModernField1122 mcc$nextFlapOf(Entity e) {
-        return e.mcc$entity instanceof net.minecraft.world.entity.animal.Parrot ? org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.PARROT_NEXT_FLAP
-                : e.mcc$entity instanceof net.minecraft.world.entity.animal.Chicken ? org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.CHICKEN_NEXT_FLAP : null;
+        return e.mcc$entity instanceof net.minecraft.world.entity.animal.parrot.Parrot ? org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.PARROT_NEXT_FLAP
+                : e.mcc$entity instanceof net.minecraft.world.entity.animal.chicken.Chicken ? org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.CHICKEN_NEXT_FLAP : null;
     }
 
     public static float mcc$get$nextFlap(Entity e) {

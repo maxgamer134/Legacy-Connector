@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_14_4.client;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 /** 1.14's {@code BreakingQuad(quad, sprite)}: the quad with the same part of another sprite; 1.15 draws cracks another way. */

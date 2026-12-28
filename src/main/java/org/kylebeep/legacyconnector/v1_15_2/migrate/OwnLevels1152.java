@@ -194,7 +194,7 @@ public final class OwnLevels1152 {
 
     /** {@code server.getBackgroundTaskExecutor()}. */
     public static Executor backgroundExecutor(MinecraftServer server) {
-        return net.minecraft.Util.backgroundExecutor();
+        return net.minecraft.util.Util.backgroundExecutor();
     }
 
     /** The dimension type of a view whose {@code getDimension()} is the mod's; read from the level's field, as the view may be that level itself. */

@@ -77,7 +77,7 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
             String sprite = slotIn.getSlotTexture();
             if (sprite != null) {
                 var atlas = net.minecraft.client.Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
-                gui.blit(slotIn.xPos, slotIn.yPos, 0, 16, 16, atlas.apply(net.minecraft.resources.ResourceLocation.parse(sprite)));
+                gui.blit(slotIn.xPos, slotIn.yPos, 0, 16, 16, atlas.apply(net.minecraft.resources.Identifier.parse(sprite)));
             }
             return;
         }
@@ -220,7 +220,7 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
         if (slotIn != null) slotId = slotIn.slotNumber;
         var mcm = net.minecraft.client.Minecraft.getInstance();
         if (mcm.gameMode == null || mcm.player == null) return;
-        mcm.gameMode.handleInventoryMouseClick(inventorySlots.windowId, slotId, mouseButton, type == null ? net.minecraft.world.inventory.ClickType.PICKUP : type.mcc$modern(), mcm.player);
+        mcm.gameMode.handleInventoryMouseClick(inventorySlots.windowId, slotId, mouseButton, type == null ? net.minecraft.world.inventory.ContainerInput.PICKUP : type.mcc$modern(), mcm.player);
     }
 
     /** Escape and the inventory key close the screen; the hotbar keys swap the hovered slot; the drop key throws its stack. */

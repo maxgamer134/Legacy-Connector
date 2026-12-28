@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.function.Supplier;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
@@ -19,14 +19,14 @@ public final class MoreCreepsRenderCoverageSelfTestB173 {
     private static Field field(Object object,String name)throws ReflectiveOperationException {for(Class<?> type=object.getClass();type!=null;type=type.getSuperclass())try{var f=type.getDeclaredField(name);f.setAccessible(true);return f;}catch(NoSuchFieldException ignored){}throw new NoSuchFieldException(name);}
     private static void put(Object object,String name,Object value)throws ReflectiveOperationException {field(object,name).set(object,value);}
     private static Object get(Object object,String name)throws ReflectiveOperationException {return field(object,name).get(object);}
-    private record Frame(List<ResourceLocation> textures,List<RendererContextB173.Style> styles,int cuboids){}
-    private static Frame draw(LegacyB173Animal host){var textures=new ArrayList<ResourceLocation>();var styles=new ArrayList<RendererContextB173.Style>();int[] count={0};AnimalRenderingB173.draw(host,.5F,(draw,texture)->{textures.add(texture);styles.add(RendererContextB173.style());count[0]+=draw.cuboids().size();});require(count[0]>0,"actual native adapter captures model geometry");return new Frame(textures,styles,count[0]);}
+    private record Frame(List<Identifier> textures,List<RendererContextB173.Style> styles,int cuboids){}
+    private static Frame draw(LegacyB173Animal host){var textures=new ArrayList<Identifier>();var styles=new ArrayList<RendererContextB173.Style>();int[] count={0};AnimalRenderingB173.draw(host,.5F,(draw,texture)->{textures.add(texture);styles.add(RendererContextB173.style());count[0]+=draw.cuboids().size();});require(count[0]>0,"actual native adapter captures model geometry");return new Frame(textures,styles,count[0]);}
     private static void publish(LegacyB173Animal host){require(host.save(new net.minecraft.nbt.CompoundTag()),"original scalar render state publishes through native save callback");}
     private static final class Context implements AutoCloseable {
         final net.minecraft.server.level.ServerLevel level;final List<LegacyB173Animal> hosts=new ArrayList<>();final Map<String,Supplier<byte[]>> resources=new HashMap<>();
         Context(net.minecraft.server.level.ServerLevel level){this.level=level;new MobTexturesB173().contribute(net.minecraft.server.packs.PackType.CLIENT_RESOURCES,resources);}
         LegacyB173Animal host(String name)throws ReflectiveOperationException {var info=AnimalsB173.all().stream().filter(i->i.registration().type().getPackageName().equals("legacyconnector_b173.morecreepsandweirdos")&&i.registration().type().getSimpleName().equals(name)).findFirst().orElseThrow();var original=(LivingEntity)info.registration().type().getConstructor(World.class).newInstance(World.mcc$wrap(level));var host=new LegacyB173Animal(info.type(),level,original);hosts.add(host);return host;}
-        void texture(LegacyB173Animal host,String path){host.legacy().mcc$setTexture(path);publish(host);var frame=draw(host);var info=RenderersB173.info(host.legacy().getClass());var expected=MobTexturesB173.resolve(info.mod(),path);require(!expected.equals(ResourceLocation.withDefaultNamespace("missingno"))&&frame.textures.contains(expected),"actual renderer binds concrete variant resource "+path);var bytes=resources.get("assets/"+expected.getNamespace()+"/"+expected.getPath());require(bytes!=null&&Arrays.equals(bytes.get(),RenderersB173.textureBytes(info,path)),"generated pack preserves exact original variant PNG "+path);}
+        void texture(LegacyB173Animal host,String path){host.legacy().mcc$setTexture(path);publish(host);var frame=draw(host);var info=RenderersB173.info(host.legacy().getClass());var expected=MobTexturesB173.resolve(info.mod(),path);require(!expected.equals(Identifier.withDefaultNamespace("missingno"))&&frame.textures.contains(expected),"actual renderer binds concrete variant resource "+path);var bytes=resources.get("assets/"+expected.getNamespace()+"/"+expected.getPath());require(bytes!=null&&Arrays.equals(bytes.get(),RenderersB173.textureBytes(info,path)),"generated pack preserves exact original variant PNG "+path);}
         @Override public void close(){hosts.forEach(net.minecraft.world.entity.Entity::discard);EntityViewsB173.flush();}
     }
     @FunctionalInterface private interface Proof{void run(Context c)throws Exception;}

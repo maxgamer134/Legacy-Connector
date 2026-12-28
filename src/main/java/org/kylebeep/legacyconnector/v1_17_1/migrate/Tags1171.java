@@ -4,7 +4,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,7 +30,7 @@ public final class Tags1171 {
     }
 
     static <T> NamedTag1171<T> named(ResourceKey<? extends Registry<T>> registry, String id) {
-        return NamedTag1171.of(registry, ResourceLocation.parse(id));
+        return NamedTag1171.of(registry, Identifier.parse(id));
     }
 
     /** A static tag field of the game ({@code BlockTags.LOGS}): the host's field of that name when it has one, else the tag named after the field. */
@@ -42,7 +42,7 @@ public final class Tags1171 {
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             // a field the host dropped: the tag of the same name
         }
-        return NamedTag1171.of(registry, ResourceLocation.withDefaultNamespace(name.toLowerCase(java.util.Locale.ROOT)));
+        return NamedTag1171.of(registry, Identifier.withDefaultNamespace(name.toLowerCase(java.util.Locale.ROOT)));
     }
 
     // ---- getWrappers (1.16/1.17 StaticTagHelper): the game's named tags of a kind and those mods bound through it (bind, createOptional)
@@ -78,7 +78,7 @@ public final class Tags1171 {
             // tags not bound yet: the declared ones only
         }
         // while recipes parse, the tags this reload loaded (1.21.1 binds them only once the reload is done)
-        for (ResourceLocation name : PendingTags1171.of(registry).keySet()) keys.add(TagKey.create(registry, name));
+        for (Identifier name : PendingTags1171.of(registry).keySet()) keys.add(TagKey.create(registry, name));
         java.util.List<Tag1171.Named<T>> out = new java.util.ArrayList<>(keys.size());
         for (TagKey<T> k : keys) out.add(NamedTag1171.of(k));
         return out;
@@ -138,7 +138,7 @@ public final class Tags1171 {
         return bound(named(Registries.BLOCK, id));
     }
 
-    public static Tag1171.Named<net.minecraft.world.level.block.Block> blockOptional(ResourceLocation id) {
+    public static Tag1171.Named<net.minecraft.world.level.block.Block> blockOptional(Identifier id) {
         return bound(NamedTag1171.of(Registries.BLOCK, id));
     }
 
@@ -155,7 +155,7 @@ public final class Tags1171 {
         return bound(named(Registries.ITEM, id));
     }
 
-    public static Tag1171.Named<net.minecraft.world.item.Item> itemOptional(ResourceLocation id) {
+    public static Tag1171.Named<net.minecraft.world.item.Item> itemOptional(Identifier id) {
         return bound(NamedTag1171.of(Registries.ITEM, id));
     }
 
@@ -172,7 +172,7 @@ public final class Tags1171 {
         return bound(named(Registries.FLUID, id));
     }
 
-    public static Tag1171.Named<net.minecraft.world.level.material.Fluid> fluidOptional(ResourceLocation id) {
+    public static Tag1171.Named<net.minecraft.world.level.material.Fluid> fluidOptional(Identifier id) {
         return bound(NamedTag1171.of(Registries.FLUID, id));
     }
 
@@ -189,7 +189,7 @@ public final class Tags1171 {
         return bound(named(Registries.ENTITY_TYPE, id));
     }
 
-    public static Tag1171.Named<net.minecraft.world.entity.EntityType<?>> entityTypeOptional(ResourceLocation id) {
+    public static Tag1171.Named<net.minecraft.world.entity.EntityType<?>> entityTypeOptional(Identifier id) {
         return bound(NamedTag1171.of(Registries.ENTITY_TYPE, id));
     }
 
@@ -206,7 +206,7 @@ public final class Tags1171 {
         return bound(named(Registries.GAME_EVENT, id));
     }
 
-    public static Tag1171.Named<net.minecraft.world.level.gameevent.GameEvent> gameEventOptional(ResourceLocation id) {
+    public static Tag1171.Named<net.minecraft.world.level.gameevent.GameEvent> gameEventOptional(Identifier id) {
         return bound(NamedTag1171.of(Registries.GAME_EVENT, id));
     }
 
@@ -242,12 +242,12 @@ public final class Tags1171 {
     }
 
     /** Forge's {@code item.getTags()} (1.16.5 and 1.17.1): the ids of the item tags it is in. */
-    public static java.util.Set<ResourceLocation> itemTags(net.minecraft.world.item.Item item) {
+    public static java.util.Set<Identifier> itemTags(net.minecraft.world.item.Item item) {
         return item.builtInRegistryHolder().tags().map(TagKey::location).collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     /** Forge's {@code block.getTags()} (1.16.5 and 1.17.1): the ids of the block tags it is in. */
-    public static java.util.Set<ResourceLocation> blockTags(net.minecraft.world.level.block.Block block) {
+    public static java.util.Set<Identifier> blockTags(net.minecraft.world.level.block.Block block) {
         return block.builtInRegistryHolder().tags().map(TagKey::location).collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
@@ -295,7 +295,7 @@ public final class Tags1171 {
     }
 
     /** {@code ItemPredicate.Builder.of(tag)}. */
-    public static net.minecraft.advancements.critereon.ItemPredicate.Builder itemPredicateOf(net.minecraft.advancements.critereon.ItemPredicate.Builder builder,
+    public static net.minecraft.advancements.criterion.ItemPredicate.Builder itemPredicateOf(net.minecraft.advancements.criterion.ItemPredicate.Builder builder,
             Tag1171<net.minecraft.world.item.Item> tag) {
         TagKey<net.minecraft.world.item.Item> k = key(tag, Registries.ITEM);
         if (k != null) return builder.of(k);
@@ -306,10 +306,10 @@ public final class Tags1171 {
      * 1.16/1.17's eight-part {@code ItemPredicate} constructor (a tag and an item where 1.20.1 had a tag key and an item set): the 1.21.1 predicate of the
      * same parts. A tag of no name matches its values. Called by the constructor of the generated {@code $LegacyItemPredicate} a mod's subclass extends.
      */
-    public static net.minecraft.advancements.critereon.ItemPredicate newItemPredicate(Tag1171<net.minecraft.world.item.Item> tag, net.minecraft.world.item.Item item,
-            net.minecraft.advancements.critereon.MinMaxBounds.Ints count, net.minecraft.advancements.critereon.MinMaxBounds.Ints durability,
-            net.minecraft.advancements.critereon.EnchantmentPredicate[] enchantments, net.minecraft.advancements.critereon.EnchantmentPredicate[] storedEnchantments,
-            net.minecraft.world.item.alchemy.Potion potion, net.minecraft.advancements.critereon.NbtPredicate nbt) {
+    public static net.minecraft.advancements.criterion.ItemPredicate newItemPredicate(Tag1171<net.minecraft.world.item.Item> tag, net.minecraft.world.item.Item item,
+            net.minecraft.advancements.criterion.MinMaxBounds.Ints count, net.minecraft.advancements.criterion.MinMaxBounds.Ints durability,
+            net.minecraft.advancements.criterion.EnchantmentPredicate[] enchantments, net.minecraft.advancements.criterion.EnchantmentPredicate[] storedEnchantments,
+            net.minecraft.world.item.alchemy.Potion potion, net.minecraft.advancements.criterion.NbtPredicate nbt) {
         TagKey<net.minecraft.world.item.Item> k = tag == null ? null : key(tag, Registries.ITEM);
         java.util.Set<net.minecraft.world.item.Item> items = new java.util.LinkedHashSet<>();
         if (tag != null && k == null) items.addAll(tag.getValues());
@@ -406,7 +406,7 @@ public final class Tags1171 {
     }
 
     /** The block tag of an id a 1.17 object kept ({@code GeodeBlockSettings.cannotReplace}). */
-    public static TagKey<net.minecraft.world.level.block.Block> blockTag(net.minecraft.resources.ResourceLocation name) {
+    public static TagKey<net.minecraft.world.level.block.Block> blockTag(net.minecraft.resources.Identifier name) {
         return NamedTag1171.of(Registries.BLOCK, name).key();
     }
 }

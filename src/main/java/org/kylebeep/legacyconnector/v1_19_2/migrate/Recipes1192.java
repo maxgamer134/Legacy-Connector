@@ -7,7 +7,7 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -83,19 +83,19 @@ public final class Recipes1192 {
     }
 
     /** The book category of a crafting recipe made in code without one (its id, the argument of the 1.19.2 constructor, is not needed). */
-    public static CraftingBookCategory craftingCategory(ResourceLocation id) {
+    public static CraftingBookCategory craftingCategory(Identifier id) {
         org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRecipeIds.pend(id);
         return CraftingBookCategory.MISC;
     }
 
     /** The book category of a cooking recipe made in code without one. */
-    public static CookingBookCategory cookingCategory(ResourceLocation id) {
+    public static CookingBookCategory cookingCategory(Identifier id) {
         org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRecipeIds.pend(id);
         return CookingBookCategory.MISC;
     }
 
     /** The template of a 1.19.2 smithing recipe made in code: none (an empty ingredient matches the empty template slot, as the old recipe had no slot). */
-    public static Ingredient noTemplate(ResourceLocation id) {
+    public static Ingredient noTemplate(Identifier id) {
         org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRecipeIds.pend(id);
         return Ingredient.EMPTY;
     }

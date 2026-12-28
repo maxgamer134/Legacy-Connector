@@ -3,9 +3,9 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 
 /**
  * Forge 37-47's per-state ambient occlusion of a baked model (1.17.1 to 1.20.1 jars): {@code useAmbientOcclusion(state)} and, from Forge 41,

@@ -10,9 +10,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -27,7 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.CompatBufferBuilder;
@@ -101,7 +101,7 @@ public final class Render1165 {
      * {@code TextureManager.bind(location)}: 1.16 bound the texture in GL, on the active unit. Bound there too, not only in slot 0, which the next draw
      * with a shader of the game's samples: a mod's own program samples the unit, and {@code glTexParameteri} after the bind means this texture.
      */
-    public static void bind(TextureManager manager, ResourceLocation location) {
+    public static void bind(TextureManager manager, Identifier location) {
         RenderSystem.setShaderTexture(0, location);
         if (RenderSystem.isOnRenderThread()) bindTexture(manager.getTexture(location).getId());
     }
@@ -128,7 +128,7 @@ public final class Render1165 {
     }
 
     private static void shaderTextureOfActiveUnit(int texture) {
-        int unit = com.mojang.blaze3d.platform.GlStateManager._getActiveTexture() - org.lwjgl.opengl.GL13.GL_TEXTURE0;
+        int unit = com.mojang.blaze3d.opengl.GlStateManager._getActiveTexture() - org.lwjgl.opengl.GL13.GL_TEXTURE0;
         if (unit >= 0 && unit < SHADER_TEXTURES) RenderSystem.setShaderTexture(unit, texture);
     }
 
@@ -267,7 +267,7 @@ public final class Render1165 {
     // ------------------------------------------------------------------ lighting and state that no longer exists
 
     /** A white lightmap: what a lightmap lookup gives with the lightmap switched off in GL 1.x. Made on first use (render thread). */
-    private static net.minecraft.resources.ResourceLocation fullBright;
+    private static net.minecraft.resources.Identifier fullBright;
 
     /**
      * 1.16's {@code LightTexture.turnOffLightLayer()} (MCP {@code disableLightmap}): GL 1.x switched the lightmap's texture unit off, so what was
@@ -279,11 +279,11 @@ public final class Render1165 {
         RenderSystem.setShaderTexture(2, fullBright());
     }
 
-    static net.minecraft.resources.ResourceLocation fullBright() {
+    static net.minecraft.resources.Identifier fullBright() {
         if (fullBright == null) {
             com.mojang.blaze3d.platform.NativeImage white = new com.mojang.blaze3d.platform.NativeImage(16, 16, false);
             white.fillRect(0, 0, 16, 16, 0xFFFFFFFF);
-            net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "lightmap_full_bright");
+            net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "lightmap_full_bright");
             Minecraft.getInstance().getTextureManager().register(id, new net.minecraft.client.renderer.texture.DynamicTexture(white));
             fullBright = id;
         }
@@ -485,7 +485,7 @@ public final class Render1165 {
 
     /** {@code BlockRenderDispatcher.renderBlock(state, pose, buffers, light, overlay, modelData)} (Forge 36): the single-block render with every render type. */
     public static void renderBlock(net.minecraft.client.renderer.block.BlockRenderDispatcher dispatcher, net.minecraft.world.level.block.state.BlockState state,
-            PoseStack pose, MultiBufferSource buffers, int light, int overlay, net.neoforged.neoforge.client.model.data.ModelData data) {
+            PoseStack pose, MultiBufferSource buffers, int light, int overlay, net.neoforged.neoforge.model.data.ModelData data) {
         dispatcher.renderSingleBlock(state, pose, buffers, light, overlay, data, null);
     }
 
@@ -552,13 +552,13 @@ public final class Render1165 {
 
     /** {@code new PlayerModel(scale, slim)}: the player mesh, 64x64. */
     public static net.minecraft.client.model.geom.ModelPart playerRoot(float scale, boolean slim) {
-        return Parts1165.bake(net.minecraft.client.model.geom.builders.LayerDefinition.create(net.minecraft.client.model.PlayerModel.createMesh(
+        return Parts1165.bake(net.minecraft.client.model.geom.builders.LayerDefinition.create(net.minecraft.client.model.player.PlayerModel.createMesh(
                 new net.minecraft.client.model.geom.builders.CubeDeformation(scale), slim), 64, 64));
     }
 
     /** {@code new BookModel()}: the enchanting table's book. */
     public static net.minecraft.client.model.geom.ModelPart bookRoot() {
-        return Parts1165.bake(net.minecraft.client.model.BookModel.createBodyLayer());
+        return Parts1165.bake(net.minecraft.client.model.object.book.BookModel.createBodyLayer());
     }
 
     /**

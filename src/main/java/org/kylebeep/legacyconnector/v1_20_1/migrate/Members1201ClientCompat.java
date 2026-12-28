@@ -62,7 +62,7 @@ public final class Members1201ClientCompat {
     }
 
     /** Forge's {@code IClientFluidTypeExtensions.getTextures()}: the still, flowing and overlay textures that are set (Forge's default, which NeoForge dropped). */
-    public static java.util.stream.Stream<net.minecraft.resources.ResourceLocation> fluidTextures(
+    public static java.util.stream.Stream<net.minecraft.resources.Identifier> fluidTextures(
             net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions ext) {
         return java.util.stream.Stream.of(ext.getStillTexture(), ext.getFlowingTexture(), ext.getOverlayTexture()).filter(java.util.Objects::nonNull);
     }
@@ -71,11 +71,11 @@ public final class Members1201ClientCompat {
      * Forge's {@code ForgeHooksClient.getFluidSprites(level, pos, fluidState)}: the still, flowing and overlay sprites of the fluid at that place from the
      * block atlas, as Forge built them (the overlay is null when the fluid has none).
      */
-    public static net.minecraft.client.renderer.texture.TextureAtlasSprite[] fluidSprites(net.minecraft.world.level.BlockAndTintGetter level,
+    public static net.minecraft.client.renderer.texture.TextureAtlasSprite[] fluidSprites(net.minecraft.client.renderer.block.BlockAndTintGetter level,
             net.minecraft.core.BlockPos pos, net.minecraft.world.level.material.FluidState state) {
         var props = net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(state);
         var atlas = Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
-        net.minecraft.resources.ResourceLocation overlay = props.getOverlayTexture(state, level, pos);
+        net.minecraft.resources.Identifier overlay = props.getOverlayTexture(state, level, pos);
         return new net.minecraft.client.renderer.texture.TextureAtlasSprite[]{
                 atlas.apply(props.getStillTexture(state, level, pos)),
                 atlas.apply(props.getFlowingTexture(state, level, pos)),
@@ -106,7 +106,7 @@ public final class Members1201ClientCompat {
         java.lang.reflect.Field f = box == null ? null : focusedTime(box);
         if (f == null) return 0;
         try {
-            return (int) Math.max(0, (net.minecraft.Util.getMillis() - f.getLong(box)) / 50L);
+            return (int) Math.max(0, (net.minecraft.util.Util.getMillis() - f.getLong(box)) / 50L);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return 0;
         }
@@ -117,7 +117,7 @@ public final class Members1201ClientCompat {
         java.lang.reflect.Field f = box == null ? null : focusedTime(box);
         if (f == null) return;
         try {
-            f.setLong(box, net.minecraft.Util.getMillis() - frame * 50L);
+            f.setLong(box, net.minecraft.util.Util.getMillis() - frame * 50L);
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             // the box keeps its blink
         }

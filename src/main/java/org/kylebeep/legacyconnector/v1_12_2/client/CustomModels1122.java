@@ -333,7 +333,7 @@ public final class CustomModels1122 {
     private static void bakeVariants(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
         var subs = org.kylebeep.legacyconnector.v1_12_2.Assets1122.loaderSubs();
         // the weighted alternatives of one state together: its position picks the one that is drawn
-        record Of(net.minecraft.resources.ResourceLocation block, int meta, Object state) {}
+        record Of(net.minecraft.resources.Identifier block, int meta, Object state) {}
         SharedBakes bakes = new SharedBakes();
         var groups = new java.util.LinkedHashMap<Of, java.util.List<org.kylebeep.legacyconnector.v1_12_2.Assets1122.LoaderVariant>>();
         for (var v : org.kylebeep.legacyconnector.v1_12_2.Assets1122.loaderVariants()) {

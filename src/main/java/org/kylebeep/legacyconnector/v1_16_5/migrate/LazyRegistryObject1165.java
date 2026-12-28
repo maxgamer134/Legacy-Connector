@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.migrate;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.Registries1182;
 
@@ -19,8 +19,8 @@ public final class LazyRegistryObject1165<R, T extends R> extends DeferredHolder
     private volatile boolean placed;
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    LazyRegistryObject1165(ResourceLocation name, Supplier<?> type) {
-        super((ResourceKey) ResourceKey.create(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "lazy")), name));
+    LazyRegistryObject1165(Identifier name, Supplier<?> type) {
+        super((ResourceKey) ResourceKey.create(ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacyconnector", "lazy")), name));
         this.type = type;
     }
 

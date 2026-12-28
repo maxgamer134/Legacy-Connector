@@ -22,6 +22,6 @@ class OreDictThermalTagsTest {
     @Test
     void recordsAreTheDiscsOfTheCommonTag() {
         assertEquals("c:music_discs", OreDictBridge.tagFor("record").toString());
-        assertEquals("record", OreDictBridge.oreNameFor(net.minecraft.resources.ResourceLocation.parse("c:music_discs")));
+        assertEquals("record", OreDictBridge.oreNameFor(net.minecraft.resources.Identifier.parse("c:music_discs")));
     }
 }

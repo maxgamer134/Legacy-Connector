@@ -236,19 +236,19 @@ public final class Round10ClientCompat {
 
     /** {@code new ModelBakery.ModelBakerImpl(bakery, spriteGetter, location)}: the sprite getter takes the model location as 1.21.1's {@code TextureGetter} passes it. */
     public static net.minecraft.client.resources.model.ModelBakery.ModelBakerImpl newModelBaker(net.minecraft.client.resources.model.ModelBakery bakery,
-            java.util.function.BiFunction<net.minecraft.resources.ResourceLocation, net.minecraft.client.resources.model.Material,
-                    net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.resources.ResourceLocation location) {
+            java.util.function.BiFunction<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.sprite.Material,
+                    net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.resources.Identifier location) {
         net.minecraft.client.resources.model.ModelBakery.TextureGetter getter = (modelLocation, material) -> spriteGetter.apply(modelLocation.id(), material);
         return bakery.new ModelBakerImpl(getter, net.minecraft.client.resources.model.ModelResourceLocation.standalone(location));
     }
 
     /** {@code GhostRecipe.setRecipe(Recipe)}: 1.21.1 takes the recipe with its id (a stand-in id: the ghost recipe only reads the recipe). */
     public static void ghostSetRecipe(net.minecraft.client.gui.screens.recipebook.GhostRecipe ghost, net.minecraft.world.item.crafting.Recipe<?> recipe) {
-        ghost.setRecipe(new net.minecraft.world.item.crafting.RecipeHolder<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "ghost"), recipe));
+        ghost.setRecipe(new net.minecraft.world.item.crafting.RecipeHolder<>(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "ghost"), recipe));
     }
 
     /** {@code MapRenderer.render(pose, buffers, int mapId, data, active, light)}: map ids are {@code MapId} objects now. */
-    public static void mapRender(net.minecraft.client.gui.MapRenderer renderer, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers,
+    public static void mapRender(net.minecraft.client.renderer.MapRenderer renderer, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers,
             int mapId, net.minecraft.world.level.saveddata.maps.MapItemSavedData data, boolean active, int light) {
         renderer.render(pose, buffers, new net.minecraft.world.level.saveddata.maps.MapId(mapId), data, active, light);
     }
@@ -284,7 +284,7 @@ public final class Round10ClientCompat {
      * base colour as its first layer (as {@code Round9Compat.createPatterns} builds it); 1.21.1 takes the base colour and the pattern layers apart.
      */
     public static void bannerRenderPatterns(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay,
-            net.minecraft.client.model.geom.ModelPart flag, net.minecraft.client.resources.model.Material material, boolean banner,
+            net.minecraft.client.model.geom.ModelPart flag, net.minecraft.client.resources.model.sprite.Material material, boolean banner,
             java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.core.Holder<net.minecraft.world.level.block.entity.BannerPattern>, net.minecraft.world.item.DyeColor>> patterns) {
         net.minecraft.world.item.DyeColor base = patterns == null || patterns.isEmpty() ? net.minecraft.world.item.DyeColor.WHITE : patterns.get(0).getSecond();
         java.util.List<net.minecraft.world.level.block.entity.BannerPatternLayers.Layer> layers = new java.util.ArrayList<>();

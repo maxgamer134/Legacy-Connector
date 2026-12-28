@@ -6,7 +6,7 @@ import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.BlockBridge1122;
@@ -189,7 +189,7 @@ public final class Ids1122 {
     }
 
     /** The modern id for a resource location. */
-    public static ResourceLocation rl(String id) {
-        return ResourceLocation.parse(resource(id));
+    public static Identifier rl(String id) {
+        return Identifier.parse(resource(id));
     }
 }

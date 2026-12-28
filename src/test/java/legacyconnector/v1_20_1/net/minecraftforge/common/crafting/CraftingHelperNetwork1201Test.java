@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.google.gson.JsonObject;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat;
 import org.junit.jupiter.api.BeforeAll;
@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * calls {@code getIngredient(type, buffer)} (a material sync packet in ATM9 client run 81) found no such method, and the client was disconnected on join.
  */
 class CraftingHelperNetwork1201Test {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("lctest", "counted");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("lctest", "counted");
     /** What the serializer parses; made after the bootstrap (Ingredient needs the registries). */
     private static Ingredient READ;
 
@@ -64,7 +64,7 @@ class CraftingHelperNetwork1201Test {
      */
     @Test
     void anEmptyTagIngredientIsNotEmptyOnTheOtherSide() {
-        Ingredient tag = Ingredient.of(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.fromNamespaceAndPath("lctest", "nothing")));
+        Ingredient tag = Ingredient.of(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath("lctest", "nothing")));
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         MiscCompat.ingredientToNetwork(tag, buf);
         Ingredient read = MiscCompat.ingredientFromNetwork(buf);
@@ -179,6 +179,6 @@ class CraftingHelperNetwork1201Test {
     @Test
     void anUnknownTypeIsRefused() {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        assertThrows(IllegalArgumentException.class, () -> CraftingHelper.getIngredient(ResourceLocation.fromNamespaceAndPath("lctest", "absent"), buf));
+        assertThrows(IllegalArgumentException.class, () -> CraftingHelper.getIngredient(Identifier.fromNamespaceAndPath("lctest", "absent"), buf));
     }
 }

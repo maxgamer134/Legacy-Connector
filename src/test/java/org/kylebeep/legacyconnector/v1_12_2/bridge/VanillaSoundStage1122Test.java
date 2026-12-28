@@ -22,7 +22,7 @@ class VanillaSoundStage1122Test {
     @Test void originalSoundIdsPopulate() {
         var registry = Registries1122.SOUND_EVENTS;
         var oldName = new ResourceLocation("minecraft:entity.armorstand.break");
-        var renamedModern = net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity.armor_stand.break");
+        var renamedModern = net.minecraft.resources.Identifier.withDefaultNamespace("entity.armor_stand.break");
         assertSame(SoundEvents.ENTITY_ARMORSTAND_BREAK, registry.getValue(oldName));
         assertEquals(oldName, SoundEvents.ENTITY_ARMORSTAND_BREAK.getRegistryName());
         assertSame(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(renamedModern), SoundEvents.ENTITY_ARMORSTAND_BREAK.mcc$modern);
@@ -74,17 +74,17 @@ class VanillaSoundStage1122Test {
     }
 
     @Test void renamedSoundsGoBothWays() {
-        var old = net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity.endermen.teleport");
-        var now = net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity.enderman.teleport");
+        var old = net.minecraft.resources.Identifier.withDefaultNamespace("entity.endermen.teleport");
+        var now = net.minecraft.resources.Identifier.withDefaultNamespace("entity.enderman.teleport");
         assertEquals(now, Vanilla1122.soundId(old));
         assertEquals(old, Vanilla1122.legacySoundId(now));
-        assertEquals("entity.slime.death_small", Vanilla1122.soundId(net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity.small_slime.death")).getPath());
+        assertEquals("entity.slime.death_small", Vanilla1122.soundId(net.minecraft.resources.Identifier.withDefaultNamespace("entity.small_slime.death")).getPath());
         assertEquals("entity.illusioner.cast_spell",
-                Vanilla1122.soundId(net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity.illusion_illager.cast_spell")).getPath());
-        var same = net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity.cow.ambient");
+                Vanilla1122.soundId(net.minecraft.resources.Identifier.withDefaultNamespace("entity.illusion_illager.cast_spell")).getPath());
+        var same = net.minecraft.resources.Identifier.withDefaultNamespace("entity.cow.ambient");
         assertEquals(same, Vanilla1122.soundId(same));
         assertEquals(same, Vanilla1122.legacySoundId(same));
-        var mods = net.minecraft.resources.ResourceLocation.parse("somemod:entity.endermen.teleport");
+        var mods = net.minecraft.resources.Identifier.parse("somemod:entity.endermen.teleport");
         assertEquals(mods, Vanilla1122.soundId(mods));
         var event = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(now);
         assertEquals(new ResourceLocation("minecraft:entity.endermen.teleport"),

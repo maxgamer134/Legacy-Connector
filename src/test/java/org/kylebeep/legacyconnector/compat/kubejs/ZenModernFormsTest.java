@@ -31,7 +31,7 @@ class ZenModernFormsTest {
     private static boolean removes(ZenChanges c, String json) {
         Map<String, List<String>> tags = Map.of("c:ingots/iron", List.of("minecraft:iron_ingot", "minecraft:gold_ingot"));
         return org.kylebeep.legacyconnector.core.scripts.ScriptRecipeJson.removes(c.removals,
-                net.minecraft.resources.ResourceLocation.parse("somemod:recipe"), com.google.gson.JsonParser.parseString(json),
+                net.minecraft.resources.Identifier.parse("somemod:recipe"), com.google.gson.JsonParser.parseString(json),
                 tag -> tags.getOrDefault(tag.toString(), List.of()));
     }
 

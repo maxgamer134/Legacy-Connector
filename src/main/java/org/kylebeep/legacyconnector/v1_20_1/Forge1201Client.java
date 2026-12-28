@@ -41,7 +41,7 @@ final class Forge1201Client {
         var result = legacyconnector.v1_20_1.ForgeApi1201.storedResult(e);
         if (result == null || result == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DEFAULT) return;
         e.setCanRender(result == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW
-                ? net.neoforged.neoforge.common.util.TriState.TRUE : net.neoforged.neoforge.common.util.TriState.FALSE);
+                ? net.minecraft.util.TriState.TRUE : net.minecraft.util.TriState.FALSE);
     }
 
     static void init(IEventBus modBus) {

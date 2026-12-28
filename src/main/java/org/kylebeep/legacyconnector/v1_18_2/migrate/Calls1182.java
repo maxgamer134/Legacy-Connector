@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,19 +32,19 @@ public final class Calls1182 {
     private Calls1182() {}
 
     /** {@code AbstractArrow.setEnchantmentEffectsFromEntity}: up to 1.18.2 the damage spread as a Gaussian, 1.19 made it a triangle of a fixed width. */
-    public static void arrowEnchantmentEffects(net.minecraft.world.entity.projectile.AbstractArrow arrow, net.minecraft.world.entity.LivingEntity shooter, float velocity) {
+    public static void arrowEnchantmentEffects(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow, net.minecraft.world.entity.LivingEntity shooter, float velocity) {
         baseDamage(arrow, velocity);
         org.kylebeep.legacyconnector.v1_20_1.migrate.Round16Compat.shootersEnchantments(arrow, shooter);
     }
 
     /** {@code ProjectileUtil.getMobArrow(shooter, arrow, velocity)}, which called the method above. */
-    public static net.minecraft.world.entity.projectile.AbstractArrow mobArrow(net.minecraft.world.entity.LivingEntity shooter, ItemStack arrow, float velocity) {
+    public static net.minecraft.world.entity.projectile.arrow.AbstractArrow mobArrow(net.minecraft.world.entity.LivingEntity shooter, ItemStack arrow, float velocity) {
         var made = net.minecraft.world.entity.projectile.ProjectileUtil.getMobArrow(shooter, arrow, velocity, null);
         arrowEnchantmentEffects(made, shooter, velocity);
         return made;
     }
 
-    private static void baseDamage(net.minecraft.world.entity.projectile.AbstractArrow arrow, float velocity) {
+    private static void baseDamage(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow, float velocity) {
         arrow.setBaseDamage(velocity * 2.0F + (arrow.getRandom().nextGaussian() * 0.25 + arrow.level().getDifficulty().getId() * 0.11F));
     }
 

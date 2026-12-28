@@ -43,11 +43,11 @@ public final class RawGlB173 {
     private static final String RAW_PATH = "b173_raw/";
 
     /** The snapshot a renderer-context quad bound by location ({@code legacyconnector:b173_raw/<n>}), or null when it is none of these. */
-    public static Snapshot snapshot(net.minecraft.resources.ResourceLocation location) {
+    public static Snapshot snapshot(net.minecraft.resources.Identifier location) {
         if (location == null || !"legacyconnector".equals(location.getNamespace()) || !location.getPath().startsWith(RAW_PATH)) return null;
         return SNAPSHOTS.get(location.getPath());
     }
-    public static boolean isRaw(net.minecraft.resources.ResourceLocation location) {
+    public static boolean isRaw(net.minecraft.resources.Identifier location) {
         return location != null && "legacyconnector".equals(location.getNamespace()) && location.getPath().startsWith(RAW_PATH);
     }
 
@@ -75,7 +75,7 @@ public final class RawGlB173 {
                 SNAPSHOTS.put(path, new Snapshot(raw.version, raw.width, raw.height, raw.argb.clone()));
                 raw.snapshotVersion = raw.version;
             }
-            RendererContextB173.bind(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", path));
+            RendererContextB173.bind(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", path));
         } else if (raw.width > 0 && raw.height > 0) {
             if (raw.sinkId < 0) {
                 raw.sinkId = GuiDrawB173.load(image(raw));

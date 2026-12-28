@@ -8,7 +8,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
 
 /** Native particle lifetime/collision integration drawing each original billboard callback and its selected legacy sprite. */
@@ -16,11 +16,11 @@ public final class ParticleClientB173 {
     private ParticleClientB173(){}
     private static final java.util.Set<String> REJECTED=java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static void reject(legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle original,String reason){if(REJECTED.add(original.getClass().getName()+":"+reason))org.slf4j.LoggerFactory.getLogger("LegacyConnector/b1.7.3/Particles").warn("Original particle {} not drawn: {}",original.getClass().getName(),reason);}
-    private static ResourceLocation texture(legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle original){
+    private static Identifier texture(legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle original){
         int group=original.getGroup(),index=original.textureId;
-        if(group==0)return index>=0&&index<=7?ResourceLocation.withDefaultNamespace("generic_"+index):null;
+        if(group==0)return index>=0&&index<=7?Identifier.withDefaultNamespace("generic_"+index):null;
         var png=AssetsB173.particleSprite(group,index);if(png==null)return null;
-        String path=png.getPath();return ResourceLocation.fromNamespaceAndPath(png.getNamespace(),path.substring("textures/".length(),path.length()-4));
+        String path=png.getPath();return Identifier.fromNamespaceAndPath(png.getNamespace(),path.substring("textures/".length(),path.length()-4));
     }
     private static TextureAtlasSprite admittedSprite(legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle original){
         var texture=texture(original);if(texture==null){if(ParticlesB173.warnInvalidSprite(original))reject(original,"unsupported sheet/cell "+original.getGroup()+":"+original.textureId);return null;}
@@ -45,7 +45,7 @@ public final class ParticleClientB173 {
         ParticlesB173.installClient(original->{var mc=Minecraft.getInstance();mc.execute(()->{if(mc.level!=null&&admittedSprite(original)!=null)mc.particleEngine.add(new Host(mc.level,original));});});}
     private static final ParticleRenderType BLOCKS=new SheetType(TextureAtlas.LOCATION_BLOCKS);
     private static final ParticleRenderType PARTICLES=new SheetType(TextureAtlas.LOCATION_PARTICLES);
-    private record SheetType(ResourceLocation atlas) implements ParticleRenderType {
+    private record SheetType(Identifier atlas) implements ParticleRenderType {
         @Override public BufferBuilder begin(Tesselator t,TextureManager textures){RenderSystem.depthMask(true);RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();RenderSystem.setShader(GameRenderer::getParticleShader);RenderSystem.setShaderTexture(0,atlas);return t.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.PARTICLE);}
     }
     private static final class Host extends net.minecraft.client.particle.Particle implements ParticleHostB173 {

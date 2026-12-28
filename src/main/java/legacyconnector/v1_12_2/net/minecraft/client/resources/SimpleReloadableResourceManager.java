@@ -307,7 +307,7 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         static boolean chosen(ResourceLocation location, String ns, String lower, List<IResource> out, boolean first) {
             String today = today(ns, lower);
             for (String path : today.equals(lower) ? List.of(lower) : List.of(lower, today)) {
-                var id = net.minecraft.resources.ResourceLocation.tryBuild(ns, path);
+                var id = net.minecraft.resources.Identifier.tryBuild(ns, path);
                 var found = first ? org.kylebeep.legacyconnector.core.pack.ChosenPacks.find(id) : null;
                 var all = first ? found == null ? List.<org.kylebeep.legacyconnector.core.pack.ChosenPacks.Found>of() : List.of(found)
                         : org.kylebeep.legacyconnector.core.pack.ChosenPacks.all(id);
@@ -332,7 +332,7 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                 out.add(new Resource(location, horse, null, "vanilla"));
                 return;
             }
-            var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(location.getNamespace()), path);
+            var id = net.minecraft.resources.Identifier.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(location.getNamespace()), path);
             if (id == null) id = location.mcc$modern();
             for (var r : manager.getResourceStack(id)) {
                 // asked in their own place, as chosen for the reload that is running

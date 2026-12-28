@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -31,34 +31,34 @@ public abstract class TextureAtlasHolder1192 extends SimplePreparableReloadListe
     protected final TextureAtlas textureAtlas;
     private final String prefix;
 
-    public TextureAtlasHolder1192(TextureManager textureManager, ResourceLocation textureAtlasLocation, String prefix) {
+    public TextureAtlasHolder1192(TextureManager textureManager, Identifier textureAtlasLocation, String prefix) {
         this.prefix = prefix;
         this.textureAtlas = new TextureAtlas(textureAtlasLocation);
         textureManager.register(this.textureAtlas.location(), this.textureAtlas);
     }
 
     /** The sprites of the atlas, without the prefix (1.19.2: abstract). */
-    protected abstract Stream<ResourceLocation> getResourcesToLoad();
+    protected abstract Stream<Identifier> getResourcesToLoad();
 
     /** The sprite of a location listed by {@link #getResourcesToLoad} (the missing sprite when it is not on the atlas). */
-    protected TextureAtlasSprite getSprite(ResourceLocation location) {
+    protected TextureAtlasSprite getSprite(Identifier location) {
         return this.textureAtlas.getSprite(this.resolveLocation(location));
     }
 
-    private ResourceLocation resolveLocation(ResourceLocation location) {
-        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), this.prefix + "/" + location.getPath());
+    private Identifier resolveLocation(Identifier location) {
+        return Identifier.fromNamespaceAndPath(location.getNamespace(), this.prefix + "/" + location.getPath());
     }
 
     @Override
     protected SpriteLoader.Preparations prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
         profiler.startTick();
         profiler.push("stitching");
-        Set<ResourceLocation> names = new LinkedHashSet<>();
+        Set<Identifier> names = new LinkedHashSet<>();
         this.getResourcesToLoad().map(this::resolveLocation).forEach(names::add);
         SpriteResourceLoader loader = SpriteResourceLoader.create(SpriteLoader.DEFAULT_METADATA_SECTIONS);
         List<SpriteContents> contents = new ArrayList<>(names.size() + 1);
         contents.add(MissingTextureAtlasSprite.create());
-        for (ResourceLocation name : names) {
+        for (Identifier name : names) {
             Optional<Resource> resource = resourceManager.getResource(SpriteSource.TEXTURE_ID_CONVERTER.idToFile(name));
             if (resource.isEmpty()) continue; // 1.19.2 logged the missing file and left the sprite out: it answers the missing sprite
             SpriteContents sprite = loader.loadSprite(name, resource.get());

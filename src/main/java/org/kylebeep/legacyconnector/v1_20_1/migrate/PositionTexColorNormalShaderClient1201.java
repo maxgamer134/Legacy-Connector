@@ -1,12 +1,12 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.IOException;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
@@ -26,7 +26,7 @@ public final class PositionTexColorNormalShaderClient1201 {
     public static void register(RegisterShadersEvent event) {
         shader = null; // a resource reload closes the previous program
         try {
-            event.registerShader(new Blending(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath("legacyconnector", "position_tex_color_normal"),
+            event.registerShader(new Blending(event.getResourceProvider(), Identifier.fromNamespaceAndPath("legacyconnector", "position_tex_color_normal"),
                     DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),
                     loaded -> shader = loaded);
         } catch (IOException | RuntimeException error) {
@@ -54,7 +54,7 @@ public final class PositionTexColorNormalShaderClient1201 {
         private int dstAlpha;
         private boolean applied;
 
-        Blending(ResourceProvider resources, ResourceLocation name, com.mojang.blaze3d.vertex.VertexFormat format) throws IOException {
+        Blending(ResourceProvider resources, Identifier name, com.mojang.blaze3d.vertex.VertexFormat format) throws IOException {
             super(resources, name, format);
         }
 

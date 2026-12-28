@@ -13,7 +13,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.IExtendableCraftingRecipeCategory;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -56,8 +56,8 @@ class JeiCraftingExtensions1201Test {
         }
 
         @Override
-        public ResourceLocation getRegistryName() {
-            return ResourceLocation.fromNamespaceAndPath("test", "legacy");
+        public Identifier getRegistryName() {
+            return Identifier.fromNamespaceAndPath("test", "legacy");
         }
     }
 
@@ -83,10 +83,10 @@ class JeiCraftingExtensions1201Test {
         assertSame(ShapelessRecipe.class, added.get(0));
         ICraftingCategoryExtension<CraftingRecipe> ext = (ICraftingCategoryExtension<CraftingRecipe>) added.get(1);
         ShapelessRecipe recipe = new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(Items.STICK), NonNullList.create());
-        RecipeHolder<CraftingRecipe> holder = new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("test", "r"), recipe);
+        RecipeHolder<CraftingRecipe> holder = new RecipeHolder<>(Identifier.fromNamespaceAndPath("test", "r"), recipe);
         ext.setRecipe(holder, null, null, null);
         assertEquals(3, ext.getWidth(holder));
-        assertEquals(ResourceLocation.fromNamespaceAndPath("test", "legacy"), ext.getRegistryName(holder).orElseThrow());
+        assertEquals(Identifier.fromNamespaceAndPath("test", "legacy"), ext.getRegistryName(holder).orElseThrow());
         ext.setRecipe(holder, null, null, null);
         assertEquals(1, made.get());
         assertSame(recipe, instances.get(0).recipe);
@@ -105,8 +105,8 @@ class JeiCraftingExtensions1201Test {
         };
         JeiCraftingExtensions.addCategoryExtension(category, ShapelessRecipe.class, r -> false, r -> new Legacy((CraftingRecipe) r));
         ShapelessRecipe recipe = new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(Items.STICK), NonNullList.create());
-        RecipeHolder<CraftingRecipe> holder = new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("test", "own"), recipe);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("test", "own"), added.get(0).getRegistryName(holder).orElseThrow());
+        RecipeHolder<CraftingRecipe> holder = new RecipeHolder<>(Identifier.fromNamespaceAndPath("test", "own"), recipe);
+        assertEquals(Identifier.fromNamespaceAndPath("test", "own"), added.get(0).getRegistryName(holder).orElseThrow());
         assertTrue(added.get(0).getWidth(holder) == 0);
     }
 }

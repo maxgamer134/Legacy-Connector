@@ -6,7 +6,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.dimension.end.EndDragonFight;
+import net.minecraft.world.level.dimension.end.EnderDragonFight;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.DragonFightNbt1201;
@@ -17,11 +17,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Keys legacy mods add to the saved dragon fight ({@code EndDragonFight.saveData()} up to 1.19.4) stay in level.dat, where those versions kept them. */
+/** Keys legacy mods add to the saved dragon fight ({@code EnderDragonFight.saveData()} up to 1.19.4) stay in level.dat, where those versions kept them. */
 @Mixin(PrimaryLevelData.class)
 public abstract class PrimaryLevelDataDragonFight1201Mixin {
     @Shadow
-    private EndDragonFight.Data endDragonFightData;
+    private EnderDragonFight.Data endDragonFightData;
 
     @Inject(method = "parse", at = @At("RETURN"))
     private static <T> void legacyconnector$readFightKeys(Dynamic<T> tag, LevelSettings settings, PrimaryLevelData.SpecialWorldProperty special,

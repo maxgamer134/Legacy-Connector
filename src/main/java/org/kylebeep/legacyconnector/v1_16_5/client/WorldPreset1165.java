@@ -8,7 +8,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
@@ -72,7 +72,7 @@ public class WorldPreset1165 {
     /** The listed type of that preset, or a new one described as Forge 36 described a world type. */
     static WorldPreset1165 of(ResourceKey<WorldPreset> key) {
         for (WorldPreset1165 p : current()) if (p.key.equals(key)) return p;
-        ResourceLocation id = key.location();
+        Identifier id = key.location();
         return new WorldPreset1165(key, "generator." + id.getNamespace() + "." + id.getPath());
     }
 
@@ -92,7 +92,7 @@ public class WorldPreset1165 {
             out.add(new WorldPreset1165(WorldPresets.SINGLE_BIOME_SURFACE, "generator.single_biome_surface"));
             out.add(new WorldPreset1165(WorldPresets.DEBUG, "generator.debug_all_block_states"));
             for (ForgeWorldType1165 type : types) {
-                ResourceLocation id = Registries1165.worldTypeId(type);
+                Identifier id = Registries1165.worldTypeId(type);
                 if (id == null) continue;   // made but never registered: 1.16 did not list it either
                 out.add(new WorldPreset1165(ResourceKey.create(Registries.WORLD_PRESET, id), "generator." + id.getNamespace() + "." + id.getPath()));
             }

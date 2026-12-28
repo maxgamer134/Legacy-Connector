@@ -2,8 +2,8 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.world.entity.npc.AbstractVillager;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.trading.MerchantOffers;
 import org.kylebeep.legacyconnector.v1_12_2.entity.VillagerTrades1122;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.VillagerBridge;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(AbstractVillager.class)
 public abstract class VillagerOffersSavedMixin {
     @WrapOperation(method = "addAdditionalSaveData", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/npc/AbstractVillager;getOffers()Lnet/minecraft/world/item/trading/MerchantOffers;"), require = 0)
+            target = "Lnet/minecraft/world/entity/npc/villager/AbstractVillager;getOffers()Lnet/minecraft/world/item/trading/MerchantOffers;"), require = 0)
     private MerchantOffers legacyconnector$onlyOffersThatAreThere(AbstractVillager self, Operation<MerchantOffers> original) {
         if (self.offers == null && self instanceof Villager villager && (VillagerBridge.tradesOfMods(villager) || VillagerTrades1122.tradesOfMods(villager))) {
             return new MerchantOffers();

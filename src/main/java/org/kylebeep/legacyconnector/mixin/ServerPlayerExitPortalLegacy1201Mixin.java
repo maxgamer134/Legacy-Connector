@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import java.util.Optional;
-import net.minecraft.BlockUtil;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

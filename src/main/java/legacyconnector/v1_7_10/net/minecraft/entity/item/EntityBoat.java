@@ -12,7 +12,7 @@ import legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB;
 import legacyconnector.v1_7_10.net.minecraft.util.DamageSource;
 import legacyconnector.v1_7_10.net.minecraft.util.MathHelper;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 
 /**
  * 1.7.10 boat. A mod's boat keeps 1.7.10's watcher slots (17 time since hit, 18 forward direction, 19 damage taken); a view of a

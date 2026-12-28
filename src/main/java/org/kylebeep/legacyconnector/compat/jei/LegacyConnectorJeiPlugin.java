@@ -17,9 +17,9 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.compat.nei.NeiBridge;
 import org.kylebeep.legacyconnector.compat.nei.RecipeGroupName;
 import org.kylebeep.legacyconnector.compat.nei.RecipeGroups;
@@ -42,8 +42,8 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
     private final List<Category> categories = new ArrayList<>();
 
     @Override
-    public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "nei_bridge");
+    public Identifier getPluginUid() {
+        return Identifier.fromNamespaceAndPath("legacyconnector", "nei_bridge");
     }
 
     /**
@@ -210,7 +210,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
     }
 
     private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> HIDDEN = net.minecraft.tags.ItemTags.create(
-            ResourceLocation.fromNamespaceAndPath("c", "hidden_from_recipe_viewers"));
+            Identifier.fromNamespaceAndPath("c", "hidden_from_recipe_viewers"));
 
     /** The name of a grouped page's slot that steps through the items. */
     private static final String GROUP_SLOT = "legacyconnector_group";
@@ -558,7 +558,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
         }
         int first = index - index % perPage;
         try (var buffer = new com.mojang.blaze3d.vertex.ByteBufferBuilder(1536)) {
-            GuiGraphics graphics = new GuiGraphics(net.minecraft.client.Minecraft.getInstance(),
+            GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(net.minecraft.client.Minecraft.getInstance(),
                     net.minecraft.client.renderer.MultiBufferSource.immediate(buffer));
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginGui(graphics);
             try {
@@ -585,7 +585,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
         }
 
         @Override
-        public ResourceLocation getRegistryName(NeiBridge.Recipe recipe) {
+        public Identifier getRegistryName(NeiBridge.Recipe recipe) {
             return recipe.id();
         }
 
@@ -690,11 +690,11 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
          * machine GUIs. NEI advanced {@code cycleticks} every tick: progress bars animate from the clock.
          */
         @Override
-        public void draw(NeiBridge.Recipe page, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+        public void draw(NeiBridge.Recipe page, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
             NeiBridge.Recipe recipe = shown(page, () -> slots.findSlotByName(GROUP_SLOT));
             TemplateRecipeHandler h = recipe.handler();
             if (h == null) return;
-            h.cycleticks = (int) (net.minecraft.Util.getMillis() / 50L);
+            h.cycleticks = (int) (net.minecraft.util.Util.getMillis() / 50L);
             int shift = NeiBridge.pageShift(recipe);
             graphics.pose().pushPose();
             graphics.pose().translate(0.0F, (float) -shift, 0.0F);

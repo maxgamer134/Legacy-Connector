@@ -24,7 +24,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraftforge.common.ForgeModContainer;
 import legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 
 /** 1.7.10 zombie state: baby flag in watcher slot 12, villager flag in slot 13. */
 public class EntityZombie extends EntityMob {
@@ -81,7 +81,7 @@ public class EntityZombie extends EntityMob {
     }
 
     public boolean isVillager() {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.Zombie z && !mcc$hosted())
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.zombie.Zombie z && !mcc$hosted())
             return org.kylebeep.legacyconnector.core.EntityKinds.typeOf(z) == net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER;
         return dataWatcher.getWatchableObjectByte(13) == 1;
     }
@@ -100,7 +100,7 @@ public class EntityZombie extends EntityMob {
 
     /** A vanilla zombie becomes a modern zombie villager (or back); a mod's own keeps the value. */
     public void setVillager(boolean villager) {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.Zombie z && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.zombie.Zombie z && !mcc$hosted()) {
             if (villager != isVillager()) org.kylebeep.legacyconnector.core.EntityKinds.become(z, villager ? net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER
                     : net.minecraft.world.entity.EntityType.ZOMBIE, e -> org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, e));
             return;
@@ -135,12 +135,12 @@ public class EntityZombie extends EntityMob {
     }
 
     public boolean isChild() {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.Zombie z && !mcc$hosted()) return z.isBaby();
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.zombie.Zombie z && !mcc$hosted()) return z.isBaby();
         return dataWatcher.getWatchableObjectByte(12) == 1;
     }
 
     public void setChild(boolean child) {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.Zombie z && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.zombie.Zombie z && !mcc$hosted()) {
             z.setBaby(child);
             return;
         }
@@ -213,7 +213,7 @@ public class EntityZombie extends EntityMob {
         } else if (world.rand.nextFloat() < 0.05D) {
             EntityChicken chicken = new EntityChicken(world);
             chicken.setLocationAndAngles(mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this), mcc$get$rotationYaw(this), 0.0F);
-            mcc$setUp(chicken, MobSpawnType.JOCKEY);
+            mcc$setUp(chicken, EntitySpawnReason.JOCKEY);
             chicken.func_152117_i(true);
             world.spawnEntityInWorld(chicken);
             mountEntity(chicken);
@@ -294,7 +294,7 @@ public class EntityZombie extends EntityMob {
             if (!world.checkNoEntityCollision(box) || !world.getCollidingBoundingBoxes(aid, box).isEmpty() || world.isAnyLiquid(box)) continue;
             world.spawnEntityInWorld(aid);
             if (target != null) aid.setAttackTarget(target);
-            mcc$setUp(aid, MobSpawnType.REINFORCEMENT);
+            mcc$setUp(aid, EntitySpawnReason.REINFORCEMENT);
             return true;
         }
         return false;
@@ -378,8 +378,8 @@ public class EntityZombie extends EntityMob {
     /** Ticks until a mod's zombie villager being cured turns back into a villager. */
     private int conversionTime;
 
-    private net.minecraft.world.entity.monster.Zombie mcc$zombie() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.Zombie z && !mcc$hosted() ? z : null;
+    private net.minecraft.world.entity.monster.zombie.Zombie mcc$zombie() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.zombie.Zombie z && !mcc$hosted() ? z : null;
     }
 
     /**
@@ -397,12 +397,12 @@ public class EntityZombie extends EntityMob {
         }
         var difficulty = level.getDifficulty();
         if (difficulty != net.minecraft.world.Difficulty.NORMAL && difficulty != net.minecraft.world.Difficulty.HARD) return;
-        if (!(victim.mcc$entity instanceof net.minecraft.world.entity.npc.Villager villager)) return;
+        if (!(victim.mcc$entity instanceof net.minecraft.world.entity.npc.villager.Villager villager)) return;
         if (difficulty != net.minecraft.world.Difficulty.HARD && rand.nextBoolean()) return;
         var converted = villager.convertTo(net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER, false);
         if (converted == null) return;
-        converted.finalizeSpawn(level, level.getCurrentDifficultyAt(converted.blockPosition()), net.minecraft.world.entity.MobSpawnType.CONVERSION,
-                new net.minecraft.world.entity.monster.Zombie.ZombieGroupData(false, true));
+        converted.finalizeSpawn(level, level.getCurrentDifficultyAt(converted.blockPosition()), net.minecraft.world.entity.EntitySpawnReason.CONVERSION,
+                new net.minecraft.world.entity.monster.zombie.Zombie.ZombieGroupData(false, true));
         converted.setVillagerData(villager.getVillagerData());
         converted.setGossips(villager.getGossips().store(net.minecraft.nbt.NbtOps.INSTANCE));
         converted.setTradeOffers(villager.getOffers().copy());
@@ -415,7 +415,7 @@ public class EntityZombie extends EntityMob {
     protected void startConversion(int ticks) {
         var z = mcc$zombie();
         if (z != null) {
-            if (z instanceof net.minecraft.world.entity.monster.ZombieVillager zv) org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess.startZombieConversion(zv, ticks);
+            if (z instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv) org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess.startZombieConversion(zv, ticks);
             return;
         }
         conversionTime = ticks;
@@ -428,7 +428,7 @@ public class EntityZombie extends EntityMob {
 
     public boolean isConverting() {
         var z = mcc$zombie();
-        if (z != null) return z instanceof net.minecraft.world.entity.monster.ZombieVillager zv && zv.isConverting();
+        if (z != null) return z instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv && zv.isConverting();
         return dataWatcher.getWatchableObjectByte(14) == 1;
     }
 

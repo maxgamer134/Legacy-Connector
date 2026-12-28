@@ -10,7 +10,7 @@ public final class NetworkConstants {
     public static final int FMLNETVERSION = 3;
     /** Forge's network log marker. */
     public static final org.apache.logging.log4j.Marker NETWORK = org.apache.logging.log4j.MarkerManager.getMarker("FMLNETWORK");
-    public static final net.minecraft.resources.ResourceLocation FML_HANDSHAKE_RESOURCE = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fml", "handshake");
+    public static final net.minecraft.resources.Identifier FML_HANDSHAKE_RESOURCE = net.minecraft.resources.Identifier.fromNamespaceAndPath("fml", "handshake");
     /**
      * Forge's login handshake channel: mods added their own login messages to it (a server-side companion's packets). Its messages travel as the
      * layer's other login messages do ({@code LoginExchange}); like every legacy channel it is optional, so a server without it is still joined.

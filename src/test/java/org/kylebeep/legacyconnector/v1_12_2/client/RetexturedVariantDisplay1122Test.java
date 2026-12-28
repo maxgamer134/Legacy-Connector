@@ -20,7 +20,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.SimpleB
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.ForgeBlockStateV1;
 import legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
@@ -30,7 +30,7 @@ import org.kylebeep.legacyconnector.GameForTests;
  * an item override list) has the display views of the variant, for every display type.
  */
 class RetexturedVariantDisplay1122Test {
-    private static final ResourceLocation PARENT = ResourceLocation.parse("testmod:block/forge");
+    private static final Identifier PARENT = Identifier.parse("testmod:block/forge");
 
     @BeforeAll
     static void boot() {

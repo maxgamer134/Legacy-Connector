@@ -172,7 +172,7 @@ public final class LegacyProblems {
     }
 
     /** Records a problem of the content with this registry id; the namespace is the mod. */
-    public static void record(Kind kind, net.minecraft.resources.ResourceLocation id, String detail) {
+    public static void record(Kind kind, net.minecraft.resources.Identifier id, String detail) {
         if (id != null) record(kind, id.getNamespace(), id.toString(), detail);
     }
 

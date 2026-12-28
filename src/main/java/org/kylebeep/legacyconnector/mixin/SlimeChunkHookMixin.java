@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.level.LevelAccessor;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122;
@@ -21,7 +21,7 @@ import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 @Mixin(Slime.class)
 public abstract class SlimeChunkHookMixin {
     @Inject(method = "checkSlimeSpawnRules", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void legacyconnector$coremodSlimeChunk(EntityType<Slime> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random,
+    private static void legacyconnector$coremodSlimeChunk(EntityType<Slime> type, LevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random,
             CallbackInfoReturnable<Boolean> cir) {
         if (!CoremodSites1122.SLIME_CHUNK.listed()) return;
         int answer = CoremodSites1122.slimeChunk(level, pos);

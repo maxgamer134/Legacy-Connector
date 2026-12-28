@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.texture.Stitcher;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * A 1.16 mod's own texture atlas (session mc1165-render, round 10): it stitched its sprites itself with 1.16's stitcher and atlas API
@@ -56,8 +56,8 @@ public final class Atlases1165 {
     }
 
     /** 1.16's sheet data held the stitched sprites as a list; the preparations keep them by name. */
-    public static Map<ResourceLocation, TextureAtlasSprite> regions(List<TextureAtlasSprite> sprites) {
-        Map<ResourceLocation, TextureAtlasSprite> regions = new LinkedHashMap<>();
+    public static Map<Identifier, TextureAtlasSprite> regions(List<TextureAtlasSprite> sprites) {
+        Map<Identifier, TextureAtlasSprite> regions = new LinkedHashMap<>();
         for (TextureAtlasSprite sprite : sprites) regions.put(sprite.contents().name(), sprite);
         return regions;
     }
@@ -83,11 +83,11 @@ public final class Atlases1165 {
      * that declares it is asked.
      */
     @SuppressWarnings("unchecked")
-    public static Collection<ResourceLocation> getDependencies(TextureAtlasSprite sprite) {
+    public static Collection<Identifier> getDependencies(TextureAtlasSprite sprite) {
         MethodHandle own = OWN_DEPENDENCIES.get(sprite.getClass());
         if (own == null) return List.of();
         try {
-            return (Collection<ResourceLocation>) own.invoke(sprite);
+            return (Collection<Identifier>) own.invoke(sprite);
         } catch (RuntimeException | Error e) {
             throw e;
         } catch (Throwable t) {
@@ -96,7 +96,7 @@ public final class Atlases1165 {
     }
 
     /** {@code super.getDependencies()}: Forge 36's default, none. */
-    public static Collection<ResourceLocation> baseGetDependencies(TextureAtlasSprite sprite) {
+    public static Collection<Identifier> baseGetDependencies(TextureAtlasSprite sprite) {
         return List.of();
     }
 

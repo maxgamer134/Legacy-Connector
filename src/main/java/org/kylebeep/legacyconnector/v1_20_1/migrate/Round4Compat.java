@@ -42,7 +42,7 @@ public final class Round4Compat {
 
     /** {@code Sheep.getColorArray(color)}: the sheep wool color as float RGB (1.21.1 stores it as an int). */
     public static float[] sheepColorArray(DyeColor color) {
-        int rgb = net.minecraft.world.entity.animal.Sheep.getColor(color);
+        int rgb = net.minecraft.world.entity.animal.sheep.Sheep.getColor(color);
         return new float[] {((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F, (rgb & 255) / 255.0F};
     }
 
@@ -110,7 +110,7 @@ public final class Round4Compat {
     public static java.util.Optional<net.minecraft.world.level.levelgen.structure.Structure.GenerationStub> addPieces(
             net.minecraft.world.level.levelgen.structure.Structure.GenerationContext context,
             net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool> pool,
-            java.util.Optional<net.minecraft.resources.ResourceLocation> jigsawName, int depth, BlockPos pos, boolean expansionHack,
+            java.util.Optional<net.minecraft.resources.Identifier> jigsawName, int depth, BlockPos pos, boolean expansionHack,
             java.util.Optional<net.minecraft.world.level.levelgen.Heightmap.Types> heightmap, int maxDistance) {
         return net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces(context, pool, jigsawName, depth, pos, expansionHack, heightmap,
                 maxDistance, net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup.EMPTY,
@@ -180,22 +180,22 @@ public final class Round4Compat {
     // ------------------------------------------------------------------ predicates, registries, entities
 
     /** {@code StatePropertiesPredicate.fromJson(json)}: a record with a codec now. */
-    public static net.minecraft.advancements.critereon.StatePropertiesPredicate statePropertiesFromJson(com.google.gson.JsonElement json) {
+    public static net.minecraft.advancements.criterion.StatePropertiesPredicate statePropertiesFromJson(com.google.gson.JsonElement json) {
         // an absent "state" key (null or JSON null) was StatePropertiesPredicate.ANY up to 1.20.1; 1.21.1 has no ANY: no properties match every state
-        if (json == null || json.isJsonNull()) return new net.minecraft.advancements.critereon.StatePropertiesPredicate(java.util.List.of());
-        return net.minecraft.advancements.critereon.StatePropertiesPredicate.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+        if (json == null || json.isJsonNull()) return new net.minecraft.advancements.criterion.StatePropertiesPredicate(java.util.List.of());
+        return net.minecraft.advancements.criterion.StatePropertiesPredicate.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json)
                 .getOrThrow(com.google.gson.JsonParseException::new);
     }
 
     /** {@code predicate.serializeToJson()}. */
-    public static com.google.gson.JsonElement statePropertiesToJson(net.minecraft.advancements.critereon.StatePropertiesPredicate predicate) {
-        return net.minecraft.advancements.critereon.StatePropertiesPredicate.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, predicate)
+    public static com.google.gson.JsonElement statePropertiesToJson(net.minecraft.advancements.criterion.StatePropertiesPredicate predicate) {
+        return net.minecraft.advancements.criterion.StatePropertiesPredicate.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, predicate)
                 .getOrThrow(IllegalStateException::new);
     }
 
     /** {@code MinMaxBounds.Ints.serializeToJson()}. */
-    public static com.google.gson.JsonElement intsToJson(net.minecraft.advancements.critereon.MinMaxBounds.Ints bounds) {
-        return net.minecraft.advancements.critereon.MinMaxBounds.Ints.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, bounds)
+    public static com.google.gson.JsonElement intsToJson(net.minecraft.advancements.criterion.MinMaxBounds.Ints bounds) {
+        return net.minecraft.advancements.criterion.MinMaxBounds.Ints.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, bounds)
                 .getOrThrow(IllegalStateException::new);
     }
 
@@ -208,7 +208,7 @@ public final class Round4Compat {
     }
 
     /** {@code AbstractArrow.setShotFromCrossbow(flag)}: 1.21.1 derives the flag from the weapon that fired the arrow; what a mod says counts ({@link CrossbowShot1201}). */
-    public static void setShotFromCrossbow(net.minecraft.world.entity.projectile.AbstractArrow arrow, boolean flag) {
+    public static void setShotFromCrossbow(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow, boolean flag) {
         CrossbowShot1201.set(arrow, flag);
     }
 
@@ -219,7 +219,7 @@ public final class Round4Compat {
     }
 
     /** {@code ArmorTrim.getTrim(access, stack)}: the trim component. */
-    public static java.util.Optional<net.minecraft.world.item.armortrim.ArmorTrim> getTrim(net.minecraft.core.RegistryAccess access, ItemStack stack) {
+    public static java.util.Optional<net.minecraft.world.item.equipment.trim.ArmorTrim> getTrim(net.minecraft.core.RegistryAccess access, ItemStack stack) {
         return java.util.Optional.ofNullable(stack.get(DataComponents.TRIM));
     }
 
@@ -267,17 +267,17 @@ public final class Round4Compat {
     }
 
     /** {@code entity.getLootTable()}: the table's name (1.21.1 keeps a resource key). */
-    public static net.minecraft.resources.ResourceLocation lootTableLocation(LivingEntity entity) {
+    public static net.minecraft.resources.Identifier lootTableLocation(LivingEntity entity) {
         return entity.getLootTable().location();
     }
 
     /** {@code super.getLootTable()} and {@code super.getDefaultLootTable()} of a mod's entity: the default table of its type, as the id 1.20.1 returned. */
-    public static net.minecraft.resources.ResourceLocation superLootTableLocation(LivingEntity entity) {
+    public static net.minecraft.resources.Identifier superLootTableLocation(LivingEntity entity) {
         return entity.getType().getDefaultLootTable().location();
     }
 
     /** The resource key 1.21.1 wants for a loot table name a bridged {@code getLootTable} override returned. */
-    public static net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTableKey(net.minecraft.resources.ResourceLocation location) {
+    public static net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTableKey(net.minecraft.resources.Identifier location) {
         return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, location);
     }
 

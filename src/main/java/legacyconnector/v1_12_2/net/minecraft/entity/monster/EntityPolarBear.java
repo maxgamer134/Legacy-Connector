@@ -25,8 +25,8 @@ public class EntityPolarBear extends legacyconnector.v1_12_2.net.minecraft.entit
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.PolarBear mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.PolarBear m ? m : null;
+    protected net.minecraft.world.entity.animal.polarbear.PolarBear mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.polarbear.PolarBear m ? m : null;
     }
 
     /** Phantom: the standing animation (0 to 6 on the client; the one with the 0 is the tick before) and the ticks until the next warning growl. */

@@ -4,15 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.client.renderer.texture.SimpleTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** A texture whose .mcmeta says "blur" is remembered for legacy draws until it is loaded again without it. */
 class TextureFileFilter1710Test {
     @Test
     void theFilesFilterIsRememberedPerTexture() {
-        SimpleTexture smooth = new SimpleTexture(ResourceLocation.fromNamespaceAndPath("test", "textures/smooth.png"));
-        SimpleTexture plain = new SimpleTexture(ResourceLocation.fromNamespaceAndPath("test", "textures/plain.png"));
+        SimpleTexture smooth = new SimpleTexture(Identifier.fromNamespaceAndPath("test", "textures/smooth.png"));
+        SimpleTexture plain = new SimpleTexture(Identifier.fromNamespaceAndPath("test", "textures/plain.png"));
         LegacyTextureFilters.file(smooth, true);
         LegacyTextureFilters.file(plain, false);
         assertTrue(LegacyTextureFilters.isBlurred(smooth));

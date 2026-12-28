@@ -2,8 +2,8 @@ package org.kylebeep.legacyconnector.v1_18_2.fluids;
 
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -31,17 +31,17 @@ public final class FluidClient1182 {
         return Client.ext(type).getTintColor(world.getFluidState(pos), world, pos);
     }
 
-    static ResourceLocation still(FluidType type, FluidStack stack) {
+    static Identifier still(FluidType type, FluidStack stack) {
         if (!client()) return null;
         return stack == null ? Client.ext(type).getStillTexture() : Client.ext(type).getStillTexture(stack);
     }
 
-    static ResourceLocation flowing(FluidType type, FluidStack stack) {
+    static Identifier flowing(FluidType type, FluidStack stack) {
         if (!client()) return null;
         return stack == null ? Client.ext(type).getFlowingTexture() : Client.ext(type).getFlowingTexture(stack);
     }
 
-    static ResourceLocation overlay(FluidType type) {
+    static Identifier overlay(FluidType type) {
         return client() ? Client.ext(type).getOverlayTexture() : null;
     }
 
@@ -56,7 +56,7 @@ public final class FluidClient1182 {
     }
 
     /** The textures of the registered types, for the block atlas. */
-    public static void addTextures(Set<ResourceLocation> out) {
+    public static void addTextures(Set<Identifier> out) {
         for (LegacyFluidType1182 type : Fluids1182.types()) {
             try {
                 type.attributes().getTextures().forEach(out::add);
@@ -83,12 +83,12 @@ public final class FluidClient1182 {
         @Override public int getTintColor() { return a.getColor(); }
         @Override public int getTintColor(FluidStack stack) { return a.getColor(stack); }
         @Override public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) { return a.getColor(getter, pos); }
-        @Override public ResourceLocation getStillTexture() { return a.getStillTexture(); }
-        @Override public ResourceLocation getStillTexture(FluidStack stack) { return a.getStillTexture(stack); }
-        @Override public ResourceLocation getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) { return a.getStillTexture(getter, pos); }
-        @Override public ResourceLocation getFlowingTexture() { return a.getFlowingTexture(); }
-        @Override public ResourceLocation getFlowingTexture(FluidStack stack) { return a.getFlowingTexture(stack); }
-        @Override public ResourceLocation getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) { return a.getFlowingTexture(getter, pos); }
-        @Override public ResourceLocation getOverlayTexture() { return a.getOverlayTexture(); }
+        @Override public Identifier getStillTexture() { return a.getStillTexture(); }
+        @Override public Identifier getStillTexture(FluidStack stack) { return a.getStillTexture(stack); }
+        @Override public Identifier getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) { return a.getStillTexture(getter, pos); }
+        @Override public Identifier getFlowingTexture() { return a.getFlowingTexture(); }
+        @Override public Identifier getFlowingTexture(FluidStack stack) { return a.getFlowingTexture(stack); }
+        @Override public Identifier getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) { return a.getFlowingTexture(getter, pos); }
+        @Override public Identifier getOverlayTexture() { return a.getOverlayTexture(); }
     }
 }

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -53,7 +53,7 @@ public final class GroupPacks1201 {
         }
 
         @Override
-        public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
+        public IoSupplier<InputStream> getResource(PackType type, Identifier location) {
             for (PackResources child : children) {
                 IoSupplier<InputStream> found = child.getResource(type, location);
                 if (found != null) return found;
@@ -63,7 +63,7 @@ public final class GroupPacks1201 {
 
         @Override
         public void listResources(PackType type, String namespace, String path, ResourceOutput output) {
-            Set<ResourceLocation> seen = new java.util.HashSet<>();
+            Set<Identifier> seen = new java.util.HashSet<>();
             ResourceOutput first = (location, supplier) -> {
                 if (seen.add(location)) output.accept(location, supplier);
             };

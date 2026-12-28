@@ -15,7 +15,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -94,7 +94,7 @@ class LinkGaps1165Test {
 
     @Test
     void tagCollectionsAnswerTheIdOrThrow() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("testmod", "rods");
+        Identifier id = Identifier.fromNamespaceAndPath("testmod", "rods");
         Tag1171<String> tag = Tag1171.fromSet(java.util.Set.of("rod"));
         TagCollection1171<String> tags = TagCollection1171.of(Map.of(id, tag));
         assertEquals(id, tags.getIdOrThrow(tag));

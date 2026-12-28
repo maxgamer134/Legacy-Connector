@@ -59,12 +59,12 @@ public class EntityPig extends EntityAnimal {
     }
 
     public boolean getSaddled() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Pig p && !mcc$hosted()) return p.isSaddled();
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.pig.Pig p && !mcc$hosted()) return p.isSaddled();
         return (dataWatcher.getWatchableObjectByte(16) & 1) != 0;
     }
 
     public void setSaddled(boolean saddled) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Pig p && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.pig.Pig p && !mcc$hosted()) {
             if (saddled != p.isSaddled()) org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess.setSaddled(p, saddled);
             return;
         }

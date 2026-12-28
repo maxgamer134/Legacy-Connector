@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * and turned in the tooltip) drew the queued text with that transform, off its place. Flushing before each image restores the old order; the
  * text keeps its depth (z 400) and images still draw over the background as before.
  */
-@Mixin(GuiGraphics.class)
+@Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsTooltipTextFirstMixin {
     @Shadow
     public abstract void flush();

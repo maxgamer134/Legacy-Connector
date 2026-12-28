@@ -5,7 +5,7 @@ import java.lang.reflect.Field;
 import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
@@ -17,11 +17,11 @@ public final class MoCreaturesRenderCoverageSelfTestB173 {
     private static void require(boolean value,String detail){if(!value)throw new IllegalStateException(detail);}
     private static Field field(Object object,String name)throws ReflectiveOperationException {for(Class<?> type=object.getClass();type!=null;type=type.getSuperclass())try{var field=type.getDeclaredField(name);field.setAccessible(true);return field;}catch(NoSuchFieldException ignored){}throw new NoSuchFieldException(name);}
     private static void put(Object object,String name,Object value)throws ReflectiveOperationException {field(object,name).set(object,value);}
-    private record Part(ResourceLocation texture,int color,List<Float> vertices,List<Float> uv){}
+    private record Part(Identifier texture,int color,List<Float> vertices,List<Float> uv){}
     private static final class Frame {
         final List<Part> parts=new ArrayList<>();
-        void add(ModelGeometryB173.Draw draw,ResourceLocation texture){var points=new ArrayList<Float>();var uv=new ArrayList<Float>();for(var cuboid:draw.cuboids())for(var face:ModelGeometryB173.vertices(cuboid))for(var vertex:face){var p=new org.joml.Vector3f(vertex.x()*draw.scale(),vertex.y()*draw.scale(),vertex.z()*draw.scale());draw.transform().transformPosition(p);require(Float.isFinite(p.x+p.y+p.z),"finite conditional model vertices");points.add(p.x);points.add(p.y);points.add(p.z);uv.add(vertex.u());uv.add(vertex.v());}parts.add(new Part(texture,RendererContextB173.argb(),points,uv));}
-        Set<ResourceLocation> textures(){var result=new HashSet<ResourceLocation>();for(var part:parts)result.add(part.texture);return result;}
+        void add(ModelGeometryB173.Draw draw,Identifier texture){var points=new ArrayList<Float>();var uv=new ArrayList<Float>();for(var cuboid:draw.cuboids())for(var face:ModelGeometryB173.vertices(cuboid))for(var vertex:face){var p=new org.joml.Vector3f(vertex.x()*draw.scale(),vertex.y()*draw.scale(),vertex.z()*draw.scale());draw.transform().transformPosition(p);require(Float.isFinite(p.x+p.y+p.z),"finite conditional model vertices");points.add(p.x);points.add(p.y);points.add(p.z);uv.add(vertex.u());uv.add(vertex.v());}parts.add(new Part(texture,RendererContextB173.argb(),points,uv));}
+        Set<Identifier> textures(){var result=new HashSet<Identifier>();for(var part:parts)result.add(part.texture);return result;}
         int vertices(){return parts.stream().mapToInt(p->p.vertices.size()).sum();}
         double edge(){var p=parts.getFirst().vertices;double sum=0;for(int i=0;i<3;i++)sum+=Math.pow(p.get(i)-p.get(i+3),2);return Math.sqrt(sum);}
     }
@@ -32,7 +32,7 @@ public final class MoCreaturesRenderCoverageSelfTestB173 {
         final Map<String,java.util.function.Supplier<byte[]>> resources;final List<LegacyB173Animal> hosts=new ArrayList<>();
         Context(net.minecraft.server.level.ServerLevel level,ContentB173.Registration registration,Map<String,java.util.function.Supplier<byte[]>> resources){this.level=level;this.registration=registration;this.resources=resources;}
         LegacyB173Animal host(String name)throws ReflectiveOperationException {var type=Class.forName(registration.type().getPackageName()+"."+name,true,registration.type().getClassLoader());var original=(LivingEntity)type.getConstructor(World.class).newInstance(World.mcc$wrap(level));var info=AnimalsB173.all().stream().filter(i->i.registration().type()==type).findFirst().orElseThrow();var host=new LegacyB173Animal(info.type(),level,original);hosts.add(host);return host;}
-        ResourceLocation texture(LegacyB173Animal host,String path){return MobTexturesB173.resolve(RenderersB173.info(host.legacy().getClass()).mod(),path);}
+        Identifier texture(LegacyB173Animal host,String path){return MobTexturesB173.resolve(RenderersB173.info(host.legacy().getClass()).mod(),path);}
         Frame proof(LegacyB173Animal host,String detail){
             // Some originals choose the next frame's skin late in the decoration pass.
             frame(host);var source=frame(host);host.flushView();host.publishRenderState();

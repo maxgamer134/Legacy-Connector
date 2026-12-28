@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BannerPattern;
 
 /**
@@ -40,7 +40,7 @@ public final class Banners1165 {
             for (java.lang.reflect.Field f : net.minecraft.world.level.block.entity.BannerPatterns.class.getFields()) {
                 if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != net.minecraft.resources.ResourceKey.class) continue;
                 try {
-                    ResourceLocation id = ((net.minecraft.resources.ResourceKey<?>) f.get(null)).location();
+                    Identifier id = ((net.minecraft.resources.ResourceKey<?>) f.get(null)).location();
                     out.add(new BannerPattern(id, "block.minecraft.banner." + id.toShortLanguageKey()));
                 } catch (IllegalAccessException ignored) {
                     // public constants only
@@ -72,9 +72,9 @@ public final class Banners1165 {
     }
 
     /** {@code BannerPattern.location(banner)}: the banner or shield texture of the pattern. */
-    public static ResourceLocation location(BannerPattern pattern, boolean banner) {
-        ResourceLocation id = pattern.assetId();
-        return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "entity/" + (banner ? "banner/" : "shield/") + id.getPath());
+    public static Identifier location(BannerPattern pattern, boolean banner) {
+        Identifier id = pattern.assetId();
+        return Identifier.fromNamespaceAndPath(id.getNamespace(), "entity/" + (banner ? "banner/" : "shield/") + id.getPath());
     }
 
     /**

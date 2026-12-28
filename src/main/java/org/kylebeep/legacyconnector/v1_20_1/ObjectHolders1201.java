@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import org.kylebeep.legacyconnector.core.StaticFields;
 import org.kylebeep.legacyconnector.util.Declared;
@@ -27,7 +27,7 @@ public final class ObjectHolders1201 {
     private static final String DESC = "Llegacyconnector/v1_20_1/net/minecraftforge/registries/ObjectHolder;";
 
     /** A field to fill: where, which registry (name, or the guess from the field type), which entry. */
-    private record Holder(Field field, String registry, ResourceLocation key) {}
+    private record Holder(Field field, String registry, Identifier key) {}
 
     private static List<Holder> pending;
     private static int filled;
@@ -95,12 +95,12 @@ public final class ObjectHolders1201 {
                             if (!Modifier.isStatic(m) || !Modifier.isPublic(m) || f.getType().isPrimitive()) continue;
                             if (hasOwnHolder(f)) continue;
                             String ns = value.isEmpty() ? id : value;
-                            out.add(new Holder(f, registry, ResourceLocation.fromNamespaceAndPath(ns, f.getName().toLowerCase(Locale.ROOT))));
+                            out.add(new Holder(f, registry, Identifier.fromNamespaceAndPath(ns, f.getName().toLowerCase(Locale.ROOT))));
                         }
                     } else {
                         Field f = owner.getDeclaredField(a.memberName());
                         if (!Modifier.isStatic(f.getModifiers())) continue;
-                        ResourceLocation key = ResourceLocation.tryParse(value.contains(":") ? value : classNamespace.getOrDefault(className, id) + ":" + value);
+                        Identifier key = Identifier.tryParse(value.contains(":") ? value : classNamespace.getOrDefault(className, id) + ":" + value);
                         if (key != null) out.add(new Holder(f, registry, key));
                     }
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
@@ -151,13 +151,13 @@ public final class ObjectHolders1201 {
         boolean own = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.class.isAssignableFrom(t);
         if (!own && !t.isAssignableFrom(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.class)) return false;
         if (h.registry.isEmpty()) return own;
-        ResourceLocation name = ResourceLocation.tryParse(h.registry);
+        Identifier name = Identifier.tryParse(h.registry);
         return name != null && name.equals(net.minecraft.core.registries.Registries.ENCHANTMENT.location());
     }
 
     private static Registry<?> registryOf(Holder h) {
         if (!h.registry.isEmpty()) {
-            ResourceLocation name = ResourceLocation.tryParse(h.registry);
+            Identifier name = Identifier.tryParse(h.registry);
             return name == null ? null : BuiltInRegistries.REGISTRY.getOptional(name).orElse(null);
         }
         return registryForType(h.field.getType());
@@ -188,7 +188,7 @@ public final class ObjectHolders1201 {
 
     /** Adds the layer's registry {@code legacyconnector:<path>} for entries of {@code type} when both exist (spelled out: no class initialized). */
     private static void layerRegistry(Map<Class<?>, Registry<?>> m, String type, String path) {
-        Registry<?> r = BuiltInRegistries.REGISTRY.get(ResourceLocation.fromNamespaceAndPath("legacyconnector", path));
+        Registry<?> r = BuiltInRegistries.REGISTRY.get(Identifier.fromNamespaceAndPath("legacyconnector", path));
         if (r == null) return;
         try {
             m.put(Class.forName(type, false, ObjectHolders1201.class.getClassLoader()), r);
@@ -212,7 +212,7 @@ public final class ObjectHolders1201 {
             m.put(net.minecraft.world.inventory.MenuType.class, BuiltInRegistries.MENU);
             m.put(net.minecraft.world.item.crafting.RecipeSerializer.class, BuiltInRegistries.RECIPE_SERIALIZER);
             m.put(net.minecraft.world.item.crafting.RecipeType.class, BuiltInRegistries.RECIPE_TYPE);
-            m.put(net.minecraft.world.entity.npc.VillagerProfession.class, BuiltInRegistries.VILLAGER_PROFESSION);
+            m.put(net.minecraft.world.entity.npc.villager.VillagerProfession.class, BuiltInRegistries.VILLAGER_PROFESSION);
             m.put(net.minecraft.world.entity.ai.village.poi.PoiType.class, BuiltInRegistries.POINT_OF_INTEREST_TYPE);
             m.put(net.minecraft.world.entity.ai.attributes.Attribute.class, BuiltInRegistries.ATTRIBUTE);
             // the rest of Forge 40's registries that 1.21.1 still has built in (Cyclops' foliage placer holder: a null type fails its tree's encoding)

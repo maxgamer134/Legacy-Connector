@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -26,7 +26,7 @@ import org.kylebeep.legacyconnector.core.client.ContainerBackgrounds;
 class ScreenBackgrounds1201Test {
     private static final List<String> TOLD = new ArrayList<>();
     private Screen screen;
-    private GuiGraphics graphics;
+    private GuiGraphicsExtractor graphics;
 
     public static final class Handler {
         @SubscribeEvent
@@ -53,8 +53,8 @@ class ScreenBackgrounds1201Test {
         environment(Dist.CLIENT); // read once by the class: an earlier test of the same process may have made it a server
         NeoForge.EVENT_BUS.start();
         screen = blank(net.minecraft.client.gui.screens.inventory.BookViewScreen.class);
-        graphics = blank(GuiGraphics.class);
-        Field pose = GuiGraphics.class.getDeclaredField("pose");
+        graphics = blank(GuiGraphicsExtractor.class);
+        Field pose = GuiGraphicsExtractor.class.getDeclaredField("pose");
         pose.setAccessible(true);
         pose.set(graphics, new com.mojang.blaze3d.vertex.PoseStack());
         TOLD.clear();

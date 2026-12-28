@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -16,7 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -158,8 +158,8 @@ public final class InventoryPanelB173 {
 
     static final class EquipmentWidget extends AbstractWidget {
         private static final int PADDING=8,EDGE=PADDING-1;
-        private static final ResourceLocation FRAME=ResourceLocation.withDefaultNamespace("container/bundle/background");
-        private static final ResourceLocation SLOT=ResourceLocation.withDefaultNamespace("container/slot");
+        private static final Identifier FRAME=Identifier.withDefaultNamespace("container/bundle/background");
+        private static final Identifier SLOT=Identifier.withDefaultNamespace("container/slot");
         private final WeakReference<AbstractContainerScreen<?>> owner;
         private final Entry entry;
         private List<Cell> cells=List.of();
@@ -212,7 +212,7 @@ public final class InventoryPanelB173 {
             return false;
         }
         private static boolean overlap(int x,int y,int w,int h,int a,int b,int c,int d){return x<a+c&&x+w>a&&y<b+d&&y+h>b;}
-        @Override protected void renderWidget(GuiGraphics g,int mouseX,int mouseY,float delta){
+        @Override protected void renderWidget(GuiGraphicsExtractor g,int mouseX,int mouseY,float delta){
             if(embedded&&!OriginalInventoryScreenB173.active(owner.get())){layout();if(!visible)return;}
             Minecraft mc=Minecraft.getInstance();
             var handler=mc.player==null?null:PlayerViewB173.of(mc.player).playerScreenHandler;
@@ -275,7 +275,7 @@ public final class InventoryPanelB173 {
             if(!embedded){int y=cells.get(selected).y()-minY;if(y<offset)offset=y;if(y+18>offset+height-2*EDGE)offset=y+18-height+2*EDGE;}
             return true;
         }
-        private void tooltip(GuiGraphics g,int x,int y){
+        private void tooltip(GuiGraphicsExtractor g,int x,int y){
             Minecraft mc=Minecraft.getInstance();
             if(!visible||mc.player==null||!mc.player.inventoryMenu.getCarried().isEmpty())return;
             int index=cellAt(x,y);if(index<0)return;ItemStack stack=stack(cells.get(index));

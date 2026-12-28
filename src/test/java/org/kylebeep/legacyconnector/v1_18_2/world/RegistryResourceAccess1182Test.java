@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -27,8 +27,8 @@ import org.junit.jupiter.api.Test;
 /** 1.18's {@code RegistryResourceAccess} over a resource manager: listing a registry's files and decoding one of them. */
 class RegistryResourceAccess1182Test {
     private static ResourceManager manager(Map<String, String> files) {
-        Map<ResourceLocation, Resource> resources = new TreeMap<>();
-        files.forEach((path, json) -> resources.put(ResourceLocation.parse(path),
+        Map<Identifier, Resource> resources = new TreeMap<>();
+        files.forEach((path, json) -> resources.put(Identifier.parse(path),
                 new Resource(null, () -> new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)))));
         return new ResourceManager() {
             @Override
@@ -37,14 +37,14 @@ class RegistryResourceAccess1182Test {
             }
 
             @Override
-            public List<Resource> getResourceStack(ResourceLocation location) {
+            public List<Resource> getResourceStack(Identifier location) {
                 Resource r = resources.get(location);
                 return r == null ? List.of() : List.of(r);
             }
 
             @Override
-            public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
-                Map<ResourceLocation, Resource> out = new TreeMap<>();
+            public Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter) {
+                Map<Identifier, Resource> out = new TreeMap<>();
                 resources.forEach((id, r) -> {
                     if (id.getPath().startsWith(path + "/") && filter.test(id)) out.put(id, r);
                 });
@@ -52,8 +52,8 @@ class RegistryResourceAccess1182Test {
             }
 
             @Override
-            public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
-                Map<ResourceLocation, List<Resource>> out = new TreeMap<>();
+            public Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter) {
+                Map<Identifier, List<Resource>> out = new TreeMap<>();
                 listResources(path, filter).forEach((id, r) -> out.put(id, List.of(r)));
                 return out;
             }
@@ -64,7 +64,7 @@ class RegistryResourceAccess1182Test {
             }
 
             @Override
-            public Optional<Resource> getResource(ResourceLocation location) {
+            public Optional<Resource> getResource(Identifier location) {
                 return Optional.ofNullable(resources.get(location));
             }
         };
@@ -77,12 +77,12 @@ class RegistryResourceAccess1182Test {
                 "minecraft:dimension/overworld.json", "{\"type\":\"minecraft:overworld\"}",
                 "example:dimension_type/compact.json", "{}"));
         RegistryResourceAccess1182 access = RegistryResourceAccess1182.forResourceManager(manager);
-        assertEquals(Set.of(ResourceKey.create(Registries.LEVEL_STEM, ResourceLocation.parse("example:compact_world")),
-                ResourceKey.create(Registries.LEVEL_STEM, ResourceLocation.parse("minecraft:overworld"))), Set.copyOf(access.<LevelStem>listResources(Registries.LEVEL_STEM)));
+        assertEquals(Set.of(ResourceKey.create(Registries.LEVEL_STEM, Identifier.parse("example:compact_world")),
+                ResourceKey.create(Registries.LEVEL_STEM, Identifier.parse("minecraft:overworld"))), Set.copyOf(access.<LevelStem>listResources(Registries.LEVEL_STEM)));
 
         Codec<String> type = Codec.STRING.fieldOf("type").codec();
         @SuppressWarnings({"unchecked", "rawtypes"})
-        ResourceKey<String> key = (ResourceKey) ResourceKey.create(Registries.LEVEL_STEM, ResourceLocation.parse("example:compact_world"));
+        ResourceKey<String> key = (ResourceKey) ResourceKey.create(Registries.LEVEL_STEM, Identifier.parse("example:compact_world"));
         @SuppressWarnings({"unchecked", "rawtypes"})
         var registry = (ResourceKey) Registries.LEVEL_STEM;
         @SuppressWarnings("unchecked")
@@ -94,7 +94,7 @@ class RegistryResourceAccess1182Test {
         assertTrue(entry.fixedId().isEmpty());
 
         @SuppressWarnings({"unchecked", "rawtypes"})
-        ResourceKey<String> missing = (ResourceKey) ResourceKey.create(Registries.LEVEL_STEM, ResourceLocation.parse("example:nope"));
+        ResourceKey<String> missing = (ResourceKey) ResourceKey.create(Registries.LEVEL_STEM, Identifier.parse("example:nope"));
         @SuppressWarnings("unchecked")
         var none = access.parseElement((com.mojang.serialization.DynamicOps<JsonElement>) JsonOps.INSTANCE, registry, missing, type);
         assertTrue(none.isEmpty());

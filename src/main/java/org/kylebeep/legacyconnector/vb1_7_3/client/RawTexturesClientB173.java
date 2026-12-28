@@ -5,7 +5,7 @@ import java.util.Map;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.vb1_7_3.RawGlB173;
 
 /**
@@ -14,13 +14,13 @@ import org.kylebeep.legacyconnector.vb1_7_3.RawGlB173;
  * newest snapshot becomes a native dynamic texture under that location before a quad samples it.
  */
 final class RawTexturesClientB173 {
-    private static final Map<ResourceLocation, Long> UPLOADED = new HashMap<>();
-    private static final Map<ResourceLocation, DynamicTexture> TEXTURES = new HashMap<>();
+    private static final Map<Identifier, Long> UPLOADED = new HashMap<>();
+    private static final Map<Identifier, DynamicTexture> TEXTURES = new HashMap<>();
 
     private RawTexturesClientB173() {}
 
     /** False when the location is a raw texture this client has no pixels for (a remote frame): the quad is then left out. */
-    static boolean prepare(ResourceLocation location) {
+    static boolean prepare(Identifier location) {
         if (!RawGlB173.isRaw(location)) return true;
         RawGlB173.Snapshot snapshot = RawGlB173.snapshot(location);
         if (snapshot == null) return false;

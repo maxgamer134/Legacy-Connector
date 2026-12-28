@@ -11,7 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.BlockStateData;
 import net.minecraft.util.datafix.fixes.ItemIdFix;
@@ -537,7 +537,7 @@ public final class VanillaFlattening {
         if (cached != null) return cached;
         Item result = Items.AIR;
         try {
-            result = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, ResourceLocation.parse(upgradedItem(name, meta)));
+            result = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, Identifier.parse(upgradedItem(name, meta)));
         } catch (RuntimeException e) {
             LOG.debug("Could not upgrade legacy item {}:{}", name, meta, e);
         }

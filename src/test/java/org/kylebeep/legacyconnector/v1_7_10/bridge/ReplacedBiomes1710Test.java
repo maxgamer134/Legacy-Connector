@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenForest;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenTaiga;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +27,7 @@ import testmod1710.Biomes1710;
 /** A mod's own biome in the place of a vanilla one: the vanilla biome generates, and what the mod's biome adds comes on top. */
 class ReplacedBiomes1710Test {
     private static final String MODIFIERS = "data/legacyconnector/neoforge/biome_modifier/vanilla_biome/";
-    private static final ResourceLocation FOREST = ResourceLocation.withDefaultNamespace("forest");
+    private static final Identifier FOREST = Identifier.withDefaultNamespace("forest");
     private BiomeGenBase[] before;
 
     @BeforeAll

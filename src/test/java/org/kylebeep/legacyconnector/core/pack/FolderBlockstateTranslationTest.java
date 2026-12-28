@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class FolderBlockstateTranslationTest {
-    private static ResourceLocation id(String namespace, String path) { return ResourceLocation.fromNamespaceAndPath(namespace, path); }
+    private static Identifier id(String namespace, String path) { return Identifier.fromNamespaceAndPath(namespace, path); }
     private static void write(Path path, String content) throws Exception { Files.createDirectories(path.getParent()); Files.writeString(path, content); }
 
     @Test void ambiguousFolderOverridesAreNotSelected(@TempDir Path game) throws Exception {
@@ -63,7 +63,7 @@ class FolderBlockstateTranslationTest {
         var field = GameResourcesFolderPack.class.getDeclaredField("TRANSLATED_BLOCKSTATES");
         field.setAccessible(true);
         @SuppressWarnings("unchecked")
-        var publication = (ThreadLocal<java.util.Map<ResourceLocation, GameResourcesFolderPack.ConvertedBlockstate>>) field.get(null);
+        var publication = (ThreadLocal<java.util.Map<Identifier, GameResourcesFolderPack.ConvertedBlockstate>>) field.get(null);
         var previous = publication.get();
         try {
             publication.set(java.util.Map.of());
@@ -75,7 +75,7 @@ class FolderBlockstateTranslationTest {
             assertEquals("translated", read(folder.getResource(PackType.CLIENT_RESOURCES, location)));
             assertEquals("other", read(folder.getResource(PackType.CLIENT_RESOURCES, id("example", "blockstates/other.json"))));
             assertEquals("model", read(folder.getResource(PackType.CLIENT_RESOURCES, id("example", "models/block/stone.json"))));
-            var listed = new java.util.HashMap<ResourceLocation, String>();
+            var listed = new java.util.HashMap<Identifier, String>();
             folder.listResources(PackType.CLIENT_RESOURCES, "example", "blockstates", (loc, supplier) -> {
                 try { listed.put(loc, read(supplier)); } catch (Exception e) { throw new RuntimeException(e); }
             });

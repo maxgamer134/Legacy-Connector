@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.core;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -10,7 +10,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * until something raises it, so a mod's golden hearts never appeared. The attribute is raised by what the assigned amount needs.
  */
 public final class LegacyAbsorption {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_absorption");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_absorption");
 
     private LegacyAbsorption() {}
 

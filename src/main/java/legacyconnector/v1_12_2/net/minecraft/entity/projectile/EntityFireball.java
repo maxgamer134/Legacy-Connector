@@ -67,8 +67,8 @@ public abstract class EntityFireball extends Entity {
         super(modern);
     }
 
-    private net.minecraft.world.entity.projectile.AbstractHurtingProjectile mcc$modernFireball() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.AbstractHurtingProjectile p ? p : null;
+    private net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile mcc$modernFireball() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile p ? p : null;
     }
 
     /** 1.12 normalised the acceleration to 0.1 per tick along the given direction. */

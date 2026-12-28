@@ -6,7 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.client.resources.model.BlockStateModelLoader;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(ModelManager.class)
 public interface ModelManagerBlockStatesAccess {
     @Invoker("loadBlockStates")
-    static CompletableFuture<Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>>> legacyconnector$loadBlockStates(ResourceManager resources, Executor executor) {
+    static CompletableFuture<Map<Identifier, List<BlockStateModelLoader.LoadedJson>>> legacyconnector$loadBlockStates(ResourceManager resources, Executor executor) {
         throw new AssertionError();
     }
 }

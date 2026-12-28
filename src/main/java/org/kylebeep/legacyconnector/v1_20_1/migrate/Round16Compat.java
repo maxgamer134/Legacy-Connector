@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkResult;
 import net.minecraft.world.entity.Entity;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class Round16Compat {
     private Round16Compat() {}
 
-    static final ResourceLocation UNKNOWN_RECIPE_ID = ResourceLocation.withDefaultNamespace("legacy_unknown_recipe");
+    static final Identifier UNKNOWN_RECIPE_ID = Identifier.withDefaultNamespace("legacy_unknown_recipe");
 
     // ------------------------------------------------------------------ portals
 
@@ -125,7 +125,7 @@ public final class Round16Compat {
 
     /** {@code ArmorTrim.setTrim(registries, stack, trim)}: the trim is a data component in 1.21.1; trimmable armor only, as 1.20.1 checked. */
     public static boolean setTrim(net.minecraft.core.RegistryAccess registries, net.minecraft.world.item.ItemStack stack,
-            net.minecraft.world.item.armortrim.ArmorTrim trim) {
+            net.minecraft.world.item.equipment.trim.ArmorTrim trim) {
         if (!stack.is(net.minecraft.tags.ItemTags.TRIMMABLE_ARMOR)) return false;
         stack.set(net.minecraft.core.component.DataComponents.TRIM, trim);
         return true;
@@ -215,17 +215,17 @@ public final class Round16Compat {
     }
 
     /** {@code SpiderEffectsGroupData.effect} (field read, a MobEffect in 1.20.1; a Holder in 1.21.1). */
-    public static net.minecraft.world.effect.MobEffect spiderEffect(net.minecraft.world.entity.monster.Spider.SpiderEffectsGroupData data) {
+    public static net.minecraft.world.effect.MobEffect spiderEffect(net.minecraft.world.entity.monster.spider.Spider.SpiderEffectsGroupData data) {
         return data.effect == null ? null : data.effect.value();
     }
 
     /** {@code data.effect = effect} (field write). */
-    public static void setSpiderEffect(net.minecraft.world.entity.monster.Spider.SpiderEffectsGroupData data, net.minecraft.world.effect.MobEffect effect) {
+    public static void setSpiderEffect(net.minecraft.world.entity.monster.spider.Spider.SpiderEffectsGroupData data, net.minecraft.world.effect.MobEffect effect) {
         data.effect = effect == null ? null : net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect);
     }
 
     /** {@code AbstractArrow.setEnchantmentEffectsFromEntity(shooter, velocity)}: the damage of the shot (as 1.21.1 still rolls it), then the shooter's bow. */
-    public static void arrowEnchantmentEffects(net.minecraft.world.entity.projectile.AbstractArrow arrow, net.minecraft.world.entity.LivingEntity shooter, float velocity) {
+    public static void arrowEnchantmentEffects(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow, net.minecraft.world.entity.LivingEntity shooter, float velocity) {
         arrow.setBaseDamageFromMob(velocity);
         shootersEnchantments(arrow, shooter);
     }
@@ -234,7 +234,7 @@ public final class Round16Compat {
      * What the removed method took from the shooter's equipment: Power, Punch and Flame. 1.21.1 reads them from the weapon the arrow carries; an arrow that
      * carries one with the enchantment gets it from there, not twice.
      */
-    public static void shootersEnchantments(net.minecraft.world.entity.projectile.AbstractArrow arrow, net.minecraft.world.entity.LivingEntity shooter) {
+    public static void shootersEnchantments(net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow, net.minecraft.world.entity.LivingEntity shooter) {
         int power = shootersLevel(net.minecraft.world.item.enchantment.Enchantments.POWER, arrow, shooter);
         int punch = shootersLevel(net.minecraft.world.item.enchantment.Enchantments.PUNCH, arrow, shooter);
         if (power > 0) arrow.setBaseDamage(arrow.getBaseDamage() + power * 0.5 + 0.5);
@@ -243,7 +243,7 @@ public final class Round16Compat {
     }
 
     private static int shootersLevel(net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key,
-            net.minecraft.world.entity.projectile.AbstractArrow arrow, net.minecraft.world.entity.LivingEntity shooter) {
+            net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow, net.minecraft.world.entity.LivingEntity shooter) {
         var enchantment = arrow.level().registryAccess().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT).flatMap(all -> all.get(key)).orElse(null);
         if (enchantment == null) return 0;
         net.minecraft.world.item.ItemStack weapon = arrow.getWeaponItem();
@@ -284,13 +284,13 @@ public final class Round16Compat {
     // ------------------------------------------------------------------ advancement triggers, minecart loot, suspicious blocks, effect packets
 
     /** The context predicate of a trigger instance, optional in 1.21.1. */
-    public static java.util.Optional<net.minecraft.advancements.critereon.ContextAwarePredicate> optionalPredicate(
-            net.minecraft.advancements.critereon.ContextAwarePredicate predicate) {
+    public static java.util.Optional<net.minecraft.advancements.criterion.ContextAwarePredicate> optionalPredicate(
+            net.minecraft.advancements.criterion.ContextAwarePredicate predicate) {
         return java.util.Optional.ofNullable(predicate);
     }
 
     /** {@code AbstractMinecartContainer.getLootTable()} (a location in 1.20.1; a resource key in 1.21.1). */
-    public static ResourceLocation minecartLootTable(net.minecraft.world.entity.vehicle.AbstractMinecartContainer minecart) {
+    public static Identifier minecartLootTable(net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer minecart) {
         var key = minecart.getLootTable();
         return key == null ? null : key.location();
     }

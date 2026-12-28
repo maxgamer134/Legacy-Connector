@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.core.worldgen;
 
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -10,7 +10,7 @@ import org.kylebeep.legacyconnector.GenRegionForTests;
 
 /** One structure class of a mod whose buildings in a region are recorded, for tests of what populates a mod dimension's chunks. */
 public final class BuildingsForTests implements AutoCloseable {
-    private static final ResourceLocation TOWER = ResourceLocation.fromNamespaceAndPath("mymod", "tower");
+    private static final Identifier TOWER = Identifier.fromNamespaceAndPath("mymod", "tower");
     private final StructureType<LegacyGeneratorStructure> structure = LegacyGeneratorStructure.TYPE;
     private final StructurePieceType piece = LegacyMarkerPiece.TYPE;
     private final LegacyStructureIndex index = new LegacyStructureIndex();

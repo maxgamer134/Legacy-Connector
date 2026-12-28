@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -122,14 +122,14 @@ public final class FrameworkCompat {
      * {@code FrameworkAPI.registerLoginData(id, data)}: the server sent the data while a player logged in. The new build has no such list; the data goes
      * through a network of its own whose one message is sent in the configuration phase, before the player enters the world.
      */
-    public static void registerLoginData(ResourceLocation id, Supplier<?> data) {
+    public static void registerLoginData(Identifier id, Supplier<?> data) {
         registerLoginData(id, data, data.getClass().getClassLoader());
     }
 
-    static void registerLoginData(ResourceLocation id, Supplier<?> data, ClassLoader loader) {
+    static void registerLoginData(Identifier id, Supplier<?> data, ClassLoader loader) {
         Class<?> framework = type("com.mrcrayfish.framework.api.FrameworkAPI", loader), api = type(NETWORK + "FrameworkNetworkBuilder", loader),
                 response = type(NETWORK + "FrameworkResponse", loader);
-        Object builder = invoke(method(framework, "createNetworkBuilder", ResourceLocation.class, int.class), null, id.withPrefix("login_data/"), 1);
+        Object builder = invoke(method(framework, "createNetworkBuilder", Identifier.class, int.class), null, id.withPrefix("login_data/"), 1);
         Method success = method(response, "success"), error = method(response, "error", String.class);
         BiFunction<LoginData, Consumer<Runnable>, Object> handler = (message, executor) -> {
             Optional<String> problem = read(data, message, executor);

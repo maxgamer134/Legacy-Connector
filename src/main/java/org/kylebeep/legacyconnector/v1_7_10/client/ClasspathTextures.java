@@ -9,14 +9,14 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.compat.jdk.ResourceCompat;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Legacy texture references that name a classpath file rather than an asset: {@code new ResourceLocation("/Reika/RotaryCraft/
+ * Legacy texture references that name a classpath file rather than an asset: {@code new Identifier("/Reika/RotaryCraft/
  * Textures/GUI/dropgui-nei.png")} (domain {@code minecraft}, path with a leading slash and upper case), as Reika's NEI handlers
  * return from {@code getGuiTexture()}. 1.7.10 accepted any string as a location (its resource manager simply found nothing at
  * {@code assets/minecraft//Reika/...}); the modern game rejects the empty path segment in every resource pack, once per pack and
@@ -26,15 +26,15 @@ import org.slf4j.LoggerFactory;
  */
 public final class ClasspathTextures {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Textures");
-    private static final Map<String, ResourceLocation> LOCATIONS = new ConcurrentHashMap<>();
+    private static final Map<String, Identifier> LOCATIONS = new ConcurrentHashMap<>();
     /** Locations loaded (or found missing) already; the value is never retried. */
-    private static final Set<ResourceLocation> DONE = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> DONE = ConcurrentHashMap.newKeySet();
     /** Locations whose image was found and is registered. */
-    private static final Set<ResourceLocation> LOADED = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> LOADED = ConcurrentHashMap.newKeySet();
     /** Locations whose image was read from a mod's pack since the last resource reload: a reload that follows at once need not read them again. */
-    private static final Set<ResourceLocation> FRESH = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> FRESH = ConcurrentHashMap.newKeySet();
     /** Locations waiting for the render thread. */
-    private static final Set<ResourceLocation> QUEUED = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> QUEUED = ConcurrentHashMap.newKeySet();
 
     private ClasspathTextures() {}
 
@@ -44,20 +44,20 @@ public final class ClasspathTextures {
     }
 
     /** The modern location of a classpath texture path; PNG files are loaded (once, on the render thread). */
-    public static ResourceLocation location(String path) {
-        ResourceLocation rl = LOCATIONS.computeIfAbsent(path, ClasspathTextures::name);
+    public static Identifier location(String path) {
+        Identifier rl = LOCATIONS.computeIfAbsent(path, ClasspathTextures::name);
         if (path.regionMatches(true, path.length() - 4, ".png", 0, 4)) ensure(rl, path);
         return rl;
     }
 
     /** The class path file {@link #location} gave this name to, as the mod wrote it; null for any other texture. */
-    static String pathOf(ResourceLocation rl) {
+    static String pathOf(Identifier rl) {
         if (rl == null || !rl.getNamespace().equals("legacyconnector") || !rl.getPath().startsWith("classpath/")) return null;
         for (var e : LOCATIONS.entrySet()) if (e.getValue().equals(rl)) return e.getKey();
         return null;
     }
 
-    private static ResourceLocation name(String path) {
+    private static Identifier name(String path) {
         ArrayDeque<String> parts = new ArrayDeque<>();
         for (String part : Ids.normalizePath(path).split("/")) {
             if (part.isEmpty() || part.equals(".")) continue;
@@ -68,10 +68,10 @@ public final class ClasspathTextures {
             parts.addLast(part);
         }
         String joined = String.join("/", parts);
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "classpath/" + (joined.isEmpty() ? "unnamed" : joined));
+        return Identifier.fromNamespaceAndPath("legacyconnector", "classpath/" + (joined.isEmpty() ? "unnamed" : joined));
     }
 
-    private static void ensure(ResourceLocation rl, String path) {
+    private static void ensure(Identifier rl, String path) {
         ensure(rl, path, null);
     }
 
@@ -79,7 +79,7 @@ public final class ClasspathTextures {
         InputStream open() throws Exception;
     }
 
-    private static void ensure(ResourceLocation rl, String path, Opener opener) {
+    private static void ensure(Identifier rl, String path, Opener opener) {
         if (DONE.contains(rl)) return;
         if (!RenderSystem.isOnRenderThread()) {
             if (QUEUED.add(rl)) RenderSystem.recordRenderCall(() -> {
@@ -117,7 +117,7 @@ public final class ClasspathTextures {
      * ({@code getCustomResourcePackClass}: Fisk's Heroes serves its HeroPacks' textures so); 1.7.10 served those at once, the modern
      * game only from its next resource reload. Null when neither applies (an ordinary asset).
      */
-    public static ResourceLocation modServed(String domain, String path) {
+    public static Identifier modServed(String domain, String path) {
         if (domain == null || path == null || !path.regionMatches(true, path.length() - 4, ".png", 0, 4)) return null;
         var legacy = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(domain, path);
         Opener opener;
@@ -130,9 +130,9 @@ public final class ClasspathTextures {
             opener = () -> pack.getInputStream(legacy);
         }
         String key = domain + ":" + path;
-        ResourceLocation rl = LOCATIONS.computeIfAbsent(key, k -> {
-            ResourceLocation named = name("/" + Ids.namespace(domain) + "/" + path);
-            return ResourceLocation.fromNamespaceAndPath("legacyconnector", "domain/" + named.getPath().substring("classpath/".length()));
+        Identifier rl = LOCATIONS.computeIfAbsent(key, k -> {
+            Identifier named = name("/" + Ids.namespace(domain) + "/" + path);
+            return Identifier.fromNamespaceAndPath("legacyconnector", "domain/" + named.getPath().substring("classpath/".length()));
         });
         ensure(rl, key, opener);
         return rl;
@@ -144,8 +144,8 @@ public final class ClasspathTextures {
      * game has the file says nothing here: it has it through {@code LegacyModPacks}, from the same pack, only until the mod drops it. A resource
      * pack's own picture for it is read into this texture by {@link #forgetDomain} at the reload.
      */
-    static ResourceLocation kept(String key) {
-        ResourceLocation rl = LOCATIONS.get(key);
+    static Identifier kept(String key) {
+        Identifier rl = LOCATIONS.get(key);
         return rl != null && LOADED.contains(rl) ? rl : null;
     }
 
@@ -164,7 +164,7 @@ public final class ClasspathTextures {
     }
 
     /** Test access: {@code key} was read and registered as {@code rl}; {@code gameHas} is what the game answered for it. */
-    static void mcc$loadedForTest(String key, ResourceLocation rl, boolean gameHas) {
+    static void mcc$loadedForTest(String key, Identifier rl, boolean gameHas) {
         LOCATIONS.put(key, rl);
         LOADED.add(rl);
         GAME_HAS.put(key, gameHas);
@@ -187,7 +187,7 @@ public final class ClasspathTextures {
                 var mc = net.minecraft.client.Minecraft.getInstance();
                 // a 1.4.7 sheet bound as "/eloraam/machine/machine1.png" is "minecraft:/eloraam/...": without its leading slash, as
                 // TextureLocations.modern reads it (the packs log "Invalid segment ''" for a path that starts with one)
-                ResourceLocation rl = gameLocation(domain, path);
+                Identifier rl = gameLocation(domain, path);
                 return mc == null || rl == null || mc.getResourceManager().getResource(rl).isPresent();
             });
             if (gameHas) return null;
@@ -214,10 +214,10 @@ public final class ClasspathTextures {
         return null;
     }
 
-    private static ResourceLocation gameLocation(String domain, String path) {
+    private static Identifier gameLocation(String domain, String path) {
         String p = Ids.normalizePath(path);
         while (p.startsWith("/")) p = p.substring(1);
-        return ResourceLocation.tryBuild(Ids.namespace(domain), p);
+        return Identifier.tryBuild(Ids.namespace(domain), p);
     }
 
     private static volatile int generation;
@@ -261,7 +261,7 @@ public final class ClasspathTextures {
         for (var e : LOCATIONS.entrySet()) {
             if (!e.getKey().startsWith(prefix) || !DONE.contains(e.getValue())) continue;
             String path = e.getKey().substring(prefix.length());
-            ResourceLocation rl = e.getValue();
+            Identifier rl = e.getValue();
             RenderSystem.recordRenderCall(() -> {
                 var legacy = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(domain, path);
                 if (modManager(domain) != null) return; // a mod's own manager: it answers as before
@@ -269,7 +269,7 @@ public final class ClasspathTextures {
                 var pack = legacyPackOnly(domain, path, legacy);
                 var mc = net.minecraft.client.Minecraft.getInstance();
                 if (mc == null || mc.getTextureManager() == null) return;
-                ResourceLocation inGame = pack == null ? gameLocation(domain, path) : null;
+                Identifier inGame = pack == null ? gameLocation(domain, path) : null;
                 var game = inGame == null ? null : mc.getResourceManager().getResource(inGame).orElse(null);
                 Reread from = reread(pack != null, game == null ? null : game.sourcePackId(), fresh);
                 if (from == Reread.KEEP) return;

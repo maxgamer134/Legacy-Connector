@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.gui.LayeredDraw;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.GuiLayerManager;
 import org.kylebeep.legacyconnector.mixin.RegisterGuiLayersEventAccess;
@@ -13,7 +13,7 @@ import org.kylebeep.legacyconnector.mixin.RegisterGuiLayersEventAccess;
 public final class GuiLayerWrap {
     private GuiLayerWrap() {}
 
-    public static void wrap(RegisterGuiLayersEvent event, ResourceLocation name, UnaryOperator<LayeredDraw.Layer> wrapper) {
+    public static void wrap(RegisterGuiLayersEvent event, Identifier name, UnaryOperator<LayeredDraw.Layer> wrapper) {
         List<GuiLayerManager.NamedLayer> layers = ((RegisterGuiLayersEventAccess) event).legacyconnector$layers();
         for (int i = 0; i < layers.size(); i++) {
             GuiLayerManager.NamedLayer layer = layers.get(i);

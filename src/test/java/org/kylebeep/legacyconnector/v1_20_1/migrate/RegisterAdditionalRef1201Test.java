@@ -6,7 +6,7 @@ import java.lang.reflect.Constructor;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import org.junit.jupiter.api.Test;
 
@@ -29,13 +29,13 @@ class RegisterAdditionalRef1201Test {
     void inventoryLocationThroughAMethodReferenceSideLoadsTheItemModel() throws Exception {
         Set<ModelResourceLocation> models = new HashSet<>();
         ApiCompatClient.registerAdditionalModel(event(models), new LegacyModelResourceLocation("mod", "book", "inventory"));
-        assertEquals(Set.of(ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("mod", "item/book"))), models);
+        assertEquals(Set.of(ModelResourceLocation.standalone(Identifier.fromNamespaceAndPath("mod", "item/book"))), models);
     }
 
     @Test
     void plainLocationIsAStandaloneModel() throws Exception {
         Set<ModelResourceLocation> models = new HashSet<>();
-        ApiCompatClient.registerAdditionalModel(event(models), ResourceLocation.fromNamespaceAndPath("mod", "block/extra"));
-        assertEquals(Set.of(ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("mod", "block/extra"))), models);
+        ApiCompatClient.registerAdditionalModel(event(models), Identifier.fromNamespaceAndPath("mod", "block/extra"));
+        assertEquals(Set.of(ModelResourceLocation.standalone(Identifier.fromNamespaceAndPath("mod", "block/extra"))), models);
     }
 }

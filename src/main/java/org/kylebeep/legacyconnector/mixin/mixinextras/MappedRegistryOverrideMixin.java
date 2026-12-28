@@ -7,7 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.RegistryOverrides1201;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MappedRegistry.class)
 public abstract class MappedRegistryOverrideMixin {
     @ModifyReturnValue(method = "getKey", at = @At("RETURN"), require = 0)
-    private ResourceLocation legacyconnector$replacedKey(ResourceLocation found, Object value) {
+    private Identifier legacyconnector$replacedKey(Identifier found, Object value) {
         if (found != null || !RegistryOverrides1201.any()) return found;
         ResourceKey<?> key = mine(value);
         return key == null ? null : key.location();

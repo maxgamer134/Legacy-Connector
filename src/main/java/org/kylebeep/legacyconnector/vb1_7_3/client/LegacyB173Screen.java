@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.vb1_7_3.client;
 
 import legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -85,7 +85,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor g, float partialTick, int mouseX, int mouseY) {
         if (live()) {
             ClientGuiB173.begin(g);
             try {
@@ -104,7 +104,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     }
 
     /** A vanilla-like panel with a frame for every slot. */
-    private void plainPanel(GuiGraphics g) {
+    private void plainPanel(GuiGraphicsExtractor g) {
         int x = leftPos, y = topPos;
         g.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
         g.renderOutline(x, y, imageWidth, imageHeight, 0xFF555555);
@@ -115,7 +115,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         if (!live() || ownSlots()) return;
         lateHover = net.minecraft.world.item.ItemStack.EMPTY;
         for (var slot : menu.lateSlots()) {
@@ -136,7 +136,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     private net.minecraft.world.item.ItemStack lateHover = net.minecraft.world.item.ItemStack.EMPTY;
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         try(var serverReads=legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$serverReads()){
         lastMouseX = mouseX; lastMouseY = mouseY;
         if(live()){
@@ -160,7 +160,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
         }
     }
 
-    @Override public void renderBackground(GuiGraphics g,int mouseX,int mouseY,float partialTick){
+    @Override public void renderBackground(GuiGraphicsExtractor g,int mouseX,int mouseY,float partialTick){
         if(!backgroundPrepared)super.renderBackground(g,mouseX,mouseY,partialTick);
     }
 
@@ -241,7 +241,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
 
     /** Slot keys (hotbar swap, drop) were not in Beta: they act only for a screen whose clicks reach its slots. */
     @Override
-    protected void slotClicked(net.minecraft.world.inventory.Slot slot, int slotId, int button, net.minecraft.world.inventory.ClickType type) {
+    protected void slotClicked(net.minecraft.world.inventory.Slot slot, int slotId, int button, net.minecraft.world.inventory.ContainerInput type) {
         try(var serverReads=legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$serverReads()){
         if (remote != null || live() && !Boolean.TRUE.equals(slotsClickable)) return;
         super.slotClicked(slot, slotId, button, type);

@@ -11,7 +11,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiOpenEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
@@ -649,7 +649,7 @@ public final class ScreenEvents1122 {
      * {@code ContainerBackgrounds}. Item lists drawn beside screens (JEI 4) work out on it which part of the window the screen in front of
      * them needs: without it the creative inventory kept the gap left for the screen shown before.
      */
-    private static void backgroundDrawn(Screen screen, net.minecraft.client.gui.GuiGraphics graphics) {
+    private static void backgroundDrawn(Screen screen, net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         if (legacyHost(screen) || !wants(GuiScreenEvent.BackgroundDrawnEvent.class)) return;
         RenderContext.beginGui(graphics);
         try {
@@ -729,7 +729,7 @@ public final class ScreenEvents1122 {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             setX(button.x);
             setY(button.y);
             setWidth(button.width);

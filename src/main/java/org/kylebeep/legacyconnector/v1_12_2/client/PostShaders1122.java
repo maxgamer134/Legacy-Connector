@@ -7,7 +7,7 @@ import java.io.BufferedReader;
 import java.io.Reader;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +30,7 @@ public final class PostShaders1122 {
     }
 
     /** Whether the chain (a {@code shaders/post/*.json} location) can run: false when it uses a mod program written for an old GLSL. */
-    public static boolean usable(ResourceLocation chain) {
+    public static boolean usable(Identifier chain) {
         if (chain == null) return false;
         return CACHE.computeIfAbsent(chain.toString(), k -> check(chain));
     }
@@ -39,7 +39,7 @@ public final class PostShaders1122 {
      * Loads a chain as the game's post effect. The game logs a failed chain with its stack trace and goes on; mods that load their shader every
      * tick would repeat that, so a chain that did not become the current effect is not tried again ({@link #failed}).
      */
-    public static void load(ResourceLocation chain) {
+    public static void load(Identifier chain) {
         var game = net.minecraft.client.Minecraft.getInstance().gameRenderer;
         game.loadEffect(chain);
         var now = game.currentEffect();
@@ -47,12 +47,12 @@ public final class PostShaders1122 {
     }
 
     /** A chain the game could not load (a missing program, a compile error): not tried again, so it is not loaded and logged every tick (until the resources are reloaded). */
-    public static void failed(ResourceLocation chain) {
+    public static void failed(Identifier chain) {
         if (chain != null && !Boolean.FALSE.equals(CACHE.put(chain.toString(), Boolean.FALSE)))
             LOG.warn("The post shader {} could not be loaded and is not tried again until the resources are reloaded (the game logged why above)", chain);
     }
 
-    private static boolean check(ResourceLocation chain) {
+    private static boolean check(Identifier chain) {
         if (chain.getNamespace().equals("minecraft")) return true;
         try {
             ResourceManager rm = net.minecraft.client.Minecraft.getInstance().getResourceManager();
@@ -65,7 +65,7 @@ public final class PostShaders1122 {
             if (!root.has("passes")) return true;
             for (JsonElement p : root.getAsJsonArray("passes")) {
                 String name = p.getAsJsonObject().get("name").getAsString();
-                ResourceLocation prog = ResourceLocation.parse(name);
+                Identifier prog = Identifier.parse(name);
                 if (prog.getNamespace().equals("minecraft")) continue;
                 String why = oldProgram(rm, prog);
                 if (why != null) {
@@ -79,10 +79,10 @@ public final class PostShaders1122 {
         return true;
     }
 
-    private static String oldProgram(ResourceManager rm, ResourceLocation prog) throws java.io.IOException {
+    private static String oldProgram(ResourceManager rm, Identifier prog) throws java.io.IOException {
         // the sources are translated to GLSL 1.50 as the game compiles them (ProgramLegacyGlslMixin, LegacyShaderSources)
         if (org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.enabled()) return null;
-        var res = rm.getResource(ResourceLocation.fromNamespaceAndPath(prog.getNamespace(), "shaders/program/" + prog.getPath() + ".json"));
+        var res = rm.getResource(Identifier.fromNamespaceAndPath(prog.getNamespace(), "shaders/program/" + prog.getPath() + ".json"));
         if (res.isEmpty()) return null;
         JsonObject o;
         try (Reader r = new BufferedReader(res.get().openAsReader())) {
@@ -90,9 +90,9 @@ public final class PostShaders1122 {
         }
         for (String[] kind : new String[][] {{"vertex", "vsh"}, {"fragment", "fsh"}}) {
             if (!o.has(kind[0])) continue;
-            ResourceLocation src = ResourceLocation.parse(o.get(kind[0]).getAsString());
+            Identifier src = Identifier.parse(o.get(kind[0]).getAsString());
             if (src.getNamespace().equals("minecraft")) continue;
-            var s = rm.getResource(ResourceLocation.fromNamespaceAndPath(src.getNamespace(), "shaders/program/" + src.getPath() + "." + kind[1]));
+            var s = rm.getResource(Identifier.fromNamespaceAndPath(src.getNamespace(), "shaders/program/" + src.getPath() + "." + kind[1]));
             if (s.isEmpty()) continue;
             try (BufferedReader r = new BufferedReader(s.get().openAsReader())) {
                 String line;

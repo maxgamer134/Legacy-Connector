@@ -13,7 +13,7 @@ public class Realms1143 {
     }
 
     public static long currentTimeMillis() {
-        return net.minecraft.Util.getMillis();
+        return net.minecraft.util.Util.getMillis();
     }
 
     public static String getName() {

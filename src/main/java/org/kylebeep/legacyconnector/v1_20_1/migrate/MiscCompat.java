@@ -15,7 +15,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ContainerHelper;
@@ -158,7 +158,7 @@ public final class MiscCompat {
         var colours = net.minecraft.world.item.DyeColor.values();
         var tags = new net.minecraft.tags.TagKey[colours.length];
         for (var c : colours) tags[c.getId()] = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
-                ResourceLocation.fromNamespaceAndPath("forge", "dyes/" + c.getName()));
+                Identifier.fromNamespaceAndPath("forge", "dyes/" + c.getName()));
         return tags;
     }
 
@@ -210,7 +210,7 @@ public final class MiscCompat {
     // calls whose dropped value the game still takes in another form (a reconnection never leaves a value out by itself)
 
     /** {@code renderModel(.., modelData)}: the overload with the model data also takes the render type; null asks for every quad. */
-    public static net.minecraft.client.renderer.RenderType anyRenderType() {
+    public static net.minecraft.client.renderer.rendertype.RenderType anyRenderType() {
         return null;
     }
 
@@ -658,7 +658,7 @@ public final class MiscCompat {
         if (json == null || !json.isJsonObject() || !json.getAsJsonObject().has("type")) return null;
         try {
             var serializer = legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.mcc$serializer(
-                    ResourceLocation.tryParse(json.getAsJsonObject().get("type").getAsString()));
+                    Identifier.tryParse(json.getAsJsonObject().get("type").getAsString()));
             return serializer == null ? null : serializer.parse(json.getAsJsonObject());
         } catch (RuntimeException e) {
             return null;
@@ -738,14 +738,14 @@ public final class MiscCompat {
             ItemStack stack = new ItemStack(item);
             ItemStackNbt.setTag(stack, tag.copy());
             var components = net.minecraft.core.component.PatchedDataComponentMap.fromPatch(net.minecraft.core.component.DataComponentMap.EMPTY, stack.getComponentsPatch());
-            parts.add(net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, net.minecraft.core.component.DataComponentPredicate.allOf(components), item));
+            parts.add(net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, net.minecraft.core.component.predicates.DataComponentPredicate.allOf(components), item));
         }
         return parts.size() == 1 ? parts.get(0) : net.neoforged.neoforge.common.crafting.CompoundIngredient.of(parts.toArray(Ingredient[]::new));
     }
 
     private static Item nbtIngredientItem(JsonElement name) {
         String id = name.isJsonObject() && name.getAsJsonObject().has("item") ? name.getAsJsonObject().get("item").getAsString() : name.getAsString();
-        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(id)).orElse(null);
+        Item item = BuiltInRegistries.ITEM.getOptional(Identifier.tryParse(id)).orElse(null);
         if (item == null || item == net.minecraft.world.item.Items.AIR) throw new com.google.gson.JsonSyntaxException("Unknown item '" + id + "'");
         return item;
     }
@@ -884,9 +884,9 @@ public final class MiscCompat {
         };
     }
 
-    /** {@code ResourceLocation.isValidResourceLocation(String)}. */
+    /** {@code Identifier.isValidResourceLocation(String)}. */
     public static boolean isValidResourceLocation(String s) {
-        return net.minecraft.resources.ResourceLocation.tryParse(s) != null;
+        return net.minecraft.resources.Identifier.tryParse(s) != null;
     }
 
     /** {@code SharedConstants.isAllowedChatCharacter(char)} moved to {@code StringUtil}. */
@@ -1005,7 +1005,7 @@ public final class MiscCompat {
      * maps together (ConcurrentModificationException) and one could close the registry while the other was still registering.
      */
     @SuppressWarnings("unchecked")
-    public static <V, T extends V> T registerLate(net.minecraft.core.Registry<V> registry, ResourceLocation id, T value) {
+    public static <V, T extends V> T registerLate(net.minecraft.core.Registry<V> registry, Identifier id, T value) {
         // the deferred register whose supplier this is registers the value right after (a second registration fails on 1.21.1)
         if (legacyconnector.v1_20_1.ForgeApi1201.suppliedByDeferredRegister(registry, id)) return value;
         if (registry != null && !(registry instanceof net.minecraft.core.WritableRegistry)) {
@@ -1037,7 +1037,7 @@ public final class MiscCompat {
         return (net.minecraft.core.Registry<V>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(view.key().location());
     }
 
-    private static <V, T extends V> T registerLateValue(net.minecraft.core.Registry<V> registry, ResourceLocation id, T value) {
+    private static <V, T extends V> T registerLateValue(net.minecraft.core.Registry<V> registry, Identifier id, T value) {
         synchronized (LATE_REGISTRATION) {
             if (legacyconnector.v1_20_1.ForgeApi1201.copyDuplicate(registry, id)) return value;
             // up to 1.20.4 a second registration of an id was logged ("Adding duplicate key") and loading went on; 1.21.1 throws. The first entry stays
@@ -1060,7 +1060,7 @@ public final class MiscCompat {
         }
     }
 
-    static void logDuplicate(net.minecraft.core.Registry<?> registry, ResourceLocation id) {
+    static void logDuplicate(net.minecraft.core.Registry<?> registry, Identifier id) {
         if (DUPLICATES_LOGGED.add(registry.key().location() + " " + id))
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Registries").warn("Adding duplicate key {} to registry {}: kept the first entry, as Minecraft 1.20.1 went on",
                     id, registry.key().location());
@@ -1083,7 +1083,7 @@ public final class MiscCompat {
     }
 
     public static <V, T extends V> T registerLate(net.minecraft.core.Registry<V> registry, String name, T value) {
-        return registerLate(registry, ResourceLocation.parse(name), value);
+        return registerLate(registry, Identifier.parse(name), value);
     }
 
     public static <V, T extends V> T registerLate(net.minecraft.core.Registry<V> registry, net.minecraft.resources.ResourceKey<V> key, T value) {
@@ -1197,12 +1197,12 @@ public final class MiscCompat {
     private static volatile java.lang.reflect.Field locationBlock;
 
     /** {@code LocationPredicate.Builder.setBlock(BlockPredicate)}: 1.21.1 takes a builder; the built predicate goes into the builder's block slot. */
-    public static net.minecraft.advancements.critereon.LocationPredicate.Builder locationSetBlock(net.minecraft.advancements.critereon.LocationPredicate.Builder builder,
-            net.minecraft.advancements.critereon.BlockPredicate predicate) {
+    public static net.minecraft.advancements.criterion.LocationPredicate.Builder locationSetBlock(net.minecraft.advancements.criterion.LocationPredicate.Builder builder,
+            net.minecraft.advancements.criterion.BlockPredicate predicate) {
         try {
             java.lang.reflect.Field field = locationBlock;
             if (field == null) {
-                field = net.minecraft.advancements.critereon.LocationPredicate.Builder.class.getDeclaredField("block");
+                field = net.minecraft.advancements.criterion.LocationPredicate.Builder.class.getDeclaredField("block");
                 field.setAccessible(true);
                 locationBlock = field;
             }
@@ -1330,7 +1330,7 @@ public final class MiscCompat {
     }
 
     public static net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block> stemAttachedKey(net.minecraft.world.level.block.Block fruit) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(fruit);
+        net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(fruit);
         return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, id.withPath("attached_" + id.getPath() + "_stem"));
     }
 
@@ -1429,7 +1429,7 @@ public final class MiscCompat {
     }
 
     public static net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block> stemOfFruitKey(net.minecraft.world.level.block.Block fruit) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(fruit);
+        net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(fruit);
         return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, id.withPath(id.getPath() + "_stem"));
     }
 
@@ -1615,7 +1615,7 @@ public final class MiscCompat {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static net.minecraft.advancements.CriterionTrigger registerTrigger(net.minecraft.advancements.CriterionTrigger trigger) {
         String name;
-        ResourceLocation kept = Round19Compat.TRIGGER_IDS.remove(trigger);   // a vanilla trigger built with its 1.20.1 id
+        Identifier kept = Round19Compat.TRIGGER_IDS.remove(trigger);   // a vanilla trigger built with its 1.20.1 id
         if (kept != null) name = kept.toString();
         else try {
             name = String.valueOf(Declared.publicMethod(trigger.getClass(), "getId").invoke(trigger));
@@ -1627,7 +1627,7 @@ public final class MiscCompat {
         // ModList does not exist yet when a mod registers from Minecraft's bootstrap (a mixin into Bootstrap.bootStrap): no active mod then
         net.neoforged.fml.ModContainer active = net.neoforged.fml.ModList.get() == null ? null : legacyconnector.v1_20_1.net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.activeContainer(net.neoforged.fml.ModLoadingContext.get());
         if (active != null && legacyconnector.v1_20_1.ForgeApi1201.isolated(active)) return trigger;   // its own class: the native one may be another type
-        ResourceLocation id = ResourceLocation.parse(name);
+        Identifier id = Identifier.parse(name);
         // a replacement of a vanilla trigger (Forge allowed it after removing the vanilla one from CRITERIA): the vanilla trigger stays, as for every
         // registry override (ForgeApi1201.vanillaOverride); the mod's trigger is returned unregistered
         if (legacyconnector.v1_20_1.ForgeApi1201.vanillaOverride(registry, id, trigger)) return trigger;
@@ -1655,12 +1655,12 @@ public final class MiscCompat {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     /** {@code CriteriaTriggers.INVENTORY_CHANGED = trigger} (a mod replacing the vanilla trigger): the vanilla trigger stays, see {@link #registerTrigger}. */
-    public static void keepInventoryChangedTrigger(net.minecraft.advancements.critereon.InventoryChangeTrigger trigger) {
+    public static void keepInventoryChangedTrigger(net.minecraft.advancements.criterion.InventoryChangeTrigger trigger) {
         keepReplacement(net.minecraft.advancements.CriteriaTriggers.INVENTORY_CHANGED, trigger, "inventory_changed");
     }
 
     /** {@code CriteriaTriggers.ENCHANTED_ITEM = trigger}: as {@link #keepInventoryChangedTrigger}. */
-    public static void keepEnchantedItemTrigger(net.minecraft.advancements.critereon.EnchantedItemTrigger trigger) {
+    public static void keepEnchantedItemTrigger(net.minecraft.advancements.criterion.EnchantedItemTrigger trigger) {
         keepReplacement(net.minecraft.advancements.CriteriaTriggers.ENCHANTED_ITEM, trigger, "enchanted_item");
     }
 
@@ -1672,7 +1672,7 @@ public final class MiscCompat {
     private static void keepReplacement(net.minecraft.advancements.CriterionTrigger<?> vanilla, net.minecraft.advancements.CriterionTrigger<?> trigger, String name) {
         if (trigger == null || trigger == vanilla) return;
         REPLACED_TRIGGERS.put(vanilla, trigger);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "replaced/minecraft/" + name);
+        Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", "replaced/minecraft/" + name);
         // the mod may have registered it already (CriteriaTriggers.register before the field write): a registry takes a value once
         if (BuiltInRegistries.TRIGGER_TYPES.getKey((net.minecraft.advancements.CriterionTrigger) trigger) == null && !BuiltInRegistries.TRIGGER_TYPES.containsKey(id)) {
             registerLate((net.minecraft.core.Registry) BuiltInRegistries.TRIGGER_TYPES, id, trigger);
@@ -1693,7 +1693,7 @@ public final class MiscCompat {
             for (java.lang.reflect.Method m : Declared.methods(c)) {
                 Class<?>[] p = m.getParameterTypes();
                 if (m.getName().equals("createInstance") && !m.isBridge() && p.length == 3 && p[0] == com.google.gson.JsonObject.class
-                        && p[1] == net.minecraft.advancements.critereon.ContextAwarePredicate.class && p[2] == LegacyDeserializationContext.class) {
+                        && p[1] == net.minecraft.advancements.criterion.ContextAwarePredicate.class && p[2] == LegacyDeserializationContext.class) {
                     create = m;
                     break;
                 }
@@ -1703,7 +1703,7 @@ public final class MiscCompat {
         if (create == null) return own;
         create.setAccessible(true);
         final java.lang.reflect.Method createFinal = create;
-        ResourceLocation id = BuiltInRegistries.TRIGGER_TYPES.getKey(trigger);
+        Identifier id = BuiltInRegistries.TRIGGER_TYPES.getKey(trigger);
         com.mojang.serialization.Codec<Object> legacy = new com.mojang.serialization.Codec<>() {
             @Override
             public <U> com.mojang.serialization.DataResult<com.mojang.datafixers.util.Pair<Object, U>> decode(com.mojang.serialization.DynamicOps<U> ops, U input) {
@@ -1777,29 +1777,29 @@ public final class MiscCompat {
                 name, trigger == null ? null : trigger.getClass().getName());
     }
 
-    public static java.util.Map<ResourceLocation, net.minecraft.advancements.CriterionTrigger<?>> criteriaTriggerMap() {
+    public static java.util.Map<Identifier, net.minecraft.advancements.CriterionTrigger<?>> criteriaTriggerMap() {
         net.minecraft.core.Registry<net.minecraft.advancements.CriterionTrigger<?>> registry = BuiltInRegistries.TRIGGER_TYPES;
         return new java.util.AbstractMap<>() {
-            @Override public net.minecraft.advancements.CriterionTrigger<?> put(ResourceLocation key, net.minecraft.advancements.CriterionTrigger<?> value) {
+            @Override public net.minecraft.advancements.CriterionTrigger<?> put(Identifier key, net.minecraft.advancements.CriterionTrigger<?> value) {
                 net.minecraft.advancements.CriterionTrigger<?> old = registry.get(key);
                 if (old == null) registerLate((net.minecraft.core.Registry) registry, key, value);
                 return old;
             }
             @Override public net.minecraft.advancements.CriterionTrigger<?> get(Object key) {
-                return key instanceof ResourceLocation id ? registry.get(id) : null;
+                return key instanceof Identifier id ? registry.get(id) : null;
             }
             /** Removing a trigger (to replace a vanilla one): registries keep their entries, so the trigger stays; the replacement is refused later. */
             @Override public net.minecraft.advancements.CriterionTrigger<?> remove(Object key) {
                 return get(key);
             }
             @Override public boolean containsKey(Object key) {
-                return key instanceof ResourceLocation id && registry.containsKey(id);
+                return key instanceof Identifier id && registry.containsKey(id);
             }
             @Override public int size() {
                 return registry.size();
             }
-            @Override public java.util.Set<java.util.Map.Entry<ResourceLocation, net.minecraft.advancements.CriterionTrigger<?>>> entrySet() {
-                java.util.Set<java.util.Map.Entry<ResourceLocation, net.minecraft.advancements.CriterionTrigger<?>>> out = new java.util.LinkedHashSet<>();
+            @Override public java.util.Set<java.util.Map.Entry<Identifier, net.minecraft.advancements.CriterionTrigger<?>>> entrySet() {
+                java.util.Set<java.util.Map.Entry<Identifier, net.minecraft.advancements.CriterionTrigger<?>>> out = new java.util.LinkedHashSet<>();
                 for (java.util.Map.Entry<net.minecraft.resources.ResourceKey<net.minecraft.advancements.CriterionTrigger<?>>, net.minecraft.advancements.CriterionTrigger<?>> e : registry.entrySet())
                     out.add(new java.util.AbstractMap.SimpleImmutableEntry<>(e.getKey().location(), e.getValue()));
                 return java.util.Collections.unmodifiableSet(out);
@@ -1815,7 +1815,7 @@ public final class MiscCompat {
 
     /** {@code ItemStack.ATTRIBUTE_MODIFIER_FORMAT}: the format of attribute tooltips (removed in 1.21). */
     private static final class AttributeFormat {
-        static final java.text.DecimalFormat VALUE = net.minecraft.Util.make(new java.text.DecimalFormat("#.##"),
+        static final java.text.DecimalFormat VALUE = net.minecraft.util.Util.make(new java.text.DecimalFormat("#.##"),
                 f -> f.setDecimalFormatSymbols(java.text.DecimalFormatSymbols.getInstance(java.util.Locale.ROOT)));
     }
 
@@ -1855,13 +1855,13 @@ public final class MiscCompat {
     // ---- round 2 of the ATM 9 blockers
 
     /** {@code RandomizableContainerBlockEntity.setLootTable(level, random, pos, id)} (static): now on {@code RandomizableContainer}, with a resource key. */
-    public static void setBlockEntityLootTable(net.minecraft.world.level.BlockGetter level, net.minecraft.util.RandomSource random, BlockPos pos, ResourceLocation table) {
+    public static void setBlockEntityLootTable(net.minecraft.world.level.BlockGetter level, net.minecraft.util.RandomSource random, BlockPos pos, Identifier table) {
         net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, random, pos,
                 net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, table));
     }
 
-    /** {@code setLootTable(ResourceLocation, long)} of a loot container block entity: the table key and the seed are set apart now. */
-    public static void setLootTable(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity container, ResourceLocation table, long seed) {
+    /** {@code setLootTable(Identifier, long)} of a loot container block entity: the table key and the seed are set apart now. */
+    public static void setLootTable(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity container, Identifier table, long seed) {
         container.setLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, table));
         container.setLootTableSeed(seed);
     }
@@ -1908,12 +1908,12 @@ public final class MiscCompat {
     }
 
     /** The 1.20.1 value of {@code RealmsPlayerScreen.OPTIONS_BACKGROUND}, which 1.21.1 removed (its realms screens draw the shared menu background). */
-    public static final ResourceLocation LEGACY_REALMS_OPTIONS_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/options_background.png");
+    public static final Identifier LEGACY_REALMS_OPTIONS_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/options_background.png");
 
-    private static volatile ResourceLocation realmsOptionsBackground = LEGACY_REALMS_OPTIONS_BACKGROUND;
+    private static volatile Identifier realmsOptionsBackground = LEGACY_REALMS_OPTIONS_BACKGROUND;
 
     /** {@code RealmsPlayerScreen.OPTIONS_BACKGROUND} read through a mixin accessor: the value last set, else the 1.20.1 one. */
-    public static ResourceLocation realmsOptionsBackground() {
+    public static Identifier realmsOptionsBackground() {
         return realmsOptionsBackground;
     }
 
@@ -1921,7 +1921,7 @@ public final class MiscCompat {
      * {@code RealmsPlayerScreen.OPTIONS_BACKGROUND = x} through a mixin accessor (Cumulus applies a menu theme's background and the vanilla value back): kept
      * for reads, but 1.21.1 draws nothing from it, so another background is a loss, counted once on the mod that set it.
      */
-    public static void setRealmsOptionsBackground(ResourceLocation texture) {
+    public static void setRealmsOptionsBackground(Identifier texture) {
         realmsOptionsBackground = texture == null ? LEGACY_REALMS_OPTIONS_BACKGROUND : texture;
         if (texture != null && !LEGACY_REALMS_OPTIONS_BACKGROUND.equals(texture))
             org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.MIXIN_DROPPED,

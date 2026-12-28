@@ -4,7 +4,7 @@ import com.mojang.authlib.GameProfile;
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
-import net.minecraft.client.model.SkullModelBase;
+import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.world.level.block.SkullBlock;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;

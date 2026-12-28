@@ -16,7 +16,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raids;
@@ -47,8 +47,8 @@ public final class RemovedCalls1201 {
     private RemovedCalls1201() {}
 
     /** {@code EntityEquipmentPredicate.ANY} (up to 1.20.4): a predicate that asks nothing of any slot. */
-    public static net.minecraft.advancements.critereon.EntityEquipmentPredicate anyEquipment() {
-        return net.minecraft.advancements.critereon.EntityEquipmentPredicate.Builder.equipment().build();
+    public static net.minecraft.advancements.criterion.EntityEquipmentPredicate anyEquipment() {
+        return net.minecraft.advancements.criterion.EntityEquipmentPredicate.Builder.equipment().build();
     }
 
     // ---- maps ----------------------------------------------------------------------------------------------------------------------------------
@@ -132,7 +132,7 @@ public final class RemovedCalls1201 {
     }
 
     /** The boolean {@code FishingHookPredicate.inOpenWater}, which was false in {@code ANY}. */
-    public static boolean inOpenWater(net.minecraft.advancements.critereon.FishingHookPredicate predicate) {
+    public static boolean inOpenWater(net.minecraft.advancements.criterion.FishingHookPredicate predicate) {
         return predicate.inOpenWater().orElse(false);
     }
 
@@ -267,7 +267,7 @@ public final class RemovedCalls1201 {
         try {
             return nextTickField().getLong(server) / 1_000_000L;
         } catch (ReflectiveOperationException e) {
-            return net.minecraft.Util.getMillis();
+            return net.minecraft.util.Util.getMillis();
         }
     }
 
@@ -324,7 +324,7 @@ public final class RemovedCalls1201 {
         com.google.common.util.concurrent.ListeningExecutorService e = downloadExecutor;
         if (e == null) {
             synchronized (RemovedCalls1201.class) {
-                if (downloadExecutor == null) downloadExecutor = com.google.common.util.concurrent.MoreExecutors.listeningDecorator(net.minecraft.Util.nonCriticalIoPool());
+                if (downloadExecutor == null) downloadExecutor = com.google.common.util.concurrent.MoreExecutors.listeningDecorator(net.minecraft.util.Util.nonCriticalIoPool());
                 e = downloadExecutor;
             }
         }
@@ -334,7 +334,7 @@ public final class RemovedCalls1201 {
     /** {@code Potions.EMPTY_ID} (Forge 1.20.1: the key of the empty potion, which 1.21 dropped): the same key, {@code minecraft:empty}. */
     public static net.minecraft.resources.ResourceKey<net.minecraft.world.item.alchemy.Potion> emptyPotionId() {
         return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.POTION,
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("empty"));
+                net.minecraft.resources.Identifier.withDefaultNamespace("empty"));
     }
 
     private static final java.util.Set<Object> DATA_FIX_TYPES = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -369,7 +369,7 @@ public final class RemovedCalls1201 {
     }
 
     /** An advancement predicate 1.21.1 takes as optional (absent for null, which 1.20.1 read as "any"). */
-    public static java.util.Optional<net.minecraft.advancements.critereon.ContextAwarePredicate> optionalPredicate(net.minecraft.advancements.critereon.ContextAwarePredicate value) {
+    public static java.util.Optional<net.minecraft.advancements.criterion.ContextAwarePredicate> optionalPredicate(net.minecraft.advancements.criterion.ContextAwarePredicate value) {
         return java.util.Optional.ofNullable(value);
     }
 
@@ -379,9 +379,9 @@ public final class RemovedCalls1201 {
     }
 
     /** {@code LocationPredicate.inStructure(ResourceKey)}: a predicate on the structure registered under the key. */
-    public static net.minecraft.advancements.critereon.LocationPredicate inStructure(net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> key) {
+    public static net.minecraft.advancements.criterion.LocationPredicate inStructure(net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> key) {
         var structure = MigrateContext.provider().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getOrThrow(key);
-        return net.minecraft.advancements.critereon.LocationPredicate.Builder.inStructure(structure).build();
+        return net.minecraft.advancements.criterion.LocationPredicate.Builder.inStructure(structure).build();
     }
 
     // ---- batch 3 --------------------------------------------------------------------------------------------------------------------------------
@@ -507,13 +507,13 @@ public final class RemovedCalls1201 {
     }
 
     /** {@code ItemPredicate.Builder.hasNbt(tag)}: the item's custom data must contain the tag. */
-    public static net.minecraft.advancements.critereon.ItemPredicate.Builder hasNbt(net.minecraft.advancements.critereon.ItemPredicate.Builder builder, CompoundTag tag) {
-        return builder.withSubPredicate(net.minecraft.advancements.critereon.ItemSubPredicates.CUSTOM_DATA, net.minecraft.advancements.critereon.ItemCustomDataPredicate.customData(new net.minecraft.advancements.critereon.NbtPredicate(tag)));
+    public static net.minecraft.advancements.criterion.ItemPredicate.Builder hasNbt(net.minecraft.advancements.criterion.ItemPredicate.Builder builder, CompoundTag tag) {
+        return builder.withSubPredicate(net.minecraft.advancements.critereon.ItemSubPredicates.CUSTOM_DATA, net.minecraft.advancements.critereon.ItemCustomDataPredicate.customData(new net.minecraft.advancements.criterion.NbtPredicate(tag)));
     }
 
     /** {@code EntityPredicate.Builder.flags(predicate)}: 1.21.1 takes a builder, filled with the predicate's flags. */
-    public static net.minecraft.advancements.critereon.EntityPredicate.Builder flags(net.minecraft.advancements.critereon.EntityPredicate.Builder builder, net.minecraft.advancements.critereon.EntityFlagsPredicate flags) {
-        var b = net.minecraft.advancements.critereon.EntityFlagsPredicate.Builder.flags();
+    public static net.minecraft.advancements.criterion.EntityPredicate.Builder flags(net.minecraft.advancements.criterion.EntityPredicate.Builder builder, net.minecraft.advancements.criterion.EntityFlagsPredicate flags) {
+        var b = net.minecraft.advancements.criterion.EntityFlagsPredicate.Builder.flags();
         flags.isOnGround().ifPresent(b::setOnGround);
         flags.isOnFire().ifPresent(b::setOnFire);
         flags.isCrouching().ifPresent(b::setCrouching);
@@ -534,35 +534,35 @@ public final class RemovedCalls1201 {
     }
 
     /** {@code DamageSourcePredicate.serializeToJson()}: written with the predicate's codec. */
-    public static com.google.gson.JsonElement serializeToJson(net.minecraft.advancements.critereon.DamageSourcePredicate p) {
-        return toJson(net.minecraft.advancements.critereon.DamageSourcePredicate.CODEC, p);
+    public static com.google.gson.JsonElement serializeToJson(net.minecraft.advancements.criterion.DamageSourcePredicate p) {
+        return toJson(net.minecraft.advancements.criterion.DamageSourcePredicate.CODEC, p);
     }
 
     /** {@code EntityFlagsPredicate.serializeToJson()}: written with the predicate's codec. */
-    public static com.google.gson.JsonElement serializeToJson(net.minecraft.advancements.critereon.EntityFlagsPredicate p) {
-        return toJson(net.minecraft.advancements.critereon.EntityFlagsPredicate.CODEC, p);
+    public static com.google.gson.JsonElement serializeToJson(net.minecraft.advancements.criterion.EntityFlagsPredicate p) {
+        return toJson(net.minecraft.advancements.criterion.EntityFlagsPredicate.CODEC, p);
     }
 
     /** {@code MobEffectsPredicate.serializeToJson()}: written with the predicate's codec. */
-    public static com.google.gson.JsonElement serializeToJson(net.minecraft.advancements.critereon.MobEffectsPredicate p) {
-        return toJson(net.minecraft.advancements.critereon.MobEffectsPredicate.CODEC, p);
+    public static com.google.gson.JsonElement serializeToJson(net.minecraft.advancements.criterion.MobEffectsPredicate p) {
+        return toJson(net.minecraft.advancements.criterion.MobEffectsPredicate.CODEC, p);
     }
 
     /** {@code NbtPredicate.serializeToJson()}: written with the predicate's codec. */
-    public static com.google.gson.JsonElement serializeToJson(net.minecraft.advancements.critereon.NbtPredicate p) {
-        return toJson(net.minecraft.advancements.critereon.NbtPredicate.CODEC, p);
+    public static com.google.gson.JsonElement serializeToJson(net.minecraft.advancements.criterion.NbtPredicate p) {
+        return toJson(net.minecraft.advancements.criterion.NbtPredicate.CODEC, p);
     }
 
     /** {@code EntityFlagsPredicate.fromJson(json)}: read with the codec; absent (1.20.1's ANY) is the predicate without flags. */
-    public static net.minecraft.advancements.critereon.EntityFlagsPredicate entityFlagsFromJson(com.google.gson.JsonElement json) {
-        if (json == null || json.isJsonNull()) return net.minecraft.advancements.critereon.EntityFlagsPredicate.Builder.flags().build();
-        return net.minecraft.advancements.critereon.EntityFlagsPredicate.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow();
+    public static net.minecraft.advancements.criterion.EntityFlagsPredicate entityFlagsFromJson(com.google.gson.JsonElement json) {
+        if (json == null || json.isJsonNull()) return net.minecraft.advancements.criterion.EntityFlagsPredicate.Builder.flags().build();
+        return net.minecraft.advancements.criterion.EntityFlagsPredicate.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow();
     }
 
     /** {@code MobEffectsPredicate.fromJson(json)}: read with the codec; absent (1.20.1's ANY) is the predicate without effects. */
-    public static net.minecraft.advancements.critereon.MobEffectsPredicate mobEffectsFromJson(com.google.gson.JsonElement json) {
-        if (json == null || json.isJsonNull()) return new net.minecraft.advancements.critereon.MobEffectsPredicate(java.util.Map.of());
-        return net.minecraft.advancements.critereon.MobEffectsPredicate.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow();
+    public static net.minecraft.advancements.criterion.MobEffectsPredicate mobEffectsFromJson(com.google.gson.JsonElement json) {
+        if (json == null || json.isJsonNull()) return new net.minecraft.advancements.criterion.MobEffectsPredicate(java.util.Map.of());
+        return net.minecraft.advancements.criterion.MobEffectsPredicate.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow();
     }
 
     // ---- batch 4: members inherited by mod classes, accessor fields ----------------------------------------------------------------------------
@@ -612,24 +612,24 @@ public final class RemovedCalls1201 {
     }
 
     /** A duration set before the effect (1.20.1 kept two fields; 1.21.1 keeps one list of effect entries). */
-    private static final java.util.Map<net.minecraft.world.entity.animal.MushroomCow, Integer> PENDING_STEW_DURATION =
+    private static final java.util.Map<net.minecraft.world.entity.animal.cow.MushroomCow, Integer> PENDING_STEW_DURATION =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** {@code MushroomCow.effect} (1.20.1 field): the effect of its stew, the first of the 1.21.1 list; null for none. */
-    public static MobEffect mushroomEffect(net.minecraft.world.entity.animal.MushroomCow cow) {
+    public static MobEffect mushroomEffect(net.minecraft.world.entity.animal.cow.MushroomCow cow) {
         var e = cow.stewEffects;
         return e == null || e.effects().isEmpty() ? null : e.effects().get(0).effect().value();
     }
 
     /** {@code MushroomCow.effectDuration} (1.20.1 field). */
-    public static int mushroomEffectDuration(net.minecraft.world.entity.animal.MushroomCow cow) {
+    public static int mushroomEffectDuration(net.minecraft.world.entity.animal.cow.MushroomCow cow) {
         var e = cow.stewEffects;
         if (e == null || e.effects().isEmpty()) return PENDING_STEW_DURATION.getOrDefault(cow, 0);
         return e.effects().get(0).duration();
     }
 
     /** Writes {@code MushroomCow.effect}: the stew has this one effect, with the duration set before (null: no stew effect). */
-    public static void setMushroomEffect(net.minecraft.world.entity.animal.MushroomCow cow, MobEffect effect) {
+    public static void setMushroomEffect(net.minecraft.world.entity.animal.cow.MushroomCow cow, MobEffect effect) {
         if (effect == null) {
             cow.stewEffects = null;
             return;
@@ -641,7 +641,7 @@ public final class RemovedCalls1201 {
     }
 
     /** Writes {@code MushroomCow.effectDuration}: the duration of the stew's effect, kept for the effect set next when there is none yet. */
-    public static void setMushroomEffectDuration(net.minecraft.world.entity.animal.MushroomCow cow, int duration) {
+    public static void setMushroomEffectDuration(net.minecraft.world.entity.animal.cow.MushroomCow cow, int duration) {
         var e = cow.stewEffects;
         if (e == null || e.effects().isEmpty()) {
             PENDING_STEW_DURATION.put(cow, duration);
@@ -697,8 +697,8 @@ public final class RemovedCalls1201 {
         return entity.level();
     }
     /** 1.20.1's {@code AdvancementRewards.getRecipes()}: the recipe ids as an array; 1.21.1 keeps them as a list ({@code recipes()}). */
-    public static net.minecraft.resources.ResourceLocation[] advancementRecipes(net.minecraft.advancements.AdvancementRewards rewards) {
-        return rewards.recipes().toArray(new net.minecraft.resources.ResourceLocation[0]);
+    public static net.minecraft.resources.Identifier[] advancementRecipes(net.minecraft.advancements.AdvancementRewards rewards) {
+        return rewards.recipes().toArray(new net.minecraft.resources.Identifier[0]);
     }
 
     /**

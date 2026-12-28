@@ -28,8 +28,8 @@ public final class RendererSelfTestB173 {
     }
     private static final class Capture {
         private final ArrayList<double[][]> quads=new ArrayList<>();
-        private final ArrayList<net.minecraft.resources.ResourceLocation> textures=new ArrayList<>();
-        void add(ModelGeometryB173.Draw draw,net.minecraft.resources.ResourceLocation texture){
+        private final ArrayList<net.minecraft.resources.Identifier> textures=new ArrayList<>();
+        void add(ModelGeometryB173.Draw draw,net.minecraft.resources.Identifier texture){
             for(var box:draw.cuboids())for(var face:ModelGeometryB173.vertices(box)){
                 var corners=new double[4][5];
                 for(int i=0;i<4;i++){var vertex=face.get(i);var position=draw.transform().transformPosition(new org.joml.Vector3f(vertex.x()*draw.scale(),vertex.y()*draw.scale(),vertex.z()*draw.scale()));corners[i]=new double[]{position.x,position.y,position.z,vertex.u(),vertex.v()};}
@@ -38,16 +38,16 @@ public final class RendererSelfTestB173 {
         }
         int size(){return quads.size();}
         double get(int quad,int corner,int component){return quads.get(quad)[corner][component];}
-        net.minecraft.resources.ResourceLocation texture(int quad){return textures.get(quad);}
+        net.minecraft.resources.Identifier texture(int quad){return textures.get(quad);}
     }
-    private static final java.util.Map<Capture,java.util.List<net.minecraft.resources.ResourceLocation>> TEXTURES=new java.util.IdentityHashMap<>();
+    private static final java.util.Map<Capture,java.util.List<net.minecraft.resources.Identifier>> TEXTURES=new java.util.IdentityHashMap<>();
     private static Capture capture(Object renderer,LivingEntity original)throws ReflectiveOperationException {
         return capture(renderer,original,0);
     }
     private static Capture capture(Object renderer,LivingEntity original,double renderY)throws ReflectiveOperationException {
         var capture=new Capture();
-        var textures=new ArrayList<net.minecraft.resources.ResourceLocation>();TEXTURES.put(capture,textures);
-        try(var scope=RendererContextB173.open(path->net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("b173_fixture",path.replaceFirst("^/","").toLowerCase(java.util.Locale.ROOT)),(draw,texture)->{textures.add(texture);capture.add(draw,texture);})) {
+        var textures=new ArrayList<net.minecraft.resources.Identifier>();TEXTURES.put(capture,textures);
+        try(var scope=RendererContextB173.open(path->net.minecraft.resources.Identifier.fromNamespaceAndPath("b173_fixture",path.replaceFirst("^/","").toLowerCase(java.util.Locale.ROOT)),(draw,texture)->{textures.add(texture);capture.add(draw,texture);})) {
             invoke(renderer,"render",new Class<?>[]{Entity.class,double.class,double.class,double.class,float.class,float.class},original,0D,renderY,0D,0F,.5F);
             return capture;
         }
@@ -125,10 +125,10 @@ public final class RendererSelfTestB173 {
         put(host.legacy(),"random",new java.util.Random(){@Override public int nextInt(int bound){return 0;}});
         try{
             level.setDayTime(1000);level.setBlock(below,net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(),3);
-            require(host.checkSpawnRules(level,net.minecraft.world.entity.MobSpawnType.NATURAL),"native natural spawn executes original grass/light/collision callback");
+            require(host.checkSpawnRules(level,net.minecraft.world.entity.EntitySpawnReason.NATURAL),"native natural spawn executes original grass/light/collision callback");
             require(host.getMaxSpawnClusterSize()==host.legacy().getLimitPerChunk(),"native cluster limit executes original callback");
             level.setBlock(below,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
-            require(!host.checkSpawnRules(level,net.minecraft.world.entity.MobSpawnType.NATURAL),"native natural spawn respects original missing-grass refusal");
+            require(!host.checkSpawnRules(level,net.minecraft.world.entity.EntitySpawnReason.NATURAL),"native natural spawn respects original missing-grass refusal");
         }finally{level.setBlock(below,previous,3);level.setDayTime(time);}
     }
     private static void run(net.minecraft.server.level.ServerLevel level){

@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 
@@ -23,12 +23,12 @@ public final class Banners1192 {
     }
 
     private static BannerPattern make(String name) {
-        ResourceLocation id;
+        Identifier id;
         try {
             ResourceKey<?> key = (ResourceKey<?>) BannerPatterns.class.getField(name).get(null);
             id = key.location();
         } catch (ReflectiveOperationException | ClassCastException e) {
-            id = ResourceLocation.withDefaultNamespace(name.toLowerCase(Locale.ROOT));
+            id = Identifier.withDefaultNamespace(name.toLowerCase(Locale.ROOT));
         }
         return new BannerPattern(id, "block.minecraft.banner." + id.toShortLanguageKey());
     }

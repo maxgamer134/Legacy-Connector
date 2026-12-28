@@ -56,7 +56,7 @@ public class Locale {
             var manager = net.minecraft.client.Minecraft.getInstance().getResourceManager();
             String file = "lang/" + language.toLowerCase(java.util.Locale.ROOT) + ".json";
             for (String namespace : manager.getNamespaces()) {
-                for (var resource : manager.getResourceStack(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(namespace, file))) {
+                for (var resource : manager.getResourceStack(net.minecraft.resources.Identifier.fromNamespaceAndPath(namespace, file))) {
                     try (InputStream in = resource.open()) {
                         net.minecraft.locale.Language.loadFromJson(in, (key, value) -> field_135032_a.put(key, value));
                     } catch (IOException | RuntimeException ignored) {

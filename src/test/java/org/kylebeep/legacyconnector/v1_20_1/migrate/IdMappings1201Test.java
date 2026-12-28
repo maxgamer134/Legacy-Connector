@@ -15,7 +15,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.registries.IdMappingEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.BusBuilder;
 import net.neoforged.bus.api.IEventBus;
@@ -30,8 +30,8 @@ class IdMappings1201Test {
         GameForTests.boot();
     }
 
-    private static ResourceLocation rl(String name) {
-        return ResourceLocation.parse(name);
+    private static Identifier rl(String name) {
+        return Identifier.parse(name);
     }
 
     @Test
@@ -65,7 +65,7 @@ class IdMappings1201Test {
     @Test
     void onlyEntriesWithAnotherIdCount() {
         int stone = BuiltInRegistries.ITEM.getId(Items.STONE), dirt = BuiltInRegistries.ITEM.getId(Items.DIRT);
-        var server = new Int2ObjectLinkedOpenHashMap<ResourceLocation>();
+        var server = new Int2ObjectLinkedOpenHashMap<Identifier>();
         server.put(stone, rl("minecraft:stone"));
         server.put(dirt + 5000, rl("minecraft:dirt"));
         server.put(7000, rl("gone:entry"));

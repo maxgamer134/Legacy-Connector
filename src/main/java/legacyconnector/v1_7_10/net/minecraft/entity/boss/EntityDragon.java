@@ -127,7 +127,7 @@ public class EntityDragon extends EntityLiving implements IBossDisplayData, IEnt
     }
 
     /** The hit box that stands for this one of the game's dragon, or null. Its neck is not among 1.7.10's seven. */
-    public EntityDragonPart mcc$part(net.minecraft.world.entity.boss.EnderDragonPart part) {
+    public EntityDragonPart mcc$part(net.minecraft.world.entity.boss.enderdragon.EnderDragonPart part) {
         if (mcc$neck != null && mcc$neck.mcc$entity == part) return mcc$neck;
         if (dragonPartArray != null) for (EntityDragonPart known : dragonPartArray) if (known.mcc$entity == part) return known;
         return null;
@@ -216,7 +216,7 @@ public class EntityDragon extends EntityLiving implements IBossDisplayData, IEnt
     @Override
     public boolean attackEntityFromPart(EntityDragonPart part, DamageSource source, float damage) {
         var games = mcc$games();
-        if (games != null) return part != null && part.mcc$entity instanceof net.minecraft.world.entity.boss.EnderDragonPart hit && source != null && games.hurt(hit, source.mcc$modern(games.level()), damage);
+        if (games != null) return part != null && part.mcc$entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragonPart hit && source != null && games.hurt(hit, source.mcc$modern(games.level()), damage);
         if (part != dragonPartHead) damage = damage / 4.0F + 1.0F;
         float yaw = mcc$get$rotationYaw(this) * (float) Math.PI / 180.0F;
         targetX = mcc$get$posX(this) + MathHelper.sin(yaw) * 5.0F + (rand.nextFloat() - 0.5F) * 2.0F;

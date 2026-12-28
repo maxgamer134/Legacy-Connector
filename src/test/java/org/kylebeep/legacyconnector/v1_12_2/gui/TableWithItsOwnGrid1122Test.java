@@ -20,7 +20,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -134,7 +134,7 @@ class TableWithItsOwnGrid1122Test {
     private void world() throws ReflectiveOperationException {
         var level = BlocksLevel.of(Map.of()).withServer().withWorldData();
         level.recipes = new RecipeManager(level.registryAccess());
-        level.recipes.replaceRecipes(List.of(new RecipeHolder<>(net.minecraft.resources.ResourceLocation.parse("a:splinters"), new ShapedRecipe("",
+        level.recipes.replaceRecipes(List.of(new RecipeHolder<>(net.minecraft.resources.Identifier.parse("a:splinters"), new ShapedRecipe("",
                 CraftingBookCategory.MISC, ShapedRecipePattern.of(Map.of('#', Ingredient.of(Items.GOLD_INGOT)), "#"),
                 new net.minecraft.world.item.ItemStack(Items.GOLD_NUGGET, 9)))));
         player = AServerPlayer.source(level);
@@ -142,13 +142,13 @@ class TableWithItsOwnGrid1122Test {
 
     @Test
     void oneIngotIsNineNuggets() throws ReflectiveOperationException {
-        for (var how : new ClickType[] {ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP}) {
+        for (var how : new ContainerInput[] {ContainerInput.PICKUP, ContainerInput.QUICK_MOVE, ContainerInput.SWAP}) {
             world();
             Table table = new Table();
             var menu = open(table);
             menu.getSlot(3).set(new net.minecraft.world.item.ItemStack(Items.GOLD_INGOT));
             assertEquals(9, menu.getSlot(0).getItem().getCount(), how.name());
-            menu.clicked(0, how == ClickType.SWAP ? 4 : 0, how, player);
+            menu.clicked(0, how == ContainerInput.SWAP ? 4 : 0, how, player);
             assertEquals(9, splinters(menu), how.name());
             assertEquals(true, table.items.get(2).isEmpty(), how.name());
             assertEquals(true, menu.getSlot(0).getItem().isEmpty(), how.name());
@@ -166,11 +166,11 @@ class TableWithItsOwnGrid1122Test {
         var menu = open(table);
         menu.getSlot(3).set(new net.minecraft.world.item.ItemStack(Items.GOLD_INGOT, 3));
         player.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(Items.GOLD_NUGGET, 5));
-        menu.clicked(0, 0, ClickType.PICKUP, player);
-        menu.clicked(0, 0, ClickType.PICKUP_ALL, player); // the next result lies there: both games gather only at an empty slot
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        menu.clicked(0, 0, ContainerInput.PICKUP_ALL, player); // the next result lies there: both games gather only at an empty slot
         assertEquals(9, menu.getCarried().getCount());
         assertEquals(2, table.items.get(2).getCount());
-        menu.clicked(10, 0, ClickType.PICKUP_ALL, player);
+        menu.clicked(10, 0, ContainerInput.PICKUP_ALL, player);
         assertEquals(14, menu.getCarried().getCount());
         assertEquals(2, table.items.get(2).getCount());
     }

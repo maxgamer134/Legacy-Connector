@@ -5,7 +5,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.crafting.Ingredient;
 
 /**
- * Stands in for {@code net.minecraft.world.item.ArmorMaterial} of 1.20.1, an interface a mod implemented (usually with an enum). In 1.21.1 it is a final record
+ * Stands in for {@code net.minecraft.world.item.equipment.ArmorMaterial} of 1.20.1, an interface a mod implemented (usually with an enum). In 1.21.1 it is a final record
  * held in a registry; {@link ArmorCompat} builds that record from an implementation of this interface.
  */
 public interface LegacyArmorMaterial {

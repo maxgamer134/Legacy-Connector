@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.api;
 
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.api.internal.TabViews;
 
 /**
@@ -17,7 +17,7 @@ public final class LegacyTabs {
      * tabs not registered yet (they are registered when legacy loading ends) and for objects that are no tab. For a Forge 1.20.1 mod the tab
      * is the modern {@code CreativeModeTab} itself, and its registry id is returned.
      */
-    public static Optional<ResourceLocation> modernTab(Object legacyTab) {
+    public static Optional<Identifier> modernTab(Object legacyTab) {
         return TabViews.modernTab(legacyTab);
     }
 
@@ -25,7 +25,7 @@ public final class LegacyTabs {
      * The ids of the modern tabs a legacy mod's content is shown in: 1.4.7 to 1.7.10 the tabs its own tab objects became; Beta 1.7.3 the
      * one tab made for the mod (Beta had no tabs); 1.12.2 and 1.20.1: empty (use {@link #modernTab(Object)} with the tab object).
      */
-    public static List<ResourceLocation> modernTabs(LegacyMod mod) {
+    public static List<Identifier> modernTabs(LegacyMod mod) {
         return TabViews.modernTabs(mod);
     }
 }

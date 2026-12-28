@@ -114,7 +114,7 @@ public final class LegacyFontPages {
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc == null || mc.getVanillaPackResources() == null) return null;
             var supplier = mc.getVanillaPackResources().getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
-                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("font/unifont.zip"));
+                    net.minecraft.resources.Identifier.withDefaultNamespace("font/unifont.zip"));
             if (supplier == null) return null;
             try (ZipInputStream zip = new ZipInputStream(supplier.get())) {
                 for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {

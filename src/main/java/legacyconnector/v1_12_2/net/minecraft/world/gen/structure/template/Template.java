@@ -280,7 +280,7 @@ public class Template {
             var be = world.mcc$access().getBlockEntity(new net.minecraft.core.BlockPos(at.getX(), at.getY(), at.getZ()));
             if (be instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c) {
                 String id = data.getString("LootTable");
-                if (net.minecraft.resources.ResourceLocation.tryParse(id) != null) c.setLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                if (net.minecraft.resources.Identifier.tryParse(id) != null) c.setLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
                         legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableList.mcc$game(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id))), data.getLong("LootTableSeed"));
             }
         }
@@ -584,7 +584,7 @@ public class Template {
             var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
             for (int i = 0; i < list.size(); i++) {
                 var entry = list.getCompound(i);
-                boolean name = net.minecraft.resources.ResourceLocation.tryParse(entry.getString("Name")) != null;
+                boolean name = net.minecraft.resources.Identifier.tryParse(entry.getString("Name")) != null;
                 out.add(name ? leaves(net.minecraft.nbt.NbtUtils.readBlockState(blocks, entry), entry) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             }
             return out;

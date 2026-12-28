@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -144,8 +144,8 @@ public final class StructureSpacing1165 {
     /** The dimension's grids, by the 1.21 structure set each stands for (empty when its settings keep 1.16's own). */
     static Map<String, JsonObject> grids(ResourceManager resources, ResourceKey<Level> dimension) {
         if (resources == null) return Map.of();
-        ResourceLocation dim = dimension.location();
-        Optional<Resource> file = resources.getResource(ResourceLocation.fromNamespaceAndPath(dim.getNamespace(), FOLDER + "/" + dim.getPath() + ".json"));
+        Identifier dim = dimension.location();
+        Optional<Resource> file = resources.getResource(Identifier.fromNamespaceAndPath(dim.getNamespace(), FOLDER + "/" + dim.getPath() + ".json"));
         if (file.isEmpty()) return Map.of();
         try (Reader r = file.get().openAsReader()) {
             return bySet(JsonParser.parseReader(r).getAsJsonObject());

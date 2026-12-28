@@ -1,7 +1,7 @@
 package legacyconnector.v1_20_1.net.minecraftforge.registries;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Forge 1.20.1's registry manager: {@code ACTIVE} answers registries by name. */
 public final class RegistryManager {
@@ -15,18 +15,18 @@ public final class RegistryManager {
      * is in it from then on).
      */
     @SuppressWarnings("unused")
-    private final com.google.common.collect.BiMap<ResourceLocation, ForgeRegistry<?>> registries = new Live();
+    private final com.google.common.collect.BiMap<Identifier, ForgeRegistry<?>> registries = new Live();
 
     /** The registries by name as they are when read: a read-only view (mods only read Forge's map). */
-    private final class Live extends com.google.common.collect.ForwardingMap<ResourceLocation, ForgeRegistry<?>>
-            implements com.google.common.collect.BiMap<ResourceLocation, ForgeRegistry<?>> {
+    private final class Live extends com.google.common.collect.ForwardingMap<Identifier, ForgeRegistry<?>>
+            implements com.google.common.collect.BiMap<Identifier, ForgeRegistry<?>> {
         @Override
-        protected com.google.common.collect.BiMap<ResourceLocation, ForgeRegistry<?>> delegate() {
+        protected com.google.common.collect.BiMap<Identifier, ForgeRegistry<?>> delegate() {
             return all();
         }
 
         @Override
-        public ForgeRegistry<?> forcePut(ResourceLocation key, ForgeRegistry<?> value) {
+        public ForgeRegistry<?> forcePut(Identifier key, ForgeRegistry<?> value) {
             throw new UnsupportedOperationException("the registries by name are read-only");
         }
 
@@ -36,17 +36,17 @@ public final class RegistryManager {
         }
 
         @Override
-        public com.google.common.collect.BiMap<ForgeRegistry<?>, ResourceLocation> inverse() {
+        public com.google.common.collect.BiMap<ForgeRegistry<?>, Identifier> inverse() {
             return delegate().inverse();
         }
     }
 
-    private com.google.common.collect.BiMap<ResourceLocation, ForgeRegistry<?>> all() {
-        com.google.common.collect.BiMap<ResourceLocation, ForgeRegistry<?>> out = com.google.common.collect.HashBiMap.create();
-        java.util.List<ResourceLocation> keys = new java.util.ArrayList<>(net.minecraft.core.registries.BuiltInRegistries.REGISTRY.keySet());
-        keys.add(ResourceLocation.parse(ENCHANTMENT));
-        keys.add(ResourceLocation.parse(BIOME));
-        for (ResourceLocation key : keys) {
+    private com.google.common.collect.BiMap<Identifier, ForgeRegistry<?>> all() {
+        com.google.common.collect.BiMap<Identifier, ForgeRegistry<?>> out = com.google.common.collect.HashBiMap.create();
+        java.util.List<Identifier> keys = new java.util.ArrayList<>(net.minecraft.core.registries.BuiltInRegistries.REGISTRY.keySet());
+        keys.add(Identifier.parse(ENCHANTMENT));
+        keys.add(Identifier.parse(BIOME));
+        for (Identifier key : keys) {
             ForgeRegistry<?> registry = getRegistry(key);
             if (registry != null && !out.containsValue(registry)) out.putIfAbsent(key, registry);
         }
@@ -63,7 +63,7 @@ public final class RegistryManager {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public <V> ForgeRegistry<V> getRegistry(ResourceLocation key) {
+    public <V> ForgeRegistry<V> getRegistry(Identifier key) {
         var reg = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key);
         if (reg == null && key != null && ENCHANTMENT.equals(key.toString())) {
             // a registry Forge kept static and 1.21.1 made data-driven (enchantments): the legacy registry that ForgeRegistries.ENCHANTMENTS reads, whose
@@ -87,7 +87,7 @@ public final class RegistryManager {
         return getRegistry(key.location());
     }
 
-    public <V> ResourceLocation getName(IForgeRegistry<V> registry) {
+    public <V> Identifier getName(IForgeRegistry<V> registry) {
         return registry.getRegistryName();
     }
 }

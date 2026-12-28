@@ -11,7 +11,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemBlock;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.OreHost;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
@@ -78,7 +78,7 @@ public final class TwinOreItems1710 {
     private static void register(Block block) {
         if (!(block.mcc$modern instanceof LegacyBlockAdapter base) || base.deepVariant() == null) return;
         if (!(Item.getItemFromBlock(block) instanceof ItemBlock item)) return;
-        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(base.block());
+        Identifier blockId = BuiltInRegistries.BLOCK.getKey(base.block());
         if (BlockBridge.nonStoneHost(block)) return; // a generator puts this ore into netherrack, end stone, sand...: no deepslate form
         boolean named = BlockBridge.isOre(block, blockId.getPath());
         List<Integer> metas = new ArrayList<>(item.mcc$variants.keySet());
@@ -86,8 +86,8 @@ public final class TwinOreItems1710 {
         for (int meta : metas) {
             var modern = item.mcc$variants.get(meta);
             if (modern == null) continue;
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
-            ResourceLocation twinId = id.withSuffix("_deepslate");
+            Identifier id = BuiltInRegistries.ITEM.getKey(modern);
+            Identifier twinId = id.withSuffix("_deepslate");
             if (id.getNamespace().equals("minecraft") || BuiltInRegistries.ITEM.containsKey(twinId)) continue;
             ItemStack stack = new ItemStack(item, 1, meta);
             Map<String, Boolean> names = new LinkedHashMap<>();

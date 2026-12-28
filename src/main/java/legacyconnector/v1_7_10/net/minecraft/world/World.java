@@ -1425,7 +1425,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             if ("minecraft".equals(key.getNamespace()) && key.getPath().endsWith("_ore") && !key.getPath().startsWith("deepslate_")
                     && (mcc$isDeepslateOrDeepOre(level.getBlockState(p)) || belowZero && mcc$deepslateBelow(level, p))) {
                 var twin = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(
-                        net.minecraft.resources.ResourceLocation.withDefaultNamespace("deepslate_" + key.getPath()));
+                        net.minecraft.resources.Identifier.withDefaultNamespace("deepslate_" + key.getPath()));
                 if (twin.isPresent()) return twin.get().defaultBlockState();
             }
             return state;
@@ -4258,7 +4258,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> holders = new ArrayList<>();
             for (String id : ids) {
                 registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
-                        net.minecraft.resources.ResourceLocation.withDefaultNamespace(id))).ifPresent(holders::add);
+                        net.minecraft.resources.Identifier.withDefaultNamespace(id))).ifPresent(holders::add);
             }
             if (holders.isEmpty()) return null;
             var found = org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.locateNatively(() -> level.getChunkSource().getGenerator()

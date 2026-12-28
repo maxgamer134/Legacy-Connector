@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -17,13 +17,13 @@ import net.minecraft.world.entity.EntityType;
  * mods register in code becomes a data map file of the generated data pack, merged with the entries of vanilla and other mods.
  */
 public final class DungeonMobs1201 {
-    private static final Map<ResourceLocation, Integer> WEIGHTS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Integer> WEIGHTS = new ConcurrentHashMap<>();
 
     private DungeonMobs1201() {}
 
     /** Forge added the rate to what the type already had; returns the new weight. */
     public static float add(EntityType<?> type, int rate) {
-        ResourceLocation id = type == null ? null : BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        Identifier id = type == null ? null : BuiltInRegistries.ENTITY_TYPE.getKey(type);
         if (id == null || rate <= 0) return 0;
         return WEIGHTS.merge(id, rate, Integer::sum);
     }
@@ -75,7 +75,7 @@ public final class DungeonMobs1201 {
         out.put("data/neoforge/data_maps/entity_type/monster_room_mobs.json", () -> json);
     }
 
-    static JsonObject dataMap(Map<ResourceLocation, Integer> weights) {
+    static JsonObject dataMap(Map<Identifier, Integer> weights) {
         JsonObject values = new JsonObject();
         weights.forEach((id, weight) -> {
             JsonObject entry = new JsonObject();

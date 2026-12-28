@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Set;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;
@@ -24,9 +24,9 @@ public final class ContainerBackgrounds {
     /** Posted for a screen NeoForge posts no background event for. */
     public static final class Drawn extends Event {
         private final Screen screen;
-        private final GuiGraphics graphics;
+        private final GuiGraphicsExtractor graphics;
 
-        public Drawn(Screen screen, GuiGraphics graphics) {
+        public Drawn(Screen screen, GuiGraphicsExtractor graphics) {
             this.screen = screen;
             this.graphics = graphics;
         }
@@ -35,7 +35,7 @@ public final class ContainerBackgrounds {
             return screen;
         }
 
-        public GuiGraphics getGuiGraphics() {
+        public GuiGraphicsExtractor getGuiGraphics() {
             return graphics;
         }
     }
@@ -61,7 +61,7 @@ public final class ContainerBackgrounds {
     }
 
     /** Called by the mixins and the hosted legacy screens, after the dark background and before the screen's own picture. */
-    public static void drawn(Screen screen, GuiGraphics graphics) {
+    public static void drawn(Screen screen, GuiGraphicsExtractor graphics) {
         var on = bus;
         if (on != null && screen != null && graphics != null && TOLD.add(screen)) on.post(new Drawn(screen, graphics));
     }

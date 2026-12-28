@@ -217,7 +217,7 @@ public class StructureMineshaftPieces {
             this.setBlockState(world, Blocks.RAIL.getDefaultState().withProperty(BlockRail.SHAPE,
                     rand.nextBoolean() ? BlockRailBase.EnumRailDirection.NORTH_SOUTH : BlockRailBase.EnumRailDirection.EAST_WEST), x, y, z, box);
             if (world.mcc$access() instanceof net.minecraft.world.level.ServerLevelAccessor server) {
-                var cart = new net.minecraft.world.entity.vehicle.MinecartChest(server.getLevel(), pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
+                var cart = new net.minecraft.world.entity.vehicle.minecart.MinecartChest(server.getLevel(), pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
                 cart.setLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
                         legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableList.mcc$game(loot)), rand.nextLong());
                 server.addFreshEntity(cart);

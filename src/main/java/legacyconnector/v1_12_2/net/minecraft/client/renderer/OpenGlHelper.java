@@ -53,7 +53,7 @@ public class OpenGlHelper extends legacyconnector.v1_7_10.net.minecraft.client.r
     }
 
     public static void openFile(java.io.File file) {
-        net.minecraft.Util.getPlatform().openFile(file);
+        net.minecraft.util.Util.getPlatform().openFile(file);
     }
 
     // ------------------------------------------------------------------ uniforms (virtual locations, see GlCompat / LegacyPrograms)

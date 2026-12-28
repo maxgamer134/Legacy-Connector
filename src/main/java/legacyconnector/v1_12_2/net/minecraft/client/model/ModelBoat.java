@@ -84,7 +84,7 @@ public class ModelBoat extends ModelBase implements IMultipassModel {
 
     /** EntityBoat.getRowingTime: the modern boat's paddle phase for a vanilla boat, the legacy paddle positions for a mod's own. */
     private static float mcc$rowingTime(EntityBoat boat, int side, float partialTicks) {
-        if (boat.mcc$entity instanceof net.minecraft.world.entity.vehicle.Boat modern) return modern.getRowingTime(side, partialTicks);
+        if (boat.mcc$entity instanceof net.minecraft.world.entity.vehicle.boat.Boat modern) return modern.getRowingTime(side, partialTicks);
         if (!boat.getPaddleState(side)) return 0.0F;
         float pos = boat.paddlePositions[side];
         return (float) MathHelper.clampedLerp(pos - 0.39269909262657166D, pos, partialTicks);

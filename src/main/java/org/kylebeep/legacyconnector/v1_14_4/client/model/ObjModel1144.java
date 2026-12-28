@@ -10,26 +10,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 25's and 28's {@code OBJModel}: the model {@code OBJLoader.loadModel} answers, which mods cast to this class, retexture and give custom data
  * ({@code flip-v}, {@code ambient}). From Forge 31 on the class is a geometry inside a model ({@code OBJModel1165}). NeoForge's loader reads the file.
  */
 public final class ObjModel1144 extends BlockModel implements Models1144.Retexture, Models1144.Process {
-    private final ResourceLocation file;
+    private final Identifier file;
     private final boolean flip;
     private final Map<String, Either<Material, String>> textures;
     private final Boolean smooth;
 
-    public ObjModel1144(ResourceLocation file) {
+    public ObjModel1144(Identifier file) {
         this(file, false, Map.of(), null);
     }
 
-    private ObjModel1144(ResourceLocation file, boolean flip, Map<String, Either<Material, String>> textures, Boolean smooth) {
+    private ObjModel1144(Identifier file, boolean flip, Map<String, Either<Material, String>> textures, Boolean smooth) {
         super(null, new ArrayList<>(), new HashMap<>(textures), smooth, null, ItemTransforms.NO_TRANSFORMS, List.of());
         this.file = file;
         this.flip = flip;
@@ -41,7 +41,7 @@ public final class ObjModel1144 extends BlockModel implements Models1144.Retextu
     }
 
     /** The model file NeoForge's loader takes. */
-    static JsonObject json(ResourceLocation file, boolean flip) {
+    static JsonObject json(Identifier file, boolean flip) {
         JsonObject model = new JsonObject();
         model.addProperty("loader", "neoforge:obj");
         String path = file.getPath();
@@ -65,7 +65,7 @@ public final class ObjModel1144 extends BlockModel implements Models1144.Retextu
         named.forEach((key, value) -> {
             String name = key.startsWith("#") ? key.substring(1) : key;
             if (value.startsWith("#")) out.put(name, Either.right(value.substring(1)));
-            else if (!value.isEmpty()) out.put(name, Either.left(Models1144.blockMaterial(ResourceLocation.parse(value))));
+            else if (!value.isEmpty()) out.put(name, Either.left(Models1144.blockMaterial(Identifier.parse(value))));
         });
         return out;
     }
@@ -83,12 +83,12 @@ public final class ObjModel1144 extends BlockModel implements Models1144.Retextu
     }
 
     @Override
-    public Collection<ResourceLocation> getDependencies() {
+    public Collection<Identifier> getDependencies() {
         return parent.getDependencies();
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) {
+    public void resolveParents(Function<Identifier, UnbakedModel> resolver) {
         parent.resolveParents(resolver);
     }
 }

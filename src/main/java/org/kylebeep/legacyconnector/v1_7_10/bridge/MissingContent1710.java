@@ -75,7 +75,7 @@ public final class MissingContent1710 implements MissingContent.Lane {
     }
 
     @Override
-    public net.minecraft.resources.ResourceLocation idOf(MissingContent.Kind kind, Object target, int meta) {
+    public net.minecraft.resources.Identifier idOf(MissingContent.Kind kind, Object target, int meta) {
         if (kind == MissingContent.Kind.BLOCK) return BuiltInRegistries.BLOCK.getKey(BlockBridge.modernBlock((Block) target));
         ItemStack stack = ItemBridge.toModern((Item) target, 1, meta);
         return stack.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(stack.getItem());

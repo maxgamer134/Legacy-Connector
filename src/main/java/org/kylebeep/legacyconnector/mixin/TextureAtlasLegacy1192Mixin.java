@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.v1_16_5.client.SpriteInfo1165;
@@ -76,13 +76,13 @@ public abstract class TextureAtlasLegacy1192Mixin implements LegacyAtlasPoints11
 
     /** The 1.16 infos the 1.16 per-texture step queued during this load, by their names, for the 1.16 stitched-sprite step. */
     @Unique
-    private final Map<ResourceLocation, SpriteInfo1165> lc$infos1165 = new ConcurrentHashMap<>();
+    private final Map<Identifier, SpriteInfo1165> lc$infos1165 = new ConcurrentHashMap<>();
     /** 1.18.2's and 1.19.2's, for their stitched-sprite step. */
     @Unique
-    private final Map<ResourceLocation, LegacySpriteInfo1192> lc$infos1192 = new ConcurrentHashMap<>();
+    private final Map<Identifier, LegacySpriteInfo1192> lc$infos1192 = new ConcurrentHashMap<>();
     /** The infos queued for a texture when they are not just the texture's own (the atlas stitches them in its place, {@link #legacyconnector$entries}). */
     @Unique
-    private final Map<ResourceLocation, List<Stitcher.Entry>> lc$queued = new ConcurrentHashMap<>();
+    private final Map<Identifier, List<Stitcher.Entry>> lc$queued = new ConcurrentHashMap<>();
     /** The resource manager this load reads from, for the stitched-sprite steps. */
     @Unique
     private ResourceManager lc$resources;
@@ -100,7 +100,7 @@ public abstract class TextureAtlasLegacy1192Mixin implements LegacyAtlasPoints11
 
     @Override
     @Nullable
-    public LegacySpriteInfo1192 legacyconnector$spriteInfo(ResourceLocation name, Resource resource, @Nullable ResourceManager resourceManager) {
+    public LegacySpriteInfo1192 legacyconnector$spriteInfo(Identifier name, Resource resource, @Nullable ResourceManager resourceManager) {
         Collection<LegacySpriteInfo1192> infos;
         ConcurrentLinkedQueue<SpriteInfo1165> queue1165 = new ConcurrentLinkedQueue<>();
         LC$RESOURCE.set(resource);
@@ -217,13 +217,13 @@ public abstract class TextureAtlasLegacy1192Mixin implements LegacyAtlasPoints11
     private void lc$loadSprites(List<TextureAtlasSprite> sprites, ResourceManager resourceManager, int mipLevel) {
         ConcurrentLinkedQueue<TextureAtlasSprite> queue = new ConcurrentLinkedQueue<>();
         List<CompletableFuture<?>> futures = new java.util.ArrayList<>();
-        Map<ResourceLocation, Integer> places = new java.util.HashMap<>();
-        java.util.Set<ResourceLocation> dropped = new java.util.HashSet<>();
+        Map<Identifier, Integer> places = new java.util.HashMap<>();
+        java.util.Set<Identifier> dropped = new java.util.HashSet<>();
         TextureAtlasSprite missing = null;
         for (int i = 0; i < sprites.size(); i++) {
             TextureAtlasSprite sprite = sprites.get(i);
             if (sprite == null) continue;
-            ResourceLocation name = sprite.contents().name();
+            Identifier name = sprite.contents().name();
             boolean isMissing = name.equals(MissingTextureAtlasSprite.getLocation());
             if (isMissing) missing = sprite;
             places.put(name, i);
@@ -249,12 +249,12 @@ public abstract class TextureAtlasLegacy1192Mixin implements LegacyAtlasPoints11
             sprites.set(place, own);
             dropped.remove(own.contents().name());
         }
-        if (missing != null) for (ResourceLocation name : dropped) sprites.set(places.get(name), missing);
+        if (missing != null) for (Identifier name : dropped) sprites.set(places.get(name), missing);
     }
 
     /** 1.16.5 {@code getBasicSpriteInfos}' per-texture step: see the class comment (locals: file, resource, as 1.16's at the PNG header). */
-    private void lambda$getBasicSpriteInfos$2(ResourceLocation name, ResourceManager resourceManager, ConcurrentLinkedQueue<SpriteInfo1165> queue) {
-        ResourceLocation file = name.withPath(path -> "textures/" + path + ".png");
+    private void lambda$getBasicSpriteInfos$2(Identifier name, ResourceManager resourceManager, ConcurrentLinkedQueue<SpriteInfo1165> queue) {
+        Identifier file = name.withPath(path -> "textures/" + path + ".png");
         Resource resource = lc$resource(resourceManager, file).orElse(null);
         if (resource == null) {
             LC$LOGGER.error("Using missing texture, unable to load {}", file);
@@ -286,20 +286,20 @@ public abstract class TextureAtlasLegacy1192Mixin implements LegacyAtlasPoints11
     }
 
     /** 1.19.2 {@code getBasicSpriteInfos}: each texture's info through the per-texture step (see the class comment). */
-    private Collection<LegacySpriteInfo1192> getBasicSpriteInfos(ResourceManager resourceManager, Set<ResourceLocation> names) {
+    private Collection<LegacySpriteInfo1192> getBasicSpriteInfos(ResourceManager resourceManager, Set<Identifier> names) {
         Queue<LegacySpriteInfo1192> queue = new ConcurrentLinkedQueue<>();
-        for (ResourceLocation name : names) lambda$getBasicSpriteInfos$2(name, resourceManager, queue);
+        for (Identifier name : names) lambda$getBasicSpriteInfos$2(name, resourceManager, queue);
         return queue;
     }
 
     /** 1.19.2 {@code getResourceLocation}: the texture's file. */
-    private ResourceLocation getResourceLocation(ResourceLocation name) {
+    private Identifier getResourceLocation(Identifier name) {
         return name.withPath(path -> "textures/" + path + ".png");
     }
 
     /** 1.19.2 {@code getBasicSpriteInfos}' per-texture step: see the class comment. */
-    private void lambda$getBasicSpriteInfos$2(ResourceLocation name, ResourceManager resourceManager, Queue<LegacySpriteInfo1192> queue) {
-        ResourceLocation file = getResourceLocation(name);
+    private void lambda$getBasicSpriteInfos$2(Identifier name, ResourceManager resourceManager, Queue<LegacySpriteInfo1192> queue) {
+        Identifier file = getResourceLocation(name);
         lc$header = null;
         {
             // 1.18.2's place: the header read with the resource in hand (locals: file, resource)
@@ -344,7 +344,7 @@ public abstract class TextureAtlasLegacy1192Mixin implements LegacyAtlasPoints11
     }
 
     @Unique
-    private static Optional<Resource> lc$resource(@Nullable ResourceManager resourceManager, ResourceLocation file) {
+    private static Optional<Resource> lc$resource(@Nullable ResourceManager resourceManager, Identifier file) {
         Resource found = LC$RESOURCE.get();
         if (found != null) return Optional.of(found);
         return resourceManager == null ? Optional.empty() : resourceManager.getResource(file);
@@ -352,7 +352,7 @@ public abstract class TextureAtlasLegacy1192Mixin implements LegacyAtlasPoints11
 
     @Unique
     @Nullable
-    private static AnimationMetadataSection lc$animation(ResourceLocation file, Resource resource) {
+    private static AnimationMetadataSection lc$animation(Identifier file, Resource resource) {
         try {
             return resource.metadata().getSection(AnimationMetadataSection.SERIALIZER).orElse(AnimationMetadataSection.EMPTY);
         } catch (Exception exception) {

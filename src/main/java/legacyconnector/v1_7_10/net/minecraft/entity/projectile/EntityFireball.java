@@ -41,8 +41,8 @@ public abstract class EntityFireball extends Entity {
     public double accelerationZ;
     private final OldFireball mcc$push = new OldFireball();
 
-    private net.minecraft.world.entity.projectile.AbstractHurtingProjectile mcc$games() {
-        return mcc$standsForGames() && mcc$entity instanceof net.minecraft.world.entity.projectile.AbstractHurtingProjectile p ? p : null;
+    private net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile mcc$games() {
+        return mcc$standsForGames() && mcc$entity instanceof net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile p ? p : null;
     }
 
     public static EntityLivingBase mcc$get$shootingEntity(EntityFireball f) {

@@ -13,9 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
-import net.minecraft.advancements.critereon.EnchantmentPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.NbtPredicate;
+import net.minecraft.advancements.criterion.EnchantmentPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.NbtPredicate;
 import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -27,7 +27,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
@@ -65,7 +65,7 @@ public final class Round17Compat {
                     ? MinMaxBounds.Ints.CODEC.parse(JsonOps.INSTANCE, o.get("levels")).result().orElse(MinMaxBounds.Ints.ANY)
                     : MinMaxBounds.Ints.ANY;
             if (o.has("enchantment")) {
-                LegacyEnchantment enchantment = LegacyEnchantment.ofId(ResourceLocation.parse(GsonHelper.getAsString(o, "enchantment")));
+                LegacyEnchantment enchantment = LegacyEnchantment.ofId(Identifier.parse(GsonHelper.getAsString(o, "enchantment")));
                 if (enchantment != null) out.add(RoundCompat.newEnchantmentPredicate(enchantment, levels));
             } else {
                 out.add(new EnchantmentPredicate(java.util.Optional.empty(), levels));
@@ -174,7 +174,7 @@ public final class Round17Compat {
     public static void appendEnchantmentNames(List<Component> lines, ListTag tags) {
         for (int i = 0; i < tags.size(); i++) {
             CompoundTag t = tags.getCompound(i);
-            ResourceLocation id = ResourceLocation.tryParse(t.getString("id"));
+            Identifier id = Identifier.tryParse(t.getString("id"));
             if (id == null) continue;
             LegacyEnchantment enchantment = LegacyEnchantment.ofId(id);
             if (enchantment == null) continue;

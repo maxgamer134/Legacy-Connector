@@ -23,10 +23,10 @@ class BiomeIdentityB173Test {
                 DimensionRegistrationsB173.fingerprint(new CustomBiome("Lowlands")));
     }
     @Test void sharedOriginalBiomeResolvesEveryScopedDimensionKeyAndRecreatedIdentity(){
-        var shared=new CustomBiome("Highlands");var discovered=new java.util.LinkedHashMap<net.minecraft.resources.ResourceLocation,Biome>();
-        discovered.put(net.minecraft.resources.ResourceLocation.parse("fixture:dimension_2/highlands"),shared);
-        discovered.put(net.minecraft.resources.ResourceLocation.parse("fixture:dimension_3/highlands"),shared);
-        discovered.put(net.minecraft.resources.ResourceLocation.parse("fixture:dimension_3/lowlands"),new CustomBiome("Lowlands"));
+        var shared=new CustomBiome("Highlands");var discovered=new java.util.LinkedHashMap<net.minecraft.resources.Identifier,Biome>();
+        discovered.put(net.minecraft.resources.Identifier.parse("fixture:dimension_2/highlands"),shared);
+        discovered.put(net.minecraft.resources.Identifier.parse("fixture:dimension_3/highlands"),shared);
+        discovered.put(net.minecraft.resources.Identifier.parse("fixture:dimension_3/lowlands"),new CustomBiome("Lowlands"));
         var expected=java.util.List.of("fixture:dimension_2/highlands","fixture:dimension_3/highlands");
         assertEquals(expected,DimensionRegistrationsB173.biomeIds(shared,discovered));
         assertEquals(expected,DimensionRegistrationsB173.biomeIds(new CustomBiome("Highlands"),discovered));

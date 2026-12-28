@@ -8,7 +8,7 @@ import java.util.OptionalInt;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -26,16 +26,16 @@ class RegisterOrOverride1192Test {
 
     @Test
     void anEntryAlreadyHeldStaysAndANewOneIsRegistered() {
-        ResourceKey<net.minecraft.core.Registry<String>> type = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lctest", "names"));
+        ResourceKey<net.minecraft.core.Registry<String>> type = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("lctest", "names"));
         MappedRegistry<String> registry = new MappedRegistry<>(type, Lifecycle.stable());
-        ResourceKey<String> held = ResourceKey.create(type, ResourceLocation.fromNamespaceAndPath("lctest", "held"));
+        ResourceKey<String> held = ResourceKey.create(type, Identifier.fromNamespaceAndPath("lctest", "held"));
         registry.register(held, "from data", RegistrationInfo.BUILT_IN);
 
         var holder = Pools1192.registerOrOverride(registry, OptionalInt.empty(), held, "from code", Lifecycle.stable());
         assertEquals("from data", holder.value());
         assertEquals(1, registry.size());
 
-        ResourceKey<String> fresh = ResourceKey.create(type, ResourceLocation.fromNamespaceAndPath("lctest", "fresh"));
+        ResourceKey<String> fresh = ResourceKey.create(type, Identifier.fromNamespaceAndPath("lctest", "fresh"));
         Pools1192.registerOrOverride(registry, OptionalInt.empty(), fresh, "new", Lifecycle.stable());
         assertTrue(registry.containsKey(fresh));
         assertEquals("new", registry.get(fresh));

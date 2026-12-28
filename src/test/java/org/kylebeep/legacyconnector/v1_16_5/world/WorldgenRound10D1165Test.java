@@ -298,7 +298,7 @@ class WorldgenRound10D1165Test {
         // 1.16: Registry.register(registry, name, value) -> new ResourceLocation(name): a bare name is in the vanilla namespace
         StructureProcessorType<?> type = Processors1165.register("lc_test_schematic", com.mojang.serialization.Codec.unit(() -> null));
         assertSame(type, net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_PROCESSOR.get(
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("lc_test_schematic")));
+                net.minecraft.resources.Identifier.withDefaultNamespace("lc_test_schematic")));
         // a taken name keeps the type already there (a vanilla type is never replaced)
         assertSame(StructureProcessorType.RULE, Processors1165.register("rule", com.mojang.serialization.Codec.unit(() -> null)));
     }

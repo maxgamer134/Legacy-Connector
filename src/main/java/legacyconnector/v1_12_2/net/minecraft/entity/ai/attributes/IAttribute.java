@@ -40,7 +40,7 @@ public interface IAttribute {
             default -> null;
         };
         if (modern == null) return null;
-        var id = modern.indexOf(':') >= 0 ? net.minecraft.resources.ResourceLocation.parse(modern) : net.minecraft.resources.ResourceLocation.withDefaultNamespace(modern);
+        var id = modern.indexOf(':') >= 0 ? net.minecraft.resources.Identifier.parse(modern) : net.minecraft.resources.Identifier.withDefaultNamespace(modern);
         var holder = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.getHolder(id).orElse(null);
         if (holder != null) Known.HOLDERS.put(name, holder);
         return holder;

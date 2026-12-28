@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemRecord;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.LevelAccessor;
 import org.kylebeep.legacyconnector.core.Ids;
@@ -20,8 +20,8 @@ import org.kylebeep.legacyconnector.core.Ids;
 public final class Records1710 {
     private Records1710() {}
 
-    private static ResourceLocation key(ItemRecord disc) {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "records/" + Ids.normalizePath(disc.recordName));
+    private static Identifier key(ItemRecord disc) {
+        return Identifier.fromNamespaceAndPath("legacyconnector", "records/" + Ids.normalizePath(disc.recordName));
     }
 
     /** The song key of a mod disc, for the item's {@code jukebox_playable} component (null for vanilla discs, which have their own). */
@@ -81,7 +81,7 @@ public final class Records1710 {
                 json.addProperty("length_in_seconds", 100000000F);
                 json.addProperty("comparator_output", 1);
                 byte[] bytes = json.toString().getBytes(StandardCharsets.UTF_8);
-                ResourceLocation id = key(disc);
+                Identifier id = key(disc);
                 out.put("data/" + id.getNamespace() + "/jukebox_song/" + id.getPath() + ".json", () -> bytes);
             } catch (RuntimeException | LinkageError e) {
                 // a disc whose sound cannot be named has no song

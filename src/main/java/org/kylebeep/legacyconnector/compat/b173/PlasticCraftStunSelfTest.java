@@ -3,14 +3,14 @@ package org.kylebeep.legacyconnector.compat.b173;
 import org.kylebeep.legacyconnector.core.flags.Flags;
 import java.util.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.attributes.*;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
 
 /** Two-phase native AI test: let the original six-second Stun timer advance through normal client hooks. */
 public final class PlasticCraftStunSelfTest {
-    private static final ResourceLocation FOREIGN=ResourceLocation.fromNamespaceAndPath("legacyconnector","fixture_native_speed");
+    private static final Identifier FOREIGN=Identifier.fromNamespaceAndPath("legacyconnector","fixture_native_speed");
     private record Probe(double base,double speed,AttributeModifier foreign,long started){}
     private static final Map<UUID,Probe> PROBES=new HashMap<>();
     private PlasticCraftStunSelfTest(){}
@@ -35,8 +35,8 @@ public final class PlasticCraftStunSelfTest {
     }
     public static String check(ServerLevel level,UUID id,boolean restored){
         Probe probe=PROBES.get(id);require(probe!=null,"native stun probe exists");
-        var entity=level.getEntity(id);require(entity instanceof net.minecraft.world.entity.animal.Cow,"native test cow remains loaded");
-        var cow=(net.minecraft.world.entity.animal.Cow)entity;var speed=cow.getAttribute(Attributes.MOVEMENT_SPEED);
+        var entity=level.getEntity(id);require(entity instanceof net.minecraft.world.entity.animal.cow.Cow,"native test cow remains loaded");
+        var cow=(net.minecraft.world.entity.animal.cow.Cow)entity;var speed=cow.getAttribute(Attributes.MOVEMENT_SPEED);
         require(!cow.isNoAi(),"native cow AI remains enabled");
         require(speed.getBaseValue()==probe.base&&probe.foreign.equals(speed.getModifier(FOREIGN)),"foreign base and modifier remain unchanged");
         if(!restored){require(speed.getValue()==0,"native cow stays stunned before original timer ends");return "native AI cow movement speed remains zero";}

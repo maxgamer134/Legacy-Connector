@@ -42,7 +42,7 @@ public class EntityZombieVillager extends EntityZombie {
 
     private static java.lang.reflect.Method mcc$conversionMethod(String name, Class<?>... arguments) {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(net.minecraft.world.entity.monster.ZombieVillager.class, name, arguments);
+            return net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(net.minecraft.world.entity.monster.zombie.ZombieVillager.class, name, arguments);
         } catch (RuntimeException e) {
             return null;
         }
@@ -50,7 +50,7 @@ public class EntityZombieVillager extends EntityZombie {
 
     private static java.lang.reflect.Field mcc$starterField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.monster.ZombieVillager.class, "conversionStarter");
+            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.monster.zombie.ZombieVillager.class, "conversionStarter");
         } catch (RuntimeException e) {
             return null;
         }
@@ -77,8 +77,8 @@ public class EntityZombieVillager extends EntityZombie {
         }
     }
 
-    protected net.minecraft.world.entity.monster.ZombieVillager mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.ZombieVillager m ? m : null;
+    protected net.minecraft.world.entity.monster.zombie.ZombieVillager mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager m ? m : null;
     }
 
     private static final DataParameter<Boolean> CONVERTING = EntityDataManager.createKey(EntityZombieVillager.class, DataSerializers.BOOLEAN);

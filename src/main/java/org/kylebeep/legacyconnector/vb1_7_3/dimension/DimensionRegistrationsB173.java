@@ -15,7 +15,7 @@ import legacyconnector.vb1_7_3.net.minecraft.world.dimension.Dimension;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
@@ -27,10 +27,10 @@ public final class DimensionRegistrationsB173 {
     private static final Map<Integer,Registration> REGISTRATIONS=new LinkedHashMap<>();
     private static final class Registration {
         final DimensionBase original;final LegacyModRecord owner;final ResourceKey<Level> key;
-        final Map<ResourceLocation,Biome> biomes=new LinkedHashMap<>();final Set<ResourceLocation> biomeKeys=new LinkedHashSet<>();Dimension prototype;
+        final Map<Identifier,Biome> biomes=new LinkedHashMap<>();final Set<Identifier> biomeKeys=new LinkedHashSet<>();Dimension prototype;
         Registration(DimensionBase original,LegacyModRecord owner){
             this.original=original;this.owner=owner;
-            key=ResourceKey.create(Registries.DIMENSION,ResourceLocation.fromNamespaceAndPath(owner==null?"legacyconnector":owner.modernId,"dimension_"+original.number));
+            key=ResourceKey.create(Registries.DIMENSION,Identifier.fromNamespaceAndPath(owner==null?"legacyconnector":owner.modernId,"dimension_"+original.number));
         }
     }
     private static final class PrototypeWorld extends World {private PrototypeWorld(){super();}}
@@ -104,11 +104,11 @@ public final class DimensionRegistrationsB173 {
             return null;
         });
     }
-    public static synchronized ResourceLocation biomeKey(int id,Biome biome){
+    public static synchronized Identifier biomeKey(int id,Biome biome){
         Objects.requireNonNull(biome,"Original biome source returned null");
         var registration=REGISTRATIONS.get(id);if(registration==null)throw new IllegalArgumentException("Unregistered dimension "+id);
-        String vanilla=biome.mcc$modernBiome();if(vanilla!=null){var key=ResourceLocation.parse(vanilla);registration.biomeKeys.add(key);return key;}
-        var key=ResourceLocation.fromNamespaceAndPath(registration.key.location().getNamespace(),registration.key.location().getPath()+"/biome_"+fingerprint(biome));
+        String vanilla=biome.mcc$modernBiome();if(vanilla!=null){var key=Identifier.parse(vanilla);registration.biomeKeys.add(key);return key;}
+        var key=Identifier.fromNamespaceAndPath(registration.key.location().getNamespace(),registration.key.location().getPath()+"/biome_"+fingerprint(biome));
         registration.biomes.putIfAbsent(key,biome);registration.biomeKeys.add(key);return key;
     }
     public static synchronized List<String> biomeIds(int id){
@@ -139,11 +139,11 @@ public final class DimensionRegistrationsB173 {
     /** One original biome may contribute a separately scoped native key to several dimensions. No runtime discovery. */
     public static synchronized List<String> biomeIds(Biome original){
         String vanilla=original.mcc$modernBiome();if(vanilla!=null)return List.of(vanilla);
-        var discovered=new LinkedHashMap<ResourceLocation,Biome>();
+        var discovered=new LinkedHashMap<Identifier,Biome>();
         for(var registration:REGISTRATIONS.values())discovered.putAll(registration.biomes);
         return biomeIds(original,discovered);
     }
-    static List<String> biomeIds(Biome original,Map<ResourceLocation,Biome> discovered){
+    static List<String> biomeIds(Biome original,Map<Identifier,Biome> discovered){
         String vanilla=original.mcc$modernBiome();if(vanilla!=null)return List.of(vanilla);
         var ids=new LinkedHashSet<String>();String identity=fingerprint(original);
         for(var entry:discovered.entrySet())
@@ -160,7 +160,7 @@ public final class DimensionRegistrationsB173 {
         for(var registration:REGISTRATIONS.values()){
             int id=registration.original.number;if(id==0||id==-1)continue;
             discover(registration);List<String> biomes=biomeIds(id);if(biomes.isEmpty())throw new IllegalStateException("Registered dimension has no discovered biomes: "+id);
-            ResourceLocation key=registration.key.location();
+            Identifier key=registration.key.location();
             put(out,key,"dimension_type",dimensionType(registration.prototype));
             var source=new JsonObject();source.addProperty("type","legacyconnector:legacy_b173");source.addProperty("dimension",id);
             var biomeArray=new JsonArray();biomes.forEach(biomeArray::add);source.add("biomes",biomeArray);
@@ -169,7 +169,7 @@ public final class DimensionRegistrationsB173 {
             for(var biome:registration.biomes.entrySet())put(out,biome.getKey(),"worldgen/biome",biomeDefinition(biome.getValue(),registration.prototype));
         }
     }
-    private static void put(Map<String,Supplier<byte[]>> out,ResourceLocation key,String directory,JsonObject value){
+    private static void put(Map<String,Supplier<byte[]>> out,Identifier key,String directory,JsonObject value){
         byte[] bytes=value.toString().getBytes(StandardCharsets.UTF_8);out.put("data/"+key.getNamespace()+"/"+directory+"/"+key.getPath()+".json",()->bytes);
     }
     private static JsonObject dimensionType(Dimension provider){

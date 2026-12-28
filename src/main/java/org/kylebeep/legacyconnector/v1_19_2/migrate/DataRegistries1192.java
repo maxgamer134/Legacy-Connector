@@ -11,7 +11,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryDataLoader.RegistryData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
@@ -65,6 +65,6 @@ public final class DataRegistries1192 {
 
     /** A vanilla {@code StructureSets} field (a holder up to 1.19.2, a key since): the world's holder while one runs, as each read asks again. */
     public static Holder<StructureSet> structureSet(String field) {
-        return BuiltinRegistries1192.reference(ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.withDefaultNamespace(field.toLowerCase(java.util.Locale.ROOT))));
+        return BuiltinRegistries1192.reference(ResourceKey.create(Registries.STRUCTURE_SET, Identifier.withDefaultNamespace(field.toLowerCase(java.util.Locale.ROOT))));
     }
 }

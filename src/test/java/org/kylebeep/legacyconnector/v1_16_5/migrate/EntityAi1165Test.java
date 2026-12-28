@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -76,7 +76,7 @@ class EntityAi1165Test {
     /** As 1.21.1's own constructor of a type with place and movement leaves it. */
     @Test
     void aFireballIsPlacedAndMoves() throws Exception {
-        var fireball = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.entity.projectile.LargeFireball.class);
+        var fireball = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball.class);
         fireball.accelerationPower = 0.1D;
         assertEquals(net.minecraft.world.entity.EntityType.FIREBALL, EntityAi1165.fireballType());
         Class<?> entity = net.minecraft.world.entity.Entity.class;

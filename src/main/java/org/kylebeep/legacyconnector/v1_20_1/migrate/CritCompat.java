@@ -6,10 +6,10 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.LocationPredicate;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.util.Declared;
@@ -73,7 +73,7 @@ public final class CritCompat {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static com.google.gson.JsonObject conditionsToJson(net.minecraft.advancements.CriterionTriggerInstance instance, LegacySerializationContext context) {
         if (instance instanceof LegacyCriterionInstance legacy) return legacy.serializeToJson(context);
-        net.minecraft.resources.ResourceLocation id = Round6Compat.criterionId(instance);
+        net.minecraft.resources.Identifier id = Round6Compat.criterionId(instance);
         net.minecraft.advancements.CriterionTrigger trigger = id == null ? null
                 : org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES, id);
         JsonElement json = trigger == null ? null : encode((Codec) trigger.codec(), instance);
@@ -119,10 +119,10 @@ public final class CritCompat {
     }
 
     /** 1.20.1's {@code ItemPredicate.register(id, factory)}: custom predicate types, read from a {@code "type"} key of the JSON before the vanilla fields. */
-    private static final java.util.Map<net.minecraft.resources.ResourceLocation, java.util.function.Function<com.google.gson.JsonObject, ItemPredicate>> CUSTOM_ITEM_PREDICATES =
+    private static final java.util.Map<net.minecraft.resources.Identifier, java.util.function.Function<com.google.gson.JsonObject, ItemPredicate>> CUSTOM_ITEM_PREDICATES =
             new java.util.concurrent.ConcurrentHashMap<>();
 
-    public static void registerItemPredicate(net.minecraft.resources.ResourceLocation id, java.util.function.Function<com.google.gson.JsonObject, ItemPredicate> factory) {
+    public static void registerItemPredicate(net.minecraft.resources.Identifier id, java.util.function.Function<com.google.gson.JsonObject, ItemPredicate> factory) {
         CUSTOM_ITEM_PREDICATES.put(id, factory);
     }
 
@@ -139,7 +139,7 @@ public final class CritCompat {
         java.util.Optional<ItemPredicate> built = BUILT_CUSTOM.get(json);
         if (built != null) return built.orElse(null);
         String name = json.getAsJsonObject().get("type").getAsString();
-        net.minecraft.resources.ResourceLocation type = net.minecraft.resources.ResourceLocation.tryParse(name);
+        net.minecraft.resources.Identifier type = net.minecraft.resources.Identifier.tryParse(name);
         var factory = type == null ? null : CUSTOM_ITEM_PREDICATES.get(type);
         if (factory == null) return null;
         ItemPredicate p;
@@ -155,7 +155,7 @@ public final class CritCompat {
 
     public static ItemPredicate itemFromJson(JsonElement json) {
         if (json != null && json.isJsonObject() && json.getAsJsonObject().has("type") && json.getAsJsonObject().get("type").isJsonPrimitive()) {
-            net.minecraft.resources.ResourceLocation type = net.minecraft.resources.ResourceLocation.tryParse(json.getAsJsonObject().get("type").getAsString());
+            net.minecraft.resources.Identifier type = net.minecraft.resources.Identifier.tryParse(json.getAsJsonObject().get("type").getAsString());
             var factory = type == null ? null : CUSTOM_ITEM_PREDICATES.get(type);
             if (factory != null) return factory.apply(json.getAsJsonObject());
         }
@@ -185,9 +185,9 @@ public final class CritCompat {
     }
 
     /** {@code DamageSourcePredicate.fromJson(JsonElement)} (1.20.1): a predicate that is codec-decoded in 1.21.1; absent or malformed JSON is the match-anything predicate. */
-    public static net.minecraft.advancements.critereon.DamageSourcePredicate damageSourceFromJson(JsonElement json) {
-        net.minecraft.advancements.critereon.DamageSourcePredicate p = decode(net.minecraft.advancements.critereon.DamageSourcePredicate.CODEC, json);
-        return p == null ? new net.minecraft.advancements.critereon.DamageSourcePredicate(java.util.List.of(), java.util.Optional.empty(), java.util.Optional.empty(), java.util.Optional.empty()) : p;
+    public static net.minecraft.advancements.criterion.DamageSourcePredicate damageSourceFromJson(JsonElement json) {
+        net.minecraft.advancements.criterion.DamageSourcePredicate p = decode(net.minecraft.advancements.criterion.DamageSourcePredicate.CODEC, json);
+        return p == null ? new net.minecraft.advancements.criterion.DamageSourcePredicate(java.util.List.of(), java.util.Optional.empty(), java.util.Optional.empty(), java.util.Optional.empty()) : p;
     }
 
     public static LocationPredicate locationFromJson(JsonElement json) {
@@ -251,7 +251,7 @@ public final class CritCompat {
                     JsonObject json = asObject(ops.convertTo(JsonOps.INSTANCE, input));
                     // 1.14 and 1.15 handed the plain Gson context in, 1.16 its own (the predicates' context)
                     Object context = createFinal.getParameterTypes()[1] == com.google.gson.JsonDeserializationContext.class ? PLAIN_CONTEXT
-                            : new LegacyDeserializationContext(net.minecraft.resources.ResourceLocation.parse(name));
+                            : new LegacyDeserializationContext(net.minecraft.resources.Identifier.parse(name));
                     Object instance = createFinal.invoke(trigger, json, context);
                     return com.mojang.serialization.DataResult.success(com.mojang.datafixers.util.Pair.of(instance, ops.empty()));
                 } catch (ReflectiveOperationException | RuntimeException e) {

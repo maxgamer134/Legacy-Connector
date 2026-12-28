@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +25,7 @@ import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
 public final class BlockTagMirror {
     private BlockTagMirror() {}
 
-    public static boolean mirrored(ResourceLocation tag) {
+    public static boolean mirrored(Identifier tag) {
         String s = tag.toString();
         return s.startsWith("c:ores/") || s.startsWith("c:storage_blocks/") || s.equals("minecraft:logs") || s.equals("minecraft:planks")
                 || s.equals("minecraft:saplings") || s.equals("minecraft:wooden_slabs") || s.equals("minecraft:wooden_stairs");
@@ -44,7 +44,7 @@ public final class BlockTagMirror {
         Map<String, Block> blocks = new HashMap<>();
         for (Item item : BuiltInRegistries.ITEM) {
             if (!(item instanceof BlockItem b)) continue;
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
             if (id.getNamespace().equals("minecraft")) continue;
             out.computeIfAbsent(b.getBlock(), k -> new java.util.ArrayList<>(1)).add(id.toString());
             blocks.put(id.toString(), b.getBlock());

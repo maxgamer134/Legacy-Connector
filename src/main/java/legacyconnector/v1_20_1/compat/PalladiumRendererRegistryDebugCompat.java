@@ -3,7 +3,7 @@ package legacyconnector.v1_20_1.compat;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import org.kylebeep.legacyconnector.compat.CompatFlags;
 import org.slf4j.Logger;
@@ -66,7 +66,7 @@ public final class PalladiumRendererRegistryDebugCompat {
         }
     }
 
-    static String formatEntityTypeKey(ResourceLocation key) {
+    static String formatEntityTypeKey(Identifier key) {
         return key == null ? "<unregistered-entity-type>" : key.toString();
     }
 

@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_14_4.client.model;
 
 import java.util.function.Predicate;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.ResourceType1165;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.SelectiveReloadListener1165;
@@ -18,9 +18,9 @@ public interface ICustomModelLoader1144 extends SelectiveReloadListener1165 {
         if (types.test(getResourceType())) onResourceManagerReload(manager);
     }
 
-    boolean accepts(ResourceLocation location);
+    boolean accepts(Identifier location);
 
-    UnbakedModel loadModel(ResourceLocation location) throws Exception;
+    UnbakedModel loadModel(Identifier location) throws Exception;
 
     @Override
     default ResourceType1165 getResourceType() {

@@ -9,7 +9,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -46,7 +46,7 @@ final class OriginalBiomes {
     private static String key(int id, OriginalIds ids, HolderLookup.Provider registries) {
         for (OriginalLane lane : OriginalChunks.lanes()) {
             try {
-                ResourceLocation key = lane.biome(ids.biomes().get(id), id);
+                Identifier key = lane.biome(ids.biomes().get(id), id);
                 if (key == null) continue;
                 var known = registries.lookup(Registries.BIOME);
                 if (known.isEmpty() || known.get().get(ResourceKey.create(Registries.BIOME, key)).isPresent()) return key.toString();

@@ -16,7 +16,7 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.api.runtime.config.IJeiConfigManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * A translated mod's recipe viewer plugin, built when the viewer first uses it. The viewer builds every plugin it finds by its annotation in its own mod
@@ -58,7 +58,7 @@ public abstract class LazyJeiPlugin implements IModPlugin {
     }
 
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
         return target().getPluginUid();
     }
 

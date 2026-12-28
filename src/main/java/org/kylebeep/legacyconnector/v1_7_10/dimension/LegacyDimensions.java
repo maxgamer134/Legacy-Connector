@@ -9,7 +9,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.WorldProvider;
 import legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
@@ -33,26 +33,26 @@ public final class LegacyDimensions {
     /** The key of older versions, still read: {@code legacyconnector:dim_<id>}. */
     private static final String OLD_PREFIX = "dim_";
     /** The dimension special effects every mod dimension names (registered on the client). */
-    public static final ResourceLocation EFFECTS = ResourceLocation.fromNamespaceAndPath(NAMESPACE, "legacy_dimension");
+    public static final Identifier EFFECTS = Identifier.fromNamespaceAndPath(NAMESPACE, "legacy_dimension");
 
     private LegacyDimensions() {}
 
     /** Keys decided so far (once the dimension's mod is known); and back. */
-    private static final Map<Integer, ResourceLocation> KEYS = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, Integer> IDS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Integer, Identifier> KEYS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, Integer> IDS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * The level key's location of mod dimension {@code dimension}: its configured name, else the name its provider class suggests
      * ({@link #inferredName}), else {@code legacyconnector:dim/<id>}.
      */
-    public static ResourceLocation id(int dimension) {
-        ResourceLocation known = KEYS.get(dimension);
+    public static Identifier id(int dimension) {
+        Identifier known = KEYS.get(dimension);
         if (known != null) return known;
         String owner = DimensionManager.mcc$owner(dimension);
         // a hidden id (the second mod of a shared id, DimensionIds): named and recorded by the id its mod registered
         int legacy = DimensionIds.DIMENSIONS.legacyOf(dimension);
         boolean hidden = legacy != dimension;
-        ResourceLocation key = null;
+        Identifier key = null;
         String mod = null, source = "derived";
         if (owner != null) {
             var record = org.kylebeep.legacyconnector.core.LegacyMods.byLegacyId(owner);
@@ -73,10 +73,10 @@ public final class LegacyDimensions {
                 candidates.add(new String[] {inferred + "_" + (legacy < 0 ? "m" + -legacy : Integer.toString(legacy)), "inferred"});
             }
             if (hidden) candidates.add(new String[] {PREFIX + legacy, "derived"});
-            if (ResourceLocation.isValidNamespace(namespace)) {
+            if (Identifier.isValidNamespace(namespace)) {
                 for (String[] c : candidates) {
-                    if (!ResourceLocation.isValidPath(c[0])) continue;
-                    ResourceLocation named = ResourceLocation.fromNamespaceAndPath(namespace, c[0]);
+                    if (!Identifier.isValidPath(c[0])) continue;
+                    Identifier named = Identifier.fromNamespaceAndPath(namespace, c[0]);
                     Integer taken = IDS.putIfAbsent(named, dimension);
                     if (taken == null || taken == dimension) {
                         key = named;
@@ -87,10 +87,10 @@ public final class LegacyDimensions {
                 }
             }
         }
-        if (key == null) key = ResourceLocation.fromNamespaceAndPath(NAMESPACE, PREFIX + dimension);
+        if (key == null) key = Identifier.fromNamespaceAndPath(NAMESPACE, PREFIX + dimension);
         // decided for good only once the dimension is registered (its mod known); an early question gets the plain key, not kept
         if (owner != null || DimensionManager.mcc$registered(dimension)) {
-            ResourceLocation previous = KEYS.putIfAbsent(dimension, key);
+            Identifier previous = KEYS.putIfAbsent(dimension, key);
             if (previous != null) return previous;
             IDS.putIfAbsent(key, dimension);
             // the table of resolved names (config/legacyconnector/names.txt)
@@ -108,7 +108,7 @@ public final class LegacyDimensions {
         // (a mod's own numbers: an id another mod holds too is a hidden one here, for the dimension and the type apart)
         if (DimensionIds.TYPES.legacyOf(type) != DimensionIds.DIMENSIONS.legacyOf(id) && org.kylebeep.legacyconnector.core.LegacyLifecycle.loadingDone()) LATER.add(id);
         else LATER.remove(id);
-        ResourceLocation known = KEYS.remove(id);
+        Identifier known = KEYS.remove(id);
         if (known != null) IDS.remove(known, id);
         MISSES.clear();
     }
@@ -135,7 +135,7 @@ public final class LegacyDimensions {
 
     /** A mod dimension for log lines: its level key and id ({@code lotr:middle_earth (100)}) once decided, else the id. */
     public static String label(int dimension) {
-        ResourceLocation key = KEYS.get(dimension);
+        Identifier key = KEYS.get(dimension);
         return key == null ? Integer.toString(dimension) : key + " (" + dimension + ")";
     }
 
@@ -147,7 +147,7 @@ public final class LegacyDimensions {
      * The legacy dimension id of a mod dimension's key: {@code legacyconnector:dim/<id>}, the older {@code legacyconnector:dim_<id>} or a
      * configured name ({@code lotr:middle_earth}); null for any other location.
      */
-    public static Integer idOf(ResourceLocation location) {
+    public static Integer idOf(Identifier location) {
         Integer plain = plainIdOf(location);
         // a plain key answers only for a dimension that has no name: a named one (configured or inferred) is not known by its number
         if (plain != null) return plainKey(plain) ? plain : null;
@@ -165,7 +165,7 @@ public final class LegacyDimensions {
         return found;
     }
 
-    private static final Map<ResourceLocation, Integer> MISSES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, Integer> MISSES = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** True when dimension {@code id} has no name, so its key is {@code legacyconnector:dim/<id>} (and {@code dim_<id>} an alias of it). */
     private static boolean plainKey(int id) {
@@ -173,7 +173,7 @@ public final class LegacyDimensions {
     }
 
     /** The id in {@code legacyconnector:dim/<id>} or {@code legacyconnector:dim_<id>}, else null. */
-    private static Integer plainIdOf(ResourceLocation location) {
+    private static Integer plainIdOf(Identifier location) {
         if (!NAMESPACE.equals(location.getNamespace())) return null;
         String path = location.getPath();
         String number = path.startsWith(PREFIX) ? path.substring(PREFIX.length()) : path.startsWith(OLD_PREFIX) ? path.substring(OLD_PREFIX.length()) : null;
@@ -202,13 +202,13 @@ public final class LegacyDimensions {
      * The storage folders a mod dimension's chunks may already be in, for a world saved by another version or with other names: the
      * folders of {@code legacyconnector:dim_<id>}, {@code legacyconnector:dim/<id>} and the configured name, other than {@code current}.
      */
-    public static java.util.List<ResourceLocation> otherKeys(ResourceLocation current) {
+    public static java.util.List<Identifier> otherKeys(Identifier current) {
         Integer id = idOf(current);
         if (id == null || DimensionIds.DIMENSIONS.legacyOf(id) != id) return java.util.List.of();
         // the folders only: a world saved under the number before the dimension had a name keeps its chunks (no key alias, see idOf)
-        java.util.List<ResourceLocation> out = new java.util.ArrayList<>(3);
-        for (ResourceLocation k : new ResourceLocation[] {ResourceLocation.fromNamespaceAndPath(NAMESPACE, OLD_PREFIX + id),
-                ResourceLocation.fromNamespaceAndPath(NAMESPACE, PREFIX + id), id(id)}) {
+        java.util.List<Identifier> out = new java.util.ArrayList<>(3);
+        for (Identifier k : new Identifier[] {Identifier.fromNamespaceAndPath(NAMESPACE, OLD_PREFIX + id),
+                Identifier.fromNamespaceAndPath(NAMESPACE, PREFIX + id), id(id)}) {
             if (!k.equals(current) && !out.contains(k)) out.add(k);
         }
         return out;
@@ -391,7 +391,7 @@ public final class LegacyDimensions {
         float ambient = props[1];
         JsonObject type = dimensionType(sky, ambient, props[2] > 0.5F);
         byte[] typeBytes = type.toString().getBytes(StandardCharsets.UTF_8);
-        ResourceLocation key = id(id);
+        Identifier key = id(id);
         out.put("data/" + key.getNamespace() + "/dimension_type/" + key.getPath() + ".json", () -> typeBytes);
 
         JsonObject biomeSource = new JsonObject();

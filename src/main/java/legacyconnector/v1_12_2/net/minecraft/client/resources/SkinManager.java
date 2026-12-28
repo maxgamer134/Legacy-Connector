@@ -44,7 +44,7 @@ public class SkinManager {
             case CAPE -> "capes";
             case ELYTRA -> "elytra";
         };
-        var modern = net.minecraft.resources.ResourceLocation.withDefaultNamespace(folder + "/" + sha);
+        var modern = net.minecraft.resources.Identifier.withDefaultNamespace(folder + "/" + sha);
         ResourceLocation legacy = new ResourceLocation(modern.getNamespace(), modern.getPath());
         Runnable register = () -> {
             var manager = mc().getTextureManager();
@@ -67,7 +67,7 @@ public class SkinManager {
     /** Looks up the profile's textures in the background (asking the session server when the profile carries none) and loads them. */
     public void loadProfileTextures(GameProfile profile, SkinAvailableCallback callback, boolean requireSecure) {
         if (profile == null) return;
-        net.minecraft.Util.backgroundExecutor().execute(() -> {
+        net.minecraft.util.Util.backgroundExecutor().execute(() -> {
             Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> textures = textures(profile, requireSecure, true);
             if (textures.isEmpty()) return;
             mc().execute(() -> textures.forEach((type, texture) -> loadSkin(texture, type, callback)));

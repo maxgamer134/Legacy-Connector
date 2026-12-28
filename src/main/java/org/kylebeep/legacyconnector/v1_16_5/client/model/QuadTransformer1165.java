@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client.model;
 
 import com.mojang.math.Transformation;
 import java.util.List;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.neoforged.neoforge.client.model.IQuadTransformer;
 import net.neoforged.neoforge.client.model.QuadTransformers;
 

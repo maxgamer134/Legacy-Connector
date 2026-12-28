@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -21,17 +21,17 @@ import net.minecraft.server.packs.resources.ResourceManager;
 public final class TextureResources1192 implements ResourceManager {
     @Nullable
     private final ResourceManager base;
-    private final ResourceLocation file;
+    private final Identifier file;
     private final Resource found;
 
-    public TextureResources1192(@Nullable ResourceManager base, ResourceLocation file, Resource found) {
+    public TextureResources1192(@Nullable ResourceManager base, Identifier file, Resource found) {
         this.base = base;
         this.file = file;
         this.found = found;
     }
 
     @Override
-    public Optional<Resource> getResource(ResourceLocation location) {
+    public Optional<Resource> getResource(Identifier location) {
         if (file.equals(location)) return Optional.of(found);
         return base == null ? Optional.empty() : base.getResource(location);
     }
@@ -42,18 +42,18 @@ public final class TextureResources1192 implements ResourceManager {
     }
 
     @Override
-    public List<Resource> getResourceStack(ResourceLocation location) {
+    public List<Resource> getResourceStack(Identifier location) {
         if (file.equals(location)) return List.of(found);
         return base == null ? List.of() : base.getResourceStack(location);
     }
 
     @Override
-    public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
+    public Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter) {
         return base == null ? Map.of() : base.listResources(path, filter);
     }
 
     @Override
-    public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
+    public Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter) {
         return base == null ? Map.of() : base.listResourceStacks(path, filter);
     }
 

@@ -513,7 +513,7 @@ public final class Models1122 {
         @Override
         public List<BakedQuad> getQuads(IBlockState state, EnumFacing side, long rand) {
             BlockState modernState = state == null ? own : StatesBridge1122.toModern(state);
-            List<net.minecraft.client.renderer.block.model.BakedQuad> quads;
+            List<net.minecraft.client.resources.model.geometry.BakedQuad> quads;
             try {
                 quads = modern.getQuads(modernState, Quads1122.direction(side), RandomSource.create(rand));
             } catch (RuntimeException e) {
@@ -566,30 +566,30 @@ public final class Models1122 {
     }
 
     /** The legacy render layer a modern render type is drawn in (MinecraftForgeClient.getRenderLayer while a model is asked). */
-    public static legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer layer(net.minecraft.client.renderer.RenderType type) {
+    public static legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer layer(net.minecraft.client.renderer.rendertype.RenderType type) {
         if (type == null) return null;
-        if (type == net.minecraft.client.renderer.RenderType.translucent()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.TRANSLUCENT;
-        if (type == net.minecraft.client.renderer.RenderType.cutout()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
-        if (type == net.minecraft.client.renderer.RenderType.cutoutMipped()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED;
+        if (type == net.minecraft.client.renderer.rendertype.RenderType.translucent()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.TRANSLUCENT;
+        if (type == net.minecraft.client.renderer.rendertype.RenderType.cutout()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
+        if (type == net.minecraft.client.renderer.rendertype.RenderType.cutoutMipped()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED;
         return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID;
     }
 
     /** The layers a block asks to be drawn in; null for none or only the solid one, the default: the layer the model's own json gave stays. */
     private static net.neoforged.neoforge.client.ChunkRenderTypeSet askedLayers(IBlockState state) {
         if (state == null) return null;
-        List<net.minecraft.client.renderer.RenderType> types = new ArrayList<>(4);
+        List<net.minecraft.client.renderer.rendertype.RenderType> types = new ArrayList<>(4);
         var block = state.getBlock();
         for (var layer : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values()) {
             if (!block.canRenderInLayer(state, layer)) continue;
             types.add(switch (layer) {
-                case SOLID -> net.minecraft.client.renderer.RenderType.solid();
-                case CUTOUT_MIPPED -> net.minecraft.client.renderer.RenderType.cutoutMipped();
-                case CUTOUT -> net.minecraft.client.renderer.RenderType.cutout();
-                case TRANSLUCENT -> net.minecraft.client.renderer.RenderType.translucent();
+                case SOLID -> net.minecraft.client.renderer.rendertype.RenderType.solid();
+                case CUTOUT_MIPPED -> net.minecraft.client.renderer.rendertype.RenderType.cutoutMipped();
+                case CUTOUT -> net.minecraft.client.renderer.rendertype.RenderType.cutout();
+                case TRANSLUCENT -> net.minecraft.client.renderer.rendertype.RenderType.translucent();
             });
         }
-        if (types.isEmpty() || types.size() == 1 && types.get(0) == net.minecraft.client.renderer.RenderType.solid()) return null;
-        return net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.RenderType[0]));
+        if (types.isEmpty() || types.size() == 1 && types.get(0) == net.minecraft.client.renderer.rendertype.RenderType.solid()) return null;
+        return net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.rendertype.RenderType[0]));
     }
 
     /**
@@ -607,7 +607,7 @@ public final class Models1122 {
 
         @Override
         public net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand,
-                net.neoforged.neoforge.client.model.data.ModelData data) {
+                net.neoforged.neoforge.model.data.ModelData data) {
             try {
                 var asked = state != null && state.getBlock() instanceof Legacy1122Block ? askedLayers(StatesBridge1122.toLegacy(state)) : null;
                 if (asked != null) return asked;
@@ -619,12 +619,12 @@ public final class Models1122 {
     }
 
     /** The legacy (actual, extended) state of a block position, computed in {@code getModelData}. */
-    static final net.neoforged.neoforge.client.model.data.ModelProperty<IBlockState> LEGACY_STATE = new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+    static final net.neoforged.neoforge.model.data.ModelProperty<IBlockState> LEGACY_STATE = new net.neoforged.neoforge.model.data.ModelProperty<>();
 
     /** A mod's legacy model as a modern one. */
     public static final class ModernView implements BakedModel {
         final IBakedModel legacy;
-        private net.minecraft.client.renderer.block.model.ItemTransforms transforms;
+        private net.minecraft.client.resources.model.cuboid.ItemTransforms transforms;
 
         ModernView(IBakedModel legacy) {
             this.legacy = legacy;
@@ -635,13 +635,13 @@ public final class Models1122 {
         }
 
         @Override
-        public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(BlockState state, net.minecraft.core.Direction side, RandomSource rand) {
+        public List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(BlockState state, net.minecraft.core.Direction side, RandomSource rand) {
             return quads(state, side, rand, null, null);
         }
 
         @Override
-        public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(BlockState state, net.minecraft.core.Direction side, RandomSource rand,
-                net.neoforged.neoforge.client.model.data.ModelData data, net.minecraft.client.renderer.RenderType renderType) {
+        public List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(BlockState state, net.minecraft.core.Direction side, RandomSource rand,
+                net.neoforged.neoforge.model.data.ModelData data, net.minecraft.client.renderer.rendertype.RenderType renderType) {
             IBlockState given = data == null ? null : data.get(LEGACY_STATE);
             return org.kylebeep.legacyconnector.client.FaintCutout.ofLegacyModel(renderType, type -> quads(state, side, rand, type, given), () -> layers(state, rand, data));
         }
@@ -652,8 +652,8 @@ public final class Models1122 {
          * model only the stored state, so the legacy state is worked out here, where the position is known, and travels as model data.
          */
         @Override
-        public net.neoforged.neoforge.client.model.data.ModelData getModelData(net.minecraft.world.level.BlockAndTintGetter level,
-                net.minecraft.core.BlockPos pos, BlockState state, net.neoforged.neoforge.client.model.data.ModelData modelData) {
+        public net.neoforged.neoforge.model.data.ModelData getModelData(net.minecraft.client.renderer.block.BlockAndTintGetter level,
+                net.minecraft.core.BlockPos pos, BlockState state, net.neoforged.neoforge.model.data.ModelData modelData) {
             if (state == null || !(state.getBlock() instanceof Legacy1122Block)) return modelData;
             try {
                 IBlockState base = StatesBridge1122.toLegacy(state);
@@ -670,15 +670,15 @@ public final class Models1122 {
             }
         }
 
-        private List<net.minecraft.client.renderer.block.model.BakedQuad> quads(BlockState state, net.minecraft.core.Direction side, RandomSource rand,
-                net.minecraft.client.renderer.RenderType renderType, IBlockState given) {
+        private List<net.minecraft.client.resources.model.geometry.BakedQuad> quads(BlockState state, net.minecraft.core.Direction side, RandomSource rand,
+                net.minecraft.client.renderer.rendertype.RenderType renderType, IBlockState given) {
             var previous = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderLayer();
             legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderLayer(layer(renderType));
             try {
                 IBlockState legacyState = given != null ? given : state == null ? null : StatesBridge1122.toLegacy(state);
                 List<BakedQuad> quads = legacy.getQuads(legacyState, Quads1122.facing(side), rand.nextLong());
                 if (quads == null || quads.isEmpty()) return List.of();
-                List<net.minecraft.client.renderer.block.model.BakedQuad> out = new ArrayList<>(quads.size());
+                List<net.minecraft.client.resources.model.geometry.BakedQuad> out = new ArrayList<>(quads.size());
                 for (BakedQuad q : quads) if (q != null) out.add(Quads1122.toModern(q));
                 return out;
             } catch (RuntimeException | LinkageError | StackOverflowError e) {
@@ -697,11 +697,11 @@ public final class Models1122 {
          */
         @Override
         public net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand,
-                net.neoforged.neoforge.client.model.data.ModelData data) {
+                net.neoforged.neoforge.model.data.ModelData data) {
             return org.kylebeep.legacyconnector.client.FaintCutout.layersOfLegacyModel(layers(state, rand, data));
         }
 
-        private net.neoforged.neoforge.client.ChunkRenderTypeSet layers(BlockState state, RandomSource rand, net.neoforged.neoforge.client.model.data.ModelData data) {
+        private net.neoforged.neoforge.client.ChunkRenderTypeSet layers(BlockState state, RandomSource rand, net.neoforged.neoforge.model.data.ModelData data) {
             if (state != null && state.getBlock() instanceof Legacy1122Block) {
                 try {
                     IBlockState given = data == null ? null : data.get(LEGACY_STATE);
@@ -759,12 +759,12 @@ public final class Models1122 {
         }
 
         @Override
-        public net.minecraft.client.renderer.block.model.ItemTransforms getTransforms() {
+        public net.minecraft.client.resources.model.cuboid.ItemTransforms getTransforms() {
             if (transforms == null) {
                 try {
                     transforms = legacy.getItemCameraTransforms().mcc$modern();
                 } catch (RuntimeException e) {
-                    transforms = net.minecraft.client.renderer.block.model.ItemTransforms.NO_TRANSFORMS;
+                    transforms = net.minecraft.client.resources.model.cuboid.ItemTransforms.NO_TRANSFORMS;
                 }
             }
             return transforms;
@@ -795,7 +795,7 @@ public final class Models1122 {
 
         /** An item model's quads are drawn in the order the model lists them, as 1.12.2 did. */
         @Override
-        public List<net.minecraft.client.renderer.RenderType> getRenderTypes(net.minecraft.world.item.ItemStack stack, boolean fabulous) {
+        public List<net.minecraft.client.renderer.rendertype.RenderType> getRenderTypes(net.minecraft.world.item.ItemStack stack, boolean fabulous) {
             return org.kylebeep.legacyconnector.client.DrawnInOrder.of(BakedModel.super.getRenderTypes(stack, fabulous));
         }
 

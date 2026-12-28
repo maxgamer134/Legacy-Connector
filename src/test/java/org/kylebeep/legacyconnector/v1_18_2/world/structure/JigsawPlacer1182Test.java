@@ -21,7 +21,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.Pools;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -63,7 +63,7 @@ class JigsawPlacer1182Test {
         Bootstrap.bootStrap();
     }
 
-    private static final ResourceKey<StructureTemplatePool> POOL = ResourceKey.create(Registries.TEMPLATE_POOL, ResourceLocation.fromNamespaceAndPath("t", "row"));
+    private static final ResourceKey<StructureTemplatePool> POOL = ResourceKey.create(Registries.TEMPLATE_POOL, Identifier.fromNamespaceAndPath("t", "row"));
 
     /** One block with a connector on its east and its west side. */
     private static final class Cell extends StructurePoolElement {

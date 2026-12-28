@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_18_2.client.gui;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
@@ -13,8 +13,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * vanilla GUI layers: overlays registered above or below one run next to that layer, and the layer events name them.
  */
 public class ForgeIngameGui1182 extends legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.ForgeGui {
-    private static final Map<ResourceLocation, IIngameOverlay1182> BY_LAYER = new HashMap<>();
-    private static final Map<IIngameOverlay1182, ResourceLocation> LAYERS = new HashMap<>();
+    private static final Map<Identifier, IIngameOverlay1182> BY_LAYER = new HashMap<>();
+    private static final Map<IIngameOverlay1182, Identifier> LAYERS = new HashMap<>();
 
     public static double rayTraceDistance = 20.0D;
 
@@ -46,9 +46,9 @@ public class ForgeIngameGui1182 extends legacyconnector.v1_20_1.net.minecraftfor
     public static final IIngameOverlay1182 PLAYER_LIST_ELEMENT = vanilla(VanillaGuiLayers.TAB_LIST, true);
 
     private static final class VanillaElement implements IIngameOverlay1182 {
-        private final ResourceLocation layer;
+        private final Identifier layer;
 
-        VanillaElement(ResourceLocation layer) {
+        VanillaElement(Identifier layer) {
             this.layer = layer;
         }
 
@@ -68,7 +68,7 @@ public class ForgeIngameGui1182 extends legacyconnector.v1_20_1.net.minecraftfor
     }
 
     /** A vanilla element: drawn by the game itself (its own render does nothing). {@code primary}: the element the layer's events name. */
-    private static IIngameOverlay1182 vanilla(ResourceLocation layer, boolean primary) {
+    private static IIngameOverlay1182 vanilla(Identifier layer, boolean primary) {
         // one object per element: mods compare them (event.getOverlay() == HOTBAR_ELEMENT) and LAYERS is keyed by them; a lambda that captures
         // nothing is one shared object however often it is evaluated
         IIngameOverlay1182 element = new VanillaElement(layer);
@@ -78,17 +78,17 @@ public class ForgeIngameGui1182 extends legacyconnector.v1_20_1.net.minecraftfor
     }
 
     /** The NeoForge layer a vanilla element stands for, or null for a mod's overlay. */
-    static ResourceLocation layerOf(IIngameOverlay1182 element) {
+    static Identifier layerOf(IIngameOverlay1182 element) {
         return LAYERS.get(element);
     }
 
     /** The vanilla element of a NeoForge layer, or null; also null for the camera layer, which five of them share ({@link CameraEvents1182}). */
-    static IIngameOverlay1182 elementOf(ResourceLocation layer) {
+    static IIngameOverlay1182 elementOf(Identifier layer) {
         return BY_LAYER.get(layer);
     }
 
     /** All NeoForge layers vanilla elements stand for. */
-    static java.util.Collection<ResourceLocation> vanillaLayers() {
+    static java.util.Collection<Identifier> vanillaLayers() {
         return new java.util.LinkedHashSet<>(LAYERS.values());
     }
 
@@ -111,7 +111,7 @@ public class ForgeIngameGui1182 extends legacyconnector.v1_20_1.net.minecraftfor
      * Forge 40 {@code setupOverlayRenderState(blend, depthTest, texture)}: blending and depth test as asked, the texture bound (Forge 40 turned
      * texturing off for null; 1.17+ shaders have no switch, so nothing is bound then), white shader colour, the position-texture shader.
      */
-    public void setupOverlayRenderState(boolean blend, boolean depthTest, ResourceLocation texture) {
+    public void setupOverlayRenderState(boolean blend, boolean depthTest, Identifier texture) {
         setupOverlayRenderState(blend, depthTest);
         if (texture != null) com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, texture);
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

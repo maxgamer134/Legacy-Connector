@@ -9,7 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,7 +42,7 @@ public abstract class ThrownItemLegacyDefault1201Mixin implements ThrownItems120
 
     /** An empty stack in the data; also for a saved entity without one. */
     @WrapOperation(method = {"defineSynchedData", "readAdditionalSaveData"},
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/ThrowableItemProjectile;getDefaultItem()Lnet/minecraft/world/item/Item;"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile;getDefaultItem()Lnet/minecraft/world/item/Item;"))
     private Item legacyconnector$noDefaultYet(ThrowableItemProjectile self, Operation<Item> original) {
         return ThrownItems1201.legacy(this) ? Items.AIR : original.call(self);
     }
@@ -59,7 +59,7 @@ public abstract class ThrownItemLegacyDefault1201Mixin implements ThrownItems120
     }
 
     @WrapOperation(method = "addAdditionalSaveData",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/ThrowableItemProjectile;getItem()Lnet/minecraft/world/item/ItemStack;"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile;getItem()Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack legacyconnector$savedStack(ThrowableItemProjectile self, Operation<ItemStack> original) {
         return ThrownItems1201.legacy(this) ? legacyconnector$storedItem() : original.call(self);
     }

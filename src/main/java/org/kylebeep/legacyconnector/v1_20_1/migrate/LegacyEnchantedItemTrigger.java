@@ -1,9 +1,9 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.google.gson.JsonObject;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class LegacyEnchantedItemTrigger extends LegacySimpleCriterionTrigger<LegacyEnchantedItemInstance> {
     @Override
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return LegacyEnchantedItemInstance.ID;
     }
 

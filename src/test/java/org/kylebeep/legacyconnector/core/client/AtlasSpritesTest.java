@@ -10,13 +10,13 @@ import java.util.List;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import org.junit.jupiter.api.Test;
 
 /** Which sprite an atlas coordinate belongs to, and whether that sprite is opaque. */
 class AtlasSpritesTest {
-    private static final ResourceLocation ATLAS = ResourceLocation.parse("m:textures/atlas/blocks.png");
+    private static final Identifier ATLAS = Identifier.parse("m:textures/atlas/blocks.png");
 
     static class Sprite extends TextureAtlasSprite {
         Sprite(String name, int size, int x, int y, int lastPixel) {
@@ -27,7 +27,7 @@ class AtlasSpritesTest {
             NativeImage image = new NativeImage(size, size, false);
             image.fillRect(0, 0, size, size, 0xFF336699);
             image.setPixelRGBA(size - 1, size - 1, lastPixel);
-            return new SpriteContents(ResourceLocation.parse(name), new FrameSize(size, size), image, ResourceMetadata.EMPTY);
+            return new SpriteContents(Identifier.parse(name), new FrameSize(size, size), image, ResourceMetadata.EMPTY);
         }
     }
 

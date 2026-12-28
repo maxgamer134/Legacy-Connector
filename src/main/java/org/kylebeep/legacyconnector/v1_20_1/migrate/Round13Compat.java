@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
 import net.minecraft.world.damagesource.DamageSource;
@@ -75,7 +75,7 @@ public final class Round13Compat {
      * caller which recipe matched last time); 1.21.1 answers the holder.
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Optional getRecipeFor(RecipeManager manager, RecipeType type, Container container, Level level, ResourceLocation last) {
+    public static Optional getRecipeFor(RecipeManager manager, RecipeType type, Container container, Level level, Identifier last) {
         Optional<RecipeHolder> found = manager.getRecipeFor(type, BridgeHelpers.input(type, container), level, last);
         return found.map(h -> com.mojang.datafixers.util.Pair.of(h.id(), h.value()));
     }

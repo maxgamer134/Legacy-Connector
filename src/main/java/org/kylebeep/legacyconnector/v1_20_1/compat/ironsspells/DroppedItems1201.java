@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -33,13 +33,13 @@ public final class DroppedItems1201 {
     private DroppedItems1201() {}
 
     static final String MOD = "irons_spellbooks";
-    static final ResourceLocation SALVAGE = ResourceLocation.fromNamespaceAndPath(MOD, "arcane_salvage");
-    static final ResourceLocation DEBRIS = ResourceLocation.fromNamespaceAndPath(MOD, "arcane_debris");
+    static final Identifier SALVAGE = Identifier.fromNamespaceAndPath(MOD, "arcane_salvage");
+    static final Identifier DEBRIS = Identifier.fromNamespaceAndPath(MOD, "arcane_debris");
 
     /** After every mod's own items (listener of the lowest priority). */
     public static void onRegister(RegisterEvent event) {
         if (!event.getRegistryKey().equals(Registries.ITEM) || !NativeMods.isLoaded(MOD)) return;
-        Map<ResourceLocation, List<String>> named = named();
+        Map<Identifier, List<String>> named = named();
         named.keySet().removeIf(event.getRegistry()::containsKey);
         if (named.isEmpty()) return;
         named.keySet().forEach(id -> event.register(Registries.ITEM, id, () -> create(id)));
@@ -47,14 +47,14 @@ public final class DroppedItems1201 {
                 MOD, line(named));
     }
 
-    static String line(Map<ResourceLocation, List<String>> named) {
+    static String line(Map<Identifier, List<String>> named) {
         List<String> parts = new ArrayList<>();
         named.forEach((id, files) -> parts.add(id + " (" + String.join(", ", files) + ")"));
         return String.join("; ", parts);
     }
 
-    private static Map<ResourceLocation, List<String>> named() {
-        Map<ResourceLocation, List<String>> out = new TreeMap<>();
+    private static Map<Identifier, List<String>> named() {
+        Map<Identifier, List<String>> out = new TreeMap<>();
         for (IModFileInfo info : ModList.get().getModFiles()) {
             Path marker = info.getFile().findResource("META-INF", "legacyconnector", "dropped-items.txt");
             if (!Files.isRegularFile(marker)) continue;
@@ -68,14 +68,14 @@ public final class DroppedItems1201 {
         return out;
     }
 
-    static void read(List<String> marker, String owner, Map<ResourceLocation, List<String>> out) {
+    static void read(List<String> marker, String owner, Map<Identifier, List<String>> out) {
         for (String line : marker) {
-            ResourceLocation id = ResourceLocation.tryParse(line.trim());
+            Identifier id = Identifier.tryParse(line.trim());
             if (SALVAGE.equals(id) || DEBRIS.equals(id)) out.computeIfAbsent(id, k -> new ArrayList<>()).add(owner);
         }
     }
 
-    static Item create(ResourceLocation id) {
+    static Item create(Identifier id) {
         if (id.equals(DEBRIS)) return new Named(Util.makeDescriptionId("block", id));
         try {
             return Own.salvage();

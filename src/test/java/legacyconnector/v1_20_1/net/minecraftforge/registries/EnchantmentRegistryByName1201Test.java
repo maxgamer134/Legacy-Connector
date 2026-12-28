@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -31,10 +31,10 @@ class EnchantmentRegistryByName1201Test {
 
     @Test
     void theEnchantmentRegistryIsFoundByName() {
-        assertSame(ForgeRegistries.ENCHANTMENTS, RegistryManager.ACTIVE.getRegistry(ResourceLocation.withDefaultNamespace("enchantment")));
+        assertSame(ForgeRegistries.ENCHANTMENTS, RegistryManager.ACTIVE.getRegistry(Identifier.withDefaultNamespace("enchantment")));
         assertSame(ForgeRegistries.ENCHANTMENTS, RegistryManager.ACTIVE.getRegistry(Registries.ENCHANTMENT.location()));
-        assertNotNull(RegistryManager.ACTIVE.getRegistry(ResourceLocation.withDefaultNamespace("item")));
-        assertNull(RegistryManager.ACTIVE.getRegistry(ResourceLocation.withDefaultNamespace("no_such_registry")));
+        assertNotNull(RegistryManager.ACTIVE.getRegistry(Identifier.withDefaultNamespace("item")));
+        assertNull(RegistryManager.ACTIVE.getRegistry(Identifier.withDefaultNamespace("no_such_registry")));
     }
 
     /**

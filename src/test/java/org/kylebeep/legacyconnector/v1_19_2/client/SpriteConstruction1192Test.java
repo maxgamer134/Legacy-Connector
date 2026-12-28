@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class SpriteConstruction1192Test {
     @Test
     void theContentsGiveTheInfoAndTheImage() {
-        ResourceLocation name = ResourceLocation.parse("test:block/copycat");
+        Identifier name = Identifier.parse("test:block/copycat");
         try (NativeImage image = new NativeImage(16, 32, false)) {
             SpriteContents contents = new SpriteContents(name, new FrameSize(16, 16), image, ResourceMetadata.EMPTY);
             var info = SpriteConstruction1192.info(contents);

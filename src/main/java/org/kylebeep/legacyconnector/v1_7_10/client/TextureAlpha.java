@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Whether a texture's texels are all fully opaque or fully clear, read once from its resource. Alpha blending such a texture
@@ -14,14 +14,14 @@ import net.minecraft.resources.ResourceLocation;
  * Unknown textures (dynamic, atlases, missing resources) answer false, so they keep their blending.
  */
 public final class TextureAlpha {
-    private static final Map<ResourceLocation, Boolean> BINARY = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, Boolean> SPARSE = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Boolean> BINARY = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Boolean> SPARSE = new ConcurrentHashMap<>();
     /** Larger textures are not scanned (atlases, sky panoramas): they keep their blending. */
     private static final int MAX_TEXELS = 2048 * 2048;
 
     private TextureAlpha() {}
 
-    public static boolean binary(ResourceLocation texture) {
+    public static boolean binary(Identifier texture) {
         if (texture == null) return false;
         Boolean known = BINARY.get(texture);
         if (known != null) return known;
@@ -29,7 +29,7 @@ public final class TextureAlpha {
     }
 
     /** A texture of only opaque and clear texels with at most 5% opaque ones (a lamp layer: Doctor Octopus's claw eye). */
-    public static boolean sparse(ResourceLocation texture) {
+    public static boolean sparse(Identifier texture) {
         if (texture == null) return false;
         return SPARSE.computeIfAbsent(texture, TextureAlpha::scanSparse);
     }
@@ -40,7 +40,7 @@ public final class TextureAlpha {
         SPARSE.clear();
     }
 
-    private static boolean scan(ResourceLocation texture) {
+    private static boolean scan(Identifier texture) {
         try {
             var resource = Minecraft.getInstance().getResourceManager().getResource(texture);
             if (resource.isEmpty()) return false;
@@ -62,7 +62,7 @@ public final class TextureAlpha {
         }
     }
 
-    private static boolean scanSparse(ResourceLocation texture) {
+    private static boolean scanSparse(Identifier texture) {
         try {
             var resource = Minecraft.getInstance().getResourceManager().getResource(texture);
             if (resource.isEmpty()) return false;

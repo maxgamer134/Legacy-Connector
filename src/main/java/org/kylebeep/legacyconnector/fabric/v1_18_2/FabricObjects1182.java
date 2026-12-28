@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.fabric.v1_18_2;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.object.builder.v1.villager.VillagerProfessionBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,11 +18,11 @@ public final class FabricObjects1182 {
         return builder.workstation(Villagers1182.jobSite(type));
     }
 
-    public static PoiType register(ResourceLocation id, int tickets, Predicate<PoiType> predicate, int distance, Block... blocks) {
+    public static PoiType register(Identifier id, int tickets, Predicate<PoiType> predicate, int distance, Block... blocks) {
         return keep(PointOfInterestHelper.register(id, tickets, distance, blocks), predicate);
     }
 
-    public static PoiType register(ResourceLocation id, int tickets, Predicate<PoiType> predicate, int distance, Iterable<BlockState> states) {
+    public static PoiType register(Identifier id, int tickets, Predicate<PoiType> predicate, int distance, Iterable<BlockState> states) {
         return keep(PointOfInterestHelper.register(id, tickets, distance, states), predicate);
     }
 

@@ -16,7 +16,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -93,7 +93,7 @@ public final class BackportItems {
         if (n == null) return false;
         CompoundTag components = c.getCompound("components");
         int damage = components.contains(META, Tag.TAG_ANY_NUMERIC) ? components.getInt(META) : Math.max(0, n.meta());
-        ResourceLocation to = target(n.name(), damage, components.getCompound(DATA));
+        Identifier to = target(n.name(), damage, components.getCompound(DATA));
         if (to == null) return false; // the pack keeps this copy, or it is the mod's own
         components.remove(META);
         special(n.name(), damage, components, registries);
@@ -107,10 +107,10 @@ public final class BackportItems {
     private static String egg(String id) {
         if (!id.startsWith("etfuturum:") || !id.endsWith("_spawn_egg")) return null;
         String mob = id.substring(0, id.length() - "_spawn_egg".length()), now = BackportEntities.id(mob);
-        return !now.equals(mob) && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(now + "_spawn_egg")) ? now + "_spawn_egg" : null;
+        return !now.equals(mob) && BuiltInRegistries.ITEM.containsKey(Identifier.parse(now + "_spawn_egg")) ? now + "_spawn_egg" : null;
     }
 
-    private static ResourceLocation target(String name, int damage, CompoundTag data) {
+    private static Identifier target(String name, int damage, CompoundTag data) {
         if (name.equals(BackportBoxes.NAME)) return BackportBoxes.item(data);
         CompoundTag block = data.getCompound(BLOCK_DATA);
         if (name.equals(BANNER) && block.contains("Base")) damage = block.getInt("Base");
@@ -187,7 +187,7 @@ public final class BackportItems {
         CompoundTag tag = old.mcc$modern();
         String egg = egg(tag.getString("mcc:item")); // its number is the mob's of that time
         if (egg != null) {
-            var made = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(egg)), Math.max(1, tag.getByte("Count")));
+            var made = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse(egg)), Math.max(1, tag.getByte("Count")));
             ItemStack out = ItemStack.mcc$wrap(made);
             if (tag.contains("tag", Tag.TAG_COMPOUND)) out.setTagCompound(new NBTTagCompound(tag.getCompound("tag").copy()));
             ItemStack.mcc$set$stackSize(out, tag.getByte("Count"));
@@ -197,7 +197,7 @@ public final class BackportItems {
         if (!isSpecial(name)) return null;
         CompoundTag data = tag.getCompound("tag").copy();
         int damage = Math.max(0, tag.getShort("Damage"));
-        ResourceLocation to = target(name, damage, data);
+        Identifier to = target(name, damage, data);
         if (to == null) return null;
         HolderLookup.Provider registries = world.get();
         CompoundTag components = new CompoundTag(), made = new CompoundTag();
@@ -231,7 +231,7 @@ public final class BackportItems {
     }
 
     static boolean registered(String id) {
-        ResourceLocation key = ResourceLocation.tryParse(id);
+        Identifier key = Identifier.tryParse(id);
         return key != null && BuiltInRegistries.ENTITY_TYPE.containsKey(key);
     }
 }

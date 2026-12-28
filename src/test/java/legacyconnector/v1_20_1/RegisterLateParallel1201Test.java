@@ -12,7 +12,7 @@ import java.util.concurrent.CountDownLatch;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLLoader;
@@ -35,7 +35,7 @@ class RegisterLateParallel1201Test {
 
     @Test
     void parallelLateRegistrationsAllLand() throws Exception {
-        ResourceKey<net.minecraft.core.Registry<String>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lctest", "late_parallel"));
+        ResourceKey<net.minecraft.core.Registry<String>> key = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("lctest", "late_parallel"));
         MappedRegistry<String> registry = new MappedRegistry<>(key, Lifecycle.stable());
         registry.freeze();
         int threads = 8;
@@ -48,7 +48,7 @@ class RegisterLateParallel1201Test {
             Thread w = new Thread(() -> {
                 try {
                     start.await();
-                    for (int i = 0; i < each; i++) MiscCompat.registerLate(registry, ResourceLocation.fromNamespaceAndPath("m" + id, "e" + i), "v" + id + "_" + i);
+                    for (int i = 0; i < each; i++) MiscCompat.registerLate(registry, Identifier.fromNamespaceAndPath("m" + id, "e" + i), "v" + id + "_" + i);
                 } catch (Throwable e) {
                     errors.add(e);
                 }
@@ -60,7 +60,7 @@ class RegisterLateParallel1201Test {
         for (Thread w : workers) w.join();
         assertTrue(errors.isEmpty(), () -> "errors: " + errors);
         assertEquals(threads * each, registry.size());
-        assertEquals("v3_7", registry.get(ResourceLocation.fromNamespaceAndPath("m3", "e7")));
+        assertEquals("v3_7", registry.get(Identifier.fromNamespaceAndPath("m3", "e7")));
         assertTrue(registry.frozen);
     }
 }

@@ -11,7 +11,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
@@ -52,7 +52,7 @@ public final class PuzzlesLibCompat {
 
         ResourceKey<T> getResourceKey();
 
-        ResourceLocation getResourceLocation();
+        Identifier getResourceLocation();
 
         T get();
 
@@ -66,11 +66,11 @@ public final class PuzzlesLibCompat {
 
         /** A reference to an entry some other code registers (bound once that registration ran). */
         static <T> RegistryReference<T> placeholder(ResourceKey<? extends net.minecraft.core.Registry<? super T>> registryKey, String namespace, String path) {
-            return placeholder(registryKey, ResourceLocation.fromNamespaceAndPath(namespace, path));
+            return placeholder(registryKey, Identifier.fromNamespaceAndPath(namespace, path));
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
-        static <T> RegistryReference<T> placeholder(ResourceKey<? extends net.minecraft.core.Registry<? super T>> registryKey, ResourceLocation id) {
+        static <T> RegistryReference<T> placeholder(ResourceKey<? extends net.minecraft.core.Registry<? super T>> registryKey, Identifier id) {
             return new Reference<>((DeferredHolder) DeferredHolder.create((ResourceKey) registryKey, id));
         }
     }
@@ -90,7 +90,7 @@ public final class PuzzlesLibCompat {
         }
 
         @Override
-        public ResourceLocation getResourceLocation() {
+        public Identifier getResourceLocation() {
             return deferred.getId();
         }
 
@@ -120,7 +120,7 @@ public final class PuzzlesLibCompat {
             return new Manager(modId);
         }
 
-        ResourceLocation makeKey(String path);
+        Identifier makeKey(String path);
 
         <T> RegistryReference<T> register(ResourceKey<? extends net.minecraft.core.Registry<? super T>> registryKey, String path, Supplier<T> supplier);
 
@@ -204,9 +204,9 @@ public final class PuzzlesLibCompat {
         }
 
         @Override
-        public ResourceLocation makeKey(String path) {
+        public Identifier makeKey(String path) {
             if (path == null || path.isEmpty()) throw new IllegalArgumentException("path is invalid");
-            return ResourceLocation.fromNamespaceAndPath(modId, path);
+            return Identifier.fromNamespaceAndPath(modId, path);
         }
 
         @Override

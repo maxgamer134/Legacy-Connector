@@ -78,16 +78,16 @@ public class ItemCameraTransforms {
     }
 
     /** The legacy view of a modern model's transforms. */
-    public static ItemCameraTransforms mcc$of(net.minecraft.client.renderer.block.model.ItemTransforms t) {
-        if (t == null || t == net.minecraft.client.renderer.block.model.ItemTransforms.NO_TRANSFORMS) return DEFAULT;
+    public static ItemCameraTransforms mcc$of(net.minecraft.client.resources.model.cuboid.ItemTransforms t) {
+        if (t == null || t == net.minecraft.client.resources.model.cuboid.ItemTransforms.NO_TRANSFORMS) return DEFAULT;
         return new ItemCameraTransforms(ItemTransformVec3f.mcc$of(t.thirdPersonLeftHand), ItemTransformVec3f.mcc$of(t.thirdPersonRightHand),
                 ItemTransformVec3f.mcc$of(t.firstPersonLeftHand), ItemTransformVec3f.mcc$of(t.firstPersonRightHand), ItemTransformVec3f.mcc$of(t.head),
                 ItemTransformVec3f.mcc$of(t.gui), ItemTransformVec3f.mcc$of(t.ground), ItemTransformVec3f.mcc$of(t.fixed));
     }
 
-    public net.minecraft.client.renderer.block.model.ItemTransforms mcc$modern() {
-        if (this == DEFAULT) return net.minecraft.client.renderer.block.model.ItemTransforms.NO_TRANSFORMS;
-        return new net.minecraft.client.renderer.block.model.ItemTransforms(thirdperson_left.mcc$modern(), thirdperson_right.mcc$modern(),
+    public net.minecraft.client.resources.model.cuboid.ItemTransforms mcc$modern() {
+        if (this == DEFAULT) return net.minecraft.client.resources.model.cuboid.ItemTransforms.NO_TRANSFORMS;
+        return new net.minecraft.client.resources.model.cuboid.ItemTransforms(thirdperson_left.mcc$modern(), thirdperson_right.mcc$modern(),
                 firstperson_left.mcc$modern(), firstperson_right.mcc$modern(), head.mcc$modern(), gui.mcc$modern(), ground.mcc$modern(), fixed.mcc$modern());
     }
 

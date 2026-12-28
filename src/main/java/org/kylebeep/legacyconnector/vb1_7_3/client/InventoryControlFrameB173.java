@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.vb1_7_3.client;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.vb1_7_3.InventoryControlDockB173;
 import org.kylebeep.legacyconnector.vb1_7_3.InventoryControlDockB173.Edge;
 
@@ -9,10 +9,10 @@ import org.kylebeep.legacyconnector.vb1_7_3.InventoryControlDockB173.Edge;
 public final class InventoryControlFrameB173 {
     private static final int BORDER=4;
     private static final ClientGuiB173.Background VANILLA=new ClientGuiB173.Background(
-            ResourceLocation.withDefaultNamespace("textures/gui/container/inventory.png"),0,0,176,166);
+            Identifier.withDefaultNamespace("textures/gui/container/inventory.png"),0,0,176,166);
     private InventoryControlFrameB173() {}
 
-    public static void draw(GuiGraphics graphics,ClientGuiB173.Background theme,InventoryControlDockB173.Placement placement,InventoryControlDockB173.Rect inventory) {
+    public static void draw(GuiGraphicsExtractor graphics,ClientGuiB173.Background theme,InventoryControlDockB173.Placement placement,InventoryControlDockB173.Rect inventory) {
         var source=theme==null?VANILLA:theme;
         var box=placement.bounds();int x=box.x(),y=box.y(),w=box.width(),h=box.height();
         Edge shared=switch(placement.edge()) {
@@ -60,7 +60,7 @@ public final class InventoryControlFrameB173 {
         }
     }
 
-    private static void join(GuiGraphics graphics,ClientGuiB173.Background source,int x,int y,Edge horizontal,Edge vertical) {
+    private static void join(GuiGraphicsExtractor graphics,ClientGuiB173.Background source,int x,int y,Edge horizontal,Edge vertical) {
         for(int row=0;row<BORDER;row++)for(int column=0;column<BORDER;column++){
             int across=horizontal==Edge.LEFT?column:BORDER-1-column;
             int down=vertical==Edge.TOP?row:BORDER-1-row;
@@ -71,14 +71,14 @@ public final class InventoryControlFrameB173 {
         }
     }
 
-    public static void drawSlot(GuiGraphics graphics,ClientGuiB173.Background theme,int itemX,int itemY,int originalSlotX,int originalSlotY) {
+    public static void drawSlot(GuiGraphicsExtractor graphics,ClientGuiB173.Background theme,int itemX,int itemY,int originalSlotX,int originalSlotY) {
         var source=theme==null?VANILLA:theme;
         int u=theme==null?7:originalSlotX-1,v=theme==null?83:originalSlotY-1;
         if(u<0||v<0||u+18>source.width()||v+18>source.height()){source=VANILLA;u=7;v=83;}
         piece(graphics,source,itemX-1,itemY-1,18,18,u,v,18,18);
     }
 
-    private static void piece(GuiGraphics graphics,ClientGuiB173.Background source,int x,int y,int width,int height,int u,int v,int sourceWidth,int sourceHeight) {
+    private static void piece(GuiGraphicsExtractor graphics,ClientGuiB173.Background source,int x,int y,int width,int height,int u,int v,int sourceWidth,int sourceHeight) {
         if(width<=0||height<=0)return;
         // The original Gui.drawTexturedModalRect API uses a fixed 256-unit texture coordinate scale.
         graphics.blit(source.texture(),x,y,width,height,(float)(source.u()+u),(float)(source.v()+v),sourceWidth,sourceHeight,256,256);

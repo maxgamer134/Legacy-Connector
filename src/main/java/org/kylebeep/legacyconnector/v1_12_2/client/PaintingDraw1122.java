@@ -3,11 +3,11 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /** A 1.12.2 painting without a modern entity behind it, drawn at the legacy matrix as the game draws its paintings (one unit = one block). */
@@ -17,7 +17,7 @@ public final class PaintingDraw1122 {
     private PaintingDraw1122() {}
 
     /** @param variant the modern painting variant's id; an unknown one draws nothing */
-    public static void draw(ResourceLocation variant) {
+    public static void draw(Identifier variant) {
         PoseStack pose = RenderContext.pose();
         var buffers = RenderContext.buffers();
         Minecraft mc = Minecraft.getInstance();

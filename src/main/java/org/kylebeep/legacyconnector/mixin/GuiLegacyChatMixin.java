@@ -24,7 +24,7 @@ public abstract class GuiLegacyChatMixin {
         return open && !legacyconnector$ownChatOpen();
     }
 
-    @ModifyArg(method = "renderChat", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;render(Lnet/minecraft/client/gui/GuiGraphics;IIIZ)V"), index = 4, require = 0)
+    @ModifyArg(method = "renderChat", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIZ)V"), index = 4, require = 0)
     private boolean legacyconnector$withItsHistory(boolean open) {
         return open || legacyconnector$ownChatOpen();
     }

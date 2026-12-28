@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.vb1_7_3.client;
 
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173;
@@ -10,7 +10,7 @@ import org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173;
 /** Local sprite UVs must address the stitched, animated frame rather than its source PNG strip. */
 final class SpriteQuadBindingB173 {
     record Bounds(float u0,float u1,float v0,float v1){}
-    record Binding(ResourceLocation texture,Matrix4f matrix){}
+    record Binding(Identifier texture,Matrix4f matrix){}
     private SpriteQuadBindingB173(){}
     static boolean normalized(java.util.List<RendererContextB173.Vertex> vertices,Matrix4f matrix){
         var uv=new Vector4f();
@@ -21,10 +21,10 @@ final class SpriteQuadBindingB173 {
         }
         return true;
     }
-    static Binding resolve(ResourceLocation texture,Matrix4f legacyMatrix,boolean textured,Function<ResourceLocation,Bounds> sprites){
+    static Binding resolve(Identifier texture,Matrix4f legacyMatrix,boolean textured,Function<Identifier,Bounds> sprites){
         String path=texture.getPath();
         if(textured&&path.endsWith(".png")&&(path.startsWith("textures/block/")||path.startsWith("textures/item/"))){
-            var id=ResourceLocation.fromNamespaceAndPath(texture.getNamespace(),path.substring(9,path.length()-4));
+            var id=Identifier.fromNamespaceAndPath(texture.getNamespace(),path.substring(9,path.length()-4));
             var bounds=sprites.apply(id);
             if(bounds!=null){
                 // Column vectors: transform old local UVs first, then place them in the atlas cell.

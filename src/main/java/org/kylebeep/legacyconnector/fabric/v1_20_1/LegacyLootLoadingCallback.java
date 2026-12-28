@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.fabric.v1_20_1;
 
 import net.fabricmc.fabric.api.event.Event;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootData;
@@ -11,7 +11,7 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootData;
 public interface LegacyLootLoadingCallback {
     Event<LegacyLootLoadingCallback> EVENT = LootLoading.create();
 
-    void onLootTableLoading(ResourceManager resources, LegacyLootData manager, ResourceLocation id, LegacyLootTableBuilder table, LootTableSetter setter);
+    void onLootTableLoading(ResourceManager resources, LegacyLootData manager, Identifier id, LegacyLootTableBuilder table, LootTableSetter setter);
 
     /** Puts another table in the place of the one being loaded. */
     @FunctionalInterface

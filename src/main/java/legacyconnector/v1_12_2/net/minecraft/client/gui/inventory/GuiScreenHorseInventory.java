@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.inventory.Container;
 import legacyconnector.v1_12_2.net.minecraft.inventory.ContainerHorseInventory;
 import legacyconnector.v1_12_2.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.kylebeep.legacyconnector.v1_12_2.gui.ModernContainer1122;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
@@ -54,7 +54,7 @@ public class GuiScreenHorseInventory extends GuiContainer {
         int y = (height - ySize) / 2;
         drawTexturedModalRect(x, y, 0, 0, xSize, ySize);
         // the slots' frames were on the sheet below the window; they are sprites of their own now
-        GuiGraphics gui = RenderContext.gui();
+        GuiGraphicsExtractor gui = RenderContext.gui();
         if (gui != null) {
             if (horseEntity instanceof AbstractChestHorse chested && chested.hasChest())
                 gui.blitSprite(sprite("chest_slots"), 90, 54, 0, 0, x + 79, y + 17, chested.getInventoryColumns() * 18, 54);
@@ -64,8 +64,8 @@ public class GuiScreenHorseInventory extends GuiContainer {
         GuiInventory.drawEntityOnScreen(x + 51, y + 60, 17, x + 51 - mousePosx, y + 25 - mousePosY, horseEntity);
     }
 
-    private static net.minecraft.resources.ResourceLocation sprite(String name) {
-        return net.minecraft.resources.ResourceLocation.withDefaultNamespace("container/horse/" + name);
+    private static net.minecraft.resources.Identifier sprite(String name) {
+        return net.minecraft.resources.Identifier.withDefaultNamespace("container/horse/" + name);
     }
 
     @Override

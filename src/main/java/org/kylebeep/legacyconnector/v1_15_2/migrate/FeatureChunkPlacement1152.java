@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
@@ -26,22 +26,22 @@ import org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192;
  */
 public final class FeatureChunkPlacement1152 extends RandomSpreadStructurePlacement {
     public static final MapCodec<FeatureChunkPlacement1152> CODEC = RecordCodecBuilder.mapCodec(i -> placementCodec(i).and(
-            ResourceLocation.CODEC.fieldOf("structure").forGetter(FeatureChunkPlacement1152::structure)).apply(i, FeatureChunkPlacement1152::new));
+            Identifier.CODEC.fieldOf("structure").forGetter(FeatureChunkPlacement1152::structure)).apply(i, FeatureChunkPlacement1152::new));
     public static final StructurePlacementType<FeatureChunkPlacement1152> TYPE = () -> CODEC;
-    public static final ResourceLocation TYPE_ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "feature_chunk");
+    public static final Identifier TYPE_ID = Identifier.fromNamespaceAndPath("legacyconnector", "feature_chunk");
 
-    private final ResourceLocation structure;
+    private final Identifier structure;
     private volatile StructureFeature1171<?> feature;
     private volatile boolean looked;
     private volatile int cell;
 
     public FeatureChunkPlacement1152(Vec3i locateOffset, FrequencyReductionMethod reduction, float frequency, int salt,
-            Optional<StructurePlacement.ExclusionZone> exclusionZone, ResourceLocation structure) {
+            Optional<StructurePlacement.ExclusionZone> exclusionZone, Identifier structure) {
         super(locateOffset, reduction, frequency, salt, exclusionZone, 1, 0, RandomSpreadType.LINEAR);
         this.structure = structure;
     }
 
-    public ResourceLocation structure() {
+    public Identifier structure() {
         return structure;
     }
 

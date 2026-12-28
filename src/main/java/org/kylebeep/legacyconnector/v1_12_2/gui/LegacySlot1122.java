@@ -164,7 +164,7 @@ public final class LegacySlot1122 extends Slot {
 
     /** Forge's background sprite name ({@code modid:items/x}) on the block atlas: a mod's sprite keeps its name, vanilla's folders were renamed. */
     @Override
-    public com.mojang.datafixers.util.Pair<net.minecraft.resources.ResourceLocation, net.minecraft.resources.ResourceLocation> getNoItemIcon() {
+    public com.mojang.datafixers.util.Pair<net.minecraft.resources.Identifier, net.minecraft.resources.Identifier> getNoItemIcon() {
         if (mcc$ownSheet() != null) return null; // drawn by LegacyContainerScreen1122: the game only looks up its own atlases here
         String name = legacy().getSlotTexture();
         // a mod that draws its own sprite (AE2's size-one slots, BuildCraft's filtered buffer) overrides this; the base's answer is

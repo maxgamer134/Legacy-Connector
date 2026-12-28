@@ -3,10 +3,10 @@ package org.kylebeep.legacyconnector.mixin;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.animal.Cat;
-import net.minecraft.world.entity.animal.CatVariant;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.feline.CatVariant;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.CatTypes1182;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,7 +37,7 @@ public abstract class CatTypesLegacy1182Mixin implements CatTypes1182.Numbered {
     }
 
     @Inject(method = "finalizeSpawn", at = @At(value = "INVOKE", target = "Ljava/util/Optional;ifPresent(Ljava/util/function/Consumer;)V", shift = At.Shift.AFTER))
-    private void legacyconnector$addedType(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData data,
+    private void legacyconnector$addedType(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData data,
             CallbackInfoReturnable<SpawnGroupData> cir) {
         if (!CatTypes1182.anyAdded()) return;
         int type = lc$spawnCatType(level.getMoonBrightness() > 0.9F, ((Cat) (Object) this).getRandom());

@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -44,9 +44,9 @@ class VanillaSmeltingRemovalsTest {
 
     @Test
     void removedInputsNoLongerCook() throws Exception {
-        ResourceLocation ores = ResourceLocation.withDefaultNamespace("test_iron_ingot_from_smelting_iron_ores");
-        ResourceLocation blast = ResourceLocation.withDefaultNamespace("test_iron_ingot_from_blasting_iron_ore");
-        ResourceLocation glass = ResourceLocation.withDefaultNamespace("test_glass");
+        Identifier ores = Identifier.withDefaultNamespace("test_iron_ingot_from_smelting_iron_ores");
+        Identifier blast = Identifier.withDefaultNamespace("test_iron_ingot_from_blasting_iron_ore");
+        Identifier glass = Identifier.withDefaultNamespace("test_glass");
         List<ModernSmelting.Cooking> recipes = List.of(
                 new ModernSmelting.Cooking(ores, cooking("minecraft:smelting", "[{\"item\":\"minecraft:iron_ore\"},{\"item\":\"minecraft:deepslate_iron_ore\"}]", "minecraft:iron_ingot"),
                         List.of("minecraft:iron_ore", "minecraft:deepslate_iron_ore")),
@@ -57,7 +57,7 @@ class VanillaSmeltingRemovalsTest {
         assertEquals(Set.of("data/minecraft/recipe/test_iron_ingot_from_smelting_iron_ores.json", "data/minecraft/recipe/test_iron_ingot_from_blasting_iron_ore.json"),
                 files.keySet(), "only recipes taking a removed input are overridden");
 
-        Map<ResourceLocation, JsonElement> loaded = new HashMap<>();
+        Map<Identifier, JsonElement> loaded = new HashMap<>();
         loaded.put(ores, files.get("data/minecraft/recipe/test_iron_ingot_from_smelting_iron_ores.json"));
         loaded.put(blast, files.get("data/minecraft/recipe/test_iron_ingot_from_blasting_iron_ore.json"));
         loaded.put(glass, recipes.get(2).json());
@@ -79,8 +79,8 @@ class VanillaSmeltingRemovalsTest {
 
     @Test
     void aChangedResultSmeltsToTheModsResult() throws Exception {
-        ResourceLocation ores = ResourceLocation.withDefaultNamespace("test_iron_from_ores");
-        ResourceLocation blast = ResourceLocation.withDefaultNamespace("test_iron_from_blasting");
+        Identifier ores = Identifier.withDefaultNamespace("test_iron_from_ores");
+        Identifier blast = Identifier.withDefaultNamespace("test_iron_from_blasting");
         List<ModernSmelting.Cooking> recipes = List.of(
                 new ModernSmelting.Cooking(ores, cooking("minecraft:smelting", "[{\"item\":\"minecraft:iron_ore\"},{\"item\":\"minecraft:deepslate_iron_ore\"}]", "minecraft:iron_ingot"),
                         List.of("minecraft:iron_ore", "minecraft:deepslate_iron_ore")),
@@ -90,11 +90,11 @@ class VanillaSmeltingRemovalsTest {
         files.putAll(VanillaSmeltingRemovals.changedResults(recipes,
                 List.of(new VanillaSmeltingRemovals.Changed(changedInputs, "minecraft:gold_ingot", 1, 1.0F))));
 
-        Map<ResourceLocation, JsonElement> loaded = new HashMap<>();
+        Map<Identifier, JsonElement> loaded = new HashMap<>();
         for (var e : files.entrySet()) {
             String path = e.getKey().substring(e.getKey().indexOf("/recipe/") + "/recipe/".length(), e.getKey().length() - ".json".length());
             String ns = e.getKey().substring("data/".length(), e.getKey().indexOf('/', "data/".length()));
-            loaded.put(ResourceLocation.fromNamespaceAndPath(ns, path), e.getValue());
+            loaded.put(Identifier.fromNamespaceAndPath(ns, path), e.getValue());
         }
         RecipeManager manager = new RecipeManager(net.minecraft.data.registries.VanillaRegistries.createLookup());
         Method apply = RecipeManager.class.getDeclaredMethod("apply", Map.class, net.minecraft.server.packs.resources.ResourceManager.class,

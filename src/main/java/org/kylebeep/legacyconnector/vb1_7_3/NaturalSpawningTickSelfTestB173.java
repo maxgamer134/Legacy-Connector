@@ -5,7 +5,7 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -19,8 +19,8 @@ public final class NaturalSpawningTickSelfTestB173 {
         if(!Flags.NATURAL_SPAWN_TICK_SELF_TEST.on())return;
         bus.addListener((ServerStartedEvent e)->{if(AnimalsB173.all().isEmpty())return;try{active=new Session(e.getServer().overworld());}catch(RuntimeException error){LOG.error("B1.7.3 NATURAL SPAWN TICK TEST initialization failed",error);}});
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e)->{if(active!=null)active.tick();});
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e)->{if(active!=null&&e.getSpawnType()==MobSpawnType.NATURAL&&e.getEntity().level()==active.level)active.positions.merge(key(e.getEntity()),1,Integer::sum);});
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e)->{if(active!=null&&e.getSpawnType()==MobSpawnType.NATURAL&&e.getEntity().level()==active.level){active.finalized.add(e.getEntity().getUUID());active.finalizations.merge(key(e.getEntity()),1,Integer::sum);}});
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e)->{if(active!=null&&e.getSpawnType()==EntitySpawnReason.NATURAL&&e.getEntity().level()==active.level)active.positions.merge(key(e.getEntity()),1,Integer::sum);});
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e)->{if(active!=null&&e.getSpawnType()==EntitySpawnReason.NATURAL&&e.getEntity().level()==active.level){active.finalized.add(e.getEntity().getUUID());active.finalizations.merge(key(e.getEntity()),1,Integer::sum);}});
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e)->{if(active!=null){active.finish("server stopped before observation window completed");active=null;}});
     }
     private static String key(net.minecraft.world.entity.Entity entity){return entity.getClassification(true).name()+"/"+net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());}
@@ -42,7 +42,7 @@ public final class NaturalSpawningTickSelfTestB173 {
         final long startTime;final int limit;final BlockPos habitat;int ticks,cycles,eligibleChunks,maxEligibleChunks;Map<String,Integer> caps=new TreeMap<>();
         Session(ServerLevel level){this.level=level;for(var entity:level.getAllEntities())baseline.add(entity.getUUID());for(var info:AnimalsB173.all()){expected.add(info.registration().type().getPackageName());if(info.type().getCategory()==MobCategory.CREATURE)expectedCreatures.add(info.registration().type().getPackageName());}startTime=level.getGameTime();limit=Math.max(800,Flags.NATURAL_SPAWN_TICK_TEST_TICKS.getInt(2400));habitat=habitat(level);player=actor(level);player.setPos(habitat.getX()+.5,habitat.getY(),habitat.getZ()+.5);player.setInvulnerable(true);level.addNewPlayer(player);
             if(!level.players().contains(player)||player.isSpectator())throw new IllegalStateException("normal real player was not admitted to native player/chunk tracking");
-            LOG.info("B1.7.3 NATURAL SPAWN TICK TEST started: habitat={} biome={} expected={} duration={} ticks; gamerule={} difficulty={} dayTime={}; actual generated blocks/weights/caps/predicates unchanged",habitat,level.getBiome(habitat).unwrapKey(),expected,limit,level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING),level.getDifficulty(),level.getDayTime());
+            LOG.info("B1.7.3 NATURAL SPAWN TICK TEST started: habitat={} biome={} expected={} duration={} ticks; gamerule={} difficulty={} dayTime={}; actual generated blocks/weights/caps/predicates unchanged",habitat,level.getBiome(habitat).unwrapKey(),expected,limit,level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOMOBSPAWNING),level.getDifficulty(),level.getDayTime());
         }
         void tick(){
             if(player.isRemoved()||!player.isAlive()||!level.players().contains(player)||player.isSpectator()){finish("real actor lost normal native tracking eligibility");active=null;return;}

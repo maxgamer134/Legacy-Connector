@@ -46,7 +46,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -62,9 +62,9 @@ public final class ModernGenomes {
     private ModernGenomes() {}
 
     private static final Map<String, IAllele> VALUE_ALLELES = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, IAlleleBeeSpecies> ALIAS_SPECIES = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, IAlleleBeeEffect> ALIAS_EFFECTS = new ConcurrentHashMap<>();
-    private static volatile Map<ResourceLocation, IAlleleBeeSpecies> legacyById = Map.of();
+    private static final Map<Identifier, IAlleleBeeSpecies> ALIAS_SPECIES = new ConcurrentHashMap<>();
+    private static final Map<Identifier, IAlleleBeeEffect> ALIAS_EFFECTS = new ConcurrentHashMap<>();
+    private static volatile Map<Identifier, IAlleleBeeSpecies> legacyById = Map.of();
     private static volatile int legacyByIdSize = -1;
 
     // ---- chromosomes ----
@@ -121,13 +121,13 @@ public final class ModernGenomes {
         Object v = a.value();
         switch (c) {
             case SPECIES:
-                return speciesFor((ResourceLocation) v);
+                return speciesFor((Identifier) v);
             case EFFECT:
-                return effectFor((ResourceLocation) v);
+                return effectFor((Identifier) v);
             case FLOWER_PROVIDER:
-                return flowersFor((ResourceLocation) v, a.dominant());
+                return flowersFor((Identifier) v, a.dominant());
             case NOCTURNAL: {
-                ResourceLocation id = (ResourceLocation) v;
+                Identifier id = (Identifier) v;
                 boolean always = !ForestryActivityTypes.DIURNAL.equals(id) && !ForestryActivityTypes.NOCTURNAL.equals(id)
                         && !ForestryActivityTypes.CREPUSCULAR.equals(id);
                 return valueAllele(c, always, a.dominant());
@@ -182,26 +182,26 @@ public final class ModernGenomes {
     // ---- species ----
 
     /** The modern species id of a legacy species allele (an alias's own id, or the id its generated data uses). */
-    public static ResourceLocation speciesId(IAllele a) {
+    public static Identifier speciesId(IAllele a) {
         if (a instanceof BeeSpecies b) return b.modernId();
         return SpeciesData.idFor(a.getUID(), "");
     }
 
     /** The legacy species for a modern species id: the legacy species that generated it, else an alias of the modern one. */
-    public static IAlleleBeeSpecies speciesFor(ResourceLocation id) {
+    public static IAlleleBeeSpecies speciesFor(Identifier id) {
         if (id == null) return null;
         IAlleleBeeSpecies alias = ALIAS_SPECIES.get(id);
         if (alias != null) return alias;
-        Map<ResourceLocation, IAlleleBeeSpecies> byId = legacyById();
+        Map<Identifier, IAlleleBeeSpecies> byId = legacyById();
         IAlleleBeeSpecies own = byId.get(id);
         return own != null ? own : aliasSpecies(id, legacyUid(id, "species"));
     }
 
-    private static Map<ResourceLocation, IAlleleBeeSpecies> legacyById() {
+    private static Map<Identifier, IAlleleBeeSpecies> legacyById() {
         AlleleRegistry reg = LegacyAlleles.registry();
         java.util.Collection<IAllele> all = reg.getRegisteredAlleles(EnumBeeChromosome.SPECIES);
         if (all.size() == legacyByIdSize) return legacyById;
-        Map<ResourceLocation, IAlleleBeeSpecies> m = new HashMap<>();
+        Map<Identifier, IAlleleBeeSpecies> m = new HashMap<>();
         for (IAllele a : all) {
             if (a instanceof IAlleleBeeSpecies s && !(a instanceof BeeSpecies b && b.isAlias())) m.putIfAbsent(speciesId(a), s);
         }
@@ -211,13 +211,13 @@ public final class ModernGenomes {
     }
 
     /** {@code forestry:forest} becomes {@code forestry.speciesForest}; other namespaces keep theirs ({@code magicbees.speciesMystical}). */
-    static String legacyUid(ResourceLocation id, String category) {
+    static String legacyUid(Identifier id, String category) {
         StringBuilder sb = new StringBuilder();
         for (String part : id.getPath().split("_")) sb.append(LegacyAlleles.capitalize(part));
         return id.getNamespace() + "." + category + sb;
     }
 
-    static synchronized IAlleleBeeSpecies aliasSpecies(ResourceLocation id, String uid) {
+    static synchronized IAlleleBeeSpecies aliasSpecies(Identifier id, String uid) {
         IAlleleBeeSpecies known = ALIAS_SPECIES.get(id);
         if (known != null) return known;
         IAllele registered = LegacyAlleles.registry().getRegisteredAlleles().get(uid) instanceof IAllele a ? a : null;
@@ -233,7 +233,7 @@ public final class ModernGenomes {
 
     /** Legacy alias of a modern species: what modern data says about it once loaded, Forestry 4.x defaults before. */
     static final class AliasSpecies extends BeeSpecies {
-        AliasSpecies(String uid, ResourceLocation id) {
+        AliasSpecies(String uid, Identifier id) {
             super(uid, true, "Sengir", "for.bees.species." + id.getPath(), null, null, id.getPath(), 0xffdc16, 0xffffff);
             this.modernId = id;
         }
@@ -317,12 +317,12 @@ public final class ModernGenomes {
 
     // ---- effects ----
 
-    public static ResourceLocation effectId(IAllele a) {
+    public static Identifier effectId(IAllele a) {
         if (a instanceof Effects.Alias alias) return alias.modern;
         return SpeciesData.effectId(a.getUID());
     }
 
-    public static IAlleleBeeEffect effectFor(ResourceLocation id) {
+    public static IAlleleBeeEffect effectFor(Identifier id) {
         if (id == null) return null;
         IAlleleBeeEffect alias = ALIAS_EFFECTS.get(id);
         if (alias != null) return alias;
@@ -330,10 +330,10 @@ public final class ModernGenomes {
             if (a instanceof IAlleleBeeEffect e && !(a instanceof Effects.Alias) && id.equals(SpeciesData.effectId(a.getUID()))) return e;
         }
         String path = id.getPath().startsWith("bee_effect_") ? id.getPath().substring("bee_effect_".length()) : id.getPath();
-        return aliasEffect(id, legacyUid(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), path), "effect"));
+        return aliasEffect(id, legacyUid(Identifier.fromNamespaceAndPath(id.getNamespace(), path), "effect"));
     }
 
-    static synchronized IAlleleBeeEffect aliasEffect(ResourceLocation id, String uid) {
+    static synchronized IAlleleBeeEffect aliasEffect(Identifier id, String uid) {
         IAlleleBeeEffect known = ALIAS_EFFECTS.get(id);
         if (known != null) return known;
         Effects.Alias alias = new Effects.Alias(uid, id);
@@ -344,14 +344,14 @@ public final class ModernGenomes {
 
     // ---- flowers ----
 
-    public static ResourceLocation flowerTypeId(IFlowerProvider p) {
+    public static Identifier flowerTypeId(IFlowerProvider p) {
         if (p == null) return forestry.api.apiculture.ForestryFlowerTypes.VANILLA;
         String type = p.getFlowerType();
         String builtin = type == null ? null : FlowerProviders.BUILTIN_TYPES.get(type);
-        return builtin != null ? ResourceLocation.parse(builtin) : SpeciesData.flowerTypeId(type);
+        return builtin != null ? Identifier.parse(builtin) : SpeciesData.flowerTypeId(type);
     }
 
-    private static IAllele flowersFor(ResourceLocation id, boolean dominant) {
+    private static IAllele flowersFor(Identifier id, boolean dominant) {
         AlleleRegistry reg = LegacyAlleles.registry();
         IAllele found = reg.find(EnumBeeChromosome.FLOWER_PROVIDER, x -> x instanceof IAlleleFlowers f && id.equals(flowerTypeId(f.getProvider())) && x.isDominant() == dominant);
         if (found == null) found = reg.find(EnumBeeChromosome.FLOWER_PROVIDER, x -> x instanceof IAlleleFlowers f && id.equals(flowerTypeId(f.getProvider())));
@@ -365,13 +365,13 @@ public final class ModernGenomes {
     }
 
     public static boolean modernFlowerAccepts(String modernType, World world, int x, int y, int z) {
-        var type = IForestryApi.INSTANCE.getFlowerTypeManager().getFlowerTypeSafe(ResourceLocation.tryParse(modernType));
+        var type = IForestryApi.INSTANCE.getFlowerTypeManager().getFlowerTypeSafe(Identifier.tryParse(modernType));
         Level level = world == null ? null : world.mcc$levelObject();
         return type != null && level != null && type.isAcceptableFlower(level, new BlockPos(x, y, z));
     }
 
     public static boolean modernFlowerPlant(String modernType, World world, int x, int y, int z) {
-        var type = IForestryApi.INSTANCE.getFlowerTypeManager().getFlowerTypeSafe(ResourceLocation.tryParse(modernType));
+        var type = IForestryApi.INSTANCE.getFlowerTypeManager().getFlowerTypeSafe(Identifier.tryParse(modernType));
         Level level = world == null ? null : world.mcc$levelObject();
         return type != null && level != null && type.plantRandomFlower(level, new BlockPos(x, y, z), List.of());
     }
@@ -399,7 +399,7 @@ public final class ModernGenomes {
             out.put(mc, AllelePair.create(Allele.of(a, la.isDominant()), Allele.of(b, lb == null ? la.isDominant() : lb.isDominant())));
         }
         IAllele active = genome.getActiveAllele(EnumBeeChromosome.SPECIES), inactive = genome.getInactiveAllele(EnumBeeChromosome.SPECIES);
-        ResourceLocation second = inactive == null ? species.id() : speciesId(inactive);
+        Identifier second = inactive == null ? species.id() : speciesId(inactive);
         IBeeSpeciesType t = species.getType();
         if (t.getSpeciesSafe(second) == null) second = species.id();
         out.put(BeeChromosomes.SPECIES, AllelePair.create(Allele.of(species.id(), active != null && active.isDominant()),
@@ -489,29 +489,29 @@ public final class ModernGenomes {
         if (dot <= 0) return null;
         String ns = uid.substring(0, dot).toLowerCase(Locale.ROOT), rest = uid.substring(dot + 1);
         if (rest.startsWith("species") && rest.length() > 7) {
-            ResourceLocation id = ResourceLocation.tryBuild(ns, snake(rest.substring(7)));
+            Identifier id = Identifier.tryBuild(ns, snake(rest.substring(7)));
             return id != null && MODERN_SPECIES.containsKey(id) ? aliasSpecies(id, uid) : null;
         }
         if (rest.startsWith("effect") && rest.length() > 6) {
             String name = snake(rest.substring(6));
-            ResourceLocation id = EFFECT_RENAMES.containsKey(name) ? EFFECT_RENAMES.get(name) : ResourceLocation.tryBuild(ns, "bee_effect_" + name);
+            Identifier id = EFFECT_RENAMES.containsKey(name) ? EFFECT_RENAMES.get(name) : Identifier.tryBuild(ns, "bee_effect_" + name);
             return id != null && MODERN_EFFECTS.containsKey(id) ? aliasEffect(id, uid) : null;
         }
         return null;
     }
 
     /** {@code effectFestiveEaster} is modern {@code bee_effect_easter}. */
-    private static final Map<String, ResourceLocation> EFFECT_RENAMES = Map.of("festive_easter", ForestryBeeEffects.EASTER);
+    private static final Map<String, Identifier> EFFECT_RENAMES = Map.of("festive_easter", ForestryBeeEffects.EASTER);
 
-    static final Map<ResourceLocation, String> MODERN_SPECIES = constants(ForestryBeeSpecies.class);
-    static final Map<ResourceLocation, String> MODERN_EFFECTS = constants(ForestryBeeEffects.class);
+    static final Map<Identifier, String> MODERN_SPECIES = constants(ForestryBeeSpecies.class);
+    static final Map<Identifier, String> MODERN_EFFECTS = constants(ForestryBeeEffects.class);
 
-    private static Map<ResourceLocation, String> constants(Class<?> holder) {
-        Map<ResourceLocation, String> out = new LinkedHashMap<>();
+    private static Map<Identifier, String> constants(Class<?> holder) {
+        Map<Identifier, String> out = new LinkedHashMap<>();
         for (Field f : holder.getFields()) {
-            if (!Modifier.isStatic(f.getModifiers()) || f.getType() != ResourceLocation.class) continue;
+            if (!Modifier.isStatic(f.getModifiers()) || f.getType() != Identifier.class) continue;
             try {
-                out.put((ResourceLocation) f.get(null), f.getName());
+                out.put((Identifier) f.get(null), f.getName());
             } catch (IllegalAccessException ignored) {
                 // public constants only
             }
@@ -521,10 +521,10 @@ public final class ModernGenomes {
 
     /** Registers the legacy aliases of every species and effect modern Forestry defines, so legacy code that lists alleles sees them. */
     public static void registerAliases() {
-        for (ResourceLocation id : MODERN_SPECIES.keySet()) aliasSpecies(id, legacyUid(id, "species"));
-        for (ResourceLocation id : MODERN_EFFECTS.keySet()) {
+        for (Identifier id : MODERN_SPECIES.keySet()) aliasSpecies(id, legacyUid(id, "species"));
+        for (Identifier id : MODERN_EFFECTS.keySet()) {
             String path = id.getPath().startsWith("bee_effect_") ? id.getPath().substring(11) : id.getPath();
-            aliasEffect(id, legacyUid(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), path), "effect"));
+            aliasEffect(id, legacyUid(Identifier.fromNamespaceAndPath(id.getNamespace(), path), "effect"));
         }
         LegacyAlleles.registry().registerDeprecatedAlleleReplacement("forestry.effectFestiveEaster", aliasEffect(ForestryBeeEffects.EASTER, "forestry.effectEaster"));
     }

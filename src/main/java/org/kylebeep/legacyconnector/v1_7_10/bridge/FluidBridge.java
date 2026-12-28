@@ -12,7 +12,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.fluids.IFluidHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -84,8 +84,8 @@ public final class FluidBridge {
             try {
                 var legacy = e.getValue();
                 String namespace = ownerNamespace(legacy);
-                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, Ids.normalizePath(name).replace('/', '_'));
-                if (BuiltInRegistries.FLUID.containsKey(id)) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", id.getNamespace() + "_" + id.getPath());
+                Identifier id = Identifier.fromNamespaceAndPath(namespace, Ids.normalizePath(name).replace('/', '_'));
+                if (BuiltInRegistries.FLUID.containsKey(id)) id = Identifier.fromNamespaceAndPath("legacyconnector", id.getNamespace() + "_" + id.getPath());
                 LegacyFluidType type = new LegacyFluidType(name, legacy);
                 LegacyRegistrar.register(net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES, id, type);
                 formerId(net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES, id);
@@ -112,8 +112,8 @@ public final class FluidBridge {
      * A fluid without a block of its mod had the layer's own namespace ({@code legacyconnector:pyrotheum}) before it was listed under its mod: tanks
      * saved then, and scripts written then, still find it by that id.
      */
-    public static void formerId(net.minecraft.core.Registry<?> registry, ResourceLocation now) {
-        ResourceLocation former = ResourceLocation.fromNamespaceAndPath("legacyconnector", now.getPath());
+    public static void formerId(net.minecraft.core.Registry<?> registry, Identifier now) {
+        Identifier former = Identifier.fromNamespaceAndPath("legacyconnector", now.getPath());
         if (former.equals(now) || registry.containsKey(former)) return;
         try {
             registry.addAlias(former, now);
@@ -248,7 +248,7 @@ public final class FluidBridge {
             if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
             try {
                 var ext = net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(modern);
-                ResourceLocation tex = still ? ext.getStillTexture() : ext.getFlowingTexture();
+                Identifier tex = still ? ext.getStillTexture() : ext.getFlowingTexture();
                 return tex == null ? null : legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite.makeAtlasSprite(tex.toString());
             } catch (RuntimeException | LinkageError e) {
                 return null;
@@ -599,7 +599,7 @@ public final class FluidBridge {
      * tried in order, the fluid's own icon first, then the icons of its fluid block, and a sprite the atlas does not have is skipped
      * (JEI and Jade showed the missing texture).
      */
-    private static ResourceLocation resolveTexture(legacyconnector.v1_7_10.net.minecraftforge.fluids.Fluid legacy, boolean still) {
+    private static Identifier resolveTexture(legacyconnector.v1_7_10.net.minecraftforge.fluids.Fluid legacy, boolean still) {
         java.util.List<legacyconnector.v1_7_10.net.minecraft.util.IIcon> icons = new java.util.ArrayList<>();
         try {
             icons.add(still ? legacy.getStillIcon() : legacy.getFlowingIcon());
@@ -614,7 +614,7 @@ public final class FluidBridge {
         } catch (RuntimeException | LinkageError e) {
             // a throwing icon lookup: the candidates found so far are used
         }
-        ResourceLocation first = null;
+        Identifier first = null;
         for (var icon : icons) {
             if (icon == null) continue;
             String modern = icon.mcc$modernName();
@@ -623,9 +623,9 @@ public final class FluidBridge {
             // an item's sprite for a liquid that is an item); only a bare legacy icon name gets the block folder (it was added twice:
             // reactorcraft:blocks/blocks/fluid/sodium)
             String path = modern.substring(modern.indexOf(':') + 1);
-            ResourceLocation loc = path.startsWith("blocks/") || path.startsWith("block/") || path.startsWith("items/") && !modern.startsWith("minecraft:")
-                    || path.startsWith("item/") ? ResourceLocation.parse(modern)
-                    : ResourceLocation.parse(org.kylebeep.legacyconnector.v1_7_10.Assets1710.texture(modern, true));
+            Identifier loc = path.startsWith("blocks/") || path.startsWith("block/") || path.startsWith("items/") && !modern.startsWith("minecraft:")
+                    || path.startsWith("item/") ? Identifier.parse(modern)
+                    : Identifier.parse(org.kylebeep.legacyconnector.v1_7_10.Assets1710.texture(modern, true));
             if (first == null) first = loc;
             if (inBlockAtlas(loc)) return loc;
         }
@@ -633,11 +633,11 @@ public final class FluidBridge {
             LOG.warn("Legacy fluid {} has no usable {} sprite (icon {}); it shows the missing texture", legacy.getName(), still ? "still" : "flowing",
                     first == null ? "not set" : first);
         }
-        return first != null ? first : ResourceLocation.parse("minecraft:missingno");
+        return first != null ? first : Identifier.parse("minecraft:missingno");
     }
 
     /** Whether the client's block atlas holds the sprite (true when the atlas cannot be asked yet). */
-    private static boolean inBlockAtlas(ResourceLocation sprite) {
+    private static boolean inBlockAtlas(Identifier sprite) {
         try {
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc == null || mc.getModelManager() == null) return true;
@@ -693,18 +693,18 @@ public final class FluidBridge {
         @Override
         public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
             consumer.accept(new IClientFluidTypeExtensions() {
-                private ResourceLocation texture(boolean still) {
+                private Identifier texture(boolean still) {
                     var legacy = FluidRegistry.getFluid(name);
-                    return legacy == null ? ResourceLocation.parse("minecraft:missingno") : resolveTexture(legacy, still);
+                    return legacy == null ? Identifier.parse("minecraft:missingno") : resolveTexture(legacy, still);
                 }
 
                 @Override
-                public ResourceLocation getStillTexture() {
+                public Identifier getStillTexture() {
                     return texture(true);
                 }
 
                 @Override
-                public ResourceLocation getFlowingTexture() {
+                public Identifier getFlowingTexture() {
                     return texture(false);
                 }
             });

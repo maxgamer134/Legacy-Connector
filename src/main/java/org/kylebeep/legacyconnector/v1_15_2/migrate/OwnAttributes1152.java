@@ -11,7 +11,7 @@ import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -31,10 +31,10 @@ import org.slf4j.LoggerFactory;
  * 1.15.2). 1.21.1 saves and sends an attribute by its registry entry, and makes the map after that event.
  */
 public final class OwnAttributes1152 {
-    private record Made(Attribute attribute, ResourceLocation id) {}
+    private record Made(Attribute attribute, Identifier id) {}
 
     private static final List<Made> MADE = new ArrayList<>();
-    private static final Set<ResourceLocation> IDS = new HashSet<>();
+    private static final Set<Identifier> IDS = new HashSet<>();
     private static boolean closed;
     /** Attributes made too late to be registered, by the map they were added to: only the mod itself finds them. */
     private static final Map<AttributeMap, Map<Attribute, AttributeInstance>> LATE = new com.google.common.collect.MapMaker().weakKeys().makeMap();
@@ -52,8 +52,8 @@ public final class OwnAttributes1152 {
     }
 
     /** The id is settled here: an effect that gets the attribute before it is registered keeps the holder of the coming entry ({@link HolderCompat#holder}). */
-    static ResourceLocation add(Attribute attribute, String mod, String name) {
-        ResourceLocation id = id(mod, name);
+    static Identifier add(Attribute attribute, String mod, String name) {
+        Identifier id = id(mod, name);
         for (int i = 2; !IDS.add(id); i++) id = id(mod, name + "_" + i);
         MADE.add(new Made(attribute, id));
         EarlyAttributes.put(attribute, DeferredHolder.create(Registries.ATTRIBUTE, id));
@@ -79,9 +79,9 @@ public final class OwnAttributes1152 {
         });
     }
 
-    static ResourceLocation id(String mod, String name) {
+    static Identifier id(String mod, String name) {
         String path = name.replaceAll("([a-z])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
-        return ResourceLocation.fromNamespaceAndPath(ResourceLocation.isValidNamespace(mod) && !mod.isEmpty() ? mod : "legacyconnector", path);
+        return Identifier.fromNamespaceAndPath(Identifier.isValidNamespace(mod) && !mod.isEmpty() ? mod : "legacyconnector", path);
     }
 
     /** {@code entity.getAttributes()}: also while the entity is being constructed; its constructor takes this map ({@link #take}). */

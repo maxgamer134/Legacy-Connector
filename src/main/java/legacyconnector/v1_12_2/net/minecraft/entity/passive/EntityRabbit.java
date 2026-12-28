@@ -28,8 +28,8 @@ public class EntityRabbit extends EntityAnimal {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.Rabbit mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.Rabbit m ? m : null;
+    protected net.minecraft.world.entity.animal.rabbit.Rabbit mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.rabbit.Rabbit m ? m : null;
     }
 
     /** Phantom: the length of the hop, the ticks until the next one, and the ticks until the rabbit wants another carrot. */
@@ -117,7 +117,7 @@ public class EntityRabbit extends EntityAnimal {
     public void setRabbitType(int type) {
         var m = mcc$self();
         if (m != null) {
-            m.setVariant(net.minecraft.world.entity.animal.Rabbit.Variant.byId(type));
+            m.setVariant(net.minecraft.world.entity.animal.rabbit.Rabbit.Variant.byId(type));
             return;
         }
         if (type == 99) {

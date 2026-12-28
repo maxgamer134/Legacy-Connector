@@ -75,7 +75,7 @@ public class ForgeSlider extends AbstractSliderButton {
     /**
      * 1.20.1's {@code AbstractWidget.renderTexture} (gone in 1.21.1), inherited by the slider: mod sliders override it and call it with {@code super}.
      */
-    public void renderTexture(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.resources.ResourceLocation texture, int x, int y, int u, int v,
+    public void renderTexture(net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.resources.Identifier texture, int x, int y, int u, int v,
             int diff, int width, int height, int textureWidth, int textureHeight) {
         org.kylebeep.legacyconnector.v1_20_1.migrate.Round7ClientCompat.widgetRenderTexture(this, graphics, texture, x, y, u, v, diff, width, height,
                 textureWidth, textureHeight);

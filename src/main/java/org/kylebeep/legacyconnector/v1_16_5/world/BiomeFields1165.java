@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165;
@@ -39,14 +39,14 @@ public final class BiomeFields1165 {
     /** 1.16 {@code settings.structureStarts = list}: every structure in the list joins the biome of these settings. */
     public static void setStructureStarts(BiomeGenerationSettings settings, List<? extends Supplier<?>> starts) {
         if (starts == null) return;
-        ResourceLocation biome = biomeOf(settings);
+        Identifier biome = biomeOf(settings);
         for (Supplier<?> s : starts) {
             Object structure = s == null ? null : s.get();
             if (structure == null) continue;
             if (biome != null) {
                 Structures1171.addToBiome(biome, structure);
             } else {
-                ResourceLocation vanilla = StructureFeatures1165.structureOf(structure);
+                Identifier vanilla = StructureFeatures1165.structureOf(structure);
                 if (vanilla != null) BiomeTerrain1165.settingsStart(settings, vanilla);
             }
         }
@@ -62,7 +62,7 @@ public final class BiomeFields1165 {
         Object value = surface == null ? null : surface.get();
         if (value == null) return;
         BiomeTerrain1165.settingsSurface(settings, value);
-        ResourceLocation biome = biomeOf(settings);
+        Identifier biome = biomeOf(settings);
         if (biome != null) BiomeTerrain1165.idSurface(biome.toString(), value);
     }
 
@@ -78,7 +78,7 @@ public final class BiomeFields1165 {
     }
 
     /** The id of the running world's biome with these settings, or null (no server, or settings of no biome there). */
-    static ResourceLocation biomeOf(BiomeGenerationSettings settings) {
+    static Identifier biomeOf(BiomeGenerationSettings settings) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         for (Holder.Reference<Biome> b : server.registryAccess().registryOrThrow(Registries.BIOME).holders().toList()) {

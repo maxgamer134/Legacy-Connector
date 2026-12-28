@@ -42,7 +42,7 @@ public class EntityMinecartCommandBlock extends EntityMinecart {
 
     /** The cart's command: a game cart's own logic seen through 1.12.2's, a mod's cart its own. */
     public CommandBlockBaseLogic getCommandBlockLogic() {
-        var game = mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartCommandBlock cart && !mcc$hosted() ? cart.getCommandBlock() : null;
+        var game = mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock cart && !mcc$hosted() ? cart.getCommandBlock() : null;
         if (commandBlockLogic == null || commandBlockLogic.mcc$modern() != game) commandBlockLogic = new Logic(game);
         return commandBlockLogic;
     }

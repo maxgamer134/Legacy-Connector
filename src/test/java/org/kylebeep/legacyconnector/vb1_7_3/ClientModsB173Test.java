@@ -99,7 +99,7 @@ class ClientModsB173Test {
         } finally {
             RawGlB173.deleteTexture(name);
         }
-        assertNull(RawGlB173.snapshot(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector",
+        assertNull(RawGlB173.snapshot(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector",
                 "b173_raw/" + (name - 0x40000000))));
     }
 

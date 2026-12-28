@@ -9,7 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -370,7 +370,7 @@ public final class ItemStackNbt {
     public static CompoundTag save(ItemStack stack, CompoundTag out) {
         if (stack.isEmpty()) return out;
         HolderLookup.Provider provider = MigrateContext.provider();
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!registered(stack.getItem())) {
             // never registered: the registry's default name, as 1.16/1.20.1 wrote it (1.21.1's codec throws on the unbound holder)
             out.putString("id", id.toString());
@@ -412,7 +412,7 @@ public final class ItemStackNbt {
     /** The 1.20.1 {@code ItemStack.of(CompoundTag)}: reads the component form when present, else the 1.20.1 {@code id}/{@code Count}/{@code tag}. */
     public static ItemStack of(CompoundTag tag) {
         if (tag == null || !tag.contains("id", Tag.TAG_STRING)) return ItemStack.EMPTY;
-        ResourceLocation id = ResourceLocation.tryParse(tag.getString("id"));
+        Identifier id = Identifier.tryParse(tag.getString("id"));
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return ItemStack.EMPTY;
         Item item = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
         if (tag.contains("components", Tag.TAG_COMPOUND)) {

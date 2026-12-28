@@ -106,37 +106,37 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
         e.mcc$local_randomTickDivider = v;
     }
 
-    protected net.minecraft.world.entity.npc.Villager mcc$villager() {
-        return mcc$entity instanceof net.minecraft.world.entity.npc.Villager v ? v : null;
+    protected net.minecraft.world.entity.npc.villager.Villager mcc$villager() {
+        return mcc$entity instanceof net.minecraft.world.entity.npc.villager.Villager v ? v : null;
     }
 
     // ------------------------------------------------------------------ professions (1.12 ids: farmer, librarian, priest, smith, butcher, nitwit)
 
-    public static net.minecraft.world.entity.npc.VillagerProfession mcc$modernProfession(int id) {
+    public static net.minecraft.world.entity.npc.villager.VillagerProfession mcc$modernProfession(int id) {
         return switch (id) {
-            case 0 -> net.minecraft.world.entity.npc.VillagerProfession.FARMER;
-            case 1 -> net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN;
-            case 2 -> net.minecraft.world.entity.npc.VillagerProfession.CLERIC;
-            case 3 -> net.minecraft.world.entity.npc.VillagerProfession.ARMORER;
-            case 4 -> net.minecraft.world.entity.npc.VillagerProfession.BUTCHER;
-            case 5 -> net.minecraft.world.entity.npc.VillagerProfession.NITWIT;
+            case 0 -> net.minecraft.world.entity.npc.villager.VillagerProfession.FARMER;
+            case 1 -> net.minecraft.world.entity.npc.villager.VillagerProfession.LIBRARIAN;
+            case 2 -> net.minecraft.world.entity.npc.villager.VillagerProfession.CLERIC;
+            case 3 -> net.minecraft.world.entity.npc.villager.VillagerProfession.ARMORER;
+            case 4 -> net.minecraft.world.entity.npc.villager.VillagerProfession.BUTCHER;
+            case 5 -> net.minecraft.world.entity.npc.villager.VillagerProfession.NITWIT;
             default -> {
                 var profession = id < 0 ? null : legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.getById(id);
                 var modern = profession == null ? null : org.kylebeep.legacyconnector.v1_12_2.entity.Professions1122.modern(profession);
-                yield modern != null ? modern : net.minecraft.world.entity.npc.VillagerProfession.NONE;
+                yield modern != null ? modern : net.minecraft.world.entity.npc.villager.VillagerProfession.NONE;
             }
         };
     }
 
-    public static int mcc$legacyProfession(net.minecraft.world.entity.npc.VillagerProfession p) {
-        if (p == net.minecraft.world.entity.npc.VillagerProfession.FARMER || p == net.minecraft.world.entity.npc.VillagerProfession.FISHERMAN
-                || p == net.minecraft.world.entity.npc.VillagerProfession.SHEPHERD || p == net.minecraft.world.entity.npc.VillagerProfession.FLETCHER) return 0;
-        if (p == net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN || p == net.minecraft.world.entity.npc.VillagerProfession.CARTOGRAPHER) return 1;
-        if (p == net.minecraft.world.entity.npc.VillagerProfession.CLERIC) return 2;
-        if (p == net.minecraft.world.entity.npc.VillagerProfession.ARMORER || p == net.minecraft.world.entity.npc.VillagerProfession.WEAPONSMITH
-                || p == net.minecraft.world.entity.npc.VillagerProfession.TOOLSMITH) return 3;
-        if (p == net.minecraft.world.entity.npc.VillagerProfession.BUTCHER || p == net.minecraft.world.entity.npc.VillagerProfession.LEATHERWORKER) return 4;
-        if (p == net.minecraft.world.entity.npc.VillagerProfession.NITWIT) return 5;
+    public static int mcc$legacyProfession(net.minecraft.world.entity.npc.villager.VillagerProfession p) {
+        if (p == net.minecraft.world.entity.npc.villager.VillagerProfession.FARMER || p == net.minecraft.world.entity.npc.villager.VillagerProfession.FISHERMAN
+                || p == net.minecraft.world.entity.npc.villager.VillagerProfession.SHEPHERD || p == net.minecraft.world.entity.npc.villager.VillagerProfession.FLETCHER) return 0;
+        if (p == net.minecraft.world.entity.npc.villager.VillagerProfession.LIBRARIAN || p == net.minecraft.world.entity.npc.villager.VillagerProfession.CARTOGRAPHER) return 1;
+        if (p == net.minecraft.world.entity.npc.villager.VillagerProfession.CLERIC) return 2;
+        if (p == net.minecraft.world.entity.npc.villager.VillagerProfession.ARMORER || p == net.minecraft.world.entity.npc.villager.VillagerProfession.WEAPONSMITH
+                || p == net.minecraft.world.entity.npc.villager.VillagerProfession.TOOLSMITH) return 3;
+        if (p == net.minecraft.world.entity.npc.villager.VillagerProfession.BUTCHER || p == net.minecraft.world.entity.npc.villager.VillagerProfession.LEATHERWORKER) return 4;
+        if (p == net.minecraft.world.entity.npc.villager.VillagerProfession.NITWIT) return 5;
         var legacy = org.kylebeep.legacyconnector.v1_12_2.entity.Professions1122.legacy(p);
         if (legacy != null) return legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.getId(legacy);
         return 0;
@@ -495,7 +495,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
         v.setIsWillingToMate(value);
     }
 
-    private net.minecraft.world.entity.npc.Villager mcc$gameVillager() {
+    private net.minecraft.world.entity.npc.villager.Villager mcc$gameVillager() {
         return mcc$hosted() ? null : mcc$villager();
     }
 

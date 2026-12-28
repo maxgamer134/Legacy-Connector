@@ -2,24 +2,24 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.resources.Identifier;
 
 /**
  * Stands in for {@code AbstractCriterionTriggerInstance} (1.20.1): the base of a custom advancement trigger's condition object. It implements 1.21.1's
  * {@code SimpleInstance}; the JSON side ({@link #serializeToJson}) is what {@link LegacySimpleCriterionTrigger}'s codec calls.
  */
 public abstract class LegacyCriterionInstance implements SimpleCriterionTrigger.SimpleInstance {
-    private final ResourceLocation criterion;
+    private final Identifier criterion;
     private final ContextAwarePredicate player;
 
-    protected LegacyCriterionInstance(ResourceLocation criterion, ContextAwarePredicate player) {
+    protected LegacyCriterionInstance(Identifier criterion, ContextAwarePredicate player) {
         this.criterion = criterion;
         this.player = player;
     }
 
-    public ResourceLocation getCriterion() {
+    public Identifier getCriterion() {
         return criterion;
     }
 

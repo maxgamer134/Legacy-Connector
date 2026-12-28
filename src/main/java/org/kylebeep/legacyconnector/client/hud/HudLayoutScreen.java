@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.client.hud;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -71,13 +71,13 @@ public final class HudLayoutScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+    public void renderBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         // no blur: the overlays being placed are the HUD behind this screen
         g.fill(0, 0, width, height, 0x30000000);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
         g.drawCenteredString(font, title, width / 2, 6, 0xFFFFFF);
         if (listing) {
@@ -121,7 +121,7 @@ public final class HudLayoutScreen extends Screen {
         return Math.max(1, (height - 34 - 58) / 10);
     }
 
-    private void renderUnseen(GuiGraphics g) {
+    private void renderUnseen(GuiGraphicsExtractor g) {
         int rows = listRows(), w = Math.min(width - 20, 340), x = (width - w) / 2, y = 42;
         g.fill(x, y, x + w, y + 16 + rows * 10, 0xD0101010);
         g.drawString(font, Component.translatableWithFallback("legacyconnector.hud.unseen.hint", "These have a HUD handler but have not drawn anything yet"),

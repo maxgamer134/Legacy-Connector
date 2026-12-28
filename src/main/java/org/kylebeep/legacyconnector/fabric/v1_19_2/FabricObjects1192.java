@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
@@ -44,7 +44,7 @@ public final class FabricObjects1192 {
     }
 
     /** {@code SignTypeRegistry.registerSignType(id)}: a sign type became a wood type, which is named by the id's text as before. */
-    public static WoodType registerSignType(ResourceLocation id) {
+    public static WoodType registerSignType(Identifier id) {
         return WoodType.register(Blocks1192.createWoodType(id.toString()));
     }
 

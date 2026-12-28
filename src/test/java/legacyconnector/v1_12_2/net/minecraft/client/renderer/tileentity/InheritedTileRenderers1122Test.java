@@ -72,7 +72,7 @@ class InheritedTileRenderers1122Test {
         double[] box = {9, 9, 9, -9, -9, -9};
         var buffers = new net.minecraft.client.renderer.MultiBufferSource() {
             @Override
-            public com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType type) {
+            public com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.rendertype.RenderType type) {
                 return new Bounds(box);
             }
         };

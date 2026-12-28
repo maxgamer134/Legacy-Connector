@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemAdapter;
@@ -105,7 +105,7 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                     model.bipedRightLeg.showModel = slot == 2 || slot == 3;
                     model.bipedLeftLeg.showModel = slot == 2 || slot == 3;
                 }
-                ResourceLocation texture = path != null ? textureOf(path) : defaultTexture(armor, slot, "");
+                Identifier texture = path != null ? textureOf(path) : defaultTexture(armor, slot, "");
                 model.isSneak = entity.isCrouching();
                 model.isRiding = entity.isPassenger() && (entity.getVehicle() == null || entity.getVehicle().shouldRiderSit());
                 model.isChild = entity.isBaby();
@@ -116,7 +116,7 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                 // 1.7.10 tinted dyeable armor (leather, and a mod's own: any item whose getColor answers) and drew its overlay on top.
                 // An item that answers the same texture for the overlay pass (IC2's quantum suit) painted over the tint with it
                 int color = armor.getColor(legacyStack);
-                ResourceLocation top = null;
+                Identifier top = null;
                 if (color != -1) {
                     String overlay = armor.getArmorTexture(legacyStack, legacyEntity, slot, "overlay");
                     top = overlay != null ? textureOf(overlay) : defaultTexture(armor, slot, "_overlay");
@@ -171,20 +171,20 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                 && armor.armorType == legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.HEAD;
     }
 
-    private static ResourceLocation defaultTexture(ItemArmor armor, int slot, String suffix) {
+    private static Identifier defaultTexture(ItemArmor armor, int slot, String suffix) {
         String prefix = legacyconnector.v1_7_10.cpw.mods.fml.client.registry.RenderingRegistry.mcc$armourPrefix(armor.renderIndex);
         int layer = slot == 2 ? 2 : 1;
-        ResourceLocation texture = textureOf("textures/models/armor/" + prefix + "_layer_" + layer + suffix + ".png");
+        Identifier texture = textureOf("textures/models/armor/" + prefix + "_layer_" + layer + suffix + ".png");
         if (armor.renderIndex < 5 || exists(texture)) return texture;
         // a mod's own prefix up to Minecraft 1.5.2 names a file of its jar, /armor/<prefix>_1.png
         return textureOf("/armor/" + prefix + "_" + layer + (suffix.isEmpty() ? "" : "_b") + ".png");
     }
 
-    private static boolean exists(ResourceLocation texture) {
+    private static boolean exists(Identifier texture) {
         return net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(texture).isPresent();
     }
 
-    private static ResourceLocation textureOf(String path) {
+    private static Identifier textureOf(String path) {
         int colon = path.indexOf(':');
         return colon < 0 ? TextureLocations.modern("minecraft", path) : TextureLocations.modern(path.substring(0, colon), path.substring(colon + 1));
     }

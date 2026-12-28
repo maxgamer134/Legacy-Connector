@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Beehive1201;
 import org.spongepowered.asm.mixin.Mixin;

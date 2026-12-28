@@ -79,7 +79,7 @@ public final class MoreCreepsRemainingSelfTestB173 {
         require(Math.abs(c.player.getDeltaMovement().y-(-.800000011920929))<.000001,"retained original victim reference receives Preacher release downward velocity");
     }
     private static void mountedBullet(Context c)throws ReflectiveOperationException {
-        var mount=new net.minecraft.world.entity.animal.Cow(net.minecraft.world.entity.EntityType.COW,c.level);mount.setNoAi(true);mount.setPos(c.origin.getX()+.5,c.origin.getY(),c.origin.getZ()+.5);require(c.level.addFreshEntity(mount),"native bullet mount enters loaded sections");
+        var mount=new net.minecraft.world.entity.animal.cow.Cow(net.minecraft.world.entity.EntityType.COW,c.level);mount.setNoAi(true);mount.setPos(c.origin.getX()+.5,c.origin.getY(),c.origin.getZ()+.5);require(c.level.addFreshEntity(mount),"native bullet mount enters loaded sections");
         require(c.player.startRiding(mount,true),"controlled real player mounts native cow");float health=mount.getHealth();Entity projectile;
         try(var scope=EntityViewsB173.callbackScope()){
             var owner=(LivingEntity)EntityViewsB173.wrap(c.player);

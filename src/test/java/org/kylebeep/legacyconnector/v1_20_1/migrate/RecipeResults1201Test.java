@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Proxy;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class RecipeResults1201Test {
     @Test
     void holdersAndRecipesConvert() {
         Recipe<?> r = recipe();
-        RecipeHolder<?> h = new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("mod", "r"), r);
+        RecipeHolder<?> h = new RecipeHolder<>(Identifier.fromNamespaceAndPath("mod", "r"), r);
         assertEquals(Optional.of(r), RecipeResults1201.recipeOptional(Optional.of(h)));
         assertEquals(Optional.empty(), RecipeResults1201.recipeOptional(Optional.empty()));
         Optional<RecipeHolder<?>> original = Optional.of(h);

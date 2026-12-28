@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.InputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
  * texture, so it is composed once from the modern sprites at the old positions and registered under the old name.
  */
 public final class LegacyToastSheet {
-    public static final ResourceLocation LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/toasts.png");
+    public static final Identifier LOCATION = Identifier.withDefaultNamespace("textures/gui/toasts.png");
     /** The sprites of the four backgrounds from the top: each is the 1.12.2 row pixel for pixel. */
     static final String[] ROWS = {"advancement", "recipe", "system", "tutorial"};
     private static boolean done;
@@ -41,7 +41,7 @@ public final class LegacyToastSheet {
 
     /** Today's GUI sprite of that name, or null when this version of the game has none. */
     static NativeImage read(String sprite) {
-        var resource = Minecraft.getInstance().getResourceManager().getResource(ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png"));
+        var resource = Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png"));
         if (resource.isEmpty()) return null;
         try (InputStream in = resource.get().open()) {
             return NativeImage.read(in);
@@ -51,7 +51,7 @@ public final class LegacyToastSheet {
     }
 
     static void put(NativeImage sheet, String sprite, int x, int y) {
-        ResourceLocation file = ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png");
+        Identifier file = Identifier.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png");
         var resource = Minecraft.getInstance().getResourceManager().getResource(file);
         if (resource.isEmpty()) return;
         try (InputStream in = resource.get().open(); NativeImage image = NativeImage.read(in)) {

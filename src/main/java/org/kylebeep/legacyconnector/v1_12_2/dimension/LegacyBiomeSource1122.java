@@ -12,7 +12,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
@@ -40,7 +40,7 @@ public class LegacyBiomeSource1122 extends BiomeSource implements org.kylebeep.l
 
     private final int dimension;
     private final HolderSet<Biome> biomes;
-    private volatile Map<ResourceLocation, Holder<Biome>> byKey;
+    private volatile Map<Identifier, Holder<Biome>> byKey;
     private volatile Holder<Biome> fallback;
     private volatile BiomeProvider provider;
     private final Map<Long, Holder<Biome>> columns = new ConcurrentHashMap<>();
@@ -62,7 +62,7 @@ public class LegacyBiomeSource1122 extends BiomeSource implements org.kylebeep.l
     }
 
     /** What the mod registered when its provider was created (LateBiomes). */
-    private volatile Map<ResourceLocation, Holder<Biome>> late = Map.of();
+    private volatile Map<Identifier, Holder<Biome>> late = Map.of();
 
     @Override
     public java.util.Set<Holder<Biome>> possibleBiomes() {
@@ -75,13 +75,13 @@ public class LegacyBiomeSource1122 extends BiomeSource implements org.kylebeep.l
     }
 
     @Override
-    public Map<ResourceLocation, java.util.function.Supplier<com.google.gson.JsonObject>> askProvider(net.minecraft.server.level.ServerLevel level) {
+    public Map<Identifier, java.util.function.Supplier<com.google.gson.JsonObject>> askProvider(net.minecraft.server.level.ServerLevel level) {
         provider();
         return org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyBiomes1122.registered();
     }
 
     @Override
-    public void joined(Map<ResourceLocation, Holder<Biome>> joined) {
+    public void joined(Map<Identifier, Holder<Biome>> joined) {
         late = joined;
         byKey = null;
         byLegacy.clear();
@@ -96,10 +96,10 @@ public class LegacyBiomeSource1122 extends BiomeSource implements org.kylebeep.l
         if (WHY.size() < 20 && WHY.add(dimension + " " + reason)) LOG.warn("1.12.2 dimension {}: fallback biome (plains) answered: {}", dimension, reason);
     }
 
-    private Map<ResourceLocation, Holder<Biome>> byKey() {
-        Map<ResourceLocation, Holder<Biome>> map = byKey;
+    private Map<Identifier, Holder<Biome>> byKey() {
+        Map<Identifier, Holder<Biome>> map = byKey;
         if (map == null) {
-            final Map<ResourceLocation, Holder<Biome>> target = new HashMap<>();
+            final Map<Identifier, Holder<Biome>> target = new HashMap<>();
             for (Holder<Biome> h : biomes) h.unwrapKey().ifPresent(k -> target.put(k.location(), h));
             target.putAll(late);
             byKey = map = target;
@@ -110,7 +110,7 @@ public class LegacyBiomeSource1122 extends BiomeSource implements org.kylebeep.l
     private Holder<Biome> fallback() {
         Holder<Biome> f = fallback;
         if (f == null) {
-            f = byKey().get(ResourceLocation.withDefaultNamespace("plains"));
+            f = byKey().get(Identifier.withDefaultNamespace("plains"));
             if (f == null) f = biomes.stream().findFirst().orElseThrow();
             fallback = f;
         }
@@ -120,7 +120,7 @@ public class LegacyBiomeSource1122 extends BiomeSource implements org.kylebeep.l
     private Holder<Biome> holderOf(legacyconnector.v1_12_2.net.minecraft.world.biome.Biome biome) {
         Holder<Biome> h = byLegacy.get(biome);
         if (h == null) {
-            ResourceLocation id = BiomeBridge1122.modernId(biome);
+            Identifier id = BiomeBridge1122.modernId(biome);
             h = byKey().get(id);
             if (h == null) {
                 why("the legacy biome " + biome.getClass().getName() + " maps to " + id + ", which is not in this dimension's biome list");

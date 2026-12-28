@@ -14,18 +14,18 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemModelGenerator;
+import net.minecraft.client.resources.model.cuboid.ItemModelGenerator;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.Models1165;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.obj.OBJLoader1165;
@@ -43,7 +43,7 @@ public final class Models1144 {
 
     /** A mod's model with the Forge 28 {@code bake}. */
     public interface OldBake {
-        BakedModel bake(ModelBakery bakery, Function<ResourceLocation, TextureAtlasSprite> sprites, ModelState state, VertexFormat format);
+        BakedModel bake(ModelBakery bakery, Function<Identifier, TextureAtlasSprite> sprites, ModelState state, VertexFormat format);
     }
 
     /** A mod's model that overrides {@code IModel.retexture}. */
@@ -67,28 +67,28 @@ public final class Models1144 {
         @Override
         public TextureAtlasSprite apply(Object texture) {
             if (texture instanceof Material material) return byMaterial != null ? byMaterial.apply(material) : byName.apply(material.texture());
-            return byMaterial != null ? byMaterial.apply(blockMaterial((ResourceLocation) texture)) : byName.apply(texture);
+            return byMaterial != null ? byMaterial.apply(blockMaterial((Identifier) texture)) : byName.apply(texture);
         }
     }
 
-    public static Material blockMaterial(ResourceLocation texture) {
+    public static Material blockMaterial(Identifier texture) {
         return new Material(TextureAtlas.LOCATION_BLOCKS, texture);
     }
 
     /** Minecraft's getter as a 1.14.4 mod's. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Function<ResourceLocation, TextureAtlasSprite> byLocation(Function<Material, TextureAtlasSprite> sprites) {
+    public static Function<Identifier, TextureAtlasSprite> byLocation(Function<Material, TextureAtlasSprite> sprites) {
         return (Function) (((Object) sprites) instanceof Sprites both ? both : new Sprites(null, sprites));
     }
 
     /** A 1.14.4 mod's getter as Minecraft's. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Function<Material, TextureAtlasSprite> byMaterial(Function<ResourceLocation, TextureAtlasSprite> sprites) {
+    public static Function<Material, TextureAtlasSprite> byMaterial(Function<Identifier, TextureAtlasSprite> sprites) {
         return (Function) (((Object) sprites) instanceof Sprites both ? both : new Sprites((Function) sprites, null));
     }
 
     /** {@code ModelLoader.defaultTextureGetter()}. */
-    public static Function<ResourceLocation, TextureAtlasSprite> defaultTextureGetter() {
+    public static Function<Identifier, TextureAtlasSprite> defaultTextureGetter() {
         return byLocation(Models1165.defaultTextureGetter());
     }
 
@@ -105,7 +105,7 @@ public final class Models1144 {
     }
 
     /** {@code model.bake(bakery, sprites, state, format)} on any model. */
-    public static BakedModel callBake(UnbakedModel model, ModelBakery bakery, Function<ResourceLocation, TextureAtlasSprite> sprites, ModelState state,
+    public static BakedModel callBake(UnbakedModel model, ModelBakery bakery, Function<Identifier, TextureAtlasSprite> sprites, ModelState state,
             VertexFormat format) {
         if (model instanceof OldBake old) return old.bake(bakery, sprites, state, format);
         BakedModel baked = bakeModern(model, bakery, sprites, state);
@@ -127,7 +127,7 @@ public final class Models1144 {
     }
 
     /** Minecraft's own bake of a model that is not a mod's: the state's transformation, not its display transformations. */
-    public static BakedModel bakeModern(UnbakedModel model, ModelBakery bakery, Function<ResourceLocation, TextureAtlasSprite> sprites, ModelState state) {
+    public static BakedModel bakeModern(UnbakedModel model, ModelBakery bakery, Function<Identifier, TextureAtlasSprite> sprites, ModelState state) {
         ModelBaker baker = Bakery1192.baker(bakery);
         Function<Material, TextureAtlasSprite> modern = byMaterial(sprites);
         // the bakery itself builds the elements of a flat item model; a model baked by its own method would come out empty
@@ -137,23 +137,23 @@ public final class Models1144 {
         return model.bake(baker, modern, state);
     }
 
-    public static BakedModel callBake(BlockModel model, ModelBakery bakery, Function<ResourceLocation, TextureAtlasSprite> sprites, ModelState state,
+    public static BakedModel callBake(BlockModel model, ModelBakery bakery, Function<Identifier, TextureAtlasSprite> sprites, ModelState state,
             VertexFormat format) {
         return callBake((UnbakedModel) model, bakery, sprites, state, format);
     }
 
     /** {@code bakery.getBakedModel(location, state, sprites, format)}. */
-    public static BakedModel getBakedModel(ModelBakery bakery, ResourceLocation location, ModelState state, Function<ResourceLocation, TextureAtlasSprite> sprites,
+    public static BakedModel getBakedModel(ModelBakery bakery, Identifier location, ModelState state, Function<Identifier, TextureAtlasSprite> sprites,
             VertexFormat format) {
         return Models1165.getBakedModel(bakery, location, state, byMaterial(sprites));
     }
 
     /** {@code model.getTextures(modelGetter, errors)} on any model: texture names (1.15: materials). */
-    public static Collection<ResourceLocation> getTextures(UnbakedModel model, Function<ResourceLocation, UnbakedModel> modelGetter, Set<String> errors) {
+    public static Collection<Identifier> getTextures(UnbakedModel model, Function<Identifier, UnbakedModel> modelGetter, Set<String> errors) {
         // a mod's own model answers names here, through the erased type
         Collection<?> found = UnbakedModels1192.callGetMaterials(model, modelGetter, new java.util.HashSet<>());
-        Set<ResourceLocation> out = new LinkedHashSet<>();
-        for (Object o : found) out.add(o instanceof Material material ? material.texture() : (ResourceLocation) o);
+        Set<Identifier> out = new LinkedHashSet<>();
+        for (Object o : found) out.add(o instanceof Material material ? material.texture() : (Identifier) o);
         return out;
     }
 
@@ -196,12 +196,12 @@ public final class Models1144 {
         }
 
         @Override
-        public Collection<ResourceLocation> getDependencies() {
+        public Collection<Identifier> getDependencies() {
             return base.getDependencies();
         }
 
         @Override
-        public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) {
+        public void resolveParents(Function<Identifier, UnbakedModel> resolver) {
             base.resolveParents(resolver);
         }
     }
@@ -209,7 +209,7 @@ public final class Models1144 {
     // ------------------------------------------------------------------ OBJLoader
 
     /** {@code OBJLoader.INSTANCE.loadModel(location)}: the file as a model with NeoForge's {@code .obj} geometry. */
-    public static UnbakedModel loadObj(OBJLoader1165 loader, ResourceLocation location) {
+    public static UnbakedModel loadObj(OBJLoader1165 loader, Identifier location) {
         return new ObjModel1144(location);
     }
 
@@ -217,24 +217,24 @@ public final class Models1144 {
 
     /** A mod's geometry with the Forge 28 {@code bake}. */
     public interface OldGeometryBake {
-        BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<ResourceLocation, TextureAtlasSprite> sprites, ModelState state,
+        BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<Identifier, TextureAtlasSprite> sprites, ModelState state,
                 VertexFormat format, ItemOverrides overrides);
     }
 
     /** A mod's geometry with the Forge 28 {@code getTextureDependencies}. */
     public interface OldGeometryTextures {
-        Collection<ResourceLocation> getTextureDependencies(IModelConfiguration1182 owner, Function<ResourceLocation, UnbakedModel> modelGetter, Set<String> errors);
+        Collection<Identifier> getTextureDependencies(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter, Set<String> errors);
     }
 
     public static BakedModel bakeGeometry(Object self, Object owner, ModelBakery bakery, Function<Material, TextureAtlasSprite> sprites,
-            ModelState state, ItemOverrides overrides, ResourceLocation location) {
+            ModelState state, ItemOverrides overrides, Identifier location) {
         return ((OldGeometryBake) self).bake((IModelConfiguration1182) owner, bakery, byLocation(sprites), state, DefaultVertexFormat.BLOCK, overrides);
     }
 
-    public static Collection<Material> geometryTextures(Object self, Object owner, Function<ResourceLocation, UnbakedModel> modelGetter,
+    public static Collection<Material> geometryTextures(Object self, Object owner, Function<Identifier, UnbakedModel> modelGetter,
             Set<Pair<String, String>> errors) {
         List<Material> out = new ArrayList<>();
-        for (ResourceLocation texture : ((OldGeometryTextures) self).getTextureDependencies((IModelConfiguration1182) owner, modelGetter, new java.util.HashSet<>())) {
+        for (Identifier texture : ((OldGeometryTextures) self).getTextureDependencies((IModelConfiguration1182) owner, modelGetter, new java.util.HashSet<>())) {
             out.add(blockMaterial(texture));
         }
         return out;
@@ -242,15 +242,15 @@ public final class Models1144 {
 
     /** {@code geometry.bake(owner, bakery, sprites, state, format, overrides)} on any geometry. */
     public static BakedModel callBakeGeometry(IModelGeometry1182<?> geometry, IModelConfiguration1182 owner, ModelBakery bakery,
-            Function<ResourceLocation, TextureAtlasSprite> sprites, ModelState state, VertexFormat format, ItemOverrides overrides) {
+            Function<Identifier, TextureAtlasSprite> sprites, ModelState state, VertexFormat format, ItemOverrides overrides) {
         if (geometry instanceof OldGeometryBake old) return old.bake(owner, bakery, sprites, state, format, overrides);
-        return geometry.bake(owner, bakery, byMaterial(sprites), state, overrides, ResourceLocation.withDefaultNamespace("missingno"));
+        return geometry.bake(owner, bakery, byMaterial(sprites), state, overrides, Identifier.withDefaultNamespace("missingno"));
     }
 
-    public static Collection<ResourceLocation> callGeometryTextures(IModelGeometry1182<?> geometry, IModelConfiguration1182 owner,
-            Function<ResourceLocation, UnbakedModel> modelGetter, Set<String> errors) {
+    public static Collection<Identifier> callGeometryTextures(IModelGeometry1182<?> geometry, IModelConfiguration1182 owner,
+            Function<Identifier, UnbakedModel> modelGetter, Set<String> errors) {
         if (geometry instanceof OldGeometryTextures old) return old.getTextureDependencies(owner, modelGetter, errors);
-        Set<ResourceLocation> out = new LinkedHashSet<>();
+        Set<Identifier> out = new LinkedHashSet<>();
         for (Material material : geometry.getTextures(owner, modelGetter, new java.util.HashSet<>())) out.add(material.texture());
         return out;
     }
@@ -268,14 +268,14 @@ public final class Models1144 {
      * Forge 28's {@code ModelLoaderRegistry2.resolveTexture(texture, owner)}: no name is the white texture, a {@code #name} is the model's texture (asked
      * with its {@code #}), a file path is the texture of that file, anything else the texture of that name.
      */
-    public static ResourceLocation resolveTexture(String texture, IModelConfiguration1182 owner) {
-        if (texture == null) return ResourceLocation.parse("forge:white");
-        if (texture.startsWith("#")) return ResourceLocation.parse(resolveTexture(owner, texture));
+    public static Identifier resolveTexture(String texture, IModelConfiguration1182 owner) {
+        if (texture == null) return Identifier.parse("forge:white");
+        if (texture.startsWith("#")) return Identifier.parse(resolveTexture(owner, texture));
         java.util.regex.Matcher file = FILE_PATH.matcher(texture);
-        if (!file.matches()) return ResourceLocation.parse(texture);
+        if (!file.matches()) return Identifier.parse(texture);
         String namespace = file.group("namespace");
         String path = file.group("path").replace("\\", "/");
-        return namespace != null ? ResourceLocation.fromNamespaceAndPath(namespace, path) : ResourceLocation.parse(path);
+        return namespace != null ? Identifier.fromNamespaceAndPath(namespace, path) : Identifier.parse(path);
     }
 
     /** {@code owner.getCombinedState()}. */

@@ -6,7 +6,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.model.ModelRenderer;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerRenderer;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -113,7 +113,7 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         for (var skin : event.getSkins()) {
             var r = event.getSkin(skin);
             if (r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {
-                player.addLayer(new LegacyPlayerLayer1122(player, skin == net.minecraft.client.resources.PlayerSkin.Model.SLIM));
+                player.addLayer(new LegacyPlayerLayer1122(player, skin == net.minecraft.world.entity.player.PlayerSkin.Model.SLIM));
             }
         }
     }

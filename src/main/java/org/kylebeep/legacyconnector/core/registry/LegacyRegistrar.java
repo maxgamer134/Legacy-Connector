@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.core.registry;
 
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.LegacyLifecycle;
 
 /**
@@ -13,7 +13,7 @@ import org.kylebeep.legacyconnector.core.LegacyLifecycle;
 public final class LegacyRegistrar {
     private LegacyRegistrar() {}
 
-    public static <T> T register(Registry<T> registry, ResourceLocation id, T value) {
+    public static <T> T register(Registry<T> registry, Identifier id, T value) {
         if (!LegacyLifecycle.isRegistrationOpen() && registry instanceof MappedRegistry<?> mapped && isFrozen(mapped) && LegacyLifecycle.isDeferredPhase()) {
             // a postInit that waited for the native mods' common setup: the registries are frozen by now, so the entry is left out (and counted)
             org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.LATE_REGISTRATION,

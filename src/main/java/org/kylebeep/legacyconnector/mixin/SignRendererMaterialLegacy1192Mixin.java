@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -53,7 +53,7 @@ public abstract class SignRendererMaterialLegacy1192Mixin {
     }
 
     @WrapOperation(method = "renderSign", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/blockentity/SignRenderer;getSignMaterial(Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/client/resources/model/Material;"))
+            target = "Lnet/minecraft/client/renderer/blockentity/SignRenderer;getSignMaterial(Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/client/resources/model/sprite/Material;"))
     private Material legacyconnector$material(SignRenderer self, WoodType wood, Operation<Material> original) {
         Material asked = this.legacyconnector$material;
         // a subclass that chooses its own material keeps it unless a hook answered another one than the wood's

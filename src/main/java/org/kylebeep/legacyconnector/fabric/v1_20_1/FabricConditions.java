@@ -13,21 +13,21 @@ import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext;
 
 /** Fabric API's resource conditions as 1.20.1 had them: a predicate of the condition's JSON object, where 1.21.1 has a type with a codec. */
 public final class FabricConditions {
     private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
-    private static final Map<ResourceLocation, Predicate<JsonObject>> LEGACY = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Predicate<JsonObject>> LEGACY = new ConcurrentHashMap<>();
 
     /** Fabric API 1.20.1's {@code CONDITION_ID_KEY}; 1.21.1's codec dispatches on the same key without a constant for it. */
     private static final String ID_KEY = "condition";
 
     private FabricConditions() {}
 
-    private record Condition(ResourceLocation id, JsonObject json) implements ResourceCondition {
+    private record Condition(Identifier id, JsonObject json) implements ResourceCondition {
         @Override
         public ResourceConditionType<?> getType() {
             return ResourceConditions.getConditionType(id);
@@ -40,12 +40,12 @@ public final class FabricConditions {
         }
     }
 
-    public static void register(ResourceLocation id, Predicate<JsonObject> condition) {
+    public static void register(Identifier id, Predicate<JsonObject> condition) {
         ResourceConditions.register(ResourceConditionType.create(id, codec(id))); // throws for an id that is taken, as in 1.20.1
         LEGACY.put(id, java.util.Objects.requireNonNull(condition));
     }
 
-    static MapCodec<ResourceCondition> codec(ResourceLocation id) {
+    static MapCodec<ResourceCondition> codec(Identifier id) {
         return new JsonMapCodec<>(json -> new Condition(id, json), condition -> {
             JsonObject out = ((Condition) condition).json.deepCopy();
             out.remove(ID_KEY); // the type's codec writes it
@@ -61,8 +61,8 @@ public final class FabricConditions {
      * {@code fabric:all_mods_loaded}, a type of that other mod. 1.21.1 reads the whole list first and loads the file unconditionally when a type is unknown.
      */
     public static void registerInOrder() {
-        if (LEGACY.containsKey(ResourceLocation.parse(IN_ORDER))) return;
-        register(ResourceLocation.parse(IN_ORDER), json -> {
+        if (LEGACY.containsKey(Identifier.parse(IN_ORDER))) return;
+        register(Identifier.parse(IN_ORDER), json -> {
             try {
                 return conditionsMatch(GsonHelper.getAsJsonArray(json, "conditions"), true);
             } catch (JsonParseException e) {
@@ -73,7 +73,7 @@ public final class FabricConditions {
     }
 
     /** The condition of an id, or null. */
-    public static Predicate<JsonObject> get(ResourceLocation id) {
+    public static Predicate<JsonObject> get(Identifier id) {
         Predicate<JsonObject> own = LEGACY.get(id);
         if (own != null) return own;
         // 1.21.1's codecs of these read everything inside at once
@@ -88,7 +88,7 @@ public final class FabricConditions {
     }
 
     public static boolean conditionMatches(JsonObject condition) {
-        ResourceLocation id = ResourceLocation.parse(GsonHelper.getAsString(condition, ID_KEY));
+        Identifier id = Identifier.parse(GsonHelper.getAsString(condition, ID_KEY));
         Predicate<JsonObject> found = get(id);
         if (found == null) throw new JsonParseException("Unknown recipe condition: " + id);
         return found.test(condition);

@@ -13,7 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.vazkii.patchouli.api.IComponentRenderContext;
 import legacyconnector.v1_12_2.vazkii.patchouli.api.IVariableProvider;
 import legacyconnector.v1_12_2.vazkii.patchouli.api.VariableHolder;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -22,10 +22,10 @@ import vazkii.patchouli.api.IVariable;
 
 /** The 1.12 component render context over the modern one, plus the variable plumbing 1.12 custom components and processors use. */
 public final class ComponentContext1122 implements IComponentRenderContext {
-    private final GuiGraphics graphics;
+    private final GuiGraphicsExtractor graphics;
     private final vazkii.patchouli.api.IComponentRenderContext modern;
 
-    public ComponentContext1122(GuiGraphics graphics, vazkii.patchouli.api.IComponentRenderContext modern) {
+    public ComponentContext1122(GuiGraphicsExtractor graphics, vazkii.patchouli.api.IComponentRenderContext modern) {
         this.graphics = graphics;
         this.modern = modern;
     }

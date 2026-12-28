@@ -126,7 +126,7 @@ class DroppedItemLook1710Test {
         assertArrayEquals(new int[] {9729, 9729}, filters(true, false));
         assertArrayEquals(new int[] {9986, 9728}, filters(false, true));
         assertArrayEquals(new int[] {9728, 9728}, filters(false, false));
-        var texture = new net.minecraft.client.renderer.texture.SimpleTexture(net.minecraft.resources.ResourceLocation.withDefaultNamespace("x"));
+        var texture = new net.minecraft.client.renderer.texture.SimpleTexture(net.minecraft.resources.Identifier.withDefaultNamespace("x"));
         assertNull(LegacyTextureFilters.of(texture));
         LegacyTextureFilters.record(texture, 0x2801, 9729);
         int[] before = LegacyTextureFilters.of(texture);

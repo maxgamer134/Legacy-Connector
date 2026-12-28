@@ -10,11 +10,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.trading.VillagerTrades;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.Tool;
@@ -97,7 +97,7 @@ public final class GameMembers1201 {
                 if (tag.isPresent()) return tag.get();
             }
         }
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("legacyconnector", "no_tool_tag"));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("legacyconnector", "no_tool_tag"));
     }
 
     /**
@@ -106,12 +106,12 @@ public final class GameMembers1201 {
      * Only the screen a mod opens itself asks here: {@code ServerPlayer.openHorseInventory} takes the plain number, so such a horse still shows chest slots
      * without a chest when it is opened the game's way (no local mod has one).
      */
-    public static int horseColumns(net.minecraft.world.entity.animal.horse.AbstractHorse horse) {
-        return horse instanceof net.minecraft.world.entity.animal.horse.AbstractChestedHorse chested && chested.hasChest() ? chested.getInventoryColumns() : 0;
+    public static int horseColumns(net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
+        return horse instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse chested && chested.hasChest() ? chested.getInventoryColumns() : 0;
     }
 
     /** {@code ServerboundCustomPayloadPacket.BRAND} (and the client bound one): the channel of the brand payload. */
-    public static net.minecraft.resources.ResourceLocation brandChannel() {
+    public static net.minecraft.resources.Identifier brandChannel() {
         return net.minecraft.network.protocol.common.custom.BrandPayload.TYPE.id();
     }
 }

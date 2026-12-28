@@ -32,7 +32,7 @@ public final class PaintingsSelfTestB173 {
             var painting=new PaintingEntity(world,x,y,z,2,"Kebab");require(!painting.canStayAttached(),"unsupported original painting rejected");
             world.setBlockWithoutNotifyingNeighbors(x,y,z,1);require(painting.canStayAttached(),"region-native wall supports original painting");
             require(world.spawnEntity(painting),"original painting enters native proto entity storage");
-            require(painting.mcc$modern instanceof net.minecraft.world.entity.decoration.Painting nativePainting&&nativePainting.getDirection()==Direction.SOUTH&&nativePainting.getPos().equals(new BlockPos(x,y,z+1)),"Beta2 maps to native SOUTH on front side of attachment block");
+            require(painting.mcc$modern instanceof net.minecraft.world.entity.decoration.painting.Painting nativePainting&&nativePainting.getDirection()==Direction.SOUTH&&nativePainting.getPos().equals(new BlockPos(x,y,z+1)),"Beta2 maps to native SOUTH on front side of attachment block");
             require(painting.canStayAttached(),"spawned original view excludes itself from hanging overlap checks");
             require(!new PaintingEntity(world,x,y,z,2,"Kebab").canStayAttached(),"new original painting cannot overlap earlier generated painting");
             int farX=x+48;world.setBlockWithoutNotifyingNeighbors(farX,y,z,1);

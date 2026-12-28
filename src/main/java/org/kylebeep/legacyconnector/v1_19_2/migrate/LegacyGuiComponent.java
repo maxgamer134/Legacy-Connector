@@ -5,7 +5,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
@@ -17,11 +17,11 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public abstract class LegacyGuiComponent {
     /** 1.19.2's dirt tile behind menus. */
-    public static final ResourceLocation DEFAULT_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/options_background.png");
+    public static final Identifier DEFAULT_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/options_background.png");
     /** The dirt tile behind menus. Not final: mods' access transformers made it writable on 1.19.2 to swap it (see {@code MenuBackgrounds1201}). */
-    public static volatile ResourceLocation BACKGROUND_LOCATION = DEFAULT_BACKGROUND;
-    public static final ResourceLocation STATS_ICON_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/stats_icons.png");
-    public static final ResourceLocation GUI_ICONS_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/icons.png");
+    public static volatile Identifier BACKGROUND_LOCATION = DEFAULT_BACKGROUND;
+    public static final Identifier STATS_ICON_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/stats_icons.png");
+    public static final Identifier GUI_ICONS_LOCATION = Identifier.withDefaultNamespace("textures/gui/icons.png");
 
     /** The z level of this object's {@code blit} calls (1.19.2 {@code GuiComponent.blitOffset}). */
     public int blitOffset;

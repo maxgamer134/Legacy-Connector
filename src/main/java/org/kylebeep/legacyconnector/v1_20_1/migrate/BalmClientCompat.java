@@ -11,13 +11,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Client side of Balm 7 (1.20.1) API that Balm 21 (1.21.1) changed (kept apart from {@link BalmCompat}: these types do not exist on a dedicated server).
- * Balm 7 named models by {@code ResourceLocation} and loaded each on first use; 1.21.1 bakes only models registered before the bake, named by
+ * Balm 7 named models by {@code Identifier} and loaded each on first use; 1.21.1 bakes only models registered before the bake, named by
  * {@code ModelResourceLocation}. A plain location becomes a standalone model ({@code ModelResourceLocation.standalone}), and the models a dynamic model's
  * function can name are found by asking that function for every block state once the bake registers its extra models.
  */
@@ -25,14 +25,14 @@ public final class BalmClientCompat {
     private BalmClientCompat() {}
 
     /** {@code BalmModels.loadDynamicModel(base, modelFunction, textureMapFunction, transformFunction)}. */
-    public static Object loadDynamicModel(Object models, ResourceLocation base, Function<BlockState, ResourceLocation> modelFunction,
+    public static Object loadDynamicModel(Object models, Identifier base, Function<BlockState, Identifier> modelFunction,
             Function<BlockState, Map<String, String>> textureMapFunction, BiConsumer<BlockState, ?> transformFunction) {
         return invoke(models, "loadDynamicModel", new Class<?>[] {ModelResourceLocation.class, Set.class, Function.class, Function.class, BiConsumer.class},
                 ModelResourceLocation.standalone(base), modelsOf(base, modelFunction), standalone(modelFunction), textureMapFunction, transformFunction);
     }
 
     /** {@code BalmModels.loadDynamicModel(base, modelFunction, textureMapFunction, transformFunction, renderTypes)}. */
-    public static Object loadDynamicModel(Object models, ResourceLocation base, Function<BlockState, ResourceLocation> modelFunction,
+    public static Object loadDynamicModel(Object models, Identifier base, Function<BlockState, Identifier> modelFunction,
             Function<BlockState, Map<String, String>> textureMapFunction, BiConsumer<BlockState, ?> transformFunction, List<?> renderTypes) {
         return invoke(models, "loadDynamicModel", new Class<?>[] {ModelResourceLocation.class, Set.class, Function.class, Function.class, BiConsumer.class,
                 List.class}, ModelResourceLocation.standalone(base), modelsOf(base, modelFunction), standalone(modelFunction), textureMapFunction,
@@ -40,25 +40,25 @@ public final class BalmClientCompat {
     }
 
     /** {@code BalmModels.retexture(model, textures)}. */
-    public static Object retexture(Object models, ResourceLocation model, Map<String, String> textures) {
+    public static Object retexture(Object models, Identifier model, Map<String, String> textures) {
         return invoke(models, "retexture", new Class<?>[] {ModelResourceLocation.class, Map.class}, ModelResourceLocation.standalone(model), textures);
     }
 
     /** {@code BalmModels.retexture(bakery, model, textures)}. */
-    public static Object retexture(Object models, Object bakery, ResourceLocation model, Map<String, String> textures) {
+    public static Object retexture(Object models, Object bakery, Identifier model, Map<String, String> textures) {
         return invoke(models, "retexture", new Class<?>[] {net.minecraft.client.resources.model.ModelBakery.class, ModelResourceLocation.class, Map.class},
                 bakery, ModelResourceLocation.standalone(model), textures);
     }
 
-    private static Function<BlockState, ModelResourceLocation> standalone(Function<BlockState, ResourceLocation> modelFunction) {
+    private static Function<BlockState, ModelResourceLocation> standalone(Function<BlockState, Identifier> modelFunction) {
         return state -> {
-            ResourceLocation id = modelFunction.apply(state);
+            Identifier id = modelFunction.apply(state);
             return id == null ? null : ModelResourceLocation.standalone(id);
         };
     }
 
     /** The models a dynamic model can name: computed when first iterated (the bake registering extra models), from every block state of the game. */
-    static Set<ModelResourceLocation> modelsOf(ResourceLocation base, Function<BlockState, ResourceLocation> modelFunction) {
+    static Set<ModelResourceLocation> modelsOf(Identifier base, Function<BlockState, Identifier> modelFunction) {
         return new AbstractSet<>() {
             private Set<ModelResourceLocation> found;
 
@@ -69,7 +69,7 @@ public final class BalmClientCompat {
                     for (Block block : BuiltInRegistries.BLOCK) {
                         for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                             try {
-                                ResourceLocation id = modelFunction.apply(state);
+                                Identifier id = modelFunction.apply(state);
                                 if (id != null) out.add(ModelResourceLocation.standalone(id));
                             } catch (RuntimeException notForThisBlock) {
                                 // a function written for its own blocks may fail on others: those never use the model
@@ -102,7 +102,7 @@ public final class BalmClientCompat {
      * {@code ImageButtonAccessor.getResourceLocation()}: a 1.20.1 image button named its texture sheet, a 1.21.1 one names sprites. Vanilla's recipe book
      * button answers the sheet it used ({@code textures/gui/recipe_button.png}: mods find that button by it), other buttons their enabled sprite.
      */
-    public static ResourceLocation imageButtonTexture(Object button) {
+    public static Identifier imageButtonTexture(Object button) {
         if (!(button instanceof net.minecraft.client.gui.components.ImageButton)) return null;
         Object sprites = invoke(button, "getSprites", new Class<?>[0]);
         if (!(sprites instanceof net.minecraft.client.gui.components.WidgetSprites s)) return null;
@@ -110,8 +110,8 @@ public final class BalmClientCompat {
         return s.enabled();
     }
 
-    private static final ResourceLocation RECIPE_BOOK_BUTTON = ResourceLocation.withDefaultNamespace("recipe_book/button");
-    private static final ResourceLocation RECIPE_BUTTON_TEXTURE = ResourceLocation.withDefaultNamespace("textures/gui/recipe_button.png");
+    private static final Identifier RECIPE_BOOK_BUTTON = Identifier.withDefaultNamespace("recipe_book/button");
+    private static final Identifier RECIPE_BUTTON_TEXTURE = Identifier.withDefaultNamespace("textures/gui/recipe_button.png");
 
     private static Object invoke(Object target, String name, Class<?>[] types, Object... args) {
         try {

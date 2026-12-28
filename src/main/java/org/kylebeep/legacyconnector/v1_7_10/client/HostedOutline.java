@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,7 +35,7 @@ public final class HostedOutline {
 
     private static boolean translucent(BlockState state) {
         return Minecraft.getInstance().getBlockRenderer().getBlockModel(state)
-                .getRenderTypes(state, RandomSource.create(42L), net.neoforged.neoforge.client.model.data.ModelData.EMPTY).contains(RenderType.translucent());
+                .getRenderTypes(state, RandomSource.create(42L), net.neoforged.neoforge.model.data.ModelData.EMPTY).contains(RenderType.translucent());
     }
 
     private static void draw(RenderHighlightEvent.Block e, Predicate<Block> hosted) {

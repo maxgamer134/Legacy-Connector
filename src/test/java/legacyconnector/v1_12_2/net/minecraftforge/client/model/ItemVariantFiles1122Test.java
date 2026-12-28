@@ -50,7 +50,7 @@ class ItemVariantFiles1122Test {
         assertFalse(files.contains("codemod:item/builtin/card"));
         assertTrue(files.contains("codemod:item/plain"));
         assertTrue(files.contains("codemod:item/forgotten"), "missing for real: the game says so");
-        assertTrue(ModelLoader.mcc$allItemVariantModels().containsValue(net.minecraft.resources.ResourceLocation.parse("codemod:item/builtin/card")),
+        assertTrue(ModelLoader.mcc$allItemVariantModels().containsValue(net.minecraft.resources.Identifier.parse("codemod:item/builtin/card")),
                 "the mod's lookups still find it by name");
     }
 }

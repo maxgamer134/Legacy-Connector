@@ -23,7 +23,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 public final class Registry1182 {
     /** Forge 40's {@code forge:world_types} (entry class {@code ForgeWorldPreset}). */
     static final ResourceKey<Registry<Object>> WORLD_TYPES =
-            ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("forge", "world_types"));
+            ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("forge", "world_types"));
     private static final Map<ResourceKey<?>, Class<?>> TYPES = new java.util.concurrent.ConcurrentHashMap<>();
 
     static {
@@ -40,7 +40,7 @@ public final class Registry1182 {
         TYPES.put(Registries.RECIPE_SERIALIZER, net.minecraft.world.item.crafting.RecipeSerializer.class);
         TYPES.put(Registries.ATTRIBUTE, net.minecraft.world.entity.ai.attributes.Attribute.class);
         TYPES.put(Registries.STAT_TYPE, net.minecraft.stats.StatType.class);
-        TYPES.put(Registries.VILLAGER_PROFESSION, net.minecraft.world.entity.npc.VillagerProfession.class);
+        TYPES.put(Registries.VILLAGER_PROFESSION, net.minecraft.world.entity.npc.villager.VillagerProfession.class);
         TYPES.put(Registries.POINT_OF_INTEREST_TYPE, net.minecraft.world.entity.ai.village.poi.PoiType.class);
         TYPES.put(Registries.MEMORY_MODULE_TYPE, net.minecraft.world.entity.ai.memory.MemoryModuleType.class);
         TYPES.put(Registries.SENSOR_TYPE, net.minecraft.world.entity.ai.sensing.SensorType.class);
@@ -52,7 +52,7 @@ public final class Registry1182 {
         TYPES.put(Registries.BLOCK_STATE_PROVIDER_TYPE, net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType.class);
         TYPES.put(Registries.FOLIAGE_PLACER_TYPE, net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType.class);
         TYPES.put(Registries.TREE_DECORATOR_TYPE, net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType.class);
-        TYPES.put(Registries.PAINTING_VARIANT, net.minecraft.world.entity.decoration.PaintingVariant.class);
+        TYPES.put(Registries.PAINTING_VARIANT, net.minecraft.world.entity.decoration.painting.PaintingVariant.class);
         // Forge's DataSerializerEntry (up to 1.19.2) is the serializer itself since 1.19.3 (forward/1.19.2/forge-classes.tsv): a register made by that class
         // (DeferredRegister.create(DataSerializerEntry.class, modid)) fills NeoForge's entity data serializer registry
         TYPES.put(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, net.minecraft.network.syncher.EntityDataSerializer.class);
@@ -65,28 +65,28 @@ public final class Registry1182 {
         TYPES.put(WORLD_TYPES, org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182.class);
         // Forge 36's world type registry (Registries1165, the layer's legacyconnector:world_type_1165, spelled out so this class does not initialize it):
         // a 1.16 mod's RegistryEvent.Register<ForgeWorldType> registers into it, and its types become world presets (WorldTypePresets1165)
-        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "world_type_1165")),
+        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "world_type_1165")),
                 org.kylebeep.legacyconnector.v1_16_5.migrate.ForgeWorldType1165.class);
         // Forge 31's dimension maker registries (Registries1152, spelled out for the same reason)
-        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "mod_dimension_1152")),
+        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "mod_dimension_1152")),
                 org.kylebeep.legacyconnector.v1_15_2.world.LegacyModDimension1152.class);
-        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "chunk_generator_type_1152")),
+        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "chunk_generator_type_1152")),
                 org.kylebeep.legacyconnector.v1_15_2.world.LegacyGeneratorType1152.class);
-        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "biome_source_type_1152")),
+        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "biome_source_type_1152")),
                 org.kylebeep.legacyconnector.v1_15_2.world.LegacyBiomeSourceType1152.class);
         // Forge 36's surface builder registry: no registry in 1.21.1, only its legacy event (SurfaceBuilders1165)
         TYPES.put(org.kylebeep.legacyconnector.v1_16_5.world.SurfaceBuilders1165.KEY, org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165.class);
         // Forge 36/37's decorator registry (Features1171.DECORATOR_KEY, spelled out so this class does not initialize Features1171): mods filed their
         // decorators in its legacy event, and data pack placements name them (Placements1171.ModDecorator)
-        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "decorator_1171")),
+        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "decorator_1171")),
                 org.kylebeep.legacyconnector.v1_17_1.world.FeatureDecorator1171.class);
         // Forge 36/37's block placer type registry (BlockPlacerType1171.KEY, spelled out for the same reason)
-        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "block_placer_type_1171")),
+        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "block_placer_type_1171")),
                 org.kylebeep.legacyconnector.v1_17_1.world.BlockPlacerType1171.class);
         // Keep this key independent of ForgeRegistries.Keys: initializing that nested class reaches
         // LegacyEnchantments.REGISTRY and creates its RegistryBuilder during this late registry
         // event, after NeoForge's NewRegistryEvent has already fired.
-        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_enchantment")),
+        TYPES.put(ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "legacy_enchantment")),
                 org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.class);
     }
 
@@ -261,9 +261,9 @@ public final class Registry1182 {
      * sorts after it; NeoForge's own event of the registry posts nothing then.
      */
     static final Map<ResourceKey<? extends Registry<?>>, String> FORGE_NAMES = Map.of(
-            ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "decorator_1171")),
+            ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "decorator_1171")),
             "minecraft:worldgen/decorator",
-            ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "block_placer_type_1171")),
+            ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "block_placer_type_1171")),
             "minecraft:worldgen/block_placer_type");
 
     static final java.util.Set<ResourceKey<? extends Registry<?>>> FORGE_PLACE_POSTED = new java.util.HashSet<>();
@@ -323,11 +323,11 @@ public final class Registry1182 {
                 "RegistryEvent.Register<ForgeWorldPreset>");
         if (own.size() == 0) return;
         // each type becomes a data world preset in #minecraft:normal, its generator built by the type's factory per world seed
-        java.util.Map<net.minecraft.resources.ResourceLocation, org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182> types =
+        java.util.Map<net.minecraft.resources.Identifier, org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182> types =
                 new java.util.LinkedHashMap<>();
         for (Object id : own.keySet()) {
-            if (own.get((net.minecraft.resources.ResourceLocation) id) instanceof org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182 p) {
-                types.put((net.minecraft.resources.ResourceLocation) id, p);
+            if (own.get((net.minecraft.resources.Identifier) id) instanceof org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182 p) {
+                types.put((net.minecraft.resources.Identifier) id, p);
             }
         }
         org.kylebeep.legacyconnector.v1_18_2.world.WorldPresets1182.offer(types);
@@ -451,10 +451,10 @@ public final class Registry1182 {
         }
     }
 
-    private static final java.util.Set<net.minecraft.resources.ResourceLocation> IN_LEGACY_EVENT = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<net.minecraft.resources.Identifier> IN_LEGACY_EVENT = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Whether the layer is posting the legacy {@code RegistryEvent.Register} of {@code registry} now (its deferred entries are made when read). */
-    public static boolean inLegacyEvent(net.minecraft.resources.ResourceLocation registry) {
+    public static boolean inLegacyEvent(net.minecraft.resources.Identifier registry) {
         return !IN_LEGACY_EVENT.isEmpty() && IN_LEGACY_EVENT.contains(registry);
     }
 

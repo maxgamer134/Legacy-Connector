@@ -2,9 +2,9 @@ package org.kylebeep.legacyconnector.v1_16_5.client.gui;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 
@@ -14,10 +14,10 @@ import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
  * fields and hooks keep their Forge names. It is drawn with the vanilla slider sprites; {@link #renderBg} draws the handle, as Forge's did.
  */
 public class Slider1165 extends ExtendedButton {
-    private static final ResourceLocation SLIDER = ResourceLocation.withDefaultNamespace("widget/slider");
-    private static final ResourceLocation SLIDER_HIGHLIGHTED = ResourceLocation.withDefaultNamespace("widget/slider_highlighted");
-    private static final ResourceLocation HANDLE = ResourceLocation.withDefaultNamespace("widget/slider_handle");
-    private static final ResourceLocation HANDLE_HIGHLIGHTED = ResourceLocation.withDefaultNamespace("widget/slider_handle_highlighted");
+    private static final Identifier SLIDER = Identifier.withDefaultNamespace("widget/slider");
+    private static final Identifier SLIDER_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/slider_highlighted");
+    private static final Identifier HANDLE = Identifier.withDefaultNamespace("widget/slider_handle");
+    private static final Identifier HANDLE_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/slider_handle_highlighted");
 
     /** The value of this slider control, 0 to 1. */
     public double sliderValue = 1.0;
@@ -32,7 +32,7 @@ public class Slider1165 extends ExtendedButton {
     public Component suffix;
     public boolean drawString = true;
 
-    private GuiGraphics graphics;
+    private GuiGraphicsExtractor graphics;
 
     public Slider1165(int x, int y, int width, int height, Component prefix, Component suf, double minVal, double maxVal, double currentVal, boolean showDec,
             boolean drawStr, OnPress handler) {
@@ -67,7 +67,7 @@ public class Slider1165 extends ExtendedButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
         graphics.blitSprite(isHoveredOrFocused() ? SLIDER_HIGHLIGHTED : SLIDER, getX(), getY(), getWidth(), getHeight());
         this.graphics = graphics;
@@ -88,7 +88,7 @@ public class Slider1165 extends ExtendedButton {
             sliderValue = (mouseX - (getX() + 4)) / (double) (getWidth() - 8);
             updateSlider();
         }
-        GuiGraphics g = graphics;
+        GuiGraphicsExtractor g = graphics;
         if (g != null) {
             g.blitSprite(isHoveredOrFocused() ? HANDLE_HIGHLIGHTED : HANDLE, getX() + (int) (sliderValue * (getWidth() - 8)), getY(), 8, getHeight());
         }

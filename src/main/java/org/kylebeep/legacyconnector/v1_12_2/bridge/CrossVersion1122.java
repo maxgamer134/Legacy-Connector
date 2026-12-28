@@ -114,10 +114,10 @@ public final class CrossVersion1122 {
         CrossVersion.register(F, "hand", legacyconnector.v1_12_2.net.minecraft.util.EnumHand.class, net.minecraft.world.InteractionHand.class,
                 o -> ((legacyconnector.v1_12_2.net.minecraft.util.EnumHand) o).mcc$modern(),
                 o -> legacyconnector.v1_12_2.net.minecraft.util.EnumHand.mcc$of((net.minecraft.world.InteractionHand) o));
-        CrossVersion.register(F, "location", legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation.class, net.minecraft.resources.ResourceLocation.class,
+        CrossVersion.register(F, "location", legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation.class, net.minecraft.resources.Identifier.class,
                 o -> ((legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation) o).mcc$modern(),
                 o -> {
-                    var r = (net.minecraft.resources.ResourceLocation) o;
+                    var r = (net.minecraft.resources.Identifier) o;
                     return new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(r.getNamespace(), r.getPath());
                 });
         CrossVersion.register(F, "potioneffect", legacyconnector.v1_12_2.net.minecraft.potion.PotionEffect.class, net.minecraft.world.effect.MobEffectInstance.class,

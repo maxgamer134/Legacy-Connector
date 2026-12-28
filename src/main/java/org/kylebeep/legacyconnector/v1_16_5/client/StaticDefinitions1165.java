@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 
 import java.util.Map;
 import java.util.function.BiConsumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -17,11 +17,11 @@ public final class StaticDefinitions1165 {
     private StaticDefinitions1165() {}
 
     /** Loads each entry of the mods' map that the game's own static definitions do not have (a mod's copy of the map holds those as well). */
-    public static void loadModDefinitions(Map<ResourceLocation, StateDefinition<Block, BlockState>> game,
-            BiConsumer<ResourceLocation, StateDefinition<Block, BlockState>> load) {
-        Map<ResourceLocation, StateDefinition<Block, BlockState>> mods = RemovedFields1165.staticDefinitions();
+    public static void loadModDefinitions(Map<Identifier, StateDefinition<Block, BlockState>> game,
+            BiConsumer<Identifier, StateDefinition<Block, BlockState>> load) {
+        Map<Identifier, StateDefinition<Block, BlockState>> mods = RemovedFields1165.staticDefinitions();
         if (mods == null || mods.isEmpty()) return;
-        for (Map.Entry<ResourceLocation, StateDefinition<Block, BlockState>> e : Map.copyOf(mods).entrySet()) {
+        for (Map.Entry<Identifier, StateDefinition<Block, BlockState>> e : Map.copyOf(mods).entrySet()) {
             if (!game.containsKey(e.getKey())) load.accept(e.getKey(), e.getValue());
         }
     }

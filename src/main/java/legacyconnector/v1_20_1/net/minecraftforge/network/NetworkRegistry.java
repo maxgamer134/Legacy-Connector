@@ -3,21 +3,21 @@ package legacyconnector.v1_20_1.net.minecraftforge.network;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import legacyconnector.v1_20_1.net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Forge 1.20.1's channel factory. Version negotiation is not enforced: NeoForge's payload registration is marked optional. */
 public class NetworkRegistry {
     public static final String ABSENT = "ABSENT 🤔";
     /** Mods of Forge 47.x read {@code NetworkRegistry.ABSENT} as a {@code ChannelData}; the loader points those reads here (mc-fields.tsv), the string stays for older builds. */
-    public static final ServerStatusPing$ChannelData ABSENT_DATA = new ServerStatusPing$ChannelData(ResourceLocation.fromNamespaceAndPath("fml", "absent"), ABSENT, true);
+    public static final ServerStatusPing$ChannelData ABSENT_DATA = new ServerStatusPing$ChannelData(Identifier.fromNamespaceAndPath("fml", "absent"), ABSENT, true);
     public static final String ACCEPTVANILLA = "ALLOWVANILLA 👌";
 
-    public static SimpleChannel newSimpleChannel(ResourceLocation name, Supplier<String> networkProtocolVersion, Predicate<String> clientAcceptedVersions,
+    public static SimpleChannel newSimpleChannel(Identifier name, Supplier<String> networkProtocolVersion, Predicate<String> clientAcceptedVersions,
             Predicate<String> serverAcceptedVersions) {
         return new SimpleChannel(name, networkProtocolVersion, clientAcceptedVersions, serverAcceptedVersions);
     }
 
-    public static legacyconnector.v1_20_1.net.minecraftforge.network.event.EventNetworkChannel newEventChannel(ResourceLocation name, Supplier<String> version,
+    public static legacyconnector.v1_20_1.net.minecraftforge.network.event.EventNetworkChannel newEventChannel(Identifier name, Supplier<String> version,
             Predicate<String> clientAcceptedVersions, Predicate<String> serverAcceptedVersions) {
         return new legacyconnector.v1_20_1.net.minecraftforge.network.event.EventNetworkChannel(name, version);
     }
@@ -28,7 +28,7 @@ public class NetworkRegistry {
      * with the first one: both get every packet of it ({@link SimpleChannel}).
      */
     @SuppressWarnings("unused")
-    private static java.util.Optional<NetworkInstance> findTarget(ResourceLocation channel) {
+    private static java.util.Optional<NetworkInstance> findTarget(Identifier channel) {
         SimpleChannel c = SimpleChannel.existing(channel);
         if (c == null) return java.util.Optional.empty();
         String version = c.version();
@@ -40,7 +40,7 @@ public class NetworkRegistry {
      * it (Pixelmon 9). The instance's raw channel is made now, so it is registered with the payload types like a channel made with {@link #newEventChannel}.
      */
     @SuppressWarnings("unused")
-    private static NetworkInstance createInstance(ResourceLocation name, Supplier<String> networkProtocolVersion, Predicate<String> clientAcceptedVersions,
+    private static NetworkInstance createInstance(Identifier name, Supplier<String> networkProtocolVersion, Predicate<String> clientAcceptedVersions,
             Predicate<String> serverAcceptedVersions) {
         NetworkInstance instance = new NetworkInstance(name, networkProtocolVersion, clientAcceptedVersions, serverAcceptedVersions);
         instance.raw();
@@ -57,14 +57,14 @@ public class NetworkRegistry {
 
     /** {@code ChannelBuilder.named(id).networkProtocolVersion(() -> V).clientAcceptedVersions(V::equals).serverAcceptedVersions(V::equals).simpleChannel()}. */
     public static class ChannelBuilder {
-        private final ResourceLocation name;
+        private final Identifier name;
         private Supplier<String> version = () -> "1";
 
-        private ChannelBuilder(ResourceLocation name) {
+        private ChannelBuilder(Identifier name) {
             this.name = name;
         }
 
-        public static ChannelBuilder named(ResourceLocation name) {
+        public static ChannelBuilder named(Identifier name) {
             return new ChannelBuilder(name);
         }
 

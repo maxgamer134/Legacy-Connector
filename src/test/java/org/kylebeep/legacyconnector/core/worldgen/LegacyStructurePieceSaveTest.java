@@ -10,7 +10,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -48,12 +48,12 @@ class LegacyStructurePieceSaveTest {
         }
 
         @Override
-        public ResourceLocation id() {
-            return ResourceLocation.fromNamespaceAndPath("test", KEY);
+        public Identifier id() {
+            return Identifier.fromNamespaceAndPath("test", KEY);
         }
 
         @Override
-        public List<ResourceLocation> biomes() {
+        public List<Identifier> biomes() {
             return List.of();
         }
 

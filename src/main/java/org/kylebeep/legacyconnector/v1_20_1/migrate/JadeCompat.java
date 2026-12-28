@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import snownee.jade.api.Accessor;
@@ -51,8 +51,8 @@ public final class JadeCompat {
         return IElementHelper.get();
     }
 
-    /** {@code ITooltip.remove(ResourceLocation)} returned nothing; the new one reports whether a line was removed. */
-    public static void remove(ITooltip tooltip, ResourceLocation tag) {
+    /** {@code ITooltip.remove(Identifier)} returned nothing; the new one reports whether a line was removed. */
+    public static void remove(ITooltip tooltip, Identifier tag) {
         tooltip.remove(tag);
     }
 
@@ -62,7 +62,7 @@ public final class JadeCompat {
      * a plugin that names an option like its provider (most do, to set the default) failed with a duplicate key and lost every tooltip it
      * registers. Added at once here, as Jade 15 itself does outside a session; a key that is already there is left as it is.
      */
-    public static void addConfig(snownee.jade.api.IWailaClientRegistration reg, ResourceLocation key, boolean defaultValue) {
+    public static void addConfig(snownee.jade.api.IWailaClientRegistration reg, Identifier key, boolean defaultValue) {
         try {
             snownee.jade.impl.config.PluginConfig config = snownee.jade.impl.config.PluginConfig.INSTANCE;
             if (config != null) {
@@ -122,8 +122,8 @@ public final class JadeCompat {
 
     @SuppressWarnings("unchecked")
     static <P extends snownee.jade.api.IJadeProvider, M extends Merged<P>> void register(Object registration, String kind, Class<?> target,
-            P provider, java.util.function.BiFunction<ResourceLocation, P, M> create, Consumer<M> registerNative) {
-        ResourceLocation uid = provider.getUid();
+            P provider, java.util.function.BiFunction<Identifier, P, M> create, Consumer<M> registerNative) {
+        Identifier uid = provider.getUid();
         M created;
         synchronized (MERGED) {
             Map<List<Object>, Merged<?>> byKey = MERGED.computeIfAbsent(registration, r -> new HashMap<>());
@@ -141,10 +141,10 @@ public final class JadeCompat {
 
     /** Server data providers sharing a uid: each appends to the same tag, as each did under Jade 11. */
     static final class MergedData<A extends Accessor<?>> implements IServerDataProvider<A>, Merged<IServerDataProvider<A>> {
-        private final ResourceLocation uid;
+        private final Identifier uid;
         final List<IServerDataProvider<A>> parts = new CopyOnWriteArrayList<>();
 
-        MergedData(ResourceLocation uid, IServerDataProvider<A> first) {
+        MergedData(Identifier uid, IServerDataProvider<A> first) {
             this.uid = uid;
             parts.add(first);
         }
@@ -155,7 +155,7 @@ public final class JadeCompat {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return uid;
         }
 
@@ -182,10 +182,10 @@ public final class JadeCompat {
 
     /** Tooltip or icon providers sharing a uid: tooltips append in registration order; icons chain through each provider. */
     static final class MergedComponent<A extends Accessor<?>> implements IComponentProvider<A>, Merged<IComponentProvider<A>> {
-        private final ResourceLocation uid;
+        private final Identifier uid;
         final List<IComponentProvider<A>> parts = new CopyOnWriteArrayList<>();
 
-        MergedComponent(ResourceLocation uid, IComponentProvider<A> first) {
+        MergedComponent(Identifier uid, IComponentProvider<A> first) {
             this.uid = uid;
             parts.add(first);
         }
@@ -196,7 +196,7 @@ public final class JadeCompat {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return uid;
         }
 
@@ -232,7 +232,7 @@ public final class JadeCompat {
     }
 
     /** For tests: the providers merged under one key, or an empty list. */
-    static List<?> mergedParts(Object registration, String kind, Class<?> target, ResourceLocation uid) {
+    static List<?> mergedParts(Object registration, String kind, Class<?> target, Identifier uid) {
         synchronized (MERGED) {
             Merged<?> m = MERGED.getOrDefault(registration, Map.of()).get(List.of(kind, target, String.valueOf(uid)));
             if (m instanceof MergedData<?> d) return new ArrayList<>(d.parts);
@@ -277,8 +277,8 @@ public final class JadeCompat {
      */
     public static snownee.jade.addon.harvest.SimpleToolHandler newSimpleToolHandler(String name,
             net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> blocks, net.minecraft.world.item.Item... tools) {
-        net.minecraft.resources.ResourceLocation uid = name.indexOf(':') >= 0 ? net.minecraft.resources.ResourceLocation.parse(name)
-                : net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
+        net.minecraft.resources.Identifier uid = name.indexOf(':') >= 0 ? net.minecraft.resources.Identifier.parse(name)
+                : net.minecraft.resources.Identifier.fromNamespaceAndPath(legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
         if (tools.length == 0) {
             // a tool kind none of whose items exist in this game: Jade 15 refuses an empty handler, and the throw in a plugin's static initializer
             // took the whole plugin down; a handler that names no tool keeps the plugin's other providers
@@ -294,7 +294,7 @@ public final class JadeCompat {
     static final class TagGated extends snownee.jade.addon.harvest.SimpleToolHandler {
         private final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tag;
 
-        TagGated(net.minecraft.resources.ResourceLocation uid, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tag,
+        TagGated(net.minecraft.resources.Identifier uid, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tag,
                 java.util.List<net.minecraft.world.item.ItemStack> tools) {
             super(uid, tools, false);
             this.tag = tag;
@@ -320,7 +320,7 @@ public final class JadeCompat {
 
     /** A Jade tool handler with no tools: matches no block, shows no tool. */
     static final class NoTools extends snownee.jade.addon.harvest.SimpleToolHandler {
-        NoTools(net.minecraft.resources.ResourceLocation uid) {
+        NoTools(net.minecraft.resources.Identifier uid) {
             super(uid, java.util.List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK)), true);
         }
 

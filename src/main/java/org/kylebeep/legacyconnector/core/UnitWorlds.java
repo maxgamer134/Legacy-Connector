@@ -26,7 +26,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -240,7 +240,7 @@ public final class UnitWorlds {
 
     /** {@code mixed}: namespace to the older copy's unit id. */
     static CompoundTag newerNames(CompoundTag root, Map<String, String> mixed) {
-        Map<ResourceLocation, Set<String>> older = new HashMap<>();
+        Map<Identifier, Set<String>> older = new HashMap<>();
         CompoundTag versions = root.getCompound(MissingContent.KEY).getCompound("names");
         for (String version : versions.getAllKeys()) {
             for (MissingContent.Kind kind : MissingContent.Kind.values()) {
@@ -253,16 +253,16 @@ public final class UnitWorlds {
         fml = fml.copy();
         CompoundTag registries = fml.getCompound("Registries");
         for (String name : registries.getAllKeys()) {
-            ResourceLocation key = ResourceLocation.tryParse(name);
+            Identifier key = Identifier.tryParse(name);
             Registry<?> registry = key == null ? null : BuiltInRegistries.REGISTRY.get(key);
             if (registry == null) continue;
             Set<String> listed = older.getOrDefault(key, Set.of());
             // what the layer itself made for the older copy (spawn eggs, buckets, fluids) is on no list
             registries.getCompound(name).getList("ids", Tag.TAG_COMPOUND).removeIf(t -> {
-                ResourceLocation id = ResourceLocation.tryParse(((CompoundTag) t).getString("K"));
+                Identifier id = Identifier.tryParse(((CompoundTag) t).getString("K"));
                 if (id == null || registry.containsKey(id)) return false;
                 String unit = mixed.get(id.getNamespace());
-                return listed.contains(id.toString()) || unit != null && registry.containsKey(ResourceLocation.fromNamespaceAndPath(unit, id.getPath()));
+                return listed.contains(id.toString()) || unit != null && registry.containsKey(Identifier.fromNamespaceAndPath(unit, id.getPath()));
             });
         }
         return fml;
@@ -390,7 +390,7 @@ public final class UnitWorlds {
         return new Entries() {
             @Override
             public boolean has(What what, String name) {
-                ResourceLocation id = ResourceLocation.tryParse(name);
+                Identifier id = Identifier.tryParse(name);
                 if (id == null) return false;
                 if (what == What.ADVANCEMENT) return advancement(id);
                 Registry<?> registry = registry(what);
@@ -399,18 +399,18 @@ public final class UnitWorlds {
 
             @Override
             public boolean taken(What what, String name) {
-                ResourceLocation id = ResourceLocation.tryParse(name);
+                Identifier id = Identifier.tryParse(name);
                 if (id == null) return true;
                 if (what == What.ADVANCEMENT) return advancement(id);
                 Registry<?> registry = registry(what);
                 if (registry == null) return true;
-                ResourceLocation found = registry.resolve(id);
+                Identifier found = registry.resolve(id);
                 return registry.containsKey(found) && !PlainNames.leads(id, found, units);
             }
         };
     }
 
-    private static boolean advancement(ResourceLocation id) {
+    private static boolean advancement(Identifier id) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         return server != null && server.getAdvancements().get(id) != null;
     }

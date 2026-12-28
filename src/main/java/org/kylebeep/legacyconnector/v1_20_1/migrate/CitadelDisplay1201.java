@@ -11,7 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
@@ -45,7 +45,7 @@ public final class CitadelDisplay1201 {
         return made;
     }
 
-    static ItemStack withComponents(ItemStack stack, CompoundTag tag, Function<ResourceLocation, DataComponentType<?>> types, DynamicOps<Tag> ops) {
+    static ItemStack withComponents(ItemStack stack, CompoundTag tag, Function<Identifier, DataComponentType<?>> types, DynamicOps<Tag> ops) {
         ItemStack out = stack.copy();
         out.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         boolean set = false;
@@ -78,7 +78,7 @@ public final class CitadelDisplay1201 {
 
     /** The stack 1.20.1 made: the item, with {@code DisplayItemNBT} as its tag; null for an item that does not exist (1.20.1 drew nothing for it). */
     private static Tag displayItem(String name, CompoundTag tag, DynamicOps<Tag> ops) {
-        ResourceLocation id = ResourceLocation.tryParse(name);
+        Identifier id = Identifier.tryParse(name);
         Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
         if (item == null) return null;
         ItemStack stack = new ItemStack(item);
@@ -87,8 +87,8 @@ public final class CitadelDisplay1201 {
         return ItemStack.CODEC.encodeStart(ops, stack).result().orElse(null);
     }
 
-    private static boolean put(ItemStack stack, Function<ResourceLocation, DataComponentType<?>> types, String name, Tag value, DynamicOps<Tag> ops) {
-        DataComponentType<?> type = types.apply(ResourceLocation.fromNamespaceAndPath("citadel", name));
+    private static boolean put(ItemStack stack, Function<Identifier, DataComponentType<?>> types, String name, Tag value, DynamicOps<Tag> ops) {
+        DataComponentType<?> type = types.apply(Identifier.fromNamespaceAndPath("citadel", name));
         return type != null && type.codec() != null && !stack.has(type) && put(stack, type, value, ops);
     }
 
@@ -106,7 +106,7 @@ public final class CitadelDisplay1201 {
     public static Object effect(ItemStack stack, Object turn) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null || !data.contains("DisplayEffect")) return turn;
-        ResourceLocation id = ResourceLocation.tryParse(data.getUnsafe().getString("DisplayEffect"));
+        Identifier id = Identifier.tryParse(data.getUnsafe().getString("DisplayEffect"));
         Holder<MobEffect> effect = id == null ? null : BuiltInRegistries.MOB_EFFECT.getHolder(id).orElse(null);
         return effect == null ? MobEffects.MOVEMENT_SPEED.getDelegate() : effect;
     }

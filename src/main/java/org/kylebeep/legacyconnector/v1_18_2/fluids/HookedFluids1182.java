@@ -4,8 +4,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -77,14 +77,14 @@ public final class HookedFluids1182 {
         @Override public int getTintColor() { var a = changed(source); return a == null ? original.getTintColor() : a.getColor(); }
         @Override public int getTintColor(FluidStack s) { var a = changed(s.getFluid()); return a == null ? original.getTintColor(s) : a.getColor(s); }
         @Override public int getTintColor(FluidState s, BlockAndTintGetter l, BlockPos p) { var a = changed(s.getType()); return a == null ? original.getTintColor(s, l, p) : a.getColor(l, p); }
-        @Override public ResourceLocation getStillTexture() { var a = changed(source); return a == null ? original.getStillTexture() : a.getStillTexture(); }
-        @Override public ResourceLocation getStillTexture(FluidStack s) { var a = changed(s.getFluid()); return a == null ? original.getStillTexture(s) : a.getStillTexture(s); }
-        @Override public ResourceLocation getStillTexture(FluidState s, BlockAndTintGetter l, BlockPos p) { var a = changed(s.getType()); return a == null ? original.getStillTexture(s, l, p) : a.getStillTexture(l, p); }
-        @Override public ResourceLocation getFlowingTexture() { var a = changed(source); return a == null ? original.getFlowingTexture() : a.getFlowingTexture(); }
-        @Override public ResourceLocation getFlowingTexture(FluidStack s) { var a = changed(s.getFluid()); return a == null ? original.getFlowingTexture(s) : a.getFlowingTexture(s); }
-        @Override public ResourceLocation getFlowingTexture(FluidState s, BlockAndTintGetter l, BlockPos p) { var a = changed(s.getType()); return a == null ? original.getFlowingTexture(s, l, p) : a.getFlowingTexture(l, p); }
-        @Override public ResourceLocation getOverlayTexture() { var a = changed(source); return a == null ? original.getOverlayTexture() : a.getOverlayTexture(); }
-        @Override public ResourceLocation getOverlayTexture(FluidStack s) { var a = changed(s.getFluid()); return a == null ? original.getOverlayTexture(s) : a.getOverlayTexture(); }
-        @Override public ResourceLocation getOverlayTexture(FluidState s, BlockAndTintGetter l, BlockPos p) { var a = changed(s.getType()); return a == null ? original.getOverlayTexture(s, l, p) : a.getOverlayTexture(); }
+        @Override public Identifier getStillTexture() { var a = changed(source); return a == null ? original.getStillTexture() : a.getStillTexture(); }
+        @Override public Identifier getStillTexture(FluidStack s) { var a = changed(s.getFluid()); return a == null ? original.getStillTexture(s) : a.getStillTexture(s); }
+        @Override public Identifier getStillTexture(FluidState s, BlockAndTintGetter l, BlockPos p) { var a = changed(s.getType()); return a == null ? original.getStillTexture(s, l, p) : a.getStillTexture(l, p); }
+        @Override public Identifier getFlowingTexture() { var a = changed(source); return a == null ? original.getFlowingTexture() : a.getFlowingTexture(); }
+        @Override public Identifier getFlowingTexture(FluidStack s) { var a = changed(s.getFluid()); return a == null ? original.getFlowingTexture(s) : a.getFlowingTexture(s); }
+        @Override public Identifier getFlowingTexture(FluidState s, BlockAndTintGetter l, BlockPos p) { var a = changed(s.getType()); return a == null ? original.getFlowingTexture(s, l, p) : a.getFlowingTexture(l, p); }
+        @Override public Identifier getOverlayTexture() { var a = changed(source); return a == null ? original.getOverlayTexture() : a.getOverlayTexture(); }
+        @Override public Identifier getOverlayTexture(FluidStack s) { var a = changed(s.getFluid()); return a == null ? original.getOverlayTexture(s) : a.getOverlayTexture(); }
+        @Override public Identifier getOverlayTexture(FluidState s, BlockAndTintGetter l, BlockPos p) { var a = changed(s.getType()); return a == null ? original.getOverlayTexture(s, l, p) : a.getOverlayTexture(); }
     }
 }

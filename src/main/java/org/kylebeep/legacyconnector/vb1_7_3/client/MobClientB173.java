@@ -6,13 +6,13 @@ import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.CowRenderer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
 
 /** Explicit native-cow geometry fallback; the mod's skin is preserved, custom models are not executed yet. */
 public final class MobClientB173 {
-    private static final Map<String,ResourceLocation> TEXTURES=new HashMap<>();
+    private static final Map<String,Identifier> TEXTURES=new HashMap<>();
     private static final Set<String> MISSING=new HashSet<>();
     private static final Set<Class<?>> FAILED=java.util.concurrent.ConcurrentHashMap.newKeySet();
     public static void register(IEventBus bus){
@@ -25,7 +25,7 @@ public final class MobClientB173 {
             for(var info:AnimalsB173.all())e.registerEntityRenderer(info.type(),AnimalRendererB173::new);
             for(var info:MobsB173.all())e.registerEntityRenderer(info.type(),context->new CowRenderer(context){
                 // a captured original renderer (Twilight Forest's deer passes its own model to Beta's RenderCow) draws instead of the native cow
-                @Override public void render(net.minecraft.world.entity.animal.Cow cow,float yaw,float partial,com.mojang.blaze3d.vertex.PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,int light){
+                @Override public void render(net.minecraft.world.entity.animal.cow.Cow cow,float yaw,float partial,com.mojang.blaze3d.vertex.PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,int light){
                     if(cow instanceof LegacyB173Cow beta&&beta.legacy()!=null&&RenderersB173.info(beta.legacy().getClass())!=null&&!FAILED.contains(beta.legacy().getClass())){
                         var info=RenderersB173.info(beta.legacy().getClass());shadowRadius=info.renderer().mcc$shadowRadius();
                         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose,buffers,light,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.KIND_WORLD,true);
@@ -44,10 +44,10 @@ public final class MobClientB173 {
                     }
                     super.render(cow,yaw,partial,pose,buffers,light);
                 }
-                private void renderNameTagIfAny(net.minecraft.world.entity.animal.Cow cow,float yaw,float partial,com.mojang.blaze3d.vertex.PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,int light){
+                private void renderNameTagIfAny(net.minecraft.world.entity.animal.cow.Cow cow,float yaw,float partial,com.mojang.blaze3d.vertex.PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,int light){
                     if(shouldShowName(cow))renderNameTag(cow,cow.getDisplayName(),pose,buffers,light,partial);
                 }
-                @Override public ResourceLocation getTextureLocation(net.minecraft.world.entity.animal.Cow cow){
+                @Override public Identifier getTextureLocation(net.minecraft.world.entity.animal.cow.Cow cow){
                     return cow instanceof LegacyB173Cow beta?texture(beta,super.getTextureLocation(cow)):super.getTextureLocation(cow);
                 }
             });
@@ -57,7 +57,7 @@ public final class MobClientB173 {
                 for(var id:TEXTURES.values())Minecraft.getInstance().getTextureManager().release(id);TEXTURES.clear();MISSING.clear();
             })));
     }
-    private static ResourceLocation texture(LegacyB173Cow cow,ResourceLocation fallback){
+    private static Identifier texture(LegacyB173Cow cow,Identifier fallback){
         String key=cow.getType().toString()+":"+cow.texturePath();
         if(TEXTURES.containsKey(key))return TEXTURES.get(key);
         if(MISSING.contains(key))return fallback;

@@ -13,7 +13,7 @@ import legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreenOptionsSounds;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.GuiVideoSettings;
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.GuiScreenEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -140,8 +140,8 @@ public final class ModernViews1710 {
     }
 
     /** The mods' world types with their settings screens ({@code WorldType.onCustomizeButton}), by preset. */
-    static java.util.Map<net.minecraft.resources.ResourceLocation, org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type> worldTypes() {
-        java.util.Map<net.minecraft.resources.ResourceLocation, org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type> out = new java.util.HashMap<>();
+    static java.util.Map<net.minecraft.resources.Identifier, org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type> worldTypes() {
+        java.util.Map<net.minecraft.resources.Identifier, org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type> out = new java.util.HashMap<>();
         for (var type : org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.modTypes()) {
             out.put(type.mcc$presetId(), new org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Type(type.getWorldTypeName(), !type.isCustomizable() ? null
                     : (screen, context) -> org.kylebeep.legacyconnector.core.client.WorldTypeEditors.open(screen, () -> {
@@ -715,7 +715,7 @@ public final class ModernViews1710 {
         Screen modern = e.getScreen();
         GuiScreen view = drawnByMod(modern);
         if (view == null) return;
-        GuiGraphics graphics = e.getGuiGraphics();
+        GuiGraphicsExtractor graphics = e.getGuiGraphics();
         RenderContext.beginGui(graphics);
         try {
             boolean drawn = compose(view, () -> {
@@ -1040,7 +1040,7 @@ public final class ModernViews1710 {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             if (window != null && window.getGuiLeft() != windowLeft) {
                 button.xPosition += window.getGuiLeft() - windowLeft;
                 windowLeft = window.getGuiLeft();

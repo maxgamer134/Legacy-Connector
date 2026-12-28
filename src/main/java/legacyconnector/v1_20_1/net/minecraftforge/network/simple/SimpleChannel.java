@@ -18,7 +18,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.network.PacketDistributor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.kylebeep.legacyconnector.core.network.PacketFailures;
@@ -31,7 +31,7 @@ import org.kylebeep.legacyconnector.core.network.PacketFailures;
 public class SimpleChannel {
     private static final List<SimpleChannel> CHANNELS = new ArrayList<>();
 
-    private final ResourceLocation name;
+    private final Identifier name;
     private final String version;
     private final CustomPacketPayload.Type<Payload> type;
     private final Map<Integer, IndexedMessageCodec.MessageHandler<?>> byIndex = new ConcurrentHashMap<>();
@@ -42,7 +42,7 @@ public class SimpleChannel {
         this(instance.getChannelName(), instance.networkProtocolVersion(), instance.clientAcceptedVersions(), instance.serverAcceptedVersions());
     }
 
-    public SimpleChannel(ResourceLocation name, Supplier<String> version, Predicate<String> clientAccepts, Predicate<String> serverAccepts) {
+    public SimpleChannel(Identifier name, Supplier<String> version, Predicate<String> clientAccepts, Predicate<String> serverAccepts) {
         this.name = name;
         this.version = version.get();
         this.type = new CustomPacketPayload.Type<>(ChannelIds.payloadId(name));
@@ -88,7 +88,7 @@ public class SimpleChannel {
     }
 
     /** The first channel created under this name, or null: {@code NetworkRegistry.findTarget}. */
-    public static SimpleChannel existing(ResourceLocation name) {
+    public static SimpleChannel existing(Identifier name) {
         synchronized (CHANNELS) {
             for (SimpleChannel c : CHANNELS) if (c.name.equals(name)) return c;
         }
@@ -100,7 +100,7 @@ public class SimpleChannel {
         return version;
     }
 
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return name;
     }
 
@@ -238,7 +238,7 @@ public class SimpleChannel {
         }
 
         @Override
-        public ResourceLocation channel() {
+        public Identifier channel() {
             return name;
         }
 
@@ -280,7 +280,7 @@ public class SimpleChannel {
             channels = new ArrayList<>(CHANNELS);
         }
         List<SimpleChannel> out = new ArrayList<>();
-        java.util.Set<ResourceLocation> names = new java.util.HashSet<>();
+        java.util.Set<Identifier> names = new java.util.HashSet<>();
         for (SimpleChannel c : channels) {
             if (names.add(c.name)) out.add(c);
             else org.slf4j.LoggerFactory.getLogger("LegacyConnector").warn("Network channel {} was created twice (two copies of one library?); only the first is registered", c.name);

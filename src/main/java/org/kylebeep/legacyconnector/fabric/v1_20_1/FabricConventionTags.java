@@ -5,7 +5,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ConventionTags1201;
 
@@ -27,10 +27,10 @@ public final class FabricConventionTags {
         }
     }
 
-    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> registry, ResourceLocation location) {
+    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> registry, Identifier location) {
         if (MAP != null && location != null && (location.getNamespace().equals("c") || location.getNamespace().equals("fabric"))) {
             try {
-                ResourceLocation now = ResourceLocation.tryParse((String) MAP.invokeExact(registry.location().getPath(), location.toString()));
+                Identifier now = Identifier.tryParse((String) MAP.invokeExact(registry.location().getPath(), location.toString()));
                 if (now != null) location = now;
             } catch (Throwable t) {
                 // the old name

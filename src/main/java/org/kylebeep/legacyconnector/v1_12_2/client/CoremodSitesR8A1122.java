@@ -194,7 +194,7 @@ public final class CoremodSitesR8A1122 {
      * absolute coordinates).
      */
     public static boolean blockDamageTaken(net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
-            net.minecraft.world.level.BlockAndTintGetter level, int stage, PoseStack pose) {
+            net.minecraft.client.renderer.block.BlockAndTintGetter level, int stage, PoseStack pose) {
         if (!BLOCK_DAMAGE.active() || stage < 0 || stage > 9 || !(level instanceof net.minecraft.world.level.Level world)) return false;
         try {
             var legacyState = StatesBridge1122.toLegacy(state);

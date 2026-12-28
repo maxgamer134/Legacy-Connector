@@ -13,7 +13,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.network.NetworkEvent;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.junit.jupiter.api.Test;
 
@@ -39,7 +39,7 @@ class SimpleChannelDirectionTest {
     }
 
     private static SimpleChannel channel(String path) {
-        return new SimpleChannel(ResourceLocation.fromNamespaceAndPath("direction", path), () -> "1", v -> true, v -> true);
+        return new SimpleChannel(Identifier.fromNamespaceAndPath("direction", path), () -> "1", v -> true, v -> true);
     }
 
     private Msg read(FriendlyByteBuf buf) {

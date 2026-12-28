@@ -787,9 +787,9 @@ public class BiomeGenBase {
      * Id of the modern biome generated for this legacy biome: {@code <owner>:<biome name>}, or the name a mapping list gives it
      * ({@code biomes.names}, keyed by the biome's id or name; the derived id stays an alias, core/NameMappings).
      */
-    public net.minecraft.resources.ResourceLocation mcc$modernId() {
+    public net.minecraft.resources.Identifier mcc$modernId() {
         String name = biomeName == null || biomeName.isBlank() ? "biome_" + biomeID : biomeName;
-        var derived = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mcc$owner == null ? "legacyconnector" : mcc$owner,
+        var derived = net.minecraft.resources.Identifier.fromNamespaceAndPath(mcc$owner == null ? "legacyconnector" : mcc$owner,
                 org.kylebeep.legacyconnector.core.Ids.normalizePath(name).replace('/', '_'));
         if (mcc$owner == null) return derived;
         return org.kylebeep.legacyconnector.core.NameMappings.mapped(org.kylebeep.legacyconnector.core.NameMappings.Kind.BIOME, derived, null,

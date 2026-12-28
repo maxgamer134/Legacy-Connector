@@ -15,7 +15,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.AbstractBannerBlock;
@@ -125,7 +125,7 @@ public final class BackportWorlds {
     }
 
     /** The game's block or item for a saved name that is gone, or null when it is none of the copies. */
-    public static ResourceLocation idOf(boolean block, String name, int meta) {
+    public static Identifier idOf(boolean block, String name, int meta) {
         if (block) {
             BlockState s = BackportIds.stateOf(name, meta);
             return s == null ? null : BuiltInRegistries.BLOCK.getKey(s.getBlock());
@@ -183,7 +183,7 @@ public final class BackportWorlds {
         }
         BlockState state = BackportIds.stateOf(n.name(), meta);
         if (state == null || !n.deep()) return state;
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return BuiltInRegistries.BLOCK.getOptional(id.withPrefix("deepslate_")).map(b -> b.withPropertiesOf(state)).orElse(state);
     }
 
@@ -195,7 +195,7 @@ public final class BackportWorlds {
 
     /** A copy that is not registered and that nothing here could name: it loads as air, which nobody should have to find out from a hole in a wall. */
     private static void gone(String id) {
-        ResourceLocation key = ResourceLocation.tryParse(id);
+        Identifier key = Identifier.tryParse(id);
         if (key == null || !BackportSwitches.any(key.getNamespace()) || BuiltInRegistries.BLOCK.containsKey(BuiltInRegistries.BLOCK.resolve(key)) || !LOGGED.add("gone " + id)) return;
         LOG.error("{} of this world is not known to this version of its mod nor to the list of its copies: it loads as air. Set mods.disableBackportCopies to false to keep it", id);
     }
@@ -342,7 +342,7 @@ public final class BackportWorlds {
     }
 
     private static BlockState block(String name) {
-        return BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(name)).defaultBlockState();
+        return BuiltInRegistries.BLOCK.get(Identifier.withDefaultNamespace(name)).defaultBlockState();
     }
 
     /** Whether 1.7.10 worked the shape out from the neighbours, and this version saves it. */

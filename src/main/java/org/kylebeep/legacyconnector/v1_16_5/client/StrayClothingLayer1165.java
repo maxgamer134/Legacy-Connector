@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.SkeletonClothingLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.Render1165;
 
 /**
@@ -12,7 +12,7 @@ import org.kylebeep.legacyconnector.v1_16_5.migrate.Render1165;
  */
 @SuppressWarnings({"rawtypes", "unchecked"}) // raw like the legacy callers: the stand-in-supers audit reads one plain super name
 public class StrayClothingLayer1165 extends SkeletonClothingLayer {
-    private static final ResourceLocation STRAY_CLOTHES = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/stray_overlay.png");
+    private static final Identifier STRAY_CLOTHES = Identifier.withDefaultNamespace("textures/entity/skeleton/stray_overlay.png");
 
     public StrayClothingLayer1165(RenderLayerParent parent) {
         super(parent, Render1165.entityModels(), ModelLayers.STRAY_OUTER_LAYER, STRAY_CLOTHES);

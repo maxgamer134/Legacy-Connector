@@ -1,11 +1,11 @@
 package legacyconnector.v1_20_1.net.minecraftforge.client.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.VersionChecker;
 import net.neoforged.fml.loading.FMLConfig;
 import net.neoforged.neoforge.client.loading.ClientModLoader;
@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.loading.ClientModLoader;
  * {@code ClientModLoader.checkForUpdates()}, asked once, shown only when the FML {@code versionCheck} option is on, the icon at the button's right edge.
  */
 public class TitleScreenModUpdateIndicator extends Screen {
-    private static final ResourceLocation VERSION_CHECK_ICONS = ResourceLocation.fromNamespaceAndPath("neoforge", "textures/gui/version_check_icons.png");
+    private static final Identifier VERSION_CHECK_ICONS = Identifier.fromNamespaceAndPath("neoforge", "textures/gui/version_check_icons.png");
     private final Button modButton;
     private VersionChecker.Status showNotification;
     private boolean hasCheckedForUpdates;
@@ -36,7 +36,7 @@ public class TitleScreenModUpdateIndicator extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (modButton == null || showNotification == null || !showNotification.shouldDraw()
                 || !FMLConfig.getBoolConfigValue(FMLConfig.ConfigValue.VERSION_CHECK)) return;
         int x = modButton.getX();

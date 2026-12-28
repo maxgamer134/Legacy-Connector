@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin.compat;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.glsl.ExpFogSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -19,9 +19,9 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class SodiumExpFogMixin {
     private static final List<ExpFogSource.FogFunction> SODIUM = List.of(new ExpFogSource.FogFunction("_linearFog", 0, 1, 2, 3, 4));
 
-    @ModifyReturnValue(method = "getShaderSource(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/String;", at = @At("RETURN"), remap = false,
+    @ModifyReturnValue(method = "getShaderSource(Lnet/minecraft/resources/Identifier;)Ljava/lang/String;", at = @At("RETURN"), remap = false,
             require = 0)
-    private static String legacyconnector$expFog(String source, ResourceLocation name) {
+    private static String legacyconnector$expFog(String source, Identifier name) {
         return ExpFogSource.transform(source, SODIUM);
     }
 }

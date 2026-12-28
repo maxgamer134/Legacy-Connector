@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.kylebeep.legacyconnector.util.Declared;
 
@@ -103,7 +103,7 @@ public final class LaterVanillaItems<L> {
         if (newVanilla != null) return newVanilla;
         Map<String, Item> out = new HashMap<>();
         for (var e : BuiltInRegistries.ITEM.entrySet()) {
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             Item item = e.getValue();
             if (!"minecraft".equals(id.getNamespace()) || item.getClass() != Item.class) continue;
             if (hadCounterpart.test(item)) continue;

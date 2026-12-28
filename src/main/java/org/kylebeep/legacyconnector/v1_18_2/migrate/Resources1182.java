@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -42,9 +42,9 @@ public final class Resources1182 {
      * {@code resource.getLocation()}: the 1.19+ resource has none; the location the mod asked the manager for (getResource/getResources go through
      * {@link PackPaths1201}, which remembers it).
      */
-    public static ResourceLocation getLocation(Resource resource) {
+    public static Identifier getLocation(Resource resource) {
         if (resource instanceof LegacyResource1182 own) return own.getLocation();
-        ResourceLocation loc = PackPaths1201.locationOf(resource);
+        Identifier loc = PackPaths1201.locationOf(resource);
         if (loc == null) throw new IllegalStateException("Legacy Connector: the location of resource " + resource.sourcePackId()
                 + " is unknown (it did not come from ResourceManager.getResource/getResources)");
         return loc;
@@ -71,7 +71,7 @@ public final class Resources1182 {
     }
 
     /** {@code resourceManager.listResources(path, fileNameFilter)}: 1.18.2's filter saw the file name, the answer was the locations. */
-    public static Collection<ResourceLocation> listResources(ResourceManager manager, String path, Predicate<String> filter) {
+    public static Collection<Identifier> listResources(ResourceManager manager, String path, Predicate<String> filter) {
         // a directory with a trailing slash (1.18.2 took one; 1.19.3 rejects it)
         // a 1.20.1 data folder name (structures/, loot_tables/): the 1.21.1 folder's files, named as the mod asked
         return org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.listResources(manager,
@@ -82,20 +82,20 @@ public final class Resources1182 {
     }
 
     /** {@code resourceManager.hasResource(location)}. */
-    public static boolean hasResource(ResourceManager manager, ResourceLocation location) {
+    public static boolean hasResource(ResourceManager manager, Identifier location) {
         return manager.getResource(location).isPresent();
     }
 
     /** A mod's own resource provider of 1.18.2 ({@code ResourceManager} implemented by the mod): its {@code getResource} answered a resource or threw. */
     public interface Provider1182 {
-        Resource getResource(ResourceLocation location) throws IOException;
+        Resource getResource(Identifier location) throws IOException;
     }
 
     /**
      * 1.21.1's {@code getResource(location)} of such a provider (mc-bridges.tsv): the mod's 1.18.2 method, a missing resource (FileNotFoundException, or
      * any I/O failure, which 1.21.1 callers do not expect) empty.
      */
-    public static java.util.Optional<Resource> getResource1182(Object self, ResourceLocation location) {
+    public static java.util.Optional<Resource> getResource1182(Object self, Identifier location) {
         try {
             return java.util.Optional.ofNullable(((Provider1182) self).getResource(location));
         } catch (IOException e) {
@@ -105,16 +105,16 @@ public final class Resources1182 {
 
     /** Such a manager's {@code getResources(location)}: every pack's copy of a file, or a FileNotFoundException. */
     public interface Stack1182 {
-        List<Resource> getResources(ResourceLocation location) throws IOException;
+        List<Resource> getResources(Identifier location) throws IOException;
     }
 
     /** Such a manager's {@code listResources(path, fileNameFilter)}. */
     public interface Listing1182 {
-        Collection<ResourceLocation> listResources(String path, Predicate<String> filter);
+        Collection<Identifier> listResources(String path, Predicate<String> filter);
     }
 
     /** 1.21.1's {@code getResourceStack(location)} of such a manager: no copy is an empty list. */
-    public static List<Resource> stack1182(Object self, ResourceLocation location) {
+    public static List<Resource> stack1182(Object self, Identifier location) {
         try {
             List<Resource> found = ((Stack1182) self).getResources(location);
             return found == null ? List.of() : found;
@@ -124,24 +124,24 @@ public final class Resources1182 {
     }
 
     /** 1.21.1's {@code listResources(path, filter)} of such a manager: the locations it lists that pass, each with its resource. */
-    public static Map<ResourceLocation, Resource> list1182(Object self, String path, Predicate<ResourceLocation> filter) {
-        Map<ResourceLocation, Resource> out = new TreeMap<>();
-        for (ResourceLocation id : listed(self, path, filter)) ((ResourceManager) self).getResource(id).ifPresent(r -> out.put(id, r));
+    public static Map<Identifier, Resource> list1182(Object self, String path, Predicate<Identifier> filter) {
+        Map<Identifier, Resource> out = new TreeMap<>();
+        for (Identifier id : listed(self, path, filter)) ((ResourceManager) self).getResource(id).ifPresent(r -> out.put(id, r));
         return out;
     }
 
     /** 1.21.1's {@code listResourceStacks(path, filter)} of such a manager. */
-    public static Map<ResourceLocation, List<Resource>> listStacks1182(Object self, String path, Predicate<ResourceLocation> filter) {
-        Map<ResourceLocation, List<Resource>> out = new TreeMap<>();
-        for (ResourceLocation id : listed(self, path, filter)) {
+    public static Map<Identifier, List<Resource>> listStacks1182(Object self, String path, Predicate<Identifier> filter) {
+        Map<Identifier, List<Resource>> out = new TreeMap<>();
+        for (Identifier id : listed(self, path, filter)) {
             List<Resource> copies = ((ResourceManager) self).getResourceStack(id);
             if (!copies.isEmpty()) out.put(id, copies);
         }
         return out;
     }
 
-    private static List<ResourceLocation> listed(Object self, String path, Predicate<ResourceLocation> filter) {
-        Collection<ResourceLocation> ids = ((Listing1182) self).listResources(path, name -> true);
+    private static List<Identifier> listed(Object self, String path, Predicate<Identifier> filter) {
+        Collection<Identifier> ids = ((Listing1182) self).listResources(path, name -> true);
         return ids == null ? List.of() : ids.stream().filter(filter).toList();
     }
 

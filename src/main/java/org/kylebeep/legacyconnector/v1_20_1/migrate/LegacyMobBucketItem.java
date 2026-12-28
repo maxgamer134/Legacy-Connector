@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -65,7 +65,7 @@ public class LegacyMobBucketItem extends MobBucketItem {
     @Override
     public void checkExtraContent(Player player, Level level, ItemStack stack, BlockPos pos) {
         if (!(level instanceof ServerLevel server)) return;
-        Entity spawned = entityType.get().spawn(server, stack, null, pos, MobSpawnType.BUCKET, true, false);
+        Entity spawned = entityType.get().spawn(server, stack, null, pos, EntitySpawnReason.BUCKET, true, false);
         if (spawned instanceof Bucketable bucketable) load(bucketable, stack, server.registryAccess());
         level.gameEvent(player, GameEvent.ENTITY_PLACE, pos);
     }

@@ -10,14 +10,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagFile;
 import net.minecraft.tags.TagLoader;
 
 /**
  * Forge 1.18.2's {@code Tag.Builder} (forward stage B, a hand row of {@code mc-classes.tsv}). In 1.18.2 one class held a tag's entries with their
- * source pack: {@code TagLoader.load} returned {@code Map<ResourceLocation, Tag.Builder>}, and mods (KubeJS, Tinkers' Construct, ...) read and change
+ * source pack: {@code TagLoader.load} returned {@code Map<Identifier, Tag.Builder>}, and mods (KubeJS, Tinkers' Construct, ...) read and change
  * those builders in place. 1.19 split it: the loader keeps {@code List<TagLoader.EntryWithSource>} per tag (1.18.2's {@code Tag.BuilderEntry} is
  * {@code EntryWithSource}), and {@code TagBuilder} became the data-generation builder without sources.
  *
@@ -77,30 +77,30 @@ public class TagBuilder1182 extends ArrayList<TagLoader.EntryWithSource> {
         return this;
     }
 
-    public TagBuilder1182 addElement(ResourceLocation id, String source) {
+    public TagBuilder1182 addElement(Identifier id, String source) {
         return add(TagEntry.element(id), source);
     }
 
-    public TagBuilder1182 addOptionalElement(ResourceLocation id, String source) {
+    public TagBuilder1182 addOptionalElement(Identifier id, String source) {
         return add(TagEntry.optionalElement(id), source);
     }
 
-    public TagBuilder1182 addTag(ResourceLocation id, String source) {
+    public TagBuilder1182 addTag(Identifier id, String source) {
         return add(TagEntry.tag(id), source);
     }
 
-    public TagBuilder1182 addOptionalTag(ResourceLocation id, String source) {
+    public TagBuilder1182 addOptionalTag(Identifier id, String source) {
         return add(TagEntry.optionalTag(id), source);
     }
 
     /** Forge 1.18.2: an entry the tag file removes. */
-    public TagBuilder1182 removeElement(ResourceLocation id, String source) {
+    public TagBuilder1182 removeElement(Identifier id, String source) {
         super.add(new TagLoader.EntryWithSource(TagEntry.element(id), source, true));
         return this;
     }
 
     /** Forge 1.18.2: a tag the tag file removes. */
-    public TagBuilder1182 removeTag(ResourceLocation id, String source) {
+    public TagBuilder1182 removeTag(Identifier id, String source) {
         super.add(new TagLoader.EntryWithSource(TagEntry.tag(id), source, true));
         return this;
     }

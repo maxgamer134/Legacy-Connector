@@ -7,7 +7,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.util.IdentityHashMap;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -29,7 +29,7 @@ class SlaveMapTest {
 
     @Test
     void theStoredMapIsReadOnThePublicRegistry() {
-        ResourceLocation name = ResourceLocation.fromNamespaceAndPath("lctest", "fluids_map");
+        Identifier name = Identifier.fromNamespaceAndPath("lctest", "fluids_map");
         IForgeRegistryInternal<Object> internal = handle(IForgeRegistryInternal.class);
         IdentityHashMap<Object, Object> stored = new IdentityHashMap<>();
         internal.setSlaveMap(name, stored);
@@ -38,6 +38,6 @@ class SlaveMapTest {
         Object read = registry.getSlaveMap(name, java.util.HashMap.class);
         assertSame(stored, read, "same registry key, not checked against the type");
         assertSame(stored, internal.getSlaveMap(name, java.util.Map.class));
-        assertNull(registry.getSlaveMap(ResourceLocation.fromNamespaceAndPath("lctest", "none"), java.util.Map.class));
+        assertNull(registry.getSlaveMap(Identifier.fromNamespaceAndPath("lctest", "none"), java.util.Map.class));
     }
 }

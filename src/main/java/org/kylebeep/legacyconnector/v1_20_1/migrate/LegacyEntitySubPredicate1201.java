@@ -5,9 +5,9 @@ import com.google.common.collect.ImmutableBiMap;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
-import net.minecraft.advancements.critereon.EntitySubPredicate;
+import net.minecraft.advancements.criterion.EntitySubPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.20.1's {@code EntitySubPredicate.Type} (reads a sub-predicate from the JSON object of "type_specific") and {@code EntitySubPredicate.Types.TYPES}
@@ -38,9 +38,9 @@ public final class LegacyEntitySubPredicate1201 {
             ImmutableBiMap.Builder<String, Type> out = ImmutableBiMap.builder();
             for (Map.Entry<net.minecraft.resources.ResourceKey<MapCodec<? extends EntitySubPredicate>>, MapCodec<? extends EntitySubPredicate>> e
                     : BuiltInRegistries.ENTITY_SUB_PREDICATE_TYPE.entrySet()) {
-                ResourceLocation id = e.getKey().location();
+                Identifier id = e.getKey().location();
                 MapCodec<? extends EntitySubPredicate> codec = e.getValue();
-                out.put(id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) ? id.getPath() : id.toString(),
+                out.put(id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE) ? id.getPath() : id.toString(),
                         json -> CritCompat.decode(codec.codec(), json));
             }
             return out.buildOrThrow();

@@ -59,7 +59,7 @@ public abstract class LegacyStrictNBTIngredient extends AbstractIngredient {
     };
 
     static {
-        CraftingHelper.register(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("forge", "nbt"), SERIALIZER);
+        CraftingHelper.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("forge", "nbt"), SERIALIZER);
     }
 
     @Override

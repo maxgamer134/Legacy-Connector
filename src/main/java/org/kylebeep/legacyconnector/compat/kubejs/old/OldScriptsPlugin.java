@@ -7,7 +7,7 @@ import dev.latvian.mods.kubejs.plugin.KubeJSPlugin;
 import dev.latvian.mods.kubejs.script.ScriptManager;
 import com.google.gson.JsonElement;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** What {@link OldScripts} needs from KubeJS's own extension point; named in {@code kubejs.plugins.txt}, so it exists only with a native KubeJS. */
 public final class OldScriptsPlugin implements KubeJSPlugin {
@@ -31,7 +31,7 @@ public final class OldScriptsPlugin implements KubeJSPlugin {
         write(generator, OldData.ASSETS);
     }
 
-    private static void write(KubeResourceGenerator generator, Map<ResourceLocation, JsonElement> files) {
+    private static void write(KubeResourceGenerator generator, Map<Identifier, JsonElement> files) {
         files.forEach((id, json) -> {
             if (!id.getPath().startsWith("loot_table/")) generator.text(id, json.toString());
         });

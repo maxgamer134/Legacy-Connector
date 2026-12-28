@@ -9,7 +9,7 @@ import com.google.gson.GsonBuilder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,8 +59,8 @@ class LegacyComponentSerializerTabButton1201Test {
     /** The 1.20.1 field read as its value until a mod sets its own sheet; null resets it. */
     @Test
     void tabButtonTextureLocationKeepsWhatAModSets() {
-        assertEquals(ResourceLocation.withDefaultNamespace("textures/gui/tab_button.png"), TabButtonCompat.textureLocation());
-        ResourceLocation own = ResourceLocation.fromNamespaceAndPath("m", "textures/gui/tabs.png");
+        assertEquals(Identifier.withDefaultNamespace("textures/gui/tab_button.png"), TabButtonCompat.textureLocation());
+        Identifier own = Identifier.fromNamespaceAndPath("m", "textures/gui/tabs.png");
         TabButtonCompat.textureLocation(own);
         try {
             assertSame(own, TabButtonCompat.textureLocation());

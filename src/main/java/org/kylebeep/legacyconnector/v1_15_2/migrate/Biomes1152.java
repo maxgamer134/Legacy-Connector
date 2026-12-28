@@ -11,7 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
@@ -80,13 +80,13 @@ public final class Biomes1152 {
     }
 
     /** The 1.21.1 id of a 1.15 {@code Biomes} field. */
-    static ResourceLocation idOfField(String name) {
-        return ResourceLocation.withDefaultNamespace(RENAMED.getOrDefault(name, name.toLowerCase(java.util.Locale.ROOT)));
+    static Identifier idOfField(String name) {
+        return Identifier.withDefaultNamespace(RENAMED.getOrDefault(name, name.toLowerCase(java.util.Locale.ROOT)));
     }
 
     /** A 1.15 {@code Biomes.X} read (a biome object then, a key since 1.16): the world's biome of that id, else the game's own copy of it. */
     public static Biome vanillaField(String name) {
-        ResourceLocation id = idOfField(name);
+        Identifier id = idOfField(name);
         MinecraftServer server = server();
         if (server != null) {
             Biome biome = server.registryAccess().registryOrThrow(Registries.BIOME).get(id);
@@ -178,15 +178,15 @@ public final class Biomes1152 {
     }
 
     /** The name a biome was registered under in code, or has in the list mods walk before a world; null when neither knows it. */
-    public static ResourceLocation nameBeforeWorld(Biome biome) {
-        ResourceLocation id = org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.idOf(Registries.BIOME, biome);
+    public static Identifier nameBeforeWorld(Biome biome) {
+        Identifier id = org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.idOf(Registries.BIOME, biome);
         Registry<Biome> list = vanilla;
         return id == null && list != null ? list.getKey(biome) : id;
     }
 
-    private static ResourceLocation id(Biome biome) {
+    private static Identifier id(Biome biome) {
         MinecraftServer server = server();
-        ResourceLocation id = server == null ? null : server.registryAccess().registryOrThrow(Registries.BIOME).getKey(biome);
+        Identifier id = server == null ? null : server.registryAccess().registryOrThrow(Registries.BIOME).getKey(biome);
         if (id == null) id = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaName(biome);
         if (id == null) id = org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.idOf(Registries.BIOME, biome);
         if (id == null && beforeWorld != null) id = beforeWorld.getKey(biome);
@@ -199,7 +199,7 @@ public final class Biomes1152 {
     }
 
     /** The mod's own biome object registered under {@code id}, or null. */
-    private static LegacyBiome1152 own(ResourceLocation id) {
+    private static LegacyBiome1152 own(Identifier id) {
         if (id == null) return null;
         java.util.Optional<LegacyBiome1152> known = OWN.get(id);
         if (known != null) return known.orElse(null);
@@ -208,7 +208,7 @@ public final class Biomes1152 {
         return own;
     }
 
-    private static final Map<ResourceLocation, java.util.Optional<LegacyBiome1152>> OWN = new ConcurrentHashMap<>();
+    private static final Map<Identifier, java.util.Optional<LegacyBiome1152>> OWN = new ConcurrentHashMap<>();
 
     /**
      * 1.15's {@code level.getBiome(pos)}: for a biome a 1.15 mod made, the mod's own object (the game's is the copy read from its data), so that
@@ -224,7 +224,7 @@ public final class Biomes1152 {
     static Biome inWorld(Biome biome) {
         MinecraftServer server = server();
         if (server == null || !(biome instanceof LegacyBiome1152)) return biome;
-        ResourceLocation id = id(biome);
+        Identifier id = id(biome);
         Biome found = id == null ? null : server.registryAccess().registryOrThrow(Registries.BIOME).get(id);
         return found == null ? biome : found;
     }
@@ -275,10 +275,10 @@ public final class Biomes1152 {
 
     /** 1.15's {@code Biome.getMutatedVariant(biome)}: the biome a mod made whose parent is {@code biome}, or null. */
     public static Biome getMutatedVariant(Biome biome) {
-        ResourceLocation id = biome == null ? null : id(biome);
+        Identifier id = biome == null ? null : id(biome);
         if (id == null) return null;
         for (Object value : org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.recorded(Registries.BIOME).values()) {
-            if (value instanceof LegacyBiome1152 b && b.getParent() != null && id.equals(ResourceLocation.tryParse(b.getParent()))) return b;
+            if (value instanceof LegacyBiome1152 b && b.getParent() != null && id.equals(Identifier.tryParse(b.getParent()))) return b;
         }
         return null;
     }
@@ -453,7 +453,7 @@ public final class Biomes1152 {
     public static void addStructureStart(Biome biome, ConfiguredStructureFeature1171<?> structure) {
         Object id = target(biome, "structure");
         if (id == null || structure == null) return;
-        ResourceLocation vanilla = StructureFeatures1165.structureOf(structure);
+        Identifier vanilla = StructureFeatures1165.structureOf(structure);
         if (vanilla != null) {
             StructureFeatures1165.addBiome(vanilla, () -> id(biome));   // the biome joins the structure's own biome tag
         } else {
@@ -585,8 +585,8 @@ public final class Biomes1152 {
 
     /** 1.15's {@code biome.getDescriptionId()}: {@code biome.<namespace>.<path>} of its id. */
     public static String getDescriptionId(Biome biome) {
-        ResourceLocation id = id(biome);
-        return id == null ? "biome.minecraft.plains" : net.minecraft.Util.makeDescriptionId("biome", id);
+        Identifier id = id(biome);
+        return id == null ? "biome.minecraft.plains" : net.minecraft.util.Util.makeDescriptionId("biome", id);
     }
 
     /** 1.15's {@code biome.getName()}: the translated name of its id. */
@@ -611,7 +611,7 @@ public final class Biomes1152 {
 
     /** The key of a 1.15 biome object, for calls that take a key since 1.16 ({@code BiomeDictionary}). */
     public static net.minecraft.resources.ResourceKey<Biome> key(Biome biome) {
-        ResourceLocation id = id(biome);
+        Identifier id = id(biome);
         return id == null ? net.minecraft.world.level.biome.Biomes.PLAINS : net.minecraft.resources.ResourceKey.create(Registries.BIOME, id);
     }
 }

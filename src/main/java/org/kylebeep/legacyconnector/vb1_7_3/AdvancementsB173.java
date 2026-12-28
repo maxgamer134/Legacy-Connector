@@ -9,7 +9,7 @@ import legacyconnector.vb1_7_3.net.minecraft.achievement.Achievements;
 import legacyconnector.vb1_7_3.net.minecraft.stat.Stat;
 import legacyconnector.vb1_7_3.net.minecraft.src.ACPage;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Original Beta achievement registrations and award callbacks become native data-pack advancements. */
@@ -23,20 +23,20 @@ public final class AdvancementsB173 {
         if(previous!=null&&previous!=stat)throw new IllegalArgumentException("Duplicate Beta statistic "+key+": "+stat.stringId);
     }
     public static synchronized List<Stat> all(){return List.copyOf(REGISTERED.values());}
-    public static ResourceLocation idOf(Achievement achievement){
-        if(achievement.mcc$vanilla&&achievement==Achievements.OPEN_INVENTORY)return ResourceLocation.withDefaultNamespace("story/root");
-        if(achievement.mcc$native!=null)return ResourceLocation.withDefaultNamespace(achievement.mcc$native);
+    public static Identifier idOf(Achievement achievement){
+        if(achievement.mcc$vanilla&&achievement==Achievements.OPEN_INVENTORY)return Identifier.withDefaultNamespace("story/root");
+        if(achievement.mcc$native!=null)return Identifier.withDefaultNamespace(achievement.mcc$native);
         String name=achievement.stringId.replaceFirst("^achievement\\.","").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]","_");
         if(name.isEmpty())name="unnamed";
-        return ResourceLocation.fromNamespaceAndPath(achievement.mcc$namespace,"beta/achievements/"+name+"_"+achievement.id);
+        return Identifier.fromNamespaceAndPath(achievement.mcc$namespace,"beta/achievements/"+name+"_"+achievement.id);
     }
-    static ResourceLocation rootOf(String namespace){return ResourceLocation.fromNamespaceAndPath(namespace,"beta/root");}
-    static ResourceLocation pageRoot(ACPage page){
+    static Identifier rootOf(String namespace){return Identifier.fromNamespaceAndPath(namespace,"beta/root");}
+    static Identifier pageRoot(ACPage page){
         String name=page.title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]","_");
-        return ResourceLocation.fromNamespaceAndPath(page.mcc$namespace,"beta/pages/"+(name.isEmpty()?"unnamed":name)+"_"+Integer.toUnsignedString(page.title.hashCode(),16)+"_"+page.mcc$titleOrdinal);
+        return Identifier.fromNamespaceAndPath(page.mcc$namespace,"beta/pages/"+(name.isEmpty()?"unnamed":name)+"_"+Integer.toUnsignedString(page.title.hashCode(),16)+"_"+page.mcc$titleOrdinal);
     }
-    static ResourceLocation categoryOf(Achievement achievement){var page=ACPage.mcc$pageOf(achievement);return page==null?rootOf(achievement.mcc$namespace):pageRoot(page);}
-    static ResourceLocation parentOf(Achievement achievement){
+    static Identifier categoryOf(Achievement achievement){var page=ACPage.mcc$pageOf(achievement);return page==null?rootOf(achievement.mcc$namespace):pageRoot(page);}
+    static Identifier parentOf(Achievement achievement){
         // the layer's own do not hang in the game's tree, so not under one the game has
         if(achievement.mcc$vanilla&&achievement.parent!=null)return achievement.parent.mcc$unmatched?idOf(achievement.parent):rootOf(achievement.mcc$namespace);
         return achievement.parent==null||achievement.parent.mcc$vanilla||ACPage.mcc$pageOf(achievement)!=ACPage.mcc$pageOf(achievement.parent)?categoryOf(achievement):idOf(achievement.parent);
@@ -50,12 +50,12 @@ public final class AdvancementsB173 {
                 &&mod.instance!=null&&!org.kylebeep.legacyconnector.core.LegacyLifecycle.isFailed(mod.modernId)))return;
         // Register bridge-owned Beta identities before taking the registry snapshot.
         Achievement vanillaRoot=Achievements.OPEN_INVENTORY;
-        Map<ResourceLocation,String> roots=new LinkedHashMap<>();
-        Map<ResourceLocation,String> titles=new LinkedHashMap<>();
+        Map<Identifier,String> roots=new LinkedHashMap<>();
+        Map<Identifier,String> titles=new LinkedHashMap<>();
         // mods' achievements get a tab, and so do Beta's own that the modern game has no advancement for; that one stays hidden until a mod
         // awards one of them
         for(Stat stat:all())if(stat instanceof Achievement achievement&&achievement!=vanillaRoot&&(!achievement.mcc$vanilla||achievement.mcc$unmatched)&&!org.kylebeep.legacyconnector.core.LegacyLifecycle.isFailed(achievement.mcc$namespace)){
-            ResourceLocation id=idOf(achievement),parent=parentOf(achievement);
+            Identifier id=idOf(achievement),parent=parentOf(achievement);
             var stack=achievement.icon==null?net.minecraft.world.item.ItemStack.EMPTY:StacksB173.toModern(achievement.icon);
             String icon=stack.isEmpty()?"minecraft:barrier":BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             byte[] bytes=definition(achievement,parent,icon).toString().getBytes(StandardCharsets.UTF_8);
@@ -66,7 +66,7 @@ public final class AdvancementsB173 {
             }
         }
         for(var entry:roots.entrySet()){
-            ResourceLocation id=entry.getKey();String namespace=id.getNamespace();var mod=org.kylebeep.legacyconnector.core.LegacyMods.find(namespace);
+            Identifier id=entry.getKey();String namespace=id.getNamespace();var mod=org.kylebeep.legacyconnector.core.LegacyMods.find(namespace);
             String title=mod==null?namespace:mod.name();
             var root=id.equals(rootOf(vanillaRoot.mcc$namespace))?hiddenRoot(entry.getValue()):rootDefinition(titles.getOrDefault(id,title+" (Beta 1.7.3)"),entry.getValue());
             byte[] bytes=root.toString().getBytes(StandardCharsets.UTF_8);
@@ -89,7 +89,7 @@ public final class AdvancementsB173 {
         json.getAsJsonObject("criteria").getAsJsonObject("visible").addProperty("trigger","minecraft:impossible");
         return json;
     }
-    static JsonObject definition(Achievement achievement,ResourceLocation parent,String icon){
+    static JsonObject definition(Achievement achievement,Identifier parent,String icon){
         JsonObject json=new JsonObject();if(parent!=null)json.addProperty("parent",parent.toString());
         JsonObject display=new JsonObject(),item=new JsonObject();item.addProperty("id",icon);display.add("icon",item);
         JsonObject title=new JsonObject(),description=new JsonObject();

@@ -7,7 +7,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -42,7 +42,7 @@ public final class WorldgenData1165 {
     public static StructureProcessorList processorList(String field) {
         return PROCESSORS.computeIfAbsent(field, f -> {
             if (f.equals("EMPTY")) return new StructureProcessorList(List.of());
-            ResourceLocation id = ResourceLocation.withDefaultNamespace(f.toLowerCase(java.util.Locale.ROOT));
+            Identifier id = Identifier.withDefaultNamespace(f.toLowerCase(java.util.Locale.ROOT));
             try {
                 return vanilla().lookupOrThrow(Registries.PROCESSOR_LIST).getOrThrow(ResourceKey.create(Registries.PROCESSOR_LIST, id)).value();
             } catch (RuntimeException e) {
@@ -54,7 +54,7 @@ public final class WorldgenData1165 {
 
     /** 1.16's {@code <Village>Pools.START} by owner: the game's start pool of that village. */
     public static StructureTemplatePool villageStart(String village) {
-        ResourceLocation id = ResourceLocation.withDefaultNamespace("village/" + village + "/town_centers");
+        Identifier id = Identifier.withDefaultNamespace("village/" + village + "/town_centers");
         return vanilla().lookupOrThrow(Registries.TEMPLATE_POOL).getOrThrow(ResourceKey.create(Registries.TEMPLATE_POOL, id)).value();
     }
 

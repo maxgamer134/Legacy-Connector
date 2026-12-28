@@ -255,7 +255,7 @@ class MetaAliasModels1122Test {
     private static void register(Block block, String path) throws Exception {
         block.setRegistryName(new ResourceLocation("aliasfixture", path));
         var registry = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
-        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("aliasfixture", path);
+        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("aliasfixture", path);
         var frozen = net.minecraft.core.MappedRegistry.class.getDeclaredField("frozen");
         frozen.setAccessible(true);
         boolean wasFrozen = frozen.getBoolean(registry);

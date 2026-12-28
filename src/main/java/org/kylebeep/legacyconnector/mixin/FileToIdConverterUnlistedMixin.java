@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.UnlistedListing1192;
@@ -23,12 +23,12 @@ public abstract class FileToIdConverterUnlistedMixin {
     @Shadow @Final private String extension;
 
     @ModifyReturnValue(method = "listMatchingResources", at = @At("RETURN"), require = 0)
-    private Map<ResourceLocation, Resource> legacyconnector$unlisted(Map<ResourceLocation, Resource> listed, ResourceManager manager) {
+    private Map<Identifier, Resource> legacyconnector$unlisted(Map<Identifier, Resource> listed, ResourceManager manager) {
         return UnlistedListing1192.resources(prefix, extension, listed, manager);
     }
 
     @ModifyReturnValue(method = "listMatchingResourceStacks", at = @At("RETURN"), require = 0)
-    private Map<ResourceLocation, List<Resource>> legacyconnector$unlistedStacks(Map<ResourceLocation, List<Resource>> listed, ResourceManager manager) {
+    private Map<Identifier, List<Resource>> legacyconnector$unlistedStacks(Map<Identifier, List<Resource>> listed, ResourceManager manager) {
         return UnlistedListing1192.resourceStacks(prefix, extension, listed, manager);
     }
 }

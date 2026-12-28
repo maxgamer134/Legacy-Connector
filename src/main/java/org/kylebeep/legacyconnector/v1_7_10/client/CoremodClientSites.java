@@ -60,7 +60,7 @@ public final class CoremodClientSites {
      * {@link CoremodSites.Client#bowPull}.
      */
     private static void wrapBowPull() {
-        var id = net.minecraft.resources.ResourceLocation.withDefaultNamespace("pull");
+        var id = net.minecraft.resources.Identifier.withDefaultNamespace("pull");
         var original = net.minecraft.client.renderer.item.ItemProperties.getProperty(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW), id);
         if (original == null) return;
         net.minecraft.client.renderer.item.ItemProperties.register(net.minecraft.world.item.Items.BOW, id, (stack, level, entity, seed) -> {

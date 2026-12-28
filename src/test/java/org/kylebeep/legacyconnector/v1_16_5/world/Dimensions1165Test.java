@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalLong;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -30,8 +30,8 @@ class Dimensions1165Test {
     @Test
     void aDimensionTypeOf116KeepsItsPartsAndTheOnes118Dropped() {
         var type = DimensionTypes1165.create(OptionalLong.of(6000L), false, true, true, false, 8.0D, true, true, false, false, true, 128,
-                NearestNeighborBiomeZoomer1171.INSTANCE, ResourceLocation.withDefaultNamespace("infiniburn_nether"),
-                ResourceLocation.withDefaultNamespace("the_nether"), 0.1F);
+                NearestNeighborBiomeZoomer1171.INSTANCE, Identifier.withDefaultNamespace("infiniburn_nether"),
+                Identifier.withDefaultNamespace("the_nether"), 0.1F);
         assertEquals(0, type.minY());
         assertEquals(256, type.height());
         assertEquals(128, type.logicalHeight());
@@ -43,7 +43,7 @@ class Dimensions1165Test {
         assertSame(NearestNeighborBiomeZoomer1171.INSTANCE, DimensionTypes1165.biomeZoomer(type));
 
         var plain = DimensionTypes1165.create(OptionalLong.empty(), true, false, false, true, 1.0D, false, true, false, true, 256,
-                ResourceLocation.withDefaultNamespace("infiniburn_overworld"), ResourceLocation.withDefaultNamespace("overworld"), 0.0F);
+                Identifier.withDefaultNamespace("infiniburn_overworld"), Identifier.withDefaultNamespace("overworld"), 0.0F);
         assertFalse(DimensionTypes1165.createDragonFight(plain), "the fourteen-part constructor makes no dragon fight");
         assertSame(FuzzyOffsetBiomeZoomer1171.INSTANCE, DimensionTypes1165.biomeZoomer(plain));
     }
@@ -80,7 +80,7 @@ class Dimensions1165Test {
     @Test
     void theGamesEntriesAreThereBeforeAWorldIs() {
         var end = net.minecraft.world.level.biome.Biomes.THE_END;
-        var mods = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, ResourceLocation.fromNamespaceAndPath("dimtest", "own"));
+        var mods = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, Identifier.fromNamespaceAndPath("dimtest", "own"));
         var biomes = new net.minecraft.core.MappedRegistry<Biome>(net.minecraft.core.registries.Registries.BIOME, com.mojang.serialization.Lifecycle.stable());
         Biome own = net.minecraft.data.registries.VanillaRegistries.createLookup().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).getOrThrow(end).value();
         biomes.register(mods, own, net.minecraft.core.RegistrationInfo.BUILT_IN);

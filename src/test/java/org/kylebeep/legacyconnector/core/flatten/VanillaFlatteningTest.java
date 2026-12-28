@@ -110,7 +110,7 @@ class VanillaFlatteningTest {
                 {"glowstone_dust", "glowstone_dust", 0}, {"nether_wart", "nether_wart", 0}, {"wheat_seeds", "wheat_seeds", 0}, {"stick", "stick", 0}, {"apple", "apple", 0},
                 {"quartz", "quartz", 0}, {"clay_ball", "clay_ball", 0}, {"sugar_cane", "reeds", 0}, {"cobweb", "web", 0}, {"cobblestone", "cobblestone", 0}, {"coal", "coal", 0}};
         for (Object[] row : items) {
-            Object[] found = old.get(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace((String) row[0])));
+            Object[] found = old.get(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.withDefaultNamespace((String) row[0])));
             org.junit.jupiter.api.Assertions.assertNotNull(found, (String) row[0]);
             assertEquals("minecraft:" + row[1] + ":" + row[2], found[0] + ":" + found[1], (String) row[0]);
         }

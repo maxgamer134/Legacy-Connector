@@ -2,12 +2,12 @@ package org.kylebeep.legacyconnector.v1_18_2.migrate;
 
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.BlockDataSource;
-import net.minecraft.network.chat.contents.DataSource;
-import net.minecraft.network.chat.contents.EntityDataSource;
+import net.minecraft.network.chat.contents.data.BlockDataSource;
+import net.minecraft.network.chat.contents.data.DataSource;
+import net.minecraft.network.chat.contents.data.EntityDataSource;
 import net.minecraft.network.chat.contents.NbtContents;
-import net.minecraft.network.chat.contents.StorageDataSource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.contents.data.StorageDataSource;
+import net.minecraft.resources.Identifier;
 
 /**
  * Minecraft 1.18.2's {@code NbtComponent}: the data at an NBT path of a block, an entity or a command storage, one subclass each. 1.19 has
@@ -72,15 +72,15 @@ public abstract class LegacyNbtComponent1182 extends LegacyBaseComponent1182 {
 
     /** {@code NbtComponent.StorageNbtComponent}. */
     public static class Storage extends LegacyNbtComponent1182 {
-        public Storage(String path, boolean interpreting, ResourceLocation id) {
+        public Storage(String path, boolean interpreting, Identifier id) {
             this(path, interpreting, id, Optional.empty());
         }
 
-        public Storage(String path, boolean interpreting, ResourceLocation id, Optional<Component> separator) {
+        public Storage(String path, boolean interpreting, Identifier id, Optional<Component> separator) {
             super(path, interpreting, separator, new StorageDataSource(id));
         }
 
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return ((StorageDataSource) nbt().getDataSource()).id();
         }
 

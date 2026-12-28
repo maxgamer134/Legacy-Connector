@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
 /**
@@ -15,11 +15,11 @@ import net.neoforged.neoforge.common.conditions.ICondition;
  * is a condition NeoForge loads; {@code read} parses the same members back.
  */
 public class ConditionSerializer<T extends ICondition> implements IConditionSerializer<T> {
-    private final ResourceLocation id;
+    private final Identifier id;
     private final MapCodec<T> codec;
 
     protected ConditionSerializer(String path, MapCodec<T> codec) {
-        this.id = ResourceLocation.fromNamespaceAndPath("neoforge", path);
+        this.id = Identifier.fromNamespaceAndPath("neoforge", path);
         this.codec = codec;
     }
 
@@ -37,7 +37,7 @@ public class ConditionSerializer<T extends ICondition> implements IConditionSeri
     }
 
     @Override
-    public ResourceLocation getID() {
+    public Identifier getID() {
         return id;
     }
 }

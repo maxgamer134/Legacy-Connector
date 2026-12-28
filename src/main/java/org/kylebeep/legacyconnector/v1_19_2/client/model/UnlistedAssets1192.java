@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.model.BlockStateModelLoader;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -36,7 +36,7 @@ public final class UnlistedAssets1192 {
     }
 
     /** Block models: the top pack's model of a file an unlisted 1.19.2 pack has, else the listed one. */
-    public static Map<ResourceLocation, BlockModel> models(Map<ResourceLocation, BlockModel> listed, ResourceManager resources) {
+    public static Map<Identifier, BlockModel> models(Map<Identifier, BlockModel> listed, ResourceManager resources) {
         List<PackResources> packs = unlistedPacks(resources);
         if (packs.isEmpty()) return listed;
         return new Fallback<>(listed, file -> !UnlistedListing1192.serves(packs, file) ? null : resources.getResource(file).map(r -> {
@@ -50,8 +50,8 @@ public final class UnlistedAssets1192 {
     }
 
     /** Blockstate files: the whole stack of a file an unlisted 1.19.2 pack has, else the listed one. */
-    public static Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>> blockStates(
-            Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>> listed, ResourceManager resources) {
+    public static Map<Identifier, List<BlockStateModelLoader.LoadedJson>> blockStates(
+            Map<Identifier, List<BlockStateModelLoader.LoadedJson>> listed, ResourceManager resources) {
         List<PackResources> packs = unlistedPacks(resources);
         if (packs.isEmpty()) return listed;
         return new Fallback<>(listed, file -> {
@@ -83,13 +83,13 @@ public final class UnlistedAssets1192 {
     }
 
     /** A read view: a cached load by id where it gives one (misses cached too), else the listed map; iteration covers the listed entries only. */
-    static final class Fallback<V> extends AbstractMap<ResourceLocation, V> {
+    static final class Fallback<V> extends AbstractMap<Identifier, V> {
         private static final Object NONE = new Object();
-        private final Map<ResourceLocation, V> listed;
-        private final java.util.function.Function<ResourceLocation, V> load;
-        private final Map<ResourceLocation, Object> loaded = new ConcurrentHashMap<>();
+        private final Map<Identifier, V> listed;
+        private final java.util.function.Function<Identifier, V> load;
+        private final Map<Identifier, Object> loaded = new ConcurrentHashMap<>();
 
-        Fallback(Map<ResourceLocation, V> listed, java.util.function.Function<ResourceLocation, V> load) {
+        Fallback(Map<Identifier, V> listed, java.util.function.Function<Identifier, V> load) {
             this.listed = listed;
             this.load = load;
         }
@@ -97,7 +97,7 @@ public final class UnlistedAssets1192 {
         @Override
         @SuppressWarnings("unchecked")
         public V get(Object key) {
-            if (!(key instanceof ResourceLocation file)) return listed.get(key);
+            if (!(key instanceof Identifier file)) return listed.get(key);
             Object found = loaded.computeIfAbsent(file, f -> {
                 V value = load.apply(f);
                 return value == null ? NONE : value;
@@ -117,7 +117,7 @@ public final class UnlistedAssets1192 {
         }
 
         @Override
-        public Set<Entry<ResourceLocation, V>> entrySet() {
+        public Set<Entry<Identifier, V>> entrySet() {
             return listed.entrySet();
         }
 

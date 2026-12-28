@@ -37,7 +37,7 @@ class NoiseSettings1165DecodeTest {
     /** As the layer's deferred register adds a type in the game (another test of the same run may have added it already). */
     private static <T> void register(net.minecraft.core.Registry<com.mojang.serialization.MapCodec<? extends T>> registry, String name,
             com.mojang.serialization.MapCodec<? extends T> codec) throws Exception {
-        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", name);
+        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", name);
         if (registry.containsKey(id)) return;
         var frozen = net.minecraft.core.MappedRegistry.class.getDeclaredField("frozen");
         frozen.setAccessible(true);

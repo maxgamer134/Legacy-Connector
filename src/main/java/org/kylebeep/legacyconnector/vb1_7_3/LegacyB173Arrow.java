@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.vb1_7_3;
 import legacyconnector.vb1_7_3.net.minecraft.entity.Entity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.util.Declared;
 
@@ -17,7 +17,7 @@ public final class LegacyB173Arrow extends Arrow {
         super.defineSynchedData(builder);builder.define(TEXTURE,ProjectileTexturesB173.FALLBACK.toString());
         builder.define(SPRITE,net.minecraft.world.item.ItemStack.EMPTY);
     }
-    public net.minecraft.resources.ResourceLocation texture() { return net.minecraft.resources.ResourceLocation.parse(entityData.get(TEXTURE)); }
+    public net.minecraft.resources.Identifier texture() { return net.minecraft.resources.Identifier.parse(entityData.get(TEXTURE)); }
     public Entity legacy;
     public net.minecraft.world.item.ItemStack sprite() { return entityData.get(SPRITE); }
     public boolean isThrown() { return getType()==org.kylebeep.legacyconnector.LegacyConnector.BETA_THROWN.get(); }

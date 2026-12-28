@@ -2,8 +2,8 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
@@ -21,7 +21,7 @@ public final class GuiHold {
     /** {@code perf.screenRectangles}; not final, so that a client scenario can compare the pictures. */
     public static boolean on = org.kylebeep.legacyconnector.core.perf.Perf.SCREEN_RECTANGLES;
     /** The screen whose last draw is held, null for none; render thread only. */
-    private static GuiGraphics gui;
+    private static GuiGraphicsExtractor gui;
     private static RenderType type;
     private static float z;
     /** The render types legacy model boxes wait in, in a screen's buffer. */
@@ -43,7 +43,7 @@ public final class GuiHold {
     }
 
     /** Before a legacy draw at depth {@code nextZ} (NaN: not one depth): what is held may only stay for the same screen and depth. */
-    static boolean goesOn(GuiGraphics next, float nextZ) {
+    static boolean goesOn(GuiGraphicsExtractor next, float nextZ) {
         if (!holding()) return false;
         if (next == gui && nextZ == z) return true;
         settle();
@@ -51,7 +51,7 @@ public final class GuiHold {
     }
 
     /** Holds the draw just batched, or draws it and what was held when it cannot stay: false, and the caller draws it. */
-    static boolean hold(GuiGraphics now, RenderType drawn, float at) {
+    static boolean hold(GuiGraphicsExtractor now, RenderType drawn, float at) {
         boolean same = gui == null || type == drawn;
         // quads of one depth keep their order in the batch's sorting by depth
         if (!on || !same || drawn == null || Float.isNaN(at) || drawn.sortOnUpload() && RenderSystem.getVertexSorting() != VertexSorting.ORTHOGRAPHIC_Z) {
@@ -62,7 +62,7 @@ public final class GuiHold {
         gui = now;
         type = drawn;
         z = at;
-        // what drawing at once left behind (GuiGraphics.flush and the end of the render type)
+        // what drawing at once left behind (GuiGraphicsExtractor.flush and the end of the render type)
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableCull();
@@ -74,7 +74,7 @@ public final class GuiHold {
 
     /** Draws what is held now; cheap when nothing is. The GL state and shader the caller set up before stay as they are. */
     public static void settle() {
-        GuiGraphics held = gui;
+        GuiGraphicsExtractor held = gui;
         if (held == null || !RenderSystem.isOnRenderThread()) return;
         gui = null;
         type = null;

@@ -16,7 +16,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -32,14 +32,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
@@ -156,7 +156,7 @@ public final class EntityAi1165 {
     }
 
     /** {@code type.getTags()} (Forge 36): the names of the entity type tags the type is in. */
-    public static Set<ResourceLocation> entityTypeTags(EntityType<?> type) {
+    public static Set<Identifier> entityTypeTags(EntityType<?> type) {
         return type.builtInRegistryHolder().tags().map(TagKey::location).collect(Collectors.toSet());
     }
 
@@ -191,7 +191,7 @@ public final class EntityAi1165 {
     }
 
     /** {@code horse.getCustomJump()}: the jump strength attribute (1.16 kept it in a field the attribute filled). */
-    public static double customJump(net.minecraft.world.entity.animal.horse.AbstractHorse horse) {
+    public static double customJump(net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
         return horse.getAttributeValue(Attributes.JUMP_STRENGTH);
     }
 
@@ -199,7 +199,7 @@ public final class EntityAi1165 {
     public static Map<net.minecraft.world.item.DyeColor, float[]> sheepColors() {
         Map<net.minecraft.world.item.DyeColor, float[]> out = new java.util.EnumMap<>(net.minecraft.world.item.DyeColor.class);
         for (net.minecraft.world.item.DyeColor dye : net.minecraft.world.item.DyeColor.values()) {
-            int color = net.minecraft.world.entity.animal.Sheep.getColor(dye);
+            int color = net.minecraft.world.entity.animal.sheep.Sheep.getColor(dye);
             out.put(dye, new float[] {(color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F});
         }
         return out;
@@ -217,7 +217,7 @@ public final class EntityAi1165 {
      * contents) leaves the contents in place, as 1.16's did ({@code MinecartContainerDropFlag1165Mixin}). Mods that copy a cart into a new one
      * clear it before removing the old cart, which otherwise duplicated the items.
      */
-    public static void dropContentsWhenDead(net.minecraft.world.entity.vehicle.AbstractMinecartContainer minecart, boolean drop) {
+    public static void dropContentsWhenDead(net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer minecart, boolean drop) {
         if (minecart instanceof DropContentsFlag flag) flag.legacyconnector$setDropContentsWhenDead(drop);
     }
 
@@ -228,14 +228,14 @@ public final class EntityAi1165 {
 
     /** {@code hanging.getWidth()}: the width in pixels (a painting's variant, else the entity's box across its facing). */
     public static int hangingWidth(net.minecraft.world.entity.decoration.HangingEntity hanging) {
-        if (hanging instanceof net.minecraft.world.entity.decoration.Painting painting) return painting.getVariant().value().width() * 16;
+        if (hanging instanceof net.minecraft.world.entity.decoration.painting.Painting painting) return painting.getVariant().value().width() * 16;
         net.minecraft.world.phys.AABB box = hanging.getBoundingBox();
         return Mth.floor(Math.max(box.getXsize(), box.getZsize()) * 16.0 + 0.5);
     }
 
     /** {@code hanging.getHeight()}: the height in pixels. */
     public static int hangingHeight(net.minecraft.world.entity.decoration.HangingEntity hanging) {
-        if (hanging instanceof net.minecraft.world.entity.decoration.Painting painting) return painting.getVariant().value().height() * 16;
+        if (hanging instanceof net.minecraft.world.entity.decoration.painting.Painting painting) return painting.getVariant().value().height() * 16;
         return Mth.floor(hanging.getBoundingBox().getYsize() * 16.0 + 0.5);
     }
 
@@ -270,21 +270,21 @@ public final class EntityAi1165 {
     }
 
     /** {@code new LargeFireball(level, x, y, z, accelX, accelY, accelZ)}: at the position, moving along the acceleration (1.20.5's movement). */
-    public static net.minecraft.world.entity.projectile.LargeFireball largeFireball(Level level, double x, double y, double z, double ax, double ay,
+    public static net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball largeFireball(Level level, double x, double y, double z, double ax, double ay,
             double az) {
-        net.minecraft.world.entity.projectile.LargeFireball fireball = new net.minecraft.world.entity.projectile.LargeFireball(EntityType.FIREBALL, level);
+        net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball fireball = new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(EntityType.FIREBALL, level);
         placeFireball(fireball, x, y, z, ax, ay, az);
         return fireball;
     }
 
     /** {@code =args} token: the type 1.16's constructor gave a large fireball, a mod's subclass too. */
-    public static EntityType<net.minecraft.world.entity.projectile.LargeFireball> fireballType() {
+    public static EntityType<net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball> fireballType() {
         return EntityType.FIREBALL;
     }
 
     /** What the constructor with place and acceleration did after making the fireball (its power stays the class's 1). */
     public static void placeFireball(Object made, double x, double y, double z, double ax, double ay, double az) {
-        net.minecraft.world.entity.projectile.LargeFireball fireball = (net.minecraft.world.entity.projectile.LargeFireball) made;
+        net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball fireball = (net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball) made;
         fireball.moveTo(x, y, z, fireball.getYRot(), fireball.getXRot());
         fireball.setDeltaMovement(new Vec3(ax, ay, az).normalize().scale(fireball.accelerationPower));
         fireball.hasImpulse = true;
@@ -297,10 +297,10 @@ public final class EntityAi1165 {
 
     // ------------------------------------------------------------------ tipped arrows (1.16 kept the potion and effects in fields; 1.20.5 a component)
 
-    private static final MethodHandle ARROW_CONTENTS = method(net.minecraft.world.entity.projectile.Arrow.class, "getPotionContents",
+    private static final MethodHandle ARROW_CONTENTS = method(net.minecraft.world.entity.projectile.arrow.Arrow.class, "getPotionContents",
             MethodType.methodType(net.minecraft.world.item.alchemy.PotionContents.class));
 
-    private static net.minecraft.world.item.alchemy.PotionContents contents(net.minecraft.world.entity.projectile.Arrow arrow) {
+    private static net.minecraft.world.item.alchemy.PotionContents contents(net.minecraft.world.entity.projectile.arrow.Arrow arrow) {
         try {
             return (net.minecraft.world.item.alchemy.PotionContents) ARROW_CONTENTS.invokeExact(arrow);
         } catch (RuntimeException | Error e) {
@@ -311,12 +311,12 @@ public final class EntityAi1165 {
     }
 
     /** {@code arrow.potion}: the arrow's potion; for none what {@code Potions.EMPTY} is for a legacy mod (the field was never null up to 1.20.1). */
-    public static net.minecraft.world.item.alchemy.Potion arrowPotion(net.minecraft.world.entity.projectile.Arrow arrow) {
+    public static net.minecraft.world.item.alchemy.Potion arrowPotion(net.minecraft.world.entity.projectile.arrow.Arrow arrow) {
         return contents(arrow).potion().map(net.minecraft.core.Holder::value)
                 .orElseGet(() -> org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultEntry(BuiltInRegistries.POTION));
     }
 
-    public static void setArrowPotion(net.minecraft.world.entity.projectile.Arrow arrow, net.minecraft.world.item.alchemy.Potion potion) {
+    public static void setArrowPotion(net.minecraft.world.entity.projectile.arrow.Arrow arrow, net.minecraft.world.item.alchemy.Potion potion) {
         net.minecraft.world.item.alchemy.PotionContents old = contents(arrow);
         Optional<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> holder = potion == null ? Optional.empty()
                 : Optional.of(BuiltInRegistries.POTION.wrapAsHolder(potion));
@@ -324,11 +324,11 @@ public final class EntityAi1165 {
     }
 
     /** {@code arrow.effects}: the arrow's own effects (a copy: write it back with {@code arrow.effects = set}, or use {@code addEffect}). */
-    public static Set<MobEffectInstance> arrowEffects(net.minecraft.world.entity.projectile.Arrow arrow) {
+    public static Set<MobEffectInstance> arrowEffects(net.minecraft.world.entity.projectile.arrow.Arrow arrow) {
         return new java.util.HashSet<>(contents(arrow).customEffects());
     }
 
-    public static void setArrowEffects(net.minecraft.world.entity.projectile.Arrow arrow, Set<MobEffectInstance> effects) {
+    public static void setArrowEffects(net.minecraft.world.entity.projectile.arrow.Arrow arrow, Set<MobEffectInstance> effects) {
         net.minecraft.world.item.alchemy.PotionContents old = contents(arrow);
         arrow.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(old.potion(), old.customColor(),
                 effects == null ? java.util.List.of() : java.util.List.copyOf(effects)));
@@ -337,7 +337,7 @@ public final class EntityAi1165 {
     // ------------------------------------------------------------------ players
 
     /** {@code player.awardRecipesByKey(ids)}: a list since 1.20.2. */
-    public static void awardRecipesByKey(Player player, ResourceLocation[] ids) {
+    public static void awardRecipesByKey(Player player, Identifier[] ids) {
         player.awardRecipesByKey(Arrays.asList(ids));
     }
 
@@ -360,7 +360,7 @@ public final class EntityAi1165 {
 
     /** {@code contents.getBiggestCraftableStack(recipe, list)}: 1.20.2 takes the recipe's holder, of which only the recipe is read. */
     public static int biggestCraftableStack(StackedContents contents, Recipe<?> recipe, it.unimi.dsi.fastutil.ints.IntList list) {
-        return contents.getBiggestCraftableStack(new RecipeHolder<>(ResourceLocation.withDefaultNamespace("legacy_recipe"), recipe), list);
+        return contents.getBiggestCraftableStack(new RecipeHolder<>(Identifier.withDefaultNamespace("legacy_recipe"), recipe), list);
     }
 
     // ------------------------------------------------------------------ blocks and block entities that act on entities
@@ -475,11 +475,11 @@ public final class EntityAi1165 {
     // ------------------------------------------------------------------ crossbows (1.16's private statics, which mods reached through access transformers)
 
     /** {@code CrossbowItem.getArrow(level, shooter, crossbow, ammo)}: the ammo's arrow, critical for a player, with the crossbow's hit sound. */
-    public static net.minecraft.world.entity.projectile.AbstractArrow crossbowArrow(Level level, LivingEntity shooter, ItemStack crossbow, ItemStack ammo) {
+    public static net.minecraft.world.entity.projectile.arrow.AbstractArrow crossbowArrow(Level level, LivingEntity shooter, ItemStack crossbow, ItemStack ammo) {
         net.minecraft.world.item.ArrowItem arrowItem = ammo.getItem() instanceof net.minecraft.world.item.ArrowItem item ? item
                 : (net.minecraft.world.item.ArrowItem) net.minecraft.world.item.Items.ARROW;
         // 1.21.1 reads the piercing level and "shot from a crossbow" from the weapon handed here
-        net.minecraft.world.entity.projectile.AbstractArrow arrow = arrowItem.createArrow(level, ammo, shooter, crossbow);
+        net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow = arrowItem.createArrow(level, ammo, shooter, crossbow);
         if (shooter instanceof Player) arrow.setCritArrow(true);
         arrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
         return arrow;
@@ -498,8 +498,8 @@ public final class EntityAi1165 {
             projectile = new net.minecraft.world.entity.projectile.FireworkRocketEntity(level, ammo, shooter, shooter.getX(), shooter.getEyeY() - 0.15F,
                     shooter.getZ(), true);
         } else {
-            net.minecraft.world.entity.projectile.AbstractArrow arrow = crossbowArrow(level, shooter, crossbow, ammo);
-            if (creative || angle != 0.0F) arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY;
+            net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow = crossbowArrow(level, shooter, crossbow, ammo);
+            if (creative || angle != 0.0F) arrow.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.CREATIVE_ONLY;
             projectile = arrow;
         }
         LivingEntity target = shooter instanceof net.minecraft.world.entity.monster.CrossbowAttackMob && shooter instanceof Mob mob ? mob.getTarget() : null;
@@ -624,13 +624,13 @@ public final class EntityAi1165 {
     }
 
     private static final MethodHandle DO_CLICK = method(AbstractContainerMenu.class, "doClick",
-            MethodType.methodType(void.class, int.class, int.class, net.minecraft.world.inventory.ClickType.class, Player.class));
+            MethodType.methodType(void.class, int.class, int.class, net.minecraft.world.inventory.ContainerInput.class, Player.class));
 
     /**
      * {@code menu.doClick(slot, button, type, player)} (1.16's click logic, private and void since 1.17): the same logic, answering the clicked
      * slot's stack as it was before the click, as 1.16 did. A mod's {@code clicked} override is not run again.
      */
-    public static ItemStack doClick(AbstractContainerMenu menu, int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
+    public static ItemStack doClick(AbstractContainerMenu menu, int slotId, int button, net.minecraft.world.inventory.ContainerInput type, Player player) {
         ItemStack before = slotId >= 0 && slotId < menu.slots.size() ? menu.slots.get(slotId).getItem().copy() : ItemStack.EMPTY;
         try {
             DO_CLICK.invokeExact(menu, slotId, button, type, player);
@@ -681,7 +681,7 @@ public final class EntityAi1165 {
     }
 
     /** 1.16's {@code arrow.setFixedColor(color)}: the arrow's colour no longer follows its effects; 1.20.5 keeps it as the potion contents' custom colour. */
-    public static void arrowSetFixedColor(net.minecraft.world.entity.projectile.Arrow arrow, int color) {
+    public static void arrowSetFixedColor(net.minecraft.world.entity.projectile.arrow.Arrow arrow, int color) {
         net.minecraft.world.item.alchemy.PotionContents old = contents(arrow);
         arrow.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(old.potion(), java.util.Optional.of(color), old.customEffects()));
     }
@@ -704,7 +704,7 @@ public final class EntityAi1165 {
      * the entity's own default table, dispatched as the game dispatches it (a subclass's bridged override still answers), as an id. 1.21.1 declares
      * it on {@code Mob} only; another living entity's default is its type's table, as 1.16's {@code LivingEntity} answered.
      */
-    public static net.minecraft.resources.ResourceLocation defaultLootTable(LivingEntity entity) {
+    public static net.minecraft.resources.Identifier defaultLootTable(LivingEntity entity) {
         if (!(entity instanceof net.minecraft.world.entity.Mob mob)) return entity.getType().getDefaultLootTable().location();
         try {
             net.minecraft.resources.ResourceKey<?> key = (net.minecraft.resources.ResourceKey<?>) DEFAULT_LOOT_TABLE.invokeExact(mob);

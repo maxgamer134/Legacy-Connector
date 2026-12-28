@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.core.degraded.Degraded;
@@ -28,7 +28,7 @@ class SimpleChannelFailureReportTest {
             });
 
     private static SimpleChannel channel(String path) {
-        SimpleChannel c = new SimpleChannel(ResourceLocation.fromNamespaceAndPath("failures", path), () -> "1", v -> true, v -> true);
+        SimpleChannel c = new SimpleChannel(Identifier.fromNamespaceAndPath("failures", path), () -> "1", v -> true, v -> true);
         c.registerMessage(1, Msg.class, (m, b) -> {
             if (m.value() < 0) throw new IllegalArgumentException("not written");
             b.writeInt(m.value());

@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
@@ -64,13 +64,13 @@ public final class LegacyAtlasSprites {
     }
 
     /** The ids a holder lists through its legacy lister (in order, no repeats); empty when it has none or the call failed. */
-    public static List<ResourceLocation> legacyIds(Object holder, Class<?> stop) {
+    public static List<Identifier> legacyIds(Object holder, Class<?> stop) {
         Method m = lister(holder.getClass(), stop);
         if (m == null) return List.of();
-        Set<ResourceLocation> out = new LinkedHashSet<>();
+        Set<Identifier> out = new LinkedHashSet<>();
         try (Stream<?> s = (Stream<?>) m.invoke(holder)) {
             if (s != null) s.forEach(o -> {
-                if (o instanceof ResourceLocation id) out.add(id);
+                if (o instanceof Identifier id) out.add(id);
             });
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOG.warn("Legacy Connector: the sprites that {} lists could not be read: {}", holder.getClass().getName(), e.toString());
@@ -84,7 +84,7 @@ public final class LegacyAtlasSprites {
      * (1.19.2 passed the prefix where 1.19.3 passes that location; an item list's {@code jei:slot} is {@code textures/gui/slot.png}). The sprite keeps the
      * id as its name: 1.21.1 looks a holder's sprites up by the id itself.
      */
-    public static ResourceLocation textureFile(ResourceLocation id, ResourceLocation info) {
+    public static Identifier textureFile(Identifier id, Identifier info) {
         String prefix = info == null ? "" : info.getPath();
         return id.withPath(p -> "textures/" + (prefix.isEmpty() ? "" : prefix + "/") + p + ".png");
     }
@@ -93,11 +93,11 @@ public final class LegacyAtlasSprites {
      * {@code SpriteLoader.loadAndStitch} for a holder: the sprites of its atlas definition plus the ones it lists itself (a listed sprite the definition
      * already has keeps the definition's; a listed file that is missing is skipped, as the definition's own missing files are).
      */
-    public static CompletableFuture<SpriteLoader.Preparations> loadAndStitch(SpriteLoader loader, ResourceManager rm, ResourceLocation info, int mip,
-            Executor executor, Collection<MetadataSectionSerializer<?>> sections, List<ResourceLocation> listed) {
+    public static CompletableFuture<SpriteLoader.Preparations> loadAndStitch(SpriteLoader loader, ResourceManager rm, Identifier info, int mip,
+            Executor executor, Collection<MetadataSectionSerializer<?>> sections, List<Identifier> listed) {
         return CompletableFuture.supplyAsync(() -> {
             List<Function<SpriteResourceLoader, SpriteContents>> suppliers = new ArrayList<>(SpriteSourceList.load(rm, info).list(rm));
-            for (ResourceLocation id : listed) {
+            for (Identifier id : listed) {
                 rm.getResource(textureFile(id, info)).ifPresent(res -> suppliers.add(l -> l.loadSprite(id, res)));
             }
             return suppliers;
@@ -107,7 +107,7 @@ public final class LegacyAtlasSprites {
 
     /** The first sprite of each name (the atlas definition's come first). */
     static List<SpriteContents> dedupe(List<SpriteContents> contents) {
-        Set<ResourceLocation> seen = new java.util.HashSet<>();
+        Set<Identifier> seen = new java.util.HashSet<>();
         List<SpriteContents> out = new ArrayList<>(contents.size());
         for (SpriteContents c : contents) {
             if (seen.add(c.name())) out.add(c);

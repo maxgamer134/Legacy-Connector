@@ -8,7 +8,7 @@ import legacyconnector.vb1_7_3.net.minecraft.client.render.entity.PlayerEntityRe
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.bus.api.EventPriority;

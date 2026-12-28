@@ -25,7 +25,7 @@ public class RenderChicken extends RenderLiving {
 
     /** The wing angle: the flap phase and how far the wings are spread (a vanilla chicken's own values when it is one). */
     protected float handleRotationFloat(EntityChicken chicken, float partialTicks) {
-        if (chicken.mcc$entity instanceof net.minecraft.world.entity.animal.Chicken modern) {
+        if (chicken.mcc$entity instanceof net.minecraft.world.entity.animal.chicken.Chicken modern) {
             float flap = net.minecraft.util.Mth.lerp(partialTicks, modern.oFlap, modern.flap);
             float speed = net.minecraft.util.Mth.lerp(partialTicks, modern.oFlapSpeed, modern.flapSpeed);
             return (net.minecraft.util.Mth.sin(flap) + 1.0F) * speed;

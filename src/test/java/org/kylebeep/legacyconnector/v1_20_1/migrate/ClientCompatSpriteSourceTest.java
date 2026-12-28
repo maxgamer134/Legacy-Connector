@@ -12,7 +12,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.SpriteSources;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.junit.jupiter.api.Test;
@@ -24,13 +24,13 @@ class ClientCompatSpriteSourceTest {
 
         @Override
         public SpriteSourceType type() {
-            return ClientHooks.makeSpriteSourceTypesMap().get(ResourceLocation.parse("legacy_test:validated_sprite"));
+            return ClientHooks.makeSpriteSourceTypesMap().get(Identifier.parse("legacy_test:validated_sprite"));
         }
     }
 
     @Test
     void legacyNamespacedIdResolvesThroughTheAtlasCodec() {
-        var id = ResourceLocation.parse("legacy_test:custom_sprite");
+        var id = Identifier.parse("legacy_test:custom_sprite");
         var types = ClientHooks.makeSpriteSourceTypesMap();
         MapCodec<SpriteSource> codec = MapCodec.unit((SpriteSource) null);
         try {
@@ -43,7 +43,7 @@ class ClientCompatSpriteSourceTest {
 
     @Test
     void legacyValidatedCodecReadsAndWritesNestedAtlasEntries() {
-        var id = ResourceLocation.parse("legacy_test:validated_sprite");
+        var id = Identifier.parse("legacy_test:validated_sprite");
         var types = ClientHooks.makeSpriteSourceTypesMap();
         Codec<TestSource> codec = Codec.intRange(1, 64).fieldOf("output_size").xmap(TestSource::new, TestSource::size).codec();
         codec = MiddleCompat.validate(codec, com.mojang.serialization.DataResult::success);

@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -34,7 +34,7 @@ public final class OldAttributesLoot1201 extends LootItemConditionalFunction {
     /** @param slots one of them is drawn for each item */
     record Modifier(Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount, Optional<UUID> id, List<EquipmentSlot> slots) {
         private static final Codec<Holder<Attribute>> ATTRIBUTE = Codec.STRING.comapFlatMap(name -> {
-            ResourceLocation id = ResourceLocation.tryParse(ItemTagKeys.attributeName(name));
+            Identifier id = Identifier.tryParse(ItemTagKeys.attributeName(name));
             return Optional.ofNullable(id).flatMap(BuiltInRegistries.ATTRIBUTE::getHolder).<DataResult<Holder<Attribute>>>map(DataResult::success)
                     .orElseGet(() -> DataResult.error(() -> "Unknown attribute: " + name));
         }, Holder::getRegisteredName);

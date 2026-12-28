@@ -51,8 +51,8 @@ public final class PlasticCraftEntitiesSelfTest {
         var renderer=(legacyconnector.vb1_7_3.net.minecraft.client.render.entity.EntityRenderer)type.getConstructor().newInstance();
         require(RenderersB173.unsupported(renderer)==null,"original renderer admission: "+RenderersB173.unsupported(renderer));
         int[] count={0,0};
-        try(var scope=RendererContextB173.open(path->net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fixture",path.replaceFirst("^/","").toLowerCase(Locale.ROOT)),(draw,texture)->count[0]++,new RendererContextB173.Extras(){
-            @Override public void quad(List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f transform,net.minecraft.resources.ResourceLocation texture,RendererContextB173.Style style){count[1]++;}
+        try(var scope=RendererContextB173.open(path->net.minecraft.resources.Identifier.fromNamespaceAndPath("fixture",path.replaceFirst("^/","").toLowerCase(Locale.ROOT)),(draw,texture)->count[0]++,new RendererContextB173.Extras(){
+            @Override public void quad(List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f transform,net.minecraft.resources.Identifier texture,RendererContextB173.Style style){count[1]++;}
         })){renderer.render(original,0,0,0,0,.5F);}
         require(count[0]==models&&count[1]==quads,"original renderer geometry: "+Arrays.toString(count));
     }

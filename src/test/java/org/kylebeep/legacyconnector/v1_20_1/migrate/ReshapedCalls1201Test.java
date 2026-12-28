@@ -15,7 +15,7 @@ import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
@@ -36,10 +36,10 @@ class ReshapedCalls1201Test {
 
     @Test
     void advancementRecipesAreTheListAsAnArrayInOrder() {
-        ResourceLocation a = ResourceLocation.fromNamespaceAndPath("m", "a"), b = ResourceLocation.fromNamespaceAndPath("m", "b");
+        Identifier a = Identifier.fromNamespaceAndPath("m", "a"), b = Identifier.fromNamespaceAndPath("m", "b");
         AdvancementRewards rewards = new AdvancementRewards(0, List.of(), List.of(a, b), Optional.empty());
-        assertArrayEquals(new ResourceLocation[] {a, b}, RemovedCalls1201.advancementRecipes(rewards));
-        assertArrayEquals(new ResourceLocation[0], RemovedCalls1201.advancementRecipes(AdvancementRewards.EMPTY));
+        assertArrayEquals(new Identifier[] {a, b}, RemovedCalls1201.advancementRecipes(rewards));
+        assertArrayEquals(new Identifier[0], RemovedCalls1201.advancementRecipes(AdvancementRewards.EMPTY));
     }
 
     @Test

@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.client.SheetIds1201;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Sheets.class)
 public abstract class SheetsIds1201Mixin {
     @ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/resources/ResourceLocation;withDefaultNamespace(Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;"), require = 0)
-    private static ResourceLocation legacyconnector$sharedId(ResourceLocation id) {
+            target = "Lnet/minecraft/resources/Identifier;withDefaultNamespace(Ljava/lang/String;)Lnet/minecraft/resources/Identifier;"), require = 0)
+    private static Identifier legacyconnector$sharedId(Identifier id) {
         return SheetIds1201.shared(id);
     }
 }

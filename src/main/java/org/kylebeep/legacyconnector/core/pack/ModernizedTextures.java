@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
@@ -340,7 +340,7 @@ public final class ModernizedTextures {
 
     private static byte[] vanillaResource(String path) {
         try {
-            var id = ResourceLocation.fromNamespaceAndPath("minecraft", path);
+            var id = Identifier.fromNamespaceAndPath("minecraft", path);
             var resource = net.minecraft.client.Minecraft.getInstance().getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES, id);
             if (resource == null) return null;
             try (InputStream in = resource.get()) {

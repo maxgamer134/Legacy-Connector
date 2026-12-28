@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
@@ -22,7 +22,7 @@ public final class LootNullEntries1201 {
     private LootNullEntries1201() {}
 
     /** Which mods' loot-load handlers added null entries, per table (filled by the legacy listener wrapper, LoadGuard1201). */
-    private static final java.util.Map<ResourceLocation, java.util.Set<String>> ADDERS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<Identifier, java.util.Set<String>> ADDERS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Null entries in the table's pools now. */
     public static int nullCount(LootTable table) {
@@ -36,7 +36,7 @@ public final class LootNullEntries1201 {
     }
 
     /** A handler of {@code modId} left more null entries in {@code id} than it found. */
-    public static void noteAdder(ResourceLocation id, String modId) {
+    public static void noteAdder(Identifier id, String modId) {
         if (id != null && modId != null) ADDERS.computeIfAbsent(id, k -> java.util.concurrent.ConcurrentHashMap.newKeySet()).add(modId);
     }
 
@@ -45,7 +45,7 @@ public final class LootNullEntries1201 {
         return false;
     }
 
-    public static LootTable dropNullEntries(ResourceLocation id, LootTable table) {
+    public static LootTable dropNullEntries(Identifier id, LootTable table) {
         if (table == null || table.pools == null) return table;
         int dropped = 0;
         for (LootPool pool : table.pools) {

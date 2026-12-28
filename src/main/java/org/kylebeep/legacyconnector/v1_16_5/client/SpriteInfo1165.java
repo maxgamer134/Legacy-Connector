@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 
 import net.minecraft.client.renderer.texture.Stitcher;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.16's {@code TextureAtlasSprite.Info} (gone since 1.19.3, where {@code SpriteContents} took its place): a sprite's name, frame size and animation
@@ -10,14 +10,14 @@ import net.minecraft.resources.ResourceLocation;
  * ({@link Sprites1165#info}) and register it with a {@link Stitcher}, which takes it as an entry like 1.16's did.
  */
 public class SpriteInfo1165 implements Stitcher.Entry {
-    private final ResourceLocation name;
+    private final Identifier name;
     // 1.16's fields were private and final; mods that read them opened them with an access transformer ("public-f"), which
     // names vanilla's class and so cannot reach this stand-in: open as such a transformer leaves them
     public int width;
     public int height;
     public AnimationMetadataSection metadata;
 
-    public SpriteInfo1165(ResourceLocation name, int width, int height, AnimationMetadataSection metadata) {
+    public SpriteInfo1165(Identifier name, int width, int height, AnimationMetadataSection metadata) {
         this.name = name;
         this.width = width;
         this.height = height;
@@ -25,7 +25,7 @@ public class SpriteInfo1165 implements Stitcher.Entry {
     }
 
     @Override
-    public ResourceLocation name() {
+    public Identifier name() {
         return name;
     }
 

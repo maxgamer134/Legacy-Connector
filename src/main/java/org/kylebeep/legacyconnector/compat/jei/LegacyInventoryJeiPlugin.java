@@ -6,7 +6,7 @@ import mezz.jei.api.gui.handlers.IGuiProperties;
 import mezz.jei.api.gui.handlers.IScreenHandler;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.vb1_7_3.client.InventoryRecipeAreaB173;
 import org.kylebeep.legacyconnector.vb1_7_3.client.OriginalInventoryScreenB173;
 
@@ -18,8 +18,8 @@ import org.kylebeep.legacyconnector.vb1_7_3.client.OriginalInventoryScreenB173;
 @JeiPlugin
 public final class LegacyInventoryJeiPlugin implements IModPlugin {
     @Override
-    public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "inventory_layout");
+    public Identifier getPluginUid() {
+        return Identifier.fromNamespaceAndPath("legacyconnector", "inventory_layout");
     }
 
     @Override

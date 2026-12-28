@@ -98,7 +98,7 @@ public final class LegacyBiomeLayers {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> unbind());
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
             // a diagnostic (1089 biome source lookups): off the server thread, which the joining player waits for (perf.asyncBiomeSample)
-            if (org.kylebeep.legacyconnector.core.LegacyConfig.perfAsyncBiomeSample()) net.minecraft.Util.backgroundExecutor().execute(() -> logSample(e.getServer()));
+            if (org.kylebeep.legacyconnector.core.LegacyConfig.perfAsyncBiomeSample()) net.minecraft.util.Util.backgroundExecutor().execute(() -> logSample(e.getServer()));
             else logSample(e.getServer());
         });
     }

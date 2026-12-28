@@ -43,7 +43,7 @@ class PrivateUseColorsTest {
     /** The unicode font reaches every part of a decoded text, and plain text in the game's font needs no component. */
     @Test
     void coloursKeepTheFontTheTextIsDrawnIn() {
-        var uniform = net.minecraft.network.chat.Style.EMPTY.withFont(net.minecraft.resources.ResourceLocation.withDefaultNamespace("uniform"));
+        var uniform = net.minecraft.network.chat.Style.EMPTY.withFont(net.minecraft.resources.Identifier.withDefaultNamespace("uniform"));
         assertEquals(null, PrivateUseColors.styled("plain", net.minecraft.network.chat.Style.EMPTY));
         assertEquals(uniform.getFont(), PrivateUseColors.styled("plain", uniform).getStyle().getFont());
         java.util.List<net.minecraft.network.chat.Style> seen = new java.util.ArrayList<>();

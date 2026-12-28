@@ -5,7 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import java.util.Map;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -30,13 +30,13 @@ public abstract class RecipeManagerContextMixin {
     @Shadow @Final private HolderLookup.Provider registries;
 
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("HEAD"), require = 0)
-    private void legacyconnector$rememberRegistries(Map<ResourceLocation, JsonElement> object, ResourceManager manager, ProfilerFiller profiler, CallbackInfo ci) {
+    private void legacyconnector$rememberRegistries(Map<Identifier, JsonElement> object, ResourceManager manager, ProfilerFiller profiler, CallbackInfo ci) {
         MigrateContext.remember(registries);
     }
 
     /** The recipes of this reload for what reads them later in the same reload ({@link org.kylebeep.legacyconnector.core.ReloadRecipes}). */
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("TAIL"), require = 0)
-    private void legacyconnector$rememberRecipes(Map<ResourceLocation, JsonElement> object, ResourceManager manager, ProfilerFiller profiler, CallbackInfo ci) {
+    private void legacyconnector$rememberRecipes(Map<Identifier, JsonElement> object, ResourceManager manager, ProfilerFiller profiler, CallbackInfo ci) {
         org.kylebeep.legacyconnector.core.ReloadRecipes.applied((RecipeManager) (Object) this, registries);
     }
 
@@ -47,7 +47,7 @@ public abstract class RecipeManagerContextMixin {
      */
     @WrapOperation(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
             at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/Codec;parse(Lcom/mojang/serialization/DynamicOps;Ljava/lang/Object;)Lcom/mojang/serialization/DataResult;"), require = 0)
-    private DataResult<?> legacyconnector$parsingId(Codec<?> codec, DynamicOps<?> ops, Object input, Operation<DataResult<?>> original, @Local ResourceLocation id) {
+    private DataResult<?> legacyconnector$parsingId(Codec<?> codec, DynamicOps<?> ops, Object input, Operation<DataResult<?>> original, @Local Identifier id) {
         return org.kylebeep.legacyconnector.v1_20_1.migrate.RecipeCompat.parsingRecipeFile(id, () -> original.call(codec, ops, input));
     }
 

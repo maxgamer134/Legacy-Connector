@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -11,7 +11,7 @@ import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.Tags1171;
 
 /**
- * Minecraft 1.15.2's tag wrappers ({@code new ItemTags.Wrapper(new ResourceLocation("forge", "ingots/copper"))}): a tag by name that reads the current
+ * Minecraft 1.15.2's tag wrappers ({@code new ItemTags.Wrapper(new Identifier("forge", "ingots/copper"))}): a tag by name that reads the current
  * tag collection on every use. 1.16 replaced them by {@code ItemTags.bind(name)} / Forge's optional tags; forward stage A0 renames each wrapper class to
  * the nested class here ({@code forward/1.15.2/mc-classes.tsv}), which is the same named tag the 1.16-1.17 chain makes ({@link Tags1171}), so the
  * wrapper works wherever such a tag is accepted.
@@ -24,12 +24,12 @@ public abstract class LegacyTagWrapper1152<T> implements Tag1171.Named<T> {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return tag.getName();
     }
 
     /** 1.15's {@code Tag.getId()}. */
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return tag.getName();
     }
 
@@ -61,7 +61,7 @@ public abstract class LegacyTagWrapper1152<T> implements Tag1171.Named<T> {
 
     /** 1.15's {@code ItemTags.Wrapper}. */
     public static class Items extends LegacyTagWrapper1152<Item> {
-        public Items(ResourceLocation id) {
+        public Items(Identifier id) {
             super(Tags1171.itemOptional(id));
         }
 
@@ -73,7 +73,7 @@ public abstract class LegacyTagWrapper1152<T> implements Tag1171.Named<T> {
 
     /** 1.15's {@code BlockTags.Wrapper}. */
     public static class Blocks extends LegacyTagWrapper1152<Block> {
-        public Blocks(ResourceLocation id) {
+        public Blocks(Identifier id) {
             super(Tags1171.blockOptional(id));
         }
 
@@ -85,7 +85,7 @@ public abstract class LegacyTagWrapper1152<T> implements Tag1171.Named<T> {
 
     /** 1.15's {@code FluidTags.Wrapper}. */
     public static class Fluids extends LegacyTagWrapper1152<Fluid> {
-        public Fluids(ResourceLocation id) {
+        public Fluids(Identifier id) {
             super(Tags1171.fluidOptional(id));
         }
 
@@ -97,7 +97,7 @@ public abstract class LegacyTagWrapper1152<T> implements Tag1171.Named<T> {
 
     /** 1.15's {@code EntityTypeTags.Wrapper}. */
     public static class EntityTypes extends LegacyTagWrapper1152<EntityType<?>> {
-        public EntityTypes(ResourceLocation id) {
+        public EntityTypes(Identifier id) {
             super(Tags1171.entityTypeOptional(id));
         }
 
@@ -108,7 +108,7 @@ public abstract class LegacyTagWrapper1152<T> implements Tag1171.Named<T> {
     }
 
     /** 1.15's {@code Tag.getId()} on any tag: the name of a named one, else null. */
-    public static ResourceLocation id(Tag1171<?> tag) {
+    public static Identifier id(Tag1171<?> tag) {
         return tag instanceof Tag1171.Named<?> n ? n.getName() : null;
     }
 

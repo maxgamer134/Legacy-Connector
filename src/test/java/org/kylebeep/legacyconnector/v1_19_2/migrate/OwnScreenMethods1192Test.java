@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -115,7 +115,7 @@ class OwnScreenMethods1192Test {
                 asked.add("fading");
             }
 
-            public void renderBackground(GuiGraphics graphics) {
+            public void renderBackground(GuiGraphicsExtractor graphics) {
                 asked.add("fading graphics");
             }
         };

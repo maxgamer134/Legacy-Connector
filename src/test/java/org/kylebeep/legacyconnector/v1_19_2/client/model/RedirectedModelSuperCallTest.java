@@ -12,11 +12,11 @@ import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls;
 
@@ -33,12 +33,12 @@ class RedirectedModelSuperCallTest {
         int resolved;
 
         @Override
-        public Collection<ResourceLocation> getDependencies() {
+        public Collection<Identifier> getDependencies() {
             return List.of();
         }
 
         @Override
-        public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) {
+        public void resolveParents(Function<Identifier, UnbakedModel> resolver) {
             resolved++;
         }
 
@@ -53,7 +53,7 @@ class RedirectedModelSuperCallTest {
         int calls;
 
         @Override
-        public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> errors) {
+        public Collection<Material> getMaterials(Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> errors) {
             if (++calls > 3) throw new AssertionError("dispatched back into the override");
             SuperCalls.enter(this, KEY, ModOverNative.class.getName().replace('.', '/'));
             try {
@@ -69,7 +69,7 @@ class RedirectedModelSuperCallTest {
     /** A mod model with its own 1.19.2 getMaterials. */
     public static class ModBase extends NativeModel implements UnbakedModels1192.Materials {
         @Override
-        public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> errors) {
+        public Collection<Material> getMaterials(Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> errors) {
             return BASE_RESULT;
         }
     }
@@ -79,7 +79,7 @@ class RedirectedModelSuperCallTest {
         int calls;
 
         @Override
-        public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> errors) {
+        public Collection<Material> getMaterials(Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> errors) {
             if (++calls > 3) throw new AssertionError("dispatched back into the override");
             SuperCalls.enter(this, KEY, ModOverMod.class.getName().replace('.', '/'));
             try {

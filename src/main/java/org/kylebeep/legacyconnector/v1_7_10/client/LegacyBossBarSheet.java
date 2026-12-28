@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
  * from the sprites at the old positions.
  */
 public final class LegacyBossBarSheet {
-    public static final ResourceLocation LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/bars.png");
+    public static final Identifier LOCATION = Identifier.withDefaultNamespace("textures/gui/bars.png");
     private static final String[] ROWS = {"pink", "blue", "red", "green", "yellow", "purple", "white", null, "notched_6", "notched_10", "notched_12", "notched_20"};
     private static boolean done;
 

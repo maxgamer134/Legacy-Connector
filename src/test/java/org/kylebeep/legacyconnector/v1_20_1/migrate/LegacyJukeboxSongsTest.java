@@ -3,14 +3,14 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** The {@code jukebox_song} entry written for a legacy {@code RecordItem}. */
 class LegacyJukeboxSongsTest {
     @Test
     void songEntryHasTheFieldsOfTheJukeboxSongCodec() {
-        JsonObject json = LegacyJukeboxSongs.song(ResourceLocation.fromNamespaceAndPath("mod", "disc_sound"), "item.mod.disc.desc", 2400, 5);
+        JsonObject json = LegacyJukeboxSongs.song(Identifier.fromNamespaceAndPath("mod", "disc_sound"), "item.mod.disc.desc", 2400, 5);
         assertEquals("mod:disc_sound", json.get("sound_event").getAsString());
         assertEquals("item.mod.disc.desc", json.getAsJsonObject("description").get("translate").getAsString());
         assertEquals(120.0f, json.get("length_in_seconds").getAsFloat());
@@ -19,18 +19,18 @@ class LegacyJukeboxSongsTest {
 
     @Test
     void comparatorOutputAndLengthAreClampedToWhatTheCodecAccepts() {
-        JsonObject json = LegacyJukeboxSongs.song(ResourceLocation.fromNamespaceAndPath("mod", "s"), "k", 0, 99);
+        JsonObject json = LegacyJukeboxSongs.song(Identifier.fromNamespaceAndPath("mod", "s"), "k", 0, 99);
         assertEquals(15, json.get("comparator_output").getAsInt());
         assertEquals(0.05f, json.get("length_in_seconds").getAsFloat());
-        assertEquals(0, LegacyJukeboxSongs.song(ResourceLocation.fromNamespaceAndPath("mod", "s"), "k", 20, -3).get("comparator_output").getAsInt());
+        assertEquals(0, LegacyJukeboxSongs.song(Identifier.fromNamespaceAndPath("mod", "s"), "k", 20, -3).get("comparator_output").getAsInt());
     }
 
     /** A disc whose sound event a mod only constructed (never registered) gets its song's event inline, in the shape SoundEvent's codec reads. */
     @Test
     void unregisteredSoundEventIsWrittenInlineAndReadBackBySoundEventCodec() {
-        JsonObject inline = LegacyJukeboxSongs.inlineSoundEvent(ResourceLocation.fromNamespaceAndPath("mod", "disc_sound"));
+        JsonObject inline = LegacyJukeboxSongs.inlineSoundEvent(Identifier.fromNamespaceAndPath("mod", "disc_sound"));
         var decoded = net.minecraft.sounds.SoundEvent.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, inline).getOrThrow();
-        assertEquals(ResourceLocation.fromNamespaceAndPath("mod", "disc_sound"), decoded.value().getLocation());
+        assertEquals(Identifier.fromNamespaceAndPath("mod", "disc_sound"), decoded.value().getLocation());
     }
 
     /** An Ogg page: capture pattern, version 0, header type, granule position, serial, sequence, CRC (unchecked), one segment of the packet. */

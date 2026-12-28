@@ -116,7 +116,7 @@ public final class Textures152 {
             if (org.kylebeep.legacyconnector.core.pack.GeneratedPack.building()) return false;
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc == null || mc.getResourceManager() == null) return false;
-            var modern = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(asset.getResourceDomain(), asset.getResourcePath());
+            var modern = net.minecraft.resources.Identifier.fromNamespaceAndPath(asset.getResourceDomain(), asset.getResourcePath());
             boolean missing = mc.getResourceManager().getResource(modern).isEmpty();
             MISSING.put(key, missing);
             return missing;

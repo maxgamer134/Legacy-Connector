@@ -27,13 +27,13 @@ public class SPacketLoginSuccess implements Packet<INetHandlerLoginClient> {
         String id = buf.readString(36);
         String name = buf.readString(16);
         // a modern profile refuses to have no id: the nil id stands for it
-        profile = new GameProfile(id.isEmpty() ? net.minecraft.Util.NIL_UUID : UUID.fromString(id), name);
+        profile = new GameProfile(id.isEmpty() ? net.minecraft.util.Util.NIL_UUID : UUID.fromString(id), name);
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
         UUID id = profile.getId();
-        buf.writeString(id == null || id.equals(net.minecraft.Util.NIL_UUID) ? "" : id.toString());
+        buf.writeString(id == null || id.equals(net.minecraft.util.Util.NIL_UUID) ? "" : id.toString());
         buf.writeString(profile.getName());
     }
 

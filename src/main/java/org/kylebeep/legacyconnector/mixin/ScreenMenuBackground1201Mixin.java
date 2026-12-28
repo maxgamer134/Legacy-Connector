@@ -5,9 +5,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyScreenBackground1201;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MenuBackgrounds1201;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,15 +38,15 @@ public abstract class ScreenMenuBackground1201Mixin {
      * the time), and an old screen that draws translucent shapes itself relies on it. 1.21.1's HUD ends with blending off: such shapes came out solid.
      */
     @Inject(method = "renderWithTooltip", at = @At("HEAD"))
-    private void legacyconnector$blendingAsTheOldHudLeftIt(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void legacyconnector$blendingAsTheOldHudLeftIt(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (minecraft == null || minecraft.level == null || !LegacyScreenBackground1201.old(getClass())) return;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
     }
 
     @WrapWithCondition(method = "renderBackground", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/Screen;renderPanorama(Lnet/minecraft/client/gui/GuiGraphics;F)V"))
-    private boolean legacyconnector$noPanorama(Screen screen, GuiGraphics graphics, float partialTick) {
+            target = "Lnet/minecraft/client/gui/screens/Screen;renderPanorama(Lnet/minecraft/client/gui/GuiGraphicsExtractor;F)V"))
+    private boolean legacyconnector$noPanorama(Screen screen, GuiGraphicsExtractor graphics, float partialTick) {
         return !LegacyScreenBackground1201.old(getClass());
     }
 
@@ -57,8 +57,8 @@ public abstract class ScreenMenuBackground1201Mixin {
     }
 
     @WrapOperation(method = "renderBackground", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/Screen;renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;)V"))
-    private void legacyconnector$oldMenuBackground(Screen screen, GuiGraphics graphics, Operation<Void> original) {
+            target = "Lnet/minecraft/client/gui/screens/Screen;renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void legacyconnector$oldMenuBackground(Screen screen, GuiGraphicsExtractor graphics, Operation<Void> original) {
         legacyconnector$oldBackground = LegacyScreenBackground1201.old(getClass());
         try {
             original.call(screen, graphics);
@@ -67,14 +67,14 @@ public abstract class ScreenMenuBackground1201Mixin {
         }
     }
 
-    @Inject(method = "renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;IIII)V", at = @At("HEAD"), cancellable = true)
-    private void legacyconnector$legacyBackground(GuiGraphics graphics, int x, int y, int width, int height, CallbackInfo ci) {
+    @Inject(method = "renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIII)V", at = @At("HEAD"), cancellable = true)
+    private void legacyconnector$legacyBackground(GuiGraphicsExtractor graphics, int x, int y, int width, int height, CallbackInfo ci) {
         if (legacyconnector$oldBackground) {
             LegacyScreenBackground1201.draw((Screen) (Object) this, graphics);
             ci.cancel();
             return;
         }
-        ResourceLocation tile = MenuBackgrounds1201.menuBackground();
+        Identifier tile = MenuBackgrounds1201.menuBackground();
         if (tile == null || minecraft == null || minecraft.level != null) return;
         graphics.setColor(0.25F, 0.25F, 0.25F, 1.0F);
         graphics.blit(tile, x, y, 0, 0.0F, 0.0F, width, height, 32, 32);

@@ -171,7 +171,7 @@ class LegacyToasts1122Test {
     /** A mod's stack reads the toast's advancement by reflection to give its own ones another frame (Aether's): it was null, and the player was disconnected. */
     @Test
     void anAdvancementToastOfTheGameNamesItsAdvancement() throws Exception {
-        var advancement = net.minecraft.advancements.Advancement.Builder.advancement().build(net.minecraft.resources.ResourceLocation.parse("somemod:first_steps"));
+        var advancement = net.minecraft.advancements.Advancement.Builder.advancement().build(net.minecraft.resources.Identifier.parse("somemod:first_steps"));
         var toast = LegacyToasts1122.legacyOf(new net.minecraft.client.gui.components.toasts.AdvancementToast(advancement));
         var field = AdvancementToast.class.getDeclaredField("advancement");
         field.setAccessible(true);

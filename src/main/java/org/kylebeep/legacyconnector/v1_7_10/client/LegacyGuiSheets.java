@@ -1,11 +1,11 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The vanilla GUI sheets 1.20.2 split into sprites ({@code icons.png}, {@code widgets.png}, {@code toasts.png}, {@code bars.png}, the creative screen's
  * {@code tabs.png} and 1.20.1's {@code container/bundle.png}): composed from the 1.21.1 sprites under the old name the first time the texture manager is asked for one, whatever the version
- * of the mod and however it built the location (an in-place mod's own {@code new ResourceLocation("minecraft", ...)}: a storage terminal's scroll bar
+ * of the mod and however it built the location (an in-place mod's own {@code new Identifier("minecraft", ...)}: a storage terminal's scroll bar
  * drew the missing texture).
  */
 public final class LegacyGuiSheets {
@@ -14,7 +14,7 @@ public final class LegacyGuiSheets {
     private LegacyGuiSheets() {}
 
     /** Called for every texture lookup on the render thread: cheap for any other location. */
-    public static void ensure(ResourceLocation location) {
+    public static void ensure(Identifier location) {
         if (location == null || !"minecraft".equals(location.getNamespace()) || !location.getPath().startsWith(PREFIX)) return;
         if (location.equals(LegacyCreativeTabs.LOCATION)) LegacyCreativeTabs.ensure();
         else if (location.equals(LegacyIcons.LOCATION)) LegacyIcons.ensure();

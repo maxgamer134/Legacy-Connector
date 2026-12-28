@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 class OreHostTest {
@@ -51,7 +51,7 @@ class OreHostTest {
     }
 
     private static String drawnOn(Map<String, String> files) {
-        return OreHost.drawnOn(ResourceLocation.fromNamespaceAndPath("metals", "x"),
+        return OreHost.drawnOn(Identifier.fromNamespaceAndPath("metals", "x"),
                 path -> files.get(path.replaceFirst("^assets/metals/", "").replaceFirst("\\.json$", "")));
     }
 

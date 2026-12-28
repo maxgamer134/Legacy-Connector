@@ -92,7 +92,7 @@ public final class JeiCompat {
             out.addAll(recipes);
             return out;
         }
-        java.util.Map<Object, net.minecraft.resources.ResourceLocation> known = null;
+        java.util.Map<Object, net.minecraft.resources.Identifier> known = null;
         int n = 0;
         for (Object o : recipes) {
             if (o instanceof net.minecraft.world.item.crafting.RecipeHolder<?> || !(o instanceof net.minecraft.world.item.crafting.Recipe<?> r)) {
@@ -100,10 +100,10 @@ public final class JeiCompat {
                 continue;
             }
             if (known == null) known = managerIds();
-            net.minecraft.resources.ResourceLocation id = known.get(r);
+            net.minecraft.resources.Identifier id = known.get(r);
             if (id == null) id = RecipeCompat.getId(r);
             if (id == null || RecipeCompat.isPlaceholder(id)) {
-                id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector",
+                id = net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector",
                         "jei/" + type.getUid().getNamespace() + "/" + type.getUid().getPath() + "/" + n++);
             }
             out.add(new net.minecraft.world.item.crafting.RecipeHolder(id, r));
@@ -111,7 +111,7 @@ public final class JeiCompat {
         return out;
     }
 
-    private static java.util.Map<Object, net.minecraft.resources.ResourceLocation> managerIds() {
+    private static java.util.Map<Object, net.minecraft.resources.Identifier> managerIds() {
         return ids(manager());
     }
 
@@ -122,8 +122,8 @@ public final class JeiCompat {
         return null;
     }
 
-    private static java.util.Map<Object, net.minecraft.resources.ResourceLocation> ids(net.minecraft.world.item.crafting.RecipeManager manager) {
-        java.util.Map<Object, net.minecraft.resources.ResourceLocation> ids = new java.util.IdentityHashMap<>();
+    private static java.util.Map<Object, net.minecraft.resources.Identifier> ids(net.minecraft.world.item.crafting.RecipeManager manager) {
+        java.util.Map<Object, net.minecraft.resources.Identifier> ids = new java.util.IdentityHashMap<>();
         if (manager != null) for (var h : manager.getRecipes()) ids.put(h.value(), h.id());
         return ids;
     }
@@ -145,7 +145,7 @@ public final class JeiCompat {
         net.minecraft.world.item.crafting.RecipeManager manager = manager();
         Object[] cached = cachedIds;
         if (cached[0] != manager) cachedIds = cached = new Object[]{manager, ids(manager)};
-        net.minecraft.resources.ResourceLocation id = ((java.util.Map<Object, net.minecraft.resources.ResourceLocation>) cached[1]).get(r);
+        net.minecraft.resources.Identifier id = ((java.util.Map<Object, net.minecraft.resources.Identifier>) cached[1]).get(r);
         if (id == null) return holders(type, java.util.List.of(recipe)).get(0);
         return new net.minecraft.world.item.crafting.RecipeHolder(id, r);
     }
@@ -192,8 +192,8 @@ public final class JeiCompat {
      * a category read null and JEI refused it, and the categories registered after it never were). LOSS: the sheet held copies of vanilla GUI art,
      * which the layer does not ship; this is a plain panel of the same size, so the category's background regions draw as that panel.
      */
-    public static net.minecraft.resources.ResourceLocation recipeGuiVanilla() {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "textures/jei/gui_vanilla.png");
+    public static net.minecraft.resources.Identifier recipeGuiVanilla() {
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "textures/jei/gui_vanilla.png");
     }
 
     /**
@@ -278,14 +278,14 @@ public final class JeiCompat {
      * {@code IJeiBrewingRecipe.getUid()} (abstract in JEI 19; JEI gives its own recipes an id) for a 1.20.1 recipe: an id from its contents, so equal
      * recipes share it, as they were equal to JEI 15: {@code legacyconnector:brewing/<output item path>_<hash of inputs, ingredients, output, steps>}.
      */
-    public static net.minecraft.resources.ResourceLocation brewingUid(Object self) {
+    public static net.minecraft.resources.Identifier brewingUid(Object self) {
         mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe r = (mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe) self;
         ItemStack output = r.getPotionOutput();
         int hash = 31 * stacksHash(r.getPotionInputs()) + stacksHash(r.getIngredients());
         hash = 31 * hash + (output == null ? 0 : ItemStack.hashItemAndComponents(output));
         hash = 31 * hash + r.getBrewingSteps();
         String item = output == null || output.isEmpty() ? "empty" : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(output.getItem()).getPath();
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "brewing/" + item + "_" + Integer.toHexString(hash));
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "brewing/" + item + "_" + Integer.toHexString(hash));
     }
 
     private static int stacksHash(java.util.List<ItemStack> stacks) {

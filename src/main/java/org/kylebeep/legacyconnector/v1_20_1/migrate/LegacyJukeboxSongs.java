@@ -8,7 +8,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.item.Item;
@@ -40,7 +40,7 @@ public final class LegacyJukeboxSongs {
     public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
         for (Item item : event.getAllItems().toList()) {
             if (!(item instanceof LegacyRecordItem)) continue;
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
             ResourceKey<JukeboxSong> song = ResourceKey.create(Registries.JUKEBOX_SONG, id);
             event.modify(item, builder -> builder.set(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(new EitherHolder<>(song), true)));
         }
@@ -51,7 +51,7 @@ public final class LegacyJukeboxSongs {
         if (type != PackType.SERVER_DATA) return;
         for (Item item : BuiltInRegistries.ITEM) {
             if (!(item instanceof LegacyRecordItem disc)) continue;
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
             try {
                 byte[] json = song(id, disc).toString().getBytes(StandardCharsets.UTF_8);
                 out.put("data/" + id.getNamespace() + "/jukebox_song/" + id.getPath() + ".json", () -> json);
@@ -62,13 +62,13 @@ public final class LegacyJukeboxSongs {
     }
 
     /** The {@code jukebox_song} JSON of a disc: sound event id, description line, length in seconds, comparator output (0 to 15). */
-    static JsonObject song(ResourceLocation id, LegacyRecordItem disc) {
+    static JsonObject song(Identifier id, LegacyRecordItem disc) {
         net.minecraft.sounds.SoundEvent event = disc.getSound();
         if (event == null) throw new IllegalStateException("disc " + id + " has no sound event");
-        ResourceLocation registered = BuiltInRegistries.SOUND_EVENT.getKey(event);
+        Identifier registered = BuiltInRegistries.SOUND_EVENT.getKey(event);
         // up to 1.20.1 a disc played its SoundEvent object by its location, registered or not (a mod may only construct it); 1.21.1's song names the
         // event by id or holds it inline, as an unregistered one has to be
-        ResourceLocation sound = registered != null ? registered : event.getLocation();
+        Identifier sound = registered != null ? registered : event.getLocation();
         int length = disc.getLengthInTicks();
         if (!disc.isLengthGiven()) {
             // 1.16 to 1.18 discs had no length: the jukebox played until the sound ended, so the song lasts as long as its sound file
@@ -82,14 +82,14 @@ public final class LegacyJukeboxSongs {
     }
 
     /** A sound event written inline ({@code SoundEvent.DIRECT_CODEC}): the event of that location with the default range. */
-    static JsonObject inlineSoundEvent(ResourceLocation location) {
+    static JsonObject inlineSoundEvent(Identifier location) {
         JsonObject inline = new JsonObject();
         inline.addProperty("sound_id", location.toString());
         return inline;
     }
 
     /** Ticks of the first sound file of a sound event (its {@code sounds.json} entry in a mod's assets, an Ogg Vorbis file), rounded up; 0 when unknown. */
-    static int soundLengthTicks(ResourceLocation event) {
+    static int soundLengthTicks(Identifier event) {
         try {
             java.nio.file.Path file = soundFile(event, 0);
             if (file == null) return 0;
@@ -101,7 +101,7 @@ public final class LegacyJukeboxSongs {
         }
     }
 
-    private static java.nio.file.Path soundFile(ResourceLocation event, int depth) throws java.io.IOException {
+    private static java.nio.file.Path soundFile(Identifier event, int depth) throws java.io.IOException {
         if (depth > 3) return null;
         java.nio.file.Path soundsJson = modAsset(event.getNamespace(), "sounds.json");
         if (soundsJson == null) return null;
@@ -117,7 +117,7 @@ public final class LegacyJukeboxSongs {
         } else {
             name = first.getAsString();
         }
-        ResourceLocation target = name.contains(":") ? ResourceLocation.parse(name) : ResourceLocation.fromNamespaceAndPath(event.getNamespace(), name);
+        Identifier target = name.contains(":") ? Identifier.parse(name) : Identifier.fromNamespaceAndPath(event.getNamespace(), name);
         if (isEvent) return soundFile(target, depth + 1);
         return modAsset(target.getNamespace(), "sounds/" + target.getPath() + ".ogg");
     }
@@ -161,8 +161,8 @@ public final class LegacyJukeboxSongs {
         return v;
     }
 
-    /** Pure form of {@link #song(ResourceLocation, LegacyRecordItem)} (unit tests). */
-    static JsonObject song(ResourceLocation sound, String descriptionKey, int lengthInTicks, int analogOutput) {
+    /** Pure form of {@link #song(Identifier, LegacyRecordItem)} (unit tests). */
+    static JsonObject song(Identifier sound, String descriptionKey, int lengthInTicks, int analogOutput) {
         JsonObject json = new JsonObject();
         json.addProperty("sound_event", sound.toString());
         JsonObject description = new JsonObject();

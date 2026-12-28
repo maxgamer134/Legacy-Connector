@@ -198,7 +198,7 @@ public abstract class EntityTameable extends EntityAnimal implements IEntityOwna
     @Override
     public void onDeath(legacyconnector.v1_12_2.net.minecraft.util.DamageSource cause) {
         if (mcc$hosted() && mcc$entity != null && !mcc$entity.level().isClientSide()
-                && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SHOWDEATHMESSAGES) && getOwner() instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP owner
+                && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_SHOWDEATHMESSAGES) && getOwner() instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP owner
                 && mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) {
             owner.mcc$serverPlayer().sendSystemMessage(l.getCombatTracker().getDeathMessage());
         }

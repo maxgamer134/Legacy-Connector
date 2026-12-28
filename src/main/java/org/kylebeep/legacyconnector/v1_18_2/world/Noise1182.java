@@ -5,7 +5,7 @@ import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.OverworldBiomeBuilder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -303,7 +303,7 @@ public final class Noise1182 {
 
     /** A vanilla density function by name, as a reference written by id when the settings become data. */
     private static DensityFunction function(String path) {
-        ResourceKey<DensityFunction> key = ResourceKey.create(Registries.DENSITY_FUNCTION, ResourceLocation.withDefaultNamespace(path));
+        ResourceKey<DensityFunction> key = ResourceKey.create(Registries.DENSITY_FUNCTION, Identifier.withDefaultNamespace(path));
         return new DensityFunctions.HolderHolder(BuiltinRegistries1192.reference(key));
     }
 

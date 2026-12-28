@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -86,8 +86,8 @@ class BeforeWorld1152Test {
     public static class Trigger115 {
         Object given;
 
-        public ResourceLocation getId() {
-            return ResourceLocation.parse("examplemod:thrown");
+        public Identifier getId() {
+            return Identifier.parse("examplemod:thrown");
         }
 
         public String createInstance(JsonObject json, JsonDeserializationContext context) {
@@ -116,7 +116,7 @@ class BeforeWorld1152Test {
     @Test
     void aBiomeRegisteredInCodeHasItsName() {
         net.minecraft.world.level.biome.Biome biome = biome();
-        ResourceLocation id = ResourceLocation.parse("examplemod:bog");
+        Identifier id = Identifier.parse("examplemod:bog");
         assertNull(RegistryNames1182.getRegistryName(biome));
         assertNull(BiomeNames1165.oldString1152(null), "a biome without a name has none, as null was on Forge");
         BuiltinRegistries1192.registerData(net.minecraft.core.registries.Registries.BIOME, id, biome);
@@ -128,7 +128,7 @@ class BeforeWorld1152Test {
     @Test
     void aBiomeRegisteredInCodeIsFoundByItsNumber() {
         net.minecraft.world.level.biome.Biome biome = biome();
-        ResourceLocation id = ResourceLocation.parse("examplemod:fen");
+        Identifier id = Identifier.parse("examplemod:fen");
         BuiltinRegistries1192.registerData(net.minecraft.core.registries.Registries.BIOME, id, biome);
         var biomes = (legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry<net.minecraft.world.level.biome.Biome>)
                 legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.BIOMES;

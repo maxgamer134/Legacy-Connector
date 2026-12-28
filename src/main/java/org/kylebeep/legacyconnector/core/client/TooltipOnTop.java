@@ -31,7 +31,7 @@ public final class TooltipOnTop {
     }
 
     /** What was drawn so far no longer covers what comes next. */
-    public static void begin(net.minecraft.client.gui.GuiGraphics graphics) {
+    public static void begin(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         graphics.flush();
         boolean writes = org.lwjgl.opengl.GL11.glGetBoolean(org.lwjgl.opengl.GL11.GL_DEPTH_WRITEMASK);
         RenderSystem.depthMask(true); // a cleared buffer needs it, and a legacy screen may have left it off
@@ -60,7 +60,7 @@ public final class TooltipOnTop {
         }
 
         /** The legacy screen is drawn: now the tooltips that waited. */
-        public void draw(net.minecraft.client.gui.GuiGraphics graphics) {
+        public void draw(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
             end();
             if (kept.isEmpty()) return;
             var tooltips = java.util.List.copyOf(kept);

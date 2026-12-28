@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.world;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegistryBuilder;
@@ -20,9 +20,9 @@ public final class Registries1165 {
     private Registries1165() {}
 
     public static final ResourceKey<Registry<Object>> WORLD_TYPE_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "world_type_1165"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacyconnector", "world_type_1165"));
     public static final ResourceKey<Registry<Object>> CONFIGURED_SURFACE_BUILDER_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "configured_surface_builder_1165"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacyconnector", "configured_surface_builder_1165"));
     private static final Registry<Object> WORLD_TYPES = new RegistryBuilder<>(WORLD_TYPE_KEY).sync(false).create();
     private static final MappedRegistry<Object> CONFIGURED_SURFACE_BUILDERS =
             new MappedRegistry<>(CONFIGURED_SURFACE_BUILDER_KEY, com.mojang.serialization.Lifecycle.stable());
@@ -41,12 +41,12 @@ public final class Registries1165 {
     }
 
     /** The world type a mod registered under {@code id}, or null. */
-    public static Object worldType(ResourceLocation id) {
+    public static Object worldType(Identifier id) {
         return id == null ? null : WORLD_TYPES.get(id);
     }
 
     /** The registry name of a world type, or null when it was never registered. */
-    public static ResourceLocation worldTypeId(Object type) {
+    public static Identifier worldTypeId(Object type) {
         return type == null ? null : WORLD_TYPES.getKey(type);
     }
 

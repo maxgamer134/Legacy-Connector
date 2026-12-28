@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +16,7 @@ class TextureLookup1165Test {
     @Test
     void anUnregisteredIdAnswersNullAndStaysUnregistered() throws Exception {
         TextureManager manager = new TextureManager(ResourceManager.Empty.INSTANCE);
-        ResourceLocation key = ResourceLocation.fromNamespaceAndPath("example", "example_textures_misc_black.png");
+        Identifier key = Identifier.fromNamespaceAndPath("example", "example_textures_misc_black.png");
         assertNull(ClientCalls1165.getTexture(manager, key));
         java.lang.reflect.Field byPath = TextureManager.class.getDeclaredField("byPath");
         byPath.setAccessible(true);

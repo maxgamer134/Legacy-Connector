@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 /**
@@ -16,11 +16,11 @@ public class VillageConfiguration1152 implements FeatureConfiguration {
             Codec.INT.fieldOf("size").orElse(6).forGetter(c -> c.size)
     ).apply(i, VillageConfiguration1152::new));
 
-    public final ResourceLocation startPool;
+    public final Identifier startPool;
     public final int size;
 
     public VillageConfiguration1152(String startPool, int size) {
-        this.startPool = ResourceLocation.parse(startPool);
+        this.startPool = Identifier.parse(startPool);
         this.size = size;
     }
 

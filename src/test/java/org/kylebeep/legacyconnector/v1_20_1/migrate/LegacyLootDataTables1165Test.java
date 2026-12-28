@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.junit.jupiter.api.BeforeAll;
@@ -27,7 +27,7 @@ class LegacyLootDataTables1165Test {
     @Test
     void tablesAddedThroughThe116MapAreRegistered() throws Exception {
         LegacyLootData data = new LegacyLootData();
-        ResourceLocation existing = ResourceLocation.fromNamespaceAndPath("minecraft", "chests/a");
+        Identifier existing = Identifier.fromNamespaceAndPath("minecraft", "chests/a");
         LootTable a = LootTable.lootTable().build();
         var apply = LegacyLootData.class.getDeclaredMethod("apply", Map.class);
         apply.setAccessible(true);
@@ -35,8 +35,8 @@ class LegacyLootDataTables1165Test {
         assertSame(a, data.tables.get(existing));
 
         // what the 1.16 library did: copy, add if absent, set back
-        Map<ResourceLocation, LootTable> copy = new HashMap<>(data.tables);
-        ResourceLocation added = ResourceLocation.fromNamespaceAndPath("lib", "extra");
+        Map<Identifier, LootTable> copy = new HashMap<>(data.tables);
+        Identifier added = Identifier.fromNamespaceAndPath("lib", "extra");
         LootTable b = LootTable.lootTable().build();
         copy.putIfAbsent(added, b);
         data.tables = copy;

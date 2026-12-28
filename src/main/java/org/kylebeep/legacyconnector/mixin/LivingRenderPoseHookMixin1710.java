@@ -33,7 +33,7 @@ public abstract class LivingRenderPoseHookMixin1710 {
             amount = CoremodSites.Client.limb(CoremodSites.Client.LIMB_AMOUNT_RENDER, living, amount);
         }
         original.call(model, entity, swing, amount, age, yaw, pitch);
-        if (entity instanceof Player player && model instanceof net.minecraft.client.model.PlayerModel<?> body) {
+        if (entity instanceof Player player && model instanceof net.minecraft.client.model.player.PlayerModel<?> body) {
             org.kylebeep.legacyconnector.v1_7_10.client.LegacyPlayerPose.apply(player, body, swing, amount, age, yaw, pitch);
         }
     }

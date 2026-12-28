@@ -181,9 +181,9 @@ public final class BackportSwitches {
     private static final Map<Integer, String> NUMBERS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The game's enchantment under the number a switched-off copy had, or null. */
-    public static net.minecraft.resources.ResourceLocation enchantment(int number) {
+    public static net.minecraft.resources.Identifier enchantment(int number) {
         String path = NUMBERS.isEmpty() || !any() ? null : NUMBERS.get(number);
-        return path == null ? null : net.minecraft.resources.ResourceLocation.withDefaultNamespace(path);
+        return path == null ? null : net.minecraft.resources.Identifier.withDefaultNamespace(path);
     }
 
     public static int answer(java.io.File file, String name, int value) {

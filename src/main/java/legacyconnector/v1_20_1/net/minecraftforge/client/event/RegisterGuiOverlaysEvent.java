@@ -4,7 +4,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.ForgeGui;
 import legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.LayeredDraw;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.event.IModBusEvent;
@@ -20,14 +20,14 @@ public class RegisterGuiOverlaysEvent extends Event implements IModBusEvent {
         this.namespace = namespace;
     }
 
-    private ResourceLocation id(String name) {
-        return ResourceLocation.fromNamespaceAndPath(namespace != null ? namespace : legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
+    private Identifier id(String name) {
+        return Identifier.fromNamespaceAndPath(namespace != null ? namespace : legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
     }
 
-    private static final java.util.Set<ResourceLocation> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<Identifier> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Forge 1.20.1's ForgeGui rendered each overlay in a try/catch ("Error rendering overlay"): one that throws loses that frame, the game goes on. */
-    static LayeredDraw.Layer layer(ResourceLocation id, IGuiOverlay overlay) {
+    static LayeredDraw.Layer layer(Identifier id, IGuiOverlay overlay) {
         return (graphics, delta) -> {
             if (!org.kylebeep.legacyconnector.core.client.HudShown.now()) return;
             Minecraft mc = Minecraft.getInstance();
@@ -43,35 +43,35 @@ public class RegisterGuiOverlaysEvent extends Event implements IModBusEvent {
     }
 
     /** The id of a new overlay, recorded for {@code GuiOverlayManager.findOverlay}. */
-    private ResourceLocation named(String name, IGuiOverlay overlay) {
-        ResourceLocation id = id(name);
+    private Identifier named(String name, IGuiOverlay overlay) {
+        Identifier id = id(name);
         legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.GuiOverlayManager.mcc$registered(id, overlay);
         return id;
     }
 
     /** The layer to order against: a vanilla overlay's id is Forge's, its layer has NeoForge's; every other id is a layer already. */
-    static ResourceLocation layerOf(ResourceLocation other) {
+    static Identifier layerOf(Identifier other) {
         var vanilla = legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.mcc$byId(other);
         return vanilla != null ? vanilla.mcc$layer() : other;
     }
 
     public void registerBelowAll(String name, IGuiOverlay overlay) {
-        ResourceLocation id = named(name, overlay);
+        Identifier id = named(name, overlay);
         delegate.registerBelowAll(id, layer(id, overlay));
     }
 
-    public void registerBelow(ResourceLocation other, String name, IGuiOverlay overlay) {
-        ResourceLocation id = named(name, overlay);
+    public void registerBelow(Identifier other, String name, IGuiOverlay overlay) {
+        Identifier id = named(name, overlay);
         delegate.registerBelow(layerOf(other), id, layer(id, overlay));
     }
 
-    public void registerAbove(ResourceLocation other, String name, IGuiOverlay overlay) {
-        ResourceLocation id = named(name, overlay);
+    public void registerAbove(Identifier other, String name, IGuiOverlay overlay) {
+        Identifier id = named(name, overlay);
         delegate.registerAbove(layerOf(other), id, layer(id, overlay));
     }
 
     public void registerAboveAll(String name, IGuiOverlay overlay) {
-        ResourceLocation id = named(name, overlay);
+        Identifier id = named(name, overlay);
         delegate.registerAboveAll(id, layer(id, overlay));
     }
 }

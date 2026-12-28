@@ -1,7 +1,7 @@
 package legacyconnector.v1_7_10.net.minecraft.client.gui;
 
 import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /**
@@ -28,7 +28,7 @@ public class GuiButtonMerchant extends GuiButton {
         if (gui == null) return;
         String arrow = "recipe_book/page_" + (mirrored ? "forward" : "backward") + (enabled && over ? "_highlighted" : "");
         if (!enabled) gui.setColor(0.35F, 0.35F, 0.35F, 1.0F);
-        gui.blitSprite(ResourceLocation.withDefaultNamespace(arrow), xPosition, yPosition + 1, 12, 17);
+        gui.blitSprite(Identifier.withDefaultNamespace(arrow), xPosition, yPosition + 1, 12, 17);
         if (!enabled) gui.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

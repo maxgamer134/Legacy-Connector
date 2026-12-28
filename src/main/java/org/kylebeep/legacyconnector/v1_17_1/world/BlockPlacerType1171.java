@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_17_1.world;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.16/1.17's {@code BlockPlacerType}: the codec of a kind of block placer ({@link BlockPlacer1171}); 1.18 dropped placers. Stand-in of forward stage
@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class BlockPlacerType1171<P extends BlockPlacer1171> {
     public static final ResourceKey<Registry<BlockPlacerType1171<?>>> KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "block_placer_type_1171"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacyconnector", "block_placer_type_1171"));
     static final Registry<BlockPlacerType1171<?>> REGISTRY = new net.neoforged.neoforge.registries.RegistryBuilder<>(KEY).sync(false).create();
 
     private final Codec<P> codec;
@@ -37,12 +37,12 @@ public class BlockPlacerType1171<P extends BlockPlacer1171> {
     }
 
     /** The registered name of {@code type}, or null. */
-    static ResourceLocation key(BlockPlacerType1171<?> type) {
+    static Identifier key(BlockPlacerType1171<?> type) {
         return type == null ? null : REGISTRY.getKey(type);
     }
 
     static BlockPlacerType1171<?> byName(String name) {
-        ResourceLocation id = ResourceLocation.tryParse(name);
+        Identifier id = Identifier.tryParse(name);
         return id == null ? null : REGISTRY.get(id);
     }
 }

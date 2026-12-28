@@ -10,7 +10,7 @@ import org.joml.Matrix4f;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
@@ -19,9 +19,9 @@ import org.kylebeep.legacyconnector.vb1_7_3.*;
 public final class AnimalRendererB173 extends EntityRenderer<LegacyB173Animal> {
     private static final java.util.Set<Class<?>> REPORTED=java.util.concurrent.ConcurrentHashMap.newKeySet();
     public AnimalRendererB173(EntityRendererProvider.Context context){super(context);}
-    @Override public ResourceLocation getTextureLocation(LegacyB173Animal entity){var info=RenderersB173.info(entity.legacy().getClass());return MobTexturesB173.resolve(info==null?null:info.mod(),entity.legacy().mcc$texture());}
+    @Override public Identifier getTextureLocation(LegacyB173Animal entity){var info=RenderersB173.info(entity.legacy().getClass());return MobTexturesB173.resolve(info==null?null:info.mod(),entity.legacy().mcc$texture());}
     /** Shared with headless actual-mod proofs; the sink receives the same transformed textured parts as the client. */
-    public static void draw(LegacyB173Animal entity,float partial,BiConsumer<ModelGeometryB173.Draw,ResourceLocation> sink){
+    public static void draw(LegacyB173Animal entity,float partial,BiConsumer<ModelGeometryB173.Draw,Identifier> sink){
         AnimalRenderingB173.draw(entity,partial,sink);
     }
     @Override public void render(LegacyB173Animal entity,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){

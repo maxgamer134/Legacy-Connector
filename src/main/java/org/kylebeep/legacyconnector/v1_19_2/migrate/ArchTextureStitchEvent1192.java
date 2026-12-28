@@ -4,7 +4,7 @@ import dev.architectury.event.Event;
 import dev.architectury.event.EventFactory;
 import java.util.function.Consumer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_18_2.client.Client1182;
 
 /**
@@ -24,7 +24,7 @@ public interface ArchTextureStitchEvent1192 {
 
     @FunctionalInterface
     interface Pre {
-        void stitch(TextureAtlas atlas, Consumer<ResourceLocation> spriteAdder);
+        void stitch(TextureAtlas atlas, Consumer<Identifier> spriteAdder);
     }
 
     @FunctionalInterface

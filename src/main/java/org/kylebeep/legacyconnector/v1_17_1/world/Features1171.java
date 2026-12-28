@@ -58,7 +58,7 @@ public final class Features1171 {
      * legacyconnector:decorator_1171}, not synced) holds them; they run where a configured feature uses them ({@link Placements1171.ModDecorator}).
      */
     public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<FeatureDecorator1171<?>>> DECORATOR_KEY =
-            net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "decorator_1171"));
+            net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "decorator_1171"));
     private static final net.minecraft.core.Registry<FeatureDecorator1171<?>> DECORATORS =
             new net.neoforged.neoforge.registries.RegistryBuilder<>(DECORATOR_KEY).sync(false).create();
 
@@ -84,7 +84,7 @@ public final class Features1171 {
     public static net.minecraft.world.level.biome.Biome theVoidBiome() {
         return new net.minecraft.world.level.biome.Biome.BiomeBuilder().hasPrecipitation(false).temperature(0.5F).downfall(0.5F)
                 .specialEffects(new net.minecraft.world.level.biome.BiomeSpecialEffects.Builder().waterColor(4159204).waterFogColor(329011).fogColor(12638463)
-                        .skyColor(8103167).ambientMoodSound(net.minecraft.world.level.biome.AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build())
+                        .skyColor(8103167).ambientMoodSound(net.minecraft.world.attribute.AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build())
                 .mobSpawnSettings(new net.minecraft.world.level.biome.MobSpawnSettings.Builder().build())
                 .generationSettings(net.minecraft.world.level.biome.BiomeGenerationSettings.EMPTY).build();
     }
@@ -251,12 +251,12 @@ public final class Features1171 {
     }
 
     /** A mod's decorator by its registered id (null when none). */
-    public static FeatureDecorator1171<?> decorator(net.minecraft.resources.ResourceLocation id) {
+    public static FeatureDecorator1171<?> decorator(net.minecraft.resources.Identifier id) {
         return id == null ? null : DECORATORS.get(id);
     }
 
     /** The registered id of a mod's decorator (null when it is not registered). */
-    public static net.minecraft.resources.ResourceLocation decoratorId(FeatureDecorator1171<?> decorator) {
+    public static net.minecraft.resources.Identifier decoratorId(FeatureDecorator1171<?> decorator) {
         return decorator == null ? null : DECORATORS.getKey(decorator);
     }
 

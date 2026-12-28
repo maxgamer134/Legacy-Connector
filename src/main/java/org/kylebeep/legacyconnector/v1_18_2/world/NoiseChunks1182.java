@@ -71,7 +71,7 @@ public final class NoiseChunks1182 {
 
     /** {@code surfaceSystem.getOrCreateRandomFactory(id)} (1.18.2): {@code RandomState.getOrCreateRandomFactory} since 1.19, made from the same random. */
     public static net.minecraft.world.level.levelgen.PositionalRandomFactory getOrCreateRandomFactory(SurfaceSystem system,
-            net.minecraft.resources.ResourceLocation id) {
+            net.minecraft.resources.Identifier id) {
         return (net.minecraft.world.level.levelgen.PositionalRandomFactory) surfaceCache(system).computeIfAbsent(id,
                 k -> system.noiseRandom.fromHashOf(id).forkPositional());
     }

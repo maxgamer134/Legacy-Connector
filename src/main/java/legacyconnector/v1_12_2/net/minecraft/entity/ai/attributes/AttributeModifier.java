@@ -61,7 +61,7 @@ public class AttributeModifier {
     public net.minecraft.world.entity.ai.attributes.AttributeModifier mcc$modern() {
         if (mcc$origin != null) return mcc$origin;
         var op = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.values()[operation];
-        return new net.minecraft.world.entity.ai.attributes.AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector",
+        return new net.minecraft.world.entity.ai.attributes.AttributeModifier(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector",
                 "modifier/" + id), amount, op);
     }
 

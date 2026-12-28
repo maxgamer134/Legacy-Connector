@@ -6,7 +6,7 @@ import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  */
 class ForgePlaceOrder1165Test {
     private static ResourceKey<? extends Registry<?>> layer(String path) {
-        return ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", path));
+        return ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacyconnector", path));
     }
 
     @Test

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLLoader;
@@ -27,15 +27,15 @@ class HolderCreateByRegistryName1201Test {
 
     @Test
     void forgeRegistryNamesAreNeoForgesWhereOneExists() throws Exception {
-        var m = legacyconnector.v1_20_1.ForgeApiTail1201.class.getDeclaredMethod("hostRegistryName", ResourceLocation.class);
+        var m = legacyconnector.v1_20_1.ForgeApiTail1201.class.getDeclaredMethod("hostRegistryName", Identifier.class);
         m.setAccessible(true);
-        assertEquals(ResourceLocation.parse("neoforge:fluid_type"), m.invoke(null, ResourceLocation.parse("forge:fluid_type")));
-        assertEquals(ResourceLocation.parse("forge:no_such_registry"), m.invoke(null, ResourceLocation.parse("forge:no_such_registry")));
-        assertEquals(ResourceLocation.parse("mymod:actions"), m.invoke(null, ResourceLocation.parse("mymod:actions")));
+        assertEquals(Identifier.parse("neoforge:fluid_type"), m.invoke(null, Identifier.parse("forge:fluid_type")));
+        assertEquals(Identifier.parse("forge:no_such_registry"), m.invoke(null, Identifier.parse("forge:no_such_registry")));
+        assertEquals(Identifier.parse("mymod:actions"), m.invoke(null, Identifier.parse("mymod:actions")));
         // ATM7 run 27: Registrate's enchantment holders (Create's capacity, potato recovery) read the registry the legacy enchantments live in
-        assertEquals(ResourceLocation.parse("legacyconnector:legacy_enchantment"), m.invoke(null, ResourceLocation.parse("minecraft:enchantment")));
-        var holder = legacyconnector.v1_20_1.ForgeApiTail1201.holderCreateWithRegistryName(ResourceLocation.parse("mymod:a"), ResourceLocation.parse("mymod:actions"), "mymod");
-        assertEquals(ResourceLocation.parse("mymod:actions"), holder.getKey().registry());
-        assertEquals(ResourceLocation.parse("mymod:a"), holder.getId());
+        assertEquals(Identifier.parse("legacyconnector:legacy_enchantment"), m.invoke(null, Identifier.parse("minecraft:enchantment")));
+        var holder = legacyconnector.v1_20_1.ForgeApiTail1201.holderCreateWithRegistryName(Identifier.parse("mymod:a"), Identifier.parse("mymod:actions"), "mymod");
+        assertEquals(Identifier.parse("mymod:actions"), holder.getKey().registry());
+        assertEquals(Identifier.parse("mymod:a"), holder.getId());
     }
 }

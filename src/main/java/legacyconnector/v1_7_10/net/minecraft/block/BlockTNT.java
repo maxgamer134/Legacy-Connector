@@ -109,7 +109,7 @@ public class BlockTNT extends Block {
     @Override
     public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
         if (world.isRemote || entity == null) return;
-        if (entity.mcc$entity instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow && arrow.isOnFire()) {
+        if (entity.mcc$entity instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow && arrow.isOnFire()) {
             EntityLivingBase shooter = arrow.getOwner() instanceof net.minecraft.world.entity.LivingEntity living
                     ? (EntityLivingBase) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(living) : null;
             func_150114_a(world, x, y, z, 1, shooter);

@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Rarity;
@@ -27,9 +27,9 @@ public class Fluid1143 {
 
     protected final String fluidName;
     protected String unlocalizedName;
-    protected final ResourceLocation still;
-    protected final ResourceLocation flowing;
-    protected final ResourceLocation overlay;
+    protected final Identifier still;
+    protected final Identifier flowing;
+    protected final Identifier overlay;
     protected int luminosity = 0;
     protected int density = 1000;
     protected int temperature = 300;
@@ -41,20 +41,20 @@ public class Fluid1143 {
     private SoundEvent fillSound = SoundEvents.BUCKET_FILL;
     private SoundEvent emptySound = SoundEvents.BUCKET_EMPTY;
 
-    public Fluid1143(String name, ResourceLocation still, ResourceLocation flowing) {
+    public Fluid1143(String name, Identifier still, Identifier flowing) {
         this(name, still, flowing, null);
     }
 
-    public Fluid1143(String name, ResourceLocation still, ResourceLocation flowing, int color) {
+    public Fluid1143(String name, Identifier still, Identifier flowing, int color) {
         this(name, still, flowing, null, color);
     }
 
-    public Fluid1143(String name, ResourceLocation still, ResourceLocation flowing, ResourceLocation overlay, int color) {
+    public Fluid1143(String name, Identifier still, Identifier flowing, Identifier overlay, int color) {
         this(name, still, flowing, overlay);
         this.color = color;
     }
 
-    public Fluid1143(String name, ResourceLocation still, ResourceLocation flowing, ResourceLocation overlay) {
+    public Fluid1143(String name, Identifier still, Identifier flowing, Identifier overlay) {
         fluidName = name.toLowerCase(java.util.Locale.ROOT);
         unlocalizedName = name;
         this.still = still;
@@ -184,15 +184,15 @@ public class Fluid1143 {
         return color;
     }
 
-    public ResourceLocation getStill() {
+    public Identifier getStill() {
         return still;
     }
 
-    public ResourceLocation getFlowing() {
+    public Identifier getFlowing() {
         return flowing;
     }
 
-    public ResourceLocation getOverlay() {
+    public Identifier getOverlay() {
         return overlay;
     }
 
@@ -232,11 +232,11 @@ public class Fluid1143 {
         return getColor();
     }
 
-    public ResourceLocation getStill(FluidStack stack) {
+    public Identifier getStill(FluidStack stack) {
         return getStill();
     }
 
-    public ResourceLocation getFlowing(FluidStack stack) {
+    public Identifier getFlowing(FluidStack stack) {
         return getFlowing();
     }
 
@@ -276,11 +276,11 @@ public class Fluid1143 {
         return getColor();
     }
 
-    public ResourceLocation getStill(Level level, BlockPos pos) {
+    public Identifier getStill(Level level, BlockPos pos) {
         return getStill();
     }
 
-    public ResourceLocation getFlowing(Level level, BlockPos pos) {
+    public Identifier getFlowing(Level level, BlockPos pos) {
         return getFlowing();
     }
 
@@ -313,7 +313,7 @@ public class Fluid1143 {
 
         /** Vanilla's by their plain names, as Forge called them; a mod's with its id. */
         private static String name(Fluid fluid) {
-            ResourceLocation id = BuiltInRegistries.FLUID.getKey(fluid);
+            Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
             return id.getNamespace().equals("minecraft") ? id.getPath() : id.toString();
         }
 
@@ -333,17 +333,17 @@ public class Fluid1143 {
         }
 
         @Override
-        public ResourceLocation getStill() {
+        public Identifier getStill() {
             return Fluids1182.attributes(fluid).getStillTexture();
         }
 
         @Override
-        public ResourceLocation getFlowing() {
+        public Identifier getFlowing() {
             return Fluids1182.attributes(fluid).getFlowingTexture();
         }
 
         @Override
-        public ResourceLocation getOverlay() {
+        public Identifier getOverlay() {
             return Fluids1182.attributes(fluid).getOverlayTexture();
         }
 

@@ -11,7 +11,7 @@ import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiChest;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiCrafting;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiFurnace;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
@@ -49,7 +49,7 @@ class GameWindows1710Test {
         }
 
         @Override
-        protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
         }
     }
 

@@ -9,7 +9,7 @@ import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.FeatureSorter;
@@ -63,7 +63,7 @@ class OwnLoadedFeatures1165Test {
         assertThrows(IllegalStateException.class, () -> FeatureSorter.buildFeaturesPerStep(both, OwnLoadedFeatures1165Test::steps, true),
                 "shared features in opposite orders are a cycle");
 
-        assertEquals(2, Biomes1182.ownLoadedFeatures1165(ResourceLocation.fromNamespaceAndPath("test", "mod"), mod));
+        assertEquals(2, Biomes1182.ownLoadedFeatures1165(Identifier.fromNamespaceAndPath("test", "mod"), mod));
         List<Holder<PlacedFeature>> list = mod.getFeatures(GenerationStep.Decoration.VEGETAL_DECORATION);
         assertEquals(3, list.size());
         assertSame(b.value().feature(), list.get(0).value().feature(), "the copy places the same configured feature");

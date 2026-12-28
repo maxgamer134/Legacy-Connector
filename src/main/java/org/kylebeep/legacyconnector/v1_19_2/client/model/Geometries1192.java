@@ -9,12 +9,12 @@ import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls;
@@ -31,12 +31,12 @@ public final class Geometries1192 {
     /** A mod's geometry with the Forge 43 {@code bake}. */
     public interface Bake {
         BakedModel bake(IGeometryBakingContext context, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state,
-                ItemOverrides overrides, ResourceLocation location);
+                ItemOverrides overrides, Identifier location);
     }
 
     /** A mod's geometry with the Forge 43 {@code getMaterials}, which also resolved the parent models. */
     public interface Materials {
-        Collection<Material> getMaterials(IGeometryBakingContext context, Function<ResourceLocation, UnbakedModel> modelGetter,
+        Collection<Material> getMaterials(IGeometryBakingContext context, Function<Identifier, UnbakedModel> modelGetter,
                 Set<Pair<String, String>> missingTextureErrors);
     }
 
@@ -51,14 +51,14 @@ public final class Geometries1192 {
     }
 
     /** The 1.21.1 {@code resolveParents} of a mod's geometry: its own {@code getMaterials}, which asked the getter for the parents (context as Object, see above). */
-    public static void resolveParents(Object self, Function<ResourceLocation, UnbakedModel> modelGetter, Object context) {
+    public static void resolveParents(Object self, Function<Identifier, UnbakedModel> modelGetter, Object context) {
         ((Materials) self).getMaterials((IGeometryBakingContext) context, modelGetter, new HashSet<>());
     }
 
     /** {@code geometry.bake(context, bakery, sprites, state, overrides, location)} on any geometry. */
     @SuppressWarnings("rawtypes")
     public static BakedModel callBake(IUnbakedGeometry geometry, IGeometryBakingContext context, ModelBakery bakery,
-            Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ItemOverrides overrides, ResourceLocation location) {
+            Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ItemOverrides overrides, Identifier location) {
         // a mod geometry's super.bake(...) of the Forge 43 shape, redirected here: the super class's method, never the mod's own again
         String caller = SuperCalls.consume(geometry, BAKE_KEY);
         if (caller != null) return superBake(geometry, caller, context, bakery, spriteGetter, state, overrides, location);
@@ -69,7 +69,7 @@ public final class Geometries1192 {
     /** {@code geometry.getMaterials(context, modelGetter, errors)} on any geometry: a 1.21.1 geometry resolves its parents and names no textures. */
     @SuppressWarnings("rawtypes")
     public static Collection<Material> callGetMaterials(IUnbakedGeometry geometry, IGeometryBakingContext context,
-            Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
+            Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
         // a mod geometry's super.getMaterials(...), redirected here: the super class's method, never the mod's own again (it would recurse)
         String caller = SuperCalls.consume(geometry, MATERIALS_KEY);
         if (caller != null) return superGetMaterials(geometry, caller, context, modelGetter, missingTextureErrors);
@@ -82,7 +82,7 @@ public final class Geometries1192 {
     /** A mod's {@code SimpleUnbakedGeometry} with the Forge 43 {@code addQuads} (a ModelBakery and the model location). */
     public interface AddQuads {
         void addQuads(IGeometryBakingContext context, net.neoforged.neoforge.client.model.IModelBuilder<?> builder, ModelBakery bakery,
-                Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ResourceLocation location);
+                Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, Identifier location);
     }
 
     /**
@@ -109,7 +109,7 @@ public final class Geometries1192 {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static Collection<Material> superGetMaterials(IUnbakedGeometry geometry, String caller, IGeometryBakingContext context,
-            Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
+            Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
         try {
             java.lang.invoke.MethodHandle h = SuperCalls.superMethod(geometry, caller, "getMaterials", java.lang.invoke.MethodType.methodType(Collection.class,
                     IGeometryBakingContext.class, Function.class, Set.class));
@@ -135,10 +135,10 @@ public final class Geometries1192 {
      */
     @SuppressWarnings("rawtypes")
     private static BakedModel superBake(IUnbakedGeometry geometry, String caller, IGeometryBakingContext context, ModelBakery bakery,
-            Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ItemOverrides overrides, ResourceLocation location) {
+            Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ItemOverrides overrides, Identifier location) {
         try {
             java.lang.invoke.MethodHandle h = SuperCalls.superMethod(geometry, caller, "bake", java.lang.invoke.MethodType.methodType(BakedModel.class,
-                    IGeometryBakingContext.class, ModelBakery.class, Function.class, ModelState.class, ItemOverrides.class, ResourceLocation.class));
+                    IGeometryBakingContext.class, ModelBakery.class, Function.class, ModelState.class, ItemOverrides.class, Identifier.class));
             if (h != null) return (BakedModel) h.invoke(context, bakery, spriteGetter, state, overrides, location);
             // a native super class: the 1.21.1 bake
             h = SuperCalls.superMethod(geometry, caller, "bake", java.lang.invoke.MethodType.methodType(BakedModel.class,
@@ -153,8 +153,8 @@ public final class Geometries1192 {
     }
     // --- END ATM8 client gaps
 
-    private static ResourceLocation location(IGeometryBakingContext context) {
-        ResourceLocation id = ResourceLocation.tryParse(context.getModelName());
-        return id != null ? id : ResourceLocation.fromNamespaceAndPath("legacyconnector", "unnamed_model");
+    private static Identifier location(IGeometryBakingContext context) {
+        Identifier id = Identifier.tryParse(context.getModelName());
+        return id != null ? id : Identifier.fromNamespaceAndPath("legacyconnector", "unnamed_model");
     }
 }

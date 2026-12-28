@@ -60,7 +60,7 @@ public final class GuiLists1165 {
     }
 
     /** Minecraft's rows of {@code list} (see {@link #renderList}). */
-    static void renderRows(AbstractSelectionList<?> list, net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    static void renderRows(AbstractSelectionList<?> list, net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         java.lang.invoke.MethodHandle rows = MINECRAFT_ROWS.get(list.getClass());
         if (rows == null) {
             ((org.kylebeep.legacyconnector.mixin.SelectionListRenderAccess) list).legacyconnector$renderListItems(graphics, mouseX, mouseY, partialTick);
@@ -85,10 +85,10 @@ public final class GuiLists1165 {
             try {
                 GuiLists1165.class.getModule().addReads(top.getModule());
                 java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.privateLookupIn(top, java.lang.invoke.MethodHandles.lookup());
-                java.lang.invoke.MethodType t = java.lang.invoke.MethodType.methodType(void.class, net.minecraft.client.gui.GuiGraphics.class, int.class, int.class,
+                java.lang.invoke.MethodType t = java.lang.invoke.MethodType.methodType(void.class, net.minecraft.client.gui.GuiGraphicsExtractor.class, int.class, int.class,
                         float.class);
                 return lookup.findSpecial(top.getSuperclass(), "renderListItems", t, top)
-                        .asType(java.lang.invoke.MethodType.methodType(void.class, Object.class, net.minecraft.client.gui.GuiGraphics.class, int.class, int.class,
+                        .asType(java.lang.invoke.MethodType.methodType(void.class, Object.class, net.minecraft.client.gui.GuiGraphicsExtractor.class, int.class, int.class,
                                 float.class));
             } catch (ReflectiveOperationException | RuntimeException e) {
                 return null;
@@ -169,7 +169,7 @@ public final class GuiLists1165 {
      * Where 1.16's widgets called {@code renderBg(pose, minecraft, mouseX, mouseY)} (after the background, before the label; the render mixins of
      * buttons, sliders and checkboxes): a legacy class's override of it. Its {@code PoseStack} is {@code graphics}'s, so the mod's drawing lands there.
      */
-    public static void widgetBackground(net.minecraft.client.gui.components.AbstractWidget widget, net.minecraft.client.gui.GuiGraphics graphics, int mouseX,
+    public static void widgetBackground(net.minecraft.client.gui.components.AbstractWidget widget, net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX,
             int mouseY) {
         if (RENDER_BG.get(widget.getClass()) == null) return;
         callRenderBg(widget, org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose(graphics), Minecraft.getInstance(), mouseX, mouseY);

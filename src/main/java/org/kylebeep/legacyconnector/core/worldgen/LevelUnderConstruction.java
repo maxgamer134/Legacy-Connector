@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.core.worldgen;
 
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 
 /**
@@ -24,7 +24,7 @@ public final class LevelUnderConstruction {
     }
 
     /** The level {@code id}: the one being made on this thread, else the running server's, else null. */
-    static ServerLevel find(ResourceLocation id) {
+    static ServerLevel find(Identifier id) {
         ServerLevel level = LEVEL.get();
         if (level != null && level.dimension().location().equals(id)) return level;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();

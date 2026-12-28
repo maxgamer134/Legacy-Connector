@@ -195,8 +195,8 @@ public final class EntityViewsB173 {
         }
         if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.mob.CreeperEntity creeper&&modern instanceof net.minecraft.world.entity.monster.Creeper nativeCreeper)creeper.fuseTime=EntityFieldsB173.creeperFuse(nativeCreeper);
         if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.TntEntity tnt&&modern instanceof net.minecraft.world.entity.item.PrimedTnt nativeTnt)tnt.fuse=nativeTnt.getFuse();
-        if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.PigEntity pig&&modern instanceof net.minecraft.world.entity.animal.Pig nativePig)pig.saddled=nativePig.isSaddled();
-        if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.ChickenEntity chicken&&modern instanceof net.minecraft.world.entity.animal.Chicken nativeChicken){
+        if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.PigEntity pig&&modern instanceof net.minecraft.world.entity.animal.pig.Pig nativePig)pig.saddled=nativePig.isSaddled();
+        if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.ChickenEntity chicken&&modern instanceof net.minecraft.world.entity.animal.chicken.Chicken nativeChicken){
             chicken.eggLayTime=nativeChicken.eggTime;
             chicken.flapProgress=nativeChicken.flap;chicken.prevFlapProgress=nativeChicken.oFlap;
             chicken.maxWingDeviation=nativeChicken.flapSpeed;chicken.prevMaxWingDeviation=nativeChicken.oFlapSpeed;
@@ -204,7 +204,7 @@ public final class EntityViewsB173 {
         if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.FallingBlockEntity falling&&modern instanceof net.minecraft.world.entity.item.FallingBlockEntity nativeFalling){
             falling.blockId=BlocksB173.legacyId(nativeFalling.getBlockState());falling.timeFalling=EntityFieldsB173.fallingTime(nativeFalling);
         }
-        if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.SquidEntity squid&&modern instanceof net.minecraft.world.entity.animal.Squid nativeSquid){
+        if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.SquidEntity squid&&modern instanceof net.minecraft.world.entity.animal.squid.Squid nativeSquid){
             // Read snapshots only: native animation and swimming remain authoritative on ordinary native entities.
             squid.tiltAngle=nativeSquid.xBodyRot;squid.lastTiltAngle=nativeSquid.xBodyRotO;
             squid.rollAngle=nativeSquid.zBodyRot;squid.lastRollAngle=nativeSquid.zBodyRotO;
@@ -214,7 +214,7 @@ public final class EntityViewsB173 {
         // Register before resolving relations/targets/owners, which may point back to this entity.
         touch(modern,view);
         view.vehicle=wrap(modern.getVehicle());view.passenger=wrap(modern.getFirstPassenger());
-        if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity arrow&&modern instanceof net.minecraft.world.entity.projectile.AbstractArrow nativeArrow){
+        if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity arrow&&modern instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow nativeArrow){
             Entity owner=wrap(nativeArrow.getOwner());arrow.owner=owner instanceof legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity living?living:null;
             TOUCHED.get().put(modern,new Touched(view,view.velocityX,view.velocityY,view.velocityZ,view.onGround,null,null,null,extra(view),Placement.of(view),movementSpeed(view)));
         }
@@ -233,31 +233,31 @@ public final class EntityViewsB173 {
         }
         if(modern instanceof net.minecraft.world.entity.item.ItemEntity item)
             return new legacyconnector.vb1_7_3.net.minecraft.entity.ItemEntity(world,modern.getX(),modern.getY(),modern.getZ(),StacksB173.toLegacy(item.getItem()));
-        if(modern instanceof net.minecraft.world.entity.vehicle.AbstractMinecart cart)return VehiclesB173.view(world,cart);
-        if(modern instanceof net.minecraft.world.entity.vehicle.Boat boat)return VehiclesB173.view(world,boat);
-        if(modern instanceof net.minecraft.world.entity.projectile.AbstractArrow)return new legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity(world);
+        if(modern instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart cart)return VehiclesB173.view(world,cart);
+        if(modern instanceof net.minecraft.world.entity.vehicle.boat.Boat boat)return VehiclesB173.view(world,boat);
+        if(modern instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow)return new legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity(world);
         if(modern instanceof net.minecraft.world.entity.item.PrimedTnt)return new legacyconnector.vb1_7_3.net.minecraft.entity.TntEntity(world);
         if(modern instanceof net.minecraft.world.entity.item.FallingBlockEntity)return new legacyconnector.vb1_7_3.net.minecraft.entity.FallingBlockEntity(world);
         if(modern instanceof net.minecraft.world.entity.monster.Creeper)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.CreeperEntity(world);
         if(modern instanceof net.minecraft.world.entity.monster.Ghast)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.GhastEntity(world);
         // a magma cube extends the slime but is no Beta mob
         if(modern instanceof net.minecraft.world.entity.monster.Slime&&!(modern instanceof net.minecraft.world.entity.monster.MagmaCube))return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.SlimeEntity(world);
-        if(modern instanceof net.minecraft.world.entity.monster.ZombifiedPiglin)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.PigZombieEntity(world);
-        if(modern instanceof net.minecraft.world.entity.monster.Zombie)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.ZombieEntity(world);
-        if(modern instanceof net.minecraft.world.entity.monster.AbstractSkeleton)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.SkeletonEntity(world);
-        if(modern instanceof net.minecraft.world.entity.monster.Spider)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.SpiderEntity(world);
+        if(modern instanceof net.minecraft.world.entity.monster.zombie.ZombifiedPiglin)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.PigZombieEntity(world);
+        if(modern instanceof net.minecraft.world.entity.monster.zombie.Zombie)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.ZombieEntity(world);
+        if(modern instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.SkeletonEntity(world);
+        if(modern instanceof net.minecraft.world.entity.monster.spider.Spider)return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.SpiderEntity(world);
         // every enemy of the game is a Monster for the mod, whatever it extends (a phantom flies, a hoglin is an animal, a magma cube a slime)
         boolean enemy=modern instanceof net.minecraft.world.entity.monster.Enemy;
         if(modern instanceof net.minecraft.world.entity.monster.Monster||enemy&&modern instanceof net.minecraft.world.entity.PathfinderMob&&!(modern instanceof net.minecraft.world.entity.animal.Animal))
             return new legacyconnector.vb1_7_3.net.minecraft.entity.mob.MonsterEntity(world) {};
-        if(modern instanceof net.minecraft.world.entity.animal.Squid)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.SquidEntity(world);
-        if(modern instanceof net.minecraft.world.entity.animal.Sheep)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.SheepEntity(world);
-        if(modern instanceof net.minecraft.world.entity.animal.Cow)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.CowEntity(world);
-        if(modern instanceof net.minecraft.world.entity.animal.Wolf)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.WolfEntity(world);
-        if(modern instanceof net.minecraft.world.entity.animal.Pig)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.PigEntity(world);
-        if(modern instanceof net.minecraft.world.entity.animal.Chicken)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.ChickenEntity(world);
+        if(modern instanceof net.minecraft.world.entity.animal.squid.Squid)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.SquidEntity(world);
+        if(modern instanceof net.minecraft.world.entity.animal.sheep.Sheep)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.SheepEntity(world);
+        if(modern instanceof net.minecraft.world.entity.animal.cow.Cow)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.CowEntity(world);
+        if(modern instanceof net.minecraft.world.entity.animal.wolf.Wolf)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.WolfEntity(world);
+        if(modern instanceof net.minecraft.world.entity.animal.pig.Pig)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.PigEntity(world);
+        if(modern instanceof net.minecraft.world.entity.animal.chicken.Chicken)return new legacyconnector.vb1_7_3.net.minecraft.entity.passive.ChickenEntity(world);
         if(modern instanceof net.minecraft.world.entity.animal.Animal)return enemy?new HostileAnimal(world):new legacyconnector.vb1_7_3.net.minecraft.entity.passive.AnimalEntity(world) {};
-        if(modern instanceof net.minecraft.world.entity.animal.WaterAnimal)return new legacyconnector.vb1_7_3.net.minecraft.entity.WaterCreatureEntity(world) {};
+        if(modern instanceof net.minecraft.world.entity.animal.fish.WaterAnimal)return new legacyconnector.vb1_7_3.net.minecraft.entity.WaterCreatureEntity(world) {};
         if(modern instanceof net.minecraft.world.entity.PathfinderMob)return new PathAwareEntity(world) {};
         if(modern instanceof net.minecraft.world.entity.FlyingMob)return enemy?new HostileFlying(world):new legacyconnector.vb1_7_3.net.minecraft.entity.FlyingEntity(world) {};
         if(modern instanceof net.minecraft.world.entity.LivingEntity)return enemy?new HostileLiving(world):new legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity(world) {};
@@ -358,11 +358,11 @@ public final class EntityViewsB173 {
                         if(!net.minecraft.world.item.ItemStack.matches(before.stack,wanted)){if(wanted.isEmpty()){nativeItem.discard();continue;}nativeItem.setItem(wanted);}
                     }
                     if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.mob.CreeperEntity creeper&&modern instanceof net.minecraft.world.entity.monster.Creeper nativeCreeper&&creeper.fuseTime!=before.fuse)EntityFieldsB173.creeperFuse(nativeCreeper,creeper.fuseTime);
-                    if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.PigEntity pig&&modern instanceof net.minecraft.world.entity.animal.Pig nativePig&&(pig.saddled?1:0)!=before.fuse){
+                    if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.PigEntity pig&&modern instanceof net.minecraft.world.entity.animal.pig.Pig nativePig&&(pig.saddled?1:0)!=before.fuse){
                         var tag=new net.minecraft.nbt.CompoundTag();nativePig.addAdditionalSaveData(tag);tag.putBoolean("Saddle",pig.saddled);nativePig.readAdditionalSaveData(tag);
                     }
-                    if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.ChickenEntity chicken&&modern instanceof net.minecraft.world.entity.animal.Chicken nativeChicken&&chicken.eggLayTime!=before.fuse)nativeChicken.eggTime=chicken.eggLayTime;
-                    if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity arrow&&modern instanceof net.minecraft.world.entity.projectile.AbstractArrow nativeArrow&&arrow.owner!=before.owner)nativeArrow.setOwner(arrow.owner==null?null:arrow.owner.mcc$modern);
+                    if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.ChickenEntity chicken&&modern instanceof net.minecraft.world.entity.animal.chicken.Chicken nativeChicken&&chicken.eggLayTime!=before.fuse)nativeChicken.eggTime=chicken.eggLayTime;
+                    if(view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity arrow&&modern instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow nativeArrow&&arrow.owner!=before.owner)nativeArrow.setOwner(arrow.owner==null?null:arrow.owner.mcc$modern);
                 }
                 if(teleported&&modern instanceof net.minecraft.server.level.ServerPlayer server&&PlayerMotionB173.send(server,7,view.velocityX,view.velocityY,view.velocityZ)){
                     // original code moved the player (a portal it fell into): the position packet stopped its client, which takes the speed the

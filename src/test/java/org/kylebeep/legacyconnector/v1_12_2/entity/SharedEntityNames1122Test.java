@@ -98,7 +98,7 @@ class SharedEntityNames1122Test {
     /** While another entity has a name, the 1.12.2 one gets a second one; a world saved then finds it when it has the first. */
     @Test
     void theSecondNameOfAnEntityFindsIt() {
-        var second = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sharednames1122", "meteor_" + Integer.toHexString(Meteor.class.getName().hashCode()));
+        var second = net.minecraft.resources.Identifier.fromNamespaceAndPath("sharednames1122", "meteor_" + Integer.toHexString(Meteor.class.getName().hashCode()));
         org.junit.jupiter.api.Assertions.assertSame(meteor, BuiltInRegistries.ENTITY_TYPE.get(second));
         org.junit.jupiter.api.Assertions.assertFalse(BuiltInRegistries.ENTITY_TYPE.containsKey(second), "no entity of its own");
     }

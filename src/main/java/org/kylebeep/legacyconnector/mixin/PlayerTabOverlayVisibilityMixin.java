@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import org.kylebeep.legacyconnector.core.TabListVisibility;
 import org.spongepowered.asm.mixin.Mixin;

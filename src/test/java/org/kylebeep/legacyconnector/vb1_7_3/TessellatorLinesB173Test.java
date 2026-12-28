@@ -12,9 +12,9 @@ class TessellatorLinesB173Test {
     private record Segment(RendererContextB173.Vertex a,RendererContextB173.Vertex b,Matrix4f transform,RendererContextB173.Style style){}
     private static List<Segment> capture(int mode){
         var lines=new ArrayList<Segment>();
-        try(var scope=RendererContextB173.open(path->net.minecraft.resources.ResourceLocation.withDefaultNamespace("missingno"),(draw,texture)->fail("lines must not become model quads"),new RendererContextB173.Extras(){
+        try(var scope=RendererContextB173.open(path->net.minecraft.resources.Identifier.withDefaultNamespace("missingno"),(draw,texture)->fail("lines must not become model quads"),new RendererContextB173.Extras(){
             @Override public void line(RendererContextB173.Vertex a,RendererContextB173.Vertex b,Matrix4f transform,RendererContextB173.Style style){lines.add(new Segment(a,b,transform,style));}
-            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,net.minecraft.resources.ResourceLocation texture,RendererContextB173.Style style){fail("line primitive must not use placeholder quads");}
+            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,net.minecraft.resources.Identifier texture,RendererContextB173.Style style){fail("line primitive must not use placeholder quads");}
         })){
             RendererContextB173.translate(10,20,30);RendererContextB173.enable(3553,false);RendererContextB173.enable(2896,false);
             var t=Tessellator.INSTANCE;t.start(mode);t.setOffset(2,3,4);

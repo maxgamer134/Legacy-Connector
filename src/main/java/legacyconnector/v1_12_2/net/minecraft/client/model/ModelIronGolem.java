@@ -67,7 +67,7 @@ public class ModelIronGolem extends ModelBase {
 
     @Override
     public void setLivingAnimations(EntityLivingBase entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTickTime) {
-        var golem = entitylivingbaseIn != null && entitylivingbaseIn.mcc$entity instanceof net.minecraft.world.entity.animal.IronGolem g ? g : null;
+        var golem = entitylivingbaseIn != null && entitylivingbaseIn.mcc$entity instanceof net.minecraft.world.entity.animal.golem.IronGolem g ? g : null;
         int attack = golem == null ? 0 : golem.getAttackAnimationTick();
         if (attack > 0) {
             ironGolemRightArm.rotateAngleX = -2.0F + 1.5F * triangleWave((float) attack - partialTickTime, 10.0F);

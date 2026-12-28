@@ -11,15 +11,15 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** A legacy mod's Gson reads game objects its 1.20.1 build wrote under SRG field names. */
 class LegacyGson1201Test {
     /** A config POJO as a mod writes it with its own Gson. */
     static final class Shader {
-        ResourceLocation texShaderLocation;
-        ResourceLocation other;
+        Identifier texShaderLocation;
+        Identifier other;
     }
 
     @Test
@@ -27,15 +27,15 @@ class LegacyGson1201Test {
         Gson gson = LegacyGson.create(new GsonBuilder().setPrettyPrinting());
         Shader s = gson.fromJson("{\"texShaderLocation\": {\"f_135804_\": \"darkmode\", \"f_135805_\": \"dark_position_tex\"},"
                 + " \"other\": \"mod:name\"}", Shader.class);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("darkmode", "dark_position_tex"), s.texShaderLocation);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("mod", "name"), s.other, "the string form is read too");
+        assertEquals(Identifier.fromNamespaceAndPath("darkmode", "dark_position_tex"), s.texShaderLocation);
+        assertEquals(Identifier.fromNamespaceAndPath("mod", "name"), s.other, "the string form is read too");
     }
 
     @Test
     void theMojangNamedFormStillRoundTrips() {
         Gson gson = LegacyGson.newGson();
         Shader s = new Shader();
-        s.texShaderLocation = ResourceLocation.fromNamespaceAndPath("a", "b");
+        s.texShaderLocation = Identifier.fromNamespaceAndPath("a", "b");
         Shader back = gson.fromJson(gson.toJson(s), Shader.class);
         assertEquals(s.texShaderLocation, back.texShaderLocation);
         assertNull(back.other);
@@ -43,10 +43,10 @@ class LegacyGson1201Test {
 
     @Test
     void theModsOwnAdapterForAGameTypeStaysInCharge() {
-        Gson gson = LegacyGson.create(new GsonBuilder().registerTypeAdapter(ResourceLocation.class,
-                (JsonSerializer<ResourceLocation>) (value, type, ctx) -> new JsonPrimitive("custom")));
+        Gson gson = LegacyGson.create(new GsonBuilder().registerTypeAdapter(Identifier.class,
+                (JsonSerializer<Identifier>) (value, type, ctx) -> new JsonPrimitive("custom")));
         Shader s = new Shader();
-        s.texShaderLocation = ResourceLocation.fromNamespaceAndPath("a", "b");
+        s.texShaderLocation = Identifier.fromNamespaceAndPath("a", "b");
         assertTrue(gson.toJson(s).contains("\"custom\""));
     }
 

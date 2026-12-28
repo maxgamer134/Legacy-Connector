@@ -3,10 +3,10 @@ package org.kylebeep.legacyconnector.vb1_7_3.client;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.concurrent.atomic.AtomicBoolean;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
 import net.minecraft.nbt.*;
 
@@ -14,9 +14,9 @@ import net.minecraft.nbt.*;
 final class ModTicksClientB173 {
     private static final AtomicBoolean PENDING=new AtomicBoolean();
     /** The drawing of one turn of the hooks: {@code game} under an open window, {@code gui} (OnTickInGUI) over {@code shown}, the window it was made for. */
-    private record Drawing(List<Consumer<GuiGraphics>> game,List<Consumer<GuiGraphics>> gui,Object shown){static final Drawing NONE=new Drawing(List.of(),List.of(),null);}
+    private record Drawing(List<Consumer<GuiGraphicsExtractor>> game,List<Consumer<GuiGraphicsExtractor>> gui,Object shown){static final Drawing NONE=new Drawing(List.of(),List.of(),null);}
     /** The game hooks' part of the last turn; {@link #over} holds the rest. */
-    private static volatile List<Consumer<GuiGraphics>> display=List.of();
+    private static volatile List<Consumer<GuiGraphicsExtractor>> display=List.of();
     private static volatile Drawing over=Drawing.NONE;
     private static void show(Drawing drawing){display=drawing.game();over=drawing;}
     /** Mouse and key events since the last turn of the hooks, and whether that turn polled for them ({@link HookInputB173}). */
@@ -115,7 +115,7 @@ final class ModTicksClientB173 {
         if(remoteReady)GameHookNetworkB173.sendContext(GameHookNetworkB173.ACTIVE,remoteSession,context);
         else if(helloTicks++%20==0)GameHookNetworkB173.sendContext(GameHookNetworkB173.HELLO,remoteSession,context);
     }
-    private static void frame(GuiGraphics graphics){
+    private static void frame(GuiGraphicsExtractor graphics){
         if(!ContentB173.hasClientHooks()){show(Drawing.NONE);return;}
         var mc=Minecraft.getInstance();if(mc.level==null||mc.player==null){show(Drawing.NONE);return;}
         // Original code sizes its own overlays from the Minecraft singleton (new ScreenScaler(mc.options, mc.displayWidth, mc.displayHeight)):
@@ -143,12 +143,12 @@ final class ModTicksClientB173 {
         try{graphics.flush();ClientGuiB173.begin(graphics);replayRemote(graphics);}
         finally{try{ClientGuiB173.end();graphics.flush();}finally{before.restore();}}
     }
-    private static void replay(GuiGraphics graphics,List<Consumer<GuiGraphics>> commands){
+    private static void replay(GuiGraphicsExtractor graphics,List<Consumer<GuiGraphicsExtractor>> commands){
         var before=HudState.capture();
         try{graphics.flush();ClientGuiB173.begin(graphics);for(var command:commands)command.accept(graphics);}
         finally{try{ClientGuiB173.end();graphics.flush();}finally{before.restore();}}
     }
-    private static void replayRemote(GuiGraphics graphics){
+    private static void replayRemote(GuiGraphicsExtractor graphics){
         var frame=remoteFrame;if(frame==null||!GameHookCanvasB173.balanced(frame))return;var mc=Minecraft.getInstance();
         var scale=GameHookCanvasB173.scale(frame.getInt("width"),frame.getInt("height"),mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight());
         var commands=frame.getList("commands",Tag.TAG_COMPOUND);
@@ -160,7 +160,7 @@ final class ModTicksClientB173 {
                 var points=command.getList("vertices",Tag.TAG_COMPOUND);if(points.size()!=4)continue;
                 var vertices=new ArrayList<RendererContextB173.Vertex>();for(Tag point:points){var p=(CompoundTag)point;vertices.add(new RendererContextB173.Vertex(p.getDouble("x"),p.getDouble("y"),p.getDouble("z"),p.getDouble("u"),p.getDouble("v"),p.getInt("color"),0,1,0));}
                 var state=command.getCompound("style");var style=new RendererContextB173.Style(true,false,state.getBoolean("depthTest"),state.getBoolean("depthWrite"),state.getBoolean("blend"),state.getInt("src"),state.getInt("dst"),state.getInt("depthFunc"),GameHookHudB173.matrix(state,"textureMatrix"));
-                var texture=net.minecraft.resources.ResourceLocation.tryParse(command.getString("texture"));if(texture!=null)drawQuad(graphics,vertices,GameHookHudB173.matrix(command,"matrix"),texture,command.getInt("color"),style,1,1);
+                var texture=net.minecraft.resources.Identifier.tryParse(command.getString("texture"));if(texture!=null)drawQuad(graphics,vertices,GameHookHudB173.matrix(command,"matrix"),texture,command.getInt("color"),style,1,1);
             }
             case "blit"->{if(v.length==6)GuiDrawB173.blit(v[0],v[1],v[2],v[3],v[4],v[5]);}
             case "fill"->{if(v.length==5)GuiDrawB173.fill(v[0],v[1],v[2],v[3],v[4]);}
@@ -175,7 +175,7 @@ final class ModTicksClientB173 {
         }finally{while(depth>0){graphics.pose().popPose();depth--;}graphics.pose().popPose();}
     }
     private static Drawing capture(net.minecraft.world.entity.player.Player nativePlayer,Options options){
-        var game=new ArrayList<Consumer<GuiGraphics>>();var gui=new ArrayList<Consumer<GuiGraphics>>();var original=new TickMinecraft();
+        var game=new ArrayList<Consumer<GuiGraphicsExtractor>>();var gui=new ArrayList<Consumer<GuiGraphicsExtractor>>();var original=new TickMinecraft();
         legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$set$world(original,legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$wrap(nativePlayer.level()));
         original.displayWidth=options.width;original.displayHeight=options.height;original.paused=options.paused;
         original.options.hideHud=options.hide;original.options.thirdPerson=options.thirdPerson;original.options.guiScale=options.scale;
@@ -192,7 +192,7 @@ final class ModTicksClientB173 {
                         var renderer=RendererContextB173.open(path->MobTexturesB173.resolve(null,path.replace("%blur%","").replace("%clamp%","")),(draw,texture)->{},
                                 new RendererContextB173.Extras(){
                                     @Override public void quad(List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f matrix,
-                                            net.minecraft.resources.ResourceLocation texture,RendererContextB173.Style style){
+                                            net.minecraft.resources.Identifier texture,RendererContextB173.Style style){
                                         var copy=List.copyOf(vertices);var transform=new org.joml.Matrix4f(matrix);int color=RendererContextB173.argb();
                                         sink.add(g->drawQuad(g,copy,transform,texture,color,style,(float)options.guiWidth/scaler.getScaledWidth(),(float)options.guiHeight/scaler.getScaledHeight()));
                                     }
@@ -235,8 +235,8 @@ final class ModTicksClientB173 {
             }
         }
     }
-    private static void drawQuad(GuiGraphics graphics,List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f matrix,
-            net.minecraft.resources.ResourceLocation texture,int color,RendererContextB173.Style style,float sx,float sy){
+    private static void drawQuad(GuiGraphicsExtractor graphics,List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f matrix,
+            net.minecraft.resources.Identifier texture,int color,RendererContextB173.Style style,float sx,float sy){
         if(!RawTexturesClientB173.prepare(texture))return;
         double minX=Double.POSITIVE_INFINITY,minY=minX,maxX=Double.NEGATIVE_INFINITY,maxY=maxX,minU=1,minV=1,maxU=0,maxV=0;
         for(var vertex:vertices){var p=matrix.transformPosition(new org.joml.Vector3f((float)vertex.x(),(float)vertex.y(),(float)vertex.z()));
@@ -268,22 +268,22 @@ final class ModTicksClientB173 {
         }
     }
     private static final class GuiCapture implements GuiDrawB173.Sink {
-        private List<Consumer<GuiGraphics>> commands;private boolean over,depth=true;final int[] metrics;final Map<Integer,String> paths=new HashMap<>();
+        private List<Consumer<GuiGraphicsExtractor>> commands;private boolean over,depth=true;final int[] metrics;final Map<Integer,String> paths=new HashMap<>();
         /** From here on the drawing goes over the open window: there the depth test decides what covers the items (a tooltip is drawn with it off). */
-        void over(List<Consumer<GuiGraphics>> commands){this.commands=commands;over=true;}
-        void add(Consumer<GuiGraphics> command){
+        void over(List<Consumer<GuiGraphicsExtractor>> commands){this.commands=commands;over=true;}
+        void add(Consumer<GuiGraphicsExtractor> command){
             if(!RendererContextB173.active()){commands.add(command);return;}
             boolean now=RendererContextB173.style().depthTest();
             if(over&&now!=depth){depth=now;commands.add(g->GuiDrawB173.depthTest(now));}
             commands.add(command);
         }
         /** Drawing in the hook's own transform, which its GL calls keep in the renderer context. */
-        private void placed(Consumer<GuiGraphics> command){
+        private void placed(Consumer<GuiGraphicsExtractor> command){
             var matrix=RendererContextB173.active()?RendererContextB173.matrix():null;
             if(matrix==null||matrix.equals(new org.joml.Matrix4f())){add(command);return;}
             add(g->{g.pose().pushPose();try{g.pose().mulPose(matrix);command.accept(g);}finally{g.pose().popPose();}});
         }
-        GuiCapture(List<Consumer<GuiGraphics>> commands,int[] metrics){this.commands=commands;this.metrics=metrics;}
+        GuiCapture(List<Consumer<GuiGraphicsExtractor>> commands,int[] metrics){this.commands=commands;this.metrics=metrics;}
         public void blit(int x,int y,int u,int v,int width,int height){
             if(!RendererContextB173.active()){add(g->GuiDrawB173.blit(x,y,u,v,width,height));return;}
             RendererContextB173.quad(GameHookHudB173.rectangle(x,y,u,v,width,height)); // the texture bound there

@@ -3,14 +3,14 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Client-side signature changes of Minecraft 1.20.1 to 1.21.1 (see {@code mc-calls.tsv}, {@code mc-fields.tsv}): the player skin record, nine-slice blits that
@@ -23,11 +23,11 @@ public final class MiddleClientCompat {
      * Forge's {@code ModelDataManager.getAt(ChunkPos)} returned one map per chunk; NeoForge keys its cache by section, so the chunk's sections
      * are collected (Paojiao134, paojiao-connector).
      */
-    public static java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.client.model.data.ModelData> getChunkModelData(
-            net.neoforged.neoforge.client.model.data.ModelDataManager manager, net.minecraft.world.level.ChunkPos chunk) {
+    public static java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.model.data.ModelData> getChunkModelData(
+            net.neoforged.neoforge.model.data.ModelDataManager manager, net.minecraft.world.level.ChunkPos chunk) {
         net.minecraft.world.level.Level level = ((org.kylebeep.legacyconnector.mixin.ModelDataManagerAccess) manager).legacyconnector$level();
         if (!level.isClientSide()) throw new IllegalArgumentException("Cannot request model data for server level");
-        java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.client.model.data.ModelData> data = null;
+        java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.model.data.ModelData> data = null;
         for (int y = level.getMinSection(), max = level.getMaxSection(); y < max; y++) {
             var section = manager.getAt(net.minecraft.core.SectionPos.of(chunk.x, y, chunk.z));
             if (section.isEmpty()) continue;
@@ -40,7 +40,7 @@ public final class MiddleClientCompat {
 
     // ------------------------------------------------------------------ player skins (PlayerSkin record)
 
-    public static ResourceLocation getSkinLocation(PlayerInfo info) {
+    public static Identifier getSkinLocation(PlayerInfo info) {
         return info.getSkin().texture();
     }
 
@@ -48,11 +48,11 @@ public final class MiddleClientCompat {
         return info.getSkin().model().id();
     }
 
-    public static ResourceLocation getCapeLocation(PlayerInfo info) {
+    public static Identifier getCapeLocation(PlayerInfo info) {
         return info.getSkin().capeTexture();
     }
 
-    public static ResourceLocation getElytraLocation(PlayerInfo info) {
+    public static Identifier getElytraLocation(PlayerInfo info) {
         return info.getSkin().elytraTexture();
     }
 
@@ -65,7 +65,7 @@ public final class MiddleClientCompat {
         return player.getSkin().model().id();
     }
 
-    public static ResourceLocation getCloakTextureLocation(AbstractClientPlayer player) {
+    public static Identifier getCloakTextureLocation(AbstractClientPlayer player) {
         return player.getSkin().capeTexture();
     }
 
@@ -73,7 +73,7 @@ public final class MiddleClientCompat {
         return player.getSkin().capeTexture() != null;
     }
 
-    public static ResourceLocation getElytraTextureLocation(AbstractClientPlayer player) {
+    public static Identifier getElytraTextureLocation(AbstractClientPlayer player) {
         return player.getSkin().elytraTexture();
     }
 
@@ -83,15 +83,15 @@ public final class MiddleClientCompat {
 
     // ------------------------------------------------------------------ nine-slice blits (1.21.1 draws GUI sprites instead)
 
-    private static void blit(GuiGraphics g, ResourceLocation tex, int x, int y, int u, int v, int w, int h, int tw, int th) {
+    private static void blit(GuiGraphicsExtractor g, Identifier tex, int x, int y, int u, int v, int w, int h, int tw, int th) {
         g.blit(tex, x, y, (float) u, (float) v, w, h, tw, th);
     }
 
-    public static void blitRepeating(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int h, int u, int v, int rw, int rh) {
+    public static void blitRepeating(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int u, int v, int rw, int rh) {
         blitRepeating(g, tex, x, y, w, h, u, v, rw, rh, 256, 256);
     }
 
-    public static void blitRepeating(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int h, int u, int v, int rw, int rh, int tw, int th) {
+    public static void blitRepeating(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int u, int v, int rw, int rh, int tw, int th) {
         if (rw <= 0 || rh <= 0) return;
         int px = x;
         for (int ix; px < x + w; px += ix) {
@@ -104,29 +104,29 @@ public final class MiddleClientCompat {
         }
     }
 
-    public static void blitNineSliced(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int h, int corner, int rw, int rh, int u, int v) {
+    public static void blitNineSliced(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int corner, int rw, int rh, int u, int v) {
         blitNineSlicedSized(g, tex, x, y, w, h, corner, corner, corner, corner, rw, rh, u, v, 256, 256);
     }
 
-    public static void blitNineSliced(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int h, int cw, int ch, int rw, int rh, int u, int v) {
+    public static void blitNineSliced(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int cw, int ch, int rw, int rh, int u, int v) {
         blitNineSlicedSized(g, tex, x, y, w, h, cw, ch, cw, ch, rw, rh, u, v, 256, 256);
     }
 
-    public static void blitNineSliced(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int h, int left, int top, int right, int bottom, int rw, int rh,
+    public static void blitNineSliced(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int left, int top, int right, int bottom, int rw, int rh,
             int u, int v) {
         blitNineSlicedSized(g, tex, x, y, w, h, left, top, right, bottom, rw, rh, u, v, 256, 256);
     }
 
-    public static void blitNineSlicedSized(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int h, int corner, int rw, int rh, int u, int v, int tw, int th) {
+    public static void blitNineSlicedSized(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int corner, int rw, int rh, int u, int v, int tw, int th) {
         blitNineSlicedSized(g, tex, x, y, w, h, corner, corner, corner, corner, rw, rh, u, v, tw, th);
     }
 
-    public static void blitNineSlicedSized(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int h, int cw, int ch, int rw, int rh, int u, int v, int tw, int th) {
+    public static void blitNineSlicedSized(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int cw, int ch, int rw, int rh, int u, int v, int tw, int th) {
         blitNineSlicedSized(g, tex, x, y, w, h, cw, ch, cw, ch, rw, rh, u, v, tw, th);
     }
 
-    /** 1.20.1's {@code GuiGraphics.blitNineSliced}: the corners as they are, the edges and the middle tiled. */
-    public static void blitNineSlicedSized(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int h, int left, int top, int right, int bottom, int rw, int rh,
+    /** 1.20.1's {@code GuiGraphicsExtractor.blitNineSliced}: the corners as they are, the edges and the middle tiled. */
+    public static void blitNineSlicedSized(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int left, int top, int right, int bottom, int rw, int rh,
             int u, int v, int tw, int th) {
         left = Math.min(left, w / 2);
         right = Math.min(right, w / 2);
@@ -213,7 +213,7 @@ public final class MiddleClientCompat {
 
     /** {@code consumer.putBulkData(pose, quad, r, g, b, light, overlay)}: fully opaque. */
     public static void putBulkData(com.mojang.blaze3d.vertex.VertexConsumer consumer, com.mojang.blaze3d.vertex.PoseStack.Pose pose,
-            net.minecraft.client.renderer.block.model.BakedQuad quad, float r, float g, float b, int light, int overlay) {
+            net.minecraft.client.resources.model.geometry.BakedQuad quad, float r, float g, float b, int light, int overlay) {
         consumer.putBulkData(pose, quad, r, g, b, 1.0F, light, overlay);
     }
 
@@ -228,7 +228,7 @@ public final class MiddleClientCompat {
     }
 
     /** {@code InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y, scale, mouseX, mouseY, entity)}: x and y were the feet, the mouse an offset. */
-    public static void renderEntityInInventoryFollowsMouse(GuiGraphics g, int x, int y, int scale, float mouseX, float mouseY,
+    public static void renderEntityInInventoryFollowsMouse(GuiGraphicsExtractor g, int x, int y, int scale, float mouseX, float mouseY,
             net.minecraft.world.entity.LivingEntity entity) {
         int centerY = y - Math.round(entity.getBbHeight() * scale / 2.0F);
         int[] box = previewBox(x, centerY);
@@ -237,7 +237,7 @@ public final class MiddleClientCompat {
     }
 
     /** {@code InventoryScreen.renderEntityInInventoryFollowsAngle(g, x, y, scale, angleX, angleY, entity)}: same box as the mouse variant, the angles are passed as they are. */
-    public static void renderEntityInInventoryFollowsAngle(GuiGraphics g, int x, int y, int scale, float angleX, float angleY,
+    public static void renderEntityInInventoryFollowsAngle(GuiGraphicsExtractor g, int x, int y, int scale, float angleX, float angleY,
             net.minecraft.world.entity.LivingEntity entity) {
         int centerY = y - Math.round(entity.getBbHeight() * scale / 2.0F);
         int[] box = previewBox(x, centerY);
@@ -256,7 +256,7 @@ public final class MiddleClientCompat {
         return new int[] {cx - hw, cy - hh, cx + hw, cy + hh};
     }
 
-    public static ResourceLocation getDefaultSkin() {
+    public static Identifier getDefaultSkin() {
         return net.minecraft.client.resources.DefaultPlayerSkin.getDefaultTexture();
     }
 
@@ -303,8 +303,8 @@ public final class MiddleClientCompat {
     }
 
     /** The model location a 1.20.1 {@code new ModelResourceLocation(namespace, path, variant)} named. */
-    public static ResourceLocation modelId(String namespace, String path) {
-        return ResourceLocation.fromNamespaceAndPath(namespace, path);
+    public static Identifier modelId(String namespace, String path) {
+        return Identifier.fromNamespaceAndPath(namespace, path);
     }
 
     public static String modelPath(net.minecraft.client.resources.model.ModelResourceLocation location) {
@@ -316,7 +316,7 @@ public final class MiddleClientCompat {
      * no texture ("Failed to load texture: minecraft:textures/gui/icons.png", ATM9 pack run); the sheet is composed from the 1.21.1 sprites at the
      * old positions the first time the field is read on the render thread (as for the 1.7.10 and 1.12.2 mods).
      */
-    public static ResourceLocation guiIcons() {
+    public static Identifier guiIcons() {
         org.kylebeep.legacyconnector.v1_7_10.client.LegacyIcons.ensure();
         return org.kylebeep.legacyconnector.v1_7_10.client.LegacyIcons.LOCATION;
     }
@@ -330,17 +330,17 @@ public final class MiddleClientCompat {
     }
 
     /** {@code label.renderCentered(g, x, y)} returned the y below the last line. */
-    public static int renderCentered(MultiLineLabel label, GuiGraphics g, int x, int y) {
+    public static int renderCentered(MultiLineLabel label, GuiGraphicsExtractor g, int x, int y) {
         label.renderCentered(g, x, y);
         return y + label.getLineCount() * 9;
     }
 
-    public static int renderCentered(MultiLineLabel label, GuiGraphics g, int x, int y, int lineHeight, int color) {
+    public static int renderCentered(MultiLineLabel label, GuiGraphicsExtractor g, int x, int y, int lineHeight, int color) {
         label.renderCentered(g, x, y, lineHeight, color);
         return y + label.getLineCount() * lineHeight;
     }
 
-    public static int renderLeftAligned(MultiLineLabel label, GuiGraphics g, int x, int y, int lineHeight, int color) {
+    public static int renderLeftAligned(MultiLineLabel label, GuiGraphicsExtractor g, int x, int y, int lineHeight, int color) {
         label.renderLeftAligned(g, x, y, lineHeight, color);
         return y + label.getLineCount() * lineHeight;
     }
@@ -392,9 +392,9 @@ public final class MiddleClientCompat {
      * name, the model being baked. Loaders read models relative to it and compare it, so it is never null (a context without a name gives a
      * placeholder location of the layer's).
      */
-    public static net.minecraft.resources.ResourceLocation modelLocation(net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext context) {
+    public static net.minecraft.resources.Identifier modelLocation(net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext context) {
         String name = context == null ? null : context.getModelName();
-        net.minecraft.resources.ResourceLocation id = name == null ? null : net.minecraft.resources.ResourceLocation.tryParse(name.replace('#', '_'));
-        return id != null ? id : net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "unnamed_geometry");
+        net.minecraft.resources.Identifier id = name == null ? null : net.minecraft.resources.Identifier.tryParse(name.replace('#', '_'));
+        return id != null ? id : net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "unnamed_geometry");
     }
 }

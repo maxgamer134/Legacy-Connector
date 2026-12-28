@@ -21,7 +21,7 @@ public record LegacyItemSubPredicate(JsonElement json) implements ItemSubPredica
 
     @Override
     public boolean matches(ItemStack stack) {
-        net.minecraft.advancements.critereon.ItemPredicate predicate = CritCompat.registeredItemPredicate(json);
+        net.minecraft.advancements.criterion.ItemPredicate predicate = CritCompat.registeredItemPredicate(json);
         return predicate != null && predicate.test(stack);
     }
 }

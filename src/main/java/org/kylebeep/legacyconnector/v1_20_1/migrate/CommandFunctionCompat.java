@@ -10,7 +10,7 @@ import net.minecraft.commands.execution.ExecutionContext;
 import net.minecraft.commands.execution.TraceCallbacks;
 import net.minecraft.commands.functions.InstantiatedFunction;
 import net.minecraft.commands.functions.CommandFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerFunctionManager;
 
 /**
@@ -25,7 +25,7 @@ public final class CommandFunctionCompat {
      * The type bound is satisfied by CommandSourceStack, so keep the old call surface.
      */
     public static CommandFunction<CommandSourceStack> fromLines(
-            ResourceLocation id,
+            Identifier id,
             CommandDispatcher<CommandSourceStack> dispatcher,
             CommandSourceStack source,
             List<String> lines) {
@@ -87,7 +87,7 @@ public final class CommandFunctionCompat {
         }
 
         @Override
-        public void onCall(int depth, ResourceLocation function, int size) {
+        public void onCall(int depth, Identifier function, int size) {
             if (depth > 0) entries++;
         }
 
@@ -107,7 +107,7 @@ public final class CommandFunctionCompat {
     /** The command chain limit of the source's server, as 1.21.1's run reads it (65536, the rule's default, without a server). */
     static int chainLimit(CommandSourceStack source) {
         net.minecraft.server.MinecraftServer server = source.getServer();
-        return server == null ? 65536 : Math.max(1, server.getGameRules().getInt(net.minecraft.world.level.GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
+        return server == null ? 65536 : Math.max(1, server.getGameRules().getInt(net.minecraft.world.level.gamerules.GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
     }
 
     private static volatile java.lang.reflect.Field currentContext;
@@ -141,7 +141,7 @@ public final class CommandFunctionCompat {
     }
 
     /** {@code new CommandFunction(id, entries)}: each entry is one action of the function; the queue of further steps is the game's own now. */
-    public static CommandFunction<CommandSourceStack> function(ResourceLocation id, FunctionEntry1201[] entries) {
+    public static CommandFunction<CommandSourceStack> function(Identifier id, FunctionEntry1201[] entries) {
         List<net.minecraft.commands.execution.UnboundEntryAction<CommandSourceStack>> actions = new java.util.ArrayList<>();
         for (FunctionEntry1201 entry : entries) {
             actions.add((source, context, frame) -> entry.execute(source.getServer().getFunctions(), source, new java.util.ArrayDeque<>(), context.forkLimit(), frame.depth(), null));

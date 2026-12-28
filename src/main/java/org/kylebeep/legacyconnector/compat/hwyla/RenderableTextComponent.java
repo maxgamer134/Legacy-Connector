@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.PlainTextContents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
 /** A tooltip line that is drawn by {@link ITooltipRenderer}s instead of written. Its text is empty: only the Jade half looks into it. */
@@ -15,7 +15,7 @@ public class RenderableTextComponent implements Component {
     private final List<RenderContainer> renderers = new ArrayList<>();
     private final List<Component> siblings = new ArrayList<>();
 
-    public RenderableTextComponent(ResourceLocation id, CompoundTag data) {
+    public RenderableTextComponent(Identifier id, CompoundTag data) {
         renderers.add(new RenderContainer(id, data));
     }
 
@@ -57,11 +57,11 @@ public class RenderableTextComponent implements Component {
 
     /** One drawn part: the renderer's name and what it draws. */
     public static class RenderContainer {
-        private final ResourceLocation id;
+        private final Identifier id;
         private final CompoundTag data;
         private final Component text;
 
-        public RenderContainer(ResourceLocation id, CompoundTag data) {
+        public RenderContainer(Identifier id, CompoundTag data) {
             this.id = id;
             this.data = data;
             this.text = null;
@@ -73,7 +73,7 @@ public class RenderableTextComponent implements Component {
             this.text = text;
         }
 
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return id;
         }
 

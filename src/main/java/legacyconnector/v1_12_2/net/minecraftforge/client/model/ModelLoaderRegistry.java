@@ -412,8 +412,8 @@ public class ModelLoaderRegistry {
             // a mod asking for a model in init (Dawn of Time bakes its custom models there): the game's model manager does not exist yet
             var mc = net.minecraft.client.Minecraft.getInstance();
             // a rotation (a blockstate variant's x/y as the model state) or retextured variables: the json baked again with them
-            net.minecraft.client.resources.model.ModelState turn = org.kylebeep.legacyconnector.v1_12_2.client.JsonBake1122.turnOf(state);
-            boolean rotated = turn != net.minecraft.client.resources.model.BlockModelRotation.X0_Y0;
+            net.minecraft.client.renderer.block.dispatch.ModelState turn = org.kylebeep.legacyconnector.v1_12_2.client.JsonBake1122.turnOf(state);
+            boolean rotated = turn != net.minecraft.client.renderer.block.dispatch.BlockModelRotation.X0_Y0;
             if (json() && (textures != null || uvlock || rotated)) {
                 var getter = bakedTextureGetter != null ? bakedTextureGetter : ModelLoader.defaultTextureGetter();
                 java.util.function.Supplier<IBakedModel> custom = () -> {

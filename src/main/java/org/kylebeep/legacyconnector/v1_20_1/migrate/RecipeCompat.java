@@ -78,7 +78,7 @@ public final class RecipeCompat {
     }
 
     /** {@code byKey(id)}: the recipe, not its holder. */
-    public static Optional<Recipe<?>> byKey(RecipeManager manager, net.minecraft.resources.ResourceLocation id) {
+    public static Optional<Recipe<?>> byKey(RecipeManager manager, net.minecraft.resources.Identifier id) {
         return manager.byKey(id).map(RecipeCompat::unwrap);
     }
 
@@ -99,7 +99,7 @@ public final class RecipeCompat {
     }
 
     private static RecipeHolder<?> named(Recipe<?> recipe) {
-        net.minecraft.resources.ResourceLocation id = ownId(recipe);
+        net.minecraft.resources.Identifier id = ownId(recipe);
         if (id == null) id = LegacyRecipeIds.of(recipe);
         if (id == null) id = KNOWN_IDS.get(recipe);
         if (id == null) throw new IllegalArgumentException("Cannot add an unregistered recipe without an id to the recipe manager: " + recipe);
@@ -116,11 +116,11 @@ public final class RecipeCompat {
     }
 
     /** The id a 1.20.1 recipe class reports itself (its own {@code getId()} method, which 1.21.1's {@code Recipe} no longer declares). */
-    private static net.minecraft.resources.ResourceLocation ownId(Recipe<?> recipe) {
+    private static net.minecraft.resources.Identifier ownId(Recipe<?> recipe) {
         java.lang.invoke.MethodHandle m = OWN_ID.get(recipe.getClass()).orElse(null);
         if (m == null) return null;
         try {
-            return (net.minecraft.resources.ResourceLocation) m.invoke(recipe);
+            return (net.minecraft.resources.Identifier) m.invoke(recipe);
         } catch (VirtualMachineError e) {
             throw e;
         } catch (Throwable e) {
@@ -135,7 +135,7 @@ public final class RecipeCompat {
     private static final ClassValue<java.util.Optional<java.lang.invoke.MethodHandle>> OWN_ID = new ClassValue<>() {
         @Override
         protected java.util.Optional<java.lang.invoke.MethodHandle> computeValue(Class<?> type) {
-            return java.util.Optional.ofNullable(OwnMethods1201.nearest(type, c -> true, "getId", net.minecraft.resources.ResourceLocation.class))
+            return java.util.Optional.ofNullable(OwnMethods1201.nearest(type, c -> true, "getId", net.minecraft.resources.Identifier.class))
                     .map(OwnMethods1201.Own::handle);
         }
     };
@@ -201,7 +201,7 @@ public final class RecipeCompat {
 
     public static boolean contains(net.minecraft.stats.RecipeBook book, Recipe recipe) {
         if (book == null || recipe == null) return false;
-        net.minecraft.resources.ResourceLocation id = getId(recipe);
+        net.minecraft.resources.Identifier id = getId(recipe);
         return id != null && book.contains(id);
     }
 
@@ -211,10 +211,10 @@ public final class RecipeCompat {
      * Ids the layer has seen a recipe under while the manager is not the answer yet (the server's first data load, before it is "current"): the recipes a
      * legacy mod read from the manager's map ({@code Round6Compat.recipes}) or decoded from JSON ({@code Round6Compat.recipeFromJson}). Weak, by identity.
      */
-    private static final java.util.Map<Object, net.minecraft.resources.ResourceLocation> KNOWN_IDS = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+    private static final java.util.Map<Object, net.minecraft.resources.Identifier> KNOWN_IDS = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
     /** Remembers the id a recipe was handed out or decoded under (see {@link #getId}). */
-    public static void rememberId(Object recipe, net.minecraft.resources.ResourceLocation id) {
+    public static void rememberId(Object recipe, net.minecraft.resources.Identifier id) {
         // a read first: mods list every recipe of a type per item they show (thousands of times while a recipe viewer builds its lists at join), and the
         // read takes no lock where the write locks a segment and churns weak references
         if (recipe != null && id != null && !id.equals(KNOWN_IDS.get(recipe))) KNOWN_IDS.put(recipe, id);
@@ -225,22 +225,22 @@ public final class RecipeCompat {
      * mc-calls.tsv {@code ;RecipeCompat.rememberId}): 1.21.1's constructor takes no id, so the one the mod passed is kept for {@link #getId}.
      */
     public static void rememberId(Object recipe, Object id) {
-        if (id instanceof net.minecraft.resources.ResourceLocation rl) rememberId(recipe, rl);
+        if (id instanceof net.minecraft.resources.Identifier rl) rememberId(recipe, rl);
     }
 
     /**
      * {@code Recipe.getId()}: recipes do not know their id in 1.21.1; it is found through the server's recipe manager, else an id the layer saw the
      * recipe under ({@link #rememberId}), else null.
      */
-    public static net.minecraft.resources.ResourceLocation getId(net.minecraft.world.item.crafting.Recipe<?> recipe) {
+    public static net.minecraft.resources.Identifier getId(net.minecraft.world.item.crafting.Recipe<?> recipe) {
         // a recipe class that declares its own getId() (1.20.1 recipes carried their id) answers it
         if (!IN_OWN_ID.get()) {
             IN_OWN_ID.set(true);
             try {
-                net.minecraft.resources.ResourceLocation declared = ownId(recipe);
+                net.minecraft.resources.Identifier declared = ownId(recipe);
                 if (declared != null && !isPlaceholder(declared)) return declared;
                 // a recipe a legacy mod built in code with an id (the 1.21.1 constructor took none)
-                net.minecraft.resources.ResourceLocation built = LegacyRecipeIds.of(recipe);
+                net.minecraft.resources.Identifier built = LegacyRecipeIds.of(recipe);
                 if (built != null && !isPlaceholder(built)) return built;
             } finally {
                 IN_OWN_ID.set(false);
@@ -248,34 +248,34 @@ public final class RecipeCompat {
         }
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
-            net.minecraft.resources.ResourceLocation found = indexedId(server.getRecipeManager(), recipe);
+            net.minecraft.resources.Identifier found = indexedId(server.getRecipeManager(), recipe);
             if (found != null) return found;
         }
         // a recipe the layer handed out or decoded under an id while the server was not current yet (a legacy mod rebuilding the manager's map: KubeJS)
-        net.minecraft.resources.ResourceLocation known = KNOWN_IDS.get(recipe);
+        net.minecraft.resources.Identifier known = KNOWN_IDS.get(recipe);
         if (known != null) return known;
         // a recipe that asks for its own id while its serializer still builds it (Mana and Artifice's pattern registers itself under it): the one being parsed
-        net.minecraft.resources.ResourceLocation parsing = PARSING_ID.get();
+        net.minecraft.resources.Identifier parsing = PARSING_ID.get();
         if (parsing != null) return parsing;
         // nothing better is known: the placeholder the recipe was built with, as before
         if (!IN_OWN_ID.get()) {
             IN_OWN_ID.set(true);
             try {
-                net.minecraft.resources.ResourceLocation declared = ownId(recipe);
+                net.minecraft.resources.Identifier declared = ownId(recipe);
                 if (declared != null) return declared;
-                net.minecraft.resources.ResourceLocation built = LegacyRecipeIds.of(recipe);
+                net.minecraft.resources.Identifier built = LegacyRecipeIds.of(recipe);
                 if (built != null) return built;
             } finally {
                 IN_OWN_ID.set(false);
             }
         }
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) { net.minecraft.resources.ResourceLocation id = ClientIds.find(recipe); return id != null ? id : UNKNOWN_ID; }
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) { net.minecraft.resources.Identifier id = ClientIds.find(recipe); return id != null ? id : UNKNOWN_ID; }
         return null;
     }
 
     /** The client's own recipe manager (a mod's info book reads recipes on the render thread, before or without an integrated server being current). */
     private static final class ClientIds {
-        static net.minecraft.resources.ResourceLocation find(net.minecraft.world.item.crafting.Recipe<?> recipe) {
+        static net.minecraft.resources.Identifier find(net.minecraft.world.item.crafting.Recipe<?> recipe) {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             // no game instance yet (a mod asking while the client still loads)
             net.minecraft.client.multiplayer.ClientLevel level = mc == null ? null : mc.level;
@@ -285,7 +285,7 @@ public final class RecipeCompat {
     }
 
     /** The recipes of one manager by identity, with the collection and size it was built from. */
-    private record RecipeIndex(Object source, int size, java.util.Map<Object, net.minecraft.resources.ResourceLocation> ids) {}
+    private record RecipeIndex(Object source, int size, java.util.Map<Object, net.minecraft.resources.Identifier> ids) {}
 
     private static final java.util.Map<net.minecraft.world.item.crafting.RecipeManager, RecipeIndex> RECIPE_INDEXES =
             new com.google.common.collect.MapMaker().weakKeys().makeMap();
@@ -295,12 +295,12 @@ public final class RecipeCompat {
      * render thread when the recipes arrive) made one walk over all of the pack's recipes per question, and the client sat for minutes after joining (ATM9
      * pack run). The index is rebuilt when the manager's recipe collection is another one (a reload, {@code replaceRecipes}) or changed size.
      */
-    static net.minecraft.resources.ResourceLocation indexedId(net.minecraft.world.item.crafting.RecipeManager manager, Object recipe) {
+    static net.minecraft.resources.Identifier indexedId(net.minecraft.world.item.crafting.RecipeManager manager, Object recipe) {
         if (manager == null || recipe == null) return null;
         java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<?>> all = manager.getRecipes();
         RecipeIndex index = RECIPE_INDEXES.get(manager);
         if (index == null || index.source() != all || index.size() != all.size()) {
-            java.util.Map<Object, net.minecraft.resources.ResourceLocation> ids = new java.util.IdentityHashMap<>(all.size() * 2);
+            java.util.Map<Object, net.minecraft.resources.Identifier> ids = new java.util.IdentityHashMap<>(all.size() * 2);
             for (net.minecraft.world.item.crafting.RecipeHolder<?> h : all) ids.putIfAbsent(h.value(), h.id());
             index = new RecipeIndex(all, all.size(), ids);
             RECIPE_INDEXES.put(manager, index);
@@ -311,11 +311,11 @@ public final class RecipeCompat {
     // ---- recipe serializers: 1.20.1 JSON / FriendlyByteBuf form bridged to the codec pair of 1.21.1 -------------------------------
 
     /** The id of the recipe file the recipe manager is parsing on this thread (set by {@code RecipeManagerContextMixin}), null elsewhere. */
-    private static final ThreadLocal<net.minecraft.resources.ResourceLocation> PARSING_ID = new ThreadLocal<>();
+    private static final ThreadLocal<net.minecraft.resources.Identifier> PARSING_ID = new ThreadLocal<>();
 
     /** Runs {@code parse} with {@code id} as the id of the recipe being read, so {@code fromJson(id, json)} gets the real id and not a placeholder. */
-    public static <T> T parsingRecipe(net.minecraft.resources.ResourceLocation id, java.util.function.Supplier<T> parse) {
-        net.minecraft.resources.ResourceLocation before = PARSING_ID.get();
+    public static <T> T parsingRecipe(net.minecraft.resources.Identifier id, java.util.function.Supplier<T> parse) {
+        net.minecraft.resources.Identifier before = PARSING_ID.get();
         PARSING_ID.set(id);
         try {
             return parse.get();
@@ -330,7 +330,7 @@ public final class RecipeCompat {
      * the installed library's own serializer throw: a list whose entry names an unregistered item is still handed on, empty, by the codec, and the reader's
      * index error is none of the exceptions the recipe manager expects. Another mod's recipe keeps the game's own handling.
      */
-    public static com.mojang.serialization.DataResult<?> parsingRecipeFile(net.minecraft.resources.ResourceLocation id,
+    public static com.mojang.serialization.DataResult<?> parsingRecipeFile(net.minecraft.resources.Identifier id,
             java.util.function.Supplier<com.mojang.serialization.DataResult<?>> parse) {
         try {
             return parsingRecipe(id, parse);
@@ -342,18 +342,18 @@ public final class RecipeCompat {
         }
     }
 
-    private static net.minecraft.resources.ResourceLocation idForSerializer() {
-        net.minecraft.resources.ResourceLocation id = PARSING_ID.get();
+    private static net.minecraft.resources.Identifier idForSerializer() {
+        net.minecraft.resources.Identifier id = PARSING_ID.get();
         return id != null ? id : UNKNOWN_ID;
     }
 
-    static final net.minecraft.resources.ResourceLocation UNKNOWN_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "unknown");
+    static final net.minecraft.resources.Identifier UNKNOWN_ID = net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "unknown");
 
     /**
      * The ids the layer hands a recipe when it builds one without knowing the real id (a codec decoding a legacy recipe class whose constructor wants one):
      * {@link #getId} looks further for the real one before answering with such an id.
      */
-    static boolean isPlaceholder(net.minecraft.resources.ResourceLocation id) {
+    static boolean isPlaceholder(net.minecraft.resources.Identifier id) {
         return UNKNOWN_ID.equals(id) || RoundCompat.UNKNOWN_RECIPE.equals(id) || Round16Compat.UNKNOWN_RECIPE_ID.equals(id);
     }
 
@@ -391,11 +391,11 @@ public final class RecipeCompat {
      * that returns null, because Forge only ever called the three-argument one.
      */
     private static java.lang.reflect.Method legacyWithContext(Object serializer) {
-        return legacy(serializer, "fromJson", net.minecraft.resources.ResourceLocation.class, com.google.gson.JsonObject.class, net.neoforged.neoforge.common.conditions.ICondition.IContext.class);
+        return legacy(serializer, "fromJson", net.minecraft.resources.Identifier.class, com.google.gson.JsonObject.class, net.neoforged.neoforge.common.conditions.ICondition.IContext.class);
     }
 
     /** {@code RecipeSerializer.fromJson(id, json)} on any serializer: the mod's legacy method, or the codec of a modern serializer. */
-    public static Recipe fromJson(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json) {
+    public static Recipe fromJson(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.Identifier id, com.google.gson.JsonObject json) {
         return fromJson(serializer, id, json, net.neoforged.neoforge.common.conditions.ICondition.IContext.EMPTY);
     }
 
@@ -404,7 +404,7 @@ public final class RecipeCompat {
      * as the two-argument form. 1.21.1 has no such method: a mod that reads recipes through it (a recipe scripting mod reads every recipe of the pack so)
      * failed on each one ("Error parsing recipe", over 100,000 log lines in ATM9 client run 84) and fell back to its vanilla path.
      */
-    public static Recipe fromJson(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json,
+    public static Recipe fromJson(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.Identifier id, com.google.gson.JsonObject json,
             net.neoforged.neoforge.common.conditions.ICondition.IContext context) {
         if (id == null) return fromJsonUnder(serializer, null, json, context);
         // a 1.20.1 recipe decoded from JSON carried the id it was read under: a mod that rebuilds the recipe map from them (KubeJS keys its recipes by
@@ -414,7 +414,7 @@ public final class RecipeCompat {
         return recipe;
     }
 
-    private static Recipe fromJsonUnder(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json,
+    private static Recipe fromJsonUnder(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.Identifier id, com.google.gson.JsonObject json,
             net.neoforged.neoforge.common.conditions.ICondition.IContext context) {
         if (reentered(serializer, json, true)) return superFromJson(serializer, json);
         var withContext = legacyWithContext(serializer);
@@ -431,14 +431,14 @@ public final class RecipeCompat {
      * its own three-argument override: Forge's body calls the two-argument method. The general helper would find the mod's three-argument override
      * again and run it once more.
      */
-    public static Recipe superFromJsonWithContext(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.ResourceLocation id,
+    public static Recipe superFromJsonWithContext(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.Identifier id,
             com.google.gson.JsonObject json, net.neoforged.neoforge.common.conditions.ICondition.IContext context) {
         return fromJsonWithoutContext(serializer, id, json);
     }
 
-    private static Recipe fromJsonWithoutContext(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.ResourceLocation id,
+    private static Recipe fromJsonWithoutContext(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.Identifier id,
             com.google.gson.JsonObject json) {
-        var m = legacy(serializer, "fromJson", net.minecraft.resources.ResourceLocation.class, com.google.gson.JsonObject.class);
+        var m = legacy(serializer, "fromJson", net.minecraft.resources.Identifier.class, com.google.gson.JsonObject.class);
         if (m != null) {
             com.google.gson.JsonObject view = legacyView(json);
             return (Recipe) inLegacyCall(serializer, view, () -> invoke(m, serializer, id, view));
@@ -503,9 +503,9 @@ public final class RecipeCompat {
     }
 
     /** {@code RecipeSerializer.fromNetwork(id, buf)}. */
-    public static Recipe fromNetwork(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.ResourceLocation id, net.minecraft.network.FriendlyByteBuf buf) {
+    public static Recipe fromNetwork(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.Identifier id, net.minecraft.network.FriendlyByteBuf buf) {
         if (reentered(serializer, buf, false)) return (Recipe) RecipeSerializerCompat.readNetwork(superCodec(serializer, net.minecraft.network.codec.StreamCodec.class, "fromNetwork"), buf);
-        var m = legacy(serializer, "fromNetwork", net.minecraft.resources.ResourceLocation.class, net.minecraft.network.FriendlyByteBuf.class);
+        var m = legacy(serializer, "fromNetwork", net.minecraft.resources.Identifier.class, net.minecraft.network.FriendlyByteBuf.class);
         if (m != null) return (Recipe) inLegacyCall(serializer, buf, () -> invoke(m, serializer, id, buf));
         Recipe vanilla = VanillaWire.read(serializer, buf, callerWithCategory());
         if (vanilla != null) return vanilla;
@@ -664,7 +664,7 @@ public final class RecipeCompat {
      * fail only when the file had {@code conditions} (it asks {@code json.has("conditions")} before it tests them), and otherwise parsed recipes of
      * absent mods. NeoForge reads only its own key.
      */
-    public static void addLegacyResultKeys(java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> files) {
+    public static void addLegacyResultKeys(java.util.Map<net.minecraft.resources.Identifier, com.google.gson.JsonElement> files) {
         if (files == null) return;
         for (com.google.gson.JsonElement file : files.values()) {
             if (!(file instanceof com.google.gson.JsonObject recipe)) continue;
@@ -681,11 +681,11 @@ public final class RecipeCompat {
      * original anyway ({@link #legacyView}); a legacy reader of the recipe files (a recipe scripting mod that parses every recipe of the pack with its
      * own per-type readers) read the reshaped form and failed on each such recipe ("is not a valid result": a hosted 1.16 Create's fluid results).
      */
-    public static void useHostedOriginals(java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> files) {
+    public static void useHostedOriginals(java.util.Map<net.minecraft.resources.Identifier, com.google.gson.JsonElement> files) {
         useHostedOriginals(files, RecipeCompat::hostedSerializer);
     }
 
-    static void useHostedOriginals(java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> files,
+    static void useHostedOriginals(java.util.Map<net.minecraft.resources.Identifier, com.google.gson.JsonElement> files,
             java.util.function.Predicate<String> hostedType) {
         if (files == null) return;
         java.util.Map<String, Boolean> hosted = new java.util.HashMap<>();
@@ -703,11 +703,11 @@ public final class RecipeCompat {
 
     /** Whether the serializer registered under {@code type} is a hosted legacy one (it has a legacy {@code fromJson}), not a 1.21.1 codec serializer. */
     static boolean hostedSerializer(String type) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(type);
+        net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(type);
         Object serializer = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.get(id);
         if (serializer == null) return false;
         return legacyWithContext(serializer) != null
-                || legacy(serializer, "fromJson", net.minecraft.resources.ResourceLocation.class, com.google.gson.JsonObject.class) != null;
+                || legacy(serializer, "fromJson", net.minecraft.resources.Identifier.class, com.google.gson.JsonObject.class) != null;
     }
 
     static void aliasResult(com.google.gson.JsonElement result) {
@@ -784,7 +784,7 @@ public final class RecipeCompat {
 
     /** {@code codec()} of a class that declares the legacy serializer methods (added by the translator): the JSON form read through {@code JsonOps}. */
     public static com.mojang.serialization.MapCodec codec(Object serializer) {
-        var m = legacy(serializer, "fromJson", net.minecraft.resources.ResourceLocation.class, com.google.gson.JsonObject.class);
+        var m = legacy(serializer, "fromJson", net.minecraft.resources.Identifier.class, com.google.gson.JsonObject.class);
         var withContext = legacyWithContext(serializer);
         return new com.mojang.serialization.MapCodec<Recipe>() {
             @Override
@@ -828,19 +828,19 @@ public final class RecipeCompat {
     /** The server recipe collection {@link #SYNC_IDS} was built from (a reload replaces it). */
     private static volatile Object syncSource;
     private static volatile int syncSize = -1;
-    private static volatile java.util.Map<Object, net.minecraft.resources.ResourceLocation> SYNC_IDS;
+    private static volatile java.util.Map<Object, net.minecraft.resources.Identifier> SYNC_IDS;
 
     /**
      * The id a recipe is sent under, for its legacy {@code fromNetwork} on the other side: an id the layer remembered, else the server recipe manager's (an
      * identity map built once per recipe set: the recipe packet sends every recipe), else {@link #getId}, else the placeholder.
      */
-    static net.minecraft.resources.ResourceLocation networkId(Recipe<?> recipe) {
-        net.minecraft.resources.ResourceLocation known = KNOWN_IDS.get(recipe);
+    static net.minecraft.resources.Identifier networkId(Recipe<?> recipe) {
+        net.minecraft.resources.Identifier known = KNOWN_IDS.get(recipe);
         if (known != null && !isPlaceholder(known)) return known;
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
             java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<?>> all = server.getRecipeManager().getRecipes();
-            java.util.Map<Object, net.minecraft.resources.ResourceLocation> ids = SYNC_IDS;
+            java.util.Map<Object, net.minecraft.resources.Identifier> ids = SYNC_IDS;
             if (ids == null || syncSource != all || syncSize != all.size()) {
                 ids = new java.util.IdentityHashMap<>();
                 for (net.minecraft.world.item.crafting.RecipeHolder<?> h : all) ids.put(h.value(), h.id());
@@ -848,10 +848,10 @@ public final class RecipeCompat {
                 syncSource = all;
                 syncSize = all.size();
             }
-            net.minecraft.resources.ResourceLocation id = ids.get(recipe);
+            net.minecraft.resources.Identifier id = ids.get(recipe);
             if (id != null) return id;
         }
-        net.minecraft.resources.ResourceLocation id = getId(recipe);
+        net.minecraft.resources.Identifier id = getId(recipe);
         return id != null ? id : UNKNOWN_ID;
     }
 
@@ -895,7 +895,7 @@ public final class RecipeCompat {
     /** {@code streamCodec()}: the legacy {@code toNetwork} / {@code fromNetwork} pair over the registry-aware buffer. */
     public static net.minecraft.network.codec.StreamCodec streamCodec(Object serializer) {
         var to = legacy(serializer, "toNetwork", net.minecraft.network.FriendlyByteBuf.class, Recipe.class);
-        var from = legacy(serializer, "fromNetwork", net.minecraft.resources.ResourceLocation.class, net.minecraft.network.FriendlyByteBuf.class);
+        var from = legacy(serializer, "fromNetwork", net.minecraft.resources.Identifier.class, net.minecraft.network.FriendlyByteBuf.class);
         // a subclass of a vanilla serializer (SimpleCookingSerializer...) inherits its 1.20.1 toNetwork/fromNetwork, which 1.21.1's vanilla class no longer has:
         // the stream codec the vanilla superclass holds in a field does that job
         net.minecraft.network.codec.StreamCodec inherited = to == null || from == null ? inheritedField(serializer, net.minecraft.network.codec.StreamCodec.class) : null;
@@ -910,7 +910,7 @@ public final class RecipeCompat {
                 io.netty.buffer.ByteBuf bytes = buf.readRetainedSlice(length);
                 try {
                     var own = new net.minecraft.network.RegistryFriendlyByteBuf(bytes, buf.registryAccess(), buf.getConnectionType());
-                    net.minecraft.resources.ResourceLocation id = own.readResourceLocation();
+                    net.minecraft.resources.Identifier id = own.readResourceLocation();
                     Recipe recipe;
                     try {
                         recipe = from == null ? (Recipe) requireInherited(inherited, serializer).decode(own) : (Recipe) invoke(from, serializer, id, own);
@@ -942,7 +942,7 @@ public final class RecipeCompat {
                 io.netty.buffer.ByteBuf bytes = io.netty.buffer.Unpooled.buffer();
                 try {
                     var own = new net.minecraft.network.RegistryFriendlyByteBuf(bytes, buf.registryAccess(), buf.getConnectionType());
-                    net.minecraft.resources.ResourceLocation sentId = networkId(recipe);
+                    net.minecraft.resources.Identifier sentId = networkId(recipe);
                     own.writeResourceLocation(sentId);
                     if (!isPlaceholder(sentId)) LocalRecipes1201.written(sentId, recipe, LocalRecipes1201.localServer());
                     if (to != null) invoke(to, serializer, own, recipe);
@@ -1058,7 +1058,7 @@ public final class RecipeCompat {
      * registries; mods registered recipe types in common setup).
      */
     public static <T extends Recipe<?>> RecipeType<T> recipeTypeRegister(String name) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.parse(name);
+        net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.parse(name);
         String text = id.toString();
         return MiscCompat.registerLate(net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE, id, new RecipeType<T>() {
             @Override
@@ -1153,7 +1153,7 @@ public final class RecipeCompat {
     /** The condition context a recipe manager holds now ({@link #recipeManagerContext}'s view). */
     private record LiveRecipeContext(RecipeManager manager) implements net.neoforged.neoforge.common.conditions.ICondition.IContext {
         @Override
-        public <T> java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Collection<net.minecraft.core.Holder<T>>> getAllTags(
+        public <T> java.util.Map<net.minecraft.resources.Identifier, java.util.Collection<net.minecraft.core.Holder<T>>> getAllTags(
                 net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registry) {
             net.neoforged.neoforge.common.conditions.ICondition.IContext now = heldContext(manager);
             if (now == net.neoforged.neoforge.common.conditions.ICondition.IContext.EMPTY) {

@@ -6,9 +6,9 @@ import org.junit.jupiter.api.Test;
 
 class CollisionProjectionB173Test {
     @BeforeAll static void bootstrap()throws Exception {NativeStackComponentsB173Test.bootstrap();}
-    private static net.minecraft.world.entity.monster.Zombie nativeBody()throws Exception {
+    private static net.minecraft.world.entity.monster.zombie.Zombie nativeBody()throws Exception {
         var field=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");field.setAccessible(true);
-        return (net.minecraft.world.entity.monster.Zombie)((sun.misc.Unsafe)field.get(null)).allocateInstance(net.minecraft.world.entity.monster.Zombie.class);
+        return (net.minecraft.world.entity.monster.zombie.Zombie)((sun.misc.Unsafe)field.get(null)).allocateInstance(net.minecraft.world.entity.monster.zombie.Zombie.class);
     }
     @Test void collisionSnapshotCoversEveryNativeCombinationAndClearsStaleFlagsWithoutOtherWrites()throws Exception {
         var nativeBody=nativeBody();nativeBody.setDeltaMovement(.1,-.2,.3);nativeBody.hurtTime=6;nativeBody.tickCount=41;

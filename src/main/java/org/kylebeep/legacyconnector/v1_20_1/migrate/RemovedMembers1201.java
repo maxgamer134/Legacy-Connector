@@ -7,12 +7,12 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.CriterionTrigger;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.DamagePredicate;
-import net.minecraft.advancements.critereon.DistancePredicate;
-import net.minecraft.advancements.critereon.DistanceTrigger;
-import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.DamagePredicate;
+import net.minecraft.advancements.criterion.DistancePredicate;
+import net.minecraft.advancements.criterion.DistanceTrigger;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.IdMap;
@@ -22,7 +22,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Crackiness;
@@ -46,19 +46,19 @@ public final class RemovedMembers1201 {
     private RemovedMembers1201() {}
 
     /** {@code CriteriaTriggers.getCriterion(id)}: null when there is none. The triggers are a registry since 1.20.3. */
-    public static CriterionTrigger<?> criterion(ResourceLocation id) {
+    public static CriterionTrigger<?> criterion(Identifier id) {
         return BuiltInRegistries.TRIGGER_TYPES.get(id);
     }
 
     /** {@code new DistanceTrigger(id)}: triggers carry no id since 1.20.2; it is kept for the registration that follows. */
-    public static DistanceTrigger newDistanceTrigger(ResourceLocation id) {
+    public static DistanceTrigger newDistanceTrigger(Identifier id) {
         DistanceTrigger trigger = new DistanceTrigger();
         Round19Compat.TRIGGER_IDS.put(trigger, id);
         return trigger;
     }
 
     /** {@code new DistanceTrigger.TriggerInstance(id, player, startPosition, distance)}, marked as that trigger's for advancement builders. */
-    public static DistanceTrigger.TriggerInstance distanceCondition(ResourceLocation id, ContextAwarePredicate player, LocationPredicate start, DistancePredicate distance) {
+    public static DistanceTrigger.TriggerInstance distanceCondition(Identifier id, ContextAwarePredicate player, LocationPredicate start, DistancePredicate distance) {
         var condition = new DistanceTrigger.TriggerInstance(Round16Compat.optionalPredicate(player), Optional.ofNullable(start), Optional.ofNullable(distance));
         CriterionTrigger<?> trigger = criterion(id);
         if (trigger != null) Round6Compat.MADE_BY.put(condition, trigger);

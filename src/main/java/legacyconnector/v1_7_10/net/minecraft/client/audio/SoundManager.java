@@ -83,7 +83,7 @@ public class SoundManager {
     /** A URL that reads a resource of the packs ({@code mcsounddomain:} in 1.7.10), for mods that stream sounds themselves. */
     public static java.net.URL getURLForSoundResource(legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation location) {
         if (location == null) return null;
-        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(location.getResourceDomain(), location.getResourcePath());
+        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath(location.getResourceDomain(), location.getResourcePath());
         try {
             return java.net.URL.of(java.net.URI.create("mcsounddomain:" + id), new java.net.URLStreamHandler() {
                 @Override

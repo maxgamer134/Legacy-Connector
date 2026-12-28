@@ -105,21 +105,21 @@ public final class Render1182 {
 
     // ---- render layers: Forge 36/40 told a block model which chunk layer it was meshing through a thread-local (MinecraftForgeClient.getRenderLayer /
     // getRenderType); 1.21.1 passes it to getQuads. The bridge of the old getQuads (mc-bridges.tsv) sets it around its call of the mod's model.
-    private static final ThreadLocal<net.minecraft.client.renderer.RenderType> LAYER = new ThreadLocal<>();
+    private static final ThreadLocal<net.minecraft.client.renderer.rendertype.RenderType> LAYER = new ThreadLocal<>();
 
     /**
      * The 1.21.1 {@code getQuads(state, side, rand, data, renderType)} of a model that declares Forge 36/40's four-argument one: the render type is
      * the current layer while the mod's method runs (Forge set it around each chunk layer it meshed), and the one before is back after. The game's
      * section compile and Sodium's meshing both ask once per render type of the block, so a multi-layer model hands each layer only its own quads.
      */
-    public static java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(Object model, net.minecraft.world.level.block.state.BlockState state,
-            net.minecraft.core.Direction side, net.minecraft.util.RandomSource random, Object data, net.minecraft.client.renderer.RenderType layer) {
-        net.minecraft.client.renderer.RenderType before = LAYER.get();
+    public static java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(Object model, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.core.Direction side, net.minecraft.util.RandomSource random, Object data, net.minecraft.client.renderer.rendertype.RenderType layer) {
+        net.minecraft.client.renderer.rendertype.RenderType before = LAYER.get();
         if (layer == null) LAYER.remove();
         else LAYER.set(layer);
         try {
             return org.kylebeep.legacyconnector.client.FaintCutout.ofModel(model, ((LegacyQuads1182) model).getQuads(state, side, Random1182.random(random),
-                    data instanceof net.neoforged.neoforge.client.model.data.ModelData d ? d : net.neoforged.neoforge.client.model.data.ModelData.EMPTY), layer);
+                    data instanceof net.neoforged.neoforge.model.data.ModelData d ? d : net.neoforged.neoforge.model.data.ModelData.EMPTY), layer);
         } finally {
             if (before == null) LAYER.remove();
             else LAYER.set(before);
@@ -127,12 +127,12 @@ public final class Render1182 {
     }
 
     /** {@code MinecraftForgeClient.getRenderType()}: the layer being meshed on this thread, or null (items, entities: every layer). */
-    public static net.minecraft.client.renderer.RenderType currentLayer() {
+    public static net.minecraft.client.renderer.rendertype.RenderType currentLayer() {
         return LAYER.get();
     }
 
     /** {@code ForgeHooksClient.setRenderType(layer)}: mods that mesh blocks themselves set it around their calls (null clears it). */
-    public static void setLayer(net.minecraft.client.renderer.RenderType layer) {
+    public static void setLayer(net.minecraft.client.renderer.rendertype.RenderType layer) {
         if (layer == null) LAYER.remove();
         else LAYER.set(layer);
     }
@@ -142,36 +142,36 @@ public final class Render1182 {
      * drawing a block model itself, smooth lit: FramedBlocks' chest lid, once per render type after {@code ForgeHooksClient.setRenderType}): 1.21.1's,
      * for the current layer. Forge 40 answered whether a quad was drawn; this answers true.
      */
-    public static boolean tesselateWithAO(net.minecraft.client.renderer.block.ModelBlockRenderer renderer, net.minecraft.world.level.BlockAndTintGetter level,
+    public static boolean tesselateWithAO(net.minecraft.client.renderer.block.ModelBlockRenderer renderer, net.minecraft.client.renderer.block.BlockAndTintGetter level,
             net.minecraft.client.resources.model.BakedModel model, net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
             com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer consumer, boolean checkSides, java.util.Random random,
-            long seed, int overlay, net.neoforged.neoforge.client.model.data.ModelData data) {
+            long seed, int overlay, net.neoforged.neoforge.model.data.ModelData data) {
         renderer.tesselateWithAO(level, model, state, pos, pose, consumer, checkSides, Random1182.source(random), seed, overlay,
-                data == null ? net.neoforged.neoforge.client.model.data.ModelData.EMPTY : data, LAYER.get());
+                data == null ? net.neoforged.neoforge.model.data.ModelData.EMPTY : data, LAYER.get());
         return true;
     }
 
     /** For a mixin's redirect of the old call in the block renderer: its own call asks for the layer being meshed; {@link #unlayer} follows. */
-    public static net.neoforged.neoforge.client.model.data.ModelData layered(net.neoforged.neoforge.client.model.data.ModelData data,
-            net.minecraft.client.renderer.RenderType layer) {
+    public static net.neoforged.neoforge.model.data.ModelData layered(net.neoforged.neoforge.model.data.ModelData data,
+            net.minecraft.client.renderer.rendertype.RenderType layer) {
         setLayer(layer);
         return data;
     }
 
     /** After {@link #layered}: the redirect's answer as it is (kept for a chunk builder that asks, {@link HookedQuads1182}), no layer current any more. */
-    public static java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> unlayer(
-            java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> quads, net.minecraft.client.resources.model.BakedModel model,
+    public static java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> unlayer(
+            java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> quads, net.minecraft.client.resources.model.BakedModel model,
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.Direction side, net.minecraft.util.RandomSource random,
-            net.neoforged.neoforge.client.model.data.ModelData data, net.minecraft.client.renderer.RenderType layer) {
+            net.neoforged.neoforge.model.data.ModelData data, net.minecraft.client.renderer.rendertype.RenderType layer) {
         setLayer(null);
         return HookedQuads1182.answered(side, quads);
     }
 
     /** A call of the old {@code model.getQuads(state, side, rand, data)}: the layer is the current one, as in Forge 40. */
-    public static java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(net.minecraft.client.resources.model.BakedModel model,
+    public static java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(net.minecraft.client.resources.model.BakedModel model,
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.Direction side, java.util.Random random,
-            net.neoforged.neoforge.client.model.data.ModelData data) {
-        return model.getQuads(state, side, Random1182.source(random), data == null ? net.neoforged.neoforge.client.model.data.ModelData.EMPTY : data,
+            net.neoforged.neoforge.model.data.ModelData data) {
+        return model.getQuads(state, side, Random1182.source(random), data == null ? net.neoforged.neoforge.model.data.ModelData.EMPTY : data,
                 LAYER.get());
     }
 
@@ -205,7 +205,7 @@ public final class Render1182 {
         buffer.bind();
         com.mojang.blaze3d.vertex.VertexFormat format = buffer.getFormat();
         if (format != null) {
-            com.mojang.blaze3d.platform.GlStateManager._glBindBuffer(org.lwjgl.opengl.GL15.GL_ARRAY_BUFFER, buffer.vertexBufferId);
+            com.mojang.blaze3d.opengl.GlStateManager._glBindBuffer(org.lwjgl.opengl.GL15.GL_ARRAY_BUFFER, buffer.vertexBufferId);
             format.setupBufferState();
         }
         com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer indices = com.mojang.blaze3d.systems.RenderSystem.getSequentialBuffer(buffer.mode);

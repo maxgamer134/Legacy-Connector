@@ -185,7 +185,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
         if (id >= 0x50000000 && id < 0x60000000) {
             mcc$images.put(id, image);
             Integer real = mcc$uploaded.remove(id);
-            if (real != null && com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) com.mojang.blaze3d.platform.GlStateManager._deleteTexture(real);
+            if (real != null && com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) com.mojang.blaze3d.opengl.GlStateManager._deleteTexture(real);
             return;
         }
         if (id < 0x40000000 && com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) mcc$uploadInto(id, image);
@@ -203,7 +203,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
     private int mcc$uploadInto(int id, java.awt.image.BufferedImage image) {
         int w = image.getWidth(), h = image.getHeight();
         int[] argb = image.getRGB(0, 0, w, h, null, 0, w);
-        com.mojang.blaze3d.platform.GlStateManager._bindTexture(id);
+        com.mojang.blaze3d.opengl.GlStateManager._bindTexture(id);
         com.mojang.blaze3d.platform.TextureUtil.prepareImage(id, 0, w, h);
         try (var nat = new com.mojang.blaze3d.platform.NativeImage(w, h, false)) {
             for (int y = 0; y < h; y++) {
@@ -214,10 +214,10 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
             }
             nat.upload(0, 0, 0, false);
         }
-        com.mojang.blaze3d.platform.GlStateManager._texParameter(3553, 10241, 9728);
-        com.mojang.blaze3d.platform.GlStateManager._texParameter(3553, 10240, 9728);
-        com.mojang.blaze3d.platform.GlStateManager._texParameter(3553, 10242, 10497);
-        com.mojang.blaze3d.platform.GlStateManager._texParameter(3553, 10243, 10497);
+        com.mojang.blaze3d.opengl.GlStateManager._texParameter(3553, 10241, 9728);
+        com.mojang.blaze3d.opengl.GlStateManager._texParameter(3553, 10240, 9728);
+        com.mojang.blaze3d.opengl.GlStateManager._texParameter(3553, 10242, 10497);
+        com.mojang.blaze3d.opengl.GlStateManager._texParameter(3553, 10243, 10497);
         return id;
     }
 
@@ -250,7 +250,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
     public void mcc$bindReal(ResourceLocation location) {
         var manager = net.minecraft.client.Minecraft.getInstance().getTextureManager();
         var texture = manager == null ? null : manager.getTexture(TextureLocations.modern(location), null);
-        if (texture != null) com.mojang.blaze3d.platform.GlStateManager._bindTexture(texture.getId());
+        if (texture != null) com.mojang.blaze3d.opengl.GlStateManager._bindTexture(texture.getId());
     }
 
     /** Binds a handle {@link #getTexture(String)} gave out for a texture the game had not loaded; any other id is left alone. */
@@ -263,7 +263,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
     private final java.util.Map<ResourceLocation, Integer> mcc$handleIds = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.atomic.AtomicInteger mcc$nextHandle = new java.util.concurrent.atomic.AtomicInteger();
 
-    private final java.util.Set<net.minecraft.resources.ResourceLocation> mcc$modAtlases = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.Set<net.minecraft.resources.Identifier> mcc$modAtlases = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** 1.7.10 loaded the texture right away; a mod's atlas registers its items' icons then (see TextureMap#loadTexture). */
     public boolean loadTickableTexture(ResourceLocation location, ITickableTextureObject texture) {
@@ -368,7 +368,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
     }
 
     private boolean mcc$register(net.minecraft.client.renderer.texture.TextureManager manager, ResourceLocation location,
-            net.minecraft.resources.ResourceLocation modern, ITextureObject texture) {
+            net.minecraft.resources.Identifier modern, ITextureObject texture) {
         var wrapper = org.kylebeep.legacyconnector.v1_7_10.client.LegacyGlTexture.of(texture);
         try {
             manager.register(modern, wrapper);
@@ -397,7 +397,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
     }
 
     /** Mods create dynamic textures while loading, before the client's texture manager exists: those wait here. */
-    private final java.util.Map<net.minecraft.resources.ResourceLocation, DynamicTexture> mcc$pending = new java.util.LinkedHashMap<>();
+    private final java.util.Map<net.minecraft.resources.Identifier, DynamicTexture> mcc$pending = new java.util.LinkedHashMap<>();
 
     private synchronized void mcc$flush() {
         if (mcc$pending.isEmpty()) return;

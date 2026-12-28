@@ -167,15 +167,15 @@ public final class MissingContent1122 implements MissingContent.Lane {
     }
 
     /** Registry by registry, name to modern id, as it is when the first world opens: Forge's registries were frozen by then, and no world's stand-ins are in yet. */
-    private static Map<String, Map<String, net.minecraft.resources.ResourceLocation>> entries;
+    private static Map<String, Map<String, net.minecraft.resources.Identifier>> entries;
 
     @SuppressWarnings("unchecked")
-    private static synchronized Map<String, Map<String, net.minecraft.resources.ResourceLocation>> collected() {
+    private static synchronized Map<String, Map<String, net.minecraft.resources.Identifier>> collected() {
         if (entries != null) return entries;
-        Map<String, Map<String, net.minecraft.resources.ResourceLocation>> out = new java.util.LinkedHashMap<>();
+        Map<String, Map<String, net.minecraft.resources.Identifier>> out = new java.util.LinkedHashMap<>();
         registries().forEach((registry, reg) -> {
             if (!reg.mcc$saved) return;
-            Map<String, net.minecraft.resources.ResourceLocation> names = new java.util.LinkedHashMap<>();
+            Map<String, net.minecraft.resources.Identifier> names = new java.util.LinkedHashMap<>();
             ((Map<ResourceLocation, Object>) reg.mcc$own()).forEach((name, value) -> names.put(name.toString(), modern(registry, name, value)));
             out.put(registry, names);
         });
@@ -187,7 +187,7 @@ public final class MissingContent1122 implements MissingContent.Lane {
         entries = null;
     }
 
-    private static net.minecraft.resources.ResourceLocation modern(String registry, ResourceLocation name, Object value) {
+    private static net.minecraft.resources.Identifier modern(String registry, ResourceLocation name, Object value) {
         try {
             return switch (registry) {
                 case "minecraft:biomes" -> BiomeBridge1122.modernId((legacyconnector.v1_12_2.net.minecraft.world.biome.Biome) value);
@@ -243,7 +243,7 @@ public final class MissingContent1122 implements MissingContent.Lane {
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public net.minecraft.resources.ResourceLocation alias(String registry, String from, String to, Consumer<Runnable> undo) {
+    public net.minecraft.resources.Identifier alias(String registry, String from, String to, Consumer<Runnable> undo) {
         Registries1122.Reg reg = registries().get(registry);
         ResourceLocation old = new ResourceLocation(from), now = new ResourceLocation(to);
         if (reg.mcc$alias(old, now)) undo.accept(() -> reg.mcc$unalias(old));
@@ -262,11 +262,11 @@ public final class MissingContent1122 implements MissingContent.Lane {
     }
 
     @Override
-    public net.minecraft.resources.ResourceLocation idOf(Kind kind, Object target, int meta) {
+    public net.minecraft.resources.Identifier idOf(Kind kind, Object target, int meta) {
         if (kind == Kind.ENTITY || kind == Kind.EFFECT) {
             var name = ((IForgeRegistryEntry<?>) target).getRegistryName();
             if (name == null) return null;
-            return kind == Kind.EFFECT ? name.mcc$modern() : net.minecraft.resources.ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(Registries1122.modernEntityId(name.toString())));
+            return kind == Kind.EFFECT ? name.mcc$modern() : net.minecraft.resources.Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(Registries1122.modernEntityId(name.toString())));
         }
         if (kind == Kind.BLOCK) {
             var modern = BlockBridge1122.modern((Block) target);

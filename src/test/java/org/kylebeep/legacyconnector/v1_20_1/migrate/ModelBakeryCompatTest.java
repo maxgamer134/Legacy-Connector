@@ -8,11 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.renderer.block.model.MultiVariant;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.resources.model.BlockStateModelLoader;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +29,7 @@ class ModelBakeryCompatTest {
     }
 
     private static boolean bakes(String id, String variant) {
-        return ModelBakeryCompat.bakes(new ModelResourceLocation(ResourceLocation.parse(id), variant));
+        return ModelBakeryCompat.bakes(new ModelResourceLocation(Identifier.parse(id), variant));
     }
 
     @Test
@@ -49,8 +49,8 @@ class ModelBakeryCompatTest {
 
     /** The model of a block state file {@code mod:festive} that says {@code json} (null: no such file). */
     private static UnbakedModel blockState(String json, UnbakedModel missing, String variant) {
-        ResourceLocation id = ResourceLocation.parse("mod:festive");
-        Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>> files = json == null ? Map.of() : Map.of(BlockStateModelLoader.BLOCKSTATE_LISTER.idToFile(id),
+        Identifier id = Identifier.parse("mod:festive");
+        Map<Identifier, List<BlockStateModelLoader.LoadedJson>> files = json == null ? Map.of() : Map.of(BlockStateModelLoader.BLOCKSTATE_LISTER.idToFile(id),
                 List.of(new BlockStateModelLoader.LoadedJson("test", com.google.gson.JsonParser.parseString(json))));
         return ModelBakeryCompat.blockState(files, missing, new ModelResourceLocation(id, variant));
     }

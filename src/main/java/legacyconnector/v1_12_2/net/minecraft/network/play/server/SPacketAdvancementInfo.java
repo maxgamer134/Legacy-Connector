@@ -87,9 +87,9 @@ public class SPacketAdvancementInfo implements Packet<INetHandlerPlayClient> {
     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
         var added = new java.util.ArrayList<net.minecraft.advancements.AdvancementHolder>();
         advancementsToAdd.forEach((id, builder) -> added.add(builder.mcc$modern(id)));
-        var removed = new LinkedHashSet<net.minecraft.resources.ResourceLocation>();
+        var removed = new LinkedHashSet<net.minecraft.resources.Identifier>();
         for (ResourceLocation id : advancementsToRemove) removed.add(id.mcc$modern());
-        var progress = new HashMap<net.minecraft.resources.ResourceLocation, net.minecraft.advancements.AdvancementProgress>();
+        var progress = new HashMap<net.minecraft.resources.Identifier, net.minecraft.advancements.AdvancementProgress>();
         progressUpdates.forEach((id, p) -> progress.put(id.mcc$modern(), p.mcc$modern()));
         return new net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket(firstSync, added, removed, progress);
     }

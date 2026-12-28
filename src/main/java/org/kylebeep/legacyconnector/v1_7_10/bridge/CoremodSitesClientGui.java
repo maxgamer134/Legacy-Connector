@@ -6,13 +6,13 @@ import java.util.Map;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Site;
@@ -279,8 +279,8 @@ public final class CoremodSitesClientGui {
 
     /** Shows a legacy tab on the modern creative screen, listed again; the tab already shown stays at its scroll position. */
     public static void selectCreativeTab(CreativeModeInventoryScreen screen, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab) {
-        ResourceLocation id = CreativeTabBridge.modernTabId(tab);
-        if (id == null && tab.mcc$vanillaTab() != null) id = ResourceLocation.tryParse(tab.mcc$vanillaTab());
+        Identifier id = CreativeTabBridge.modernTabId(tab);
+        if (id == null && tab.mcc$vanillaTab() != null) id = Identifier.tryParse(tab.mcc$vanillaTab());
         CreativeModeTab modern = id == null ? null : BuiltInRegistries.CREATIVE_MODE_TAB.get(id);
         if (modern == null) return;
         boolean shown = modern == selectedCreativeTab();
@@ -336,12 +336,12 @@ public final class CoremodSitesClientGui {
             LEGACY_TABS.clear();
             for (var tab : all) {
                 if (tab == null) continue;
-                ResourceLocation id;
+                Identifier id;
                 try {
                     id = CreativeTabBridge.modernTabId(tab);
                     if (id == null) {
                         String vanilla = tab.mcc$vanillaTab();
-                        id = vanilla == null ? null : ResourceLocation.tryParse(vanilla);
+                        id = vanilla == null ? null : Identifier.tryParse(vanilla);
                     }
                 } catch (RuntimeException | LinkageError e) {
                     id = null;
@@ -359,7 +359,7 @@ public final class CoremodSitesClientGui {
      * out). The tab's background is bound for the legacy draw first, as 1.7.10 bound it before this call. Tabs 1.7.10 had no counterpart of are left
      * to the game.
      */
-    public static boolean creativeBackground(CreativeModeInventoryScreen screen, GuiGraphics graphics, CreativeModeTab selected, ResourceLocation texture,
+    public static boolean creativeBackground(CreativeModeInventoryScreen screen, GuiGraphicsExtractor graphics, CreativeModeTab selected, Identifier texture,
             int x, int y, int u, int v, int w, int h, EditBox searchBox, int page) {
         if (graphics == null || selected == null || !CREATIVE_BACKGROUND.active()) return false;
         var tab = legacyTab(selected);
@@ -391,7 +391,7 @@ public final class CoremodSitesClientGui {
      * {@link #CURSOR_STACK} for the carried stack of a container screen (the pose is at the screen's corner, as 1.7.10's drawScreen translated it):
      * true when a hook drew it in place of the game.
      */
-    public static boolean cursorStack(AbstractContainerScreen<?> screen, GuiGraphics graphics, ItemStack stack, int x, int y, String text, ItemStack dragging) {
+    public static boolean cursorStack(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, String text, ItemStack dragging) {
         if (graphics == null || stack == null || stack.isEmpty() || !CURSOR_STACK.active()) return false;
         var gui = guiOf(screen);
         var view = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack);
@@ -419,7 +419,7 @@ public final class CoremodSitesClientGui {
      */
     public static boolean musicStarted(SoundInstance music, int delay) {
         if (music == null || !MUSIC_PLAY.active()) return false;
-        ResourceLocation id = music.getLocation();
+        Identifier id = music.getLocation();
         String path = id.getNamespace().equals("minecraft") ? LEGACY_MUSIC.getOrDefault(id.getPath(), id.getPath()) : id.getPath();
         var record = legacyconnector.v1_7_10.net.minecraft.client.audio.PositionedSoundRecord.func_147673_a(
                 new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(id.getNamespace(), path));
@@ -463,12 +463,12 @@ public final class CoremodSitesClientGui {
     }
 
     /** The HUD drawing a section is opened in (set by the GUI mixins around their profiler call), and its thread. */
-    private static GuiGraphics sectionGui;
+    private static GuiGraphicsExtractor sectionGui;
     private static Thread sectionGuiThread;
 
     /** Opens (graphics) or closes (the previous value) the GUI draw a profiler section starts in; returns the previous one. */
-    public static GuiGraphics guiSection(GuiGraphics graphics) {
-        GuiGraphics previous = sectionGui;
+    public static GuiGraphicsExtractor guiSection(GuiGraphicsExtractor graphics) {
+        GuiGraphicsExtractor previous = sectionGui;
         sectionGui = graphics;
         sectionGuiThread = graphics == null ? null : Thread.currentThread();
         return previous;
@@ -485,7 +485,7 @@ public final class CoremodSitesClientGui {
         if (legacy == null) return;
         if (TEEING.get() > 0 && TEE_DEPTH.get()[0] > 0) return;
         if (!PROFILE.active()) return;
-        GuiGraphics gui = sectionGuiThread == Thread.currentThread() ? sectionGui : null;
+        GuiGraphicsExtractor gui = sectionGuiThread == Thread.currentThread() ? sectionGui : null;
         var mc = net.minecraft.client.Minecraft.getInstance();
         boolean gameThread = mc != null && mc.isSameThread();
         var s = gameThread ? settings() : null;

@@ -130,7 +130,7 @@ public final class MoreCreepsHunchbackAiSelfTestB173 {
             require(c.world.spawnEntity(arrow),"exact Beta player-owned arrow enters native world");
         }
         var projectile=arrow.mcc$modern;
-        require(projectile instanceof net.minecraft.world.entity.projectile.AbstractArrow,"Beta arrow has native collision host");
+        require(projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow,"Beta arrow has native collision host");
         java.lang.reflect.Method hit=null;
         for(Class<?> type=projectile.getClass();type!=null&&hit==null;type=type.getSuperclass())try{hit=type.getDeclaredMethod("onHitEntity",net.minecraft.world.phys.EntityHitResult.class);}catch(NoSuchMethodException ignored){}
         require(hit!=null,"native arrow impact callback available");hit.setAccessible(true);

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.compat.forestry.genetics;
 import forestry.api.apiculture.genetics.IBeeEffect;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeEffect;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing;
@@ -20,9 +20,9 @@ public final class Effects {
     /** The legacy face of a modern effect ({@code forestry.effectAggressive}): runs the modern effect on a modern view of the housing. */
     public static final class Alias extends IAlleleBeeEffectBase {
         final String uid;
-        final ResourceLocation modern;
+        final Identifier modern;
 
-        Alias(String uid, ResourceLocation modern) {
+        Alias(String uid, Identifier modern) {
             this.uid = uid;
             this.modern = modern;
         }
@@ -36,7 +36,7 @@ public final class Effects {
             }
         }
 
-        public ResourceLocation modernId() {
+        public Identifier modernId() {
             return modern;
         }
 

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.kylebeep.legacyconnector.core.client.PendingBatches;
 import org.kylebeep.legacyconnector.core.client.StaleBuilders;
 import org.spongepowered.asm.mixin.Mixin;

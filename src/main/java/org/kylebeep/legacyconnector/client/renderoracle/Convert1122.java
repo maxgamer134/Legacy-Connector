@@ -6,7 +6,7 @@ import java.nio.ByteOrder;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.BufferBuilder;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormat;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormatElement;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations;
 
 /** The version-specific objects of a trace: 1.12.2 vertex buffers decoded at record time, both games' framebuffers and locations. */
@@ -109,8 +109,8 @@ final class Convert1122 {
         return -1;
     }
 
-    /** The modern texture a legacy ResourceLocation binds (the texture managers' own mapping). */
-    static ResourceLocation modernLocation(Object legacy) {
+    /** The modern texture a legacy Identifier binds (the texture managers' own mapping). */
+    static Identifier modernLocation(Object legacy) {
         if (legacy instanceof legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation l) return TextureLocations.modern(l);
         if (legacy instanceof legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation l)
             return legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager.mcc$modern(l);

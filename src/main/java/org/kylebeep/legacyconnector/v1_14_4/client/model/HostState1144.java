@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_14_4.client.model;
 
 import com.mojang.math.Transformation;
 import java.util.Optional;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.PartTransforms1165;
 
 /** A Minecraft model state that answers from a Forge 28 one ({@code ISprite} with Forge's {@code getState()}). */

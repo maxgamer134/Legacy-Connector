@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.core.glsl.FixedFunctionPrograms;
 import org.kylebeep.legacyconnector.v1_16_5.client.FogMode1165;
@@ -61,7 +61,7 @@ class RenderTypeShards1165Test {
         assertFalse(RenderTypes1165.textured(RenderTypes1165.composite(RenderType.CompositeState.builder(), false)), "the builder's NO_TEXTURE");
         assertFalse(RenderTypes1165.textured(RenderTypes1165.composite(RenderType.CompositeState.builder().setTextureState(NoTexture1165.noTexture()), false)));
         assertTrue(RenderTypes1165.textured(RenderTypes1165.composite(RenderType.CompositeState.builder()
-                .setTextureState(new RenderStateShard.TextureStateShard(ResourceLocation.withDefaultNamespace("textures/misc/white.png"), false, false)), false)));
+                .setTextureState(new RenderStateShard.TextureStateShard(Identifier.withDefaultNamespace("textures/misc/white.png"), false, false)), false)));
     }
 
     @Test

@@ -7,11 +7,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -32,7 +32,7 @@ public abstract class HumanoidArmorLayerDyed1201Mixin {
             + "Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V";
 
     @Shadow
-    private void renderModel(PoseStack pose, MultiBufferSource buffers, int light, Model model, int color, ResourceLocation texture) {
+    private void renderModel(PoseStack pose, MultiBufferSource buffers, int light, Model model, int color, Identifier texture) {
         throw new AssertionError();
     }
 
@@ -56,14 +56,14 @@ public abstract class HumanoidArmorLayerDyed1201Mixin {
     @WrapOperation(method = PIECE, require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderModel(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/Model;ILnet/minecraft/resources/ResourceLocation;)V"))
     private void legacyconnector$overlay(HumanoidArmorLayer<?, ?, ?> self, PoseStack pose, MultiBufferSource buffers, int light, Model model, int color,
-            ResourceLocation texture, Operation<Void> original, @Local(argsOnly = true) LivingEntity entity, @Local(argsOnly = true) EquipmentSlot slot) {
+            Identifier texture, Operation<Void> original, @Local(argsOnly = true) LivingEntity entity, @Local(argsOnly = true) EquipmentSlot slot) {
         original.call(self, pose, buffers, light, model, color, texture);
         ItemStack stack = entity.getItemBySlot(slot);
         if (!(stack.getItem() instanceof LegacyDyeableLeatherItem) || !(stack.getItem() instanceof ArmorItem armor)) return;
         ArmorMaterial.Layer overlay = ArmorCompat.overlay(armor.getMaterial().value());
         if (overlay == null) return;
         // a mod's own layer class is asked first, as for the piece itself (HumanoidArmorLayerResource1201Mixin)
-        ResourceLocation picture = this instanceof LegacyArmorResource own ? own.getArmorResource(entity, stack, slot, "overlay") : null;
+        Identifier picture = this instanceof LegacyArmorResource own ? own.getArmorResource(entity, stack, slot, "overlay") : null;
         if (picture == null) picture = ClientHooks.getArmorTexture(entity, stack, overlay, this.usesInnerModel(slot), slot);
         this.renderModel(pose, buffers, light, model, -1, picture);
     }

@@ -261,7 +261,7 @@ public final class ForgeEvents1710 {
         });
 
         game.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
-            if (!(e.getEntity() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart cart) || cart.level().isClientSide()) return;
+            if (!(e.getEntity() instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart cart) || cart.level().isClientSide()) return;
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.minecart.MinecartUpdateEvent.class)) return;
             if (!(EntityBridge.wrap(cart) instanceof legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart legacy)) return;
             int x = net.minecraft.util.Mth.floor(cart.getX()), y = net.minecraft.util.Mth.floor(cart.getY()), z = net.minecraft.util.Mth.floor(cart.getZ());

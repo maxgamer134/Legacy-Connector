@@ -3,12 +3,12 @@ package org.kylebeep.legacyconnector.vb1_7_3.client;
 import legacyconnector.vb1_7_3.net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -76,8 +76,8 @@ final class HudClientB173 {
 
     /** Beta's box: the icon with the name of what was got for three seconds, or a hint for as long as it is set again. */
     static final class AchievementToastB173 implements Toast {
-        private static final ResourceLocation GOT = ResourceLocation.withDefaultNamespace("toast/advancement");
-        private static final ResourceLocation HINT = ResourceLocation.withDefaultNamespace("toast/tutorial");
+        private static final Identifier GOT = Identifier.withDefaultNamespace("toast/advancement");
+        private static final Identifier HINT = Identifier.withDefaultNamespace("toast/tutorial");
         private static final long GOT_MS = 3000;
         /** Beta slid a hint out about half a second after it was set for the last time. */
         private static final long HINT_MS = 500;
@@ -102,7 +102,7 @@ final class HudClientB173 {
             return shown;
         }
 
-        @Override public Visibility render(GuiGraphics graphics, ToastComponent toasts, long shownFor) {
+        @Override public Visibility render(GuiGraphicsExtractor graphics, ToastComponent toasts, long shownFor) {
             var font = toasts.getMinecraft().font;
             graphics.blitSprite(shown.tutorial() ? HINT : GOT, 0, 0, width(), height());
             if (shown.tutorial()) {

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import org.joml.Matrix4f;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.CompatBufferBuilder;
@@ -30,11 +30,11 @@ public final class Tooltip1192 {
     public static ClientTooltipComponent component;
     public static Font font;
     public static int x, y;
-    public static GuiGraphics graphics;
+    public static GuiGraphicsExtractor graphics;
 
     private static final List<Rect> drawn = new ArrayList<>();
 
-    /** The box's width as {@code GuiGraphics.renderTooltipInternal} counts it (offsets 64 to 117). */
+    /** The box's width as {@code GuiGraphicsExtractor.renderTooltipInternal} counts it (offsets 64 to 117). */
     public static int width(List<ClientTooltipComponent> components, Font font) {
         int width = 0;
         for (ClientTooltipComponent c : components) width = Math.max(width, c.getWidth(font));
@@ -68,7 +68,7 @@ public final class Tooltip1192 {
     }
 
     /** Runs the put-back for the box. True: no hook changed a rectangle, 1.21.1 draws it; false: the changed rectangles were drawn here. */
-    public static boolean box(Host screen, GuiGraphics g, List<ClientTooltipComponent> components, int mouseX, int mouseY, List<Rect> rects) {
+    public static boolean box(Host screen, GuiGraphicsExtractor g, List<ClientTooltipComponent> components, int mouseX, int mouseY, List<Rect> rects) {
         drawn.clear();
         box = rects;
         try {
@@ -84,11 +84,11 @@ public final class Tooltip1192 {
     }
 
     /** Runs the put-back for one component's image; its arguments are those of the whole tooltip, whose loop the old call stood in. */
-    public static void image(Host screen, GuiGraphics g, ClientTooltipComponent c, Font f, int atX, int atY, List<ClientTooltipComponent> components,
+    public static void image(Host screen, GuiGraphicsExtractor g, ClientTooltipComponent c, Font f, int atX, int atY, List<ClientTooltipComponent> components,
             int mouseX, int mouseY) {
         ClientTooltipComponent wasComponent = component;
         Font wasFont = font;
-        GuiGraphics wasGraphics = graphics;
+        GuiGraphicsExtractor wasGraphics = graphics;
         int wasX = x, wasY = y;
         component = c;
         font = f;

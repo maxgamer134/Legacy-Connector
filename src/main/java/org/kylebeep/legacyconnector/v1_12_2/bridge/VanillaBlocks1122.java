@@ -4,7 +4,7 @@ import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.flatten.VanillaFlattening;
 
 /**
@@ -32,7 +32,7 @@ public final class VanillaBlocks1122 {
         int id = VanillaFlattening.blockId(path);
         if (id >= 0) modern = VanillaFlattening.state(id, 0).getBlock();
         if (modern == null || modern == net.minecraft.world.level.block.Blocks.AIR && !path.equals("air")) {
-            ResourceLocation rl = ResourceLocation.withDefaultNamespace(path);
+            Identifier rl = Identifier.withDefaultNamespace(path);
             if (BuiltInRegistries.BLOCK.containsKey(rl)) modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, rl);
         }
         if (modern != null) {
@@ -66,7 +66,7 @@ public final class VanillaBlocks1122 {
         String path = field.equals("POTIONITEM") ? "potion" : field.toLowerCase(java.util.Locale.ROOT);
         i.setRegistryName("minecraft", path);
         i.mcc$vanilla(VanillaTable1122.item(path));
-        ResourceLocation rl = ResourceLocation.withDefaultNamespace(modernPath == null ? path : modernPath);
+        Identifier rl = Identifier.withDefaultNamespace(modernPath == null ? path : modernPath);
         if (BuiltInRegistries.ITEM.containsKey(rl)) {
             var modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, rl);
             i.mcc$modern = modern;

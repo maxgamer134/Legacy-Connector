@@ -7,9 +7,9 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 public class GuiButton extends Gui {
     protected static final ResourceLocation buttonTextures = new ResourceLocation("textures/gui/widgets.png");
-    private static final WidgetSprites SPRITES = new WidgetSprites(net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button"),
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
+    private static final WidgetSprites SPRITES = new WidgetSprites(net.minecraft.resources.Identifier.withDefaultNamespace("widget/button"),
+            net.minecraft.resources.Identifier.withDefaultNamespace("widget/button_disabled"),
+            net.minecraft.resources.Identifier.withDefaultNamespace("widget/button_highlighted"));
 
     /** Public as FML's access transformer made them (its config entries resize their buttons). */
     public int width;

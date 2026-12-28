@@ -25,8 +25,8 @@ public class EntityStray extends AbstractSkeleton {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.Stray mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.Stray m ? m : null;
+    protected net.minecraft.world.entity.monster.skeleton.Stray mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.skeleton.Stray m ? m : null;
     }
 
     @Override

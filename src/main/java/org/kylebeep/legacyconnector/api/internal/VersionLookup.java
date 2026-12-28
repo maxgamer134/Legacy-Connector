@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +23,7 @@ public final class VersionLookup {
     public static Optional<LegacyVersion> of(Object o) {
         if (o == null) return Optional.empty();
         if (o instanceof LegacyMod m) return Optional.of(m.minecraftVersion());
-        if (o instanceof ResourceLocation id) return ofNamespace(id.getNamespace());
+        if (o instanceof Identifier id) return ofNamespace(id.getNamespace());
         if (o instanceof BlockState s) return Convert.versionOf(s);
         if (o instanceof BlockEntity be) return Convert.tileVersion(be);
         if (o instanceof ItemStack s) return s.isEmpty() ? Optional.empty() : ofNamespace(BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace());

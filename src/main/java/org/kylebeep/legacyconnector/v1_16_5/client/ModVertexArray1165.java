@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_16_5.client;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL15;

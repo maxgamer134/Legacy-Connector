@@ -8,7 +8,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.resources.TextureAtlasHolder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.core.client.LegacyAtlasSprites;
@@ -19,10 +19,10 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(TextureAtlasHolder.class)
 public abstract class TextureAtlasHolderLegacySpritesMixin {
     @WrapOperation(method = "reload", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/texture/SpriteLoader;loadAndStitch(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/ResourceLocation;ILjava/util/concurrent/Executor;Ljava/util/Collection;)Ljava/util/concurrent/CompletableFuture;"))
-    private CompletableFuture<SpriteLoader.Preparations> legacyconnector$legacySprites(SpriteLoader loader, ResourceManager rm, ResourceLocation info, int mip,
+            target = "Lnet/minecraft/client/renderer/texture/SpriteLoader;loadAndStitch(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/Identifier;ILjava/util/concurrent/Executor;Ljava/util/Collection;)Ljava/util/concurrent/CompletableFuture;"))
+    private CompletableFuture<SpriteLoader.Preparations> legacyconnector$legacySprites(SpriteLoader loader, ResourceManager rm, Identifier info, int mip,
             Executor executor, Collection<MetadataSectionSerializer<?>> sections, Operation<CompletableFuture<SpriteLoader.Preparations>> original) {
-        List<ResourceLocation> listed = LegacyAtlasSprites.legacyIds(this, TextureAtlasHolder.class);
+        List<Identifier> listed = LegacyAtlasSprites.legacyIds(this, TextureAtlasHolder.class);
         if (listed.isEmpty()) return original.call(loader, rm, info, mip, executor, sections);
         return LegacyAtlasSprites.loadAndStitch(loader, rm, info, mip, executor, sections, listed);
     }

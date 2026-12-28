@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
@@ -23,7 +23,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 public final class CustomStats1201 {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Stats");
     private static final String RESOURCE = "META-INF/legacyconnector/custom-stats.txt";
-    private static final Set<ResourceLocation> LATE = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> LATE = ConcurrentHashMap.newKeySet();
 
     private CustomStats1201() {}
 
@@ -31,7 +31,7 @@ public final class CustomStats1201 {
     public static void onRegister(RegisterEvent event) {
         if (!event.getRegistryKey().equals(Registries.CUSTOM_STAT)) return;
         int n = 0;
-        Set<ResourceLocation> seen = new java.util.HashSet<>();
+        Set<Identifier> seen = new java.util.HashSet<>();
         for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
             Path list;
             try {
@@ -42,7 +42,7 @@ public final class CustomStats1201 {
             if (list == null || !Files.isRegularFile(list)) continue;
             try {
                 for (String line : new String(Files.readAllBytes(list), StandardCharsets.UTF_8).split("\\R")) {
-                    ResourceLocation id = ResourceLocation.tryParse(line.strip());
+                    Identifier id = Identifier.tryParse(line.strip());
                     if (id == null || line.isBlank()) continue;
                     // one id in two jars' lists (a library and its add-on both make it), or registered already: once
                     if (!seen.add(id) || net.minecraft.core.registries.BuiltInRegistries.CUSTOM_STAT.containsKey(id)) continue;
@@ -90,9 +90,9 @@ public final class CustomStats1201 {
      * The registered id object equal to {@code id} (a stat's registry looks its value up by identity, so {@code Stats.CUSTOM.get(id)} needs the very
      * object registered ahead), else {@code id}.
      */
-    public static ResourceLocation canonical(ResourceLocation id) {
+    public static Identifier canonical(Identifier id) {
         Object registered = net.minecraft.core.registries.BuiltInRegistries.CUSTOM_STAT.get(id);
-        return registered instanceof ResourceLocation r ? r : id;
+        return registered instanceof Identifier r ? r : id;
     }
 
     /**
@@ -100,7 +100,7 @@ public final class CustomStats1201 {
      * registry is registered late (logged once); anything else the normal way ({@code normal}).
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Object register(Registry registry, ResourceLocation id, Object value, Supplier<Object> normal) {
+    public static Object register(Registry registry, Identifier id, Object value, Supplier<Object> normal) {
         if (registry.containsKey(id)) return registry.get(id);
         if (registry instanceof MappedRegistry<?> mapped && mapped.frozen) {
             if (LATE.add(id)) LOG.warn("Legacy Connector: custom stat {} registered after the stat registry froze (its name is not a constant the loader could "

@@ -115,7 +115,7 @@ public final class LegacyScriptTags {
     static final String KUBEJS_CLASSES = "dev/latvian/mods/kubejs/";
 
     private static String mapTag(String forgeId) {
-        net.minecraft.resources.ResourceLocation r = net.minecraft.resources.ResourceLocation.tryParse(forgeId);
+        net.minecraft.resources.Identifier r = net.minecraft.resources.Identifier.tryParse(forgeId);
         if (r == null) return null;
         return org.kylebeep.legacyconnector.v1_20_1.migrate.ConventionTags1201.map(r).toString();
     }

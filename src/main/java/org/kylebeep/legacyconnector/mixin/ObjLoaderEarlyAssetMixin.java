@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.neoforge.client.model.obj.ObjLoader;
@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = ObjLoader.class, remap = false)
 public abstract class ObjLoaderEarlyAssetMixin {
     @WrapOperation(method = {"lambda$loadModel$0", "lambda$loadMaterialLibrary$1"}, require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/server/packs/resources/ResourceManager;getResource(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;"))
-    private Optional<Resource> legacyconnector$earlyAsset(ResourceManager manager, ResourceLocation location, Operation<Optional<Resource>> original) {
+            target = "Lnet/minecraft/server/packs/resources/ResourceManager;getResource(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;"))
+    private Optional<Resource> legacyconnector$earlyAsset(ResourceManager manager, Identifier location, Operation<Optional<Resource>> original) {
         return PackPaths1201.getEarlyAsset(manager, location);
     }
 }

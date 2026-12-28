@@ -333,10 +333,10 @@ public final class PlayerGuis1122 {
         ServerPlayer sp = server(player);
         if (sp == null || merchant == null) return;
         Component title = merchant.getDisplayName() == null ? Component.empty() : merchant.getDisplayName().mcc$modern();
-        if (merchant instanceof legacyconnector.v1_12_2.net.minecraft.entity.Entity e && e.mcc$entity instanceof net.minecraft.world.entity.npc.AbstractVillager v
+        if (merchant instanceof legacyconnector.v1_12_2.net.minecraft.entity.Entity e && e.mcc$entity instanceof net.minecraft.world.entity.npc.villager.AbstractVillager v
                 && !(e.mcc$entity instanceof Host1122)) {
             v.setTradingPlayer(sp);
-            v.openTradingScreen(sp, title, v instanceof net.minecraft.world.entity.npc.Villager villager ? villager.getVillagerData().getLevel() : 1);
+            v.openTradingScreen(sp, title, v instanceof net.minecraft.world.entity.npc.villager.Villager villager ? villager.getVillagerData().getLevel() : 1);
             return;
         }
         Merchant modern = new Merchant(merchant, sp);

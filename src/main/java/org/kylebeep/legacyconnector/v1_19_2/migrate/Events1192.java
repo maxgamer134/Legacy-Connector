@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -31,7 +31,7 @@ public final class Events1192 {
      * {@code new CheckSpawn(mob, level, x, y, z, spawner, reason)}: a mod that asks the other mods whether its own spawn may happen. The position is the mob's
      * own (PositionCheck reads it from the mob, which the 1.19.2 callers had placed there); a level that is not a server level has no spawn checks.
      */
-    public static MobSpawnEvent.PositionCheck newPositionCheck(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, MobSpawnType reason) {
+    public static MobSpawnEvent.PositionCheck newPositionCheck(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, EntitySpawnReason reason) {
         ServerLevelAccessor server = level instanceof ServerLevelAccessor s ? s : mob.level() instanceof ServerLevelAccessor s2 ? s2 : null;
         if (server == null) throw new IllegalArgumentException("a spawn check needs a server level, got " + level);
         return new MobSpawnEvent.PositionCheck(mob, server, reason, spawner);
@@ -43,7 +43,7 @@ public final class Events1192 {
      * here too (NeoForge finalizes in {@code EventHooks.finalizeMobSpawn}, which this does not call), so nothing is finalized twice. A level that is
      * no server level posts nothing, as the spawn event needs one.
      */
-    public static boolean doSpecialSpawn(Mob mob, LevelAccessor level, float x, float y, float z, BaseSpawner spawner, MobSpawnType reason) {
+    public static boolean doSpecialSpawn(Mob mob, LevelAccessor level, float x, float y, float z, BaseSpawner spawner, EntitySpawnReason reason) {
         if (!(level instanceof ServerLevelAccessor server)) return false;
         net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event = new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(mob, server, x, y, z,
                 server.getCurrentDifficultyAt(mob.blockPosition()), reason, null,

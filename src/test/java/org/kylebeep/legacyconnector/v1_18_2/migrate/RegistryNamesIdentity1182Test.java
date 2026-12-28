@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -24,14 +24,14 @@ class RegistryNamesIdentity1182Test {
     static final class NamedByRegistry {
         @Override
         public int hashCode() {
-            ResourceLocation name = RegistryNames1182.getRegistryName(this);
+            Identifier name = RegistryNames1182.getRegistryName(this);
             return name == null ? 0 : name.hashCode();
         }
 
         @Override
         public boolean equals(Object o) {
             if (!(o instanceof NamedByRegistry other)) return false;
-            ResourceLocation name = RegistryNames1182.getRegistryName(this);
+            Identifier name = RegistryNames1182.getRegistryName(this);
             return name != null && name.equals(RegistryNames1182.getRegistryName(other));
         }
     }
@@ -39,7 +39,7 @@ class RegistryNamesIdentity1182Test {
     @Test
     void aNameSetByTheModIsReadWithoutCallingTheEntrysHashCode() {
         NamedByRegistry entry = new NamedByRegistry();
-        ResourceLocation name = ResourceLocation.fromNamespaceAndPath("astralsorcery", "discidia");
+        Identifier name = Identifier.fromNamespaceAndPath("astralsorcery", "discidia");
         RegistryNames1182.setRegistryName(entry, name);
         assertEquals(name, RegistryNames1182.getRegistryName(entry));
         assertEquals(name.hashCode(), entry.hashCode());
@@ -49,9 +49,9 @@ class RegistryNamesIdentity1182Test {
     void twoEntriesEqualByNameKeepTheirOwnNamesAndDelegates() {
         NamedByRegistry a = new NamedByRegistry();
         NamedByRegistry b = new NamedByRegistry();
-        ResourceLocation name = ResourceLocation.fromNamespaceAndPath("test", "same");
+        Identifier name = Identifier.fromNamespaceAndPath("test", "same");
         RegistryNames1182.setRegistryName(a, name);
-        RegistryNames1182.setRegistryName(b, ResourceLocation.fromNamespaceAndPath("test", "other"));
+        RegistryNames1182.setRegistryName(b, Identifier.fromNamespaceAndPath("test", "other"));
         assertEquals(name, RegistryNames1182.getRegistryName(a));
         RegistryNames1182.setRegistryName(b, name);
         assertEquals(a, b);
@@ -65,7 +65,7 @@ class RegistryNamesIdentity1182Test {
     static final class UnnamedSerializer extends org.kylebeep.legacyconnector.v1_18_2.loot.GlobalLootModifierSerializer1182<
             net.neoforged.neoforge.common.loot.IGlobalLootModifier> {
         @Override
-        public net.neoforged.neoforge.common.loot.IGlobalLootModifier read(ResourceLocation location, com.google.gson.JsonObject object,
+        public net.neoforged.neoforge.common.loot.IGlobalLootModifier read(Identifier location, com.google.gson.JsonObject object,
                 net.minecraft.world.level.storage.loot.predicates.LootItemCondition[] conditions) {
             return null;
         }
@@ -80,7 +80,7 @@ class RegistryNamesIdentity1182Test {
     void theLayersOwnBaseClassMethodDoesNotAskBackForever() {
         UnnamedSerializer serializer = new UnnamedSerializer();
         assertNull(serializer.getRegistryName());
-        ResourceLocation name = ResourceLocation.fromNamespaceAndPath("test", "modifier");
+        Identifier name = Identifier.fromNamespaceAndPath("test", "modifier");
         serializer.setRegistryName(name);
         assertEquals(name, serializer.getRegistryName());
     }

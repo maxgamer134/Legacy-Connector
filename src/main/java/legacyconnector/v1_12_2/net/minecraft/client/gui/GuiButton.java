@@ -8,9 +8,9 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 /** 1.12.2 button. The face is the modern button sprite, nine-sliced to any size; the label and hover colours are 1.12's. */
 public class GuiButton extends Gui {
     protected static final ResourceLocation BUTTON_TEXTURES = new ResourceLocation("textures/gui/widgets.png");
-    private static final WidgetSprites SPRITES = new WidgetSprites(net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button"),
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
+    private static final WidgetSprites SPRITES = new WidgetSprites(net.minecraft.resources.Identifier.withDefaultNamespace("widget/button"),
+            net.minecraft.resources.Identifier.withDefaultNamespace("widget/button_disabled"),
+            net.minecraft.resources.Identifier.withDefaultNamespace("widget/button_highlighted"));
 
     public int width;
     public int height;

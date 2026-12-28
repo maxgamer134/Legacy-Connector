@@ -53,10 +53,10 @@ class ComponentTests1182Test {
     @Test
     void scoresSelectorsAndNbtPathsAreTheGamesComponents() {
         var none = java.util.Optional.<Component>empty();
-        var storage = net.minecraft.resources.ResourceLocation.parse("a:b");
+        var storage = net.minecraft.resources.Identifier.parse("a:b");
         assertEquals(Component.score("@s", "kills"), new LegacyScoreComponent1182("@s", "kills"));
         assertEquals(Component.selector("@a", none), new LegacySelectorComponent1182("@a"));
-        MutableComponent nbt = Component.nbt("x.y", true, none, new net.minecraft.network.chat.contents.StorageDataSource(storage));
+        MutableComponent nbt = Component.nbt("x.y", true, none, new net.minecraft.network.chat.contents.data.StorageDataSource(storage));
         assertEquals(nbt, new LegacyNbtComponent1182.Storage("x.y", true, storage));
         assertTrue(ComponentTests1182.isNbt(nbt) && ComponentTests1182.isStorageNbt(nbt));
         assertFalse(ComponentTests1182.isBlockNbt(nbt) || ComponentTests1182.isEntityNbt(nbt) || ComponentTests1182.isScore(nbt));

@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.neoforged.api.distmarker.Dist;
@@ -35,7 +35,7 @@ class ItemElements1201Test {
     void sideFacesStandOnTheTexelEdges() {
         NativeImage image = new NativeImage(16, 16, true);
         for (int x = 2; x < 5; x++) for (int y = 3; y < 7; y++) image.setPixelRGBA(x, y, 0xFFFFFFFF);
-        SpriteContents contents = new SpriteContents(ResourceLocation.withDefaultNamespace("blade"), new FrameSize(16, 16), image, ResourceMetadata.EMPTY);
+        SpriteContents contents = new SpriteContents(Identifier.withDefaultNamespace("blade"), new FrameSize(16, 16), image, ResourceMetadata.EMPTY);
         float left = 16, right = 0, bottom = 16, top = 0;
         for (BlockElement element : Round3ClientCompat.itemElements(0, contents)) {
             if (element.faces.size() != 1) continue;

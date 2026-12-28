@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui;
@@ -19,24 +19,24 @@ import net.minecraft.client.gui.Gui;
 @CoremodHook
 @Mixin(Gui.class)
 public abstract class ClientGuiSectionHudHookMixin {
-    @WrapOperation(method = {"renderSleepOverlay(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
-            "renderOverlayMessage(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
-            "renderTitle(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
-            "renderJumpMeter(Lnet/minecraft/world/entity/PlayerRideableJumping;Lnet/minecraft/client/gui/GuiGraphics;I)V",
-            "renderExperienceBar(Lnet/minecraft/client/gui/GuiGraphics;I)V",
-            "renderExperienceLevel(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
-            "renderSelectedItemName(Lnet/minecraft/client/gui/GuiGraphics;I)V",
-            "renderDemoOverlay(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
-            "renderHealthLevel(Lnet/minecraft/client/gui/GuiGraphics;)V",
-            "renderArmorLevel(Lnet/minecraft/client/gui/GuiGraphics;)V",
-            "renderFoodLevel(Lnet/minecraft/client/gui/GuiGraphics;)V",
-            "renderAirLevel(Lnet/minecraft/client/gui/GuiGraphics;)V"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"), require = 0)
-    private void legacyconnector$coremodHudSection(ProfilerFiller profiler, String name, Operation<Void> original, @Local(argsOnly = true) GuiGraphics graphics) {
+    @WrapOperation(method = {"renderSleepOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+            "renderOverlayMessage(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+            "renderTitle(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+            "renderJumpMeter(Lnet/minecraft/world/entity/PlayerRideableJumping;Lnet/minecraft/client/gui/GuiGraphicsExtractor;I)V",
+            "renderExperienceBar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;I)V",
+            "renderExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+            "renderSelectedItemName(Lnet/minecraft/client/gui/GuiGraphicsExtractor;I)V",
+            "renderDemoOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+            "renderHealthLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            "renderArmorLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            "renderFoodLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            "renderAirLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"), require = 0)
+    private void legacyconnector$coremodHudSection(ProfilerFiller profiler, String name, Operation<Void> original, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
         if (!CoremodSitesClientGui.PROFILE.listed()) {
             original.call(profiler, name);
             return;
         }
-        GuiGraphics previous = CoremodSitesClientGui.guiSection(graphics);
+        GuiGraphicsExtractor previous = CoremodSitesClientGui.guiSection(graphics);
         try {
             original.call(profiler, name);
         } finally {
@@ -44,13 +44,13 @@ public abstract class ClientGuiSectionHudHookMixin {
         }
     }
 
-    @WrapOperation(method = "renderVehicleHealth(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V"), require = 0)
-    private void legacyconnector$coremodHudSectionSwap(ProfilerFiller profiler, String name, Operation<Void> original, @Local(argsOnly = true) GuiGraphics graphics) {
+    @WrapOperation(method = "renderVehicleHealth(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V"), require = 0)
+    private void legacyconnector$coremodHudSectionSwap(ProfilerFiller profiler, String name, Operation<Void> original, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
         if (!CoremodSitesClientGui.PROFILE.listed()) {
             original.call(profiler, name);
             return;
         }
-        GuiGraphics previous = CoremodSitesClientGui.guiSection(graphics);
+        GuiGraphicsExtractor previous = CoremodSitesClientGui.guiSection(graphics);
         try {
             original.call(profiler, name);
         } finally {

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagLoader;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.OptionalTagDefaults1165;
@@ -30,13 +30,13 @@ public abstract class TagLoaderLegacyTags1165Mixin {
     @Shadow @Final private String directory;
 
     @Inject(method = "load(Lnet/minecraft/server/packs/resources/ResourceManager;)Ljava/util/Map;", at = @At("RETURN"))
-    private void legacyconnector$legacyTagRules(ResourceManager resources, CallbackInfoReturnable<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> cir) {
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> now = cir.getReturnValue();
+    private void legacyconnector$legacyTagRules(ResourceManager resources, CallbackInfoReturnable<Map<Identifier, List<TagLoader.EntryWithSource>>> cir) {
+        Map<Identifier, List<TagLoader.EntryWithSource>> now = cir.getReturnValue();
         String old = TagFolders1165.oldDirectory(directory);
         if (old != null) {
             // the old folder read by the game's own loader code (replace, remove entries, errors logged per file)
-            Map<ResourceLocation, List<TagLoader.EntryWithSource>> before = new TagLoader<>(id -> Optional.empty(), old).load(resources);
-            for (Map.Entry<ResourceLocation, List<TagLoader.EntryWithSource>> e : before.entrySet()) {
+            Map<Identifier, List<TagLoader.EntryWithSource>> before = new TagLoader<>(id -> Optional.empty(), old).load(resources);
+            for (Map.Entry<Identifier, List<TagLoader.EntryWithSource>> e : before.entrySet()) {
                 List<TagLoader.EntryWithSource> later = now.get(e.getKey());
                 List<TagLoader.EntryWithSource> merged = TagBuilder1182.newList();
                 merged.addAll(e.getValue());

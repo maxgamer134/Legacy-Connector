@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.shaders.Uniform;
+import com.mojang.blaze3d.opengl.Uniform;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.core.BlockPos;
@@ -32,7 +32,7 @@ public abstract class LevelRendererSectionHook1122r8BMixin {
         return original.call(section);
     }
 
-    @WrapOperation(method = "renderSectionLayer", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/shaders/Uniform;set(FFF)V", ordinal = 0), require = 0)
+    @WrapOperation(method = "renderSectionLayer", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/Uniform;set(FFF)V", ordinal = 0), require = 0)
     private void legacyconnector$coremodR8SectionOffset(Uniform uniform, float x, float y, float z, Operation<Void> original,
             @Local(argsOnly = true, ordinal = 0) Matrix4f modelView) {
         if (!CoremodSitesR8B1122.PRE_RENDER.listed()) {
@@ -43,7 +43,7 @@ public abstract class LevelRendererSectionHook1122r8BMixin {
         original.call(uniform, offset[0], offset[1], offset[2]);
     }
 
-    @WrapOperation(method = "renderSectionLayer", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/shaders/Uniform;set(FFF)V", ordinal = 1), require = 0)
+    @WrapOperation(method = "renderSectionLayer", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/Uniform;set(FFF)V", ordinal = 1), require = 0)
     private void legacyconnector$coremodR8SectionsDrawn(Uniform uniform, float x, float y, float z, Operation<Void> original,
             @Local(argsOnly = true, ordinal = 0) Matrix4f modelView) {
         original.call(uniform, x, y, z);

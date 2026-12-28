@@ -3,12 +3,12 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import net.minecraft.BlockUtil;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.Level;
@@ -32,7 +32,7 @@ class DimensionEntry1201Test {
         Bootstrap.bootStrap();
     }
 
-    private static final ResourceKey<Level> MOD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("example", "mining"));
+    private static final ResourceKey<Level> MOD = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("example", "mining"));
 
     @Test
     void eachDepartureTakesForgesBranch() {

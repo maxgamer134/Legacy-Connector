@@ -10,9 +10,9 @@ import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -48,7 +48,7 @@ public final class Events1165 {
      * {@code doSpecialSpawn(mob, level, x, y, z, spawner, reason)}: Forge 36's {@code LivingSpawnEvent.SpecialSpawn}, now NeoForge's
      * {@code FinalizeSpawnEvent}. True when it was cancelled: the caller then skips the mob's own spawn finalization.
      */
-    public static boolean doSpecialSpawn(Mob mob, Level level, float x, float y, float z, BaseSpawner spawner, MobSpawnType type) {
+    public static boolean doSpecialSpawn(Mob mob, Level level, float x, float y, float z, BaseSpawner spawner, EntitySpawnReason type) {
         if (!(level instanceof ServerLevelAccessor server)) return false;
         FinalizeSpawnEvent event = new FinalizeSpawnEvent(mob, server, x, y, z, server.getCurrentDifficultyAt(mob.blockPosition()), type, null,
                 spawner instanceof IOwnedSpawner owned ? owned.getOwner() : null);
@@ -57,7 +57,7 @@ public final class Events1165 {
     }
 
     /** {@code canEntitySpawn(mob, level, x, y, z, spawner, reason)}: NeoForge's position check event, its result as Forge's. */
-    public static Event$Result canEntitySpawn(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, MobSpawnType type) {
+    public static Event$Result canEntitySpawn(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, EntitySpawnReason type) {
         if (!(level instanceof ServerLevelAccessor server)) return Event$Result.DEFAULT;
         MobSpawnEvent.PositionCheck event = new MobSpawnEvent.PositionCheck(mob, server, type, spawner);
         NeoForge.EVENT_BUS.post(event);
@@ -70,8 +70,8 @@ public final class Events1165 {
 
     /** {@code canEntitySpawnSpawner(mob, level, x, y, z, spawner)}: the event's answer, else the mob's own spawn rules and room (Forge 36's default). */
     public static boolean canEntitySpawnSpawner(Mob mob, Level level, float x, float y, float z, BaseSpawner spawner) {
-        Event$Result result = canEntitySpawn(mob, level, x, y, z, spawner, MobSpawnType.SPAWNER);
-        if (result == Event$Result.DEFAULT) return mob.checkSpawnRules(level, MobSpawnType.SPAWNER) && mob.checkSpawnObstruction(level);
+        Event$Result result = canEntitySpawn(mob, level, x, y, z, spawner, EntitySpawnReason.SPAWNER);
+        if (result == Event$Result.DEFAULT) return mob.checkSpawnRules(level, EntitySpawnReason.SPAWNER) && mob.checkSpawnObstruction(level);
         return result == Event$Result.ALLOW;
     }
 

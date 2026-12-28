@@ -72,7 +72,7 @@ class CountEntities1710Test {
     void theCategoryAnswersForAMobWithoutAnOldClass() throws ReflectiveOperationException {
         var phantom = later(net.minecraft.world.entity.EntityType.PHANTOM, net.minecraft.world.entity.monster.Phantom.class);
         var hoglin = later(net.minecraft.world.entity.EntityType.HOGLIN, net.minecraft.world.entity.monster.hoglin.Hoglin.class);
-        var cod = later(net.minecraft.world.entity.EntityType.COD, net.minecraft.world.entity.animal.Cod.class);
+        var cod = later(net.minecraft.world.entity.EntityType.COD, net.minecraft.world.entity.animal.fish.Cod.class);
         assertEquals(2, World.mcc$count(List.of(phantom, hoglin, cod), EnumCreatureType.monster, false));
         assertEquals(0, World.mcc$count(List.of(phantom, hoglin, cod), EnumCreatureType.creature, false), "the view's class says animal");
         assertEquals(1, World.mcc$count(List.of(phantom, hoglin, cod), EnumCreatureType.waterCreature, false));

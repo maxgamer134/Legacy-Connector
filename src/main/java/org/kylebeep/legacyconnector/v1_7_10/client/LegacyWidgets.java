@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
  * so it is composed once from the modern sprites at the old positions and registered under the old name.
  */
 public final class LegacyWidgets {
-    public static final ResourceLocation LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/widgets.png");
+    public static final Identifier LOCATION = Identifier.withDefaultNamespace("textures/gui/widgets.png");
     private static boolean done;
 
     private LegacyWidgets() {}

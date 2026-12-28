@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -112,7 +112,7 @@ class StandIns1192Test {
         assertEquals(DamageTypes.IN_FIRE, Damage1192.keyFor("inFire"));
         assertEquals(DamageTypes.FELL_OUT_OF_WORLD, Damage1192.keyFor("outOfWorld"));
         assertEquals(DamageTypes.FALLING_ANVIL, Damage1192.keyFor("anvil"));
-        assertEquals(ResourceLocation.fromNamespaceAndPath("legacyconnector", "mymod.laser"), Damage1192.keyFor("myMod.laser").location());
+        assertEquals(Identifier.fromNamespaceAndPath("legacyconnector", "mymod.laser"), Damage1192.keyFor("myMod.laser").location());
         assertEquals("weird_id_", Damage1192.path("Weird Id!"));
     }
 
@@ -197,12 +197,12 @@ class StandIns1192Test {
 
     @Test
     void tabIdsAreLowerCaseAndUnique() {
-        Set<ResourceLocation> taken = new HashSet<>();
-        ResourceLocation a = Tabs1192.tabId("mymod", "My Tab!", taken);
+        Set<Identifier> taken = new HashSet<>();
+        Identifier a = Tabs1192.tabId("mymod", "My Tab!", taken);
         taken.add(a);
-        ResourceLocation b = Tabs1192.tabId("mymod", "My Tab!", taken);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("mymod", "my_tab_"), a);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("mymod", "my_tab__2"), b);
+        Identifier b = Tabs1192.tabId("mymod", "My Tab!", taken);
+        assertEquals(Identifier.fromNamespaceAndPath("mymod", "my_tab_"), a);
+        assertEquals(Identifier.fromNamespaceAndPath("mymod", "my_tab__2"), b);
         assertEquals("legacyconnector", Tabs1192.tabId(null, "x", taken).getNamespace());
         assertEquals("tab", Tabs1192.sanitize(""));
     }

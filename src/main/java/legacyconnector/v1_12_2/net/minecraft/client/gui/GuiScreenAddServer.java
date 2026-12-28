@@ -17,7 +17,7 @@ public class GuiScreenAddServer extends GuiScreen {
     public net.minecraft.client.gui.screens.Screen mcc$modern(net.minecraft.client.gui.screens.Screen parent) {
         var data = serverData == null ? new net.minecraft.client.multiplayer.ServerData("", "", net.minecraft.client.multiplayer.ServerData.Type.OTHER)
                 : serverData.mcc$modern();
-        return new net.minecraft.client.gui.screens.EditServerScreen(parent, ok -> {
+        return new net.minecraft.client.gui.screens.ManageServerScreen(parent, ok -> {
             if (ok && serverData != null) {
                 serverData.serverName = data.name;
                 serverData.serverIP = data.ip;

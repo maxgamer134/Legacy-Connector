@@ -13,7 +13,7 @@ import java.util.OptionalInt;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -34,10 +34,10 @@ public interface RegistryResourceAccess1182 {
             public <E> Collection<ResourceKey<E>> listResources(ResourceKey<? extends Registry<E>> registryKey) {
                 String dir = Registries.elementsDirPath(registryKey);
                 Collection<ResourceKey<E>> out = new ArrayList<>();
-                for (ResourceLocation file : manager.listResources(dir, path -> path.getPath().endsWith(".json")).keySet()) {
+                for (Identifier file : manager.listResources(dir, path -> path.getPath().endsWith(".json")).keySet()) {
                     String path = file.getPath();
                     String name = path.substring(dir.length() + 1, path.length() - ".json".length());
-                    out.add(ResourceKey.create(registryKey, ResourceLocation.fromNamespaceAndPath(file.getNamespace(), name)));
+                    out.add(ResourceKey.create(registryKey, Identifier.fromNamespaceAndPath(file.getNamespace(), name)));
                 }
                 return out;
             }
@@ -45,8 +45,8 @@ public interface RegistryResourceAccess1182 {
             @Override
             public <E> Optional<DataResult<ParsedEntry<E>>> parseElement(DynamicOps<JsonElement> ops, ResourceKey<? extends Registry<E>> registryKey,
                     ResourceKey<E> elementKey, Decoder<E> decoder) {
-                ResourceLocation id = elementKey.location();
-                ResourceLocation file = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), Registries.elementsDirPath(registryKey) + "/" + id.getPath() + ".json");
+                Identifier id = elementKey.location();
+                Identifier file = Identifier.fromNamespaceAndPath(id.getNamespace(), Registries.elementsDirPath(registryKey) + "/" + id.getPath() + ".json");
                 Optional<Resource> resource = manager.getResource(file);
                 if (resource.isEmpty()) return Optional.empty();
                 try (Reader reader = resource.get().openAsReader()) {

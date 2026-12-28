@@ -94,7 +94,7 @@ public class SwitchGenerator1122 extends NoiseBasedChunkGenerator implements org
         var biomes = registries.registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
         List<Holder<net.minecraft.world.level.biome.Biome>> listed = new java.util.ArrayList<>();
         for (String id : Dimensions1122.providerBiomeIds()) {
-            biomes.getHolder(net.minecraft.resources.ResourceLocation.parse(id)).ifPresent(listed::add);
+            biomes.getHolder(net.minecraft.resources.Identifier.parse(id)).ifPresent(listed::add);
         }
         var source = new LegacyBiomeSource1122(0, net.minecraft.core.HolderSet.direct(listed));
         var type = legacyconnector.v1_12_2.net.minecraft.world.WorldType.mcc$ofSettings(original);

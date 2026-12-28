@@ -12,7 +12,7 @@ import java.util.Map;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import org.junit.jupiter.api.BeforeAll;
@@ -40,7 +40,7 @@ class StructureFeatures1182Test {
 
     @Test
     void vanillaTypesAreStructureFeaturesUnderTheirOwnIds() {
-        ResourceLocation mineshaft = ResourceLocation.withDefaultNamespace("mineshaft");
+        Identifier mineshaft = Identifier.withDefaultNamespace("mineshaft");
         Object feature = registry().getValue(mineshaft);
         assertInstanceOf(StructureFeature1182.class, feature);
         assertSame(feature, registry().getValue(mineshaft), "one view per type");
@@ -53,7 +53,7 @@ class StructureFeatures1182Test {
         assertTrue(registry().containsValue(feature));
         assertEquals(BuiltInRegistries.STRUCTURE_TYPE.getId(StructureType.MINESHAFT), ((legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry<Object>) registry()).getID(feature));
         assertSame(StructureType.MINESHAFT.codec(), ((VanillaStructureFeature1182) feature).codec());
-        assertNull(registry().getValue(ResourceLocation.fromNamespaceAndPath("sf1182test", "absent")));
+        assertNull(registry().getValue(Identifier.fromNamespaceAndPath("sf1182test", "absent")));
     }
 
     @Test

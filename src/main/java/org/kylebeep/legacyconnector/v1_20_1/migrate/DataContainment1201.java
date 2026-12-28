@@ -16,7 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
@@ -90,7 +90,7 @@ public final class DataContainment1201 {
 
     /** The versions of the element in the packs below the one {@code failed} comes from, the nearest first. */
     public static List<Resource> below(ResourceManager rm, ResourceKey<?> key, Resource failed) {
-        ResourceLocation file = FileToIdConverter.json(Registries.elementsDirPath(ResourceKey.createRegistryKey(key.registry()))).idToFile(key.location());
+        Identifier file = FileToIdConverter.json(Registries.elementsDirPath(ResourceKey.createRegistryKey(key.registry()))).idToFile(key.location());
         List<Resource> stack = rm.getResourceStack(file);
         List<Resource> out = new ArrayList<>();
         boolean under = false;
@@ -245,7 +245,7 @@ public final class DataContainment1201 {
                 FileToIdConverter conv = FileToIdConverter.json(Registries.tagsDirPath(rd.key()));
                 for (var res : conv.listMatchingResources(rm).entrySet()) {
                     if (!legacyPack(res.getValue().sourcePackId())) continue;
-                    ResourceLocation tag = conv.fileToId(res.getKey());
+                    Identifier tag = conv.fileToId(res.getKey());
                     String text;
                     try (Reader r = res.getValue().openAsReader()) {
                         java.io.StringWriter w = new java.io.StringWriter();
@@ -255,7 +255,7 @@ public final class DataContainment1201 {
                         continue;
                     }
                     for (String id : optionalElementIds(text)) {
-                        ResourceLocation loc = ResourceLocation.tryParse(id);
+                        Identifier loc = Identifier.tryParse(id);
                         if (loc == null || registry.containsKey(loc)) continue;
                         String subject = "tags/" + rd.key().location().getPath() + "/" + tag + " -> " + id;
                         if (!COUNTED_OPTIONAL.add(subject)) continue;
@@ -279,7 +279,7 @@ public final class DataContainment1201 {
             if (args == null || args.length < 3 || !(args[2] instanceof String pack) || !legacyPack(pack)) return args;
             String file = String.valueOf(args[1]);
             if (!COUNTED_OPTIONAL.add("unreadable " + file)) return args;
-            String mod = pack.startsWith("mod/") ? pack.substring(4) : args[0] instanceof ResourceLocation tag ? tag.getNamespace() : pack;
+            String mod = pack.startsWith("mod/") ? pack.substring(4) : args[0] instanceof Identifier tag ? tag.getNamespace() : pack;
             String why = args.length > 3 && args[3] instanceof Throwable t ? root(t) : "unreadable";
             LegacyProblems.record(LegacyProblems.Kind.DROPPED_DATA, mod, file, "tag file left out (1.21.1 cannot read it): " + why);
         } catch (RuntimeException e) {

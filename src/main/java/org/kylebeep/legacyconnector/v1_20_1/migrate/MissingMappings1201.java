@@ -18,7 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,24 +50,24 @@ public final class MissingMappings1201 {
     /** Beside it: the registries mods made and Forge saved, with the mod that made each. */
     static final String MADE = "LegacyConnectorRegistries";
     /** What the mods answered with ignore, warn or fail, by registry; only while a world is read. */
-    private static final Map<ResourceLocation, Set<ResourceLocation>> HANDLED = new java.util.HashMap<>();
+    private static final Map<Identifier, Set<Identifier>> HANDLED = new java.util.HashMap<>();
     private static final Set<String> GAME_NAMESPACES = Set.of("minecraft", "forge", "neoforge");
 
     /** Aliases this class put into registries for the open world, taken off when it closes. */
-    private static final Map<Registry<?>, Set<ResourceLocation>> ADDED = new IdentityHashMap<>();
+    private static final Map<Registry<?>, Set<Identifier>> ADDED = new IdentityHashMap<>();
     /** The open world's aliases (applied from its save and made by remaps), written back with the snapshot. */
-    private static final Map<ResourceLocation, Map<ResourceLocation, ResourceLocation>> ALIASES = new LinkedHashMap<>();
+    private static final Map<Identifier, Map<Identifier, Identifier>> ALIASES = new LinkedHashMap<>();
     /** Names (with ids) of the translated mods' namespaces per registry; built once (built-in registries are frozen after mod loading). */
-    private static volatile Map<ResourceLocation, ListTag> names;
+    private static volatile Map<Identifier, ListTag> names;
 
     /** The registries mods made with a Forge builder that did not say {@code disableSaving}, with their mod. */
-    private static final Map<ResourceLocation, String> OF_MODS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, String> OF_MODS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The game's registries Forge saved ({@code GameData.init} without {@code disableSaving}), by their name here, with the one 1.14.4 gave them. */
     private static final class Saved {
-        private static final Map<ResourceLocation, String> UP_TO_1152 = new LinkedHashMap<>();
+        private static final Map<Identifier, String> UP_TO_1152 = new LinkedHashMap<>();
         /** Not saved by 1.13.2. */
-        private static final Set<ResourceLocation> SINCE_1144 = new HashSet<>();
+        private static final Set<Identifier> SINCE_1144 = new HashSet<>();
 
         static {
             for (var kind : org.kylebeep.legacyconnector.core.MissingContent.Kind.values()) UP_TO_1152.put(kind.registry().key().location(), kind.key);
@@ -98,7 +98,7 @@ public final class MissingMappings1201 {
      * game's own names count as present, they are its data fixers' work.
      */
     private static final class InCode extends net.minecraft.core.MappedRegistry<Object> {
-        private static final Map<ResourceLocation, InCode> ALL = new LinkedHashMap<>();
+        private static final Map<Identifier, InCode> ALL = new LinkedHashMap<>();
 
         static {
             for (ResourceKey<?> key : List.of(Registries.BIOME, Registries.PAINTING_VARIANT)) ALL.put(key.location(), new InCode(key));
@@ -110,28 +110,28 @@ public final class MissingMappings1201 {
         }
 
         @Override
-        public Set<ResourceLocation> keySet() {
-            Set<ResourceLocation> names = new java.util.LinkedHashSet<>(org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.recorded(key()).keySet());
+        public Set<Identifier> keySet() {
+            Set<Identifier> names = new java.util.LinkedHashSet<>(org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.recorded(key()).keySet());
             names.addAll(DataDrivenEntries1201.names(key()));
             return names;
         }
 
         @Override
-        public boolean containsKey(ResourceLocation name) {
+        public boolean containsKey(Identifier name) {
             return name.getNamespace().equals("minecraft") || org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.recordedValue(key(), name) != null
                     || DataDrivenEntries1201.has(key(), name);
         }
 
         @Override
-        public ResourceLocation getKey(Object value) {
-            ResourceLocation name = org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.idOf(key(), value);
+        public Identifier getKey(Object value) {
+            Identifier name = org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.idOf(key(), value);
             if (name == null) name = DataDrivenEntries1201.nameOf(key(), value);
             return name != null ? name : org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaName(value);
         }
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Registry<Object> registry(ResourceLocation name) {
+    private static Registry<Object> registry(Identifier name) {
         Registry<Object> registry = (Registry<Object>) BuiltInRegistries.REGISTRY.get(name);
         if (registry != null) return registry;
         // the layer's own, which the game only has while there are mods for it
@@ -142,7 +142,7 @@ public final class MissingMappings1201 {
     }
 
     /** A mod's Forge builder made a registry whose names Forge kept in the world. */
-    public static void made(ResourceLocation registry) {
+    public static void made(Identifier registry) {
         String mod = null;
         if (net.neoforged.fml.ModList.get() != null) {
             var container = net.neoforged.fml.ModLoadingContext.get().getActiveContainer();
@@ -180,7 +180,7 @@ public final class MissingMappings1201 {
             if (registry == null) return;
             ListTag ids = fml.getCompound(REGISTRIES).getCompound(rn.toString()).getList("ids", Tag.TAG_COMPOUND);
             for (int i = 0; i < ids.size(); i++) {
-                ResourceLocation key = ResourceLocation.tryParse(ids.getCompound(i).getString("K"));
+                Identifier key = Identifier.tryParse(ids.getCompound(i).getString("K"));
                 if (key == null || !failed.contains(key.getNamespace()) || registry.containsKey(registry.resolve(key))
                         || HANDLED.getOrDefault(rn, Set.of()).contains(key)) continue;
                 org.kylebeep.legacyconnector.core.WorldQuestion.didNotLoad(key.getNamespace());
@@ -193,9 +193,9 @@ public final class MissingMappings1201 {
     static void question(CompoundTag fml, java.util.function.Predicate<String> newer) {
         CompoundTag asking = fml.getCompound(ASKING), made = fml.getCompound(MADE);
         if (asking.isEmpty()) return;
-        Map<ResourceLocation, String> compared = new LinkedHashMap<>(Saved.UP_TO_1152);
+        Map<Identifier, String> compared = new LinkedHashMap<>(Saved.UP_TO_1152);
         for (String name : made.getAllKeys()) {
-            ResourceLocation rn = ResourceLocation.tryParse(name);
+            Identifier rn = Identifier.tryParse(name);
             if (rn == null) continue;
             String mod = made.getString(name);
             if (registry(rn) != null) compared.put(rn, name);
@@ -206,7 +206,7 @@ public final class MissingMappings1201 {
             if (registry == null) return;
             ListTag ids = fml.getCompound(REGISTRIES).getCompound(rn.toString()).getList("ids", Tag.TAG_COMPOUND);
             for (int i = 0; i < ids.size(); i++) {
-                ResourceLocation key = ResourceLocation.tryParse(ids.getCompound(i).getString("K"));
+                Identifier key = Identifier.tryParse(ids.getCompound(i).getString("K"));
                 if (key == null || !asking.contains(key.getNamespace()) || registry.containsKey(registry.resolve(key))) continue;
                 if (Saved.SINCE_1144.contains(rn) && asking.getString(key.getNamespace()).equals("1.13.2")) continue;
                 if (newer.test(key.getNamespace()) || HANDLED.getOrDefault(rn, Set.of()).contains(key)) continue;
@@ -231,7 +231,7 @@ public final class MissingMappings1201 {
     /** The registries that come with the world are there, no chunk or stack is read yet: the old names find the entries in them too. */
     public static void onServerStarting(net.minecraft.core.RegistryAccess registries) {
         if (ALIASES.isEmpty()) return;
-        Map<ResourceLocation, ResourceKey<? extends Registry<?>>> data = Map.of(Registries.BIOME.location(), Registries.BIOME,
+        Map<Identifier, ResourceKey<? extends Registry<?>>> data = Map.of(Registries.BIOME.location(), Registries.BIOME,
                 Registries.PAINTING_VARIANT.location(), Registries.PAINTING_VARIANT, LegacyEnchantments.KEY.location(), Registries.ENCHANTMENT);
         ALIASES.forEach((rn, aliases) -> {
             if (data.containsKey(rn)) registries.registry(data.get(rn)).ifPresent(registry ->
@@ -281,15 +281,15 @@ public final class MissingMappings1201 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void apply(CompoundTag registries, Consumer<MissingMappingsEvent> post) {
         for (String registryName : registries.getAllKeys()) {
-            ResourceLocation rn = ResourceLocation.tryParse(registryName);
+            Identifier rn = Identifier.tryParse(registryName);
             Registry<Object> registry = rn == null ? null : registry(rn);
             if (registry == null) continue;
             CompoundTag data = registries.getCompound(registryName);
             ListTag aliases = data.getList("aliases", Tag.TAG_COMPOUND);
             for (int i = 0; i < aliases.size(); i++) {
                 CompoundTag a = aliases.getCompound(i);
-                ResourceLocation from = ResourceLocation.tryParse(a.getString("K"));
-                ResourceLocation to = ResourceLocation.tryParse(a.getString("V"));
+                Identifier from = Identifier.tryParse(a.getString("K"));
+                Identifier to = Identifier.tryParse(a.getString("V"));
                 if (from != null && to != null) alias(rn, registry, from, to);
             }
             IForgeRegistry<Object> forge = RegistryManager.ACTIVE.getRegistry(rn);
@@ -298,7 +298,7 @@ public final class MissingMappings1201 {
             ListTag ids = data.getList("ids", Tag.TAG_COMPOUND);
             for (int i = 0; i < ids.size(); i++) {
                 CompoundTag e = ids.getCompound(i);
-                ResourceLocation key = ResourceLocation.tryParse(e.getString("K"));
+                Identifier key = Identifier.tryParse(e.getString("K"));
                 if (key == null || registry.containsKey(registry.resolve(key))) continue;
                 missing.add(new MissingMappingsEvent.Mapping<>(forge, registry, key, e.getInt("V")));
             }
@@ -310,12 +310,12 @@ public final class MissingMappings1201 {
                 LOG.error("A listener of the missing entries of {} failed", rn, t);
             }
             int remapped = 0;
-            List<ResourceLocation> failed = new ArrayList<>();
-            List<ResourceLocation> left = new ArrayList<>();
+            List<Identifier> failed = new ArrayList<>();
+            List<Identifier> left = new ArrayList<>();
             for (MissingMappingsEvent.Mapping<?> m : missing) {
                 switch (m.getAction()) {
                     case REMAP -> {
-                        ResourceLocation to = registry.getKey(m.getTarget());
+                        Identifier to = registry.getKey(m.getTarget());
                         if (to != null && alias(rn, registry, m.getKey(), to)) remapped++;
                     }
                     case FAIL -> failed.add(m.getKey());
@@ -349,17 +349,17 @@ public final class MissingMappings1201 {
 
     /** The snapshot to save: per registry the names of the given namespaces (with their ids) and the world's aliases. */
     public static CompoundTag snapshot(Set<String> namespaces) {
-        Map<ResourceLocation, ListTag> n = names;
+        Map<Identifier, ListTag> n = names;
         if (n == null) names = n = collectNames(namespaces);
         CompoundTag out = new CompoundTag();
-        Set<ResourceLocation> regs = new java.util.LinkedHashSet<>(n.keySet());
+        Set<Identifier> regs = new java.util.LinkedHashSet<>(n.keySet());
         regs.addAll(ALIASES.keySet());
-        for (ResourceLocation rn : regs) {
+        for (Identifier rn : regs) {
             CompoundTag data = new CompoundTag();
             ListTag ids = n.get(rn);
             data.put("ids", ids == null ? new ListTag() : ids); // only written to disk, never changed
             ListTag aliases = new ListTag();
-            for (Map.Entry<ResourceLocation, ResourceLocation> a : ALIASES.getOrDefault(rn, Map.of()).entrySet()) {
+            for (Map.Entry<Identifier, Identifier> a : ALIASES.getOrDefault(rn, Map.of()).entrySet()) {
                 CompoundTag t = new CompoundTag();
                 t.putString("K", a.getKey().toString());
                 t.putString("V", a.getValue().toString());
@@ -374,8 +374,8 @@ public final class MissingMappings1201 {
     /** Takes the open world's aliases off the registries. */
     public static void clear() {
         synchronized (ADDED) {
-            for (Map.Entry<Registry<?>, Set<ResourceLocation>> e : ADDED.entrySet()) {
-                Map<ResourceLocation, ResourceLocation> map = aliasMap(e.getKey());
+            for (Map.Entry<Registry<?>, Set<Identifier>> e : ADDED.entrySet()) {
+                Map<Identifier, Identifier> map = aliasMap(e.getKey());
                 if (map != null) e.getValue().forEach(map::remove);
             }
             ADDED.clear();
@@ -389,11 +389,11 @@ public final class MissingMappings1201 {
     }
 
     /** Adds a registry alias for the open world ({@link #clear} takes it off again). */
-    public static boolean alias(ResourceLocation rn, Registry<?> registry, ResourceLocation from, ResourceLocation to) {
+    public static boolean alias(Identifier rn, Registry<?> registry, Identifier from, Identifier to) {
         if (from.equals(to)) return false;
         synchronized (ADDED) {
             ALIASES.computeIfAbsent(rn, k -> new LinkedHashMap<>()).put(from, to);
-            Map<ResourceLocation, ResourceLocation> map = aliasMap(registry);
+            Map<Identifier, Identifier> map = aliasMap(registry);
             boolean had = map != null && map.containsKey(from);
             try {
                 registry.addAlias(from, to);
@@ -406,8 +406,8 @@ public final class MissingMappings1201 {
         }
     }
 
-    private static Map<ResourceLocation, ListTag> collectNames(Set<String> namespaces) {
-        Map<ResourceLocation, ListTag> out = new LinkedHashMap<>();
+    private static Map<Identifier, ListTag> collectNames(Set<String> namespaces) {
+        Map<Identifier, ListTag> out = new LinkedHashMap<>();
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
             ListTag ids = collect(registry, namespaces);
             if (!ids.isEmpty()) out.put(registry.key().location(), ids);
@@ -421,7 +421,7 @@ public final class MissingMappings1201 {
 
     private static <T> ListTag collect(Registry<T> registry, Set<String> namespaces) {
         ListTag ids = new ListTag();
-        for (ResourceLocation key : registry.keySet()) {
+        for (Identifier key : registry.keySet()) {
             if (!namespaces.contains(key.getNamespace())) continue;
             CompoundTag e = new CompoundTag();
             e.putString("K", key.toString());
@@ -432,18 +432,18 @@ public final class MissingMappings1201 {
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<ResourceLocation, ResourceLocation> aliasMap(Registry<?> registry) {
+    private static Map<Identifier, Identifier> aliasMap(Registry<?> registry) {
         if (registry instanceof org.kylebeep.legacyconnector.mixin.BaseMappedRegistryAliasesAccessor a) return a.legacyconnector$aliases();
         try {
             var f = net.neoforged.neoforge.registries.BaseMappedRegistry.class.getDeclaredField("aliases");
             f.setAccessible(true);
-            return (Map<ResourceLocation, ResourceLocation>) f.get(registry);
+            return (Map<Identifier, Identifier>) f.get(registry);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }
     }
 
-    private static String sample(List<ResourceLocation> keys) {
+    private static String sample(List<Identifier> keys) {
         return keys.size() <= 12 ? keys.toString() : keys.subList(0, 12) + " and " + (keys.size() - 12) + " more";
     }
 }

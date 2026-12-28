@@ -17,7 +17,7 @@ public final class TextureManager {
 
     /** {@code deleteTexture(glId)}: frees the GL texture a mod made with {@code allocateAndSetupTexture} or {@code createTextureFromBytes}. */
     public static void deleteTexture(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager self, int glId) {
-        if (glId > 0) com.mojang.blaze3d.platform.GlStateManager._deleteTexture(glId);
+        if (glId > 0) com.mojang.blaze3d.opengl.GlStateManager._deleteTexture(glId);
     }
 
     /** Downloaded images by their address: one texture object per URL, as the original's image data map. */

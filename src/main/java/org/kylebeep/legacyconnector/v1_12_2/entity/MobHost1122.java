@@ -517,7 +517,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
             if (table != null) {
                 return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
                         "minecraft".equals(table.getNamespace()) ? legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableList.mcc$game(table)
-                        : net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UnitIds1122.modernModId(table.getNamespace()),
+                        : net.minecraft.resources.Identifier.fromNamespaceAndPath(UnitIds1122.modernModId(table.getNamespace()),
                                 table.getPath()));
             }
         }
@@ -1421,12 +1421,12 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     // ------------------------------------------------------------------ spawning, despawning, interaction, size
 
     private net.minecraft.world.level.ServerLevelAccessor spawnLevel;
-    private net.minecraft.world.entity.MobSpawnType spawnType;
+    private net.minecraft.world.entity.EntitySpawnReason spawnType;
 
     /** A mod's {@code onInitialSpawn} runs as the modern spawn finalization; its {@code super} call reaches the modern one. */
     @Override
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
-            net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data) {
+            net.minecraft.world.entity.EntitySpawnReason type, net.minecraft.world.entity.SpawnGroupData data) {
         if (!(legacy instanceof EntityLiving l)) {
             return super.finalizeSpawn(level, difficulty, type, data);
         }
@@ -1459,24 +1459,24 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
             var follow = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
             if (follow != null) {
                 follow.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                        net.minecraft.resources.ResourceLocation.withDefaultNamespace("random_spawn_bonus"), rnd.triangle(0.0, 0.11485000171139358),
+                        net.minecraft.resources.Identifier.withDefaultNamespace("random_spawn_bonus"), rnd.triangle(0.0, 0.11485000171139358),
                         net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
             setLeftHanded(rnd.nextFloat() < 0.05F);
             return data;
         }
-        return super.finalizeSpawn(level, difficulty, spawnType != null ? spawnType : net.minecraft.world.entity.MobSpawnType.NATURAL, data);
+        return super.finalizeSpawn(level, difficulty, spawnType != null ? spawnType : net.minecraft.world.entity.EntitySpawnReason.NATURAL, data);
     }
 
     @Override
-    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, net.minecraft.world.entity.MobSpawnType reason) {
+    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, net.minecraft.world.entity.EntitySpawnReason reason) {
         if (!(legacy instanceof EntityLiving l)) return super.checkSpawnRules(level, reason);
         // during chunk generation `level` is the generation region, not the entity's level
         boolean region = !(level instanceof ServerLevel);
         if (region) l.mcc$worldOverride = level;
         try {
             // 1.12's natural spawner checked the class's spawn placement (EntitySpawnPlacementRegistry) before getCanSpawnHere
-            if ((reason == net.minecraft.world.entity.MobSpawnType.NATURAL || reason == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION)
+            if ((reason == net.minecraft.world.entity.EntitySpawnReason.NATURAL || reason == net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION)
                     && level != null) {
                 var placement = legacyconnector.v1_12_2.net.minecraft.entity.EntitySpawnPlacementRegistry.getPlacementForEntity(l.getClass());
                 if (!org.kylebeep.legacyconnector.v1_12_2.bridge.RuntimeApis1122.placementAllows(placement, org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level),
@@ -1487,7 +1487,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
             // 1.12's chunk-generation spawning (WorldEntitySpawner.performWorldGenSpawning) only checked the placement type and isNotColliding,
             // never getCanSpawnHere: animals spawn on any solid ground there, not only on their spawnable block (Candy World's gummy bears
             // on gummy blocks, which natural spawning refuses)
-            if (reason == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) return true;
+            if (reason == net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION) return true;
             return l.getCanSpawnHere();
         } catch (RuntimeException | LinkageError e) {
             // a rule that throws refuses every spawn of the class: say so once instead of leaving a mob that never appears

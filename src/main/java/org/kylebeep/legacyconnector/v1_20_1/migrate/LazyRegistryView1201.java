@@ -41,7 +41,7 @@ public final class LazyRegistryView1201 {
                         if (id != -1 || name.equals("getId")) return id;
                     }
                     if (args != null && args.length == 1 && (name.equals("getKey") || name.equals("getResourceKey"))) {
-                        net.minecraft.resources.ResourceLocation inCode = DataDrivenEntries1201.registeredName(key, args[0]);
+                        net.minecraft.resources.Identifier inCode = DataDrivenEntries1201.registeredName(key, args[0]);
                         if (inCode != null) return name.equals("getKey") ? inCode : java.util.Optional.of(ResourceKey.create(key, inCode));
                     }
                     try {

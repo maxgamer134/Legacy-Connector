@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -61,9 +61,9 @@ public final class SavedLiving {
      * The id of the present game's own modifier an old one was read from (an effect's, a spawn bonus), or null for a mod's. Its name is that id then and
      * its UUID made from it; under another id the game could not take it off again.
      */
-    public static ResourceLocation modifier(UUID id, String name) {
+    public static Identifier modifier(UUID id, String name) {
         if (name == null || name.indexOf(':') < 0) return null;
-        ResourceLocation origin = ResourceLocation.tryParse(name);
+        Identifier origin = Identifier.tryParse(name);
         return origin != null && UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)).equals(id) ? origin : null;
     }
 

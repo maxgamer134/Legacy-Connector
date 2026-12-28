@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.joml.Matrix4f;
@@ -20,12 +20,12 @@ public final class RenderEffectsSelfTestB173 {
     private static Field field(Object object,String name)throws ReflectiveOperationException{for(Class<?> type=object.getClass();type!=null;type=type.getSuperclass())try{var f=type.getDeclaredField(name);f.setAccessible(true);return f;}catch(NoSuchFieldException ignored){}throw new NoSuchFieldException(name);}
     private static void put(Object object,String name,Object value)throws ReflectiveOperationException{field(object,name).set(object,value);}
     private record Part(RendererContextB173.Style style,int argb,int cuboids){}
-    private record Quad(List<RendererContextB173.Vertex> vertices,Matrix4f matrix,ResourceLocation texture,RendererContextB173.Style style,int argb){}
+    private record Quad(List<RendererContextB173.Vertex> vertices,Matrix4f matrix,Identifier texture,RendererContextB173.Style style,int argb){}
     private record Frame(List<Part> parts,List<Quad> quads){}
     private static Frame draw(LegacyB173Animal host){
         var parts=new ArrayList<Part>();var quads=new ArrayList<Quad>();
         AnimalRenderingB173.draw(host,.5F,(model,texture)->parts.add(new Part(RendererContextB173.style(),RendererContextB173.argb(),model.cuboids().size())),new RendererContextB173.Extras(){
-            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f matrix,ResourceLocation texture,RendererContextB173.Style style){quads.add(new Quad(List.copyOf(vertices),new Matrix4f(matrix),texture,style,RendererContextB173.argb()));}
+            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f matrix,Identifier texture,RendererContextB173.Style style){quads.add(new Quad(List.copyOf(vertices),new Matrix4f(matrix),texture,style,RendererContextB173.argb()));}
         });
         require(!parts.isEmpty()&&parts.stream().mapToInt(Part::cuboids).sum()>0,"actual original callback emits model geometry");
         require(!RendererContextB173.active(),"draw closes its renderer scope");return new Frame(parts,quads);
@@ -61,7 +61,7 @@ public final class RenderEffectsSelfTestB173 {
         var cold=draw(host);require(cold.quads.isEmpty(),"original cold Hotdog emits no fire");
         put(host.legacy(),"firepower",250);host.publishRenderState();var hot=draw(host);int expected=(int)Math.ceil(host.legacy().height/host.legacy().width);
         require(hot.quads.size()==expected&&hot.parts.equals(cold.parts),"original fire adds only height/width immediate layers and retains body");
-        var fire=ResourceLocation.withDefaultNamespace("textures/block/fire_0.png");
+        var fire=Identifier.withDefaultNamespace("textures/block/fire_0.png");
         for(var quad:hot.quads){require(quad.texture.equals(fire)&&!quad.style.lighting()&&quad.style.texture2d()&&quad.argb==-1,"original Hotdog flame is white, textured, unlit native fire_0");require(quad.vertices.size()==4,"original fire layer is a quad");for(var v:quad.vertices)require(v.argb()==-1&&Double.isFinite(v.x()+v.y()+v.z()+v.u()+v.v())&&v.u()>=0&&v.u()<=1&&v.v()>=0&&v.v()<=1,"original fire has finite white geometry and local sprite UV");require(quad.vertices.get(0).x()>quad.vertices.get(1).x()&&quad.vertices.get(2).y()>quad.vertices.get(1).y(),"original burnDog layer retains rectangular orientation");}
         float width=1;for(int layer=0;layer<hot.quads.size();layer++){
             var vertices=hot.quads.get(layer).vertices;double right=width-.5F,bottom=.75F+layer,top=2.15F+layer;

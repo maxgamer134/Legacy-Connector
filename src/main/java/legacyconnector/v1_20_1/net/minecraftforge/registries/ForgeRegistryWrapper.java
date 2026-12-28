@@ -12,7 +12,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -27,17 +27,17 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
     /** How the legacy registry sees the 1.21.1 registry's entries, or null: its entries are the 1.21.1 registry's ({@link ForgeRegistry.View}). */
     private final View view;
     /** The default id only an older Forge gave this registry, or null: the game registry's answers ({@link ForgeRegistry#getDefaultKey}). */
-    private net.minecraft.resources.ResourceLocation olderDefault;
+    private net.minecraft.resources.Identifier olderDefault;
 
     /** A handle for jars of an older version, whose Forge gave the registry a default the later ones do not. */
-    public static <V> ForgeRegistryWrapper<V> withDefault(Registry<V> registry, net.minecraft.resources.ResourceLocation defaultKey) {
+    public static <V> ForgeRegistryWrapper<V> withDefault(Registry<V> registry, net.minecraft.resources.Identifier defaultKey) {
         ForgeRegistryWrapper<V> handle = new ForgeRegistryWrapper<>(registry);
         handle.olderDefault = defaultKey;
         return handle;
     }
 
     @Override
-    public net.minecraft.resources.ResourceLocation getDefaultKey() {
+    public net.minecraft.resources.Identifier getDefaultKey() {
         return olderDefault != null ? olderDefault : super.getDefaultKey();
     }
 
@@ -165,7 +165,7 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
     }
 
     /** Queues an entry for the RegisterEvent of its registry (the registry is frozen now; Forge's was open): 1.19.2's BuiltinRegistries.register. */
-    public static void defer(ResourceKey<? extends Registry<?>> registry, ResourceLocation id, Object value) {
+    public static void defer(ResourceKey<? extends Registry<?>> registry, Identifier id, Object value) {
         synchronized (ForgeRegistry.DEFERRED) {
             ForgeRegistry.DEFERRED.computeIfAbsent(registry, x -> new java.util.ArrayList<>()).add(new Object[] {id, value});
         }
@@ -178,7 +178,7 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
      * {@link #defer}, unless the RegisterEvent of {@code registry} already went out: false then, and the caller registers the entry late itself (it
      * would wait for that event for good). Checked and queued under one lock, so an event that goes out meanwhile still writes the entry.
      */
-    public static boolean deferIfPending(ResourceKey<? extends Registry<?>> registry, ResourceLocation id, Object value) {
+    public static boolean deferIfPending(ResourceKey<? extends Registry<?>> registry, Identifier id, Object value) {
         synchronized (ForgeRegistry.DEFERRED) {
             if (PASSED.contains(registry)) return false;
             defer(registry, id, value);
@@ -197,9 +197,9 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         if (list == null) return;
         event.register((ResourceKey) event.getRegistryKey(), helper -> {
             for (Object[] e : list) {
-                if (event.getRegistry().containsKey((ResourceLocation) e[0]) && event.getRegistry().get((ResourceLocation) e[0]) == e[1]) continue;
-                if (legacyconnector.v1_20_1.ForgeApi1201.vanillaOverride(event.getRegistry(), (ResourceLocation) e[0], e[1])) continue;
-                helper.register((ResourceLocation) e[0], e[1]);
+                if (event.getRegistry().containsKey((Identifier) e[0]) && event.getRegistry().get((Identifier) e[0]) == e[1]) continue;
+                if (legacyconnector.v1_20_1.ForgeApi1201.vanillaOverride(event.getRegistry(), (Identifier) e[0], e[1])) continue;
+                helper.register((Identifier) e[0], e[1]);
             }
         });
     }
@@ -252,13 +252,13 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         }
 
         @Override
-        public TagKey<V> createTagKey(ResourceLocation location) {
+        public TagKey<V> createTagKey(Identifier location) {
             // forge:x names the c:x tag the loader moved the data to
             return TagKey.create(key, org.kylebeep.legacyconnector.v1_20_1.migrate.ConventionTags1201.map(location));
         }
 
         @Override
-        public TagKey<V> createOptionalTagKey(ResourceLocation location, Set<? extends Supplier<V>> defaults) {
+        public TagKey<V> createOptionalTagKey(Identifier location, Set<? extends Supplier<V>> defaults) {
             return createTagKey(location);
         }
 

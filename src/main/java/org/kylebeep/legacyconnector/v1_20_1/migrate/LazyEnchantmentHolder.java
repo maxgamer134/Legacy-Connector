@@ -8,7 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.enchantment.Enchantment;
 
@@ -21,7 +21,7 @@ final class LazyEnchantmentHolder implements Holder<Enchantment> {
     private final LegacyEnchantment enchantment;
     private final ResourceKey<Enchantment> key;
 
-    LazyEnchantmentHolder(LegacyEnchantment enchantment, ResourceLocation id) {
+    LazyEnchantmentHolder(LegacyEnchantment enchantment, Identifier id) {
         this.enchantment = enchantment;
         this.key = ResourceKey.create(Registries.ENCHANTMENT, id);
     }
@@ -45,7 +45,7 @@ final class LazyEnchantmentHolder implements Holder<Enchantment> {
     }
 
     @Override
-    public boolean is(ResourceLocation location) {
+    public boolean is(Identifier location) {
         return key.location().equals(location);
     }
 

@@ -41,7 +41,7 @@ class RootRegistryEnchantmentKey1201Test {
     void otherRegistriesAndKeysAnswerAsTheyAre() {
         assertEquals(BuiltInRegistries.ITEM.registryKeySet(), HolderCompat.registryKeySet(BuiltInRegistries.ITEM));
         assertSame(BuiltInRegistries.ITEM, HolderCompat.registryGet(BuiltInRegistries.REGISTRY, Registries.ITEM));
-        var stone = net.minecraft.resources.ResourceKey.create(Registries.ITEM, net.minecraft.resources.ResourceLocation.withDefaultNamespace("stone"));
+        var stone = net.minecraft.resources.ResourceKey.create(Registries.ITEM, net.minecraft.resources.Identifier.withDefaultNamespace("stone"));
         assertSame(net.minecraft.world.item.Items.STONE, HolderCompat.registryGet(BuiltInRegistries.ITEM, stone));
         assertEquals(java.util.Optional.of(net.minecraft.world.item.Items.STONE), HolderCompat.registryGetOptional(BuiltInRegistries.ITEM, stone));
     }

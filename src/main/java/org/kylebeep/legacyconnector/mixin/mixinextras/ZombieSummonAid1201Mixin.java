@@ -10,7 +10,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.v1_20_1.ZombieAid1201;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +29,7 @@ public abstract class ZombieSummonAid1201Mixin extends Monster {
     }
 
     /** At vanilla's target lookup, inside the server branch: the attacker as vanilla resolves it next, then the event. */
-    @Inject(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/Zombie;getTarget()Lnet/minecraft/world/entity/LivingEntity;"),
+    @Inject(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/zombie/Zombie;getTarget()Lnet/minecraft/world/entity/LivingEntity;"),
             cancellable = true, require = 0)
     private void legacyconnector$postSummonAid(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir,
             @Share("legacyconnector$aid") LocalRef<Object> aid) {
@@ -56,12 +56,12 @@ public abstract class ZombieSummonAid1201Mixin extends Monster {
     }
 
     @ModifyExpressionValue(method = "hurt", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"), require = 0)
+            target = "Lnet/minecraft/world/level/gamerules/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"), require = 0)
     private boolean legacyconnector$allowedRule(boolean original, @Share("legacyconnector$aid") LocalRef<Object> aid) {
         return original || ZombieAid1201.allow(aid.get());
     }
 
-    @ModifyExpressionValue(method = "hurt", at = @At(value = "NEW", target = "(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/monster/Zombie;"),
+    @ModifyExpressionValue(method = "hurt", at = @At(value = "NEW", target = "(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/monster/zombie/Zombie;"),
             require = 0)
     private Zombie legacyconnector$customAid(Zombie original, @Share("legacyconnector$aid") LocalRef<Object> aid) {
         return ZombieAid1201.aid(aid.get(), original);

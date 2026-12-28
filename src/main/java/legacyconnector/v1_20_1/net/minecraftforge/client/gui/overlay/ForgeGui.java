@@ -54,7 +54,7 @@ public class ForgeGui extends Gui {
      * Forge 1.19.2's {@code setupOverlayRenderState(blend, depthTest, texture)}: the blend and depth states, then the texture overlays draw with (none
      * when null), the white shader colour and the position-texture shader.
      */
-    public void setupOverlayRenderState(boolean blend, boolean depthTest, @javax.annotation.Nullable net.minecraft.resources.ResourceLocation texture) {
+    public void setupOverlayRenderState(boolean blend, boolean depthTest, @javax.annotation.Nullable net.minecraft.resources.Identifier texture) {
         setupOverlayRenderState(blend, depthTest);
         if (texture != null) RenderSystem.setShaderTexture(0, texture);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

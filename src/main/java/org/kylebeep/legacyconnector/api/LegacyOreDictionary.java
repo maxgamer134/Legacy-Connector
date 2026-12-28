@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.api;
 
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.api.internal.OreViews;
 
@@ -50,7 +50,7 @@ public final class LegacyOreDictionary {
      * Answered for 1.4.7 to 1.7.10 items that set one; empty for 1.12.2 items (their textures are named in model files), blocks' items without
      * one, and everything else.
      */
-    public static Optional<ResourceLocation> iconOf(ItemStack stack) {
+    public static Optional<Identifier> iconOf(ItemStack stack) {
         return OreViews.iconOf(stack);
     }
 }

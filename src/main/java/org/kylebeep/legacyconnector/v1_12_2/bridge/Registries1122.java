@@ -162,7 +162,7 @@ public final class Registries1122 {
 
     /** Whether minecraft:path is a mob of 1.12.2 or of today's game: the entity registry legacy code sees holds both. */
     public static boolean isGameEntity(String path) {
-        var id = net.minecraft.resources.ResourceLocation.tryParse("minecraft:" + path);
+        var id = net.minecraft.resources.Identifier.tryParse("minecraft:" + path);
         return isVanillaEntity(path) || id != null && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id);
     }
 
@@ -674,7 +674,7 @@ public final class Registries1122 {
 
         /** The place in the modern registry of what only stands for a modern block or item there, else -1. */
         private int modernPlace(V value) {
-            net.minecraft.resources.ResourceLocation key;
+            net.minecraft.resources.Identifier key;
             int place;
             if (value instanceof Item i && i.mcc$vanillaModern instanceof net.minecraft.world.item.Item m) {
                 key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(m);
@@ -1193,7 +1193,7 @@ public final class Registries1122 {
                 v = (V) made;
             }
             if (v == null && key != null && type == Block.class && !"minecraft".equals(key.getNamespace())) {
-                var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(key.getNamespace()), key.getPath());
+                var id = net.minecraft.resources.Identifier.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(key.getNamespace()), key.getPath());
                 var host = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
                 if (id != null && host.containsKey(id)) {
                     var modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(host, id);
@@ -1206,7 +1206,7 @@ public final class Registries1122 {
             }
             if (v == null && key != null && type == Item.class && !BRIDGED_NAMESPACES.isEmpty() && BRIDGED_NAMESPACES.contains(key.getNamespace())) {
                 // an item of a modern mod a bridge stands in for a legacy library with (Patchouli's guide book): wrapped like a vanilla one
-                var id = net.minecraft.resources.ResourceLocation.tryBuild(key.getNamespace(), key.getPath());
+                var id = net.minecraft.resources.Identifier.tryBuild(key.getNamespace(), key.getPath());
                 var modern = id == null ? java.util.Optional.<net.minecraft.world.item.Item>empty() : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id);
                 if (modern.isPresent()) v = (V) Vanilla1122.itemForModern(modern.get());
             }
@@ -1216,7 +1216,7 @@ public final class Registries1122 {
             }
             if (v == null && key != null && "minecraft".equals(key.getNamespace()) && type == legacyconnector.v1_12_2.net.minecraft.util.SoundEvent.class) {
                 // a vanilla sound nobody asked for through SoundEvents yet (a packet names it): wrap the modern event
-                var id = net.minecraft.resources.ResourceLocation.tryBuild("minecraft", key.getPath());
+                var id = net.minecraft.resources.Identifier.tryBuild("minecraft", key.getPath());
                 var modern = id == null ? null : org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT, id);
                 if (modern != null) {
                     var legacy = new legacyconnector.v1_12_2.net.minecraft.util.SoundEvent(key);

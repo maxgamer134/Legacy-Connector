@@ -278,7 +278,7 @@ class RecipeGroupsTest {
     /** JEI names a tag only when the slot has its items in the tag's own order: the page's own line is there for all of a tag too. */
     @Test
     void theTooltipNamesTheGroupWithAllOrPartOfATag() {
-        var tag = net.minecraft.resources.ResourceLocation.withDefaultNamespace("foot_armor");
+        var tag = net.minecraft.resources.Identifier.withDefaultNamespace("foot_armor");
         var title = net.minecraft.network.chat.Component.literal("Boots");
         var whole = new RecipeGroupName(title, tag, true, 7, 7).lines();
         assertEquals(java.util.List.of("Boots"), whole.stream().map(net.minecraft.network.chat.Component::getString).toList());
@@ -303,9 +303,9 @@ class RecipeGroupsTest {
         try {
             for (var e : java.util.Map.of("foot_armor", "Boots", "enchantable/foot_armor", "Boots", "head_armor", "Helmets", "chest_armor", "Chestplates",
                     "leg_armor", "Leggings", "beacon_payment_items", "Beacon Payment Items").entrySet()) {
-                assertEquals(e.getValue(), RecipeGroupName.title(net.minecraft.resources.ResourceLocation.withDefaultNamespace(e.getKey())).getString());
+                assertEquals(e.getValue(), RecipeGroupName.title(net.minecraft.resources.Identifier.withDefaultNamespace(e.getKey())).getString());
             }
-            assertEquals("Foot Armor", RecipeGroupName.title(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("othermod", "foot_armor")).getString());
+            assertEquals("Foot Armor", RecipeGroupName.title(net.minecraft.resources.Identifier.fromNamespaceAndPath("othermod", "foot_armor")).getString());
         } finally {
             net.minecraft.locale.Language.inject(before);
         }

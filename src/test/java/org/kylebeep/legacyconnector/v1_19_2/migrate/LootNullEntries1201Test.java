@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -31,8 +31,8 @@ class LootNullEntries1201Test {
         entries.add(null);
         pool.entries = entries;
         assertEquals(1, LootNullEntries1201.nullCount(table));
-        LootNullEntries1201.noteAdder(ResourceLocation.parse("legacytest:chests/a"), "legacytestmod");
-        LootNullEntries1201.dropNullEntries(ResourceLocation.parse("legacytest:chests/a"), table);
+        LootNullEntries1201.noteAdder(Identifier.parse("legacytest:chests/a"), "legacytestmod");
+        LootNullEntries1201.dropNullEntries(Identifier.parse("legacytest:chests/a"), table);
         assertEquals(0, LootNullEntries1201.nullCount(table));
         assertEquals(1, pool.entries.size());
         assertFalse(pool.entries.contains(null));
@@ -43,7 +43,7 @@ class LootNullEntries1201Test {
         LootPool pool = table.pools.get(0);
         List<LootPoolEntryContainer> entries = List.copyOf(pool.entries);
         pool.entries = entries;
-        LootNullEntries1201.dropNullEntries(ResourceLocation.parse("legacytest:chests/b"), table);
+        LootNullEntries1201.dropNullEntries(Identifier.parse("legacytest:chests/b"), table);
         org.junit.jupiter.api.Assertions.assertSame(entries, pool.entries);
     }
 }

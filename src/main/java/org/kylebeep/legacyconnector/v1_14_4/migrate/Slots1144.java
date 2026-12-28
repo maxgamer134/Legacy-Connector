@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_14_4.migrate;
 
 import com.google.common.collect.MapMaker;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 
@@ -14,29 +14,29 @@ import net.minecraft.world.inventory.Slot;
 public final class Slots1144 {
     private Slots1144() {}
 
-    private static final Map<Slot, ResourceLocation> LOCATIONS = new MapMaker().weakKeys().makeMap();
+    private static final Map<Slot, Identifier> LOCATIONS = new MapMaker().weakKeys().makeMap();
     private static final Map<Slot, String> NAMES = new MapMaker().weakKeys().makeMap();
 
-    public static ResourceLocation location(Slot slot) {
+    public static Identifier location(Slot slot) {
         return LOCATIONS.get(slot);
     }
 
-    public static ResourceLocation locationOrAtlas(Slot slot) {
+    public static Identifier locationOrAtlas(Slot slot) {
         return LOCATIONS.getOrDefault(slot, InventoryMenu.BLOCK_ATLAS);
     }
 
-    public static void setLocation(Slot slot, ResourceLocation texture) {
+    public static void setLocation(Slot slot, Identifier texture) {
         if (texture == null) {
             LOCATIONS.remove(slot);
             return;
         }
         LOCATIONS.put(slot, texture);
-        ResourceLocation sprite = NAMES.containsKey(slot) ? null : spriteOf(texture);
+        Identifier sprite = NAMES.containsKey(slot) ? null : spriteOf(texture);
         if (sprite != null) slot.setBackground(InventoryMenu.BLOCK_ATLAS, sprite);
     }
 
     /** {@code ns:item/x} for {@code ns:textures/item/x.png}, null for a texture that is not on the block atlas. */
-    static ResourceLocation spriteOf(ResourceLocation texture) {
+    static Identifier spriteOf(Identifier texture) {
         String path = texture.getPath();
         if (!path.endsWith(".png") || !path.startsWith("textures/item/") && !path.startsWith("textures/block/")) return null;
         return texture.withPath(path.substring("textures/".length(), path.length() - ".png".length()));
@@ -48,7 +48,7 @@ public final class Slots1144 {
 
     /** A name taken back (null) keeps the sprite the slot shows: 1.21.1 cannot clear it. */
     public static void setName(Slot slot, String name) {
-        ResourceLocation sprite = name == null ? null : ResourceLocation.tryParse(name);
+        Identifier sprite = name == null ? null : Identifier.tryParse(name);
         if (name == null) NAMES.remove(slot);
         else NAMES.put(slot, name);
         if (sprite != null) slot.setBackground(InventoryMenu.BLOCK_ATLAS, sprite);

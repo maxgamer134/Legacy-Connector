@@ -156,7 +156,7 @@ public class TileEntityBanner extends TileEntity implements legacyconnector.v1_1
                     if (p == null) continue;
                     var color = net.minecraft.world.item.DyeColor.byId(EnumDyeColor.byDyeDamage(c.getInteger("Color")).getMetadata());
                     registry.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BANNER_PATTERN,
-                            net.minecraft.resources.ResourceLocation.withDefaultNamespace(p.getFileName()))).ifPresent(h -> builder.add(h, color));
+                            net.minecraft.resources.Identifier.withDefaultNamespace(p.getFileName()))).ifPresent(h -> builder.add(h, color));
                 }
             }
             var base = net.minecraft.world.item.DyeColor.byId(baseColor.getMetadata());
@@ -183,7 +183,7 @@ public class TileEntityBanner extends TileEntity implements legacyconnector.v1_1
         var old = banner.getBlockState();
         boolean wall = old.getBlock() instanceof net.minecraft.world.level.block.WallBannerBlock;
         var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace(color.getName() + (wall ? "_wall_banner" : "_banner")));
+                net.minecraft.resources.Identifier.withDefaultNamespace(color.getName() + (wall ? "_wall_banner" : "_banner")));
         var state = block.defaultBlockState();
         for (var property : old.getProperties()) state = copy(state, old, property);
         access.setBlock(pos, state, 2);

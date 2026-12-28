@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat;
 import org.slf4j.LoggerFactory;
@@ -17,7 +17,7 @@ public final class Recipes1132 {
 
     /** A 1.13 serializer class with {@code getName()} (Forge 25 typed it as a location). */
     public interface Named {
-        ResourceLocation getName();
+        Identifier getName();
     }
 
     /** After {@code new RecipeSerializers.SimpleSerializer(name, factory)}. */
@@ -28,7 +28,7 @@ public final class Recipes1132 {
     /** {@code RecipeSerializers.register(serializer)}. */
     public static RecipeSerializer<?> register(RecipeSerializer<?> serializer) {
         String simple = NAMES.get(serializer);
-        ResourceLocation name = simple != null ? ResourceLocation.parse(simple) : serializer instanceof Named named ? named.getName() : null;
+        Identifier name = simple != null ? Identifier.parse(simple) : serializer instanceof Named named ? named.getName() : null;
         if (name == null) {
             LoggerFactory.getLogger("LegacyConnector/1.13.2").error("Recipe serializer {} has no name and is not registered", serializer.getClass().getName());
             return serializer;

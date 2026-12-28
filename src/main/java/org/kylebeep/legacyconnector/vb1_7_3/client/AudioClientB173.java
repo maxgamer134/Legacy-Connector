@@ -5,7 +5,7 @@ import java.util.concurrent.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.*;
 import net.minecraft.client.sounds.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
@@ -49,7 +49,7 @@ public final class AudioClientB173 implements AudioB173.Client {
         active.add(sound);mc.getSoundManager().play(sound);
     }
     private static SoundSource category(Kind kind){return switch(kind){case SOUND->SoundSource.BLOCKS;case STREAMING->SoundSource.RECORDS;default->SoundSource.MUSIC;};}
-    private static ResourceLocation resource(Source file){return ResourceLocation.fromNamespaceAndPath(file.id().getNamespace(),"sounds/"+file.id().getPath()+".ogg");}
+    private static Identifier resource(Source file){return Identifier.fromNamespaceAndPath(file.id().getNamespace(),"sounds/"+file.id().getPath()+".ogg");}
     @Override public void stop(){Minecraft.getInstance().execute(()->{
         var manager=Minecraft.getInstance().getSoundManager();for(var sound:active)manager.stop(sound);active.clear();streaming=null;music=null;
     });}
@@ -90,7 +90,7 @@ public final class AudioClientB173 implements AudioB173.Client {
                     var in=found.isPresent()?found.get().open():java.nio.file.Files.newInputStream(file.file());
                     return AudioStreamsB173.open(in);
                 }catch(java.io.IOException e){throw new CompletionException(e);}
-            },net.minecraft.Util.backgroundExecutor());
+            },net.minecraft.util.Util.backgroundExecutor());
         }
     }
 }

@@ -12,7 +12,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilit
 import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
 import legacyconnector.v1_20_1.net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.NeoForge;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -69,7 +69,7 @@ class CapsGatherTest {
         wasShutDown = shutdownField().getBoolean(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.start();
         NeoForge.EVENT_BUS.addListener((AttachCapabilitiesEvent<?> event) -> {
-            if (event.getObject() instanceof OwnLevel) event.addCapability(ResourceLocation.fromNamespaceAndPath("test", "gathered"), ATTACHED);
+            if (event.getObject() instanceof OwnLevel) event.addCapability(Identifier.fromNamespaceAndPath("test", "gathered"), ATTACHED);
         });
     }
 

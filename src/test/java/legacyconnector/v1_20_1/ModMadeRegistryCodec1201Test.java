@@ -1,7 +1,7 @@
 package legacyconnector.v1_20_1;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  */
 class ModMadeRegistryCodec1201Test {
     private static ResourceKey<?> key(String id) {
-        return ResourceKey.createRegistryKey(ResourceLocation.parse(id));
+        return ResourceKey.createRegistryKey(Identifier.parse(id));
     }
 
     @Test

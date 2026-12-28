@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handlers.ClientPayloadHandler;
+import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.client.network.ClientPayloadHandler;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.payload.FrozenRegistrySyncCompletedPayload;
 import net.neoforged.neoforge.registries.RegistrySnapshot;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientPayloadHandlerIdMapping1201Mixin {
     @WrapOperation(method = "handle(Lnet/neoforged/neoforge/network/payload/FrozenRegistrySyncCompletedPayload;Lnet/neoforged/neoforge/network/handling/IPayloadContext;)V",
             at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/registries/RegistryManager;applySnapshot(Ljava/util/Map;Z)Ljava/util/Set;"), require = 0)
-    private static Set<ResourceKey<?>> legacyconnector$idsChanged(Map<ResourceLocation, RegistrySnapshot> snapshots, boolean allowMissing,
+    private static Set<ResourceKey<?>> legacyconnector$idsChanged(Map<Identifier, RegistrySnapshot> snapshots, boolean allowMissing,
                                                                   Operation<Set<ResourceKey<?>>> original) {
         return legacyconnector$apply(snapshots, () -> original.call(snapshots, allowMissing));
     }
@@ -32,13 +32,13 @@ public abstract class ClientPayloadHandlerIdMapping1201Mixin {
     /** The same call in earlier NeoForge 21.1 builds, which had a third argument. */
     @WrapOperation(method = "handle(Lnet/neoforged/neoforge/network/payload/FrozenRegistrySyncCompletedPayload;Lnet/neoforged/neoforge/network/handling/IPayloadContext;)V",
             at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/registries/RegistryManager;applySnapshot(Ljava/util/Map;ZZ)Ljava/util/Set;"), require = 0)
-    private static Set<ResourceKey<?>> legacyconnector$idsChangedOldBuild(Map<ResourceLocation, RegistrySnapshot> snapshots, boolean allowMissing, boolean localWorld,
+    private static Set<ResourceKey<?>> legacyconnector$idsChangedOldBuild(Map<Identifier, RegistrySnapshot> snapshots, boolean allowMissing, boolean localWorld,
                                                                           Operation<Set<ResourceKey<?>>> original) {
         return legacyconnector$apply(snapshots, () -> original.call(snapshots, allowMissing, localWorld));
     }
 
     @Unique
-    private static Set<ResourceKey<?>> legacyconnector$apply(Map<ResourceLocation, RegistrySnapshot> snapshots, Supplier<Set<ResourceKey<?>>> original) {
+    private static Set<ResourceKey<?>> legacyconnector$apply(Map<Identifier, RegistrySnapshot> snapshots, Supplier<Set<ResourceKey<?>>> original) {
         if (!Forge1201Runtime.active()) return original.get();
         var changes = IdMappings1201.changes(snapshots);
         Set<ResourceKey<?>> missing = original.get();

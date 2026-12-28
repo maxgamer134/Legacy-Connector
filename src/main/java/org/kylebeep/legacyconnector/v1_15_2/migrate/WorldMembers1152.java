@@ -18,7 +18,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Player;
@@ -116,7 +116,7 @@ public final class WorldMembers1152 {
     // ------------------------------------------------------------------ entities and players
 
     /** {@code type.spawn(level, tag, name, player, pos, reason, align, invertY)}: 1.16 takes a server level; nothing is spawned on a client. */
-    public static Entity spawn(EntityType<?> type, Level level, CompoundTag tag, Component name, Player player, BlockPos pos, MobSpawnType reason,
+    public static Entity spawn(EntityType<?> type, Level level, CompoundTag tag, Component name, Player player, BlockPos pos, EntitySpawnReason reason,
             boolean align, boolean invertY) {
         return level instanceof ServerLevel server ? Entities1192.spawn(type, server, tag, name, player, pos, reason, align, invertY) : null;
     }
@@ -211,14 +211,14 @@ public final class WorldMembers1152 {
 
     /** {@code new MappedRegistry()}: a mod's own list of named things; 1.16 gave every registry a name, so it gets one of the layer's. */
     public static <T> net.minecraft.core.MappedRegistry<T> newRegistry() {
-        return new net.minecraft.core.MappedRegistry<>(net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation
+        return new net.minecraft.core.MappedRegistry<>(net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.Identifier
                 .fromNamespaceAndPath("legacyconnector", "own_registry_" + OWN_REGISTRIES.getAndIncrement())), com.mojang.serialization.Lifecycle.stable());
     }
 
     /** {@code type.create(level, tag, name, player, pos, reason, offset, extraOffset)}: made for the server's level only. */
     public static net.minecraft.world.entity.Entity create(net.minecraft.world.entity.EntityType<?> type, net.minecraft.world.level.Level level, net.minecraft.nbt.CompoundTag tag,
             net.minecraft.network.chat.Component name, net.minecraft.world.entity.player.Player player, net.minecraft.core.BlockPos pos,
-            net.minecraft.world.entity.MobSpawnType reason, boolean offset, boolean extraOffset) {
+            net.minecraft.world.entity.EntitySpawnReason reason, boolean offset, boolean extraOffset) {
         return level instanceof net.minecraft.server.level.ServerLevel server
                 ? org.kylebeep.legacyconnector.v1_19_2.migrate.Entities1192.create((net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Entity>) type, server, tag, name, player, pos, reason, offset, extraOffset) : null;
     }

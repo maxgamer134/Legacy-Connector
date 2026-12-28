@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.spider.Spider;
 
 /**
  * Stands in for 1.20.1's {@code Spider.SpiderAttackGoal}, the melee goal mods' spiders extend: on {@link LegacyMeleeAttackGoal}, so that a mod's

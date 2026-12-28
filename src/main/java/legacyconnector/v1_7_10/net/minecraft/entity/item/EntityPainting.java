@@ -13,8 +13,8 @@ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.Painting;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.Painting;
 
 /**
  * A painting. Constructing this exact class makes a modern painting (Twilight Forest hangs them in its towers); its art is the
@@ -167,17 +167,17 @@ public class EntityPainting extends EntityHanging {
         }
 
         /** The modern painting variant: {@code minecraft:} and the title in snake case ("SkullAndRoses" is skull_and_roses). */
-        public ResourceLocation mcc$id() {
+        public Identifier mcc$id() {
             StringBuilder b = new StringBuilder();
             for (int i = 0; i < title.length(); i++) {
                 char c = title.charAt(i);
                 if (Character.isUpperCase(c) && i > 0) b.append('_');
                 b.append(Character.toLowerCase(c));
             }
-            return ResourceLocation.withDefaultNamespace(b.toString().toLowerCase(Locale.ROOT));
+            return Identifier.withDefaultNamespace(b.toString().toLowerCase(Locale.ROOT));
         }
 
-        static EnumArt mcc$byId(ResourceLocation id) {
+        static EnumArt mcc$byId(Identifier id) {
             for (EnumArt art : values()) if (art.mcc$id().equals(id)) return art;
             return null;
         }

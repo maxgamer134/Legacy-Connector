@@ -20,7 +20,7 @@ import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
@@ -111,7 +111,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     /** A block variant whose model a mod's own ModelLoader loads ({@code ns:path} is the model below models/, with the block/ folder). */
     /** {@code state} is null for the variant of a metadata state, else the legacy state beyond the metadata whose variant it is (a connection state). */
     /** {@code alternative} is its place in a list of weighted alternatives (one is picked by position), 0 when the variant is no list. */
-    public record LoaderVariant(ResourceLocation block, int meta, String ns, String path, JsonObject source, IBlockState state, int alternative) {
+    public record LoaderVariant(Identifier block, int meta, String ns, String path, JsonObject source, IBlockState state, int alternative) {
         /** The alternative's weight in its list. */
         public int weight() {
             return source.has("weight") && source.get("weight").isJsonPrimitive() ? Math.max(1, source.get("weight").getAsInt()) : 1;
@@ -144,7 +144,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * {@code alternative} is the weighted alternative the submodel belongs to, -1 for one of all of them, and {@code choice} the entry of a list
      * submodel (one of the list is drawn), 0 when it is no list.
      */
-    public record LoaderSub(ResourceLocation block, int meta, int index, String ns, String path, JsonObject source, IBlockState state, int alternative,
+    public record LoaderSub(Identifier block, int meta, int index, String ns, String path, JsonObject source, IBlockState state, int alternative,
             int choice) {}
 
     /** What a model key made by {@link #finish} names: the metadata or state, the weighted alternative, the choice of a list submodel, the submodel. */
@@ -152,7 +152,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             java.util.regex.Pattern.compile("(?:meta_(?<meta>\\d+)|state_\\d+)(?:_(?<alt>\\d+))?(?:_c(?<choice>\\d+))?(?:_sub(?<sub>\\d+))?");
 
     /** The loader submodel a key names; one of an alternative's own has a choice in its key, and one without belongs to every alternative. */
-    static LoaderSub loaderSub(java.util.regex.Matcher key, ResourceLocation block, int meta, String ns, String path, JsonObject source, IBlockState state) {
+    static LoaderSub loaderSub(java.util.regex.Matcher key, Identifier block, int meta, String ns, String path, JsonObject source, IBlockState state) {
         boolean own = key.group("choice") != null;
         int alternative = !own ? -1 : key.group("alt") == null ? 0 : Integer.parseInt(key.group("alt"));
         return new LoaderSub(block, meta, Integer.parseInt(key.group("sub")), ns, path, source, state, alternative,
@@ -233,7 +233,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private record ItemSourcePack(net.minecraft.server.packs.PackResources resources, Set<String> namespaces,
             net.minecraft.server.packs.resources.ResourceFilterSection filter) { }
     private static final ThreadLocal<java.util.List<ItemSourcePack>> ITEM_SOURCE_PACKS = new ThreadLocal<>();
-    private static final ThreadLocal<Map<ResourceLocation, java.util.Optional<JsonObject>>> ITEM_SOURCE_CACHE = new ThreadLocal<>();
+    private static final ThreadLocal<Map<Identifier, java.util.Optional<JsonObject>>> ITEM_SOURCE_CACHE = new ThreadLocal<>();
 
     private static void openItemSourcePacks() {
         java.util.List<ItemSourcePack> opened = new java.util.ArrayList<>();
@@ -273,17 +273,17 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** Returns the winning unconverted blockstate; failures never select a lower pack. */
-    private static JsonObject winningItemBlockstate(ResourceLocation id) {
+    private static JsonObject winningItemBlockstate(Identifier id) {
         var cache = ITEM_SOURCE_CACHE.get();
         if (cache == null) return null;
         JsonObject source = cache.computeIfAbsent(id, key -> java.util.Optional.ofNullable(findWinningItemBlockstate(key))).orElse(null);
         return source == null ? null : source.deepCopy();
     }
 
-    private static JsonObject findWinningItemBlockstate(ResourceLocation id) {
+    private static JsonObject findWinningItemBlockstate(Identifier id) {
         var packs = ITEM_SOURCE_PACKS.get();
         if (packs == null) return null;
-        ResourceLocation file = id.withPrefix("blockstates/").withSuffix(".json");
+        Identifier file = id.withPrefix("blockstates/").withSuffix(".json");
         for (var entry : packs) {
             try {
                 var pack = entry.resources();
@@ -335,7 +335,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     if (path.endsWith(".json")) work.add(() -> readJson(path));
                     else if (path.endsWith(".obj") || path.endsWith(".mtl")) work.add(() -> ObjAssets1122.preload(path));
                 } else if (rest.startsWith("blockstates/") && path.endsWith(".json")) {
-                    var id = net.minecraft.resources.ResourceLocation.tryBuild(ns, rest);
+                    var id = net.minecraft.resources.Identifier.tryBuild(ns, rest);
                     if (id != null && !external.containsKey(id)) work.add(() -> readJson(path));
                 } else if ((rest.startsWith("textures/blocks/") || rest.startsWith("textures/block/")) && path.endsWith(".png")) {
                     String ref = rest.substring("textures/".length(), rest.length() - ".png".length());
@@ -396,18 +396,18 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         orphanObjVariants(out);
         long itemsMs = (System.nanoTime() - t0) / 1_000_000;
         Stats stats = new Stats();
-        java.util.Map<net.minecraft.resources.ResourceLocation, org.kylebeep.legacyconnector.core.pack.GameResourcesFolderPack.ConvertedBlockstate> translatedExternal = new java.util.HashMap<>();
-        java.util.Set<net.minecraft.resources.ResourceLocation> chosen = new java.util.HashSet<>();
+        java.util.Map<net.minecraft.resources.Identifier, org.kylebeep.legacyconnector.core.pack.GameResourcesFolderPack.ConvertedBlockstate> translatedExternal = new java.util.HashMap<>();
+        java.util.Set<net.minecraft.resources.Identifier> chosen = new java.util.HashSet<>();
         for (Block block : Registries1122.BLOCKS.getValues()) {
             if (block instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.HybridBlock1122 && block.mcc$modern != null) {
                 hybrid(block, out, stats);
                 continue;
             }
             if (!(block.mcc$modern instanceof Legacy1122Block modern)) continue;
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(modern.block());
+            Identifier id = BuiltInRegistries.BLOCK.getKey(modern.block());
             boolean translated = false;
             var sourceId = legacyFileId(block, id);
-            var externalId = net.minecraft.resources.ResourceLocation.tryBuild(sourceId.getNamespace(), "blockstates/" + sourceId.getPath() + ".json");
+            var externalId = net.minecraft.resources.Identifier.tryBuild(sourceId.getNamespace(), "blockstates/" + sourceId.getPath() + ".json");
             var selected = externalId == null ? null : EXTERNAL_BLOCKSTATES.get().get(externalId);
             USED_EXTERNAL_BLOCKSTATES.get().clear();
             boolean collision = out.containsKey("assets/" + id.getNamespace() + "/blockstates/" + id.getPath() + ".json");
@@ -485,7 +485,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      */
     private static void hybrid(Block block, Map<String, Supplier<byte[]>> out, Stats stats) {
         if (!(block.mcc$modern instanceof net.minecraft.world.level.block.Block modern)) return;
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(modern);
+        Identifier id = BuiltInRegistries.BLOCK.getKey(modern);
         if (id == null || readOriginal(id) == null) return;
         boolean translated;
         try {
@@ -1016,9 +1016,9 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static final Set<String> MOD_MODEL_COPIES = new java.util.HashSet<>();
 
     /** Item IDs whose original model is also used as another model's parent. */
-    private static final Map<ResourceLocation, ResourceLocation> COLLIDING_ITEM_MODELS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, Identifier> COLLIDING_ITEM_MODELS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    public static Map<ResourceLocation, ResourceLocation> collidingItemModels() {
+    public static Map<Identifier, Identifier> collidingItemModels() {
         return Map.copyOf(COLLIDING_ITEM_MODELS);
     }
 
@@ -1030,13 +1030,13 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.modern(item, meta);
                 var mrl = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$model(item, meta);
                 if (modern == null || mrl == null || ObjAssets1122.isObj(mrl.getPath())) continue;
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+                Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                 if (meshIds.contains(id.toString())) continue;
                 String own = id.getNamespace() + ":item/" + id.getPath();
                 String target = itemModelTarget(mrl.getNamespace(), mrl.getPath());
                 if (!target.equals(own) && modelExists(id.getNamespace(), "item/" + id.getPath())
                         && modelExists(UnitIds1122.namespace(mrl.getNamespace()), "item/" + Ids.normalizePath(mrl.getPath()))) {
-                    COLLIDING_ITEM_MODELS.put(id, ResourceLocation.parse(target));
+                    COLLIDING_ITEM_MODELS.put(id, Identifier.parse(target));
                 }
             }
         }
@@ -1056,7 +1056,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 if (modern == null) continue;
                 var mrl = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$model(item, meta);
                 if (mrl == null) continue;
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+                Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                 if (COLLIDING_ITEM_MODELS.containsKey(id)) continue;
                 String own = id.getNamespace() + ":item/" + id.getPath();
                 String target = itemModelTarget(mrl.getNamespace(), mrl.getPath());
@@ -1069,7 +1069,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     out.put(file, () -> bytes);
                     MOD_MODEL_COPIES.add(file);
                     if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-                        org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + SHADOW),
+                        org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + SHADOW),
                                 new String(bytes, StandardCharsets.UTF_8));
                     }
                 } catch (java.io.IOException e) {
@@ -1142,24 +1142,24 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 var mrl = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$model(item, meta);
                 // an item with a mesh definition chooses its model per stack, whatever its subtype (IC2's ic2:te item names one block state per
                 // machine through its mesh and registers no model per metadata): every subtype gets the mesh model
-                ResourceLocation meshId = BuiltInRegistries.ITEM.getKey(modern);
+                Identifier meshId = BuiltInRegistries.ITEM.getKey(modern);
                 if (mrl == null && meshIds.contains(meshId.toString()) && !COLLIDING_ITEM_MODELS.containsKey(meshId)
                         && meshModel(item, legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$model(item, 0), meshId, out)) continue;
                 // a subtype the mod gave no model of its own shows the base subtype's (instead of the missing-model cube)
                 if (mrl == null && blockItem) continue;
                 if (mrl == null && meta != 0) mrl = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$model(item, 0);
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+                Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                 boolean inspectedInventory = blockItem && mrl != null && !meshIds.contains(id.toString())
                         && "inventory".equals(mrl.getVariant()) && ITEM_SOURCE_PACKS.get() != null;
                 if (inspectedInventory) {
-                    JsonObject source = winningItemBlockstate(ResourceLocation.fromNamespaceAndPath(
+                    JsonObject source = winningItemBlockstate(Identifier.fromNamespaceAndPath(
                             UnitIds1122.namespace(mrl.getNamespace()), Ids.normalizePath(mrl.getPath())));
                     if (source != null && source.has("variants") && source.get("variants").isJsonObject()
                             && source.getAsJsonObject("variants").has("inventory")) {
                         JsonObject variantModel = blockstateItemModel(mrl, out, source, true);
                         if (variantModel != null) {
                             String path = "item/legacy_inventory/" + id.getNamespace() + "/" + id.getPath();
-                            ResourceLocation generated = ResourceLocation.fromNamespaceAndPath("legacyconnector", path);
+                            Identifier generated = Identifier.fromNamespaceAndPath("legacyconnector", path);
                             byte[] bytes = GSON.toJson(variantModel).getBytes(StandardCharsets.UTF_8);
                             out.put("assets/legacyconnector/models/" + path + ".json", () -> bytes);
                             COLLIDING_ITEM_MODELS.put(id, generated);
@@ -1245,11 +1245,11 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * The blockstate file names the variant and there is a model file of that name too: Forge took the variant (ModelLoader.loadItemModels). It is written
      * under a name of its own, as the variant's model is often that very file, and the item draws it; false when the item keeps its file.
      */
-    static boolean writeNamedVariant(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mrl, ResourceLocation id,
+    static boolean writeNamedVariant(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mrl, Identifier id,
             Set<String> shadowed, Map<String, Supplier<byte[]>> out) {
         String ns = UnitIds1122.namespace(mrl.getNamespace()), name = Ids.normalizePath(mrl.getPath());
         if (ObjAssets1122.isObj(mrl.getPath()) || !modelExists(ns, "item/" + name)) return false;
-        JsonObject named = namedVariantModel(mrl, out, readOriginal(ResourceLocation.fromNamespaceAndPath(ns, name)));
+        JsonObject named = namedVariantModel(mrl, out, readOriginal(Identifier.fromNamespaceAndPath(ns, name)));
         if (named == null) return false;
         if (named.has("parent") && shadowed.contains(named.get("parent").getAsString())) {
             named.addProperty("parent", named.get("parent").getAsString() + SHADOW);
@@ -1257,7 +1257,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         String path = "item/legacy_variant/" + id.getNamespace() + "/" + id.getPath();
         byte[] bytes = GSON.toJson(named).getBytes(StandardCharsets.UTF_8);
         out.put("assets/legacyconnector/models/" + path + ".json", () -> bytes);
-        COLLIDING_ITEM_MODELS.put(id, ResourceLocation.fromNamespaceAndPath("legacyconnector", path));
+        COLLIDING_ITEM_MODELS.put(id, Identifier.fromNamespaceAndPath("legacyconnector", path));
         return true;
     }
 
@@ -1307,7 +1307,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static JsonObject variantAlt(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mrl) {
         try {
             String ns = UnitIds1122.namespace(mrl.getNamespace());
-            JsonObject file = readOriginal(ResourceLocation.fromNamespaceAndPath(ns, Ids.normalizePath(mrl.getPath())));
+            JsonObject file = readOriginal(Identifier.fromNamespaceAndPath(ns, Ids.normalizePath(mrl.getPath())));
             if (file == null) return null;
             String variant = mrl.getVariant() == null || mrl.getVariant().isEmpty() ? "normal" : mrl.getVariant();
             TreeMap<String, String> props = new TreeMap<>();
@@ -1334,7 +1334,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * the item from the whole variant ({@code ModelLoader.WeightedRandomModel}: {@code Variant.process} adds the submodels, {@code getState} turns), so
      * the item is every part of it, turned, in the poses of the variant's own model. Null for a variant that is its model alone.
      */
-    private static JsonObject turnedItemModel(Acc acc, JsonObject alt, ResourceLocation id, String variant, Map<String, Supplier<byte[]>> out) {
+    private static JsonObject turnedItemModel(Acc acc, JsonObject alt, Identifier id, String variant, Map<String, Supplier<byte[]>> out) {
         boolean parts = !acc.subs.isEmpty() || alt.has(ALT_SUBS) && !alt.getAsJsonArray(ALT_SUBS).isEmpty();
         if (!parts && rotationOf(alt) == null) return null;
         Acc one = new Acc(); // an item shows the first of several alternatives
@@ -1358,7 +1358,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
 
     /** Whether a legacy block model location is one of a vanilla {@code multipart} file, whose model has no quads without a block state. */
     public static boolean isMultipart(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation location) {
-        JsonObject file = readOriginal(ResourceLocation.fromNamespaceAndPath(UnitIds1122.namespace(location.getNamespace()), Ids.normalizePath(location.getPath())));
+        JsonObject file = readOriginal(Identifier.fromNamespaceAndPath(UnitIds1122.namespace(location.getNamespace()), Ids.normalizePath(location.getPath())));
         return file != null && file.has("multipart");
     }
 
@@ -1367,7 +1367,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         String ns = UnitIds1122.namespace(mrl.getNamespace());
         String path = Ids.normalizePath(mrl.getPath());
         if (!ignoreItemFile && modelExists(ns, "item/" + path)) return null;
-        JsonObject file = source != null ? source : readOriginal(ResourceLocation.fromNamespaceAndPath(ns, path));
+        JsonObject file = source != null ? source : readOriginal(Identifier.fromNamespaceAndPath(ns, path));
         if (file == null) return null;
         // the item's own file says whether its variants' textures count, not the last file translated before it (a block's, of the load before)
         boolean before = FORGE_MARKER.get();
@@ -1406,8 +1406,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         if (m.equals("forge:multi-layer")) {
             // an item drawn by the layers of a multi-layer variant (Betweenlands' edge moss: its "inventory" variant takes the model from the
             // file's defaults, whose layers name variants of random alternatives): the solid layer's model is the item's
-            JsonObject layer = customLoader(alt, ResourceLocation.fromNamespaceAndPath(ns, path), 0);
-            JsonObject resolved = layer == null ? null : blockModels(layer, ResourceLocation.fromNamespaceAndPath(ns, path), "item_" + path, out);
+            JsonObject layer = customLoader(alt, Identifier.fromNamespaceAndPath(ns, path), 0);
+            JsonObject resolved = layer == null ? null : blockModels(layer, Identifier.fromNamespaceAndPath(ns, path), "item_" + path, out);
             if (resolved == null || !resolved.has("model")) return null;
             JsonObject item = new JsonObject();
             item.addProperty("parent", resolved.get("model").getAsString());
@@ -1467,7 +1467,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             // a model with no file comes from the mod's own model loader (The Betweenlands' "internal/" models): without textures of its own the variant
             // has nothing to draw here, and naming the file anyway drew the missing model over the loader's (#316)
             if (!ownTextures && !mNs.equals("minecraft") && !modelPresent(parent, out)) return null;
-            JsonObject whole = turnedItemModel(acc, alt, ResourceLocation.fromNamespaceAndPath(ns, path), variant, out);
+            JsonObject whole = turnedItemModel(acc, alt, Identifier.fromNamespaceAndPath(ns, path), variant, out);
             if (whole != null) return whole;
             if (!mNs.equals("minecraft") && !modelPresent(parent, out) && loaderAccepts(mNs, folderPath)) return standInItemModel(alt);
         }
@@ -1501,7 +1501,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return model;
     }
 
-    private static volatile Map<String, ResourceLocation> orphanModels = Map.of();
+    private static volatile Map<String, Identifier> orphanModels = Map.of();
 
     /**
      * The standalone model generated for a blockstate variant whose file no block or item owns and whose model is an OBJ file, or null. Mods
@@ -1510,22 +1510,22 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * (NeoForge's OBJ loader, the variant's textures and flip-v) and baked as a standalone model. JSON variants of such files are baked from the
      * file when asked for (OrphanVariants1122).
      */
-    public static ResourceLocation orphanModel(String legacyLocation) {
+    public static Identifier orphanModel(String legacyLocation) {
         return legacyLocation == null ? null : orphanModels.get(legacyLocation);
     }
 
     /** All models of {@link #orphanModel}, to be baked as standalone models. */
-    public static java.util.Collection<ResourceLocation> orphanModelIds() {
+    public static java.util.Collection<Identifier> orphanModelIds() {
         return orphanModels.values();
     }
 
     private static void orphanObjVariants(Map<String, Supplier<byte[]>> out) {
-        Map<String, ResourceLocation> found = new java.util.LinkedHashMap<>();
+        Map<String, Identifier> found = new java.util.LinkedHashMap<>();
         for (var mrl : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$requestedVariants()) {
             try {
                 String ns = UnitIds1122.namespace(mrl.getNamespace());
                 String path = Ids.normalizePath(mrl.getPath());
-                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns, path);
+                Identifier id = Identifier.fromNamespaceAndPath(ns, path);
                 // a registered block's or item's variants are translated with it
                 if (BuiltInRegistries.BLOCK.containsKey(id) || BuiltInRegistries.ITEM.containsKey(id)) continue;
                 JsonObject model = blockstateItemModel(mrl, null, out);
@@ -1534,7 +1534,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 String file = "item/lc1122/orphan/" + path + "_" + Ids.normalizePath(variant.replace('=', '_').replace(',', '_'));
                 byte[] bytes = GSON.toJson(model).getBytes(StandardCharsets.UTF_8);
                 out.put("assets/" + ns + "/models/" + file + ".json", () -> bytes);
-                found.put(mrl.toString(), ResourceLocation.fromNamespaceAndPath(ns, file));
+                found.put(mrl.toString(), Identifier.fromNamespaceAndPath(ns, file));
             } catch (RuntimeException e) {
                 LOG.debug("Could not write the model of the blockstate variant {}: {}", mrl, e.toString());
             }
@@ -1832,10 +1832,10 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static final ThreadLocal<Boolean> FORGE_MARKER = ThreadLocal.withInitial(() -> Boolean.TRUE);
 
     /** The name the mod's own files carry for a block: its 1.12 registry name when the modern block lives under the layer's alias for a replaced vanilla block. */
-    private static ResourceLocation legacyFileId(Block block, ResourceLocation id) {
+    private static Identifier legacyFileId(Block block, Identifier id) {
         if (!"legacyconnector".equals(id.getNamespace()) || !id.getPath().startsWith("minecraft_") || block.getRegistryName() == null) return id;
         var name = block.getRegistryName();
-        ResourceLocation own = ResourceLocation.fromNamespaceAndPath(UnitIds1122.namespace(name.getNamespace()), Ids.normalizePath(name.getPath()));
+        Identifier own = Identifier.fromNamespaceAndPath(UnitIds1122.namespace(name.getNamespace()), Ids.normalizePath(name.getPath()));
         return "minecraft".equals(own.getNamespace()) ? own : id;
     }
 
@@ -1860,7 +1860,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             java.util.Set<String> asked = new java.util.HashSet<>();
             for (var location : mapped.values()) {
                 if (location == null || !asked.add(location.getNamespace() + ":" + location.getPath())) continue;
-                if (readOriginal(ResourceLocation.fromNamespaceAndPath(UnitIds1122.namespace(location.getNamespace()), Ids.normalizePath(location.getPath()))) != null) return true;
+                if (readOriginal(Identifier.fromNamespaceAndPath(UnitIds1122.namespace(location.getNamespace()), Ids.normalizePath(location.getPath()))) != null) return true;
             }
         } catch (RuntimeException e) {
             LOG.debug("The state mapper of {} failed: {}", block.getRegistryName(), e.toString());
@@ -1874,7 +1874,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 ? com.google.gson.JsonParser.parseString(WIRE_FILE.replace('\'', '"')).getAsJsonObject() : null;
     }
 
-    private static boolean translate(Block block, ResourceLocation id, Map<String, Supplier<byte[]>> out, Stats stats) {
+    private static boolean translate(Block block, Identifier id, Map<String, Supplier<byte[]>> out, Stats stats) {
         boolean debug = Flags.DEBUG_ASSETS.get() != null && id.getPath().equals(Flags.DEBUG_ASSETS.get());
         // a block that replaces a vanilla block is registered under an id of the layer's own (BlockBridge1122) but its mod's blockstate file is
         // named for the 1.12 registry name ("minecraft:redstone_wire")
@@ -2033,10 +2033,10 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * the modern block keeps all 16 values (its default state is 0), and anything that places the default (a structure, a command, another
      * mod) would otherwise draw a model the block never had. Null for a block whose values all have states of their own.
      */
-    private static final Map<ResourceLocation, int[]> META_ALIASES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, int[]> META_ALIASES = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The value each metadata value is drawn as (see {@link #META_ALIASES}), or null when every value is drawn as itself. */
-    public static int[] metaAliases(ResourceLocation id) {
+    public static int[] metaAliases(Identifier id) {
         return META_ALIASES.get(id);
     }
 
@@ -2061,7 +2061,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** A block that could not be translated at all: every meta draws a cube. */
-    private static void fallbackBlockstate(ResourceLocation id, JsonObject hint, Map<String, Supplier<byte[]>> out) {
+    private static void fallbackBlockstate(Identifier id, JsonObject hint, Map<String, Supplier<byte[]>> out) {
         JsonObject variants = new JsonObject();
         JsonElement model = fallbackModel(id, hint, "all", out);
         for (int meta = 0; meta < 16; meta++) {
@@ -2097,8 +2097,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     /** Most states of all blocks together whose variants are resolved (a mod wire with colour x power x four connections has 20736). */
     private static final int STATE_WORK_BUDGET = 300000;
     private static final java.util.concurrent.atomic.AtomicInteger STATE_WORK_USED = new java.util.concurrent.atomic.AtomicInteger();
-    private static final Map<String, ResourceLocation> STATE_MODELS_BUILDING = new java.util.concurrent.ConcurrentHashMap<>();
-    private static volatile Map<String, ResourceLocation> stateModels = Map.of();
+    private static final Map<String, Identifier> STATE_MODELS_BUILDING = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile Map<String, Identifier> stateModels = Map.of();
     private static final java.util.Set<String> LIKE_META_BUILDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static volatile java.util.Set<String> likeMeta = java.util.Set.of();
 
@@ -2115,12 +2115,12 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * {@code enderio:block_alloy_smelter#render=front}), or null. Such a state is not a modern state, so its variant cannot live in the
      * modern blockstate file: it becomes a standalone model (ModelEvent.RegisterAdditional) the legacy model lookups resolve to.
      */
-    public static ResourceLocation stateModel(String legacyLocation) {
+    public static Identifier stateModel(String legacyLocation) {
         return legacyLocation == null ? null : stateModels.get(legacyLocation);
     }
 
     /** All models of {@link #stateModel}, to be baked as standalone models. */
-    public static java.util.Collection<ResourceLocation> stateModelIds() {
+    public static java.util.Collection<Identifier> stateModelIds() {
         return stateModels.values();
     }
 
@@ -2130,7 +2130,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * {@code meta} state; these states get their variant built the same way, as a model file of its own (rotations as root transforms,
      * submodels as children of a composite model). States that look like their metadata's state keep that model.
      */
-    private static void stateModels(Block block, ResourceLocation id, JsonObject original, boolean multipart,
+    private static void stateModels(Block block, Identifier id, JsonObject original, boolean multipart,
             Map<IBlockState, legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation> mapped,
             Map<Integer, Res> results, Map<String, Supplier<byte[]>> out) {
         List<IBlockState> extra = new ArrayList<>();
@@ -2156,8 +2156,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         java.util.Set<String> metaLocations = new java.util.HashSet<>();
         for (var e : locations.entrySet()) if (e.getValue() != null && StatesBridge1122.metaHolds(e.getKey())) metaLocations.add(e.getValue().toString());
         java.util.Set<String> done = new java.util.HashSet<>();
-        Map<String, ResourceLocation> byName = new java.util.LinkedHashMap<>();
-        Map<String, ResourceLocation> byContent = new java.util.HashMap<>();
+        Map<String, Identifier> byName = new java.util.LinkedHashMap<>();
+        Map<String, Identifier> byContent = new java.util.HashMap<>();
         int n = 0;
         for (IBlockState state : extra) {
             var location = locations.get(state);
@@ -2199,7 +2199,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             }
             // states with the same variant share one model file
             String content = GSON.toJson(all);
-            ResourceLocation model = byContent.get(content);
+            Identifier model = byContent.get(content);
             if (model == null) {
                 if (byContent.size() >= MAX_STATE_MODELS) {
                     // connection states, not render parts: the models of their metadata draw them
@@ -2231,7 +2231,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** One model of a state's variant: its model as it is, a wrapper with the rotation, or a composite of the variant and its submodels. */
-    static ResourceLocation stateModelFile(ResourceLocation blockId, String key, List<JsonElement> variants, Map<String, Supplier<byte[]>> out) {
+    static Identifier stateModelFile(Identifier blockId, String key, List<JsonElement> variants, Map<String, Supplier<byte[]>> out) {
         List<JsonObject> pieces = new ArrayList<>();
         for (JsonElement v : variants) {
             JsonObject weighted = weightedStateModel(blockId, v, out);
@@ -2245,7 +2245,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
         if (pieces.isEmpty()) return null;
         String first = pieces.get(0).get("model").getAsString();
-        if (pieces.size() == 1 && rotationOf(pieces.get(0)) == null) return ResourceLocation.tryParse(first);
+        if (pieces.size() == 1 && rotationOf(pieces.get(0)) == null) return Identifier.tryParse(first);
         JsonObject file;
         if (pieces.size() == 1) {
             file = rotated(pieces.get(0));
@@ -2265,14 +2265,14 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         String path = "block/lc1122/state/" + blockId.getPath() + "_" + Ids.normalizePath(key);
         byte[] bytes = GSON.toJson(file).getBytes(StandardCharsets.UTF_8);
         out.put("assets/" + blockId.getNamespace() + "/models/" + path + ".json", () -> bytes);
-        return ResourceLocation.fromNamespaceAndPath(blockId.getNamespace(), path);
+        return Identifier.fromNamespaceAndPath(blockId.getNamespace(), path);
     }
 
     /**
      * The weighted alternatives of a state's variant as one model that picks by position (WeightedVariants1122), as a variant that names it; null
      * when the variant has no choice. The files are named after their content, so the many states of a block share the alternatives they have in common.
      */
-    private static JsonObject weightedStateModel(ResourceLocation blockId, JsonElement variant, Map<String, Supplier<byte[]>> out) {
+    private static JsonObject weightedStateModel(Identifier blockId, JsonElement variant, Map<String, Supplier<byte[]>> out) {
         if (variant == null || !variant.isJsonArray() || variant.getAsJsonArray().size() < 2) return null;
         JsonArray models = new JsonArray();
         java.util.Set<String> distinct = new java.util.HashSet<>();
@@ -2282,7 +2282,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             // a piece of one layer takes its render type from the composite it is a child of, which only one model can
             if (alternative.has(PIECE_RENDER_TYPE)) return null;
             String model = rotationOf(alternative) == null ? alternative.get("model").getAsString() : contentModel(blockId, rotated(alternative), out);
-            if (ResourceLocation.tryParse(model) == null) continue;
+            if (Identifier.tryParse(model) == null) continue;
             distinct.add(model);
             JsonObject entry = new JsonObject();
             entry.addProperty("model", model);
@@ -2300,7 +2300,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** Writes a model file named after its content and answers its name. */
-    private static String contentModel(ResourceLocation blockId, JsonObject file, Map<String, Supplier<byte[]>> out) {
+    private static String contentModel(Identifier blockId, JsonObject file, Map<String, Supplier<byte[]>> out) {
         byte[] bytes = GSON.toJson(file).getBytes(StandardCharsets.UTF_8);
         String path = "block/lc1122/state/" + blockId.getPath() + "_" + java.util.UUID.nameUUIDFromBytes(bytes).toString().replace("-", "");
         out.put("assets/" + blockId.getNamespace() + "/models/" + path + ".json", () -> bytes);
@@ -2389,15 +2389,15 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return key.length() == 0 ? "normal" : key.toString();
     }
 
-    private static Res resolveState(JsonObject original, ResourceLocation id, IBlockState state,
+    private static Res resolveState(JsonObject original, Identifier id, IBlockState state,
             legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mapped, String key, Map<String, Supplier<byte[]>> out) {
         TreeMap<String, String> props = propsOf(state);
         String exact = keyOf(props);
         Acc acc = original == null ? null : merge(original, props, List.of(exact));
         String reason = original == null ? "no blockstate file" : null;
         Boolean markerOverride = null;
-        ResourceLocation mappedTo = mapped == null ? null
-                : ResourceLocation.fromNamespaceAndPath(UnitIds1122.namespace(mapped.getNamespace()), Ids.normalizePath(mapped.getPath()));
+        Identifier mappedTo = mapped == null ? null
+                : Identifier.fromNamespaceAndPath(UnitIds1122.namespace(mapped.getNamespace()), Ids.normalizePath(mapped.getPath()));
         // a mapper naming another blockstate file than the block's own decides the model (Forge looked up only the mapper's location)
         boolean otherFile = mappedTo != null && !mappedTo.equals(id) && readOriginal(mappedTo) != null;
         // the mapper names a variant of the block's own file that the state's property keys do not reach (Chisel: files keyed by the variation's name,
@@ -2406,7 +2406,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 && original.getAsJsonObject("variants").has(mapped.getVariant()) && !original.getAsJsonObject("variants").has(exact);
         if ((!usable(acc) || otherFile || mappedVariant) && mapped != null) {
             // a block whose states are mapped in code (ModelLoader.setCustomStateMapper): the mapper names the blockstate file and variant
-            ResourceLocation file = mappedTo;
+            Identifier file = mappedTo;
             JsonObject mappedFile = readOriginal(file);
             Acc vanilla = mappedFile != null ? null : vanillaVariant(file, mapped.getVariant());
             if (vanilla != null) {
@@ -2459,7 +2459,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * The models of one of the game's own blocks that a state mapper names by 1.12.2's location ("minecraft:leaves#...,variant=oak"; a mod
      * drawing its block as the vanilla one): the variant as that block's state, then the running game's blockstate file of it.
      */
-    private static Acc vanillaVariant(ResourceLocation file, String variant) {
+    private static Acc vanillaVariant(Identifier file, String variant) {
         if (!file.getNamespace().equals("minecraft")) return null;
         try {
             net.minecraft.world.level.block.state.BlockState modern = flattened(file, variant);
@@ -2513,7 +2513,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * The running game's state of a 1.12.2 state of a vanilla block ("facing=up_z,powered=true" of the lever), from the game's own table for old
      * saves; null when the table has no state with exactly these properties.
      */
-    static net.minecraft.world.level.block.state.BlockState flattened(ResourceLocation block, String variant) {
+    static net.minecraft.world.level.block.state.BlockState flattened(Identifier block, String variant) {
         var tag = new net.minecraft.nbt.CompoundTag();
         tag.putString("Name", block.toString());
         var properties = new net.minecraft.nbt.CompoundTag();
@@ -2599,7 +2599,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * One composite model of an alternative and its submodels (choice {@code choice} of the list one), written as a model file: the variant's model
      * and each submodel are children, turned as a blockstate variant turns them. Null when no child resolves.
      */
-    private static JsonObject altComposite(JsonObject alt, JsonObject base, ResourceLocation id, String key, int choice, Map<String, Supplier<byte[]>> out) {
+    private static JsonObject altComposite(JsonObject alt, JsonObject base, Identifier id, String key, int choice, Map<String, Supplier<byte[]>> out) {
         List<JsonElement> pieces = new ArrayList<>();
         pieces.add(base);
         int n = 0;
@@ -2613,7 +2613,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             JsonObject m = sub.has("model") ? blockModels(sub, id, key + "_sub" + n++, out) : null;
             if (m != null) pieces.add(m);
         }
-        ResourceLocation file = stateModelFile(id, key, pieces, out);
+        Identifier file = stateModelFile(id, key, pieces, out);
         if (file == null) return null;
         JsonObject variant = new JsonObject();
         variant.addProperty("model", file.toString());
@@ -2622,7 +2622,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** Builds the model JSON of a merged variant, or a plain cube when no part of it can be drawn. */
-    private static Res finish(Acc acc, ResourceLocation id, String key, String reason, Map<String, Supplier<byte[]>> out) {
+    private static Res finish(Acc acc, Identifier id, String key, String reason, Map<String, Supplier<byte[]>> out) {
         Res r = new Res();
         if (acc == null || acc.alts.isEmpty()) {
             r.fallback = reason != null ? reason : "no variant";
@@ -3083,7 +3083,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * of the other distinct layers become one composite model whose children carry the render type of their layer. {@code m} itself when the
      * variant has no other layer.
      */
-    private static JsonObject withOtherLayers(JsonObject a, JsonObject m, ResourceLocation id, String key, Map<String, Supplier<byte[]>> out) {
+    private static JsonObject withOtherLayers(JsonObject a, JsonObject m, Identifier id, String key, Map<String, Supplier<byte[]>> out) {
         if (!a.has("model") || !a.get("model").isJsonPrimitive() || !a.get("model").getAsString().equalsIgnoreCase("forge:multi-layer")) return m;
         JsonObject custom = a.has("custom") && a.get("custom").isJsonObject() ? a.getAsJsonObject("custom") : null;
         if (custom == null) return m;
@@ -3103,7 +3103,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             String file = hash < 0 ? ref : ref.substring(0, hash);
             String variant = hash < 0 ? "normal" : ref.substring(hash + 1);
             int colon = file.indexOf(':');
-            ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(colon < 0 ? id.getNamespace() : UnitIds1122.namespace(file.substring(0, colon)),
+            Identifier rl = Identifier.fromNamespaceAndPath(colon < 0 ? id.getNamespace() : UnitIds1122.namespace(file.substring(0, colon)),
                     Ids.normalizePath(colon < 0 ? file : file.substring(colon + 1)));
             JsonObject other = readOriginal(rl);
             if (other == null) continue;
@@ -3133,7 +3133,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             }
         }
         if (pieces.size() < 2) return m;
-        ResourceLocation file = stateModelFile(id, key + "_layers", pieces, out);
+        Identifier file = stateModelFile(id, key + "_layers", pieces, out);
         if (file == null) return m;
         JsonObject combined = new JsonObject();
         combined.addProperty("model", file.toString());
@@ -3141,7 +3141,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return combined;
     }
 
-    private static JsonObject customLoader(JsonObject a, ResourceLocation id, int depth) {
+    private static JsonObject customLoader(JsonObject a, Identifier id, int depth) {
         String model = a.get("model").getAsString().toLowerCase(java.util.Locale.ROOT);
         JsonObject custom = a.has("custom") && a.get("custom").isJsonObject() ? a.getAsJsonObject("custom") : new JsonObject();
         if (model.equals("forge:fluid")) {
@@ -3162,7 +3162,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             String file = hash < 0 ? ref : ref.substring(0, hash);
             String variant = hash < 0 ? "normal" : ref.substring(hash + 1);
             int colon = file.indexOf(':');
-            ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(colon < 0 ? id.getNamespace() : UnitIds1122.namespace(file.substring(0, colon)),
+            Identifier rl = Identifier.fromNamespaceAndPath(colon < 0 ? id.getNamespace() : UnitIds1122.namespace(file.substring(0, colon)),
                     Ids.normalizePath(colon < 0 ? file : file.substring(colon + 1)));
             JsonObject other = readOriginal(rl);
             if (other == null) continue;
@@ -3186,11 +3186,11 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return null;
     }
 
-    private static Res resolveMultipart(JsonObject original, ResourceLocation id, IBlockState state, String key, Map<String, Supplier<byte[]>> out) {
+    private static Res resolveMultipart(JsonObject original, Identifier id, IBlockState state, String key, Map<String, Supplier<byte[]>> out) {
         return resolveMultipart(original, id, propsOf(state), key, out);
     }
 
-    private static Res resolveMultipart(JsonObject original, ResourceLocation id, Map<String, String> props, String key, Map<String, Supplier<byte[]>> out) {
+    private static Res resolveMultipart(JsonObject original, Identifier id, Map<String, String> props, String key, Map<String, Supplier<byte[]>> out) {
         Res r = new Res();
         int n = 0;
         for (JsonElement e : original.getAsJsonArray("multipart")) {
@@ -3356,7 +3356,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** The property item models select a per-stack model on: its value is the 1-based position of the model the item's mesh definition returned. */
-    public static final ResourceLocation MESH_PROPERTY = ResourceLocation.fromNamespaceAndPath("legacyconnector", "mesh");
+    public static final Identifier MESH_PROPERTY = Identifier.fromNamespaceAndPath("legacyconnector", "mesh");
 
     /** The modern model id of a legacy model location: vanilla's 1.12 item models that were renamed map to the new names. */
     public static String itemModelTarget(String namespace, String path) {
@@ -3434,14 +3434,14 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** Legacy location ("mod:item#upgrade=solar") to the model {@link #variantItemModel} wrote for that variant. */
-    private static final Map<String, ResourceLocation> VARIANT_MODELS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, Identifier> VARIANT_MODELS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The model written for a blockstate variant an item registered, or null: the location then names a model file. */
-    public static ResourceLocation variantModel(String legacyLocation) {
+    public static Identifier variantModel(String legacyLocation) {
         return legacyLocation == null ? null : VARIANT_MODELS.get(legacyLocation);
     }
 
-    static void noteVariantModel(String legacyLocation, ResourceLocation model) {
+    static void noteVariantModel(String legacyLocation, Identifier model) {
         VARIANT_MODELS.put(legacyLocation, model);
     }
 
@@ -3454,7 +3454,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             Map<String, Supplier<byte[]>> out) {
         String variant = mrl.getVariant();
         if (variant == null || variant.isEmpty() || variant.equals("inventory") || variant.equals("normal")) return null;
-        return variantItemModel(mrl, out, readOriginal(ResourceLocation.fromNamespaceAndPath(UnitIds1122.namespace(mrl.getNamespace()), Ids.normalizePath(mrl.getPath()))));
+        return variantItemModel(mrl, out, readOriginal(Identifier.fromNamespaceAndPath(UnitIds1122.namespace(mrl.getNamespace()), Ids.normalizePath(mrl.getPath()))));
     }
 
     /** The model of a location an item registered beside its own: also the "inventory" variant of a blockstate file, when no model file has the name. */
@@ -3462,7 +3462,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             Map<String, Supplier<byte[]>> out) {
         String ns = UnitIds1122.namespace(mrl.getNamespace()), path = Ids.normalizePath(mrl.getPath());
         if (!"inventory".equals(mrl.getVariant())) variantItemModel(mrl, out);
-        else if (!modelPresent(ns + ":item/" + path, out)) variantItemModel(mrl, out, readOriginal(ResourceLocation.fromNamespaceAndPath(ns, path)));
+        else if (!modelPresent(ns + ":item/" + path, out)) variantItemModel(mrl, out, readOriginal(Identifier.fromNamespaceAndPath(ns, path)));
     }
 
     /** {@link #variantItemModel} with the blockstate file given (null: the mod has none of that name). */
@@ -3482,12 +3482,12 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         String file = "item/lc1122/mesh/" + path + "_" + Ids.normalizePath(variant.replace('=', '_').replace(',', '_'));
         byte[] bytes = GSON.toJson(model).getBytes(StandardCharsets.UTF_8);
         out.put("assets/" + ns + "/models/" + file + ".json", () -> bytes);
-        noteVariantModel(mrl.toString(), ResourceLocation.fromNamespaceAndPath(ns, file));
+        noteVariantModel(mrl.toString(), Identifier.fromNamespaceAndPath(ns, file));
         return ns + ":" + file;
     }
 
     private static boolean meshModel(legacyconnector.v1_12_2.net.minecraft.item.Item item,
-            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation base, ResourceLocation id, Map<String, Supplier<byte[]>> out) {
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation base, Identifier id, Map<String, Supplier<byte[]>> out) {
         if (legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stackMesh(item, BuiltInRegistries.ITEM.get(id)) == null) return false;
         var variants = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stackModels(item);
         if (variants.isEmpty()) return false;
@@ -3582,7 +3582,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             }
         }
         for (var item : org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.modItems()) {
-            ResourceLocation name = item.getRegistryName() == null ? null : ResourceLocation.parse(UnitIds1122.namespace(item.getRegistryName().getNamespace()) + ":" + Ids.normalizePath(item.getRegistryName().getPath()));
+            Identifier name = item.getRegistryName() == null ? null : Identifier.parse(UnitIds1122.namespace(item.getRegistryName().getNamespace()) + ":" + Ids.normalizePath(item.getRegistryName().getPath()));
             if (name != null && !name.getNamespace().equals("minecraft")) queue.add(name.getNamespace() + ":item/" + name.getPath());
         }
         int added = 0;
@@ -3706,7 +3706,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * Gives a composite's children the render type: a composite draws each child in the child's own layers and never looks at its own (Rustic's
      * leaves with an apple in them were solid, and hid the apple). A child with a render type, or whose model has one, keeps it.
      */
-    private static void layerChildren(JsonObject children, String renderType, ResourceLocation blockId, Map<String, Supplier<byte[]>> out) {
+    private static void layerChildren(JsonObject children, String renderType, Identifier blockId, Map<String, Supplier<byte[]>> out) {
         for (var c : children.entrySet()) {
             String ref = childModel(c.getValue());
             JsonObject child = ref == null ? null : c.getValue().getAsJsonObject();
@@ -3754,7 +3754,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** A copy of the variant (object or weighted array) whose models are wrappers with the render type; models that must stay as they are are kept. */
-    static JsonElement withRenderType(JsonElement variant, String renderType, ResourceLocation blockId, Map<String, Supplier<byte[]>> out) {
+    static JsonElement withRenderType(JsonElement variant, String renderType, Identifier blockId, Map<String, Supplier<byte[]>> out) {
         if (variant == null) return null;
         if (variant.isJsonArray()) {
             JsonArray array = new JsonArray();
@@ -3994,7 +3994,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * z, several turns, a post-rotation, a translation, a scale) stays whole and becomes a wrapper model's root transform: without it Tinkers'
      * slime channels, EnderIO's dialing device and Blood Magic's routing nodes stood in their unturned pose.
      */
-    private static JsonObject blockModels(JsonObject source, ResourceLocation blockId, String key, Map<String, Supplier<byte[]>> out) {
+    private static JsonObject blockModels(JsonObject source, Identifier blockId, String key, Map<String, Supplier<byte[]>> out) {
         JsonObject base = wholeTransform(source);
         if (base == null) return plainModels(source, blockId, key, out);
         JsonObject resolved = plainModels(loaderSource(source), blockId, key, out);
@@ -4093,7 +4093,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return false;
     }
 
-    private static JsonObject plainModels(JsonObject source, ResourceLocation blockId, String key, Map<String, Supplier<byte[]>> out) {
+    private static JsonObject plainModels(JsonObject source, Identifier blockId, String key, Map<String, Supplier<byte[]>> out) {
         String defaultNamespace = blockId.getNamespace();
         JsonObject copy = new JsonObject();
         String model = null;
@@ -4227,7 +4227,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** A plain cube textured with the first texture the variant names (or the block's own texture, or gray concrete): never a missing model. */
-    private static JsonElement fallbackModel(ResourceLocation id, JsonObject hint, String key, Map<String, Supplier<byte[]>> out) {
+    private static JsonElement fallbackModel(Identifier id, JsonObject hint, String key, Map<String, Supplier<byte[]>> out) {
         // a block model named like the block (models/block/<name>.json) is the best guess for a block nothing else describes
         if (hint == null && modelResolves(id.getNamespace(), "block/" + id.getPath(), out, 0) && modelExists(id.getNamespace(), "block/" + id.getPath())) {
             JsonObject named = new JsonObject();
@@ -4263,7 +4263,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return variant;
     }
 
-    private static String pickTexture(ResourceLocation id, JsonObject hint) {
+    private static String pickTexture(Identifier id, JsonObject hint) {
         if (hint != null && hint.has("textures") && hint.get("textures").isJsonObject()) {
             JsonObject textures = hint.getAsJsonObject("textures");
             List<String> order = new ArrayList<>(List.of("all", "texture", "side", "front", "top", "bottom", "particle"));
@@ -4308,9 +4308,9 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static void itemFallbackModels(Map<String, Supplier<byte[]>> out) {
         int made = 0, codeDrawn = 0;
         // spawn eggs of mod entities (EntityRegistry egg colours): vanilla's tinted egg model
-        Set<ResourceLocation> eggs = new java.util.LinkedHashSet<>(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.spawnEggIds());
+        Set<Identifier> eggs = new java.util.LinkedHashSet<>(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.spawnEggIds());
         eggs.addAll(org.kylebeep.legacyconnector.v1_7_10.entity.LegacySpawnEggs.unlisted());
-        for (ResourceLocation eggId : eggs) {
+        for (Identifier eggId : eggs) {
             String file = "assets/" + eggId.getNamespace() + "/models/item/" + eggId.getPath() + ".json";
             if (out.containsKey(file) || modelExists(eggId.getNamespace(), "item/" + eggId.getPath())) continue;
             String json = "{\"parent\":\"minecraft:item/template_spawn_egg\"}";
@@ -4323,7 +4323,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             for (int meta : org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.variants(item).keySet()) {
                 var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.modern(item, meta);
                 if (modern == null) continue;
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+                Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                 String ns = id.getNamespace();
                 String file = "assets/" + ns + "/models/item/" + id.getPath() + ".json";
                 if (out.containsKey(file) || modelExists(ns, "item/" + id.getPath())) continue;
@@ -4379,7 +4379,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** The item models of a block's items (an ItemBlock without a model file of its own draws the block's model of its metadata). */
-    private static void blockItemModels(Block block, ResourceLocation blockId, Map<Integer, String> models, Map<String, Supplier<byte[]>> out) {
+    private static void blockItemModels(Block block, Identifier blockId, Map<Integer, String> models, Map<String, Supplier<byte[]>> out) {
         var item = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.itemOf(block);
         if (item == null || item.getRegistryName() == null) return;
         var variants = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.variants(item);
@@ -4387,7 +4387,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             // an ItemBlock with subtypes has an item (and so a model) per metadata; one without has one item, which any metadata's model may stand for
             var modern = variants.size() > 1 ? variants.get(meta) : org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.modern(item, meta);
             if (modern == null) continue;
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(modern);
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(modern);
             if (!itemId.getNamespace().equals(blockId.getNamespace()) || modelExists(itemId.getNamespace(), "item/" + itemId.getPath())
                     || out.containsKey("assets/" + itemId.getNamespace() + "/models/item/" + itemId.getPath() + ".json")) continue;
             String m = models.get(meta);
@@ -4478,7 +4478,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return readJson("assets/" + namespace + "/blockstates/" + path + ".json");
     }
 
-    private static JsonObject readOriginal(ResourceLocation id) {
+    private static JsonObject readOriginal(Identifier id) {
         return readJson("assets/" + id.getNamespace() + "/blockstates/" + id.getPath() + ".json");
     }
 
@@ -4499,7 +4499,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     }
 
     /** A mod file, or else a file a pack the mod installed at run time serves (GregTech generates its blockstates that way). */
-    private static final ThreadLocal<java.util.Map<net.minecraft.resources.ResourceLocation, java.nio.file.Path>> EXTERNAL_BLOCKSTATES =
+    private static final ThreadLocal<java.util.Map<net.minecraft.resources.Identifier, java.nio.file.Path>> EXTERNAL_BLOCKSTATES =
             ThreadLocal.withInitial(java.util.Map::of);
 
     private static final ThreadLocal<java.util.Set<java.nio.file.Path>> USED_EXTERNAL_BLOCKSTATES =
@@ -4508,7 +4508,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static java.io.InputStream openResource(ClassLoader loader, String path) {
         if (path.startsWith("assets/") && path.contains("/blockstates/")) {
             int slash = path.indexOf('/', 7);
-            var id = slash < 0 ? null : net.minecraft.resources.ResourceLocation.tryBuild(path.substring(7, slash), path.substring(slash + 1));
+            var id = slash < 0 ? null : net.minecraft.resources.Identifier.tryBuild(path.substring(7, slash), path.substring(slash + 1));
             var file = id == null ? null : EXTERNAL_BLOCKSTATES.get().get(id);
             if (file != null) {
                 try {
@@ -4535,7 +4535,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static JsonObject withChosenPacks(String path, JsonObject own) {
         int slash = path.startsWith("assets/") ? path.indexOf('/', 7) : -1;
         if (slash < 0 || !path.startsWith("/blockstates/", slash) || !path.endsWith(".json")) return own;
-        var file = net.minecraft.resources.ResourceLocation.tryBuild(path.substring(7, slash), path.substring(slash + 1));
+        var file = net.minecraft.resources.Identifier.tryBuild(path.substring(7, slash), path.substring(slash + 1));
         return file == null ? own : org.kylebeep.legacyconnector.core.pack.ChosenBlockstates.over(file, own);
     }
 

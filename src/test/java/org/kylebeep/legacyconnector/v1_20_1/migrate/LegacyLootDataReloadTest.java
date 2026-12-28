@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
@@ -44,24 +44,24 @@ class LegacyLootDataReloadTest {
 
     /** A resource manager over a few files (path to JSON text). */
     private static ResourceManager resources(Map<String, String> files) {
-        Map<ResourceLocation, Resource> all = new HashMap<>();
-        files.forEach((path, json) -> all.put(ResourceLocation.parse(path),
+        Map<Identifier, Resource> all = new HashMap<>();
+        files.forEach((path, json) -> all.put(Identifier.parse(path),
                 new Resource((PackResources) null, () -> new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)))));
         return new ResourceManager() {
             @Override public Set<String> getNamespaces() { return Set.of("test"); }
-            @Override public List<Resource> getResourceStack(ResourceLocation id) { return all.containsKey(id) ? List.of(all.get(id)) : List.of(); }
-            @Override public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
-                Map<ResourceLocation, Resource> out = new HashMap<>();
+            @Override public List<Resource> getResourceStack(Identifier id) { return all.containsKey(id) ? List.of(all.get(id)) : List.of(); }
+            @Override public Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter) {
+                Map<Identifier, Resource> out = new HashMap<>();
                 all.forEach((id, r) -> { if (id.getPath().startsWith(path + "/") && filter.test(id)) out.put(id, r); });
                 return out;
             }
-            @Override public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
-                Map<ResourceLocation, List<Resource>> out = new HashMap<>();
+            @Override public Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter) {
+                Map<Identifier, List<Resource>> out = new HashMap<>();
                 listResources(path, filter).forEach((id, r) -> out.put(id, List.of(r)));
                 return out;
             }
             @Override public Stream<PackResources> listPacks() { return Stream.empty(); }
-            @Override public Optional<Resource> getResource(ResourceLocation id) { return Optional.ofNullable(all.get(id)); }
+            @Override public Optional<Resource> getResource(Identifier id) { return Optional.ofNullable(all.get(id)); }
         };
     }
 
@@ -76,16 +76,16 @@ class LegacyLootDataReloadTest {
                 "test:loot_table/chests/crate.json", "{\"type\":\"minecraft:chest\",\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:diamond\"}]}]}",
                 "test:loot_table/broken.json", "{\"pools\":7}"));
         var data = LegacyLootData.load(rm, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-        Map<ResourceLocation, Object> tables = data.get(LootDataType.TABLE);
-        assertTrue(tables.get(ResourceLocation.parse("test:chests/crate")) instanceof LootTable, "the table is read under its id");
-        assertFalse(tables.containsKey(ResourceLocation.parse("test:broken")), "a table that does not parse is left out");
+        Map<Identifier, Object> tables = data.get(LootDataType.TABLE);
+        assertTrue(tables.get(Identifier.parse("test:chests/crate")) instanceof LootTable, "the table is read under its id");
+        assertFalse(tables.containsKey(Identifier.parse("test:broken")), "a table that does not parse is left out");
     }
 
     @Test
     void lookupsOfAnEmptyManagerFindNothing() {
         LegacyLootData empty = new LegacyLootData();
-        assertEquals(LootTable.EMPTY, empty.getLootTable(ResourceLocation.parse("test:none")));
-        assertNull(empty.getElement(LootDataType.TABLE, ResourceLocation.parse("test:none")));
+        assertEquals(LootTable.EMPTY, empty.getLootTable(Identifier.parse("test:none")));
+        assertNull(empty.getElement(LootDataType.TABLE, Identifier.parse("test:none")));
     }
 
     private static net.minecraft.core.MappedRegistry<LootTable> tables() {
@@ -100,13 +100,13 @@ class LegacyLootDataReloadTest {
     void theLegacyApplyStepSeesTheLoadedLootAndAddsNothingByItself() {
         var registry = tables();
         LootTable chest = LootTable.lootTable().build();
-        registry.register(net.minecraft.resources.ResourceKey.create(LootDataType.TABLE.registryKey(), ResourceLocation.parse("test:chest")), chest,
+        registry.register(net.minecraft.resources.ResourceKey.create(LootDataType.TABLE.registryKey(), Identifier.parse("test:chest")), chest,
                 net.minecraft.core.RegistrationInfo.BUILT_IN);
 
         assertEquals(0, LegacyLootData.reloaded(List.of(registry)));
         assertEquals(1, registry.size());
-        assertEquals(new LegacyLootDataId<>(LootDataType.TABLE, ResourceLocation.parse("test:chest")),
-                new LegacyLootDataId<>(LootDataType.TABLE, ResourceLocation.parse("test:chest")));
+        assertEquals(new LegacyLootDataId<>(LootDataType.TABLE, Identifier.parse("test:chest")),
+                new LegacyLootDataId<>(LootDataType.TABLE, Identifier.parse("test:chest")));
     }
 
     /** 1.20.1's {@code LootDataType.parser()} wrote a loot table as JSON (a script mod's data export) and read it back; the stand-in uses the codec. */
@@ -131,17 +131,17 @@ class LegacyLootDataReloadTest {
     void tablesAHookAddedAreRegisteredAndDataPackTablesWin() {
         var registry = tables();
         LootTable fromPack = LootTable.lootTable().build();
-        registry.register(net.minecraft.resources.ResourceKey.create(LootDataType.TABLE.registryKey(), ResourceLocation.parse("test:present")), fromPack,
+        registry.register(net.minecraft.resources.ResourceKey.create(LootDataType.TABLE.registryKey(), Identifier.parse("test:present")), fromPack,
                 net.minecraft.core.RegistrationInfo.BUILT_IN);
         LootTable built = LootTable.lootTable().build();
         LootTable other = LootTable.lootTable().build();
         Map<LegacyLootDataId<?>, Object> elements = new HashMap<>();
-        elements.put(new LegacyLootDataId<>(LootDataType.TABLE, ResourceLocation.parse("test:present")), other);
-        elements.put(new LegacyLootDataId<>(LootDataType.TABLE, ResourceLocation.parse("test:built")), built);
+        elements.put(new LegacyLootDataId<>(LootDataType.TABLE, Identifier.parse("test:present")), other);
+        elements.put(new LegacyLootDataId<>(LootDataType.TABLE, Identifier.parse("test:built")), built);
 
         assertEquals(1, LegacyLootData.register(elements, Map.of(LootDataType.TABLE, registry)));
-        assertTrue(registry.get(ResourceLocation.parse("test:built")) == built);
-        assertTrue(registry.get(ResourceLocation.parse("test:present")) == fromPack);
+        assertTrue(registry.get(Identifier.parse("test:built")) == built);
+        assertTrue(registry.get(Identifier.parse("test:present")) == fromPack);
     }
 
     @Test
@@ -158,11 +158,11 @@ class LegacyLootDataReloadTest {
      */
     @Test
     void aTableAHookAddsInCodeReachesTheParser() {
-        ResourceLocation built = ResourceLocation.parse("test:built/in_code");
-        ResourceLocation fromJson = ResourceLocation.parse("test:chests/crate");
+        Identifier built = Identifier.parse("test:built/in_code");
+        Identifier fromJson = Identifier.parse("test:chests/crate");
         LegacyLootData step = new LegacyLootData() {
             @Override
-            protected void apply(Map<ResourceLocation, com.google.gson.JsonElement> json, ResourceManager resources,
+            protected void apply(Map<Identifier, com.google.gson.JsonElement> json, ResourceManager resources,
                     net.minecraft.util.profiling.ProfilerFiller profiler) {
                 super.apply(json, resources, profiler);
                 // the hook: tables = new HashMap<>(tables); tables.put(id, table)
@@ -171,10 +171,10 @@ class LegacyLootDataReloadTest {
                         .add(net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(net.minecraft.world.item.Items.STONE))).build());
             }
         };
-        Map<ResourceLocation, com.google.gson.JsonElement> json = new HashMap<>();
+        Map<Identifier, com.google.gson.JsonElement> json = new HashMap<>();
         json.put(fromJson, com.google.gson.JsonParser.parseString("{\"pools\":[]}"));
-        Map<ResourceLocation, com.google.gson.JsonElement> parsed = new HashMap<>();
-        Map<ResourceLocation, Integer> times = new HashMap<>();
+        Map<Identifier, com.google.gson.JsonElement> parsed = new HashMap<>();
+        Map<Identifier, Integer> times = new HashMap<>();
         LegacyLootData.run(step, json, (id, j) -> {
             parsed.put(id, j);
             times.merge(id, 1, Integer::sum);
@@ -192,12 +192,12 @@ class LegacyLootDataReloadTest {
      */
     @Test
     void aHookThatThrowsPartWayLeavesTheOtherTablesLoaded() {
-        ResourceLocation a = ResourceLocation.parse("test:chests/a");
-        ResourceLocation b = ResourceLocation.parse("test:chests/b");
-        ResourceLocation c = ResourceLocation.parse("test:chests/c");
+        Identifier a = Identifier.parse("test:chests/a");
+        Identifier b = Identifier.parse("test:chests/b");
+        Identifier c = Identifier.parse("test:chests/c");
         LegacyLootData step = new LegacyLootData() {
             @Override
-            protected void apply(Map<ResourceLocation, com.google.gson.JsonElement> json, ResourceManager resources,
+            protected void apply(Map<Identifier, com.google.gson.JsonElement> json, ResourceManager resources,
                     net.minecraft.util.profiling.ProfilerFiller profiler) {
                 // the hook passes one table on, then fails
                 for (var e : json.entrySet()) {
@@ -206,9 +206,9 @@ class LegacyLootDataReloadTest {
                 }
             }
         };
-        Map<ResourceLocation, com.google.gson.JsonElement> json = new java.util.LinkedHashMap<>();
-        for (ResourceLocation id : java.util.List.of(a, b, c)) json.put(id, com.google.gson.JsonParser.parseString("{\"pools\":[]}"));
-        Map<ResourceLocation, Integer> times = new HashMap<>();
+        Map<Identifier, com.google.gson.JsonElement> json = new java.util.LinkedHashMap<>();
+        for (Identifier id : java.util.List.of(a, b, c)) json.put(id, com.google.gson.JsonParser.parseString("{\"pools\":[]}"));
+        Map<Identifier, Integer> times = new HashMap<>();
         LegacyLootData.run(step, json, (id, j) -> times.merge(id, 1, Integer::sum), resources(Map.of()), com.mojang.serialization.JsonOps.INSTANCE);
         assertEquals(Map.of(a, 1, b, 1, c, 1), times);
     }
@@ -216,12 +216,12 @@ class LegacyLootDataReloadTest {
     /** The loader's guard of a hook's @Inject handler: the JSON is put back as it was before the handler when it throws, deep (a pool added in place too). */
     @Test
     void aGuardedHookThatThrowsLeavesTheJsonAsItWas() {
-        ResourceLocation id = ResourceLocation.parse("minecraft:chests/abandoned_mineshaft");
-        Map<ResourceLocation, com.google.gson.JsonElement> json = new HashMap<>();
+        Identifier id = Identifier.parse("minecraft:chests/abandoned_mineshaft");
+        Map<Identifier, com.google.gson.JsonElement> json = new HashMap<>();
         json.put(id, com.google.gson.JsonParser.parseString("{\"pools\":[{\"rolls\":1}]}"));
         Object snapshot = LootHookGuard1201.snapshot(json);
         json.get(id).getAsJsonObject().getAsJsonArray("pools").add(com.google.gson.JsonParser.parseString("{\"rolls\":0}"));
-        json.put(ResourceLocation.parse("test:half"), com.google.gson.JsonParser.parseString("{}"));
+        json.put(Identifier.parse("test:half"), com.google.gson.JsonParser.parseString("{}"));
         LootHookGuard1201.failed(new IllegalStateException("hook"), "test.Hook.appendTables", json, snapshot);
         assertEquals(Set.of(id), json.keySet());
         assertEquals(1, json.get(id).getAsJsonObject().getAsJsonArray("pools").size());
@@ -231,11 +231,11 @@ class LegacyLootDataReloadTest {
     @Test
     void theParseStepsHaveTheirOldShapeAndPassEverythingOn() throws Exception {
         LegacyLootData.class.getDeclaredMethod("lambda$scheduleElementParse$5", ResourceManager.class, LootDataType.class, Map.class);
-        LegacyLootData.class.getDeclaredMethod("lambda$scheduleElementParse$4", LootDataType.class, ResourceManager.class, Map.class, ResourceLocation.class,
+        LegacyLootData.class.getDeclaredMethod("lambda$scheduleElementParse$4", LootDataType.class, ResourceManager.class, Map.class, Identifier.class,
                 com.google.gson.JsonElement.class);
-        Map<ResourceLocation, com.google.gson.JsonElement> json = new HashMap<>();
-        json.put(ResourceLocation.parse("test:a"), new com.google.gson.JsonObject());
-        json.put(ResourceLocation.parse("test:b"), new com.google.gson.JsonObject());
+        Map<Identifier, com.google.gson.JsonElement> json = new HashMap<>();
+        json.put(Identifier.parse("test:a"), new com.google.gson.JsonObject());
+        json.put(Identifier.parse("test:b"), new com.google.gson.JsonObject());
         var before = Map.copyOf(json);
         for (var type : LootDataType.values().toList()) {
             LegacyLootData.parseHooks(type, json, resources(Map.of()));

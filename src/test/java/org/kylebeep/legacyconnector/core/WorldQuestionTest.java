@@ -19,7 +19,7 @@ import java.util.zip.ZipFile;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -60,7 +60,7 @@ class WorldQuestionTest {
     private record Lane(java.util.function.Consumer<MissingContent.Missing> answer) implements MissingContent.Lane {
         @Override
         public void collect(MissingContent.Names out) {
-            out.add(MissingContent.Kind.ITEM, ResourceLocation.parse("minecraft:stick"), "wtest:thing", 0);
+            out.add(MissingContent.Kind.ITEM, Identifier.parse("minecraft:stick"), "wtest:thing", 0);
         }
 
         @Override
@@ -69,8 +69,8 @@ class WorldQuestionTest {
         }
 
         @Override
-        public ResourceLocation idOf(MissingContent.Kind kind, Object target, int meta) {
-            return ResourceLocation.parse((String) target);
+        public Identifier idOf(MissingContent.Kind kind, Object target, int meta) {
+            return Identifier.parse((String) target);
         }
     }
 
@@ -110,7 +110,7 @@ class WorldQuestionTest {
     void whatTheLayerRenamedIsNoLoss() {
         MissingContent.read(saved("1.7.10", "wtest:item.thing", "wtest:thing"), Map.of("1.7.10", new Lane(m -> {})));
         assertNull(WorldQuestion.take());
-        assertSame(Items.STICK, BuiltInRegistries.ITEM.get(ResourceLocation.parse("wtest:item.thing")));
+        assertSame(Items.STICK, BuiltInRegistries.ITEM.get(Identifier.parse("wtest:item.thing")));
     }
 
     @Test

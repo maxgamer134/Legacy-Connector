@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.DimensionSpecialEffectsManager;
 
 /**
@@ -26,8 +26,8 @@ import net.neoforged.neoforge.client.DimensionSpecialEffectsManager;
  * replaces the effects of every dimension that uses that id, as it did then.
  */
 public final class DimensionEffects1165 {
-    private static final Map<ResourceLocation, DimensionSpecialEffects> PUT = new ConcurrentHashMap<>();
-    private static final Object2ObjectMap<ResourceLocation, DimensionSpecialEffects> VIEW = new View();
+    private static final Map<Identifier, DimensionSpecialEffects> PUT = new ConcurrentHashMap<>();
+    private static final Object2ObjectMap<Identifier, DimensionSpecialEffects> VIEW = new View();
     private static final VarHandle MANAGER_EFFECTS = managerEffects();
     /** Set once a mod put an entry: the manager's lookup asks this class only then. */
     private static volatile boolean any;
@@ -35,20 +35,20 @@ public final class DimensionEffects1165 {
     private DimensionEffects1165() {}
 
     /** {@code DimensionSpecialEffects.EFFECTS} (a read of the field, or a static accessor of it). */
-    public static Object2ObjectMap<ResourceLocation, DimensionSpecialEffects> effects() {
+    public static Object2ObjectMap<Identifier, DimensionSpecialEffects> effects() {
         return VIEW;
     }
 
     /** The effects a mod put for this id, null for none (the manager's own then). */
-    public static DimensionSpecialEffects put(ResourceLocation id) {
+    public static DimensionSpecialEffects put(Identifier id) {
         return any && id != null ? PUT.get(id) : null;
     }
 
     /** The effects the game registered (vanilla's and NeoForge mods'), keyed by id; empty before the manager was built. */
     @SuppressWarnings("unchecked")
-    static Map<ResourceLocation, DimensionSpecialEffects> game() {
+    static Map<Identifier, DimensionSpecialEffects> game() {
         Object map = MANAGER_EFFECTS == null ? null : MANAGER_EFFECTS.get();
-        return map instanceof Map<?, ?> m ? (Map<ResourceLocation, DimensionSpecialEffects>) m : ImmutableMap.of();
+        return map instanceof Map<?, ?> m ? (Map<Identifier, DimensionSpecialEffects>) m : ImmutableMap.of();
     }
 
     private static VarHandle managerEffects() {
@@ -60,7 +60,7 @@ public final class DimensionEffects1165 {
         }
     }
 
-    private static final class View extends AbstractObject2ObjectMap<ResourceLocation, DimensionSpecialEffects> {
+    private static final class View extends AbstractObject2ObjectMap<Identifier, DimensionSpecialEffects> {
         @Override
         public DimensionSpecialEffects get(Object key) {
             DimensionSpecialEffects own = PUT.get(key);
@@ -73,7 +73,7 @@ public final class DimensionEffects1165 {
         }
 
         @Override
-        public DimensionSpecialEffects put(ResourceLocation key, DimensionSpecialEffects value) {
+        public DimensionSpecialEffects put(Identifier key, DimensionSpecialEffects value) {
             DimensionSpecialEffects before = get(key);
             if (value == null) PUT.remove(key);
             else {
@@ -95,14 +95,14 @@ public final class DimensionEffects1165 {
         }
 
         @Override
-        public ObjectSet<Object2ObjectMap.Entry<ResourceLocation, DimensionSpecialEffects>> object2ObjectEntrySet() {
-            ObjectArraySet<Object2ObjectMap.Entry<ResourceLocation, DimensionSpecialEffects>> out = new ObjectArraySet<>();
-            for (Map.Entry<ResourceLocation, DimensionSpecialEffects> e : merged().entrySet()) out.add(new BasicEntry<>(e.getKey(), e.getValue()));
+        public ObjectSet<Object2ObjectMap.Entry<Identifier, DimensionSpecialEffects>> object2ObjectEntrySet() {
+            ObjectArraySet<Object2ObjectMap.Entry<Identifier, DimensionSpecialEffects>> out = new ObjectArraySet<>();
+            for (Map.Entry<Identifier, DimensionSpecialEffects> e : merged().entrySet()) out.add(new BasicEntry<>(e.getKey(), e.getValue()));
             return out;
         }
 
-        private static Map<ResourceLocation, DimensionSpecialEffects> merged() {
-            Map<ResourceLocation, DimensionSpecialEffects> out = new LinkedHashMap<>(game());
+        private static Map<Identifier, DimensionSpecialEffects> merged() {
+            Map<Identifier, DimensionSpecialEffects> out = new LinkedHashMap<>(game());
             out.putAll(PUT);
             return out;
         }

@@ -1,18 +1,18 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.Locale;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 1.20.1's {@code net.minecraft.client.resources.model.ModelResourceLocation} as translated code sees it (the loader maps the class name to this one): a
- * {@link ResourceLocation} that also carries a variant. In 1.21.1 the real class is an unrelated record ({@code id}, {@code variant}); the layer's access
- * transformer opens ResourceLocation for this subclass. Legacy code therefore keeps passing model locations wherever a ResourceLocation is expected and keeps
+ * {@link Identifier} that also carries a variant. In 1.21.1 the real class is an unrelated record ({@code id}, {@code variant}); the layer's access
+ * transformer opens Identifier for this subclass. Legacy code therefore keeps passing model locations wherever a Identifier is expected and keeps
  * its keys in generic containers; conversion to the record happens only at the boundary with the modern game ({@link ModelLocationCompat}).
  *
  * <p>Semantics of 1.20.1: the variant is lower-cased, equality and the hash code include it (a location with a variant never equals one without), {@code
  * toString} is {@code namespace:path#variant}, the single string constructor splits at {@code '#'}.
  */
-public class LegacyModelResourceLocation extends ResourceLocation {
+public class LegacyModelResourceLocation extends Identifier {
     public static final char VARIANT_SEPARATOR = '#';
 
     private final String variant;
@@ -22,7 +22,7 @@ public class LegacyModelResourceLocation extends ResourceLocation {
         this.variant = lowercase(variant);
     }
 
-    public LegacyModelResourceLocation(ResourceLocation location, String variant) {
+    public LegacyModelResourceLocation(Identifier location, String variant) {
         this(location.getNamespace(), location.getPath(), variant);
     }
 
@@ -32,7 +32,7 @@ public class LegacyModelResourceLocation extends ResourceLocation {
 
     /** Up to 1.18.2: {@code new ModelResourceLocation("namespace:path", variant)} (a location without a namespace is in minecraft's). */
     public LegacyModelResourceLocation(String location, String variant) {
-        this(ResourceLocation.parse(location), variant);
+        this(Identifier.parse(location), variant);
     }
 
     private LegacyModelResourceLocation(String[] parts) {
@@ -43,8 +43,8 @@ public class LegacyModelResourceLocation extends ResourceLocation {
         return new LegacyModelResourceLocation("minecraft", path, variant);
     }
 
-    private static ResourceLocation valid(String namespace, String path) {
-        return ResourceLocation.fromNamespaceAndPath(namespace, path); // throws the ResourceLocationException 1.20.1 threw for bad characters
+    private static Identifier valid(String namespace, String path) {
+        return Identifier.fromNamespaceAndPath(namespace, path); // throws the ResourceLocationException 1.20.1 threw for bad characters
     }
 
     private static String lowercase(String variant) {
@@ -59,7 +59,7 @@ public class LegacyModelResourceLocation extends ResourceLocation {
             variant = location.substring(hash + 1);
             if (hash > 1) id = location.substring(0, hash);
         }
-        ResourceLocation parsed = ResourceLocation.parse(id);
+        Identifier parsed = Identifier.parse(id);
         return new String[] {parsed.getNamespace(), parsed.getPath(), lowercase(variant)};
     }
 

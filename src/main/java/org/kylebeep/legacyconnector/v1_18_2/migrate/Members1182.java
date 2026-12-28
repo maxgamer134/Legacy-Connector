@@ -25,8 +25,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -247,7 +247,7 @@ public final class Members1182 {
     // ------------------------------------------------------------------ entities, blocks, saves, the server's player game mode
 
     /** {@code cat.setCatType(n)}: as 1.18.2, a number out of range picks one of the first ten types at random. */
-    public static void setCatType(net.minecraft.world.entity.animal.Cat cat, int type) {
+    public static void setCatType(net.minecraft.world.entity.animal.feline.Cat cat, int type) {
         ((CatTypes1182.Numbered) cat).setCatType(type);
     }
 

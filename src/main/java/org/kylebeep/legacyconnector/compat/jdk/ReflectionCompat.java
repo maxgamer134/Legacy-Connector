@@ -164,7 +164,7 @@ public final class ReflectionCompat {
         java.lang.reflect.Type[] genericParameters = null;
         Object[] adapted = null;
         for (int i = 0; i < parameters.length; i++) {
-            if (parameters[i] != net.minecraft.resources.ResourceKey.class || !(args[i] instanceof net.minecraft.resources.ResourceLocation id)) continue;
+            if (parameters[i] != net.minecraft.resources.ResourceKey.class || !(args[i] instanceof net.minecraft.resources.Identifier id)) continue;
             if (genericParameters == null) genericParameters = method.getGenericParameterTypes();
             java.lang.reflect.Type generic = genericParameters[i];
             if (!(generic instanceof java.lang.reflect.ParameterizedType parameterized)
@@ -178,7 +178,7 @@ public final class ReflectionCompat {
         return adapted == null ? args : adapted;
     }
 
-    private static net.minecraft.resources.ResourceKey<?> registryKey(Class<?> registryType, net.minecraft.resources.ResourceLocation id) {
+    private static net.minecraft.resources.ResourceKey<?> registryKey(Class<?> registryType, net.minecraft.resources.Identifier id) {
         if (registryType == net.minecraft.world.level.storage.loot.LootTable.class)
             return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id);
         return null;

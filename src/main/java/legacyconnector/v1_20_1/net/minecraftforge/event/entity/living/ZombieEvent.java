@@ -1,6 +1,6 @@
 package legacyconnector.v1_20_1.net.minecraftforge.event.entity.living;
 
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 
 /**

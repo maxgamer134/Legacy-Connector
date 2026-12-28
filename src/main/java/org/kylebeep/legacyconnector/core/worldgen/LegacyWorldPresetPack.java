@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.kylebeep.legacyconnector.core.pack.GeneratedTranslations;
@@ -49,11 +49,11 @@ public final class LegacyWorldPresetPack {
      * @param translationKey legacy key of the display name ("generator.BIOMESOP")
      * @param generator properties merged over the vanilla overworld generator ("type", "biome_source", ...; null: the vanilla noise generator); "settings" is always the preset id
      */
-    public record Preset(ResourceLocation id, String typeName, String owner, String translationKey, @Nullable JsonObject generator) {}
+    public record Preset(Identifier id, String typeName, String owner, String translationKey, @Nullable JsonObject generator) {}
 
     /** Id of the preset of a mod's world type: {@code <mod>:<name>}, the name made a valid path. */
-    public static ResourceLocation presetId(@Nullable String owner, String typeName) {
-        return ResourceLocation.fromNamespaceAndPath(owner == null ? "legacyconnector" : owner, Ids.normalizePath(typeName).replace('/', '_'));
+    public static Identifier presetId(@Nullable String owner, String typeName) {
+        return Identifier.fromNamespaceAndPath(owner == null ? "legacyconnector" : owner, Ids.normalizePath(typeName).replace('/', '_'));
     }
 
     public static void contribute(Map<String, Supplier<byte[]>> out, List<Preset> presets) {
@@ -66,7 +66,7 @@ public final class LegacyWorldPresetPack {
         }
         byte[] noiseBytes = noise.toString().getBytes(StandardCharsets.UTF_8);
         for (Preset t : presets) {
-            ResourceLocation id = t.id();
+            Identifier id = t.id();
             JsonObject p = vanillaPreset.deepCopy();
             JsonObject dims = p.getAsJsonObject("dimensions");
             JsonObject generator = dims.getAsJsonObject("minecraft:overworld").getAsJsonObject("generator");

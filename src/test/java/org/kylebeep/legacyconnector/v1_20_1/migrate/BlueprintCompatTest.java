@@ -13,7 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 class BlueprintCompatTest {
@@ -36,7 +36,7 @@ class BlueprintCompatTest {
         CompoundTag written = BlueprintCompat.DataProcessors.POS.write(pos);
         assertEquals(pos.asLong(), written.getLong("Pos"));
         assertEquals(pos, BlueprintCompat.DataProcessors.POS.read(written));
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("m", "x");
+        Identifier id = Identifier.fromNamespaceAndPath("m", "x");
         assertEquals(id, BlueprintCompat.DataProcessors.RESOURCE_LOCATION.read(BlueprintCompat.DataProcessors.RESOURCE_LOCATION.write(id)));
     }
 
@@ -69,7 +69,7 @@ class BlueprintCompatTest {
 
     @Test
     void anEmptyTriggerInstanceNamesItsTrigger() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("m", "eat");
+        Identifier id = Identifier.fromNamespaceAndPath("m", "eat");
         BlueprintCompat.EmptyTrigger trigger = new BlueprintCompat.EmptyTrigger(id);
         assertSame(id, trigger.getId());
         assertEquals(id, trigger.createInstance().getCriterion());

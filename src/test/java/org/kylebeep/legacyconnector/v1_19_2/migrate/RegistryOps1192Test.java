@@ -13,7 +13,7 @@ import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import org.junit.jupiter.api.BeforeAll;
@@ -45,7 +45,7 @@ class RegistryOps1192Test {
         DataResult<HolderSet<Item>> legacy = codec.parse(RegistryOps1192.create(JsonOps.INSTANCE, access), json);
         HolderSet<Item> set = legacy.getOrThrow();
         assertTrue(set instanceof HolderSet.Named<Item>);
-        assertEquals(TagKey.create(Registries.ITEM, ResourceLocation.parse("legacyconnector_test:pure_ores/sources/absent")),
+        assertEquals(TagKey.create(Registries.ITEM, Identifier.parse("legacyconnector_test:pure_ores/sources/absent")),
                 ((HolderSet.Named<Item>) set).key());
         assertEquals(0, set.size());
     }

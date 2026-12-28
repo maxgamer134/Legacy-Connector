@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import java.util.function.Predicate;
-import net.minecraft.client.renderer.block.model.multipart.KeyValueCondition;
+import net.minecraft.client.renderer.block.dispatch.multipart.KeyValueCondition;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;

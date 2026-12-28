@@ -461,13 +461,13 @@ class MissingRegistries1122Test {
         mod = m -> remapTo(m, ench);
         assertNull(open(world));
         var registry = new net.minecraft.core.MappedRegistry<>(net.minecraft.core.registries.Registries.ENCHANTMENT, com.mojang.serialization.Lifecycle.stable());
-        var id = net.minecraft.resources.ResourceLocation.parse("mqtest:reach");
+        var id = net.minecraft.resources.Identifier.parse("mqtest:reach");
         var cost = net.minecraft.world.item.enchantment.Enchantment.constantCost(1);
         var modern = net.minecraft.world.item.enchantment.Enchantment.enchantment(net.minecraft.world.item.enchantment.Enchantment.definition(
                 net.minecraft.core.HolderSet.empty(), 1, 1, cost, cost, 1)).build(id);
         registry.register(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id), modern, net.minecraft.core.RegistrationInfo.BUILT_IN);
         MissingContent.onServerStarting(new net.minecraft.core.RegistryAccess.ImmutableRegistryAccess(List.of(registry)));
-        var old = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.ResourceLocation.parse("mqtest:long_arm"));
+        var old = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.Identifier.parse("mqtest:long_arm"));
         assertSame(modern, registry.asLookup().get(old).orElseThrow().value(), "how a saved stack looks it up");
     }
 

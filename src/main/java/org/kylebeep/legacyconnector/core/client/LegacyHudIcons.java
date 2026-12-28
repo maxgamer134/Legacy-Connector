@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.core.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
@@ -14,19 +14,19 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public final class LegacyHudIcons {
     private LegacyHudIcons() {}
 
-    private static final ResourceLocation ICONS = ResourceLocation.withDefaultNamespace("textures/gui/icons.png");
+    private static final Identifier ICONS = Identifier.withDefaultNamespace("textures/gui/icons.png");
 
     /** The layers once drawn from the sheet. Not the experience level: its number is text, which left the font bound. */
-    private static final Set<ResourceLocation> LAYERS = Set.of(VanillaGuiLayers.CROSSHAIR, VanillaGuiLayers.BOSS_OVERLAY, VanillaGuiLayers.JUMP_METER,
+    private static final Set<Identifier> LAYERS = Set.of(VanillaGuiLayers.CROSSHAIR, VanillaGuiLayers.BOSS_OVERLAY, VanillaGuiLayers.JUMP_METER,
             VanillaGuiLayers.EXPERIENCE_BAR, VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL, VanillaGuiLayers.FOOD_LEVEL,
             VanillaGuiLayers.VEHICLE_HEALTH, VanillaGuiLayers.AIR_LEVEL);
 
-    public static boolean drawnFromIcons(ResourceLocation layer) {
+    public static boolean drawnFromIcons(Identifier layer) {
         return LAYERS.contains(layer);
     }
 
     /** Binds the sheet when the layer's element was drawn from it; called before a legacy event of the layer is posted. */
-    public static void bind(ResourceLocation layer) {
+    public static void bind(Identifier layer) {
         if (LAYERS.contains(layer)) RenderSystem.setShaderTexture(0, ICONS);
     }
 }

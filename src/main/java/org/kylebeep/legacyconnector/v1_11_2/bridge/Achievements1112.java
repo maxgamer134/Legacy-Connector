@@ -12,7 +12,7 @@ import legacyconnector.v1_12_2.net.minecraft.stats.Achievement;
 import legacyconnector.v1_12_2.net.minecraft.stats.AchievementList;
 import legacyconnector.v1_12_2.net.minecraftforge.common.AchievementPage;
 import legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.AchievementEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710;
@@ -58,7 +58,7 @@ public final class Achievements1112 {
     }
 
     /** The vanilla achievements whose step is this advancement of the game. */
-    static List<Achievement> vanillaOf(ResourceLocation advancement) {
+    static List<Achievement> vanillaOf(Identifier advancement) {
         if (!advancement.getNamespace().equals("minecraft")) return List.of();
         return vanilla().stream().filter(a -> advancement.getPath().equals(Achievements1710.modernStep(a.statId))).toList();
     }

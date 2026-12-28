@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -16,7 +16,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
  * added: a resource pack's maps stay out. Listed before the folder's own source, whose sprite of the same name replaces this one.
  */
 public record SuffixedSprites(String folder) implements SpriteSource {
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "suffixed_sprites");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath("legacyconnector", "suffixed_sprites");
     private static final MapCodec<SuffixedSprites> CODEC = Codec.STRING.fieldOf("source").xmap(SuffixedSprites::new, SuffixedSprites::folder);
     private static final SpriteSourceType TYPE = new SpriteSourceType(CODEC);
     private static final String TEXTURES = "textures/", PNG = ".png";
@@ -34,7 +34,7 @@ public record SuffixedSprites(String folder) implements SpriteSource {
     }
 
     /** The file {@code file} would be a map of ({@code textures/items/axe_s.png}: {@code textures/items/axe.png}), or null. */
-    static ResourceLocation plain(ResourceLocation file) {
+    static Identifier plain(Identifier file) {
         String path = file.getPath();
         if (!path.endsWith("_s" + PNG) && !path.endsWith("_n" + PNG)) return null;
         return file.withPath(path.substring(0, path.length() - PNG.length() - 2) + PNG);
@@ -50,7 +50,7 @@ public record SuffixedSprites(String folder) implements SpriteSource {
 
     @Override
     public void run(ResourceManager manager, Output output) {
-        for (ResourceLocation file : manager.listResources(TEXTURES + folder, id -> plain(id) != null).keySet()) {
+        for (Identifier file : manager.listResources(TEXTURES + folder, id -> plain(id) != null).keySet()) {
             if (manager.getResource(plain(file)).isEmpty()) continue;
             Resource own = ofAMod(manager.getResourceStack(file));
             String path = file.getPath();

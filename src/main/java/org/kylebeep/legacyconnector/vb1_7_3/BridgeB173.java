@@ -11,7 +11,7 @@ import legacyconnector.vb1_7_3.net.minecraft.block.material.Material;
 import legacyconnector.vb1_7_3.net.minecraft.item.BlockItem;
 import legacyconnector.vb1_7_3.net.minecraft.item.Item;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 import org.kylebeep.legacyconnector.core.LegacyLifecycle;
@@ -150,7 +150,7 @@ public final class BridgeB173 {
     }
 
     private static void register(Block block, LegacyModRecord mod) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(mod.modernId, unique(mod.modernId, name(block.getTranslationKey(), "tile.", "block_" + block.id)));
+        Identifier id = Identifier.fromNamespaceAndPath(mod.modernId, unique(mod.modernId, name(block.getTranslationKey(), "tile.", "block_" + block.id)));
         BlockBehaviour.Properties p = org.kylebeep.legacyconnector.core.host.HostProperties.block();
         p.sound(block.soundGroup != null ? block.soundGroup.mcc$modern() : net.minecraft.world.level.block.SoundType.STONE);
         if (block.hardness < 0) p.strength(-1.0F, 3600000.0F);
@@ -197,7 +197,7 @@ public final class BridgeB173 {
 
     private static void register(Item item, LegacyModRecord mod) {
         net.minecraft.world.item.Item modern;
-        ResourceLocation id;
+        Identifier id;
         if (item instanceof BlockItem bi) {
             Block block = bi.mcc$blockId() >= 0 && bi.mcc$blockId() < Block.BLOCKS.length ? Block.BLOCKS[bi.mcc$blockId()] : null;
             if (block == null || block.mcc$modern == null) return;
@@ -207,7 +207,7 @@ public final class BridgeB173 {
             blockItem.setLegacy(item);
             modern = blockItem;
         } else {
-            id = ResourceLocation.fromNamespaceAndPath(mod.modernId, unique(mod.modernId, name(item.getTranslationKey(), "item.", "item_" + item.id)));
+            id = Identifier.fromNamespaceAndPath(mod.modernId, unique(mod.modernId, name(item.getTranslationKey(), "item.", "item_" + item.id)));
             var p = org.kylebeep.legacyconnector.core.host.HostProperties.item();
             if (item.isDamageable()) p.durability(item.getMaxDamage());
             else p.stacksTo(Math.max(1, Math.min(99, item.getMaxCount())));
@@ -217,7 +217,7 @@ public final class BridgeB173 {
                         net.minecraft.world.entity.EquipmentSlotGroup.FEET}[armor.equipmentSlot];
                 p.attributes(net.minecraft.world.item.component.ItemAttributeModifiers.builder().add(
                         net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                                ResourceLocation.fromNamespaceAndPath("legacyconnector","beta_armor_"+armor.equipmentSlot),armor.maxProtection,
+                                Identifier.fromNamespaceAndPath("legacyconnector","beta_armor_"+armor.equipmentSlot),armor.maxProtection,
                                 net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),group).build());
             }
             if(item instanceof legacyconnector.vb1_7_3.net.minecraft.item.MusicDiscItem disc)
@@ -237,7 +237,7 @@ public final class BridgeB173 {
      * Names of the subtypes of a block item ({@code getItemNameIS(stack)} per damage, localized as {@code ModLoader.AddName} did): translation
      * keys per metadata, null where the name is the block's own (or the legacy item throws for that damage).
      */
-    private static String[] subtypeNames(Item item, ResourceLocation id) {
+    private static String[] subtypeNames(Item item, Identifier id) {
         String[] keys = new String[16];
         String base = null;
         for (int meta = 0; meta < 16; meta++) {
@@ -272,7 +272,7 @@ public final class BridgeB173 {
 
     /** True if the legacy content maps onto Minecraft's own block or item (a mod's replacement of vanilla content). */
     public static boolean isVanillaReplacement(Object modern) {
-        ResourceLocation key = modern instanceof net.minecraft.world.level.block.Block b ? BuiltInRegistries.BLOCK.getKey(b)
+        Identifier key = modern instanceof net.minecraft.world.level.block.Block b ? BuiltInRegistries.BLOCK.getKey(b)
                 : modern instanceof net.minecraft.world.item.Item i ? BuiltInRegistries.ITEM.getKey(i) : null;
         return key != null && key.getNamespace().equals("minecraft");
     }
@@ -296,15 +296,15 @@ public final class BridgeB173 {
     private static String unique(String namespace, String name) {
         Set<String> used = USED.computeIfAbsent(namespace, k -> new HashSet<>());
         String n = name;
-        for (int i = 2; !used.add(n) || BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(namespace, n))
-                || BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(namespace, n)); i++) {
+        for (int i = 2; !used.add(n) || BuiltInRegistries.ITEM.containsKey(Identifier.fromNamespaceAndPath(namespace, n))
+                || BuiltInRegistries.BLOCK.containsKey(Identifier.fromNamespaceAndPath(namespace, n)); i++) {
             n = name + "_" + i;
         }
         return n;
     }
 
     /** An entity type's English name: the mod's {@code entity.<name>.name} translation, else its registered name made readable. */
-    public static void entityName(ResourceLocation id, String legacyName) {
+    public static void entityName(Identifier id, String legacyName) {
         if (legacyName == null || legacyName.isEmpty()) return;
         String key = "entity." + legacyName + ".name", t = ContentB173.translate(key);
         GeneratedTranslations.put("en_us", "entity." + id.getNamespace() + "." + id.getPath(), t.equals(key) ? readable(legacyName) : t);

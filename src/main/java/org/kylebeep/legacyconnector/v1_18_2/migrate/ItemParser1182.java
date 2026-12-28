@@ -9,7 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -50,10 +50,10 @@ public class ItemParser1182 {
         if (reader.canRead() && reader.peek() == '#') {
             if (!forTesting) throw ERROR_NO_TAGS_ALLOWED.createWithContext(reader);
             reader.skip();
-            tag = TagKey.create(Registries.ITEM, ResourceLocation.read(reader));
+            tag = TagKey.create(Registries.ITEM, Identifier.read(reader));
         } else {
             int start = reader.getCursor();
-            ResourceLocation id = ResourceLocation.read(reader);
+            Identifier id = Identifier.read(reader);
             var found = BuiltInRegistries.ITEM.getOptional(id);
             if (found.isEmpty()) {
                 reader.setCursor(start);

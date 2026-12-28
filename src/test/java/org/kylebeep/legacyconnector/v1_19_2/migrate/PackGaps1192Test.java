@@ -13,7 +13,7 @@ import java.util.Optional;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry;
 import legacyconnector.v1_20_1.net.minecraftforge.resource.PathPackResources;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -48,7 +48,7 @@ class PackGaps1192Test {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {}
+        protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
 
         @Override
         protected void updateWidgetNarration(NarrationElementOutput output) {}

@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.LoggerFactory;
 
@@ -84,9 +84,9 @@ public final class LegacyWindowSheets {
     }
 
     /** The parts missing on a sheet, or null for any other texture. */
-    static List<Part> of(ResourceLocation texture) {
+    static List<Part> of(Identifier texture) {
         String path = texture.getPath(), folder = "textures/gui/container/";
-        if (!texture.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) return null;
+        if (!texture.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) return null;
         if (path.equals("textures/gui/book.png")) return SHEETS.get(BOOK);
         if (!path.startsWith(folder) || !path.endsWith(".png")) return null;
         String sheet = path.substring(folder.length(), path.length() - 4);
@@ -99,14 +99,14 @@ public final class LegacyWindowSheets {
     }
 
     /** Called with every texture file the game loads; changes the picture of a window's sheet while a mod of 1.13.2 to 1.20.1 is loaded. */
-    public static void loaded(ResourceLocation texture, NativeImage image, ResourceManager resources) {
+    public static void loaded(Identifier texture, NativeImage image, ResourceManager resources) {
         List<Part> parts = of(texture);
         if (parts == null || image == null || org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) return;
         restore(parts, image, sprite -> read(resources, sprite));
     }
 
     private static NativeImage read(ResourceManager resources, String sprite) {
-        var file = resources.getResource(ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png"));
+        var file = resources.getResource(Identifier.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png"));
         if (file.isEmpty()) return null;
         try (InputStream in = file.get().open()) {
             return NativeImage.read(in);

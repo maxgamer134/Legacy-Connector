@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.BaseMappedRegistry;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -10,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(BaseMappedRegistry.class)
 public interface BaseMappedRegistryAliasesAccessor {
     @Accessor("aliases")
-    Map<ResourceLocation, ResourceLocation> legacyconnector$aliases();
+    Map<Identifier, Identifier> legacyconnector$aliases();
 }

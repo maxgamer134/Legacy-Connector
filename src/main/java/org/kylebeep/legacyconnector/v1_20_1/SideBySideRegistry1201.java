@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoadingContext;
@@ -28,7 +28,7 @@ public final class SideBySideRegistry1201 {
      * Whether a side-by-side copy's own code (its classes are relocated under {@code legacyconnector_relocated.sbs_}) is calling, for content in the
      * namespace of an installed native build: events that do not say which mod answers them (entity attributes) are told apart by the caller.
      */
-    public static boolean copyCallerLeavesOut(ResourceLocation id) {
+    public static boolean copyCallerLeavesOut(Identifier id) {
         if (id == null) return false;
         String ns = id.getNamespace();
         if (!ModList.get().isLoaded(ns + SUFFIX) || Forge1201Runtime.modIds().contains(ns)) return false;
@@ -40,7 +40,7 @@ public final class SideBySideRegistry1201 {
     }
 
     /** Whether the active mod is a side-by-side copy registering {@code id} in its native build's namespace. */
-    public static boolean leaveOut(ResourceLocation id) {
+    public static boolean leaveOut(Identifier id) {
         if (id == null) return false;
         String copy;
         try {

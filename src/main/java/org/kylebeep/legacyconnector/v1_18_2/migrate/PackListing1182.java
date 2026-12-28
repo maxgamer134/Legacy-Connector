@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 
@@ -16,9 +16,9 @@ import net.minecraft.server.packs.PackType;
 public final class PackListing1182 {
     private PackListing1182() {}
 
-    public static Collection<ResourceLocation> getResources(PackResources pack, PackType type, String namespace, String path, int maxDepth,
+    public static Collection<Identifier> getResources(PackResources pack, PackType type, String namespace, String path, int maxDepth,
             Predicate<String> filter) {
-        List<ResourceLocation> out = new ArrayList<>();
+        List<Identifier> out = new ArrayList<>();
         String base = path.endsWith("/") ? path : path + "/";
         pack.listResources(type, namespace, path, (id, supplier) -> {
             String p = id.getPath();
@@ -31,9 +31,9 @@ public final class PackListing1182 {
     }
 
     /** 1.19-1.19.2's {@code getResources(type, namespace, path, filter)}: every file under {@code path} whose id passes {@code filter}. */
-    public static Collection<ResourceLocation> getResources(PackResources pack, PackType type, String namespace, String path,
-            Predicate<ResourceLocation> filter) {
-        List<ResourceLocation> out = new ArrayList<>();
+    public static Collection<Identifier> getResources(PackResources pack, PackType type, String namespace, String path,
+            Predicate<Identifier> filter) {
+        List<Identifier> out = new ArrayList<>();
         pack.listResources(type, namespace, path, (id, supplier) -> {
             if (filter.test(id)) out.add(id);
         });

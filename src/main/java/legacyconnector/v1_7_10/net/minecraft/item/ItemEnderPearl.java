@@ -24,7 +24,7 @@ public class ItemEnderPearl extends Item {
         stack.mcc$setCount(stack.mcc$count() - 1);
         world.playSoundAtEntity(player, "random.bow", 0.5F, 0.4F / (itemRand.nextFloat() * 0.4F + 0.8F));
         if (!world.isRemote) {
-            var pearl = new net.minecraft.world.entity.projectile.ThrownEnderpearl(modern.level(), modern);
+            var pearl = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl(modern.level(), modern);
             pearl.setItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL));
             pearl.shootFromRotation(modern, modern.getXRot(), modern.getYRot(), 0.0F, 1.5F, 1.0F);
             modern.level().addFreshEntity(pearl);

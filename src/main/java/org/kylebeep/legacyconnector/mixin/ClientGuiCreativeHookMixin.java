@@ -3,10 +3,10 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui;
@@ -32,9 +32,9 @@ public abstract class ClientGuiCreativeHookMixin {
     @Shadow
     private net.neoforged.neoforge.client.gui.CreativeTabsScreenPage currentPage;
 
-    @WrapOperation(method = "renderBg(Lnet/minecraft/client/gui/GuiGraphics;FII)V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V"), require = 0)
-    private void legacyconnector$coremodCreativeBackground(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v, int w, int h,
+    @WrapOperation(method = "renderBg(Lnet/minecraft/client/gui/GuiGraphicsExtractor;FII)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIIII)V"), require = 0)
+    private void legacyconnector$coremodCreativeBackground(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int u, int v, int w, int h,
             Operation<Void> original) {
         if (CoremodSitesClientGui.CREATIVE_BACKGROUND.listed()) {
             int page = pages == null || currentPage == null ? 0 : Math.max(0, pages.indexOf(currentPage));

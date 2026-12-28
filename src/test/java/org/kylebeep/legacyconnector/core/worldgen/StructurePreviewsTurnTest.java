@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ProtoChunk;
@@ -23,7 +23,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads;
 
 /** Building a structure for its file never holds up the game: it ends when the server thread wants the mod's turn, or when no file comes of it. */
 class StructurePreviewsTurnTest {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("turntest", "tower");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("turntest", "tower");
     private static final ChunkPos POS = new ChunkPos(60_000, 60_000);
 
     @BeforeAll

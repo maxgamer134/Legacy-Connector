@@ -12,8 +12,8 @@ import legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderGameOverlay
 import legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -48,11 +48,11 @@ public final class HudElements1122 {
     }
 
     /** The layer in whose place the element is drawn. */
-    private static final Map<ResourceLocation, Element> LAYERS = Map.of(VanillaGuiLayers.BOSS_OVERLAY, Element.BOSS_HEALTH, VanillaGuiLayers.PLAYER_HEALTH,
+    private static final Map<Identifier, Element> LAYERS = Map.of(VanillaGuiLayers.BOSS_OVERLAY, Element.BOSS_HEALTH, VanillaGuiLayers.PLAYER_HEALTH,
             Element.HEALTH, VanillaGuiLayers.ARMOR_LEVEL, Element.ARMOR, VanillaGuiLayers.FOOD_LEVEL, Element.FOOD, VanillaGuiLayers.EXPERIENCE_BAR,
             Element.EXPERIENCE, VanillaGuiLayers.SELECTED_ITEM_NAME, Element.TOOL_HIGHLIGHT);
     /** The layers that are part of an element drawn already. */
-    private static final Map<ResourceLocation, Element> PARTS = Map.of(VanillaGuiLayers.EXPERIENCE_LEVEL, Element.EXPERIENCE, VanillaGuiLayers.SPECTATOR_TOOLTIP,
+    private static final Map<Identifier, Element> PARTS = Map.of(VanillaGuiLayers.EXPERIENCE_LEVEL, Element.EXPERIENCE, VanillaGuiLayers.SPECTATOR_TOOLTIP,
             Element.TOOL_HIGHLIGHT);
     private static final ClassValue<Set<Element>> OWN = new ClassValue<>() {
         @Override
@@ -76,7 +76,7 @@ public final class HudElements1122 {
     }
 
     /** Draws a layer's element with the mod's HUD, if that has its own; whether it did, and the layer is to be left out. */
-    static boolean replaces(GuiIngame hud, ResourceLocation layer, GuiGraphics graphics, boolean shown) {
+    static boolean replaces(GuiIngame hud, Identifier layer, GuiGraphicsExtractor graphics, boolean shown) {
         if (hud == GuiIngame.mcc$INSTANCE || !(hud instanceof GuiIngameForge forge)) return false;
         Element element = LAYERS.get(layer), part = PARTS.get(layer);
         if (element == null && part == null) return false;
@@ -127,12 +127,12 @@ public final class HudElements1122 {
     // ------------------------------------------------------------------ the bodies of GuiIngameForge's methods
 
     private interface Drawing {
-        void draw(Gui hud, GuiGraphics graphics);
+        void draw(Gui hud, GuiGraphicsExtractor graphics);
     }
 
     /** Draws a modern element at the rows' height as the mods left it, between the element's two events ({@code type} null: it has none). */
     private static void draw(ElementType type, Drawing drawing) {
-        GuiGraphics graphics = RenderContext.gui();
+        GuiGraphicsExtractor graphics = RenderContext.gui();
         Minecraft mc = Minecraft.getInstance();
         if (graphics == null || mc.gui == null || mc.player == null || mc.level == null || mc.gameMode == null) return;
         RenderGameOverlayEvent parent = new RenderGameOverlayEvent(mc.getTimer().getGameTimeDeltaPartialTick(false),
@@ -182,7 +182,7 @@ public final class HudElements1122 {
         }
     }
 
-    private static final Class<?>[] GRAPHICS = {GuiGraphics.class};
+    private static final Class<?>[] GRAPHICS = {GuiGraphicsExtractor.class};
 
     public static void bossHealth() {
         draw(ElementType.BOSSHEALTH, (hud, graphics) -> hud.getBossOverlay().render(graphics));
@@ -204,8 +204,8 @@ public final class HudElements1122 {
         draw(ElementType.EXPERIENCE, (hud, graphics) -> {
             Minecraft mc = Minecraft.getInstance();
             if (!mc.gameMode.hasExperience()) return;
-            call(hud, "renderExperienceBar", new Class<?>[] {GuiGraphics.class, int.class}, graphics, graphics.guiWidth() / 2 - 91);
-            call(hud, "renderExperienceLevel", new Class<?>[] {GuiGraphics.class, net.minecraft.client.DeltaTracker.class}, graphics, mc.getTimer());
+            call(hud, "renderExperienceBar", new Class<?>[] {GuiGraphicsExtractor.class, int.class}, graphics, graphics.guiWidth() / 2 - 91);
+            call(hud, "renderExperienceLevel", new Class<?>[] {GuiGraphicsExtractor.class, net.minecraft.client.DeltaTracker.class}, graphics, mc.getTimer());
         });
     }
 

@@ -32,7 +32,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.effect.MobEffect;
@@ -249,7 +249,7 @@ final class ItemTagKeys {
         return !Objects.equals(was.get(key), now.get(key));
     }
 
-    static ResourceLocation blockEntityId(net.minecraft.world.level.block.Block block) {
+    static Identifier blockEntityId(net.minecraft.world.level.block.Block block) {
         return BlockEntityKey.blockEntityId(block);
     }
 
@@ -296,7 +296,7 @@ final class ItemTagKeys {
             else if (rest instanceof ListTag left) {
                 // an entry that waited for a world while the game gave the stack the same enchantment: the game's level counts
                 for (Tag t : left) {
-                    ResourceLocation id = t instanceof CompoundTag c ? ResourceLocation.tryParse(c.getString("id")) : null;
+                    Identifier id = t instanceof CompoundTag c ? Identifier.tryParse(c.getString("id")) : null;
                     Object now = id == null ? null : HolderCompat.renamedEnchantmentId(id);
                     if (e.keySet().stream().noneMatch(h -> h.unwrapKey().map(k -> k.location().equals(now)).orElse(false))
                             && (list.isEmpty() || list.getElementType() == t.getId())) list.add(t.copy());
@@ -315,9 +315,9 @@ final class ItemTagKeys {
                 var lookup = list.isEmpty() ? null : MigrateContext.registries().lookup(Registries.ENCHANTMENT).orElse(null);
                 for (Tag t : list) {
                     CompoundTag c = compound(t);
-                    ResourceLocation id = c == null || !c.contains("id", Tag.TAG_STRING) ? null : ResourceLocation.tryParse(c.getString("id"));
+                    Identifier id = c == null || !c.contains("id", Tag.TAG_STRING) ? null : Identifier.tryParse(c.getString("id"));
                     Holder<Enchantment> holder = id == null || lookup == null ? null : lookup.get(ResourceKey.create(Registries.ENCHANTMENT,
-                            (ResourceLocation) HolderCompat.renamedEnchantmentId(id))).orElse(null);
+                            (Identifier) HolderCompat.renamedEnchantmentId(id))).orElse(null);
                     int level = c == null ? 0 : c.getInt("lvl");
                     if (holder != null && level > 0) m.set(holder, level);
                     else left.add(t.copy());
@@ -527,7 +527,7 @@ final class ItemTagKeys {
 
         private static ItemAttributeModifiers.Entry entry(CompoundTag c, List<ItemAttributeModifiers.Entry> known) {
             if (c == null) return null;
-            ResourceLocation id = ResourceLocation.tryParse(attributeName(c.getString("AttributeName")));
+            Identifier id = Identifier.tryParse(attributeName(c.getString("AttributeName")));
             var attribute = id == null ? null : BuiltInRegistries.ATTRIBUTE.getHolder(id).orElse(null);
             java.util.UUID uuid = uuid(c, "UUID");
             int operation = c.getInt("Operation");
@@ -539,7 +539,7 @@ final class ItemTagKeys {
                 for (EquipmentSlotGroup g : EquipmentSlotGroup.values()) if (g.getSerializedName().equals(c.getString("Slot"))) slot = g;
                 if (slot == null) return null;
             }
-            ResourceLocation name = HolderCompat.modifierId(uuid);
+            Identifier name = HolderCompat.modifierId(uuid);
             // a modifier the stack had keeps its id (a native one is only known by the UUID made from it)
             for (ItemAttributeModifiers.Entry e : known) if (MiddleCompat.modifierUuid(e.modifier()).equals(uuid)) name = e.modifier().id();
             return new ItemAttributeModifiers.Entry(attribute, new AttributeModifier(name, c.getDouble("Amount"),
@@ -643,18 +643,18 @@ final class ItemTagKeys {
         Tag convert(ItemStack stack, Tag rest, Tag now, HolderLookup.Provider provider) {
             DynamicOps<Tag> ops = ops(provider);
             var old = own(stack, type);
-            List<net.minecraft.advancements.critereon.BlockPredicate> out = new ArrayList<>();
+            List<net.minecraft.advancements.criterion.BlockPredicate> out = new ArrayList<>();
             ListTag left = new ListTag();
             if (now instanceof ListTag list) {
                 for (int i = 0; i < list.size(); i++) {
                     Tag form = list.get(i) instanceof StringTag s ? parse(s.getAsString()) : null;
-                    var p = form == null ? null : net.minecraft.advancements.critereon.BlockPredicate.CODEC.parse(ops, form).result().orElse(null);
+                    var p = form == null ? null : net.minecraft.advancements.criterion.BlockPredicate.CODEC.parse(ops, form).result().orElse(null);
                     if (p != null) out.add(p);
                     else left.add(list.get(i).copy());
                 }
             }
             if (old != null) for (Tag p : predicates(old, ops)) // one the old form has no words for stays
-                if (spell(p).isEmpty()) net.minecraft.advancements.critereon.BlockPredicate.CODEC.parse(ops, p).result().ifPresent(out::add);
+                if (spell(p).isEmpty()) net.minecraft.advancements.criterion.BlockPredicate.CODEC.parse(ops, p).result().ifPresent(out::add);
             set(stack, type, out.isEmpty() ? null : new net.minecraft.world.item.AdventureModePredicate(out, old == null || old.showInTooltip()));
             return nullIfEmpty(left);
         }
@@ -693,17 +693,17 @@ final class ItemTagKeys {
             };
         }
 
-        private static final Map<net.minecraft.world.level.block.Block, ResourceLocation> IDS = new java.util.concurrent.ConcurrentHashMap<>();
+        private static final Map<net.minecraft.world.level.block.Block, Identifier> IDS = new java.util.concurrent.ConcurrentHashMap<>();
 
         /**
          * The block entity type to name in the component. 1.21.1 only demands that there is one: placing merges the data into whatever block entity the block
          * made ({@code CustomData.loadInto}). A block whose states have different block entities, or none in its default state, therefore gets the one
          * of its default state, else the first type that takes any of its states; the same one every time, so equal stacks stay equal.
          */
-        private static ResourceLocation blockEntityId(net.minecraft.world.level.block.Block block) {
-            ResourceLocation known = IDS.get(block);
+        private static Identifier blockEntityId(net.minecraft.world.level.block.Block block) {
+            Identifier known = IDS.get(block);
             if (known != null) return known;
-            ResourceLocation id = null;
+            Identifier id = null;
             if (block instanceof net.minecraft.world.level.block.EntityBlock maker) {
                 try {
                     var entity = maker.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
@@ -851,7 +851,7 @@ final class ItemTagKeys {
             }
             // the component needs the block entity's id, which the old tag often left out
             if (!be.contains("id", Tag.TAG_STRING) && stack.getItem() instanceof net.minecraft.world.item.BlockItem item) {
-                ResourceLocation id = blockEntityId(item.getBlock());
+                Identifier id = blockEntityId(item.getBlock());
                 if (id != null) be.putString("id", id.toString());
             }
             if (!be.contains("id", Tag.TAG_STRING)) {
@@ -998,7 +998,7 @@ final class ItemTagKeys {
             Optional<Holder<net.minecraft.world.item.alchemy.Potion>> potion = Optional.empty();
             // an id without a namespace on an item that is no potion is taken for the mod's own word
             if (fields.get("Potion") instanceof StringTag s && (isPotion(stack) || s.getAsString().indexOf(':') > 0)) {
-                ResourceLocation id = s.getAsString().isEmpty() ? null : ResourceLocation.tryParse(s.getAsString());
+                Identifier id = s.getAsString().isEmpty() ? null : Identifier.tryParse(s.getAsString());
                 potion = id == null ? Optional.empty() : BuiltInRegistries.POTION.getHolder(id).map(h -> h);
                 if (potion.isPresent()) fields.remove("Potion");
             }
@@ -1041,7 +1041,7 @@ final class ItemTagKeys {
 
     private static Holder<MobEffect> effectType(CompoundTag c, String nameKey, String idKey) {
         if (c.contains(nameKey, Tag.TAG_STRING)) {
-            ResourceLocation id = ResourceLocation.tryParse(c.getString(nameKey));
+            Identifier id = Identifier.tryParse(c.getString(nameKey));
             Holder<MobEffect> named = id == null ? null : BuiltInRegistries.MOB_EFFECT.getHolder(id).orElse(null);
             if (named != null) return named;
             return null;
@@ -1180,7 +1180,7 @@ final class ItemTagKeys {
 
         @Override
         LodestoneTracker write(ItemStack stack, LodestoneTracker old, CompoundTag fields, HolderLookup.Provider provider) {
-            ResourceLocation dimension = fields.contains("LodestoneDimension", Tag.TAG_STRING) ? ResourceLocation.tryParse(fields.getString("LodestoneDimension")) : null;
+            Identifier dimension = fields.contains("LodestoneDimension", Tag.TAG_STRING) ? Identifier.tryParse(fields.getString("LodestoneDimension")) : null;
             CompoundTag pos = compound(fields.get("LodestonePos"));
             boolean tracked = !fields.contains("LodestoneTracked") || flag(fields, "LodestoneTracked");
             if (pos == null || dimension == null) {
@@ -1268,15 +1268,15 @@ final class ItemTagKeys {
         }
     };
 
-    private static final Key TRIM = new OwnKey<net.minecraft.world.item.armortrim.ArmorTrim>("Trim", DataComponents.TRIM, stack -> true) {
+    private static final Key TRIM = new OwnKey<net.minecraft.world.item.equipment.trim.ArmorTrim>("Trim", DataComponents.TRIM, stack -> true) {
         @Override
-        Tag from(ItemStack stack, net.minecraft.world.item.armortrim.ArmorTrim value, HolderLookup.Provider provider) {
-            return net.minecraft.world.item.armortrim.ArmorTrim.CODEC.encodeStart(ops(provider), value.withTooltip(true)).result().orElse(null);
+        Tag from(ItemStack stack, net.minecraft.world.item.equipment.trim.ArmorTrim value, HolderLookup.Provider provider) {
+            return net.minecraft.world.item.equipment.trim.ArmorTrim.CODEC.encodeStart(ops(provider), value.withTooltip(true)).result().orElse(null);
         }
 
         @Override
-        net.minecraft.world.item.armortrim.ArmorTrim to(ItemStack stack, net.minecraft.world.item.armortrim.ArmorTrim old, Tag now, HolderLookup.Provider provider) {
-            var trim = net.minecraft.world.item.armortrim.ArmorTrim.CODEC.parse(ops(provider), now).result().orElse(null);
+        net.minecraft.world.item.equipment.trim.ArmorTrim to(ItemStack stack, net.minecraft.world.item.equipment.trim.ArmorTrim old, Tag now, HolderLookup.Provider provider) {
+            var trim = net.minecraft.world.item.equipment.trim.ArmorTrim.CODEC.parse(ops(provider), now).result().orElse(null);
             return trim != null && old != null && !old.equals(old.withTooltip(true)) ? trim.withTooltip(false) : trim;
         }
     };
@@ -1528,7 +1528,7 @@ final class ItemTagKeys {
                     CompoundTag c = compound(t);
                     int number = c == null || !c.contains("type", Tag.TAG_ANY_NUMERIC) ? -1 : c.getByte("type");
                     var type = number < 0 || number >= DECORATIONS.size() ? null
-                            : BuiltInRegistries.MAP_DECORATION_TYPE.getHolder(ResourceLocation.withDefaultNamespace(DECORATIONS.get(number))).orElse(null);
+                            : BuiltInRegistries.MAP_DECORATION_TYPE.getHolder(Identifier.withDefaultNamespace(DECORATIONS.get(number))).orElse(null);
                     if (type == null) left.add(t.copy());
                     else out.put(c.getString("id"), new MapDecorations.Entry(type, c.getDouble("x"), c.getDouble("z"), (float) c.getDouble("rot")));
                 }
@@ -1568,7 +1568,7 @@ final class ItemTagKeys {
                 case CAN_PLACE_ON -> own(stack, DataComponents.CAN_PLACE_ON) instanceof net.minecraft.world.item.AdventureModePredicate p && !p.showInTooltip();
                 case ADDITIONAL -> own(stack, DataComponents.HIDE_ADDITIONAL_TOOLTIP) != null;
                 case DYE -> own(stack, DataComponents.DYED_COLOR) instanceof DyedItemColor d && !d.showInTooltip();
-                case UPGRADES -> own(stack, DataComponents.TRIM) instanceof net.minecraft.world.item.armortrim.ArmorTrim t && !t.equals(t.withTooltip(true));
+                case UPGRADES -> own(stack, DataComponents.TRIM) instanceof net.minecraft.world.item.equipment.trim.ArmorTrim t && !t.equals(t.withTooltip(true));
             };
         }
 
@@ -1673,7 +1673,7 @@ final class ItemTagKeys {
                 FIREWORKS, EXPLOSION, SKULL_OWNER, CROSSBOW.key("ChargedProjectiles"), CROSSBOW.key("Charged"), BUNDLE, STEW, new DecorationsKey(),
                 LODESTONE.key("LodestoneDimension"), LODESTONE.key("LodestonePos"), LODESTONE.key("LodestoneTracked"),
                 instrument,
-                same("Recipes", DataComponents.RECIPES, ResourceLocation.CODEC.listOf(), stack -> stack.getItem() instanceof net.minecraft.world.item.KnowledgeBookItem),
+                same("Recipes", DataComponents.RECIPES, Identifier.CODEC.listOf(), stack -> stack.getItem() instanceof net.minecraft.world.item.KnowledgeBookItem),
                 same("DebugProperty", DataComponents.DEBUG_STICK_STATE, net.minecraft.world.item.component.DebugStickState.CODEC,
                         stack -> stack.getItem() instanceof net.minecraft.world.item.DebugStickItem),
                 HIDE_FLAGS}) KEYS.put(key.name, key);

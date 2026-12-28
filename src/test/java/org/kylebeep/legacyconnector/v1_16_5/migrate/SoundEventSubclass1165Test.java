@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +15,7 @@ class SoundEventSubclass1165Test {
     static final class Categorized extends SoundEvent {
         final String category;
 
-        Categorized(ResourceLocation location, String category) {
+        Categorized(Identifier location, String category) {
             super(location, 16.0F, false);   // what the forward/1.19.2 row makes of super(location)
             this.category = category;
         }
@@ -23,7 +23,7 @@ class SoundEventSubclass1165Test {
 
     @Test
     void aSubclassIsAVariableRangeSoundEvent() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("astralsorcery", "attunement");
+        Identifier id = Identifier.fromNamespaceAndPath("astralsorcery", "attunement");
         Categorized e = new Categorized(id, "blocks");
         SoundEvent plain = SoundEvent.createVariableRangeEvent(id);
         assertEquals(id, e.getLocation());

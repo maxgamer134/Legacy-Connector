@@ -4,7 +4,7 @@ import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -37,7 +37,7 @@ public final class Early1143 {
         return new NightConfigWrapper(config);
     }
 
-    private static MobSpawnType kind(BaseSpawner spawner) {
-        return spawner == null ? MobSpawnType.NATURAL : MobSpawnType.SPAWNER;
+    private static EntitySpawnReason kind(BaseSpawner spawner) {
+        return spawner == null ? EntitySpawnReason.NATURAL : EntitySpawnReason.SPAWNER;
     }
 }

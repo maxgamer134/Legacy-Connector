@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -24,7 +24,7 @@ class LazyTagLookupTest {
 
     @Test
     void aTagWithoutEntriesIsEmptyAndLookedUpOnce() {
-        TagKey<Item> key = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("testmod", "nothing_is_in_here"));
+        TagKey<Item> key = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("testmod", "nothing_is_in_here"));
         LazyTagLookup<Item> lookup = LazyTagLookup.create(ForgeRegistries.ITEMS, key);
         assertEquals(key, lookup.key());
         assertTrue(lookup.isEmpty());

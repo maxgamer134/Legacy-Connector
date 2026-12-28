@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
 import org.slf4j.LoggerFactory;
@@ -147,7 +147,7 @@ public final class LegacyGuiIcons {
 
     /** The PNG of a vanilla texture ({@code path} under {@code textures/}, without {@code .png}), read like {@link #sprite}. */
     static byte[] texture(String path) {
-        ResourceLocation id = ResourceLocation.withDefaultNamespace("textures/" + path + ".png");
+        Identifier id = Identifier.withDefaultNamespace("textures/" + path + ".png");
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         try {
             var resource = mc.getResourceManager().getResource(id);

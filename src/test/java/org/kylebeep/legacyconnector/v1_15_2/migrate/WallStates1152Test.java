@@ -34,7 +34,7 @@ class WallStates1152Test {
         assertNull(WallStates1152.condition(null, "true"));
         // the game reads them
         for (String old : new String[] {"true", "false", "!true", "!false"}) {
-            var test = new net.minecraft.client.renderer.block.model.multipart.KeyValueCondition("north", WallStates1152.condition(WallBlock.NORTH_WALL, old))
+            var test = new net.minecraft.client.renderer.block.dispatch.multipart.KeyValueCondition("north", WallStates1152.condition(WallBlock.NORTH_WALL, old))
                     .getPredicate(Blocks.COBBLESTONE_WALL.getStateDefinition());
             boolean connected = old.equals("true") || old.equals("!false");
             for (WallSide side : WallSide.values()) {

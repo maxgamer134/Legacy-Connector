@@ -87,7 +87,7 @@ class BakedRegistryOnDemand1122Test {
         Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> all = new HashMap<>();
         all.put(ModelBakery.MISSING_MODEL_VARIANT, missing);
         assertNull(new BakedRegistry1122(all).getObject(new ModelResourceLocation("lctest:item/crab_item", "inventory")));
-        all.put(net.minecraft.client.resources.model.ModelResourceLocation.inventory(net.minecraft.resources.ResourceLocation.parse("lctest:broken")), missing);
+        all.put(net.minecraft.client.resources.model.ModelResourceLocation.inventory(net.minecraft.resources.Identifier.parse("lctest:broken")), missing);
         assertNotNull(new BakedRegistry1122(all).getObject(new ModelResourceLocation("lctest:broken", "inventory")));
     }
 }

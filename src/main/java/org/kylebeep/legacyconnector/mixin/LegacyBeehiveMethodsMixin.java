@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

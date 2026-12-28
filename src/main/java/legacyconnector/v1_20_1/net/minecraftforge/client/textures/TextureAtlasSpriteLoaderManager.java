@@ -2,22 +2,22 @@ package legacyconnector.v1_20_1.net.minecraftforge.client.textures;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /** Forge 1.20.1's registry of custom sprite loaders, filled by {@code RegisterTextureAtlasSpriteLoadersEvent}. */
 public final class TextureAtlasSpriteLoaderManager {
-    private static final Map<ResourceLocation, ITextureAtlasSpriteLoader> LOADERS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, ITextureAtlasSpriteLoader> LOADERS = new ConcurrentHashMap<>();
 
     private TextureAtlasSpriteLoaderManager() {}
 
     @Nullable
-    public static ITextureAtlasSpriteLoader get(ResourceLocation id) {
+    public static ITextureAtlasSpriteLoader get(Identifier id) {
         return LOADERS.get(id);
     }
 
     /** Layer: adds a loader; false when the id is taken. */
-    public static boolean mcc$register(ResourceLocation id, ITextureAtlasSpriteLoader loader) {
+    public static boolean mcc$register(Identifier id, ITextureAtlasSpriteLoader loader) {
         return LOADERS.putIfAbsent(id, loader) == null;
     }
 

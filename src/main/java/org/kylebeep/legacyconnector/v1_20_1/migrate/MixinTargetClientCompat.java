@@ -16,17 +16,17 @@ public final class MixinTargetClientCompat {
     }
 
     /** {@code Operation} of 1.20.1's {@code player.getSkinTextureLocation()} over the wrapped {@code player.getSkin()}. */
-    public static com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.resources.ResourceLocation> skinTexture(
-            com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.client.resources.PlayerSkin> original) {
+    public static com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.resources.Identifier> skinTexture(
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.world.entity.player.PlayerSkin> original) {
         return args -> original.call(args).texture();
     }
 
     /** The skin of {@code player} with the texture a hook of {@code getSkinTextureLocation()} answered. */
-    public static net.minecraft.client.resources.PlayerSkin skinWith(net.minecraft.resources.ResourceLocation texture,
+    public static net.minecraft.world.entity.player.PlayerSkin skinWith(net.minecraft.resources.Identifier texture,
             net.minecraft.client.player.AbstractClientPlayer player) {
-        net.minecraft.client.resources.PlayerSkin s = player.getSkin();
+        net.minecraft.world.entity.player.PlayerSkin s = player.getSkin();
         return texture == null || texture.equals(s.texture()) ? s
-                : new net.minecraft.client.resources.PlayerSkin(texture, s.textureUrl(), s.capeTexture(), s.elytraTexture(), s.model(), s.secure());
+                : new net.minecraft.world.entity.player.PlayerSkin(texture, s.textureUrl(), s.capeTexture(), s.elytraTexture(), s.model(), s.secure());
     }
 
     /**
@@ -99,7 +99,7 @@ public final class MixinTargetClientCompat {
     }
 
     /** The game's {@code Gui}, for a hook whose old call was made on it ({@code gui.blit}); {@code graphics}: what 1.21.1 makes the call on. */
-    public static net.minecraft.client.gui.Gui gui(net.minecraft.client.gui.GuiGraphics graphics) {
+    public static net.minecraft.client.gui.Gui gui(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         return net.minecraft.client.Minecraft.getInstance().gui;
     }
 
@@ -127,17 +127,17 @@ public final class MixinTargetClientCompat {
     }
 
     /** {@code Screen.font} for a screen's hook that runs in {@code GuiGraphics} now. */
-    public static net.minecraft.client.gui.Font screenFont(net.minecraft.client.gui.GuiGraphics graphics) {
+    public static net.minecraft.client.gui.Font screenFont(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         return net.minecraft.client.Minecraft.getInstance().font;
     }
 
     /** Forge's {@code Screen.tooltipFont}: null, the value it had unless the caller named a font (its readers fall back to the item's or the screen's font). */
-    public static net.minecraft.client.gui.Font tooltipFont(net.minecraft.client.gui.GuiGraphics graphics) {
+    public static net.minecraft.client.gui.Font tooltipFont(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         return null;
     }
 
     public static net.minecraft.client.renderer.entity.ItemRenderer itemRendererOf(Object graphics) {
-        if (graphics instanceof net.minecraft.client.gui.GuiGraphics g) org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose(g);
+        if (graphics instanceof net.minecraft.client.gui.GuiGraphicsExtractor g) org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose(g);
         return net.minecraft.client.Minecraft.getInstance().getItemRenderer();
     }
 
@@ -156,7 +156,7 @@ public final class MixinTargetClientCompat {
      * object's stack, which also becomes the one the handler's 1.19.2 drawing calls draw with ({@code Gui1192.pose}).
      */
     public static com.mojang.blaze3d.vertex.PoseStack graphicsPose(Object graphics) {
-        return org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose((net.minecraft.client.gui.GuiGraphics) graphics);
+        return org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose((net.minecraft.client.gui.GuiGraphicsExtractor) graphics);
     }
 
     /**
@@ -177,8 +177,8 @@ public final class MixinTargetClientCompat {
     }
 
     /** 1.16-1.20.1 {@code BlockModel.bake}'s model location (1.20.2 dropped it): the model's own name, null when it is none. */
-    public static net.minecraft.resources.ResourceLocation modelNameOf(net.minecraft.client.renderer.block.model.BlockModel model) {
-        return model == null || model.name == null ? null : net.minecraft.resources.ResourceLocation.tryParse(model.name);
+    public static net.minecraft.resources.Identifier modelNameOf(net.minecraft.client.renderer.block.model.BlockModel model) {
+        return model == null || model.name == null ? null : net.minecraft.resources.Identifier.tryParse(model.name);
     }
 
     /** 1.19.2 {@code Minecraft.doWorldLoad} took the world's folder name beside its storage access. */

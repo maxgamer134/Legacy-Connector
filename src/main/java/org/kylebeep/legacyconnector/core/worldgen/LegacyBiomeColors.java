@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import org.kylebeep.legacyconnector.core.WorldStateReset;
 
@@ -21,7 +21,7 @@ public final class LegacyBiomeColors {
     /** What one version's listeners make of a colour. */
     public interface Lane {
         /** The colour of the biome after the listeners, or {@code color} itself when none changes it (or the biome is none of the version's). */
-        int apply(Kind kind, ResourceLocation biome, int color);
+        int apply(Kind kind, Identifier biome, int color);
     }
 
     /** A value and whether working it out reached the event. */
@@ -52,11 +52,11 @@ public final class LegacyBiomeColors {
     /** The colour of a modern biome after the legacy listeners; {@code color} unchanged when there are none. */
     public static int color(Kind kind, Biome biome, int color) {
         if (!listened(kind) || !org.kylebeep.legacyconnector.core.LegacyConfig.biomeClimate()) return color;
-        ResourceLocation id = Ids.of(biome);
+        Identifier id = Ids.of(biome);
         return id == null ? color : color(kind, id, color);
     }
 
-    static int color(Kind kind, ResourceLocation biome, int color) {
+    static int color(Kind kind, Identifier biome, int color) {
         int out = color;
         for (Lane lane : lanes[kind.ordinal()]) {
             try {
@@ -137,7 +137,7 @@ public final class LegacyBiomeColors {
 
     /** The registry names of the biome objects of the running server and of the client's world, which are different objects in one game. */
     static final class Ids {
-        private record Known(Registry<Biome> server, Registry<Biome> client, Map<Biome, ResourceLocation> ids) {}
+        private record Known(Registry<Biome> server, Registry<Biome> client, Map<Biome, Identifier> ids) {}
 
         private static volatile Known known = new Known(null, null, Map.of());
 
@@ -149,26 +149,26 @@ public final class LegacyBiomeColors {
             known = new Known(null, null, Map.of());
         }
 
-        static ResourceLocation cached(Biome biome) {
+        static Identifier cached(Biome biome) {
             return known.ids.get(biome);
         }
 
-        static ResourceLocation of(Biome biome) {
-            ResourceLocation id = cached(biome);
+        static Identifier of(Biome biome) {
+            Identifier id = cached(biome);
             return id != null ? id : read(biome);
         }
 
-        private static synchronized ResourceLocation read(Biome biome) {
+        private static synchronized Identifier read(Biome biome) {
             var running = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             Registry<Biome> server = running == null ? null : running.registryAccess().registry(Registries.BIOME).orElse(null);
             Registry<Biome> client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? ClientSide.biomes() : null;
             return read(biome, server, client);
         }
 
-        static synchronized ResourceLocation read(Biome biome, Registry<Biome> server, Registry<Biome> client) {
+        static synchronized Identifier read(Biome biome, Registry<Biome> server, Registry<Biome> client) {
             Known now = known;
             if (server != now.server || client != now.client) {
-                Map<Biome, ResourceLocation> ids = new IdentityHashMap<>();
+                Map<Biome, Identifier> ids = new IdentityHashMap<>();
                 if (server != null) server.entrySet().forEach(e -> ids.put(e.getValue(), e.getKey().location()));
                 if (client != null) client.entrySet().forEach(e -> ids.put(e.getValue(), e.getKey().location()));
                 known = now = new Known(server, client, ids);

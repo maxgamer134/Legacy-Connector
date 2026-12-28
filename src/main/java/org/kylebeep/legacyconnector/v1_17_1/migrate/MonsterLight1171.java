@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_17_1.migrate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.MonsterLight1182;
@@ -16,7 +16,7 @@ public final class MonsterLight1171 {
         return MonsterLight1182.dark(level, pos, random, false);
     }
 
-    public static boolean checkMonsterSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
+    public static boolean checkMonsterSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         return MonsterLight1182.rules(type, level, reason, pos, random, false);
     }
 }

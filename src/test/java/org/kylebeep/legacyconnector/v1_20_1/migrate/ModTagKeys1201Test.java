@@ -11,7 +11,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
@@ -52,7 +52,7 @@ class ModTagKeys1201Test {
         tag.putString("lctest:sound", "a:b");
         tag.putString("lctest:rarity", "EPIC");
         tag.putBoolean("lctest:flag", true);
-        assertEquals(ResourceLocation.parse("a:b"), stack.get(DataComponents.NOTE_BLOCK_SOUND));
+        assertEquals(Identifier.parse("a:b"), stack.get(DataComponents.NOTE_BLOCK_SOUND));
         assertEquals(Rarity.EPIC, stack.get(DataComponents.RARITY));
         assertEquals(Unit.INSTANCE, stack.get(DataComponents.FIRE_RESISTANT));
         tag.remove("lctest:sound");
@@ -63,7 +63,7 @@ class ModTagKeys1201Test {
     void whatTheNativeModStoredIsInTheTag() {
         ItemStack stack = stack();
         assertFalse(ItemStackNbt.getOrCreateTag(stack).contains("lctest:sound"));
-        stack.set(DataComponents.NOTE_BLOCK_SOUND, ResourceLocation.parse("c:d"));
+        stack.set(DataComponents.NOTE_BLOCK_SOUND, Identifier.parse("c:d"));
         stack.set(DataComponents.RARITY, Rarity.RARE);
         stack.set(DataComponents.FIRE_RESISTANT, Unit.INSTANCE);
         CompoundTag tag = ItemStackNbt.getOrCreateTag(stack);
@@ -132,7 +132,7 @@ class ModTagKeys1201Test {
         assertFalse(tag.getBoolean("lctest:flag"));
         assertEquals("NO RARITY", tag.getString("lctest:rarity"));
         stack.set(DataComponents.FIRE_RESISTANT, Unit.INSTANCE);
-        stack.set(DataComponents.NOTE_BLOCK_SOUND, ResourceLocation.parse("c:d"));
+        stack.set(DataComponents.NOTE_BLOCK_SOUND, Identifier.parse("c:d"));
         stack.set(DataComponents.RARITY, Rarity.RARE);
         for (CompoundTag read : new CompoundTag[] {tag, ItemStackNbt.getOrCreateTag(stack), ItemStackNbt.getOrCreateTag(stack).copy()}) {
             assertTrue(read.getBoolean("lctest:flag"));

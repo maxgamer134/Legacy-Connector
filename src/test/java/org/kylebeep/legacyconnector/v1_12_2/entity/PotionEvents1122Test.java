@@ -16,7 +16,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.PotionEven
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.cow.Cow;
 import net.neoforged.bus.api.BusBuilder;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -42,7 +42,7 @@ class WorldgenConfigs1152Test {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static String structure(StructureFeature1171 feature, FeatureConfiguration config) {
-        ResourceLocation id = StructureFeatures1165.structureOf(feature.configured(config));
+        Identifier id = StructureFeatures1165.structureOf(feature.configured(config));
         return id == null ? null : id.getPath();
     }
 

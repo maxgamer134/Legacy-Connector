@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import org.kylebeep.legacyconnector.v1_20_1.ContainedGeometry1201;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class GeometryParentsContainMixin {
     @WrapOperation(method = "resolveParents", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/neoforged/neoforge/client/model/geometry/IUnbakedGeometry;resolveParents(Ljava/util/function/Function;Lnet/neoforged/neoforge/client/model/geometry/IGeometryBakingContext;)V"))
-    private void legacyconnector$containParents(IUnbakedGeometry<?> geometry, Function<ResourceLocation, UnbakedModel> modelGetter,
+    private void legacyconnector$containParents(IUnbakedGeometry<?> geometry, Function<Identifier, UnbakedModel> modelGetter,
             IGeometryBakingContext context, Operation<Void> original) {
         ContainedGeometry1201.resolveParents(geometry, modelGetter, context);
     }

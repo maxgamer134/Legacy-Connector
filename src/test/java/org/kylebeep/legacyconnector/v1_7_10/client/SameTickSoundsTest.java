@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 /** Identical plays of one client tick are one louder play, except when the first was stopped in between (a television's channel, #705). */
 class SameTickSoundsTest {
     private static SoundInstance channel(double x) {
-        return new SimpleSoundInstance(ResourceLocation.parse("testmod:channel_1"), SoundSource.RECORDS, 4.0F, 1.0F, RandomSource.create(1L), false, 0,
+        return new SimpleSoundInstance(Identifier.parse("testmod:channel_1"), SoundSource.RECORDS, 4.0F, 1.0F, RandomSource.create(1L), false, 0,
                 SoundInstance.Attenuation.LINEAR, x, 64.5D, 0.5D, false);
     }
 

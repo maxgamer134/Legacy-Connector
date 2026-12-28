@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -68,7 +68,7 @@ public final class OldModPacks extends PathPackResources.PathResourcesSupplier {
         }
 
         @Override
-        public IoSupplier<java.io.InputStream> getResource(PackType type, ResourceLocation id) {
+        public IoSupplier<java.io.InputStream> getResource(PackType type, Identifier id) {
             return type != PackType.SERVER_DATA || structure(id.getPath()) ? super.getResource(type, id) : null;
         }
 

@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
 import org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.HorseSlots1201;
 import org.spongepowered.asm.mixin.Mixin;

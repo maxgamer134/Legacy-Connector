@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.world.entity.EntityType;
@@ -48,7 +48,7 @@ public final class Round3ClientCompat {
      */
     private static final class ContentsSprite extends TextureAtlasSprite {
         ContentsSprite(SpriteContents contents) {
-            super(ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png"), contents, contents.width(), contents.height(), 0, 0);
+            super(Identifier.withDefaultNamespace("textures/atlas/blocks.png"), contents, contents.width(), contents.height(), 0, 0);
         }
 
         @Override

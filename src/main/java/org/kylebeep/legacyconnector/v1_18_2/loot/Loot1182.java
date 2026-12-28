@@ -12,7 +12,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
@@ -54,7 +54,7 @@ public final class Loot1182 {
                     if (parsed.error().isPresent()) return DataResult.error(() -> "conditions: " + parsed.error().get().message());
                     conditions = parsed.getOrThrow().toArray(new LootItemCondition[0]);
                 }
-                ResourceLocation id = RegistryNames1182.getRegistryName(serializer);
+                Identifier id = RegistryNames1182.getRegistryName(serializer);
                 try {
                     return DataResult.success(serializer.read(id, json, conditions));
                 } catch (RuntimeException e) {

@@ -6,7 +6,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -30,20 +30,20 @@ class NarrowLegacyRegistry1182Test {
 
     @Test
     void onlyVisibleEntriesAreListedAndFound() {
-        ResourceKey<Registry<Object>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacytest", "narrow"));
+        ResourceKey<Registry<Object>> key = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacytest", "narrow"));
         MappedRegistry<Object> registry = new MappedRegistry<>(key, Lifecycle.stable());
-        registry.register(ResourceKey.create(key, ResourceLocation.fromNamespaceAndPath("minecraft", "vanilla")), (Object) 7, RegistrationInfo.BUILT_IN);
-        registry.register(ResourceKey.create(key, ResourceLocation.fromNamespaceAndPath("legacytest", "feature")), (Object) "feature", RegistrationInfo.BUILT_IN);
+        registry.register(ResourceKey.create(key, Identifier.fromNamespaceAndPath("minecraft", "vanilla")), (Object) 7, RegistrationInfo.BUILT_IN);
+        registry.register(ResourceKey.create(key, Identifier.fromNamespaceAndPath("legacytest", "feature")), (Object) "feature", RegistrationInfo.BUILT_IN);
         ForgeRegistryWrapper<Object> legacy = new ForgeRegistryWrapper<>(registry, v -> v instanceof String);
         assertEquals(List.of("feature"), List.copyOf(legacy.getValues()));
         List<Object> iterated = new java.util.ArrayList<>();
         legacy.forEach(iterated::add);
         assertEquals(List.of("feature"), iterated);
-        assertEquals(Set.of(ResourceLocation.fromNamespaceAndPath("legacytest", "feature")), legacy.getKeys());
+        assertEquals(Set.of(Identifier.fromNamespaceAndPath("legacytest", "feature")), legacy.getKeys());
         assertEquals(1, legacy.getEntries().size());
-        assertNull(legacy.getValue(ResourceLocation.fromNamespaceAndPath("minecraft", "vanilla")));
-        assertFalse(legacy.containsKey(ResourceLocation.fromNamespaceAndPath("minecraft", "vanilla")));
-        assertTrue(legacy.containsKey(ResourceLocation.fromNamespaceAndPath("legacytest", "feature")));
+        assertNull(legacy.getValue(Identifier.fromNamespaceAndPath("minecraft", "vanilla")));
+        assertFalse(legacy.containsKey(Identifier.fromNamespaceAndPath("minecraft", "vanilla")));
+        assertTrue(legacy.containsKey(Identifier.fromNamespaceAndPath("legacytest", "feature")));
         // the plain wrapper still answers everything
         assertEquals(2, new ForgeRegistryWrapper<>(registry).getValues().size());
     }

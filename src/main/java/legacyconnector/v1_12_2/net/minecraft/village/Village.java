@@ -301,7 +301,7 @@ public class Village implements legacyconnector.v1_12_2.net.minecraftforge.commo
         }
         if (m instanceof net.minecraft.world.entity.LivingEntity l && level != null) {
             var c = center.mcc$modern();
-            for (var golem : level.getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, new net.minecraft.world.phys.AABB(c).inflate(villageRadius))) {
+            for (var golem : level.getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, new net.minecraft.world.phys.AABB(c).inflate(villageRadius))) {
                 if (golem.getTarget() == null) golem.setTarget(l);
             }
         }

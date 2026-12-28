@@ -43,7 +43,7 @@ public class WorldType {
     }
 
     /** Id of the world preset generated for a mod's world type. */
-    public net.minecraft.resources.ResourceLocation mcc$presetId() {
+    public net.minecraft.resources.Identifier mcc$presetId() {
         return org.kylebeep.legacyconnector.core.worldgen.LegacyWorldPresetPack.presetId(mcc$owner, name);
     }
 
@@ -182,7 +182,7 @@ public class WorldType {
         return DEFAULT;
     }
 
-    private static volatile java.util.Map<net.minecraft.resources.ResourceLocation, WorldType> byPreset;
+    private static volatile java.util.Map<net.minecraft.resources.Identifier, WorldType> byPreset;
     private static volatile int byPresetCount = -1;
 
     /** The mod world type whose preset the generator was created from (its noise settings), or null. */
@@ -238,7 +238,7 @@ public class WorldType {
     /** Forge: how far from the spawn point players appear (the spawnRadius game rule). */
     public int getSpawnFuzz(WorldServer world, legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer server) {
         var level = world == null ? null : world.mcc$level();
-        return level == null ? 10 : Math.max(0, level.getGameRules().getInt(net.minecraft.world.level.GameRules.RULE_SPAWN_RADIUS));
+        return level == null ? 10 : Math.max(0, level.getGameRules().getInt(net.minecraft.world.level.gamerules.GameRules.RULE_SPAWN_RADIUS));
     }
 
     /** Forge: the biome provider of a world of this type (layer-based for the vanilla types, flat worlds one biome). */

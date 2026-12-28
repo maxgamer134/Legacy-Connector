@@ -12,7 +12,7 @@ import legacyconnector.v1_7_10.codechicken.nei.recipe.ICraftingHandler;
 import legacyconnector.v1_7_10.codechicken.nei.recipe.IUsageHandler;
 import legacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -271,8 +271,8 @@ public final class NeiBridge {
      * of a page that stands for several ({@link RecipeGroups}), null for a recipe of its own.
      */
     public record Recipe(List<Slot> inputs, List<Slot> outputs, List<Slot> others, TemplateRecipeHandler handler,
-                         int index, ResourceLocation id, RecipeGroups.Variants variants) {
-        public Recipe(List<Slot> inputs, List<Slot> outputs, List<Slot> others, TemplateRecipeHandler handler, int index, ResourceLocation id) {
+                         int index, Identifier id, RecipeGroups.Variants variants) {
+        public Recipe(List<Slot> inputs, List<Slot> outputs, List<Slot> others, TemplateRecipeHandler handler, int index, Identifier id) {
             this(inputs, outputs, others, handler, index, id, null);
         }
 
@@ -1538,7 +1538,7 @@ public final class NeiBridge {
                 try {
                     net.minecraft.world.item.ItemStack m = s.mcc$modern();
                     if (m.isEmpty()) continue;
-                    net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(m.getItem());
+                    net.minecraft.resources.Identifier key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(m.getItem());
                     java.util.Set<String> words = new java.util.LinkedHashSet<>();
                     String name = null;
                     try {
@@ -1565,7 +1565,7 @@ public final class NeiBridge {
         java.util.Set<net.minecraft.world.item.Item> listed = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (List<Candidate> l : out.values()) for (Candidate c : l) listed.add(c.stack().getItem());
         for (var e : net.minecraft.core.registries.BuiltInRegistries.ITEM.entrySet()) {
-            net.minecraft.resources.ResourceLocation key = e.getKey().location();
+            net.minecraft.resources.Identifier key = e.getKey().location();
             List<Candidate> l = out.get(key.getNamespace());
             if (l == null || listed.contains(e.getValue())) continue;
             java.util.Set<String> words = new java.util.LinkedHashSet<>(words(key.getPath(), true));

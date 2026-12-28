@@ -12,7 +12,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
@@ -43,12 +43,12 @@ public final class LatePopulation {
     /** What waits for a chunk: the features of the legacy generators in their order, and the population events that went out already. */
     static final class Waiting {
         static final Codec<Waiting> CODEC = RecordCodecBuilder.create(i -> i.group(
-                ResourceLocation.CODEC.listOf().fieldOf("features").forGetter(w -> w.features),
+                Identifier.CODEC.listOf().fieldOf("features").forGetter(w -> w.features),
                 Codec.STRING.listOf().optionalFieldOf("asked", List.of()).forGetter(w -> w.asked().stream().map(Enum::name).toList()),
                 Codec.INT.optionalFieldOf("stood", 0).forGetter(w -> w.stood))
                 .apply(i, Waiting::new));
 
-        final List<ResourceLocation> features;
+        final List<Identifier> features;
         private final Set<DeniedKinds.Kind> asked = EnumSet.noneOf(DeniedKinds.Kind.class);
         /** The chunk's answers while it is the game that made them; null after a restart, {@link #asked} tells then. */
         DeniedKinds.Answers answers;
@@ -62,7 +62,7 @@ public final class LatePopulation {
             this(List.of(), List.of(), 0);
         }
 
-        private Waiting(List<ResourceLocation> features, List<String> asked, int stood) {
+        private Waiting(List<Identifier> features, List<String> asked, int stood) {
             this.stood = stood;
             this.features = new ArrayList<>(features);
             for (String name : asked) {
@@ -124,7 +124,7 @@ public final class LatePopulation {
     }
 
     /** Whether the feature of a legacy generator waits for its chunk's neighbours; it is run by {@link #step} then. */
-    static boolean postpone(WorldGenLevel level, BlockPos origin, ResourceLocation feature) {
+    static boolean postpone(WorldGenLevel level, BlockPos origin, Identifier feature) {
         Step step = STEP.get();
         if (step == null || step.level != level || step.chunk.x != origin.getX() >> 4 || step.chunk.z != origin.getZ() >> 4) return false;
         if (step.waiting == null) step.waiting = new Waiting();
@@ -135,7 +135,7 @@ public final class LatePopulation {
 
     private static void populate(WorldGenRegion region, ChunkPos at, Waiting waiting) {
         DeniedKinds.answered(region, at.x, at.z, waiting.answers, waiting.asked(), () -> {
-            for (ResourceLocation feature : waiting.features) {
+            for (Identifier feature : waiting.features) {
                 if (feature.equals(LegacyWorldGenFeature.ID)) LegacyWorldGenFeature.decorate(region, at.x, at.z);
                 else LegacyGeneratorFeature.generate(region, at.x, at.z, feature);
             }

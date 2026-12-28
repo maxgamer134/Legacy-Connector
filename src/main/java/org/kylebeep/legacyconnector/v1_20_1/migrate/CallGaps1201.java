@@ -11,16 +11,16 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementTree;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -32,11 +32,11 @@ public final class CallGaps1201 {
             id -> Component.translatableWithFallback("argument.item_modifier.id.unknown", "Unknown item modifier '" + id + "'", id));
 
     /**
-     * {@code ResourceLocationArgument.getItemModifier(context, name)}: the item modifier named by an id argument. 1.20.1 looked it up in the server's
+     * {@code IdentifierArgument.getItemModifier(context, name)}: the item modifier named by an id argument. 1.20.1 looked it up in the server's
      * loot data; 1.21.1 keeps item modifiers in the reloadable registry {@code ITEM_MODIFIER}. Unknown ids fail the command, as they did.
      */
     public static LootItemFunction getItemModifier(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        ResourceLocation id = ResourceLocationArgument.getId(context, name);
+        Identifier id = IdentifierArgument.getId(context, name);
         return context.getSource().getServer().reloadableRegistries().lookup().lookup(Registries.ITEM_MODIFIER)
                 .flatMap(r -> r.get(ResourceKey.create(Registries.ITEM_MODIFIER, id)))
                 .map(Holder::value)
@@ -108,7 +108,7 @@ public final class CallGaps1201 {
     /** 1.20.1 {@code EntitySelector.predicate}: every condition of the selector that needs no command source, as one predicate (1.21.1 keeps the list). */
     public static java.util.function.Predicate<net.minecraft.world.entity.Entity> selectorPredicate(
             net.minecraft.commands.arguments.selector.EntitySelector selector) {
-        return net.minecraft.Util.allOf(selector.contextFreePredicates);
+        return net.minecraft.util.Util.allOf(selector.contextFreePredicates);
     }
 
     /** 1.20.1 {@code MinecraftServer.getAverageTickTime()}: milliseconds per tick (1.21.1 keeps nanoseconds). */

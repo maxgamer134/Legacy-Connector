@@ -69,8 +69,8 @@ public class EntityOcelot extends EntityTameable {
 
     /** The cat skin (0 wild ocelot, 1 black, 2 red, 3 siamese), kept in watcher slot 18 as in 1.7.10. */
     public int getTameSkin() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Cat && !mcc$hosted()) return 1;
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Ocelot && !mcc$hosted()) return 0;
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.feline.Cat && !mcc$hosted()) return 1;
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.feline.Ocelot && !mcc$hosted()) return 0;
         return dataWatcher.getWatchableObjectByte(18);
     }
 

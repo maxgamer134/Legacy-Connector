@@ -7,10 +7,10 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 /** The ghast fireball: explodes where it lands with {@link #field_92057_e} strength. */
 public class EntityLargeFireball extends EntityFireball {
     private static final org.kylebeep.legacyconnector.v1_12_2.entity.ModernField1122 POWER =
-            new org.kylebeep.legacyconnector.v1_12_2.entity.ModernField1122(net.minecraft.world.entity.projectile.LargeFireball.class, "explosionPower");
+            new org.kylebeep.legacyconnector.v1_12_2.entity.ModernField1122(net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball.class, "explosionPower");
 
-    private net.minecraft.world.entity.projectile.LargeFireball mcc$games() {
-        return mcc$standsForGames() && mcc$entity instanceof net.minecraft.world.entity.projectile.LargeFireball b ? b : null;
+    private net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball mcc$games() {
+        return mcc$standsForGames() && mcc$entity instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball b ? b : null;
     }
 
     /** Phantom: the strength of the explosion. */

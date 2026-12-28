@@ -1,6 +1,6 @@
 package testentries;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.network.chat.Component;
 
@@ -14,7 +14,7 @@ public class OwnRowsList1165 extends ObjectSelectionList<OwnRowsList1165.Row> {
     }
 
     @Override
-    protected void renderListItems(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderListItems(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         ownRows++;
     }
 
@@ -31,6 +31,6 @@ public class OwnRowsList1165 extends ObjectSelectionList<OwnRowsList1165.Row> {
         }
 
         @Override
-        public void render(GuiGraphics graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick) {}
+        public void render(GuiGraphicsExtractor graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick) {}
     }
 }

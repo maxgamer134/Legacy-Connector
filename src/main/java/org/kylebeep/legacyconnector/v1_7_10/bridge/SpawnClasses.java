@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.bridge;
 import java.util.Map;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityList;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts;
 
@@ -29,7 +29,7 @@ public final class SpawnClasses {
      * The registry id of the entity a legacy class spawns as. A hosted mod entity's id comes from its host record: the biome data is written before
      * the entity types are in the registry, where {@code getKey} would answer the registry's default (pig) for them.
      */
-    static ResourceLocation modernId(Class<?> cls) {
+    static Identifier modernId(Class<?> cls) {
         if (cls == null) return null;
         LegacyHosts.Info info = LegacyHosts.info(cls);
         if (info != null) return info.id();
@@ -38,7 +38,7 @@ public final class SpawnClasses {
     }
 
     /** The registry id of the entity a 1.7.10 mod registered as {@code legacyName} (vanilla or a mod's), or null. */
-    public static ResourceLocation modernIdOf(String legacyName) {
+    public static Identifier modernIdOf(String legacyName) {
         return legacyName == null ? null : modernId(EntityList.stringToClassMapping.get(legacyName));
     }
 
@@ -49,7 +49,7 @@ public final class SpawnClasses {
         String name = EntityList.classToStringMapping.get(cls);
         if (name == null) return null;
         String id = RENAMED.getOrDefault(name, snake(name));
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.withDefaultNamespace(id)).orElse(null);
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(id)).orElse(null);
     }
 
     /** The legacy class of a modern entity type: the mod's class, vanilla's 1.7.10 class, or the closest legacy base. */
@@ -62,7 +62,7 @@ public final class SpawnClasses {
     private static Class<?> findLegacyClass(EntityType<?> type) {
         LegacyHosts.Info info = LegacyHosts.info(type);
         if (info != null) return info.legacyClass();
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
         if (id.getNamespace().equals("minecraft")) {
             for (Map.Entry<Class<?>, String> e : EntityList.classToStringMapping.entrySet()) {
                 if (RENAMED.getOrDefault(e.getValue(), snake(e.getValue())).equals(id.getPath())) return e.getKey();

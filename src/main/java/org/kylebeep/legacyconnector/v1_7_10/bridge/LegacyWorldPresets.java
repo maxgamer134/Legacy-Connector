@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import legacyconnector.v1_7_10.net.minecraft.world.WorldType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.worldgen.LegacyWorldPresetPack;
 import org.kylebeep.legacyconnector.util.Declared;
 
@@ -32,7 +32,7 @@ public final class LegacyWorldPresets {
         return out;
     }
 
-    public static WorldType bySettings(ResourceLocation noiseSettings) {
+    public static WorldType bySettings(Identifier noiseSettings) {
         for (WorldType t : modTypes()) if (t.mcc$presetId().equals(noiseSettings)) return t;
         return null;
     }

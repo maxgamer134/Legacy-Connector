@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -34,7 +34,7 @@ class BiomeFields1152Test {
 
     private static ModifiableBiomeInfo.BiomeInfo.Builder load(Biome biome, String id) {
         var builder = ModifiableBiomeInfo.BiomeInfo.Builder.copyOf(biome.modifiableBiomeInfo().getOriginalBiomeInfo());
-        BiomeFields1152.apply(new BiomeLoading1182(ResourceLocation.parse(id), null, builder), ResourceLocation.parse(id));
+        BiomeFields1152.apply(new BiomeLoading1182(Identifier.parse(id), null, builder), Identifier.parse(id));
         return builder;
     }
 
@@ -77,7 +77,7 @@ class BiomeFields1152Test {
     @Test
     void aFunctionMadeOfEntries() {
         org.kylebeep.legacyconnector.v1_16_5.migrate.FunctionEntry1165 entry = (manager, source, queue, limit) -> {};
-        var id = ResourceLocation.parse("mod:own");
+        var id = Identifier.parse("mod:own");
         var function = org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165.commandFunction(id, new org.kylebeep.legacyconnector.v1_16_5.migrate.FunctionEntry1165[] {entry, entry});
         assertEquals(id, function.id());
         assertEquals(2, ((net.minecraft.commands.functions.InstantiatedFunction<?>) function).entries().size());

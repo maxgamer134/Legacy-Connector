@@ -14,11 +14,11 @@ import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementTree;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.TreeNodePosition;
-import net.minecraft.advancements.critereon.EffectsChangedTrigger;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.EffectsChangedTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.crafting.Recipe;
@@ -84,35 +84,35 @@ public final class Advancements1165 {
 
     // ---- rewards -----------------------------------------------------------------------------------------------------------------------------
 
-    public static ResourceLocation[] rewardLoot(AdvancementRewards rewards) {
-        return rewards.loot().stream().map(ResourceKey::location).toArray(ResourceLocation[]::new);
+    public static Identifier[] rewardLoot(AdvancementRewards rewards) {
+        return rewards.loot().stream().map(ResourceKey::location).toArray(Identifier[]::new);
     }
 
-    public static ResourceLocation[] rewardRecipes(AdvancementRewards rewards) {
-        return rewards.recipes().toArray(ResourceLocation[]::new);
+    public static Identifier[] rewardRecipes(AdvancementRewards rewards) {
+        return rewards.recipes().toArray(Identifier[]::new);
     }
 
-    public static List<ResourceLocation> builderLoot(AdvancementRewards.Builder builder) {
+    public static List<Identifier> builderLoot(AdvancementRewards.Builder builder) {
         return new BuilderList(() -> builder.build().loot().stream().map(ResourceKey::location).toList(),
                 id -> builder.addLootTable(ResourceKey.create(Registries.LOOT_TABLE, id)));
     }
 
-    public static List<ResourceLocation> builderRecipes(AdvancementRewards.Builder builder) {
+    public static List<Identifier> builderRecipes(AdvancementRewards.Builder builder) {
         return new BuilderList(() -> builder.build().recipes(), builder::addRecipe);
     }
 
     /** A list over a builder that only adds (1.21.1's builders keep immutable list builders): reads its current entries, adds through it. */
-    private static final class BuilderList extends AbstractList<ResourceLocation> {
-        private final java.util.function.Supplier<List<ResourceLocation>> current;
-        private final Consumer<ResourceLocation> add;
+    private static final class BuilderList extends AbstractList<Identifier> {
+        private final java.util.function.Supplier<List<Identifier>> current;
+        private final Consumer<Identifier> add;
 
-        BuilderList(java.util.function.Supplier<List<ResourceLocation>> current, Consumer<ResourceLocation> add) {
+        BuilderList(java.util.function.Supplier<List<Identifier>> current, Consumer<Identifier> add) {
             this.current = current;
             this.add = add;
         }
 
         @Override
-        public ResourceLocation get(int index) {
+        public Identifier get(int index) {
             return current.get().get(index);
         }
 
@@ -122,7 +122,7 @@ public final class Advancements1165 {
         }
 
         @Override
-        public boolean add(ResourceLocation id) {
+        public boolean add(Identifier id) {
             add.accept(id);
             return true;
         }

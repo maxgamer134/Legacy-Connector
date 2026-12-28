@@ -4,7 +4,7 @@ import com.google.gson.JsonElement;
 import java.util.Map;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -22,19 +22,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = ServerAdvancementManager.class, priority = 100)
 public abstract class ServerAdvancementLegacy1201Mixin {
     @Shadow
-    private Map<ResourceLocation, AdvancementHolder> advancements;
+    private Map<Identifier, AdvancementHolder> advancements;
 
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
             at = @At(value = "FIELD", target = "Lnet/minecraft/server/ServerAdvancementManager;advancements:Ljava/util/Map;", opcode = org.objectweb.asm.Opcodes.PUTFIELD,
                     shift = At.Shift.AFTER))
-    private void lc$legacyPoint(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler, CallbackInfo ci) {
+    private void lc$legacyPoint(Map<Identifier, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler, CallbackInfo ci) {
         this.advancements = org.kylebeep.legacyconnector.v1_20_1.migrate.AdvancementJson1201.built(this.advancements, object);
         lc$legacyApply(object, resourceManager, profiler);
     }
 
     /** The old method's state at the list: the parameters, then the builders map (local 4). */
-    private void lc$legacyApply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
-        Map<ResourceLocation, Advancement.Builder> builders = Advancements1201.builders(this.advancements);
+    private void lc$legacyApply(Map<Identifier, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
+        Map<Identifier, Advancement.Builder> builders = Advancements1201.builders(this.advancements);
         Advancements1201.legacyListPoint();
         this.advancements = Advancements1201.kept(this.advancements, builders);
     }

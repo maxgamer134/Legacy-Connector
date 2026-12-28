@@ -2,8 +2,8 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import org.junit.jupiter.api.Test;
 
 /** Legacy paintings were sized in pixels until 1.20.4; 1.21.1 counts blocks (1 to 16). */
@@ -21,7 +21,7 @@ class PaintingSize1201Test {
 
     @Test
     void theOldGettersAnswerPixels() {
-        PaintingVariant v = new PaintingVariant(2, 3, ResourceLocation.withDefaultNamespace("kebab"));
+        PaintingVariant v = new PaintingVariant(2, 3, Identifier.withDefaultNamespace("kebab"));
         assertEquals(32, RoundCompat.paintingWidth(v));
         assertEquals(48, RoundCompat.paintingHeight(v));
     }

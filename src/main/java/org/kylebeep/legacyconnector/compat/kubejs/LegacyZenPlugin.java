@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.datamaps.builtin.FurnaceFuel;
@@ -184,7 +184,7 @@ public final class LegacyZenPlugin implements KubeJSPlugin {
         ScriptRecipeJson.Removals removals = c.removals;
         int removed = 0;
         if (!removals.isEmpty()) {
-            java.util.function.Function<ResourceLocation, List<String>> tagItems = itemTags(event);
+            java.util.function.Function<Identifier, List<String>> tagItems = itemTags(event);
             ScriptRecipeJson.SameResult same = sameResult(event);
             for (KubeRecipe recipe : event.originalRecipes.values()) {
                 if (recipe.removed || recipe.id == null) continue;
@@ -199,7 +199,7 @@ public final class LegacyZenPlugin implements KubeJSPlugin {
         for (ZenChanges.Recipe r : c.recipes.values()) {
             var result = event.parseJson(r.json().deepCopy(), SourceLine.of("legacy-scripts/" + r.file(), 0));
             if (result.result().isPresent()) {
-                result.result().get().id(new KubeResourceLocation(ResourceLocation.fromNamespaceAndPath(NS, "scripts/" + r.path())));
+                result.result().get().id(new KubeResourceLocation(Identifier.fromNamespaceAndPath(NS, "scripts/" + r.path())));
                 added++;
             } else {
                 LOG.warn("legacy-scripts/{}: recipe {} not added: {}", r.file(), r.path(),
@@ -230,7 +230,7 @@ public final class LegacyZenPlugin implements KubeJSPlugin {
     }
 
     /** This reload's item tags (KubeJS keeps them for its recipe event), in each tag's order, for the removal filters' first items. */
-    private static java.util.function.Function<ResourceLocation, List<String>> itemTags(RecipesKubeEvent event) {
+    private static java.util.function.Function<Identifier, List<String>> itemTags(RecipesKubeEvent event) {
         Map<net.minecraft.tags.TagKey<net.minecraft.world.item.Item>, List<net.minecraft.core.Holder<net.minecraft.world.item.Item>>> bound;
         try {
             var lookup = event.registries.cachedItemTags;
@@ -251,10 +251,10 @@ public final class LegacyZenPlugin implements KubeJSPlugin {
 
     private static void applyTags(TagKubeEvent event, ZenChanges c) {
         for (Map.Entry<String, Set<String>> e : c.tagAdds.entrySet()) {
-            event.add(ResourceLocation.parse(e.getKey()), e.getValue().toArray());
+            event.add(Identifier.parse(e.getKey()), e.getValue().toArray());
         }
         for (Map.Entry<String, Set<String>> e : c.tagRemoves.entrySet()) {
-            event.remove(ResourceLocation.parse(e.getKey()), e.getValue().toArray());
+            event.remove(Identifier.parse(e.getKey()), e.getValue().toArray());
         }
     }
 
@@ -289,13 +289,13 @@ public final class LegacyZenPlugin implements KubeJSPlugin {
         if (modifiers.isEmpty()) return;
         JsonArray entries = new JsonArray();
         modifiers.forEach((path, json) -> {
-            generator.json(ResourceLocation.fromNamespaceAndPath(NS, "loot_modifiers/" + path), json);
+            generator.json(Identifier.fromNamespaceAndPath(NS, "loot_modifiers/" + path), json);
             entries.add(NS + ":" + path);
         });
         JsonObject global = new JsonObject();
         global.addProperty("replace", false);
         global.add("entries", entries);
-        generator.json(ResourceLocation.fromNamespaceAndPath("neoforge", "loot_modifiers/global_loot_modifiers"), global);
+        generator.json(Identifier.fromNamespaceAndPath("neoforge", "loot_modifiers/global_loot_modifiers"), global);
     }
 
     private static void applyFuels(KubeDataGenerator generator, ZenChanges c) {
@@ -303,12 +303,12 @@ public final class LegacyZenPlugin implements KubeJSPlugin {
         generator.dataMap(NeoForgeDataMaps.FURNACE_FUELS, file -> {
             for (Map.Entry<String, Integer> e : c.fuels.entrySet()) {
                 if (e.getKey().startsWith("#")) {
-                    var tag = net.minecraft.tags.TagKey.create(Registries.ITEM, ResourceLocation.parse(e.getKey().substring(1)));
+                    var tag = net.minecraft.tags.TagKey.create(Registries.ITEM, Identifier.parse(e.getKey().substring(1)));
                     if (e.getValue() <= 0) file.removeTag(tag);
                     else file.addTag(tag, new FurnaceFuel(e.getValue()));
                     continue;
                 }
-                var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(e.getKey()));
+                var item = BuiltInRegistries.ITEM.get(Identifier.parse(e.getKey()));
                 if (item == Items.AIR) continue;
                 if (e.getValue() <= 0) file.remove(item);
                 else file.add(item, new FurnaceFuel(e.getValue()));

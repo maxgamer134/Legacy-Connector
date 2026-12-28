@@ -4,7 +4,7 @@ import java.util.Map;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,9 +39,9 @@ public final class PlainNames {
         int added = 0;
         for (var mod : units.entrySet()) {
             for (String unit : new java.util.TreeMap<>(mod.getValue()).values()) {
-                for (ResourceLocation id : java.util.List.copyOf(registry.keySet())) {
+                for (Identifier id : java.util.List.copyOf(registry.keySet())) {
                     if (!id.getNamespace().equals(unit)) continue;
-                    ResourceLocation plain = ResourceLocation.fromNamespaceAndPath(mod.getKey(), id.getPath());
+                    Identifier plain = Identifier.fromNamespaceAndPath(mod.getKey(), id.getPath());
                     if (!registry.resolve(plain).equals(plain) || registry.containsKey(plain)) continue; // the newer copy's, or a former name of its things
                     try {
                         registry.addAlias(plain, id);
@@ -56,7 +56,7 @@ public final class PlainNames {
     }
 
     /** Whether a plain name leads to {@code found} only because of this class: the newer copy has no such name. */
-    static boolean leads(ResourceLocation plain, ResourceLocation found, Map<String, Map<String, String>> units) {
+    static boolean leads(Identifier plain, Identifier found, Map<String, Map<String, String>> units) {
         return !plain.equals(found) && plain.getPath().equals(found.getPath()) && units.getOrDefault(plain.getNamespace(), Map.of()).containsValue(found.getNamespace());
     }
 }

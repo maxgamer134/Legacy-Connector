@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 /**
  * The batch state of 1.20.1's {@code MultiBufferSource.BufferSource} as a subclass reads it (an exporter that overrides {@code endBatch(type)} to keep the

@@ -16,7 +16,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -45,7 +45,7 @@ class HoldersInAWorld1192Test {
     @Test
     void aRegisteredHolderStaysValidInItsRegistry() throws Exception {
         Registry<StructureSet> standIn = BuiltinRegistries1192.standIn(Registries.STRUCTURE_SET);
-        var holder = BuiltinRegistries1192.register(standIn, ResourceLocation.parse("somemod:ruins"),
+        var holder = BuiltinRegistries1192.register(standIn, Identifier.parse("somemod:ruins"),
                 new StructureSet(List.of(), new net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement(8, 4,
                         net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 1)));
         HolderOwner<?> owner = standIn.holderOwner();

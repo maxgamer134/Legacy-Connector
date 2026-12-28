@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.compat.kubejs.ZenHarness.FakeHost;
 
@@ -69,7 +69,7 @@ class ZenRuntimeTest {
         // a liquid ingredient: any container holding it
         assertTrue(only(c).toString().contains("\"type\":\"legacyconnector:script\",\"fluid\":\"minecraft:water\",\"amount\":1000"),
                 c.recipes.toString());
-        assertTrue(c.removals.ids().contains(ResourceLocation.parse("minecraft:torch")), c.removals.toString());
+        assertTrue(c.removals.ids().contains(Identifier.parse("minecraft:torch")), c.removals.toString());
         assertTrue(c.removals.modsCrafting().contains("somemod"), c.removals.toString());
         assertTrue(c.removals.outputsSmelting().contains("minecraft:iron_ingot"), c.removals.toString());
         assertTrue(c.removals.inputsSmelting().contains("minecraft:cobblestone"), c.removals.toString());

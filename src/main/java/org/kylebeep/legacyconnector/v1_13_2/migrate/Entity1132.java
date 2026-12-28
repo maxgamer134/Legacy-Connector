@@ -12,7 +12,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -207,7 +207,7 @@ public final class Entity1132 {
     }
 
     /** {@code horse.getHorseSize()} of 1.13: the scale its model and seat are drawn with. */
-    public static float horseSize(net.minecraft.world.entity.animal.horse.AbstractHorse horse) {
+    public static float horseSize(net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
         return horse.isBaby() ? 0.5F : 1.0F;
     }
 
@@ -237,13 +237,13 @@ public final class Entity1132 {
 
     /** What the game told a mob it is being spawned with: 1.13's {@code onInitialSpawn(difficulty, data, tag)} passes only the difficulty on to its super call. */
     private record Spawning(net.minecraft.world.DifficultyInstance difficulty, java.lang.ref.WeakReference<net.minecraft.world.level.LevelAccessor> level,
-            net.minecraft.world.entity.MobSpawnType reason) {}
+            net.minecraft.world.entity.EntitySpawnReason reason) {}
 
     private static final ThreadLocal<Spawning> SPAWNING = new ThreadLocal<>();
 
     /** Before a mod's {@code onInitialSpawn}: a chunk being generated hands its region over, and the super call has to work in that region, not in the level. */
     public static net.minecraft.world.DifficultyInstance spawning(net.minecraft.world.level.LevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
-            net.minecraft.world.entity.MobSpawnType reason) {
+            net.minecraft.world.entity.EntitySpawnReason reason) {
         SPAWNING.set(new Spawning(difficulty, new java.lang.ref.WeakReference<>(level), reason));
         return difficulty;
     }
@@ -261,9 +261,9 @@ public final class Entity1132 {
     }
 
     /** 1.13's {@code onInitialSpawn} was not told why; a mod that calls it puts the mob into the world itself. */
-    public static net.minecraft.world.entity.MobSpawnType spawnReason(Entity entity, net.minecraft.world.DifficultyInstance difficulty) {
+    public static net.minecraft.world.entity.EntitySpawnReason spawnReason(Entity entity, net.minecraft.world.DifficultyInstance difficulty) {
         Spawning now = spawning(difficulty);
-        return now != null ? now.reason() : net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED;
+        return now != null ? now.reason() : net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED;
     }
 
     /** {@code setDropItemsWhenDead(drop)}: 1.13.2's body is empty. */

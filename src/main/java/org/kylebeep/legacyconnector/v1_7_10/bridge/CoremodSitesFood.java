@@ -242,7 +242,7 @@ public final class CoremodSitesFood {
 
         @Override
         public boolean naturalRegeneration() {
-            return player.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_NATURAL_REGENERATION);
+            return player.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_NATURAL_REGENERATION);
         }
 
         @Override

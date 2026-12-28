@@ -54,10 +54,10 @@ class BiomeRows1165Test {
     void villagersDressForTheBiomeOfTheirName() {
         var biomes = net.minecraft.data.registries.VanillaRegistries.createLookup().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
         java.util.function.Function<net.minecraft.resources.ResourceKey<Biome>, net.minecraft.core.Holder<Biome>> world = k -> biomes.get(k).orElse(null);
-        var type = net.minecraft.world.entity.npc.VillagerType.PLAINS;
-        assertSame(net.minecraft.world.entity.npc.VillagerType.DESERT,
+        var type = net.minecraft.world.entity.npc.villager.VillagerType.PLAINS;
+        assertSame(net.minecraft.world.entity.npc.villager.VillagerType.DESERT,
                 Biomes1165.villagerType(java.util.Optional.of(net.minecraft.world.level.biome.Biomes.DESERT), world));
-        assertSame(net.minecraft.world.entity.npc.VillagerType.SNOW,
+        assertSame(net.minecraft.world.entity.npc.villager.VillagerType.SNOW,
                 Biomes1165.villagerType(java.util.Optional.of(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS), world));
         assertSame(type, Biomes1165.villagerType(java.util.Optional.empty(), world));
         // a biome this world does not have, and no world at all
@@ -68,9 +68,9 @@ class BiomeRows1165Test {
     void aRenamedBiomeIsFoundByItsOldName() {
         var biome = net.minecraft.core.registries.Registries.BIOME;
         assertEquals(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS, Biomes1165.currentKey(net.minecraft.resources.ResourceKey.create(biome,
-                net.minecraft.resources.ResourceLocation.parse("minecraft:snowy_tundra"))));
+                net.minecraft.resources.Identifier.parse("minecraft:snowy_tundra"))));
         for (String kept : List.of("minecraft:desert", "mod:snowy_tundra")) {
-            var key = net.minecraft.resources.ResourceKey.create(biome, net.minecraft.resources.ResourceLocation.parse(kept));
+            var key = net.minecraft.resources.ResourceKey.create(biome, net.minecraft.resources.Identifier.parse(kept));
             assertEquals(key, Biomes1165.currentKey(key));
         }
     }

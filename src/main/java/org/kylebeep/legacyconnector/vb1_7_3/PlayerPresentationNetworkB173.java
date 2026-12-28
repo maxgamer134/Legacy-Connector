@@ -105,7 +105,7 @@ public final class PlayerPresentationNetworkB173 {
     }
     public static PlayerPresentationStateB173.Identity identity(CompoundTag tag){
         if(!tag.hasUUID("subject")||!tag.contains("entity",Tag.TAG_INT)||tag.getLong("revision")<=0)return null;
-        var dimension=net.minecraft.resources.ResourceLocation.tryParse(tag.getString("dimension"));if(dimension==null)return null;
+        var dimension=net.minecraft.resources.Identifier.tryParse(tag.getString("dimension"));if(dimension==null)return null;
         if(!tag.getBoolean("remove")&&!tag.contains("state",Tag.TAG_COMPOUND))return null;
         return new PlayerPresentationStateB173.Identity(tag.getUUID("subject"),tag.getInt("entity"),dimension,tag.getLong("revision"));
     }

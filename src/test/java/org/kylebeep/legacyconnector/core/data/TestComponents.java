@@ -42,7 +42,7 @@ public final class TestComponents {
         var types = (net.minecraft.core.MappedRegistry<DataComponentType<?>>) net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE;
         if (types.getKey(CompatComponents.TRADE_RULE) != null) return;
         types.unfreeze();
-        net.minecraft.core.Registry.register(types, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "trade_rule"), CompatComponents.TRADE_RULE);
+        net.minecraft.core.Registry.register(types, net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "trade_rule"), CompatComponents.TRADE_RULE);
         types.freeze();
     }
 

@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.junit.jupiter.api.BeforeAll;
@@ -183,7 +183,7 @@ class WorldLines1710Test {
         };
         RenderContext.beginWorld(new PoseStack(), buffers, 0, OverlayTexture.NO_OVERLAY);
         try {
-            RenderContext.bindTexture(ResourceLocation.withDefaultNamespace("textures/block/stone.png"));
+            RenderContext.bindTexture(Identifier.withDefaultNamespace("textures/block/stone.png"));
             RenderContext.setBlend(true);
             RenderContext.setBlendFunc(770, additive ? 1 : 771);
             var st = RenderContext.class.getDeclaredMethod("st");

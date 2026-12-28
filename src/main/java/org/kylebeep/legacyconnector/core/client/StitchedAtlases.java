@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
  * atlas is recorded here as it is stitched (highest priority, before any layer's own listener) and handed out from then on.</p>
  */
 public final class StitchedAtlases {
-    private static final Map<ResourceLocation, TextureAtlas> STITCHED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, TextureAtlas> STITCHED = new ConcurrentHashMap<>();
     /** The model manager refused before any atlas was stitched: asking again throws again until one is. */
     private static volatile boolean tooEarly;
 
@@ -35,7 +35,7 @@ public final class StitchedAtlases {
     }
 
     /** The atlas at {@code location} (the one last stitched, else the model manager's), or null while none exists. Never throws. */
-    public static TextureAtlas get(ResourceLocation location) {
+    public static TextureAtlas get(Identifier location) {
         TextureAtlas atlas = STITCHED.get(location);
         if (atlas != null || tooEarly) return atlas;
         try {

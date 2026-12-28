@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_15_2.migrate;
 
 import java.util.Set;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.Pools1192;
@@ -27,12 +27,12 @@ public class LegacyTemplatePools1152 {
     }
 
     /** The pool of that name (an empty one when there is none; 1.15 answered its invalid pool, which held nothing either). */
-    public StructureTemplatePool getPool(ResourceLocation name) {
+    public StructureTemplatePool getPool(Identifier name) {
         StructureTemplatePool pool = registry().get(name);
         return pool != null ? pool : Pools1192.newPool(name, null, java.util.List.of());
     }
 
-    public Set<ResourceLocation> getPoolLocations() {
+    public Set<Identifier> getPoolLocations() {
         return registry().keySet();
     }
 }

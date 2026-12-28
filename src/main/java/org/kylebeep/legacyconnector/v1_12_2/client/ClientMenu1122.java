@@ -62,7 +62,7 @@ public final class ClientMenu1122 extends LegacyMenu1122 {
     }
 
     /** A click on the player's open menu, sent to the server as the game's own screens send them. */
-    public static void click(int containerId, int slotId, int button, net.minecraft.world.inventory.ClickType type) {
+    public static void click(int containerId, int slotId, int button, net.minecraft.world.inventory.ContainerInput type) {
         var mc = Minecraft.getInstance();
         if (mc.gameMode == null || mc.player == null) return;
         mc.gameMode.handleInventoryMouseClick(containerId, slotId, button, type, mc.player);

@@ -5,7 +5,7 @@ import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.player.ClientPlayerEntity;
 import legacyconnector.vb1_7_3.net.minecraft.src.PlayerBase;
 import net.minecraft.nbt.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -60,7 +60,7 @@ class PlayerPresentationB173Test {
         source.cape="valid";source.alpha=Float.NaN;assertThrows(IllegalStateException.class,()->PlayerPresentationStateB173.captureScalars(List.of(source)));
     }
     @Test void twoPlayerIdentityNativeEntityReuseDimensionSelfAndRevisionRemainIsolated(){
-        UUID self=UUID.randomUUID(),other=UUID.randomUUID(),third=UUID.randomUUID();var realm=ResourceLocation.withDefaultNamespace("overworld");
+        UUID self=UUID.randomUUID(),other=UUID.randomUUID(),third=UUID.randomUUID();var realm=Identifier.withDefaultNamespace("overworld");
         var wire=new PlayerPresentationStateB173.Identity(other,42,realm,9);
         assertTrue(PlayerPresentationStateB173.matches(wire,self,other,42,realm,8));
         assertFalse(PlayerPresentationStateB173.matches(wire,self,other,42,realm,9));
@@ -68,7 +68,7 @@ class PlayerPresentationB173Test {
         assertFalse(PlayerPresentationStateB173.matches(wire,other,other,42,realm,0));
         assertFalse(PlayerPresentationStateB173.matches(wire,self,third,42,realm,0));
         assertFalse(PlayerPresentationStateB173.matches(wire,self,other,43,realm,0));
-        assertFalse(PlayerPresentationStateB173.matches(wire,self,other,42,ResourceLocation.withDefaultNamespace("the_nether"),0));
+        assertFalse(PlayerPresentationStateB173.matches(wire,self,other,42,Identifier.withDefaultNamespace("the_nether"),0));
     }
     @Test void ownerInitialScalarsHydrateFreshDeathAndReconnectMirrorsWithoutInventoryOrNativeWrites(){
         var authority=new PresentationBase(player());authority.color=22;
@@ -77,7 +77,7 @@ class PlayerPresentationB173Test {
         // payload must not be decoded/applied by scalar hydration.
         state.putString("inventories","not an owner inventory transaction");
         var old=new Object();var replacement=new Object();UUID self=UUID.randomUUID();
-        var realm=ResourceLocation.withDefaultNamespace("overworld");
+        var realm=Identifier.withDefaultNamespace("overworld");
         long prior=9;
         assertEquals(prior,PlayerPresentationStateB173.ownerRevision(old,old,prior));
         for(var lifetime:List.of(replacement,new Object())){
@@ -92,7 +92,7 @@ class PlayerPresentationB173Test {
             assertFalse(PlayerPresentationStateB173.matchesOwner(wire,self,42,realm,1));
             assertFalse(PlayerPresentationStateB173.matchesOwner(wire,UUID.randomUUID(),42,realm,0));
             assertFalse(PlayerPresentationStateB173.matchesOwner(wire,self,43,realm,0));
-            assertFalse(PlayerPresentationStateB173.matchesOwner(wire,self,42,ResourceLocation.withDefaultNamespace("the_nether"),0));
+            assertFalse(PlayerPresentationStateB173.matchesOwner(wire,self,42,Identifier.withDefaultNamespace("the_nether"),0));
         }
     }
     @Test void subjectEnvelopeRoundtripsAndMalformedOrOversizedPacketsAreRejected(){

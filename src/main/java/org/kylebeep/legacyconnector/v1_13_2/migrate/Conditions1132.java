@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.function.BooleanSupplier;
 import legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper;
 import legacyconnector.v1_20_1.net.minecraftforge.common.crafting.conditions.IConditionSerializer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
 /** Recipe conditions of Forge 25, registered as today's ({@link ConditionSerializer1132}). */
@@ -13,7 +13,7 @@ public final class Conditions1132 {
     private Conditions1132() {}
 
     /** {@code CraftingHelper.register(id, serializer)}. */
-    public static ConditionSerializer1132 register(ResourceLocation id, ConditionSerializer1132 serializer) {
+    public static ConditionSerializer1132 register(Identifier id, ConditionSerializer1132 serializer) {
         CraftingHelper.register(new IConditionSerializer<Parsed>() {
             @Override
             public void write(JsonObject json, Parsed value) {
@@ -26,7 +26,7 @@ public final class Conditions1132 {
             }
 
             @Override
-            public ResourceLocation getID() {
+            public Identifier getID() {
                 return id;
             }
         });
@@ -40,7 +40,7 @@ public final class Conditions1132 {
     }
 
     /** A condition such a serializer read. */
-    private record Parsed(ResourceLocation id, JsonObject json, BooleanSupplier answer) implements ICondition {
+    private record Parsed(Identifier id, JsonObject json, BooleanSupplier answer) implements ICondition {
         @Override
         public boolean test(IContext context) {
             return answer.getAsBoolean();

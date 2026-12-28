@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_7_10.adapter;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.AirBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -38,7 +38,7 @@ public final class AirWithMetadata extends AirBlock {
     public static void register() {
         if (block != null) return;
         AirWithMetadata made = new AirWithMetadata();
-        LegacyRegistrar.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath("legacyconnector", "air_with_metadata"), (Block) made);
+        LegacyRegistrar.register(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath("legacyconnector", "air_with_metadata"), (Block) made);
         block = made;
     }
 

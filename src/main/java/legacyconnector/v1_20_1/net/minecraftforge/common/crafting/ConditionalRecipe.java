@@ -3,7 +3,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.common.crafting;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyFinishedRecipe;
 
@@ -82,15 +82,15 @@ public final class ConditionalRecipe {
             return this;
         }
 
-        public Builder generateAdvancement(ResourceLocation id) {
+        public Builder generateAdvancement(Identifier id) {
             return this;
         }
 
         public void build(Consumer<LegacyFinishedRecipe> consumer, String namespace, String path) {
-            build(consumer, ResourceLocation.fromNamespaceAndPath(namespace, path));
+            build(consumer, Identifier.fromNamespaceAndPath(namespace, path));
         }
 
-        public void build(Consumer<LegacyFinishedRecipe> consumer, ResourceLocation id) {
+        public void build(Consumer<LegacyFinishedRecipe> consumer, Identifier id) {
             for (LegacyFinishedRecipe r : recipes) consumer.accept(r);
         }
     }

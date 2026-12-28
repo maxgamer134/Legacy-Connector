@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
@@ -34,17 +34,17 @@ import net.minecraft.world.level.material.Fluid;
 public final class ConventionTags1201 {
     private ConventionTags1201() {}
 
-    private static final Map<ResourceLocation, ResourceLocation> MAPPED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Identifier> MAPPED = new ConcurrentHashMap<>();
     private static volatile MethodHandle mapTag;
     private static volatile boolean mapTagLooked;
 
     /** The {@code c:} location of a {@code forge:} tag location; any other location as it is. */
-    public static ResourceLocation map(ResourceLocation location) {
+    public static Identifier map(Identifier location) {
         if (location == null || !"forge".equals(location.getNamespace())) return location;
         return MAPPED.computeIfAbsent(location, ConventionTags1201::convert);
     }
 
-    private static ResourceLocation convert(ResourceLocation location) {
+    private static Identifier convert(Identifier location) {
         String mapped = null;
         MethodHandle h = mapTagHandle();
         if (h != null) {
@@ -55,7 +55,7 @@ public final class ConventionTags1201 {
             }
         }
         if (mapped == null || !mapped.startsWith("c:")) mapped = "c:" + location.getPath();
-        ResourceLocation r = ResourceLocation.tryParse(mapped);
+        Identifier r = Identifier.tryParse(mapped);
         return r != null ? r : location;
     }
 
@@ -110,22 +110,22 @@ public final class ConventionTags1201 {
     // ---- call rows (mc-calls.tsv) ---------------------------------------------------------------------------------------------------------
 
     /** {@code TagKey.create(registry, forge:x)}: the key of the {@code c:} tag the data went to. */
-    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> registry, ResourceLocation location) {
+    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> registry, Identifier location) {
         return TagKey.create(registry, removedVanilla(registry, map(location)));
     }
 
     /** {@code ItemTags.create(forge:x)} (Forge's helper, kept by NeoForge). */
-    public static TagKey<Item> itemTag(ResourceLocation location) {
+    public static TagKey<Item> itemTag(Identifier location) {
         return ItemTags.create(removedVanilla(net.minecraft.core.registries.Registries.ITEM, map(location)));
     }
 
     /** {@code BlockTags.create(forge:x)}. */
-    public static TagKey<Block> blockTag(ResourceLocation location) {
+    public static TagKey<Block> blockTag(Identifier location) {
         return BlockTags.create(removedVanilla(net.minecraft.core.registries.Registries.BLOCK, map(location)));
     }
 
     /** {@code FluidTags.create(forge:x)}. */
-    public static TagKey<Fluid> fluidTag(ResourceLocation location) {
+    public static TagKey<Fluid> fluidTag(Identifier location) {
         return FluidTags.create(map(location));
     }
 
@@ -142,24 +142,24 @@ public final class ConventionTags1201 {
     /** A key under {@code c:} when it was made under {@code forge:}. */
     public static <T> TagKey<T> mapKey(TagKey<T> key) {
         if (key == null) return null;
-        ResourceLocation to = removedVanilla(key.registry(), map(key.location()));
+        Identifier to = removedVanilla(key.registry(), map(key.location()));
         return to.equals(key.location()) ? key : TagKey.create(key.registry(), to);
     }
 
-    private static volatile Map<String, ResourceLocation> removedVanilla;
+    private static volatile Map<String, Identifier> removedVanilla;
 
     /**
      * A vanilla tag 1.21 removed whose contents NeoForge's convention tag holds ({@code minecraft:music_discs} -> {@code c:music_discs}): the loader's
      * table ({@code DataConverter1201.REMOVED_VANILLA_TAGS}, by data path), so code that builds the old key reads the tag its data went to.
      */
-    static ResourceLocation removedVanilla(ResourceKey<? extends Registry<?>> registry, ResourceLocation location) {
+    static Identifier removedVanilla(ResourceKey<? extends Registry<?>> registry, Identifier location) {
         if (location == null || !"minecraft".equals(location.getNamespace())) return location;
-        ResourceLocation to = removedVanillaTags().get(net.minecraft.core.registries.Registries.tagsDirPath(registry) + "/" + location.getPath());
+        Identifier to = removedVanillaTags().get(net.minecraft.core.registries.Registries.tagsDirPath(registry) + "/" + location.getPath());
         return to != null ? to : location;
     }
 
-    private static Map<String, ResourceLocation> removedVanillaTags() {
-        Map<String, ResourceLocation> r = removedVanilla;
+    private static Map<String, Identifier> removedVanillaTags() {
+        Map<String, Identifier> r = removedVanilla;
         if (r != null) return r;
         r = new java.util.HashMap<>();
         try {
@@ -170,7 +170,7 @@ public final class ConventionTags1201 {
                 // data/minecraft/tags/item/music_discs.json -> "tags/item/music_discs" -> c:music_discs
                 String from = e.getKey().substring("data/minecraft/".length(), e.getKey().length() - ".json".length());
                 String[] to = e.getValue().split("/", 5); // data, ns, tags, type, path.json
-                ResourceLocation target = ResourceLocation.tryParse(to[1] + ":" + to[4].substring(0, to[4].length() - ".json".length()));
+                Identifier target = Identifier.tryParse(to[1] + ":" + to[4].substring(0, to[4].length() - ".json".length()));
                 if (target != null) r.put(from, target);
             }
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
@@ -190,13 +190,13 @@ public final class ConventionTags1201 {
      * so a reference back would be a cycle. A {@code forge:} tag with no {@code c:} twin (one a hook of the legacy tag loader made after the fold) gives
      * its values to the twin. Only while the 1.20.1 hosting is on.
      */
-    public static <T> int aliasForgeTags(Map<ResourceLocation, java.util.Collection<T>> built) {
+    public static <T> int aliasForgeTags(Map<Identifier, java.util.Collection<T>> built) {
         if (built == null || built.isEmpty()) return 0;
         int aliased = 0;
-        List<Map.Entry<ResourceLocation, java.util.Collection<T>>> cTags = new ArrayList<>();
-        for (Map.Entry<ResourceLocation, java.util.Collection<T>> e : built.entrySet()) if ("c".equals(e.getKey().getNamespace())) cTags.add(e);
-        for (Map.Entry<ResourceLocation, java.util.Collection<T>> e : cTags) {
-            ResourceLocation forge = ResourceLocation.fromNamespaceAndPath("forge", e.getKey().getPath());
+        List<Map.Entry<Identifier, java.util.Collection<T>>> cTags = new ArrayList<>();
+        for (Map.Entry<Identifier, java.util.Collection<T>> e : built.entrySet()) if ("c".equals(e.getKey().getNamespace())) cTags.add(e);
+        for (Map.Entry<Identifier, java.util.Collection<T>> e : cTags) {
+            Identifier forge = Identifier.fromNamespaceAndPath("forge", e.getKey().getPath());
             if (!e.getKey().equals(map(forge))) continue; // a renamed path (forge:stone is c:stones): no Forge name to give back
             java.util.Collection<T> own = built.get(forge);
             if (own == null || own.isEmpty()) {
@@ -209,10 +209,10 @@ public final class ConventionTags1201 {
             aliased++;
         }
         // a forge: tag made after the fold (a hook of the legacy tag loader adding a new one): its c: twin, the name legacy code reads
-        List<Map.Entry<ResourceLocation, java.util.Collection<T>>> lone = new ArrayList<>();
-        for (Map.Entry<ResourceLocation, java.util.Collection<T>> e : built.entrySet()) if ("forge".equals(e.getKey().getNamespace())) lone.add(e);
-        for (Map.Entry<ResourceLocation, java.util.Collection<T>> e : lone) {
-            ResourceLocation twin = map(e.getKey());
+        List<Map.Entry<Identifier, java.util.Collection<T>>> lone = new ArrayList<>();
+        for (Map.Entry<Identifier, java.util.Collection<T>> e : built.entrySet()) if ("forge".equals(e.getKey().getNamespace())) lone.add(e);
+        for (Map.Entry<Identifier, java.util.Collection<T>> e : lone) {
+            Identifier twin = map(e.getKey());
             if (twin != null && !twin.equals(e.getKey()) && !built.containsKey(twin)) built.put(twin, e.getValue());
         }
         return aliased;
@@ -224,24 +224,24 @@ public final class ConventionTags1201 {
      * twin's own list (a separate {@code forge:} list was already folded into it), so an entry the hook adds to or removes from {@code forge:x} is in
      * {@code c:x}, the tag legacy code reads. Returns the number of names shared.
      */
-    public static <L extends List<TagLoader.EntryWithSource>> int shareForgeTwins(Map<ResourceLocation, L> tags) {
+    public static <L extends List<TagLoader.EntryWithSource>> int shareForgeTwins(Map<Identifier, L> tags) {
         if (tags == null || tags.isEmpty()) return 0;
         int shared = 0;
-        Map<ResourceLocation, L> add = new java.util.HashMap<>();
-        for (Map.Entry<ResourceLocation, L> e : tags.entrySet()) {
+        Map<Identifier, L> add = new java.util.HashMap<>();
+        for (Map.Entry<Identifier, L> e : tags.entrySet()) {
             if (!"c".equals(e.getKey().getNamespace())) continue;
-            ResourceLocation forge = ResourceLocation.fromNamespaceAndPath("forge", e.getKey().getPath());
+            Identifier forge = Identifier.fromNamespaceAndPath("forge", e.getKey().getPath());
             if (e.getKey().equals(map(forge)) && tags.get(forge) != e.getValue()) add.put(forge, e.getValue());
         }
-        for (Map.Entry<ResourceLocation, L> e : tags.entrySet()) {
+        for (Map.Entry<Identifier, L> e : tags.entrySet()) {
             if (!"forge".equals(e.getKey().getNamespace())) continue;
-            ResourceLocation twin = map(e.getKey());
+            Identifier twin = map(e.getKey());
             L list = twin == null || twin.equals(e.getKey()) ? null : tags.get(twin);
             if (list != null && list != e.getValue()) add.put(e.getKey(), list);
         }
-        for (Map.Entry<ResourceLocation, L> e : add.entrySet()) {
-            ResourceLocation forge = e.getKey();
-            ResourceLocation twin = map(forge);
+        for (Map.Entry<Identifier, L> e : add.entrySet()) {
+            Identifier forge = e.getKey();
+            Identifier twin = map(forge);
             tags.put(forge, e.getValue());
             // one tag now: a reference to either of its names (NeoForge's c:x lists #forge:x) would be a cycle
             e.getValue().removeIf(w -> w.entry().isTag() && (forge.equals(w.entry().getId()) || twin.equals(w.entry().getId())));
@@ -255,13 +255,13 @@ public final class ConventionTags1201 {
      * translated) are added to its {@code c:} twin, made optional (a missing entry must not fail the twin). Removal entries and a reference to the
      * twin itself are left out (no cycle); the {@code forge:} tag stays as it is. Only while the 1.20.1 hosting is on.
      */
-    public static int foldForgeTags(Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags) {
+    public static int foldForgeTags(Map<Identifier, List<TagLoader.EntryWithSource>> tags) {
         if (tags == null || tags.isEmpty()) return 0;
         int folded = 0;
-        List<ResourceLocation> forgeKeys = new ArrayList<>();
-        for (ResourceLocation id : tags.keySet()) if ("forge".equals(id.getNamespace())) forgeKeys.add(id);
-        for (ResourceLocation forgeId : forgeKeys) {
-            ResourceLocation twin = map(forgeId);
+        List<Identifier> forgeKeys = new ArrayList<>();
+        for (Identifier id : tags.keySet()) if ("forge".equals(id.getNamespace())) forgeKeys.add(id);
+        for (Identifier forgeId : forgeKeys) {
+            Identifier twin = map(forgeId);
             if (twin == null || twin.equals(forgeId)) continue;
             List<TagLoader.EntryWithSource> from = tags.get(forgeId);
             if (from == null || from.isEmpty()) continue;

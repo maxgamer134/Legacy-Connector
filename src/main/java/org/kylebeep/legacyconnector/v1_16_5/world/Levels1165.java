@@ -144,13 +144,13 @@ public final class Levels1165 {
      * {@code IsRespawning}, {@code ExitPortalLocation} as X/Y/Z, {@code Gateways}); no {@code DragonKilled} means a world from before the fight was
      * saved, read as killed (as 1.16 did).
      */
-    public static net.minecraft.world.level.dimension.end.EndDragonFight endDragonFight(net.minecraft.server.level.ServerLevel level, long seed,
+    public static net.minecraft.world.level.dimension.end.EnderDragonFight endDragonFight(net.minecraft.server.level.ServerLevel level, long seed,
             net.minecraft.nbt.CompoundTag tag) {
-        return new net.minecraft.world.level.dimension.end.EndDragonFight(level, seed, dragonFightData(tag));
+        return new net.minecraft.world.level.dimension.end.EnderDragonFight(level, seed, dragonFightData(tag));
     }
 
     /** The saved 1.16 fight tag as 1.21.1's fight data ({@code super(level, seed, tag)} of a mod's own subclass of the fight passes this). */
-    public static net.minecraft.world.level.dimension.end.EndDragonFight.Data dragonFightData(net.minecraft.nbt.CompoundTag tag) {
+    public static net.minecraft.world.level.dimension.end.EnderDragonFight.Data dragonFightData(net.minecraft.nbt.CompoundTag tag) {
         return org.kylebeep.legacyconnector.v1_20_1.migrate.DragonFightNbt1201.toData(tag);
     }
 

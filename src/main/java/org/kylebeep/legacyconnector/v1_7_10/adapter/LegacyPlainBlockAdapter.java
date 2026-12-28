@@ -377,7 +377,7 @@ public class LegacyPlainBlockAdapter extends net.minecraft.world.level.block.Blo
     }
 
     @Override
-    public net.neoforged.neoforge.common.util.TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant) {
+    public net.minecraft.util.TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant) {
         LegacyBlockCore c = core;
         return c == null ? super.canSustainPlant(state, level, pos, facing, plant) : c.canSustainPlant(state, level, pos, facing, plant);
     }
@@ -753,7 +753,7 @@ public class LegacyPlainBlockAdapter extends net.minecraft.world.level.block.Blo
     }
 
     @Override
-    public net.neoforged.neoforge.common.util.TriState mcc$super$canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant) {
+    public net.minecraft.util.TriState mcc$super$canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plant) {
         return super.canSustainPlant(state, level, pos, facing, plant);
     }
 

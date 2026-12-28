@@ -6,18 +6,18 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.DyeColor;
 import org.slf4j.LoggerFactory;
 
 /** 1.13.2's {@code LayeredColorMaskTexture} (banners and shields; gone in 1.14): a base picture with up to 17 masks laid over it, each in a dye's colour. */
 public class ColorMaskTexture1132 extends AbstractTexture {
-    private final ResourceLocation base;
+    private final Identifier base;
     private final List<String> masks;
     private final List<DyeColor> colors;
 
-    public ColorMaskTexture1132(ResourceLocation base, List<String> masks, List<DyeColor> colors) {
+    public ColorMaskTexture1132(Identifier base, List<String> masks, List<DyeColor> colors) {
         this.base = base;
         this.masks = masks;
         this.colors = colors;
@@ -31,7 +31,7 @@ public class ColorMaskTexture1132 extends AbstractTexture {
             for (int i = 0; i < 17 && i < masks.size() && i < colors.size(); i++) {
                 String path = masks.get(i);
                 if (path == null) continue;
-                try (InputStream maskIn = resources.open(ResourceLocation.parse(path)); NativeImage mask = NativeImage.read(maskIn)) {
+                try (InputStream maskIn = resources.open(Identifier.parse(path)); NativeImage mask = NativeImage.read(maskIn)) {
                     if (mask.getWidth() == out.getWidth() && mask.getHeight() == out.getHeight()) lay(from, mask, out, colors.get(i).getTextureDiffuseColor());
                 }
             }

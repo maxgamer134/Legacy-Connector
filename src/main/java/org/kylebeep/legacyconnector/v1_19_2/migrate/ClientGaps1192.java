@@ -9,7 +9,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -22,12 +22,12 @@ import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.AtlasSet;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.client.gui.Font;
@@ -128,8 +128,8 @@ public final class ClientGaps1192 {
     /** A baker with nothing to bake: sprites from the stitched atlases; no models (an override asked of it bakes to none). */
     static final ModelBaker SPRITES_ONLY = (ModelBaker) java.lang.reflect.Proxy.newProxyInstance(ModelBaker.class.getClassLoader(),
             new Class<?>[] {ModelBaker.class}, (proxy, method, args) -> switch (method.getName()) {
-                case "getModelTextureGetter" -> (java.util.function.Function<net.minecraft.client.resources.model.Material,
-                        net.minecraft.client.renderer.texture.TextureAtlasSprite>) net.minecraft.client.resources.model.Material::sprite;
+                case "getModelTextureGetter" -> (java.util.function.Function<net.minecraft.client.resources.model.sprite.Material,
+                        net.minecraft.client.renderer.texture.TextureAtlasSprite>) net.minecraft.client.resources.model.sprite.Material::sprite;
                 case "hashCode" -> System.identityHashCode(proxy);
                 case "equals" -> proxy == args[0];
                 case "toString" -> "ModelBaker(sprites only)";
@@ -182,8 +182,8 @@ public final class ClientGaps1192 {
         else FOCUSED.remove(self);
     }
 
-    private static final WidgetSprites BUTTON = new WidgetSprites(ResourceLocation.withDefaultNamespace("widget/button"),
-            ResourceLocation.withDefaultNamespace("widget/button_disabled"), ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
+    private static final WidgetSprites BUTTON = new WidgetSprites(Identifier.withDefaultNamespace("widget/button"),
+            Identifier.withDefaultNamespace("widget/button_disabled"), Identifier.withDefaultNamespace("widget/button_highlighted"));
 
     private static final ClassValue<Method> RENDER_BG = new ClassValue<>() {
         @Override
@@ -243,14 +243,14 @@ public final class ClientGaps1192 {
     /**
      * 1.19.2's {@code MultiLineEditBox.renderHighlight(pose, x1, y1, x2, y2)} (private, opened by mods' access transformers; an editor subclass draws its
      * own selection with it): the selection quad inverted over the text, blue, with the OR_REVERSE colour logic op, as 1.19.2 drew it. 1.21.1's method
-     * takes GuiGraphics and is private.
+     * takes GuiGraphicsExtractor and is private.
      */
     public static void renderHighlight(net.minecraft.client.gui.components.MultiLineEditBox box, PoseStack pose, int x1, int y1, int x2, int y2) {
         Matrix4f m = pose.last().pose();
         com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionShader);
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(0.0F, 0.0F, 1.0F, 1.0F);
         com.mojang.blaze3d.systems.RenderSystem.enableColorLogicOp();
-        com.mojang.blaze3d.systems.RenderSystem.logicOp(com.mojang.blaze3d.platform.GlStateManager.LogicOp.OR_REVERSE);
+        com.mojang.blaze3d.systems.RenderSystem.logicOp(com.mojang.blaze3d.opengl.GlStateManager.LogicOp.OR_REVERSE);
         com.mojang.blaze3d.vertex.BufferBuilder b = com.mojang.blaze3d.vertex.Tesselator.getInstance()
                 .begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION);
         b.addVertex(m, x1, y2, 0.0F);
@@ -314,7 +314,7 @@ public final class ClientGaps1192 {
      * 1.19.2's {@code AbstractWidget.renderButton} drew the button background (state from the class's {@code getYImage}), then its {@code renderBg},
      * then the centered message. The 1.19.2 widgets texture is the 1.21.1 button sprites.
      */
-    public static void renderWidget(Object self, GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public static void renderWidget(Object self, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (!(self instanceof AbstractWidget w)) return;
         // a mod superclass's own drawing (its render/renderButton, bridged when that class is translated) wins over the default
         Method own = RENDER_BUTTON.get(w.getClass());
@@ -330,7 +330,7 @@ public final class ClientGaps1192 {
     }
 
     /** The body itself, which a class's own {@code render} or {@code renderButton} calls as its super method. */
-    public static void drawDefault(Object self, GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public static void drawDefault(Object self, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (!(self instanceof AbstractWidget w)) return;
         Minecraft mc = Minecraft.getInstance();
         PoseStack ps = Gui1192.pose(graphics);
@@ -371,7 +371,7 @@ public final class ClientGaps1192 {
      * passes this as the old {@code blitOffset}. It applies the graphics' pose to the model view, as {@link #decorate} does for a decorator class;
      * {@link #endLambdaDecoration} restores it after the call.
      */
-    public static float beginLambdaDecoration(GuiGraphics graphics) {
+    public static float beginLambdaDecoration(GuiGraphicsExtractor graphics) {
         Gui1192.pose(graphics);
         var mv = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
         mv.pushMatrix();
@@ -387,7 +387,7 @@ public final class ClientGaps1192 {
         return drawn;
     }
 
-    public static boolean decorate(Object self, GuiGraphics graphics, Font font, ItemStack stack, int x, int y) {
+    public static boolean decorate(Object self, GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y) {
         if (!(self instanceof LegacyItemDecorator1192 d)) return false;
         Gui1192.pose(graphics);
         var mv = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
@@ -433,7 +433,7 @@ public final class ClientGaps1192 {
      * lookup sprite, but atlas is not initialized" there; this answers null in that case and the sprite (or the missing sprite) otherwise.
      */
     public static net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.client.renderer.texture.TextureAtlas atlas,
-            net.minecraft.resources.ResourceLocation name) {
+            net.minecraft.resources.Identifier name) {
         // while models bake, the bake's own sprite: the atlas's is installed after the bake (null on the first load, the last pack's on a reload)
         if (org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.current() != null) {
             return org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.atlasSprite(atlas, name);
@@ -463,10 +463,10 @@ public final class ClientGaps1192 {
     }
 
     /** {@code ItemCombinerScreen.renderErrorIcon} (1.19.4): a 1.19.2 screen drew the crossed arrow in its own {@code renderBg}. */
-    public static void renderErrorIcon(Object screen, GuiGraphics graphics, int x, int y) {}
+    public static void renderErrorIcon(Object screen, GuiGraphicsExtractor graphics, int x, int y) {}
 
     /** {@code HumanoidMobRenderer.getTextureLocation}: the player texture 1.19.2's class answered for a renderer without one of its own. */
-    public static ResourceLocation humanoidTexture(Object renderer, net.minecraft.world.entity.Entity entity) {
-        return ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png");
+    public static Identifier humanoidTexture(Object renderer, net.minecraft.world.entity.Entity entity) {
+        return Identifier.withDefaultNamespace("textures/entity/player/wide/steve.png");
     }
 }

@@ -10,13 +10,13 @@ import java.util.UUID;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.FrogVariant;
+import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.scores.Objective;
@@ -73,7 +73,7 @@ class MemberGaps1201Test {
     void theLootTableOfABrushableBlockIsReadAndWrittenByItsId() {
         BrushableBlockEntity block = new BrushableBlockEntity(BlockPos.ZERO, Blocks.SUSPICIOUS_SAND.defaultBlockState());
         assertNull(MemberGaps1201.brushableLootTable(block));
-        ResourceLocation table = ResourceLocation.fromNamespaceAndPath("somemod", "archaeology/ruin");
+        Identifier table = Identifier.fromNamespaceAndPath("somemod", "archaeology/ruin");
         MemberGaps1201.setBrushableLootTable(block, table);
         assertEquals(table, MemberGaps1201.brushableLootTable(block));
         MemberGaps1201.setBrushableLootTable(block, null);
@@ -99,14 +99,14 @@ class MemberGaps1201Test {
     /** 1.20.1's condition named its trigger; the criterion built from it later must be of that trigger, not of any player trigger. */
     @Test
     void aPlayerConditionKeepsTheTriggerItWasMadeFor() {
-        var slept = Round6Compat.playerCondition(ResourceLocation.withDefaultNamespace("slept_in_bed"), null);
+        var slept = Round6Compat.playerCondition(Identifier.withDefaultNamespace("slept_in_bed"), null);
         assertSame(net.minecraft.advancements.CriteriaTriggers.SLEPT_IN_BED, Round6Compat.newCriterion(slept).trigger());
         assertTrue(slept.player().isEmpty());
-        var tick = Round6Compat.playerCondition(ResourceLocation.withDefaultNamespace("tick"), null);
+        var tick = Round6Compat.playerCondition(Identifier.withDefaultNamespace("tick"), null);
         assertEquals(slept, tick);
         assertSame(net.minecraft.advancements.CriteriaTriggers.TICK, Round6Compat.newCriterion(tick).trigger());
         assertSame(net.minecraft.advancements.CriteriaTriggers.SLEPT_IN_BED, Round6Compat.newCriterion(slept).trigger(), "an equal condition of another trigger");
-        var used = Round6Compat.itemUsedOnEntity(null, net.minecraft.advancements.critereon.ItemPredicate.Builder.item(), null);
+        var used = Round6Compat.itemUsedOnEntity(null, net.minecraft.advancements.criterion.ItemPredicate.Builder.item(), null);
         assertSame(net.minecraft.advancements.CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY, Round6Compat.newCriterion(used).trigger());
     }
 
@@ -135,7 +135,7 @@ class MemberGaps1201Test {
     void aBuilderReadsAnAdvancementOf1201FromJson() {
         var json = com.google.gson.JsonParser.parseString("{\"display\":{\"icon\":{\"item\":\"minecraft:stone\",\"nbt\":\"{}\"},\"title\":\"t\",\"description\":\"d\"},"
                 + "\"criteria\":{\"a\":{\"trigger\":\"minecraft:impossible\"}}}").getAsJsonObject();
-        var id = ResourceLocation.withDefaultNamespace("test");
+        var id = Identifier.withDefaultNamespace("test");
         var made = AdvancementCompat.builderFromJson(json, new LegacyDeserializationContext(id)).build(id).value();
         assertTrue(made.display().orElseThrow().getIcon().is(net.minecraft.world.item.Items.STONE));
         assertEquals(java.util.Set.of("a"), made.criteria().keySet());

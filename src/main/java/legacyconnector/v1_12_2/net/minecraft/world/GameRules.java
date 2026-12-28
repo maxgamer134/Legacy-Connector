@@ -9,9 +9,9 @@ import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
  * kept here as the strings 1.12 stored. A GameRules made by a mod itself (no level behind it) keeps everything as strings.
  */
 public class GameRules {
-    private static volatile Map<String, net.minecraft.world.level.GameRules.Key<?>> MODERN_KEYS;
+    private static volatile Map<String, net.minecraft.world.level.gamerules.GameRules.Key<?>> MODERN_KEYS;
 
-    private final net.minecraft.world.level.GameRules modern;
+    private final net.minecraft.world.level.gamerules.GameRules modern;
     private final net.minecraft.server.MinecraftServer server;
     private final Map<String, Value> rules = new TreeMap<>();
 
@@ -27,7 +27,7 @@ public class GameRules {
         }
     }
 
-    private GameRules(net.minecraft.world.level.GameRules modern, net.minecraft.server.MinecraftServer server) {
+    private GameRules(net.minecraft.world.level.gamerules.GameRules modern, net.minecraft.server.MinecraftServer server) {
         this.modern = modern;
         this.server = server;
         // rules of mods that were saved with the world: their type is not saved, addGameRule gives it again
@@ -40,10 +40,10 @@ public class GameRules {
         if (server != null) org.kylebeep.legacyconnector.core.WorldNotes.rule(key, value);
     }
 
-    private static final Map<net.minecraft.world.level.GameRules, GameRules> VIEWS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final Map<net.minecraft.world.level.gamerules.GameRules, GameRules> VIEWS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** One view per modern rule set, so rules mods add stay with it. */
-    public static GameRules mcc$of(net.minecraft.world.level.GameRules modern, net.minecraft.server.MinecraftServer server) {
+    public static GameRules mcc$of(net.minecraft.world.level.gamerules.GameRules modern, net.minecraft.server.MinecraftServer server) {
         if (modern == null) return new GameRules();
         return org.kylebeep.legacyconnector.core.LevelReleases.view(VIEWS, modern, m -> new GameRules(m, server));
     }
@@ -53,23 +53,23 @@ public class GameRules {
         org.kylebeep.legacyconnector.core.LevelReleases.onServerStopped(s -> org.kylebeep.legacyconnector.core.LevelReleases.release(VIEWS, s.getGameRules()));
     }
 
-    private static Map<String, net.minecraft.world.level.GameRules.Key<?>> modernKeys() {
-        Map<String, net.minecraft.world.level.GameRules.Key<?>> keys = MODERN_KEYS;
+    private static Map<String, net.minecraft.world.level.gamerules.GameRules.Key<?>> modernKeys() {
+        Map<String, net.minecraft.world.level.gamerules.GameRules.Key<?>> keys = MODERN_KEYS;
         if (keys != null) return keys;
-        Map<String, net.minecraft.world.level.GameRules.Key<?>> found = new java.util.HashMap<>();
-        net.minecraft.world.level.GameRules.visitGameRuleTypes(new net.minecraft.world.level.GameRules.GameRuleTypeVisitor() {
+        Map<String, net.minecraft.world.level.gamerules.GameRules.Key<?>> found = new java.util.HashMap<>();
+        net.minecraft.world.level.gamerules.GameRules.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRules.GameRuleTypeVisitor() {
             @Override
-            public <T extends net.minecraft.world.level.GameRules.Value<T>> void visit(net.minecraft.world.level.GameRules.Key<T> key,
-                    net.minecraft.world.level.GameRules.Type<T> type) {
+            public <T extends net.minecraft.world.level.gamerules.GameRules.Value<T>> void visit(net.minecraft.world.level.gamerules.GameRules.Key<T> key,
+                    net.minecraft.world.level.gamerules.GameRules.Type<T> type) {
                 found.put(key.getId(), key);
             }
         });
-        found.put("doTileDrops", net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS);
+        found.put("doTileDrops", net.minecraft.world.level.gamerules.GameRules.RULE_DOBLOCKDROPS);
         MODERN_KEYS = keys = found;
         return keys;
     }
 
-    private net.minecraft.world.level.GameRules.Value<?> modernRule(String name) {
+    private net.minecraft.world.level.gamerules.GameRules.Value<?> modernRule(String name) {
         if (modern == null) return null;
         var key = modernKeys().get(name);
         return key == null ? null : modern.getRule(key);
@@ -85,11 +85,11 @@ public class GameRules {
 
     public void setOrCreateGameRule(String key, String value) {
         var rule = modernRule(key);
-        if (rule instanceof net.minecraft.world.level.GameRules.BooleanValue b) {
+        if (rule instanceof net.minecraft.world.level.gamerules.GameRules.BooleanValue b) {
             b.set(Boolean.parseBoolean(value), server);
             return;
         }
-        if (rule instanceof net.minecraft.world.level.GameRules.IntegerValue i) {
+        if (rule instanceof net.minecraft.world.level.gamerules.GameRules.IntegerValue i) {
             try {
                 i.set(Integer.parseInt(value.trim()), server);
             } catch (NumberFormatException e) {
@@ -116,7 +116,7 @@ public class GameRules {
 
     public boolean getBoolean(String name) {
         var rule = modernRule(name);
-        if (rule instanceof net.minecraft.world.level.GameRules.BooleanValue b) return b.get();
+        if (rule instanceof net.minecraft.world.level.gamerules.GameRules.BooleanValue b) return b.get();
         synchronized (rules) {
             Value v = rules.get(name);
             return v != null && v.valueBoolean;
@@ -125,7 +125,7 @@ public class GameRules {
 
     public int getInt(String name) {
         var rule = modernRule(name);
-        if (rule instanceof net.minecraft.world.level.GameRules.IntegerValue i) return i.get();
+        if (rule instanceof net.minecraft.world.level.gamerules.GameRules.IntegerValue i) return i.get();
         synchronized (rules) {
             Value v = rules.get(name);
             return v == null ? 0 : v.valueInteger;
@@ -161,7 +161,7 @@ public class GameRules {
     public boolean areSameType(String key, ValueType type) {
         var rule = modernRule(key);
         if (rule != null) {
-            return type == ValueType.ANY_VALUE || (rule instanceof net.minecraft.world.level.GameRules.BooleanValue ? type == ValueType.BOOLEAN_VALUE
+            return type == ValueType.ANY_VALUE || (rule instanceof net.minecraft.world.level.gamerules.GameRules.BooleanValue ? type == ValueType.BOOLEAN_VALUE
                     : type == ValueType.NUMERICAL_VALUE);
         }
         synchronized (rules) {

@@ -31,12 +31,12 @@ public final class GameRecipe1122 extends IForgeRegistryEntry.Impl<IRecipe> impl
     static IRecipe byName(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
         if (name == null) return null;
         RecipeManager manager = ReloadRecipes.manager();
-        var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(name.getNamespace()), name.getPath());
+        var id = net.minecraft.resources.Identifier.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(name.getNamespace()), name.getPath());
         if (manager == null || id == null) return null;
         var holder = manager.byKey(id).orElse(null);
         if (holder == null && "minecraft".equals(name.getNamespace())) {
             String renamed = renamedVanilla(name.getPath());
-            var other = renamed == null ? null : net.minecraft.resources.ResourceLocation.tryParse(renamed);
+            var other = renamed == null ? null : net.minecraft.resources.Identifier.tryParse(renamed);
             if (other != null) holder = manager.byKey(other).orElse(null);
         }
         return holder == null ? null : VIEWS.computeIfAbsent(holder, GameRecipe1122::new);

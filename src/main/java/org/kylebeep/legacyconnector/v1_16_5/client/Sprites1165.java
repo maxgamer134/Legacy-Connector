@@ -9,14 +9,14 @@ import java.util.AbstractList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.renderer.block.model.BlockElement;
-import net.minecraft.client.renderer.block.model.ItemModelGenerator;
+import net.minecraft.client.resources.model.cuboid.ItemModelGenerator;
 import net.minecraft.client.renderer.texture.MipmapGenerator;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 
@@ -32,7 +32,7 @@ public final class Sprites1165 {
     private Sprites1165() {}
 
     /** 1.16's sprite constructor took the atlas; 1.19.3's takes its location. */
-    public static ResourceLocation atlasLocation(TextureAtlas atlas) {
+    public static Identifier atlasLocation(TextureAtlas atlas) {
         return atlas.location();
     }
 

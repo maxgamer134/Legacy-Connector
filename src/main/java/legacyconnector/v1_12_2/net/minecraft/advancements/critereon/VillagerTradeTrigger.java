@@ -37,7 +37,7 @@ public class VillagerTradeTrigger implements ICriterionTrigger<VillagerTradeTrig
             legacyconnector.v1_12_2.net.minecraft.item.ItemStack item) {
         var sp = player == null ? null : player.mcc$serverPlayer();
         if (sp == null) return;
-        if (villager != null && villager.mcc$modern() instanceof net.minecraft.world.entity.npc.AbstractVillager v) {
+        if (villager != null && villager.mcc$modern() instanceof net.minecraft.world.entity.npc.villager.AbstractVillager v) {
             net.minecraft.advancements.CriteriaTriggers.TRADE.trigger(sp, v, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(item));
         }
     }

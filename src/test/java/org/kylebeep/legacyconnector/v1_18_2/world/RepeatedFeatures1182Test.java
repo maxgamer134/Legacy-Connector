@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -45,7 +45,7 @@ class RepeatedFeatures1182Test {
         g.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, a);
         g.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, c);
         g.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, a);
-        int dropped = Biomes1182.dropRepeatedFeatures(ResourceLocation.withDefaultNamespace("test"), g);
+        int dropped = Biomes1182.dropRepeatedFeatures(Identifier.withDefaultNamespace("test"), g);
         assertEquals(1, dropped);
         List<Holder<PlacedFeature>> ores = g.getFeatures(GenerationStep.Decoration.UNDERGROUND_ORES);
         assertEquals(3, ores.size());
@@ -63,7 +63,7 @@ class RepeatedFeatures1182Test {
         g.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, empty);
         g.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, placed(5));
         g.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, empty);
-        assertEquals(2, Biomes1182.dropRepeatedFeatures(ResourceLocation.withDefaultNamespace("test"), g));
+        assertEquals(2, Biomes1182.dropRepeatedFeatures(Identifier.withDefaultNamespace("test"), g));
         assertEquals(1, g.getFeatures(GenerationStep.Decoration.UNDERGROUND_ORES).size(), "both copies go: it can never place (ATM7 run 100)");
     }
 }

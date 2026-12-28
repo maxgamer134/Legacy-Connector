@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.vb1_7_3.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
@@ -19,11 +19,11 @@ public final class ServerGuiScreenB173 extends Screen {
     }
     @Override protected void init(){send("resize",tag->{int[] metrics=new int[256];for(int i=0;i<metrics.length;i++)metrics[i]=font.width(Character.toString((char)i));tag.putIntArray("metrics",metrics);});}
     @Override public void tick(){send("tick",tag->{});}
-    @Override public void render(GuiGraphics graphics,int x,int y,float partial){
+    @Override public void render(GuiGraphicsExtractor graphics,int x,int y,float partial){
         mouseX=x;mouseY=y;super.render(graphics,x,y,partial);draw(graphics,frame);
     }
     /** Draws the commands of a frame an original screen drew on the server. */
-    static void draw(GuiGraphics graphics,CompoundTag frame){
+    static void draw(GuiGraphicsExtractor graphics,CompoundTag frame){
         ClientGuiB173.begin(graphics);
         try{var sink=new ClientGuiB173();for(Tag raw:frame.getList("commands",Tag.TAG_COMPOUND)){CompoundTag command=(CompoundTag)raw;int[] v=command.getIntArray("values");switch(command.getString("op")){
             case "blit"->sink.blit(v[0],v[1],v[2],v[3],v[4],v[5]);case "fill"->sink.fill(v[0],v[1],v[2],v[3],v[4]);case "gradient"->sink.fillGradient(v[0],v[1],v[2],v[3],v[4],v[5]);

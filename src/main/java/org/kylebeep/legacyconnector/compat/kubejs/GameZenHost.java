@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +53,7 @@ final class GameZenHost implements ZenHost {
             // no legacy ore dictionary of that version: the tag below
         }
         try {
-            var tag = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, ResourceLocation.parse(oreTag(ore))));
+            var tag = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, Identifier.parse(oreTag(ore))));
             tag.ifPresent(set -> set.forEach(h -> ids.add(BuiltInRegistries.ITEM.getKey(h.value()).toString())));
         } catch (RuntimeException e) {
             // tags not bound yet
@@ -67,7 +67,7 @@ final class GameZenHost implements ZenHost {
     public Object itemProperty(String version, String name, int meta, String property) {
         String id = modernItemId(version, name, meta);
         if (id == null) return null;
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        Item item = BuiltInRegistries.ITEM.get(Identifier.parse(id));
         if (item == Items.AIR) return null;
         ItemStack stack = new ItemStack(item);
         return switch (property) {
@@ -94,7 +94,7 @@ final class GameZenHost implements ZenHost {
         } catch (PatternSyntaxException e) {
             return out;
         }
-        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
+        for (Identifier id : BuiltInRegistries.ITEM.keySet()) {
             if (p.matcher(id.toString()).matches()) out.add(new ItemRef(id.toString(), 0));
         }
         return out;
@@ -139,7 +139,7 @@ final class GameZenHost implements ZenHost {
 
     @Override
     public boolean liquidExists(String name) {
-        ResourceLocation id = ResourceLocation.tryParse(name.indexOf(':') < 0 ? "minecraft:" + name.toLowerCase(Locale.ROOT) : name);
+        Identifier id = Identifier.tryParse(name.indexOf(':') < 0 ? "minecraft:" + name.toLowerCase(Locale.ROOT) : name);
         if (id != null && BuiltInRegistries.FLUID.containsKey(id)) return true;
         try {
             return legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidRegistry.getFluid(name) != null;
@@ -205,7 +205,7 @@ final class GameZenHost implements ZenHost {
                 org.kylebeep.legacyconnector.core.Ids.modernModId(full.substring(0, colon)) + ":"
                         + org.kylebeep.legacyconnector.core.Ids.normalizePath(full.substring(colon + 1)).replace('/', '_'));
         for (String c : candidates) {
-            ResourceLocation id = ResourceLocation.tryParse(c);
+            Identifier id = Identifier.tryParse(c);
             if (id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id)) return id.toString();
         }
         return null;
@@ -214,7 +214,7 @@ final class GameZenHost implements ZenHost {
     @Override
     public ChestTable chestTable(String category) {
         try {
-            ResourceLocation table = org.kylebeep.legacyconnector.v1_7_10.bridge.ChestLootBridge1710.tableFor(category);
+            Identifier table = org.kylebeep.legacyconnector.v1_7_10.bridge.ChestLootBridge1710.tableFor(category);
             if (table == null) return null;
             var info = legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks.getInfo(category);
             double rolls = info == null ? 1.0 : (info.getMin() + info.getMax()) / 2.0;

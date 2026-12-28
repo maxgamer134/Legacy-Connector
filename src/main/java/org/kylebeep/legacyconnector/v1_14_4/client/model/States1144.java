@@ -3,8 +3,8 @@ package org.kylebeep.legacyconnector.v1_14_4.client.model;
 import com.mojang.math.Transformation;
 import java.util.Optional;
 import javax.vecmath.Matrix4f;
-import net.minecraft.client.resources.model.BlockModelRotation;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.core.Direction;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.PartTransforms1165;
 

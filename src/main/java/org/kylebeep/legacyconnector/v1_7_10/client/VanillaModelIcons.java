@@ -2,11 +2,11 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 
 /**
  * The 1.7.10 icon name of a vanilla block's face, read from the modern model of the block state its metadata maps to (the
@@ -158,7 +158,7 @@ public final class VanillaModelIcons {
             if (modelName == null) return null;
             java.util.Map<String, String> textures = new java.util.HashMap<>();
             for (int depth = 0; modelName != null && depth < 8; depth++) {
-                var id = net.minecraft.resources.ResourceLocation.tryParse(modelName.indexOf(':') < 0 ? "minecraft:" + modelName : modelName);
+                var id = net.minecraft.resources.Identifier.tryParse(modelName.indexOf(':') < 0 ? "minecraft:" + modelName : modelName);
                 if (id == null || !id.getNamespace().equals("minecraft")) break;
                 var model = readJson(mc, "models/" + id.getPath() + ".json");
                 if (model == null) break;
@@ -171,7 +171,7 @@ public final class VanillaModelIcons {
                 String ref = textures.get(variable);
                 for (int hops = 0; ref != null && ref.startsWith("#") && hops < 8; hops++) ref = textures.get(ref.substring(1));
                 if (ref == null) continue;
-                var sprite = net.minecraft.resources.ResourceLocation.tryParse(ref.indexOf(':') < 0 ? "minecraft:" + ref : ref);
+                var sprite = net.minecraft.resources.Identifier.tryParse(ref.indexOf(':') < 0 ? "minecraft:" + ref : ref);
                 if (sprite != null) return org.kylebeep.legacyconnector.v1_7_10.Assets1710.legacyVanillaTexture(sprite, true);
             }
             return null;
@@ -199,7 +199,7 @@ public final class VanillaModelIcons {
 
     private static com.google.gson.JsonObject readJson(Minecraft mc, String path) throws java.io.IOException {
         var supplier = mc.getVanillaPackResources().getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", path));
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", path));
         if (supplier == null) return null;
         try (var in = new java.io.InputStreamReader(supplier.get(), java.nio.charset.StandardCharsets.UTF_8)) {
             return com.google.gson.JsonParser.parseReader(in).getAsJsonObject();
@@ -221,7 +221,7 @@ public final class VanillaModelIcons {
             String modelPath = "item/" + key.getPath();
             com.google.gson.JsonObject textures = new com.google.gson.JsonObject();
             for (int depth = 0; depth < 8 && modelPath != null; depth++) {
-                var file = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "models/" + modelPath + ".json");
+                var file = net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "models/" + modelPath + ".json");
                 var supplier = mc.getVanillaPackResources().getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, file);
                 if (supplier == null) break;
                 com.google.gson.JsonObject json;
@@ -241,7 +241,7 @@ public final class VanillaModelIcons {
                 if (textures.has("layer" + p)) layer = textures.get("layer" + p).getAsString();
             }
             if (layer == null) return null;
-            var sprite = net.minecraft.resources.ResourceLocation.tryParse(layer.indexOf(':') < 0 ? "minecraft:" + layer : layer);
+            var sprite = net.minecraft.resources.Identifier.tryParse(layer.indexOf(':') < 0 ? "minecraft:" + layer : layer);
             return sprite == null ? null : org.kylebeep.legacyconnector.v1_7_10.Assets1710.legacyVanillaTexture(sprite, false);
         } catch (Exception | LinkageError e) {
             return null;

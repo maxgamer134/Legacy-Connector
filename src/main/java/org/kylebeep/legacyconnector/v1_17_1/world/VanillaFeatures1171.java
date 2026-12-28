@@ -5,7 +5,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
@@ -182,7 +182,7 @@ public final class VanillaFeatures1171 {
         if (lookup != null) {
             ConfiguredFeature<?, ?> decorated = PLAIN.contains(old) ? null : decorated(lookup, old);
             if (decorated != null) return decorated;
-            var holder = lookup.lookupOrThrow(Registries.CONFIGURED_FEATURE).get(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.withDefaultNamespace(id)));
+            var holder = lookup.lookupOrThrow(Registries.CONFIGURED_FEATURE).get(ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.withDefaultNamespace(id)));
             if (holder.isPresent()) return holder.get().value();
         }
         if (MISSING.add(name)) LOG.warn("1.16/1.17 Features.{} has no 1.21.1 configured feature (minecraft:{}); it places nothing", name, id);
@@ -212,7 +212,7 @@ public final class VanillaFeatures1171 {
         // 1.17's prototype ores, springs and fossils of the deeper world are what 1.18 places under the plain name
         String plain = old.startsWith("prototype_") ? old.substring("prototype_".length()) : old;
         var holder = lookup.lookupOrThrow(Registries.PLACED_FEATURE).get(
-                ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.withDefaultNamespace(PLACED.getOrDefault(old, plain))));
+                ResourceKey.create(Registries.PLACED_FEATURE, Identifier.withDefaultNamespace(PLACED.getOrDefault(old, plain))));
         if (holder.isEmpty()) return null;
         PlacedFeature placed = holder.get().value();
         // the biome check asks for the placed feature a biome lists: it comes last again where the mod gives a biome its feature (Features1171.placed)
@@ -226,7 +226,7 @@ public final class VanillaFeatures1171 {
     /** The ore with the stones and blocks of 1.21.1's (deepslate's variant below y 0) and 1.16's size, count and height; no vein is thinned out at air. */
     private static ConfiguredFeature<?, ?> ore(HolderLookup.Provider lookup, Ore ore) {
         OreConfiguration now = (OreConfiguration) lookup.lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(
-                ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.withDefaultNamespace(ore.feature()))).value().config();
+                ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.withDefaultNamespace(ore.feature()))).value().config();
         VerticalAnchor min = ore.min() == BOTTOM ? VerticalAnchor.bottom() : VerticalAnchor.absolute(ore.min());
         VerticalAnchor max = VerticalAnchor.absolute(ore.max());
         return Features1171.decorated(new ConfiguredFeature<>(Feature.ORE, new OreConfiguration(now.targetStates, ore.size())),

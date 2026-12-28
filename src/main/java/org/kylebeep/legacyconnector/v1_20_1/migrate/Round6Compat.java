@@ -3,10 +3,10 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ItemLike;
 
 /**
@@ -47,7 +47,7 @@ public final class Round6Compat {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static net.minecraft.advancements.Criterion<?> newCriterion(CriterionTriggerInstance instance) {
         net.minecraft.advancements.CriterionTrigger trigger = null;
-        ResourceLocation id = criterionId(instance);
+        Identifier id = criterionId(instance);
         if (id != null) trigger = org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES, id);
         // not registered (yet): 1.20.1 built the criterion from the condition alone, and mods build their advancements before registering the triggers
         // (Create: AllAdvancements before AllTriggers.register()); the throw here stopped the rest of the mod's setup, the triggers included
@@ -70,7 +70,7 @@ public final class Round6Compat {
      * mod's own condition ({@link LegacyCriterionInstance}) carries the id it was built with, an inventory condition answers the vanilla trigger's id, the rest
      * answer null.
      */
-    public static ResourceLocation criterionId(CriterionTriggerInstance instance) {
+    public static Identifier criterionId(CriterionTriggerInstance instance) {
         if (instance instanceof LegacyCriterionInstance legacy) return legacy.getCriterion();
         if (instance instanceof InventoryChangeTrigger.TriggerInstance) return net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES.getKey(net.minecraft.advancements.CriteriaTriggers.INVENTORY_CHANGED);
         if (instance == null) return null;
@@ -80,7 +80,7 @@ public final class Round6Compat {
         // a vanilla condition is nested in its trigger's class: the one registered trigger of that class (several triggers share a class: no answer)
         Class<?> triggerClass = instance.getClass().getEnclosingClass();
         if (triggerClass == null) return null;
-        ResourceLocation found = null;
+        Identifier found = null;
         for (var e : net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES.entrySet()) {
             if (e.getValue().getClass() != triggerClass) continue;
             if (found != null) return null;
@@ -111,31 +111,31 @@ public final class Round6Compat {
     }
 
     /** {@code ConsumeItemTrigger.TriggerInstance.usedItem(ItemPredicate)}: 1.21.1 only has the builder and item forms; the same condition, any player. */
-    public static net.minecraft.advancements.critereon.ConsumeItemTrigger.TriggerInstance usedItem(ItemPredicate item) {
-        var condition = new net.minecraft.advancements.critereon.ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.ofNullable(item));
+    public static net.minecraft.advancements.criterion.ConsumeItemTrigger.TriggerInstance usedItem(ItemPredicate item) {
+        var condition = new net.minecraft.advancements.criterion.ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.ofNullable(item));
         MADE_BY.put(condition, net.minecraft.advancements.CriteriaTriggers.CONSUME_ITEM);
         return condition;
     }
 
     /** {@code new PlayerTrigger.TriggerInstance(triggerId, player)}: 1.21.1's condition does not name its trigger, so it is remembered with it. */
-    public static net.minecraft.advancements.critereon.PlayerTrigger.TriggerInstance playerCondition(ResourceLocation trigger,
-            net.minecraft.advancements.critereon.ContextAwarePredicate player) {
-        var condition = new net.minecraft.advancements.critereon.PlayerTrigger.TriggerInstance(Round16Compat.optionalPredicate(player));
+    public static net.minecraft.advancements.criterion.PlayerTrigger.TriggerInstance playerCondition(Identifier trigger,
+            net.minecraft.advancements.criterion.ContextAwarePredicate player) {
+        var condition = new net.minecraft.advancements.criterion.PlayerTrigger.TriggerInstance(Round16Compat.optionalPredicate(player));
         var made = net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES.get(trigger);
         if (made != null) MADE_BY.put(condition, made);
         return condition;
     }
 
     /** {@code PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(player, item, entity)}. */
-    public static net.minecraft.advancements.critereon.PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(
-            net.minecraft.advancements.critereon.ContextAwarePredicate player, ItemPredicate.Builder item,
-            net.minecraft.advancements.critereon.ContextAwarePredicate entity) {
-        return condition(net.minecraft.advancements.critereon.PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
+    public static net.minecraft.advancements.criterion.PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(
+            net.minecraft.advancements.criterion.ContextAwarePredicate player, ItemPredicate.Builder item,
+            net.minecraft.advancements.criterion.ContextAwarePredicate entity) {
+        return condition(net.minecraft.advancements.criterion.PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
                 Round16Compat.optionalPredicate(player), item, Round16Compat.optionalPredicate(entity)));
     }
 
-    public static net.minecraft.advancements.critereon.PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(ItemPredicate.Builder item,
-            net.minecraft.advancements.critereon.ContextAwarePredicate entity) {
+    public static net.minecraft.advancements.criterion.PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(ItemPredicate.Builder item,
+            net.minecraft.advancements.criterion.ContextAwarePredicate entity) {
         return itemUsedOnEntity(null, item, entity);
     }
 
@@ -143,15 +143,15 @@ public final class Round6Compat {
      * {@code LocationPredicate.inBiome(key)}: 1.21.1 builds it from a biome holder; the key is kept in a set resolved against the live registries when
      * tested (mods build advancement conditions before a world exists).
      */
-    public static net.minecraft.advancements.critereon.LocationPredicate locationInBiome(
+    public static net.minecraft.advancements.criterion.LocationPredicate locationInBiome(
             net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biome) {
-        return net.minecraft.advancements.critereon.LocationPredicate.Builder.location()
+        return net.minecraft.advancements.criterion.LocationPredicate.Builder.location()
                 .setBiomes(new LiveKeyHolderSet<>(net.minecraft.core.registries.Registries.BIOME, java.util.List.of(biome))).build();
     }
 
     /** {@code PlayerTrigger.TriggerInstance.located(LocationPredicate)} (the location trigger): any player standing where the predicate matches. */
-    public static net.minecraft.advancements.critereon.PlayerTrigger.TriggerInstance locatedAt(net.minecraft.advancements.critereon.LocationPredicate location) {
-        Optional<net.minecraft.advancements.critereon.ContextAwarePredicate> player = Optional.empty();
+    public static net.minecraft.advancements.criterion.PlayerTrigger.TriggerInstance locatedAt(net.minecraft.advancements.criterion.LocationPredicate location) {
+        Optional<net.minecraft.advancements.criterion.ContextAwarePredicate> player = Optional.empty();
         if (location != null) {
             EntityPredicate entity = new EntityPredicate(Optional.empty(), Optional.empty(), Optional.empty(),
                     new EntityPredicate.LocationWrapper(Optional.of(location), Optional.empty(), Optional.empty()), Optional.empty(), Optional.empty(),
@@ -159,31 +159,31 @@ public final class Round6Compat {
                     Optional.empty(), Optional.empty());
             player = Optional.of(EntityPredicate.wrap(entity));
         }
-        var condition = new net.minecraft.advancements.critereon.PlayerTrigger.TriggerInstance(player);
+        var condition = new net.minecraft.advancements.criterion.PlayerTrigger.TriggerInstance(player);
         MADE_BY.put(condition, net.minecraft.advancements.CriteriaTriggers.LOCATION);
         return condition;
     }
 
     /** {@code FilledBucketTrigger.TriggerInstance.filledBucket(ItemPredicate)}. */
-    public static net.minecraft.advancements.critereon.FilledBucketTrigger.TriggerInstance filledBucket(ItemPredicate item) {
-        var condition = new net.minecraft.advancements.critereon.FilledBucketTrigger.TriggerInstance(Optional.empty(), Optional.ofNullable(item));
+    public static net.minecraft.advancements.criterion.FilledBucketTrigger.TriggerInstance filledBucket(ItemPredicate item) {
+        var condition = new net.minecraft.advancements.criterion.FilledBucketTrigger.TriggerInstance(Optional.empty(), Optional.ofNullable(item));
         MADE_BY.put(condition, net.minecraft.advancements.CriteriaTriggers.FILLED_BUCKET);
         return condition;
     }
 
     /** {@code FishingRodHookedTrigger.TriggerInstance.fishedItem(rod, entity, item)}. */
-    public static net.minecraft.advancements.critereon.FishingRodHookedTrigger.TriggerInstance fishedItem(ItemPredicate rod, EntityPredicate entity,
+    public static net.minecraft.advancements.criterion.FishingRodHookedTrigger.TriggerInstance fishedItem(ItemPredicate rod, EntityPredicate entity,
             ItemPredicate item) {
-        var condition = new net.minecraft.advancements.critereon.FishingRodHookedTrigger.TriggerInstance(Optional.empty(), Optional.ofNullable(rod),
+        var condition = new net.minecraft.advancements.criterion.FishingRodHookedTrigger.TriggerInstance(Optional.empty(), Optional.ofNullable(rod),
                 Optional.ofNullable(entity).map(EntityPredicate::wrap), Optional.ofNullable(item));
         MADE_BY.put(condition, net.minecraft.advancements.CriteriaTriggers.FISHING_ROD_HOOKED);
         return condition;
     }
 
     /** {@code ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(location, tool)}: returned the condition in 1.20.1, a {@code Criterion} in 1.21.1. */
-    public static net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger.TriggerInstance itemUsedOnBlock(
-            net.minecraft.advancements.critereon.LocationPredicate.Builder location, ItemPredicate.Builder tool) {
-        return condition(net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(location, tool));
+    public static net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger.TriggerInstance itemUsedOnBlock(
+            net.minecraft.advancements.criterion.LocationPredicate.Builder location, ItemPredicate.Builder tool) {
+        return condition(net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(location, tool));
     }
 
     private static final java.util.Map<Object, Integer> DEFAULT_COOKING_TIMES = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
@@ -293,7 +293,7 @@ public final class Round6Compat {
     }
 
     /** {@code ArmorTrim.innerTexture(material)} for a 1.20.1 armor material. */
-    public static ResourceLocation trimInner(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
+    public static Identifier trimInner(net.minecraft.world.item.equipment.trim.ArmorTrim trim, LegacyArmorMaterial material) {
         return trim.innerTexture(ArmorCompat.holder(material));
     }
 
@@ -332,11 +332,11 @@ public final class Round6Compat {
      * The same as the put-back 1.20.1 {@code ArmorTrim.getColorPaletteSuffix(armorMaterial)} answers, mods' injections into it included (a 1.20.1 mixin's
      * own call of it, through its shadow); 1.21.1's answer when the put-back is absent.
      */
-    public static String trimPaletteSuffixAsked(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
+    public static String trimPaletteSuffixAsked(net.minecraft.world.item.equipment.trim.ArmorTrim trim, LegacyArmorMaterial material) {
         java.lang.reflect.Method m = paletteSuffix;
         if (m == null && !paletteSuffixMissing) {
             try {
-                m = net.minecraft.world.item.armortrim.ArmorTrim.class.getDeclaredMethod("getColorPaletteSuffix", LegacyArmorMaterial.class);
+                m = net.minecraft.world.item.equipment.trim.ArmorTrim.class.getDeclaredMethod("getColorPaletteSuffix", LegacyArmorMaterial.class);
                 m.setAccessible(true);
                 paletteSuffix = m;
             } catch (ReflectiveOperationException | RuntimeException e) {
@@ -360,19 +360,19 @@ public final class Round6Compat {
      * 1.20.1 {@code ArmorTrim.getColorPaletteSuffix(armorMaterial)} (an instance method then): the trim material's palette for that armor material, its
      * override for it or else its asset name. 1.21.1's is a private static of the trim material and armor material entries with the same answer.
      */
-    public static String trimPaletteSuffix(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
-        net.minecraft.world.item.armortrim.TrimMaterial trimMaterial = trim.material().value();
+    public static String trimPaletteSuffix(net.minecraft.world.item.equipment.trim.ArmorTrim trim, LegacyArmorMaterial material) {
+        net.minecraft.world.item.equipment.trim.TrimMaterial trimMaterial = trim.material().value();
         String s = material == null ? null : trimMaterial.overrideArmorMaterials().get(ArmorCompat.holder(material));
         return s != null ? s : trimMaterial.assetName();
     }
 
     /** {@code ArmorTrim.outerTexture(material)} for a 1.20.1 armor material. */
-    public static ResourceLocation trimOuter(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
+    public static Identifier trimOuter(net.minecraft.world.item.equipment.trim.ArmorTrim trim, LegacyArmorMaterial material) {
         return trim.outerTexture(ArmorCompat.holder(material));
     }
 
     /** {@code RecipeManager.recipes} (field read): recipes by type and id, the shape 1.20.1 kept, written through to the manager ({@link LegacyRecipeMaps}). */
-    public static java.util.Map<net.minecraft.world.item.crafting.RecipeType<?>, java.util.Map<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>>> recipes(
+    public static java.util.Map<net.minecraft.world.item.crafting.RecipeType<?>, java.util.Map<Identifier, net.minecraft.world.item.crafting.Recipe<?>>> recipes(
             net.minecraft.world.item.crafting.RecipeManager manager) {
         return LegacyRecipeMaps.recipes(manager);
     }
@@ -388,9 +388,9 @@ public final class Round6Compat {
         int dropped = 0;
         String first = null;
         for (Object byId : map.values()) {
-            for (Object e : ((java.util.Map<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>>) byId).entrySet()) {
-                java.util.Map.Entry<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>> entry = (java.util.Map.Entry) e;
-                ResourceLocation id = entry.getKey();
+            for (Object e : ((java.util.Map<Identifier, net.minecraft.world.item.crafting.Recipe<?>>) byId).entrySet()) {
+                java.util.Map.Entry<Identifier, net.minecraft.world.item.crafting.Recipe<?>> entry = (java.util.Map.Entry) e;
+                Identifier id = entry.getKey();
                 net.minecraft.world.item.crafting.Recipe<?> recipe = entry.getValue();
                 if (id == null && recipe != null) id = RecipeCompat.getId(recipe);
                 if (id == null || id == RecipeCompat.UNKNOWN_ID || recipe == null) {
@@ -417,12 +417,12 @@ public final class Round6Compat {
      * mod). A recipe nested in another one (Botania's gog_alternation) is still in the 1.20.1 form, so its result is read as the 1.21.1 stack first. Needs the running server's registries; throws {@code JsonParseException} on a bad file as before.
      */
     /** Forge's {@code RecipeManager.fromJson(id, json, context)} (Create's sequenced assembly reads its nested steps with it): the same as without the context. */
-    public static net.minecraft.world.item.crafting.Recipe<?> recipeFromJson(ResourceLocation id, com.google.gson.JsonObject json,
+    public static net.minecraft.world.item.crafting.Recipe<?> recipeFromJson(Identifier id, com.google.gson.JsonObject json,
             net.neoforged.neoforge.common.conditions.ICondition.IContext context) {
         return recipeFromJson(id, json);
     }
 
-    public static net.minecraft.world.item.crafting.Recipe<?> recipeFromJson(ResourceLocation id, com.google.gson.JsonObject json) {
+    public static net.minecraft.world.item.crafting.Recipe<?> recipeFromJson(Identifier id, com.google.gson.JsonObject json) {
         // the server is not "current" yet while its first data load runs (a mod's nested recipe, Botania's gog_alternation, reads its base recipe then): the
         // registries the data load itself works with are the ones the migration context remembers
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
@@ -471,17 +471,17 @@ public final class Round6Compat {
     }
 
     /** {@code zombieVillager.setTradeOffers(tag)}. */
-    public static void zombieSetTradeOffers(net.minecraft.world.entity.monster.ZombieVillager zombie, net.minecraft.nbt.CompoundTag tag) {
+    public static void zombieSetTradeOffers(net.minecraft.world.entity.monster.zombie.ZombieVillager zombie, net.minecraft.nbt.CompoundTag tag) {
         zombie.setTradeOffers(merchantOffersFromTag(tag));
     }
 
     /** {@code zombieVillager.tradeOffers} (field read): the offers as a compound, null without any. */
-    public static net.minecraft.nbt.CompoundTag zombieTradeOffers(net.minecraft.world.entity.monster.ZombieVillager zombie) {
+    public static net.minecraft.nbt.CompoundTag zombieTradeOffers(net.minecraft.world.entity.monster.zombie.ZombieVillager zombie) {
         return zombie.tradeOffers == null ? null : Round5Compat.merchantOffersTag(zombie.tradeOffers);
     }
 
     /** {@code zombieVillager.tradeOffers = tag} (field write). */
-    public static void zombieSetTradeOffersField(net.minecraft.world.entity.monster.ZombieVillager zombie, net.minecraft.nbt.CompoundTag tag) {
+    public static void zombieSetTradeOffersField(net.minecraft.world.entity.monster.zombie.ZombieVillager zombie, net.minecraft.nbt.CompoundTag tag) {
         zombie.setTradeOffers(tag == null ? null : merchantOffersFromTag(tag));
     }
 
@@ -685,7 +685,7 @@ public final class Round6Compat {
 
 
     /** {@code Arrow.setEffectsFromItem(stack)}: the potion contents of the stack become the arrow's. */
-    public static void arrowEffectsFromItem(net.minecraft.world.entity.projectile.Arrow arrow, net.minecraft.world.item.ItemStack stack) {
+    public static void arrowEffectsFromItem(net.minecraft.world.entity.projectile.arrow.Arrow arrow, net.minecraft.world.item.ItemStack stack) {
         net.minecraft.world.item.alchemy.PotionContents contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
         if (contents != null) arrow.setPotionContents(contents);
     }
@@ -708,19 +708,19 @@ public final class Round6Compat {
         if (food != null) data.eat(food);
     }
 
-    /** {@code ResourceLocation.of(string, separator)} (static): namespace and path split at the separator (minecraft without one). */
-    public static ResourceLocation locationOf(String string, char separator) {
+    /** {@code Identifier.of(string, separator)} (static): namespace and path split at the separator (minecraft without one). */
+    public static Identifier locationOf(String string, char separator) {
         int i = string.indexOf(separator);
-        return i >= 0 ? ResourceLocation.fromNamespaceAndPath(string.substring(0, i), string.substring(i + 1)) : ResourceLocation.withDefaultNamespace(string);
+        return i >= 0 ? Identifier.fromNamespaceAndPath(string.substring(0, i), string.substring(i + 1)) : Identifier.withDefaultNamespace(string);
     }
 
     /** {@code Horse.getArmor()}: the body armor (horse armor) item. */
-    public static net.minecraft.world.item.ItemStack horseArmor(net.minecraft.world.entity.animal.horse.AbstractHorse horse) {
+    public static net.minecraft.world.item.ItemStack horseArmor(net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
         return horse.getBodyArmorItem();
     }
 
     /** {@code Horse.getArmor()} (the call keeps the receiver type {@code Horse}). */
-    public static net.minecraft.world.item.ItemStack horseArmor(net.minecraft.world.entity.animal.horse.Horse horse) {
+    public static net.minecraft.world.item.ItemStack horseArmor(net.minecraft.world.entity.animal.equine.Horse horse) {
         return horse.getBodyArmorItem();
     }
 
@@ -763,7 +763,7 @@ public final class Round6Compat {
     }
 
     /** {@code Painting.storeVariant(tag, variant)}: the variant's registry id under {@code "variant"}, as 1.20.1 wrote it. */
-    public static void storePaintingVariant(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.Holder<net.minecraft.world.entity.decoration.PaintingVariant> variant) {
+    public static void storePaintingVariant(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant> variant) {
         variant.unwrapKey().ifPresent(key -> tag.putString("variant", key.location().toString()));
     }
 
@@ -832,27 +832,27 @@ public final class Round6Compat {
      * section, without the refresh that {@code getAt} runs (the shadow read only what was cached). Iteration and writes are not offered (empty, unsupported).
      */
     @SuppressWarnings("unchecked")
-    public static java.util.Map<net.minecraft.world.level.ChunkPos, java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.client.model.data.ModelData>>
+    public static java.util.Map<net.minecraft.world.level.ChunkPos, java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.model.data.ModelData>>
             modelDataCacheOf(Object manager) {
-        it.unimi.dsi.fastutil.longs.Long2ObjectMap<it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.neoforged.neoforge.client.model.data.ModelData>> cache;
+        it.unimi.dsi.fastutil.longs.Long2ObjectMap<it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.neoforged.neoforge.model.data.ModelData>> cache;
         try {
             java.lang.invoke.MethodHandle h = modelDataCache;
             if (h == null) {
-                java.lang.reflect.Field f = net.neoforged.neoforge.client.model.data.ModelDataManager.class.getDeclaredField("modelDataCache");
+                java.lang.reflect.Field f = net.neoforged.neoforge.model.data.ModelDataManager.class.getDeclaredField("modelDataCache");
                 f.setAccessible(true);
                 modelDataCache = h = java.lang.invoke.MethodHandles.lookup().unreflectGetter(f);
             }
-            cache = (it.unimi.dsi.fastutil.longs.Long2ObjectMap<it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.neoforged.neoforge.client.model.data.ModelData>>) h.invoke(manager);
+            cache = (it.unimi.dsi.fastutil.longs.Long2ObjectMap<it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.neoforged.neoforge.model.data.ModelData>>) h.invoke(manager);
         } catch (Throwable e) {
             return java.util.Map.of();
         }
         return new java.util.AbstractMap<>() {
             @Override
-            public java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.client.model.data.ModelData> get(Object key) {
+            public java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.model.data.ModelData> get(Object key) {
                 if (!(key instanceof net.minecraft.world.level.ChunkPos)) return null;
                 return new java.util.AbstractMap<>() {
                     @Override
-                    public net.neoforged.neoforge.client.model.data.ModelData get(Object pos) {
+                    public net.neoforged.neoforge.model.data.ModelData get(Object pos) {
                         if (!(pos instanceof net.minecraft.core.BlockPos p)) return null;
                         var section = cache.get(net.minecraft.core.SectionPos.asLong(p));
                         return section == null ? null : section.get(p.asLong());
@@ -864,7 +864,7 @@ public final class Round6Compat {
                     }
 
                     @Override
-                    public java.util.Set<Entry<net.minecraft.core.BlockPos, net.neoforged.neoforge.client.model.data.ModelData>> entrySet() {
+                    public java.util.Set<Entry<net.minecraft.core.BlockPos, net.neoforged.neoforge.model.data.ModelData>> entrySet() {
                         return java.util.Set.of();
                     }
                 };
@@ -876,7 +876,7 @@ public final class Round6Compat {
             }
 
             @Override
-            public java.util.Set<Entry<net.minecraft.world.level.ChunkPos, java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.client.model.data.ModelData>>> entrySet() {
+            public java.util.Set<Entry<net.minecraft.world.level.ChunkPos, java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.model.data.ModelData>>> entrySet() {
                 return java.util.Set.of();
             }
         };
@@ -888,11 +888,11 @@ public final class Round6Compat {
     }
 
     /** The mixin accessor {@code RandomizableContainerBlockEntity.lootTable} (a resource location in 1.20.1, a resource key in 1.21.1). */
-    public static net.minecraft.resources.ResourceLocation containerLootTableOf(Object be) {
+    public static net.minecraft.resources.Identifier containerLootTableOf(Object be) {
         return Round11Compat.containerLootTable((net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity) be);
     }
 
-    public static void setContainerLootTableOf(Object be, net.minecraft.resources.ResourceLocation id) {
+    public static void setContainerLootTableOf(Object be, net.minecraft.resources.Identifier id) {
         Round11Compat.setContainerLootTable((net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity) be, id);
     }
 

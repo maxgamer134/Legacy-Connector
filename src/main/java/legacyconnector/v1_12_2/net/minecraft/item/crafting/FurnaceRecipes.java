@@ -227,7 +227,7 @@ public class FurnaceRecipes {
     /** The legacy stack of a modern item id (empty for none). */
     private static ItemStack modern(String id) {
         if (id == null) return ItemStack.EMPTY;
-        var rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+        var rl = net.minecraft.resources.Identifier.tryParse(id);
         if (rl == null) return ItemStack.EMPTY;
         var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(rl);
         if (item == net.minecraft.world.item.Items.AIR) return ItemStack.EMPTY;

@@ -12,15 +12,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -38,7 +38,7 @@ public final class LegacyArmorRenderingRegistry {
     }
 
     public interface TextureProvider {
-        ResourceLocation getArmorTexture(LivingEntity entity, ItemStack stack, EquipmentSlot slot, boolean secondLayer, String suffix, ResourceLocation defaultTexture);
+        Identifier getArmorTexture(LivingEntity entity, ItemStack stack, EquipmentSlot slot, boolean secondLayer, String suffix, Identifier defaultTexture);
     }
 
     private static final Map<Item, ModelProvider> MODELS = new HashMap<>();
@@ -67,8 +67,8 @@ public final class LegacyArmorRenderingRegistry {
         }
     }
 
-    public static void registerSimpleTexture(ResourceLocation name, Item... items) {
-        registerTexture((entity, stack, slot, secondLayer, suffix, texture) -> ResourceLocation.fromNamespaceAndPath(name.getNamespace(),
+    public static void registerSimpleTexture(Identifier name, Item... items) {
+        registerTexture((entity, stack, slot, secondLayer, suffix, texture) -> Identifier.fromNamespaceAndPath(name.getNamespace(),
                 "textures/models/armor/" + name.getPath() + "_layer_" + (secondLayer ? 2 : 1) + (suffix == null ? "" : "_" + suffix) + ".png"), items);
     }
 
@@ -79,8 +79,8 @@ public final class LegacyArmorRenderingRegistry {
     }
 
     /** {@code ArmorRenderingRegistryImpl.getArmorTexture}. */
-    public static ResourceLocation getArmorTexture(LivingEntity entity, ItemStack stack, EquipmentSlot slot, boolean secondLayer, String suffix,
-            ResourceLocation defaultTexture) {
+    public static Identifier getArmorTexture(LivingEntity entity, ItemStack stack, EquipmentSlot slot, boolean secondLayer, String suffix,
+            Identifier defaultTexture) {
         TextureProvider provider = TEXTURES.get(stack.getItem());
         return provider == null ? defaultTexture : provider.getArmorTexture(entity, stack, slot, secondLayer, suffix, defaultTexture);
     }
@@ -114,12 +114,12 @@ public final class LegacyArmorRenderingRegistry {
             }
             if (stack.getItem() instanceof ArmorItem armor) {
                 for (ArmorMaterial.Layer layer : armor.getMaterial().value().layers()) {
-                    int color = layer.dyeable() ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(stack, -6265536)) : -1;
+                    int color = layer.dyeable() ? ARGB.ARGB32.opaque(DyedItemColor.getOrDefault(stack, -6265536)) : -1;
                     piece(pose, buffers, stack, light, model, getArmorTexture(entity, stack, slot, legs, layer.dyeable() ? null : layerSuffix(layer),
                             layer.texture(legs)), color);
                 }
             } else {
-                ResourceLocation texture = getArmorTexture(entity, stack, slot, legs, null, null);
+                Identifier texture = getArmorTexture(entity, stack, slot, legs, null, null);
                 if (texture != null) piece(pose, buffers, stack, light, model, texture, -1);
             }
         }
@@ -130,7 +130,7 @@ public final class LegacyArmorRenderingRegistry {
         }
 
         private static void piece(PoseStack pose, MultiBufferSource buffers, ItemStack stack, int light, HumanoidModel<LivingEntity> model,
-                ResourceLocation texture, int color) {
+                Identifier texture, int color) {
             VertexConsumer out = ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(texture), stack.hasFoil());
             model.renderToBuffer(pose, out, light, OverlayTexture.NO_OVERLAY, color);
         }

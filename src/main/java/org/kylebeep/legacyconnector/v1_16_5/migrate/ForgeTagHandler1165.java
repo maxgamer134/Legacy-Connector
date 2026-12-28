@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.migrate;
 import java.util.Set;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.NamedTag1171;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171;
@@ -17,15 +17,15 @@ public final class ForgeTagHandler1165 {
     private ForgeTagHandler1165() {
     }
 
-    public static <T> Tag1171.Named<T> createOptionalTag(IForgeRegistry<T> registry, ResourceLocation name) {
+    public static <T> Tag1171.Named<T> createOptionalTag(IForgeRegistry<T> registry, Identifier name) {
         return NamedTag1171.of(registry.getRegistryKey(), name);
     }
 
-    public static <T> Tag1171.Named<T> createOptionalTag(IForgeRegistry<T> registry, ResourceLocation name, Set<?> defaults) {
+    public static <T> Tag1171.Named<T> createOptionalTag(IForgeRegistry<T> registry, Identifier name, Set<?> defaults) {
         return withDefaults(NamedTag1171.of(registry.getRegistryKey(), name), defaults);
     }
 
-    public static <T> Tag1171.Named<T> createOptionalTag(ResourceLocation registryName, ResourceLocation name, Set<?> defaults) {
+    public static <T> Tag1171.Named<T> createOptionalTag(Identifier registryName, Identifier name, Set<?> defaults) {
         return withDefaults(NamedTag1171.of(ResourceKey.<T>createRegistryKey(registryName), name), defaults);
     }
 
@@ -34,11 +34,11 @@ public final class ForgeTagHandler1165 {
         return tag;
     }
 
-    public static <T> Tag1171.Named<T> makeWrapperTag(IForgeRegistry<T> registry, ResourceLocation name) {
+    public static <T> Tag1171.Named<T> makeWrapperTag(IForgeRegistry<T> registry, Identifier name) {
         return createOptionalTag(registry, name);
     }
 
-    public static <T> Tag1171.Named<T> makeWrapperTag(ResourceLocation registryName, ResourceLocation name) {
+    public static <T> Tag1171.Named<T> makeWrapperTag(Identifier registryName, Identifier name) {
         return NamedTag1171.of(ResourceKey.<T>createRegistryKey(registryName), name);
     }
 
@@ -46,10 +46,10 @@ public final class ForgeTagHandler1165 {
      * Forge 36's {@code getCustomTagTypeNames()}: the registries besides blocks, items, fluids and entity types whose tags are loaded (1.16 Forge
      * opted registries in; every host registry has tags now, so these are the registries that hold at least one tag).
      */
-    public static Set<ResourceLocation> getCustomTagTypeNames() {
-        Set<ResourceLocation> out = new java.util.LinkedHashSet<>();
+    public static Set<Identifier> getCustomTagTypeNames() {
+        Set<Identifier> out = new java.util.LinkedHashSet<>();
         net.minecraft.core.registries.BuiltInRegistries.REGISTRY.forEach(r -> {
-            ResourceLocation id = r.key().location();
+            Identifier id = r.key().location();
             if (!VANILLA_TAG_TYPES.contains(id) && r.getTagNames().findAny().isPresent()) out.add(id);
         });
         return out;
@@ -57,14 +57,14 @@ public final class ForgeTagHandler1165 {
 
     /** Forge 36's {@code getCustomTagTypes()}: each of those registries' tag collections. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static java.util.Map<ResourceLocation, org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<?>> getCustomTagTypes() {
-        java.util.Map<ResourceLocation, org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<?>> out = new java.util.LinkedHashMap<>();
-        for (ResourceLocation id : getCustomTagTypeNames()) {
+    public static java.util.Map<Identifier, org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<?>> getCustomTagTypes() {
+        java.util.Map<Identifier, org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<?>> out = new java.util.LinkedHashMap<>();
+        for (Identifier id : getCustomTagTypeNames()) {
             out.put(id, org.kylebeep.legacyconnector.v1_17_1.migrate.TagContainer1171.host().getOrEmpty((ResourceKey) ResourceKey.createRegistryKey(id)));
         }
         return out;
     }
 
-    private static final Set<ResourceLocation> VANILLA_TAG_TYPES = Set.of(ResourceLocation.withDefaultNamespace("block"),
-            ResourceLocation.withDefaultNamespace("item"), ResourceLocation.withDefaultNamespace("fluid"), ResourceLocation.withDefaultNamespace("entity_type"));
+    private static final Set<Identifier> VANILLA_TAG_TYPES = Set.of(Identifier.withDefaultNamespace("block"),
+            Identifier.withDefaultNamespace("item"), Identifier.withDefaultNamespace("fluid"), Identifier.withDefaultNamespace("entity_type"));
 }

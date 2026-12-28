@@ -18,13 +18,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.CombatTracker;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.entity.animal.Cat;
-import net.minecraft.world.entity.animal.CatVariant;
-import net.minecraft.world.entity.npc.VillagerType;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.feline.CatVariant;
+import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -104,7 +104,7 @@ public final class LateGaps1201 {
 
     /** 1.19.2's {@code BlockTags.NON_FLAMMABLE_WOOD} (the layer's data holds 1.19.2's entries). */
     public static TagKey<Block> nonFlammableWood() {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.withDefaultNamespace("non_flammable_wood"));
+        return TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("non_flammable_wood"));
     }
 
     /** {@code JukeboxBlockEntity.recordIsPlaying(state, jukebox)}. */
@@ -137,7 +137,7 @@ public final class LateGaps1201 {
     /** {@code CompassItem.getLodestonePosition(tag)}: the two keys of 1.20.1, which the layer's stack tag has for a lodestone compass. */
     public static GlobalPos lodestonePosition(CompoundTag tag) {
         if (!tag.contains("LodestonePos") || !tag.contains("LodestoneDimension")) return null;
-        ResourceLocation dimension = ResourceLocation.tryParse(tag.getString("LodestoneDimension"));
+        Identifier dimension = Identifier.tryParse(tag.getString("LodestoneDimension"));
         if (dimension == null) return null;
         CompoundTag pos = tag.getCompound("LodestonePos");
         return GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dimension), new BlockPos(pos.getInt("X"), pos.getInt("Y"), pos.getInt("Z")));

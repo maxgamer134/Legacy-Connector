@@ -9,12 +9,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -60,7 +60,7 @@ public final class SelfTest1201 {
         });
     }
 
-    private static boolean ours(ResourceLocation id) {
+    private static boolean ours(Identifier id) {
         Set<String> mods = Forge1201Runtime.modIds();
         return mods.contains(id.getNamespace());
     }
@@ -82,7 +82,7 @@ public final class SelfTest1201 {
         int tried = 0;
         FakePlayer player = FakePlayerFactory.getMinecraft(level);
         for (Block block : new ArrayList<>(BuiltInRegistries.BLOCK.stream().toList())) {
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
             if (!ours(id) || SelfTests.skips(id.toString())) continue;
             BlockPos pos = spot(at, tried++);
             player.moveTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() - 1.5, 0.0F, 0.0F);
@@ -201,7 +201,7 @@ public final class SelfTest1201 {
         int alive = 0;
         ground(level, pos, Blocks.STONE.defaultBlockState());
         for (EntityType<?> type : new ArrayList<>(BuiltInRegistries.ENTITY_TYPE.stream().toList())) {
-            ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (!ours(id)) continue;
             types++;
             String step = "making it";
@@ -216,7 +216,7 @@ public final class SelfTest1201 {
                 }
                 first.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
                 step = "its spawn";
-                if (first instanceof Mob mob) mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.COMMAND, null);
+                if (first instanceof Mob mob) mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.COMMAND, null);
                 step = "saving";
                 CompoundTag saved = first.saveWithoutId(new CompoundTag());
                 step = "loading";

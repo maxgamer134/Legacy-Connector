@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171;
 
 /**
@@ -15,7 +15,7 @@ public class ReverseTagWrapper1165<T> {
     private final T target;
     private final Supplier<? extends TagCollection1171<T>> collection;
     private Object seen;
-    private Set<ResourceLocation> names = Collections.emptySet();
+    private Set<Identifier> names = Collections.emptySet();
 
     public ReverseTagWrapper1165(T target, Supplier<? extends TagCollection1171<T>> collection) {
         this.target = target;
@@ -32,7 +32,7 @@ public class ReverseTagWrapper1165<T> {
         this(target, collection);
     }
 
-    public synchronized Set<ResourceLocation> getTagNames() {
+    public synchronized Set<Identifier> getTagNames() {
         TagCollection1171<T> current = collection.get();
         if (current == null) return Collections.emptySet();
         if (current != seen) {

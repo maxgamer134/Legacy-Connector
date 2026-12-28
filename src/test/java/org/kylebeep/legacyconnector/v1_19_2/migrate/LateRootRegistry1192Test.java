@@ -13,7 +13,7 @@ import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -34,9 +34,9 @@ class LateRootRegistry1192Test {
     @SuppressWarnings({"unchecked", "rawtypes"})
     void aLateRegistryForTheFrozenRootKeepsItsOwnObject() {
         assertTrue(((MappedRegistry<?>) BuiltInRegistries.REGISTRY).frozen, "the root is frozen after bootstrap");
-        ResourceKey key = ResourceKey.create(ResourceKey.createRegistryKey(ResourceLocation.withDefaultNamespace("root")),
-                ResourceLocation.fromNamespaceAndPath("lcroottest", "json_conditions"));
-        MappedRegistry<String> own = new MappedRegistry<>(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lcroottest", "json_conditions")),
+        ResourceKey key = ResourceKey.create(ResourceKey.createRegistryKey(Identifier.withDefaultNamespace("root")),
+                Identifier.fromNamespaceAndPath("lcroottest", "json_conditions"));
+        MappedRegistry<String> own = new MappedRegistry<>(ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("lcroottest", "json_conditions")),
                 Lifecycle.stable());
         Holder<?> h = Common1192.register((WritableRegistry) BuiltInRegistries.REGISTRY, key, own, Lifecycle.stable());
         assertSame(own, h.value());
@@ -47,10 +47,10 @@ class LateRootRegistry1192Test {
     @SuppressWarnings({"unchecked", "rawtypes"})
     void anyOtherFrozenRegistryStillThrows() {
         // a registry of its own, frozen here: the built-in ones may be left open by other test classes of this JVM (the swap tests)
-        ResourceKey<? extends net.minecraft.core.Registry<String>> regKey = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lcroottest", "frozen"));
+        ResourceKey<? extends net.minecraft.core.Registry<String>> regKey = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("lcroottest", "frozen"));
         MappedRegistry<String> frozen = new MappedRegistry<>(regKey, Lifecycle.stable());
         frozen.freeze();
-        ResourceKey key = ResourceKey.create(regKey, ResourceLocation.fromNamespaceAndPath("lcroottest", "late_entry"));
+        ResourceKey key = ResourceKey.create(regKey, Identifier.fromNamespaceAndPath("lcroottest", "late_entry"));
         assertThrows(IllegalStateException.class, () -> Common1192.register((WritableRegistry) frozen, key, "late", Lifecycle.stable()));
     }
 }

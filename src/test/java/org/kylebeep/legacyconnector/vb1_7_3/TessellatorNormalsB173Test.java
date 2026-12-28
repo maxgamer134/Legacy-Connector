@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import legacyconnector.vb1_7_3.net.minecraft.client.render.Tessellator;
 import legacyconnector.vb1_7_3.org.lwjgl.opengl.GL11;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 class TessellatorNormalsB173Test {
     private record Draw(List<RendererContextB173.Vertex> vertices,Matrix4f matrix){}
     private static RendererContextB173.Scope open(List<Draw> draws){
-        return RendererContextB173.open(path->ResourceLocation.withDefaultNamespace("missingno"),(draw,texture)->fail(),new RendererContextB173.Extras(){
-            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,ResourceLocation texture,RendererContextB173.Style style){draws.add(new Draw(vertices,transform));}
+        return RendererContextB173.open(path->Identifier.withDefaultNamespace("missingno"),(draw,texture)->fail(),new RendererContextB173.Extras(){
+            @Override public void quad(List<RendererContextB173.Vertex> vertices,Matrix4f transform,Identifier texture,RendererContextB173.Style style){draws.add(new Draw(vertices,transform));}
         });
     }
     private static void quad(){var t=Tessellator.INSTANCE;t.vertex(0,0,0);t.vertex(1,0,0);t.vertex(1,1,0);t.vertex(0,1,0);}

@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 
 /**
  * Citadel 2.x for 1.20.1 against Citadel 2.7 for 1.21.1 ({@code lib-calls.tsv}, {@code lib-classes.tsv}): its events carry a {@code TriState} result

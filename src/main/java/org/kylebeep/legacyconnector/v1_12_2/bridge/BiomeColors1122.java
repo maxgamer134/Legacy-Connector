@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.world.biome.Biome;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors;
 import org.kylebeep.legacyconnector.core.worldgen.LegacyClimate;
 
@@ -17,7 +17,7 @@ public final class BiomeColors1122 implements LegacyBiomeColors.Lane {
     private BiomeColors1122() {}
 
     @Override
-    public int apply(LegacyBiomeColors.Kind kind, ResourceLocation id, int color) {
+    public int apply(LegacyBiomeColors.Kind kind, Identifier id, int color) {
         Biome biome = BiomeBridge1122.ownLegacy(id);
         return biome == null ? color : apply(kind, biome, color);
     }

@@ -78,10 +78,10 @@ public final class CoremodSitesMore1122 {
         double constant;
         if (entity instanceof net.minecraft.world.entity.item.FallingBlockEntity) { site = GRAVITY_FALLING_BLOCK; constant = 0.03999999910593033; }
         else if (entity instanceof net.minecraft.world.entity.item.PrimedTnt) { site = GRAVITY_TNT; constant = 0.03999999910593033; }
-        else if (entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart) { site = GRAVITY_MINECART; constant = 0.03999999910593033; }
-        else if (entity instanceof net.minecraft.world.entity.vehicle.Boat) { site = GRAVITY_BOAT; constant = -0.03999999910593033; }
+        else if (entity instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart) { site = GRAVITY_MINECART; constant = 0.03999999910593033; }
+        else if (entity instanceof net.minecraft.world.entity.vehicle.boat.Boat) { site = GRAVITY_BOAT; constant = -0.03999999910593033; }
         else if (entity instanceof net.minecraft.world.entity.ExperienceOrb) { site = GRAVITY_XP_ORB; constant = 0.029999999329447746; }
-        else if (entity instanceof net.minecraft.world.entity.projectile.AbstractArrow) { site = GRAVITY_ARROW; constant = 0.05000000074505806; }
+        else if (entity instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow) { site = GRAVITY_ARROW; constant = 0.05000000074505806; }
         else if (entity instanceof net.minecraft.world.entity.projectile.LlamaSpit) { site = GRAVITY_LLAMA_SPIT; constant = 0.05999999865889549; }
         else if (entity instanceof net.minecraft.world.entity.projectile.ShulkerBullet) { site = GRAVITY_SHULKER_BULLET; constant = 0.04; }
         else if (entity instanceof net.minecraft.world.entity.projectile.ThrowableProjectile && Math.abs(gravity - 0.03) < 1.0E-9) { site = GRAVITY_THROWABLE; constant = 0.03F; }
@@ -579,7 +579,7 @@ public final class CoremodSitesMore1122 {
     static Site tickStartOf(Entity entity) {
         if (entity instanceof net.minecraft.world.entity.item.FallingBlockEntity) return TICK_START_FALLING_BLOCK;
         if (entity instanceof net.minecraft.world.entity.item.PrimedTnt) return TICK_START_TNT;
-        if (entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart) return TICK_START_MINECART;
+        if (entity instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart) return TICK_START_MINECART;
         return TICK_START;
     }
 

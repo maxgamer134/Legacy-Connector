@@ -23,7 +23,7 @@ public class ModBlocks {
         Map<Integer, BlockState> states = new LinkedHashMap<>();
         Map<Integer, net.minecraft.world.item.Item> items = new LinkedHashMap<>();
         for (int meta = 0; meta < names.length; meta++) {
-            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avaritia", names[meta]);
+            var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("avaritia", names[meta]);
             int subtype = meta;
             BuiltInRegistries.BLOCK.getOptional(id).ifPresent(b -> states.put(subtype, b.defaultBlockState()));
             BuiltInRegistries.ITEM.getOptional(id).ifPresent(i -> items.put(subtype, i));

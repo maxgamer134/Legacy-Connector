@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 
 /**
  * The real GL state legacy code changed inside a render context, put back when the outermost context ends. Legacy

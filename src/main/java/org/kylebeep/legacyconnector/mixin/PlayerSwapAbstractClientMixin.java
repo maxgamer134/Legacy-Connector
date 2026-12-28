@@ -26,13 +26,13 @@ public abstract class PlayerSwapAbstractClientMixin {
     }
 
     @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true, require = 0)
-    private void legacyconnector$swapGetSkin(CallbackInfoReturnable<net.minecraft.client.resources.PlayerSkin> cir) {
+    private void legacyconnector$swapGetSkin(CallbackInfoReturnable<net.minecraft.world.entity.player.PlayerSkin> cir) {
         if (!ClassSwaps.ACTIVE || !PlayerSwapRuntime.wants(this, SwapSlot.CAPE)) return;
         Object result = PlayerSwapRuntime.call(this, SwapSlot.CAPE, null, null, null);
-        if (!(result instanceof net.minecraft.resources.ResourceLocation cape)) return;
+        if (!(result instanceof net.minecraft.resources.Identifier cape)) return;
         var skin = cir.getReturnValue();
         if (skin != null && !cape.equals(skin.capeTexture())) {
-            cir.setReturnValue(new net.minecraft.client.resources.PlayerSkin(skin.texture(), skin.textureUrl(), cape, skin.elytraTexture(), skin.model(), skin.secure()));
+            cir.setReturnValue(new net.minecraft.world.entity.player.PlayerSkin(skin.texture(), skin.textureUrl(), cape, skin.elytraTexture(), skin.model(), skin.secure()));
         }
     }
 }

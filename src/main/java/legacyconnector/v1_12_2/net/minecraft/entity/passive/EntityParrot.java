@@ -27,8 +27,8 @@ public class EntityParrot extends EntityShoulderRiding {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.Parrot mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.Parrot m ? m : null;
+    protected net.minecraft.world.entity.animal.parrot.Parrot mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.parrot.Parrot m ? m : null;
     }
 
     private static final DataParameter<Integer> VARIANT = EntityDataManager.createKey(EntityParrot.class, DataSerializers.VARINT);
@@ -68,7 +68,7 @@ public class EntityParrot extends EntityShoulderRiding {
 
     public void setVariant(int variant) {
         var m = mcc$self();
-        if (m != null && !mcc$hosted()) m.setVariant(net.minecraft.world.entity.animal.Parrot.Variant.byId(variant));
+        if (m != null && !mcc$hosted()) m.setVariant(net.minecraft.world.entity.animal.parrot.Parrot.Variant.byId(variant));
         else dataManager.set(VARIANT, variant);
     }
 

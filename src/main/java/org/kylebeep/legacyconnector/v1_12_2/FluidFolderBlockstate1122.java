@@ -5,14 +5,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122;
 
 /** Translates the simple Forge fluid folder state only for a fluid already bound to the native renderer. */
 final class FluidFolderBlockstate1122 {
     private FluidFolderBlockstate1122() {}
 
-    static boolean write(JsonObject original, Fluid fluid, ResourceLocation id, Map<String, Supplier<byte[]>> out) {
+    static boolean write(JsonObject original, Fluid fluid, Identifier id, Map<String, Supplier<byte[]>> out) {
         if (fluid == null || original == null) return false;
         try {
             if (!original.keySet().equals(java.util.Set.of("forge_marker", "defaults", "variants"))
@@ -37,7 +37,7 @@ final class FluidFolderBlockstate1122 {
                     || !normal.getAsJsonArray().get(0).getAsJsonObject().isEmpty()) return false;
             var still = fluid.getStill();
             if (still == null) return false;
-            ResourceLocation sprite = Sprites1122.modernName(still.toString());
+            Identifier sprite = Sprites1122.modernName(still.toString());
             String modelPath = "fluid_particles/" + id.getNamespace() + "/" + id.getPath();
             String modelFile = "assets/legacyconnector/models/" + modelPath + ".json";
             String stateFile = "assets/" + id.getNamespace() + "/blockstates/" + id.getPath() + ".json";

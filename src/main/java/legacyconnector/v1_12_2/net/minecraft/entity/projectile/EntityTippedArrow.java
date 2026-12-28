@@ -34,8 +34,8 @@ public class EntityTippedArrow extends EntityArrow {
         super(modern);
     }
 
-    private net.minecraft.world.entity.projectile.Arrow mcc$modernArrow() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.Arrow a ? a : null;
+    private net.minecraft.world.entity.projectile.arrow.Arrow mcc$modernArrow() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.arrow.Arrow a ? a : null;
     }
 
     /** Takes the effects (and colour) of a tipped arrow item; a plain arrow item clears them. */

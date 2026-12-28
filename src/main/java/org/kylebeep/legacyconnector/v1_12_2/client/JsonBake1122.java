@@ -9,10 +9,10 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedM
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 1.12's {@code IModel.bake(state, format, textureGetter)} of a json model: the model baked with the sprites the mod's getter gives for
@@ -23,8 +23,8 @@ public final class JsonBake1122 {
     private JsonBake1122() {}
 
     /** The model at a modern model location baked with the mod's sprites, or null when it is no plain json model. */
-    public static IBakedModel bake(ResourceLocation location, Function<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, TextureAtlasSprite> getter) {
-        Map<ResourceLocation, BlockModel> cache = new HashMap<>();
+    public static IBakedModel bake(Identifier location, Function<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, TextureAtlasSprite> getter) {
+        Map<Identifier, BlockModel> cache = new HashMap<>();
         return bake(location, load(location, cache), cache, getter, BlockModelRotation.X0_Y0);
     }
 
@@ -32,19 +32,19 @@ public final class JsonBake1122 {
      * A json model with texture variables set and a rotation, as Forge's retextured vanilla model baked ({@code IModel.retexture(...).bake(rotation)}):
      * a model of its own whose parent is the json. Null when the json does not resolve.
      */
-    public static IBakedModel bake(ResourceLocation location, Map<String, String> textures, int x, int y, boolean uvlock,
+    public static IBakedModel bake(Identifier location, Map<String, String> textures, int x, int y, boolean uvlock,
             Function<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, TextureAtlasSprite> getter) {
         return bake(location, textures, x, y, uvlock, null, getter);
     }
 
     /** The same with display views of its own ({@code "display"} as in a model file; null: the json's). */
-    static IBakedModel bake(ResourceLocation location, Map<String, String> textures, int x, int y, boolean uvlock, com.google.gson.JsonObject display,
+    static IBakedModel bake(Identifier location, Map<String, String> textures, int x, int y, boolean uvlock, com.google.gson.JsonObject display,
             Function<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, TextureAtlasSprite> getter) {
         return bake(location, textures, BlockModelRotation.by(Math.floorMod(x, 360), Math.floorMod(y, 360)), uvlock, display, getter);
     }
 
     /** The same with any turn or move of the whole model ({@link #turnOf}). */
-    public static IBakedModel bake(ResourceLocation location, Map<String, String> textures, net.minecraft.client.resources.model.ModelState turn, boolean uvlock,
+    public static IBakedModel bake(Identifier location, Map<String, String> textures, net.minecraft.client.renderer.block.dispatch.ModelState turn, boolean uvlock,
             Function<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, TextureAtlasSprite> getter) {
         return bake(location, textures, turn, uvlock, null, getter);
     }
@@ -54,7 +54,7 @@ public final class JsonBake1122 {
      * ModelLoader.VanillaModelWrapper), so a turn may come inside a state of the mod's own or a composition (painted fences: a quarter turn
      * wrapped, then composed with the model's default state). A quarter turn is the game's own; anything else is that matrix, about the block's middle.
      */
-    public static net.minecraft.client.resources.model.ModelState turnOf(legacyconnector.v1_12_2.net.minecraftforge.common.model.IModelState state) {
+    public static net.minecraft.client.renderer.block.dispatch.ModelState turnOf(legacyconnector.v1_12_2.net.minecraftforge.common.model.IModelState state) {
         if (state == null) return BlockModelRotation.X0_Y0;
         var whole = state.apply(java.util.Optional.empty()).orElse(null);
         if (whole == null || whole.isIdentity()) return BlockModelRotation.X0_Y0;
@@ -63,7 +63,7 @@ public final class JsonBake1122 {
             if (quarter.getRotation().getMatrix().equals(matrix, 1.0E-4F)) return quarter;
         }
         var transform = new com.mojang.math.Transformation(matrix);
-        return new net.minecraft.client.resources.model.ModelState() {
+        return new net.minecraft.client.renderer.block.dispatch.ModelState() {
             @Override
             public com.mojang.math.Transformation getRotation() {
                 return transform;
@@ -71,10 +71,10 @@ public final class JsonBake1122 {
         };
     }
 
-    private static IBakedModel bake(ResourceLocation location, Map<String, String> textures, net.minecraft.client.resources.model.ModelState rotation, boolean uvlock,
+    private static IBakedModel bake(Identifier location, Map<String, String> textures, net.minecraft.client.renderer.block.dispatch.ModelState rotation, boolean uvlock,
             com.google.gson.JsonObject display, Function<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, TextureAtlasSprite> getter) {
         try {
-            Map<ResourceLocation, BlockModel> cache = new HashMap<>();
+            Map<Identifier, BlockModel> cache = new HashMap<>();
             if (load(location, cache) == null) return null;
             com.google.gson.JsonObject json = new com.google.gson.JsonObject();
             json.addProperty("parent", location.toString());
@@ -82,7 +82,7 @@ public final class JsonBake1122 {
             if (textures != null && !textures.isEmpty()) {
                 com.google.gson.JsonObject t = new com.google.gson.JsonObject();
                 textures.forEach((key, value) -> {
-                    // Legacy ResourceLocation lowercases resource IDs. Retexture values reach the
+                    // Legacy Identifier lowercases resource IDs. Retexture values reach the
                     // modern JSON parser as raw strings, so apply that same conversion here while
                     // preserving case-sensitive #texture-variable references and empty values.
                     if (value != null && !value.isEmpty() && !value.startsWith("#")) {
@@ -93,7 +93,7 @@ public final class JsonBake1122 {
                 json.add("textures", t);
             }
             BlockModel model = BlockModel.fromStream(new java.io.StringReader(json.toString()));
-            net.minecraft.client.resources.model.ModelState state = !uvlock ? rotation : new net.minecraft.client.resources.model.ModelState() {
+            net.minecraft.client.renderer.block.dispatch.ModelState state = !uvlock ? rotation : new net.minecraft.client.renderer.block.dispatch.ModelState() {
                 @Override
                 public com.mojang.math.Transformation getRotation() {
                     return rotation.getRotation();
@@ -117,10 +117,10 @@ public final class JsonBake1122 {
      */
     public static IBakedModel bakeVariant(String json, int x, int y) {
         try {
-            Map<ResourceLocation, BlockModel> cache = new HashMap<>();
+            Map<Identifier, BlockModel> cache = new HashMap<>();
             BlockModel model = BlockModel.fromStream(new java.io.StringReader(json));
             var rotation = BlockModelRotation.by(Math.floorMod(x, 360), Math.floorMod(y, 360));
-            return bake(ResourceLocation.parse("legacyconnector:variant"), model, cache, legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.defaultTextureGetter(), rotation);
+            return bake(Identifier.parse("legacyconnector:variant"), model, cache, legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.defaultTextureGetter(), rotation);
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("baking a blockstate variant model", e);
             return null;
@@ -132,7 +132,7 @@ public final class JsonBake1122 {
      * a legacy model means, {@code legacyconnector:block/water_still_legacy}) have no 1.12 name and keep theirs: under a folder they are not in
      * they were the missing texture, and a connected-texture model drew no water at all.
      */
-    static legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation legacyTexture(ResourceLocation texture) {
+    static legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation legacyTexture(Identifier texture) {
         String path = texture.getPath();
         if (!"legacyconnector".equals(texture.getNamespace())) {
             if (path.startsWith("block/")) path = "blocks/" + path.substring(6);
@@ -141,17 +141,17 @@ public final class JsonBake1122 {
         return new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(texture.getNamespace(), path);
     }
 
-    private static IBakedModel bake(ResourceLocation location, BlockModel model, Map<ResourceLocation, BlockModel> cache,
-            Function<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, TextureAtlasSprite> getter, net.minecraft.client.resources.model.ModelState rotation) {
+    private static IBakedModel bake(Identifier location, BlockModel model, Map<Identifier, BlockModel> cache,
+            Function<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, TextureAtlasSprite> getter, net.minecraft.client.renderer.block.dispatch.ModelState rotation) {
         try {
             if (model == null) return null;
             model.resolveParents(id -> {
                 BlockModel parent = load(id, cache);
                 return parent == null ? null : (UnbakedModel) parent;
             });
-            var sprites = new Function<net.minecraft.client.resources.model.Material, net.minecraft.client.renderer.texture.TextureAtlasSprite>() {
+            var sprites = new Function<net.minecraft.client.resources.model.sprite.Material, net.minecraft.client.renderer.texture.TextureAtlasSprite>() {
                 @Override
-                public net.minecraft.client.renderer.texture.TextureAtlasSprite apply(net.minecraft.client.resources.model.Material material) {
+                public net.minecraft.client.renderer.texture.TextureAtlasSprite apply(net.minecraft.client.resources.model.sprite.Material material) {
                     TextureAtlasSprite legacy = getter.apply(legacyTexture(material.texture()));
                     var modern = legacy == null ? null : legacy.mcc$modern();
                     return modern != null ? modern : Minecraft.getInstance().getModelManager().getMissingModel().getParticleIcon();
@@ -164,7 +164,7 @@ public final class JsonBake1122 {
                         return null;
                     });
             var baked = model.getRootModel() == net.minecraft.client.resources.model.ModelBakery.GENERATION_MARKER
-                    ? new net.minecraft.client.renderer.block.model.ItemModelGenerator().generateBlockModel(sprites, model)
+                    ? new net.minecraft.client.resources.model.cuboid.ItemModelGenerator().generateBlockModel(sprites, model)
                             .bake(baker, model, sprites, rotation, false)
                     : model.bake(baker, sprites, rotation);
             return baked == null ? null : Models1122.legacy(baked);
@@ -174,7 +174,7 @@ public final class JsonBake1122 {
         }
     }
 
-    private static BlockModel load(ResourceLocation id, Map<ResourceLocation, BlockModel> cache) {
+    private static BlockModel load(Identifier id, Map<Identifier, BlockModel> cache) {
         // a flat item model's chain ends in this marker, which the game's baking turns into the extruded item quads
         if (id.getPath().equals("builtin/generated")) return net.minecraft.client.resources.model.ModelBakery.GENERATION_MARKER;
         if (id.getPath().startsWith("builtin/")) return null;
@@ -199,7 +199,7 @@ public final class JsonBake1122 {
                 // and the models 1.13 renamed (block/half_slab is block/slab), the table the blockstate translation uses
                 String renamed = org.kylebeep.legacyconnector.v1_12_2.Assets1122.renamedVanillaModel(path);
                 if (renamed != null) path = renamed;
-                if (!path.equals(id.getPath())) resource = Minecraft.getInstance().getResourceManager().getResource(ResourceLocation.withDefaultNamespace(path).withPrefix("models/").withSuffix(".json"));
+                if (!path.equals(id.getPath())) resource = Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace(path).withPrefix("models/").withSuffix(".json"));
             }
             if (resource.isEmpty()) return null;
             try (Reader reader = resource.get().openAsReader()) {

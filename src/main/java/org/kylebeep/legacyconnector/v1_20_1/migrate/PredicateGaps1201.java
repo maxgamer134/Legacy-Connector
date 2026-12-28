@@ -7,13 +7,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.advancements.critereon.BlockPredicate;
-import net.minecraft.advancements.critereon.FluidPredicate;
-import net.minecraft.advancements.critereon.LightPredicate;
-import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.NbtPredicate;
-import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.advancements.criterion.BlockPredicate;
+import net.minecraft.advancements.criterion.FluidPredicate;
+import net.minecraft.advancements.criterion.LightPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.NbtPredicate;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -200,12 +200,12 @@ public final class PredicateGaps1201 {
      * or several). A predicate built by key ({@code new EnchantmentPredicate(...)} of a mod) answers the same object for that id.
      */
     @Nullable
-    public static LegacyEnchantment enchantmentOf(net.minecraft.advancements.critereon.EnchantmentPredicate predicate) {
+    public static LegacyEnchantment enchantmentOf(net.minecraft.advancements.criterion.EnchantmentPredicate predicate) {
         HolderSet<net.minecraft.world.item.enchantment.Enchantment> set = predicate.enchantments().orElse(null);
         if (set == null) return null;
         if (set instanceof LiveKeyHolderSet<net.minecraft.world.item.enchantment.Enchantment> live) {
             if (live.keys().size() != 1) return null;
-            net.minecraft.resources.ResourceLocation id = live.keys().get(0).location();
+            net.minecraft.resources.Identifier id = live.keys().get(0).location();
             LegacyEnchantment found = LegacyEnchantments.lookupLegacy(id);
             return found != null ? found : LegacyEnchantment.ofId(id);
         }

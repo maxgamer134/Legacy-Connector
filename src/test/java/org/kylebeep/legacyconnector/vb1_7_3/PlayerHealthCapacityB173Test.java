@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.vb1_7_3;
 
 import static org.junit.jupiter.api.Assertions.*;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -11,7 +11,7 @@ class PlayerHealthCapacityB173Test {
     @BeforeAll static void bootstrap() throws Exception {NativeStackComponentsB173Test.bootstrap();}
     private static AttributeInstance attribute(){return new AttributeInstance(Attributes.MAX_HEALTH,ignored->{});}
     private static AttributeModifier foreign(String name,double amount,AttributeModifier.Operation operation){
-        return new AttributeModifier(ResourceLocation.fromNamespaceAndPath("fixture",name),amount,operation);
+        return new AttributeModifier(Identifier.fromNamespaceAndPath("fixture",name),amount,operation);
     }
     @Test void explicitAboveCapWriteRaisesOnlyItsActorsCapacity(){
         var first=attribute();var second=attribute();var firstData=new CompoundTag();var secondData=new CompoundTag();

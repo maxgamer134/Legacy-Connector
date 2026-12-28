@@ -17,7 +17,7 @@ public class EntityDragonPart extends Entity {
     }
 
     /** One of the game's dragon. */
-    public EntityDragonPart(IEntityMultiPart owner, net.minecraft.world.entity.boss.EnderDragonPart modern) {
+    public EntityDragonPart(IEntityMultiPart owner, net.minecraft.world.entity.boss.enderdragon.EnderDragonPart modern) {
         super(modern);
         this.entityDragonObj = owner;
         this.field_146032_b = modern.name;

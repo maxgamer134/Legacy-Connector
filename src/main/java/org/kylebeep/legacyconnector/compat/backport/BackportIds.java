@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.compat.backport;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,7 +72,7 @@ public final class BackportIds {
     }
 
     private static void addItem(Entry e, String metas, String target) {
-        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(target)).orElseThrow(() -> new IllegalStateException("ids.tsv: no item " + target));
+        Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(target)).orElseThrow(() -> new IllegalStateException("ids.tsv: no item " + target));
         if (metas.equals("*")) {
             e.any = item;
             return;
@@ -113,7 +113,7 @@ public final class BackportIds {
     static BlockState state(String target, String like, int meta) {
         int bracket = target.indexOf('[');
         String id = bracket < 0 ? target : target.substring(0, bracket);
-        BlockState out = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).orElseThrow(() -> new IllegalStateException("ids.tsv: no block " + id)).defaultBlockState();
+        BlockState out = BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id)).orElseThrow(() -> new IllegalStateException("ids.tsv: no block " + id)).defaultBlockState();
         if (!like.isEmpty()) {
             int legacy = VanillaFlattening.blockId(like);
             if (legacy < 0) throw new IllegalStateException("ids.tsv: no old block " + like);

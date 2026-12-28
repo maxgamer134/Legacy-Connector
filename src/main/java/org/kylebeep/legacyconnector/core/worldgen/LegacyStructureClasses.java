@@ -8,7 +8,7 @@ import java.util.TreeMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.WorldGenLevel;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.kylebeep.legacyconnector.core.LegacyMods;
@@ -66,13 +66,13 @@ public final class LegacyStructureClasses {
 
     private static final List<Family> FAMILIES = new CopyOnWriteArrayList<>();
     /** Class name to structure id (read by every generator run that builds). */
-    private static volatile Map<String, ResourceLocation> BY_CLASS = Map.of();
+    private static volatile Map<String, Identifier> BY_CLASS = Map.of();
     private static final Map<String, Kind> KINDS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<String, Family> FAMILY_OF = new java.util.concurrent.ConcurrentHashMap<>();
     private static boolean scanned;
-    private static final Map<String, ResourceLocation> FOUND = new TreeMap<>();
+    private static final Map<String, Identifier> FOUND = new TreeMap<>();
     /** The classes that are structures by themselves, or the class holding a building's pieces, to the id written for it. */
-    private static final Map<String, ResourceLocation> WRITTEN = new TreeMap<>();
+    private static final Map<String, Identifier> WRITTEN = new TreeMap<>();
     /** The class holding a building's pieces to those pieces, the one it starts with first. */
     private static final Map<String, List<String>> PIECES = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -83,35 +83,35 @@ public final class LegacyStructureClasses {
     }
 
     /** The structure id of a structure class, or null. */
-    static ResourceLocation idOf(String className) {
+    static Identifier idOf(String className) {
         return BY_CLASS.get(className);
     }
 
     /** The structure id of a class: its own, or that of the structure class it is built on (an anonymous variant of one). Null: no structure. */
-    static ResourceLocation idOf(Class<?> type) {
-        Map<String, ResourceLocation> m = BY_CLASS;
+    static Identifier idOf(Class<?> type) {
+        Map<String, Identifier> m = BY_CLASS;
         if (m.isEmpty()) return null;
         for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
-            ResourceLocation id = m.get(c.getName());
+            Identifier id = m.get(c.getName());
             if (id != null) return id;
         }
         return null;
     }
 
     /** For tests: the structure classes as if found in the mods' jars. */
-    static void known(Map<String, ResourceLocation> byClass) {
+    static void known(Map<String, Identifier> byClass) {
         BY_CLASS = Map.copyOf(byClass);
     }
 
     /** The structure class the current generator run is building (outermost on the stack), or null. */
-    static ResourceLocation attribute() {
-        Map<String, ResourceLocation> m = BY_CLASS;
+    static Identifier attribute() {
+        Map<String, Identifier> m = BY_CLASS;
         if (m.isEmpty()) return null;
         try {
             return STACK.walk(frames -> {
-                ResourceLocation[] outermost = {null};
+                Identifier[] outermost = {null};
                 frames.forEach(f -> {
-                    ResourceLocation id = m.get(f.getClassName());
+                    Identifier id = m.get(f.getClassName());
                     if (id != null) outermost[0] = id;
                 });
                 return outermost[0];
@@ -125,7 +125,7 @@ public final class LegacyStructureClasses {
      * Writes a structure, set and biome tag per legacy structure class (from {@link LegacyGeneratorStructures#contribute}, after the
      * generators' own ids). {@code write} writes one id for a generator string; {@code taken} says whether an id is used already.
      */
-    static synchronized void contribute(java.util.function.Predicate<ResourceLocation> taken, java.util.function.BiConsumer<ResourceLocation, String> write) {
+    static synchronized void contribute(java.util.function.Predicate<Identifier> taken, java.util.function.BiConsumer<Identifier, String> write) {
         if (!scanned) {
             scanned = true;
             try {
@@ -133,12 +133,12 @@ public final class LegacyStructureClasses {
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Listing the structure classes of legacy mods failed: {}", e.toString());
             }
-            Map<String, ResourceLocation> byClass = new HashMap<>();
+            Map<String, Identifier> byClass = new HashMap<>();
             FOUND.forEach(byClass::put);
             BY_CLASS = Map.copyOf(byClass);
             if (!FOUND.isEmpty()) {
                 List<String> ids = new ArrayList<>();
-                for (ResourceLocation id : WRITTEN.values()) ids.add(id.toString());
+                for (Identifier id : WRITTEN.values()) ids.add(id.toString());
                 java.util.Collections.sort(ids);
                 LOG.info("{} legacy structure class(es) are structures of their own (locatable where their generators build them, placeable with /place): {}",
                         ids.size(), String.join(", ", ids));
@@ -147,7 +147,7 @@ public final class LegacyStructureClasses {
         WRITTEN.forEach((cls, id) -> write.accept(id, LegacyGeneratorStructure.CLASS_PREFIX + cls));
     }
 
-    private static void scan(java.util.function.Predicate<ResourceLocation> taken) {
+    private static void scan(java.util.function.Predicate<Identifier> taken) {
         if (FAMILIES.isEmpty()) return;
         // every legacy jar's classes and their super classes (mods extend each other's classes), and the namespace of each jar's mod
         Map<String, String> parents = new HashMap<>();
@@ -202,7 +202,7 @@ public final class LegacyStructureClasses {
             } catch (ClassNotFoundException | LinkageError | RuntimeException e) {
                 continue;
             }
-            ResourceLocation id = newId(namespaceOf.get(name), ownIdOf.get(name), binary, named.get(name), taken);
+            Identifier id = newId(namespaceOf.get(name), ownIdOf.get(name), binary, named.get(name), taken);
             if (id == null) continue;
             FOUND.put(binary, id);
             KINDS.put(binary, kind);
@@ -253,13 +253,13 @@ public final class LegacyStructureClasses {
         return name.isEmpty() ? "structure" : name;
     }
 
-    private static ResourceLocation newId(String ns, String ownId, String binary, MapStructureNames.Building named,
-            java.util.function.Predicate<ResourceLocation> taken) {
+    private static Identifier newId(String ns, String ownId, String binary, MapStructureNames.Building named,
+            java.util.function.Predicate<Identifier> taken) {
         String old = formerName(ownId, binary), now = name(ownId, binary);
         String building = named != null ? named.generator().replace('/', '.') : building(binary);
-        java.util.function.Predicate<ResourceLocation> used = id -> taken.test(id) || WRITTEN.containsValue(id);
+        java.util.function.Predicate<Identifier> used = id -> taken.test(id) || WRITTEN.containsValue(id);
         if (building == null) {
-            ResourceLocation id = LegacyStructureNames.id(ns, now, old, used);
+            Identifier id = LegacyStructureNames.id(ns, now, old, used);
             if (id != null) {
                 WRITTEN.put(binary, id);
                 if (!now.equals(old) && !used.test(id.withPath(old))) LegacyStructureNames.formerly(ns, old, id);
@@ -267,7 +267,7 @@ public final class LegacyStructureClasses {
             return id;
         }
         List<String> pieces = PIECES.computeIfAbsent(building, b -> new java.util.concurrent.CopyOnWriteArrayList<>());
-        ResourceLocation id = pieces.isEmpty() ? null : FOUND.get(pieces.get(0));
+        Identifier id = pieces.isEmpty() ? null : FOUND.get(pieces.get(0));
         if (id == null) {
             String name = named != null ? LegacyStructureNames.own(ownId, named.name()) : name(ownId, building).replaceAll("_(pieces|components|parts)$", "");
             id = started(ns, name);
@@ -282,7 +282,7 @@ public final class LegacyStructureClasses {
     }
 
     /** The structure the game starts for the mod's MapGenStructure of that name, or null. */
-    private static ResourceLocation started(String ns, String name) {
+    private static Identifier started(String ns, String name) {
         for (LegacyStructureSource s : LegacyStructureRegistry.sources()) {
             if (s.id().getNamespace().equals(ns) && LegacyStructureNames.plain(s.id()).replace("_", "").equals(name.replace("_", ""))) return s.id();
         }
@@ -290,8 +290,8 @@ public final class LegacyStructureClasses {
     }
 
     /** The structures that can be built by themselves: id to the class {@link #place} builds. */
-    static synchronized Map<ResourceLocation, String> placeable() {
-        Map<ResourceLocation, String> out = new TreeMap<>();
+    static synchronized Map<Identifier, String> placeable() {
+        Map<Identifier, String> out = new TreeMap<>();
         WRITTEN.forEach((cls, id) -> out.put(id, cls));
         return out;
     }

@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
@@ -50,7 +50,7 @@ class GameResourcesFolderPackAnimationTest {
         Files.write(png, image);
         var info = new PackLocationInfo("test", Component.literal("test"), PackSource.BUILT_IN, Optional.empty());
         var pack = new GameResourcesFolderPack(info, root);
-        var id = ResourceLocation.fromNamespaceAndPath("example", "textures/items/key.png.mcmeta");
+        var id = Identifier.fromNamespaceAndPath("example", "textures/items/key.png.mcmeta");
         byte[] served;
         try (var in = pack.getResource(PackType.CLIENT_RESOURCES, id).get()) { served = in.readAllBytes(); }
         assertArrayEquals(LEGACY.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(meta));
@@ -69,7 +69,7 @@ class GameResourcesFolderPackAnimationTest {
                 .map(e -> e.getAsJsonObject().get("time").getAsInt()).toList());
         assertTrue(rootJson.getAsJsonObject("custom").getAsJsonArray("values").get(0).isJsonNull());
         try (var in = pack.getResource(PackType.CLIENT_RESOURCES,
-                ResourceLocation.fromNamespaceAndPath("example", "textures/items/key.png")).get()) {
+                Identifier.fromNamespaceAndPath("example", "textures/items/key.png")).get()) {
             assertArrayEquals(image, in.readAllBytes());
         }
         List<byte[]> listed = new ArrayList<>();
@@ -89,7 +89,7 @@ class GameResourcesFolderPackAnimationTest {
         var info = new PackLocationInfo("test", Component.literal("test"), PackSource.BUILT_IN, Optional.empty());
         var pack = new GameResourcesFolderPack(info, root);
         try (var in = pack.getResource(PackType.CLIENT_RESOURCES,
-                ResourceLocation.fromNamespaceAndPath("example", "textures/bad.png.mcmeta")).get()) {
+                Identifier.fromNamespaceAndPath("example", "textures/bad.png.mcmeta")).get()) {
             assertArrayEquals(invalid, in.readAllBytes());
         }
     }
@@ -110,7 +110,7 @@ class GameResourcesFolderPackAnimationTest {
         var info = new PackLocationInfo("test", Component.literal("test"), PackSource.BUILT_IN, Optional.empty());
         var low = new GameResourcesFolderPack(info, temp.resolve("low"));
         var high = new GameResourcesFolderPack(info, temp.resolve("high"));
-        var id = ResourceLocation.fromNamespaceAndPath("example", "textures/items/key.png");
+        var id = Identifier.fromNamespaceAndPath("example", "textures/items/key.png");
         try (var manager = new net.minecraft.server.packs.resources.MultiPackResourceManager(PackType.CLIENT_RESOURCES, List.of(low, high))) {
             assertEquals(1, firstFrame(manager, id));
         }
@@ -133,7 +133,7 @@ class GameResourcesFolderPackAnimationTest {
         assertEquals(reloaded, Files.readString(highFile));
     }
 
-    private static int firstFrame(net.minecraft.server.packs.resources.MultiPackResourceManager manager, ResourceLocation id) throws Exception {
+    private static int firstFrame(net.minecraft.server.packs.resources.MultiPackResourceManager manager, Identifier id) throws Exception {
         var resource = manager.getResource(id).orElseThrow();
         var metadata = resource.metadata().getSection(net.minecraft.client.resources.metadata.animation.AnimationMetadataSection.SERIALIZER).orElseThrow();
         List<Integer> frames = new ArrayList<>();

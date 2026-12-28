@@ -11,16 +11,16 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.kylebeep.legacyconnector.v1_18_2.client.model.DynamicBucketModel1182;
@@ -34,7 +34,7 @@ import org.kylebeep.legacyconnector.v1_19_2.client.model.UnbakedModels1192;
 public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBake, Models1144.Retexture, Models1144.Process, UnbakedModels1192.Materials {
     public static final ModelDynBucket1144 MODEL = new ModelDynBucket1144();
 
-    private final Map<String, ResourceLocation> textures = new TreeMap<>();
+    private final Map<String, Identifier> textures = new TreeMap<>();
     private final Fluid fluid;
     private final boolean flipGas;
     private final boolean tint;
@@ -44,7 +44,7 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
         this(Fluids.EMPTY, false, true, false);
     }
 
-    public ModelDynBucket1144(ResourceLocation base, ResourceLocation fluidMask, ResourceLocation cover, Fluid fluid, boolean flipGas, boolean tint) {
+    public ModelDynBucket1144(Identifier base, Identifier fluidMask, Identifier cover, Fluid fluid, boolean flipGas, boolean tint) {
         this(fluid == null ? Fluids.EMPTY : fluid, flipGas, tint, false);
         texture("base", base);
         texture("fluid", fluidMask);
@@ -58,7 +58,7 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
         this.coverIsMask = coverIsMask;
     }
 
-    private void texture(String name, ResourceLocation location) {
+    private void texture(String name, Identifier location) {
         if (location != null) textures.put(name, location);
     }
 
@@ -73,7 +73,7 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
     @Override
     public ModelDynBucket1144 process(ImmutableMap<String, String> customData) {
         String name = customData.get("fluid");
-        ResourceLocation id = name == null ? null : ResourceLocation.tryParse(name);
+        Identifier id = name == null ? null : Identifier.tryParse(name);
         Fluid named = id == null ? fluid : BuiltInRegistries.FLUID.getOptional(id).orElse(fluid);
         ModelDynBucket1144 out = new ModelDynBucket1144(named, flag(customData, "flipGas", flipGas), flag(customData, "applyTint", tint), coverIsMask);
         out.textures.putAll(textures);
@@ -85,21 +85,21 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
         ModelDynBucket1144 out = new ModelDynBucket1144(fluid, flipGas, tint, coverIsMask);
         out.textures.putAll(textures);
         for (String name : new String[] {"base", "fluid", "cover"}) {
-            if (replacements.containsKey(name)) out.texture(name, ResourceLocation.parse(replacements.get(name)));
+            if (replacements.containsKey(name)) out.texture(name, Identifier.parse(replacements.get(name)));
         }
         return out;
     }
 
     @Override
-    public Collection<ResourceLocation> getDependencies() {
+    public Collection<Identifier> getDependencies() {
         return List.of();
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) {}
+    public void resolveParents(Function<Identifier, UnbakedModel> resolver) {}
 
     @Override
-    public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
+    public Collection<Material> getMaterials(Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
         return textures.values().stream().map(Models1144::blockMaterial).toList();
     }
 
@@ -109,7 +109,7 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
     }
 
     @Override
-    public BakedModel bake(ModelBakery bakery, Function<ResourceLocation, TextureAtlasSprite> sprites, ModelState state, VertexFormat format) {
+    public BakedModel bake(ModelBakery bakery, Function<Identifier, TextureAtlasSprite> sprites, ModelState state, VertexFormat format) {
         return bucket(bakery, Models1144.byMaterial(sprites), state);
     }
 
@@ -117,7 +117,7 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
         IModelState1144 forge = States1144.getState(state);
         ModelState root = new net.neoforged.neoforge.client.model.SimpleModelState(States1144.toModern(States1144.apply(forge, Optional.empty()).orElse(null)));
         BakedModel baked = new DynamicBucketModel1182(fluid, flipGas, tint, coverIsMask).bake(new Textures(this), bakery, sprites, root, ItemOverrides.EMPTY,
-                ResourceLocation.fromNamespaceAndPath("legacyconnector", "dynbucket"));
+                Identifier.fromNamespaceAndPath("legacyconnector", "dynbucket"));
         // the display transformations are the state's, about the block's corner; a model its overrides choose for another fluid keeps them
         return new PerspectiveMapWrapper1144(baked, forge);
     }
@@ -141,7 +141,7 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
 
         @Override
         public Material resolveTexture(String name) {
-            return Models1144.blockMaterial(model.textures.getOrDefault(name, ResourceLocation.withDefaultNamespace("missingno")));
+            return Models1144.blockMaterial(model.textures.getOrDefault(name, Identifier.withDefaultNamespace("missingno")));
         }
 
         @Override

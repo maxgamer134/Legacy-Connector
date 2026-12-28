@@ -516,7 +516,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
         if (!"minecraft".equals(key.getNamespace()) || !key.getPath().endsWith("_ore") || key.getPath().startsWith("deepslate_")) return state;
         var twin = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("deepslate_" + key.getPath()));
+                net.minecraft.resources.Identifier.withDefaultNamespace("deepslate_" + key.getPath()));
         return twin.isPresent() ? twin.get().defaultBlockState() : state;
     }
 
@@ -1398,7 +1398,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return legacyconnector.v1_7_10.net.minecraft.world.World.mcc$connectsToNeighbours(state) || !state.getFluidState().isEmpty()
                 || b instanceof net.minecraft.world.level.block.FenceGateBlock || b instanceof net.minecraft.world.level.block.RedStoneWireBlock
                 || b instanceof net.minecraft.world.level.block.TripWireBlock || b instanceof net.minecraft.world.level.block.ChorusPlantBlock
-                || b instanceof net.minecraft.world.level.block.SnowyDirtBlock || b instanceof net.minecraft.world.level.block.NoteBlock
+                || b instanceof net.minecraft.world.level.block.SnowyBlock || b instanceof net.minecraft.world.level.block.NoteBlock
                 || b instanceof net.minecraft.world.level.block.FireBlock || b instanceof net.minecraft.world.level.block.FallingBlock;
     }
 

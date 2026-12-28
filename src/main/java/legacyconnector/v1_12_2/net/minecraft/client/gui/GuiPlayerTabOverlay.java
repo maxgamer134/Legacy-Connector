@@ -143,7 +143,7 @@ public class GuiPlayerTabOverlay extends Gui {
 
     /** The number of a score, in its own class: the font is client-only, and the outer class must verify on a server. */
     private static final class ScoreText {
-        static void draw(net.minecraft.client.gui.GuiGraphics gui, int points, int y, int maxX) {
+        static void draw(net.minecraft.client.gui.GuiGraphicsExtractor gui, int points, int y, int maxX) {
             var font = net.minecraft.client.Minecraft.getInstance().font;
             String text = net.minecraft.ChatFormatting.YELLOW + Integer.toString(points);
             gui.drawString(font, text, maxX - font.width(text), y, 0xFFFFFF);

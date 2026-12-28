@@ -15,7 +15,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.ConfigurationTask;
 import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
@@ -29,7 +29,7 @@ public final class NumbersSync {
     private static final int MOST = 64 * 1024 * 1024;
 
     public record Piece(int index, int count, byte[] data) implements CustomPacketPayload {
-        public static final Type<Piece> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "numbers"));
+        public static final Type<Piece> TYPE = new Type<>(Identifier.fromNamespaceAndPath("legacyconnector", "numbers"));
         static final StreamCodec<FriendlyByteBuf, Piece> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Piece::index, ByteBufCodecs.VAR_INT, Piece::count,
                 ByteBufCodecs.byteArray(PIECE), Piece::data, Piece::new);
 
@@ -40,7 +40,7 @@ public final class NumbersSync {
     }
 
     private record Task(ServerConfigurationPacketListener listener) implements ICustomConfigurationTask {
-        static final ConfigurationTask.Type TYPE = new ConfigurationTask.Type(ResourceLocation.fromNamespaceAndPath("legacyconnector", "numbers"));
+        static final ConfigurationTask.Type TYPE = new ConfigurationTask.Type(Identifier.fromNamespaceAndPath("legacyconnector", "numbers"));
 
         @Override
         public void run(Consumer<CustomPacketPayload> sender) {

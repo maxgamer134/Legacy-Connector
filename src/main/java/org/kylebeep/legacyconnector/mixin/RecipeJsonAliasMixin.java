@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.google.gson.JsonElement;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -23,7 +23,7 @@ public abstract class RecipeJsonAliasMixin {
     @Inject(method = "prepare(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/util/Map;",
             at = @At("RETURN"), require = 0)
     private void legacyconnector$legacyResultKeys(ResourceManager manager, ProfilerFiller profiler,
-            CallbackInfoReturnable<Map<ResourceLocation, JsonElement>> cir) {
+            CallbackInfoReturnable<Map<Identifier, JsonElement>> cir) {
         if ((Object) this instanceof RecipeManager && org.kylebeep.legacyconnector.v1_20_1.migrate.RecipeCompat.legacyReadersPresent()) {
             // a type whose serializer is the hosted legacy mod's: its files in the shape that mod wrote them
             org.kylebeep.legacyconnector.v1_20_1.migrate.RecipeCompat.useHostedOriginals(cir.getReturnValue());

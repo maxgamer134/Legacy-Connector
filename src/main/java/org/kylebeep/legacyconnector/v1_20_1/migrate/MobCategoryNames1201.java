@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.MobCategory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -75,7 +75,7 @@ public final class MobCategoryNames1201 {
     }
 
     private static MobCategory typeCategory(String type) {
-        ResourceLocation id = ResourceLocation.tryParse(type);
+        Identifier id = Identifier.tryParse(type);
         return id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).map(t -> t.getCategory()).orElse(null);
     }
 

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The order of the legacy stitch events. Up to 1.19.2 the model bakery stitched the model atlases in one loop over a hash map of their names, so
@@ -16,22 +16,22 @@ import net.minecraft.resources.ResourceLocation;
  */
 final class StitchOrder1182 {
     /** The model atlases' definitions in the old loop's order (beds and shulker boxes shared a bucket there, as did banners and shields). */
-    static final List<ResourceLocation> MODEL_ATLASES = Stream.of("blocks", "signs", "banner_patterns", "shield_patterns", "chests", "beds", "shulker_boxes")
-            .map(ResourceLocation::withDefaultNamespace).toList();
+    static final List<Identifier> MODEL_ATLASES = Stream.of("blocks", "signs", "banner_patterns", "shield_patterns", "chests", "beds", "shulker_boxes")
+            .map(Identifier::withDefaultNamespace).toList();
 
     /** Sprites of the model atlases whose event ran in this reload and whose definition was not read yet. */
-    private final Map<ResourceLocation, Collection<ResourceLocation>> ready = new HashMap<>();
+    private final Map<Identifier, Collection<Identifier>> ready = new HashMap<>();
 
     /**
      * The sprites mods add to the atlas of {@code definition}; {@code post} posts one atlas's event. A model atlas without a kept result starts a
      * new reload: each atlas reads its definition once per reload. Other atlases (particles, paintings, effects) stitched on their own.
      */
-    synchronized Collection<ResourceLocation> sprites(ResourceLocation definition, Function<ResourceLocation, Collection<ResourceLocation>> post) {
+    synchronized Collection<Identifier> sprites(Identifier definition, Function<Identifier, Collection<Identifier>> post) {
         if (!MODEL_ATLASES.contains(definition)) return post.apply(definition);
-        Collection<ResourceLocation> kept = ready.remove(definition);
+        Collection<Identifier> kept = ready.remove(definition);
         if (kept != null) return kept;
         ready.clear();
-        for (ResourceLocation atlas : MODEL_ATLASES) ready.put(atlas, post.apply(atlas));
+        for (Identifier atlas : MODEL_ATLASES) ready.put(atlas, post.apply(atlas));
         return ready.remove(definition);
     }
 }

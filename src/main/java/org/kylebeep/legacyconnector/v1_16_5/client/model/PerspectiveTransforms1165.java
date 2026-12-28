@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.BiFunction;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.neoforged.neoforge.client.model.SimpleModelState;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.neoforge.client.model.geometry.BlockGeometryBakingContext;

@@ -8,7 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -47,11 +47,11 @@ public final class FabricScreens {
 
     // ---- ScreenHandlerRegistry (deprecated in 1.20.1, gone since)
 
-    public static <T extends AbstractContainerMenu> MenuType<T> registerSimple(ResourceLocation id, MenuType.MenuSupplier<T> factory) {
+    public static <T extends AbstractContainerMenu> MenuType<T> registerSimple(Identifier id, MenuType.MenuSupplier<T> factory) {
         return Registry.register(BuiltInRegistries.MENU, id, new MenuType<>(factory, FeatureFlags.VANILLA_SET));
     }
 
-    public static <T extends AbstractContainerMenu> MenuType<T> registerExtended(ResourceLocation id, ExtendedScreenHandlerType.ExtendedFactory<T, FriendlyByteBuf> factory) {
+    public static <T extends AbstractContainerMenu> MenuType<T> registerExtended(Identifier id, ExtendedScreenHandlerType.ExtendedFactory<T, FriendlyByteBuf> factory) {
         return Registry.register(BuiltInRegistries.MENU, id, type(factory));
     }
 }

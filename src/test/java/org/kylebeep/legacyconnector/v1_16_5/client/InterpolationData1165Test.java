@@ -10,17 +10,17 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.AnimationFrame;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** 1.16's interpolated-frame blend: the current and next frame mixed by how far the current frame has run, a subclass's own pixels read through getPixel. */
 class InterpolationData1165Test {
-    private static final ResourceLocation NAME = ResourceLocation.parse("m:block/pulse");
+    private static final Identifier NAME = Identifier.parse("m:block/pulse");
     private static final int RED = 0xFF0000FF, BLUE = 0xFFFF0000; // ABGR as NativeImage stores it
 
     static final class Sprite extends TextureAtlasSprite {
         Sprite(SpriteContents contents) {
-            super(ResourceLocation.parse("minecraft:textures/atlas/blocks.png"), contents, 64, 64, 0, 0);
+            super(Identifier.parse("minecraft:textures/atlas/blocks.png"), contents, 64, 64, 0, 0);
         }
     }
 

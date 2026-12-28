@@ -9,7 +9,7 @@ import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
@@ -24,7 +24,7 @@ public final class AdvancementCompat {
      * parent's id and the requirement lists, in the holder that gives it its id. Mods build client-side stand-ins this way (an advancement
      * query's answers made one for every reply, and each failed on the client thread).
      */
-    public static AdvancementHolder newAdvancement(ResourceLocation id, @Nullable AdvancementHolder parent, @Nullable DisplayInfo display,
+    public static AdvancementHolder newAdvancement(Identifier id, @Nullable AdvancementHolder parent, @Nullable DisplayInfo display,
             @Nullable net.minecraft.advancements.AdvancementRewards rewards, @Nullable Map<String, Criterion<?>> criteria,
             @Nullable String[][] requirements, boolean sendsTelemetry) {
         java.util.List<java.util.List<String>> lists = new java.util.ArrayList<>();
@@ -110,7 +110,7 @@ public final class AdvancementCompat {
     /** The parent advancement, looked up where the holder lives: the connected client's tree, else the server's advancement manager. */
     @Nullable
     public static AdvancementHolder getParent(AdvancementHolder holder) {
-        ResourceLocation parent = holder.value().parent().orElse(null);
+        Identifier parent = holder.value().parent().orElse(null);
         if (parent == null) return null;
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.getAdvancements().get(parent);
@@ -129,7 +129,7 @@ public final class AdvancementCompat {
     }
 
     /** The id an advancement is built with only to read its parts back (the network and JSON forms of a builder carry no id). */
-    private static final ResourceLocation BUILDER_ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "advancement_builder");
+    private static final Identifier BUILDER_ID = Identifier.fromNamespaceAndPath("legacyconnector", "advancement_builder");
 
     /**
      * {@code Advancement.deconstruct()} (the holder's, after the class rename): a builder holding the advancement's parent id, display, rewards, criteria,
@@ -151,7 +151,7 @@ public final class AdvancementCompat {
     }
 
     /** {@code Builder.parent(id)}: 1.20.1 took null to clear the parent (a guide book making a stand-alone copy of an advancement); 1.21.1 threw on it. */
-    public static Advancement.Builder builderParent(Advancement.Builder builder, @Nullable ResourceLocation parent) {
+    public static Advancement.Builder builderParent(Advancement.Builder builder, @Nullable Identifier parent) {
         builder.parent = java.util.Optional.ofNullable(parent);
         return builder;
     }
@@ -207,7 +207,7 @@ public final class AdvancementCompat {
     /** Kept apart so the dedicated server never loads the client classes. */
     private static final class Client {
         @Nullable
-        static AdvancementHolder get(ResourceLocation id) {
+        static AdvancementHolder get(Identifier id) {
             var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
             if (connection == null) return null;
             AdvancementNode node = connection.getAdvancements().getTree().get(id);

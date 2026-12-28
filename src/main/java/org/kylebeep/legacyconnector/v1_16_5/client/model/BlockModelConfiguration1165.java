@@ -2,9 +2,9 @@ package org.kylebeep.legacyconnector.v1_16_5.client.model;
 
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.neoforged.neoforge.client.model.SimpleModelState;
 import net.neoforged.neoforge.client.model.geometry.BlockGeometryBakingContext;
@@ -53,7 +53,7 @@ public class BlockModelConfiguration1165 implements IModelConfiguration1182 {
     }
 
     /** Forge 36's {@code getTextureDependencies}: the textures of the custom geometry (none without one: the model's own elements are vanilla's). */
-    public java.util.Collection<Material> getTextureDependencies(java.util.function.Function<net.minecraft.resources.ResourceLocation, UnbakedModel> modelGetter,
+    public java.util.Collection<Material> getTextureDependencies(java.util.function.Function<net.minecraft.resources.Identifier, UnbakedModel> modelGetter,
             java.util.Set<com.mojang.datafixers.util.Pair<String, String>> missingTextureErrors) {
         IModelGeometry1182<?> geometry = getCustomGeometry();
         return geometry == null ? java.util.Collections.emptySet() : geometry.getTextures(this, modelGetter, missingTextureErrors);

@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.client;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.MenuType;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
 
@@ -18,7 +18,7 @@ public final class FailedMenus1201 {
     private FailedMenus1201() {}
 
     public static void open(MenuType<?> type, Runnable open) {
-        ResourceLocation id = type == null ? null : BuiltInRegistries.MENU.getKey(type);
+        Identifier id = type == null ? null : BuiltInRegistries.MENU.getKey(type);
         open(String.valueOf(id), id != null && LegacyCallers.hostedInPlace(id.getNamespace()), open);
     }
 

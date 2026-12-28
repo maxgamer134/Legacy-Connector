@@ -12,13 +12,13 @@ public final class LegacyDimensionManager1152 {
     private LegacyDimensionManager1152() {}
 
     /** {@code DimensionManager.registerDimension(name, modDimension, data, hasSkyLight)}. */
-    public static LegacyDimensionType1152 registerDimension(net.minecraft.resources.ResourceLocation name,
+    public static LegacyDimensionType1152 registerDimension(net.minecraft.resources.Identifier name,
             org.kylebeep.legacyconnector.v1_15_2.world.LegacyModDimension1152 dimension, net.minecraft.network.FriendlyByteBuf data, boolean hasSkyLight) {
         return org.kylebeep.legacyconnector.v1_15_2.world.ModDimensions1152.register(name, dimension, data, hasSkyLight);
     }
 
     /** {@code DimensionManager.registerOrGetDimension(...)}: the registered type of that name, else a new one. */
-    public static LegacyDimensionType1152 registerOrGetDimension(net.minecraft.resources.ResourceLocation name,
+    public static LegacyDimensionType1152 registerOrGetDimension(net.minecraft.resources.Identifier name,
             org.kylebeep.legacyconnector.v1_15_2.world.LegacyModDimension1152 dimension, net.minecraft.network.FriendlyByteBuf data, boolean hasSkyLight) {
         LegacyDimensionType1152 known = LegacyDimensionType1152.ofMods().get(name);
         return known != null ? known : registerDimension(name, dimension, data, hasSkyLight);

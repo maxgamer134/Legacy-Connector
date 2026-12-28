@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class SinglePoolElementGame1122Mixin {
     @Shadow
     @Final
-    protected Either<ResourceLocation, StructureTemplate> template;
+    protected Either<Identifier, StructureTemplate> template;
 
     @ModifyReturnValue(method = "getSettings", at = @At("RETURN"), require = 0)
     private StructurePlaceSettings legacyconnector$coremodVillageDoors(StructurePlaceSettings settings) {
@@ -52,7 +52,7 @@ public abstract class SinglePoolElementGame1122Mixin {
             ChunkGenerator generator, BlockPos offset, BlockPos pos, Rotation rotation, BoundingBox box, RandomSource random, LiquidSettings liquid,
             boolean keepJigsaws) {
         if (!placed || !CoremodSitesGame1122.CHURCH_BUILT.listed()) return placed;
-        ResourceLocation id = template.left().orElse(null);
+        Identifier id = template.left().orElse(null);
         if (CoremodSitesGame1122.isVillageTemple(id)) {
             CoremodSitesGame1122.templeBuilt(level, ((SinglePoolElement) (Object) this).getBoundingBox(templates, offset, rotation), box);
         }

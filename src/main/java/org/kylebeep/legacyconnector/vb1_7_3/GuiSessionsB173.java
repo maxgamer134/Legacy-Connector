@@ -150,7 +150,7 @@ public final class GuiSessionsB173 {
             if(draw&&SESSIONS.get(session.player.getUUID())==session&&!MenusB173.hasPendingScreen(session.player)){if(session.gui instanceof legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.ingame.HandledScreen handled)handled.mcc$drewSlots=false;session.gui.render(x,y,0);}
         }));
             if(slotClick[3]!=0&&session.player.containerMenu instanceof LegacyB173Menu open&&open.containerId==session.menu){
-                open.clicked(slotClick[0],slotClick[1],slotClick[2]!=0?net.minecraft.world.inventory.ClickType.QUICK_MOVE:net.minecraft.world.inventory.ClickType.PICKUP,session.player);
+                open.clicked(slotClick[0],slotClick[1],slotClick[2]!=0?net.minecraft.world.inventory.ContainerInput.QUICK_MOVE:net.minecraft.world.inventory.ContainerInput.PICKUP,session.player);
                 open.broadcastChanges();
             }
             if(draw&&SESSIONS.get(session.player.getUUID())==session&&!session.suspended){CompoundTag frame=new CompoundTag();frame.putInt("id",session.id);if(session.menu!=0)frame.putInt("menu",session.menu);if(session.gui instanceof legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.ingame.HandledScreen handled&&!handled.mcc$drewSlots)frame.putBoolean("ownSlots",true);frame.put("commands",capture.commands);send(session.player,frame);}

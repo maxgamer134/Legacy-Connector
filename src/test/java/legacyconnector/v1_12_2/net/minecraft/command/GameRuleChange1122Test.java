@@ -51,7 +51,7 @@ class GameRuleChange1122Test {
     @Test
     void theHookedCommandMethodExists() throws Exception {
         var method = net.minecraft.server.commands.GameRuleCommand.class.getDeclaredMethod("setRule", com.mojang.brigadier.context.CommandContext.class,
-                net.minecraft.world.level.GameRules.Key.class);
+                net.minecraft.world.level.gamerules.GameRules.Key.class);
         assertTrue(Modifier.isStatic(method.getModifiers()));
         assertEquals(int.class, method.getReturnType());
     }

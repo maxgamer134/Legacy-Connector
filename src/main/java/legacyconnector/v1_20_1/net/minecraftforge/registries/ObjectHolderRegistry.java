@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,11 +14,11 @@ import org.slf4j.LoggerFactory;
  */
 public final class ObjectHolderRegistry {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Forge1201");
-    private static final List<Consumer<Predicate<ResourceLocation>>> HANDLERS = new CopyOnWriteArrayList<>();
+    private static final List<Consumer<Predicate<Identifier>>> HANDLERS = new CopyOnWriteArrayList<>();
 
     private ObjectHolderRegistry() {}
 
-    public static void addHandler(Consumer<Predicate<ResourceLocation>> handler) {
+    public static void addHandler(Consumer<Predicate<Identifier>> handler) {
         HANDLERS.add(handler);
     }
 
@@ -28,8 +28,8 @@ public final class ObjectHolderRegistry {
     }
 
     /** Forge 1.18.2's form: the handlers for the registries {@code filter} accepts (the layer runs them for all names, so every handler is given it). */
-    public static void applyObjectHolders(Predicate<ResourceLocation> filter) {
-        for (Consumer<Predicate<ResourceLocation>> h : HANDLERS) {
+    public static void applyObjectHolders(Predicate<Identifier> filter) {
+        for (Consumer<Predicate<Identifier>> h : HANDLERS) {
             try {
                 h.accept(filter);
             } catch (RuntimeException | LinkageError e) {

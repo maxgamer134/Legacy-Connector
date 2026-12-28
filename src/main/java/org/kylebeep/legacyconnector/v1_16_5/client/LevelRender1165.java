@@ -24,7 +24,7 @@ import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -32,14 +32,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -51,7 +51,7 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import org.joml.Vector4f;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRecordItem;
 
@@ -146,7 +146,7 @@ public final class LevelRender1165 {
                 || mc.gui.getBossOverlay().shouldCreateWorldFog());
         float distance = mc.gameRenderer.getRenderDistance();
         renderer.renderSky(pose.last().pose(), com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix(), partialTicks, camera, foggy,
-                () -> net.minecraft.client.renderer.FogRenderer.setupFog(camera, net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY, distance, foggy,
+                () -> net.minecraft.client.renderer.fog.FogRenderer.setupFog(camera, net.minecraft.client.renderer.fog.FogRenderer.FogMode.FOG_SKY, distance, foggy,
                         partialTicks));
     }
 
@@ -236,13 +236,13 @@ public final class LevelRender1165 {
 
     /** Until 1.16 {@code atlas.getTexture(name)} (MCP {@code getAtlasSprite}): the sprite of that name, the missing one for any other. */
     public static TextureAtlasSprite getTexture(net.minecraft.client.renderer.texture.TextureAtlas atlas, String name) {
-        return org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.atlasSprite(atlas, name == null ? null : ResourceLocation.parse(name));
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.atlasSprite(atlas, name == null ? null : Identifier.parse(name));
     }
 
     /** 1.16 {@code Atlases.signTexture(type)}: the material of the wood type's sign on the sign sheet (the game's own when it has one). */
     public static Material signTexture(WoodType type) {
         Material known = Sheets.SIGN_MATERIALS.get(type);
-        return known != null ? known : new Material(Sheets.SIGN_SHEET, ResourceLocation.parse(type.name()).withPrefix("entity/signs/"));
+        return known != null ? known : new Material(Sheets.SIGN_SHEET, Identifier.parse(type.name()).withPrefix("entity/signs/"));
     }
 
     /** 1.16 {@code SignTileEntityRenderer.getMaterial(block)}: the sign material of the block's wood type, oak for any other block. */
@@ -283,15 +283,15 @@ public final class LevelRender1165 {
     // ---- item model overrides (1.16: a map of property to minimum value)
 
     /** 1.16 {@code new ItemOverride(model, predicates)}: the map's entries as 1.21.1's predicates, in the map's order. */
-    public static List<ItemOverride.Predicate> overridePredicates(Map<ResourceLocation, Float> predicates) {
+    public static List<ItemOverride.Predicate> overridePredicates(Map<Identifier, Float> predicates) {
         List<ItemOverride.Predicate> out = new ArrayList<>();
-        if (predicates != null) for (Map.Entry<ResourceLocation, Float> e : predicates.entrySet()) out.add(new ItemOverride.Predicate(e.getKey(), e.getValue()));
+        if (predicates != null) for (Map.Entry<Identifier, Float> e : predicates.entrySet()) out.add(new ItemOverride.Predicate(e.getKey(), e.getValue()));
         return out;
     }
 
     /** 1.16 {@code ItemOverride.predicates} (read): property to minimum value. */
-    public static Map<ResourceLocation, Float> overrideMap(ItemOverride override) {
-        Map<ResourceLocation, Float> out = new LinkedHashMap<>();
+    public static Map<Identifier, Float> overrideMap(ItemOverride override) {
+        Map<Identifier, Float> out = new LinkedHashMap<>();
         override.getPredicates().forEach(p -> out.put(p.getProperty(), p.getValue()));
         return out;
     }

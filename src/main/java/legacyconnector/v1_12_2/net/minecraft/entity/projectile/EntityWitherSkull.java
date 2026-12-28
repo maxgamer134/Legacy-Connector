@@ -30,11 +30,11 @@ public class EntityWitherSkull extends EntityFireball {
 
     /** A blue (dangerous) skull: breaks blast-resistant blocks and flies slower (the modern dangerous flag). */
     public boolean isInvulnerable() {
-        return mcc$entity instanceof net.minecraft.world.entity.projectile.WitherSkull s ? s.isDangerous() : mcc$local_invulnerable;
+        return mcc$entity instanceof net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull s ? s.isDangerous() : mcc$local_invulnerable;
     }
 
     public void setInvulnerable(boolean invulnerable) {
-        if (mcc$entity instanceof net.minecraft.world.entity.projectile.WitherSkull s) s.setDangerous(invulnerable);
+        if (mcc$entity instanceof net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull s) s.setDangerous(invulnerable);
         else mcc$local_invulnerable = invulnerable;
     }
 

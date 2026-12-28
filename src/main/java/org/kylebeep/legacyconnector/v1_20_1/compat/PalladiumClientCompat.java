@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.compat;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 /** Client-side adapters for Palladium 4.5.x bytecode (called from the rewrites of PalladiumWidgetButtons1201). */
 public final class PalladiumClientCompat {
@@ -11,12 +11,12 @@ public final class PalladiumClientCompat {
     // Palladium 4.5.10 still reads Button.WIDGETS_LOCATION and supplies the old
     // widgets.png row offset. In 1.21.1 these are GUI-atlas sprites whose
     // nine-slice metadata defines the border scaling.
-    private static final ResourceLocation PALLADIUM_BUTTON =
-            ResourceLocation.withDefaultNamespace("widget/button");
-    private static final ResourceLocation PALLADIUM_BUTTON_DISABLED =
-            ResourceLocation.withDefaultNamespace("widget/button_disabled");
-    private static final ResourceLocation PALLADIUM_BUTTON_HIGHLIGHTED =
-            ResourceLocation.withDefaultNamespace("widget/button_highlighted");
+    private static final Identifier PALLADIUM_BUTTON =
+            Identifier.withDefaultNamespace("widget/button");
+    private static final Identifier PALLADIUM_BUTTON_DISABLED =
+            Identifier.withDefaultNamespace("widget/button_disabled");
+    private static final Identifier PALLADIUM_BUTTON_HIGHLIGHTED =
+            Identifier.withDefaultNamespace("widget/button_highlighted");
 
     /**
      * Draws Palladium's old default button background using 1.21.1's GUI atlas.
@@ -28,10 +28,10 @@ public final class PalladiumClientCompat {
      * y=86 (hovered/focused). The 1.21.1 sprites carry their own nine-slice
      * scaling metadata, so the old texture and UV/slice arguments are unused.
      */
-    public static void blitPalladiumDefaultButton(GuiGraphics g, ResourceLocation legacyTexture,
+    public static void blitPalladiumDefaultButton(GuiGraphicsExtractor g, Identifier legacyTexture,
             int x, int y, int width, int height, int cornerWidth, int cornerHeight,
             int regionWidth, int regionHeight, int u, int v) {
-        ResourceLocation sprite = switch (v) {
+        Identifier sprite = switch (v) {
             case 46 -> PALLADIUM_BUTTON_DISABLED;
             case 86 -> PALLADIUM_BUTTON_HIGHLIGHTED;
             default -> PALLADIUM_BUTTON;

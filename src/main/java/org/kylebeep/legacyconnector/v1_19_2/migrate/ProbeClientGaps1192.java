@@ -98,8 +98,8 @@ public final class ProbeClientGaps1192 {
     }
 
     /** 1.19.2's {@code BakedGlyph} took its three render types one by one (1.19.3 holds them in {@code GlyphRenderTypes}). */
-    public static net.minecraft.client.gui.font.GlyphRenderTypes glyphRenderTypes(net.minecraft.client.renderer.RenderType normal,
-            net.minecraft.client.renderer.RenderType seeThrough, net.minecraft.client.renderer.RenderType polygonOffset) {
+    public static net.minecraft.client.gui.font.GlyphRenderTypes glyphRenderTypes(net.minecraft.client.renderer.rendertype.RenderType normal,
+            net.minecraft.client.renderer.rendertype.RenderType seeThrough, net.minecraft.client.renderer.rendertype.RenderType polygonOffset) {
         return new net.minecraft.client.gui.font.GlyphRenderTypes(normal, seeThrough, polygonOffset);
     }
 }

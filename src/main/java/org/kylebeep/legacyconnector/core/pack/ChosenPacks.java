@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.core.pack;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 
@@ -55,7 +55,7 @@ public final class ChosenPacks {
     }
 
     /** The file of the topmost chosen pack that has it, or null; {@code null} ids (names today's game cannot spell) are in no pack. */
-    public static Found find(ResourceLocation id) {
+    public static Found find(Identifier id) {
         if (id == null) return null;
         for (PackResources pack : open) {
             Found found = read(pack, id);
@@ -65,7 +65,7 @@ public final class ChosenPacks {
     }
 
     /** The file of every chosen pack that has it, lowest pack first. */
-    public static List<Found> all(ResourceLocation id) {
+    public static List<Found> all(Identifier id) {
         List<Found> out = new ArrayList<>();
         if (id != null) for (PackResources pack : open) {
             Found found = read(pack, id);
@@ -74,7 +74,7 @@ public final class ChosenPacks {
         return out;
     }
 
-    private static Found read(PackResources pack, ResourceLocation id) {
+    private static Found read(PackResources pack, Identifier id) {
         try {
             byte[] bytes = bytes(pack, id);
             return bytes == null ? null : new Found(pack.packId(), bytes, bytes(pack, id.withPath(id.getPath() + ".mcmeta")));
@@ -83,7 +83,7 @@ public final class ChosenPacks {
         }
     }
 
-    private static byte[] bytes(PackResources pack, ResourceLocation id) throws IOException {
+    private static byte[] bytes(PackResources pack, Identifier id) throws IOException {
         var supplier = pack.getResource(PackType.CLIENT_RESOURCES, id);
         if (supplier == null) return null;
         try (var in = supplier.get()) {

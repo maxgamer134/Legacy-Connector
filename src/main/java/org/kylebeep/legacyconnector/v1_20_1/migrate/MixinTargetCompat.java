@@ -72,7 +72,7 @@ public final class MixinTargetCompat {
 
     /** A float channel as the packed colour holds it (1.21.1's {@code FastColor.as8BitChannel}). */
     private static int channel(float value) {
-        return net.minecraft.util.Mth.clamp(net.minecraft.util.FastColor.as8BitChannel(value), 0, 255);
+        return net.minecraft.util.Mth.clamp(net.minecraft.util.ARGB.as8BitChannel(value), 0, 255);
     }
 
     /**
@@ -590,7 +590,7 @@ public final class MixinTargetCompat {
     }
 
     /** The id 1.20.1's recipe constructors took; 1.21.1 keeps it beside the recipe. */
-    public static net.minecraft.resources.ResourceLocation noRecipeId() {
+    public static net.minecraft.resources.Identifier noRecipeId() {
         return null;
     }
 
@@ -821,7 +821,7 @@ public final class MixinTargetCompat {
             net.minecraft.world.item.crafting.Recipe<?> recipe) {
         if (holder != null && recipe == holder.value()) return holder;
         if (recipe == null) return null;
-        net.minecraft.resources.ResourceLocation id = RecipeCompat.getId(recipe);
+        net.minecraft.resources.Identifier id = RecipeCompat.getId(recipe);
         // the placeholder id of a recipe nobody named is no id: the call's own then
         if ((id == null || RecipeCompat.isPlaceholder(id)) && holder != null) id = holder.id();
         return id == null ? holder : new net.minecraft.world.item.crafting.RecipeHolder(id, recipe);
@@ -965,19 +965,19 @@ public final class MixinTargetCompat {
         net.minecraft.core.BlockPos written = Round6Compat.portalEntrancePos(entity);
         net.minecraft.core.BlockPos entrance = written != null ? written : entity.blockPosition();
         net.minecraft.world.level.block.state.BlockState entranceState = from.getBlockState(entrance);
-        net.minecraft.BlockUtil.FoundRectangle exit;
+        net.minecraft.util.BlockUtil.FoundRectangle exit;
         net.minecraft.world.level.portal.DimensionTransition.PostDimensionTransition post;
         java.util.Optional<net.minecraft.core.BlockPos> found = to.getPortalForcer().findClosestPortalPosition(target, toNether, border);
         if (found.isPresent()) {
             net.minecraft.core.BlockPos at = found.get();
             net.minecraft.world.level.block.state.BlockState state = to.getBlockState(at);
-            exit = net.minecraft.BlockUtil.getLargestRectangleAround(at, state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS),
+            exit = net.minecraft.util.BlockUtil.getLargestRectangleAround(at, state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS),
                     21, net.minecraft.core.Direction.Axis.Y, 21, p -> to.getBlockState(p) == state);
             // Forge's portal search kept the found portal's chunks loaded for a while (a portal ticket)
             post = net.minecraft.world.level.portal.DimensionTransition.PLAY_PORTAL_SOUND.then(e -> e.placePortalTicket(at));
         } else if (entity instanceof net.minecraft.server.level.ServerPlayer) {
             net.minecraft.core.Direction.Axis axis = entranceState.getOptionalValue(net.minecraft.world.level.block.NetherPortalBlock.AXIS).orElse(net.minecraft.core.Direction.Axis.X);
-            java.util.Optional<net.minecraft.BlockUtil.FoundRectangle> made = to.getPortalForcer().createPortal(target, axis);
+            java.util.Optional<net.minecraft.util.BlockUtil.FoundRectangle> made = to.getPortalForcer().createPortal(target, axis);
             if (made.isEmpty()) {
                 org.slf4j.LoggerFactory.getLogger(MixinTargetCompat.class).error("Unable to create a portal, likely target out of worldborder");
                 return null;
@@ -992,7 +992,7 @@ public final class MixinTargetCompat {
         net.minecraft.world.phys.Vec3 relative;
         if (entranceState.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS)) {
             axis = entranceState.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS);
-            net.minecraft.BlockUtil.FoundRectangle in = net.minecraft.BlockUtil.getLargestRectangleAround(entrance, axis, 21, net.minecraft.core.Direction.Axis.Y, 21,
+            net.minecraft.util.BlockUtil.FoundRectangle in = net.minecraft.util.BlockUtil.getLargestRectangleAround(entrance, axis, 21, net.minecraft.core.Direction.Axis.Y, 21,
                     p -> from.getBlockState(p) == entranceState);
             relative = entity.getRelativePortalPosition(axis, in);
         } else {
@@ -1006,7 +1006,7 @@ public final class MixinTargetCompat {
      * The arrival in the exit portal (Forge's {@code PortalShape.createPortalInfo}, the same computation 1.21.1 keeps private in {@code NetherPortalBlock}):
      * the same relative place across and up the exit rectangle, turned by 90 degrees (rotation and motion) when the exit portal lies on the other axis.
      */
-    static net.minecraft.world.level.portal.DimensionTransition throughPortal(net.minecraft.server.level.ServerLevel to, net.minecraft.BlockUtil.FoundRectangle exit,
+    static net.minecraft.world.level.portal.DimensionTransition throughPortal(net.minecraft.server.level.ServerLevel to, net.minecraft.util.BlockUtil.FoundRectangle exit,
             net.minecraft.core.Direction.Axis entranceAxis, net.minecraft.world.phys.Vec3 relative, net.minecraft.world.entity.Entity entity,
             net.minecraft.world.level.portal.DimensionTransition.PostDimensionTransition post) {
         net.minecraft.core.BlockPos corner = exit.minCorner;
@@ -1021,7 +1021,7 @@ public final class MixinTargetCompat {
     }
 
     /** The point in the exit rectangle at the entity's relative place across ({@code x}), up ({@code y}) and through ({@code z}) the entrance portal. */
-    static net.minecraft.world.phys.Vec3 portalArrival(net.minecraft.BlockUtil.FoundRectangle exit, net.minecraft.core.Direction.Axis exitAxis,
+    static net.minecraft.world.phys.Vec3 portalArrival(net.minecraft.util.BlockUtil.FoundRectangle exit, net.minecraft.core.Direction.Axis exitAxis,
             net.minecraft.world.phys.Vec3 relative, float width, float height) {
         net.minecraft.core.BlockPos corner = exit.minCorner;
         double across = width / 2.0 + (exit.axis1Size - width) * relative.x();
@@ -1133,14 +1133,14 @@ public final class MixinTargetCompat {
 
     // 1.20.1's cape/elytra getters (PlayerInfo.getCapeLocation, AbstractClientPlayer.getCloakTextureLocation/getElytraTextureLocation/isCapeLoaded) became one PlayerSkin record (getSkin())
 
-    private static net.minecraft.client.resources.PlayerSkin skin(Object o) {
-        return o instanceof net.minecraft.client.resources.PlayerSkin s ? s : null;
+    private static net.minecraft.world.entity.player.PlayerSkin skin(Object o) {
+        return o instanceof net.minecraft.world.entity.player.PlayerSkin s ? s : null;
     }
 
-    private static Object withTextures(Object original, net.minecraft.resources.ResourceLocation cape, net.minecraft.resources.ResourceLocation elytra, boolean setCape, boolean setElytra) {
-        net.minecraft.client.resources.PlayerSkin s = skin(original);
+    private static Object withTextures(Object original, net.minecraft.resources.Identifier cape, net.minecraft.resources.Identifier elytra, boolean setCape, boolean setElytra) {
+        net.minecraft.world.entity.player.PlayerSkin s = skin(original);
         if (s == null) return null;
-        return new net.minecraft.client.resources.PlayerSkin(s.texture(), s.textureUrl(), setCape ? cape : s.capeTexture(), setElytra ? elytra : s.elytraTexture(), s.model(), s.secure());
+        return new net.minecraft.world.entity.player.PlayerSkin(s.texture(), s.textureUrl(), setCape ? cape : s.capeTexture(), setElytra ? elytra : s.elytraTexture(), s.model(), s.secure());
     }
 
     /** The value a getter hook leaves ({@code TargetRemap.Entry.getter}): {@code converted} when it answered and that has a place, else the game's. */
@@ -1153,9 +1153,9 @@ public final class MixinTargetCompat {
     }
 
     public static Object skinWithTexture(Object texture, Object original) {
-        net.minecraft.client.resources.PlayerSkin s = skin(original);
-        return s == null || !(texture instanceof net.minecraft.resources.ResourceLocation t) ? null
-                : new net.minecraft.client.resources.PlayerSkin(t, s.textureUrl(), s.capeTexture(), s.elytraTexture(), s.model(), s.secure());
+        net.minecraft.world.entity.player.PlayerSkin s = skin(original);
+        return s == null || !(texture instanceof net.minecraft.resources.Identifier t) ? null
+                : new net.minecraft.world.entity.player.PlayerSkin(t, s.textureUrl(), s.capeTexture(), s.elytraTexture(), s.model(), s.secure());
     }
 
     /** {@code getModelName()}: "default" or "slim". */
@@ -1165,9 +1165,9 @@ public final class MixinTargetCompat {
 
     /** Another name than those two (a mod's own player renderer) is the default model: 1.21.1 has no others. */
     public static Object skinWithModelName(Object name, Object original) {
-        net.minecraft.client.resources.PlayerSkin s = skin(original);
-        return s == null || !(name instanceof String n) ? null : new net.minecraft.client.resources.PlayerSkin(s.texture(), s.textureUrl(), s.capeTexture(),
-                s.elytraTexture(), net.minecraft.client.resources.PlayerSkin.Model.byName(n), s.secure());
+        net.minecraft.world.entity.player.PlayerSkin s = skin(original);
+        return s == null || !(name instanceof String n) ? null : new net.minecraft.world.entity.player.PlayerSkin(s.texture(), s.textureUrl(), s.capeTexture(),
+                s.elytraTexture(), net.minecraft.world.entity.player.PlayerSkin.Model.byName(n), s.secure());
     }
 
     public static Object capeOfSkin(Object skin) {
@@ -1175,7 +1175,7 @@ public final class MixinTargetCompat {
     }
 
     public static Object skinWithCape(Object cape, Object original) {
-        return cape instanceof net.minecraft.resources.ResourceLocation c ? withTextures(original, c, null, true, false) : null;
+        return cape instanceof net.minecraft.resources.Identifier c ? withTextures(original, c, null, true, false) : null;
     }
 
     public static Object elytraOfSkin(Object skin) {
@@ -1183,7 +1183,7 @@ public final class MixinTargetCompat {
     }
 
     public static Object skinWithElytra(Object elytra, Object original) {
-        return elytra instanceof net.minecraft.resources.ResourceLocation c ? withTextures(original, null, c, false, true) : null;
+        return elytra instanceof net.minecraft.resources.Identifier c ? withTextures(original, null, c, false, true) : null;
     }
 
     public static Object capeLoadedOfSkin(Object skin) {
@@ -1233,7 +1233,7 @@ public final class MixinTargetCompat {
      * keyed by a {@code ModelResourceLocation}: the old function over it (a mod's model location as a standalone model location; the vanilla getter uses it
      * only to name the model in its missing-texture warning). Balm resolves the models its mods asked it to bake at the end of {@code bakeModels}.
      */
-    public static java.util.function.BiFunction<net.minecraft.resources.ResourceLocation, net.minecraft.client.resources.model.Material,
+    public static java.util.function.BiFunction<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.sprite.Material,
             net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteFunction(net.minecraft.client.resources.model.ModelBakery.TextureGetter getter) {
         return getter == null ? null : (location, material) -> getter.get(
                 net.minecraft.client.resources.model.ModelResourceLocation.standalone(location), material);
@@ -1356,7 +1356,7 @@ public final class MixinTargetCompat {
     }
 
     /** A parameter 1.21.1 dropped that the mod's code does not need to be real: no location (1.19.2 {@code BlockModel.bakeFace}, {@code MultiVariant.bake}). */
-    public static net.minecraft.resources.ResourceLocation nullLocation() {
+    public static net.minecraft.resources.Identifier nullLocation() {
         return null;
     }
 
@@ -1383,7 +1383,7 @@ public final class MixinTargetCompat {
     public static final ThreadLocal<net.minecraft.world.entity.player.Player> LEASHING = new ThreadLocal<>();
 
     /** 1.20.1 {@code setLootTable(ResourceLocation, long)} took the table's location; 1.21.1 {@code setLootTable(ResourceKey)} its key (null kept). */
-    public static net.minecraft.resources.ResourceLocation lootTableLocation(net.minecraft.resources.ResourceKey<?> key) {
+    public static net.minecraft.resources.Identifier lootTableLocation(net.minecraft.resources.ResourceKey<?> key) {
         return key == null ? null : key.location();
     }
 
@@ -1525,12 +1525,12 @@ public final class MixinTargetCompat {
     }
 
     /** The default texture Forge's armour texture hook was given, as text: the one of the armour layer. */
-    public static String layerTexture(net.minecraft.world.item.ArmorMaterial.Layer layer, boolean inner) {
+    public static String layerTexture(net.minecraft.world.item.equipment.ArmorMaterial.Layer layer, boolean inner) {
         return layer.texture(inner).toString();
     }
 
     /** The texture type of Forge's armour texture hook: null for the material's first layer, "overlay" for the others. */
-    public static String layerType(net.minecraft.world.item.ItemStack armor, net.minecraft.world.item.ArmorMaterial.Layer layer) {
+    public static String layerType(net.minecraft.world.item.ItemStack armor, net.minecraft.world.item.equipment.ArmorMaterial.Layer layer) {
         return armor.getItem() instanceof net.minecraft.world.item.ArmorItem a && a.getMaterial().value().layers().indexOf(layer) > 0 ? "overlay" : null;
     }
 
@@ -1541,13 +1541,13 @@ public final class MixinTargetCompat {
 
     /** {@code retNew=}: the location a handler's text names; the original one when it is none. */
     public static Object textLocation(Object text, Object original) {
-        net.minecraft.resources.ResourceLocation id = text == null ? null : net.minecraft.resources.ResourceLocation.tryParse(text.toString());
+        net.minecraft.resources.Identifier id = text == null ? null : net.minecraft.resources.Identifier.tryParse(text.toString());
         return id == null ? original : id;
     }
 
     /** {@code voidCancel=} of 1.20.1's {@code PlayerInfo.registerTextures}: a handler that cancelled kept the textures from loading, the player had a default skin. */
-    public static void defaultSkin(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.client.resources.PlayerSkin> cir) {
-        if (cir.isCancelled()) cir.setReturnValue(net.minecraft.client.resources.DefaultPlayerSkin.get(net.minecraft.Util.NIL_UUID));
+    public static void defaultSkin(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.world.entity.player.PlayerSkin> cir) {
+        if (cir.isCancelled()) cir.setReturnValue(net.minecraft.client.resources.DefaultPlayerSkin.get(net.minecraft.util.Util.NIL_UUID));
     }
 
     /** {@code voidCancel=} of a method that returned nothing and now answers whether it changed something: a handler that cancelled kept it from doing so. */
@@ -1574,7 +1574,7 @@ public final class MixinTargetCompat {
 
     /** The {@code hasNectar} flag 1.20.1's {@code BeehiveBlockEntity.addOccupant(bee, hasNectar)} was given: the bee's own (1.21.1 asks the bee). */
     public static boolean beeHasNectar(net.minecraft.world.entity.Entity bee) {
-        return bee instanceof net.minecraft.world.entity.animal.Bee b && b.hasNectar();
+        return bee instanceof net.minecraft.world.entity.animal.bee.Bee b && b.hasNectar();
     }
 
     /** The fortune level 1.20.1 Forge's shears passed to {@code onSheared(player, stack, level, pos, fortune)}: the stack's Fortune enchantment. */

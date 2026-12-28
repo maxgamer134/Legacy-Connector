@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.vb1_7_3.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.MipmapGenerator;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.vb1_7_3.AnimationsB173;
 
 /** Upload legacy RGBA frames at the stitched sprite location, including every allocated mip level. */
@@ -19,7 +19,7 @@ final class AnimatedTexturesB173 {
         });
     }
     private static void upload(AnimationsB173.Frame frame){
-        var sprite=atlas.getTextures().get(ResourceLocation.parse(frame.texture()));if(sprite==null)return;
+        var sprite=atlas.getTextures().get(Identifier.parse(frame.texture()));if(sprite==null)return;
         int width=sprite.contents().width(),height=sprite.contents().height();
         var image=new NativeImage(width,height,false);NativeImage[] levels={image};
         try{

@@ -12,7 +12,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
@@ -29,7 +29,7 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
     private final int dimension;
     private final HolderSet<Biome> biomes;
     private volatile Map<Integer, Holder<Biome>> byLegacyId;
-    private volatile Map<ResourceLocation, Holder<Biome>> byKey = Map.of();
+    private volatile Map<Identifier, Holder<Biome>> byKey = Map.of();
     private volatile WorldChunkManager manager;
     private volatile boolean failureLogged;
     /**
@@ -54,7 +54,7 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
         }
         for (BiomeGenBase b : BiomeGenBase.getBiomeGenArray()) {
             if (b == null || b.mcc$isModBiome()) continue;
-            ResourceLocation id = LegacyEntitySpawns.modernBiome(b);
+            Identifier id = LegacyEntitySpawns.modernBiome(b);
             if (id != null && seen.add(id.toString())) out.add(id.toString());
         }
         return out;
@@ -101,7 +101,7 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
     }
 
     /** What the mod registered when its provider was created (LateBiomes). */
-    private volatile Map<ResourceLocation, Holder<Biome>> late = Map.of();
+    private volatile Map<Identifier, Holder<Biome>> late = Map.of();
 
     @Override
     public java.util.Set<Holder<Biome>> possibleBiomes() {
@@ -114,13 +114,13 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
     }
 
     @Override
-    public Map<ResourceLocation, java.util.function.Supplier<com.google.gson.JsonObject>> askProvider(net.minecraft.server.level.ServerLevel level) {
+    public Map<Identifier, java.util.function.Supplier<com.google.gson.JsonObject>> askProvider(net.minecraft.server.level.ServerLevel level) {
         LegacyDimensions.provider(level, dimension);
         return LegacyBiomes.registered();
     }
 
     @Override
-    public void joined(Map<ResourceLocation, Holder<Biome>> joined) {
+    public void joined(Map<Identifier, Holder<Biome>> joined) {
         late = joined;
         byLegacyId = null;
         byInstance.clear();
@@ -130,14 +130,14 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
     private Map<Integer, Holder<Biome>> byLegacyId() {
         Map<Integer, Holder<Biome>> map = byLegacyId;
         if (map == null) {
-            Map<ResourceLocation, Holder<Biome>> keys = new HashMap<>();
+            Map<Identifier, Holder<Biome>> keys = new HashMap<>();
             for (Holder<Biome> h : biomes) h.unwrapKey().ifPresent(k -> keys.put(k.location(), h));
             keys.putAll(late);
             byKey = keys;
             map = new HashMap<>();
             for (BiomeGenBase b : BiomeGenBase.getBiomeGenArray()) {
                 if (b == null) continue;
-                ResourceLocation id = LegacyEntitySpawns.modernBiome(b);
+                Identifier id = LegacyEntitySpawns.modernBiome(b);
                 Holder<Biome> h = id == null ? null : keys.get(id);
                 if (h != null) map.put(b.biomeID, h);
             }
@@ -280,7 +280,7 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
         if (h != null) return h;
         if (biome.mcc$isModBiome()) h = byKey.get(biome.mcc$modernId()); // a vanilla biome a mod touched keeps the vanilla biome
         if (h == null) {
-            ResourceLocation id = LegacyEntitySpawns.modernBiome(biome);
+            Identifier id = LegacyEntitySpawns.modernBiome(biome);
             h = id == null ? null : byKey.get(id);
         }
         if (h == null) h = map.get(biome.biomeID);

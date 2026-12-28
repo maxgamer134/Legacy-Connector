@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -49,7 +49,7 @@ public final class LegacyConnectorConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
         g.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         g.drawCenteredString(font, Component.literal("Hover a setting for its description. Most changes apply after a restart."), width / 2, 20, 0xA0A0A0);
@@ -142,7 +142,7 @@ public final class LegacyConnectorConfigScreen extends Screen {
             }
 
             @Override
-            public void render(GuiGraphics g, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partial) {
+            public void render(GuiGraphicsExtractor g, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partial) {
                 String name = row.entry.key();
                 g.drawString(font, name, left, top + 6, 0xFFFFFF);
                 widget.setX(left + width - 110);

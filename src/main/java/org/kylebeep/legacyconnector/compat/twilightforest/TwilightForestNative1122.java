@@ -4,7 +4,7 @@ import java.util.Locale;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * MOD-SPECIFIC (Twilight Forest 1.12.2's API library answered by the native Twilight Forest 1.21.1; loader
@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class TwilightForestNative1122 {
     private static final String NS = "twilightforest";
     private static final ResourceKey<net.minecraft.world.level.Level> DIMENSION =
-            ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(NS, "twilight_forest"));
+            ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(NS, "twilight_forest"));
 
     private TwilightForestNative1122() {}
 
@@ -42,7 +42,7 @@ public final class TwilightForestNative1122 {
         static void spawn(String name, double x, double y, double z, double vx, double vy, double vz) {
             var level = net.minecraft.client.Minecraft.getInstance().level;
             if (level == null) return;
-            var type = BuiltInRegistries.PARTICLE_TYPE.get(ResourceLocation.fromNamespaceAndPath(NS, name));
+            var type = BuiltInRegistries.PARTICLE_TYPE.get(Identifier.fromNamespaceAndPath(NS, name));
             if (type instanceof net.minecraft.core.particles.SimpleParticleType simple) level.addParticle(simple, x, y, z, vx, vy, vz);
         }
     }

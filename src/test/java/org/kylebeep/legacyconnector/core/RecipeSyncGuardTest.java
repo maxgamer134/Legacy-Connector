@@ -8,7 +8,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -36,7 +36,7 @@ class RecipeSyncGuardTest {
     }
 
     private static RecipeHolder<?> shapeless(String name, ItemStack result) {
-        return new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("test", name),
+        return new RecipeHolder<>(Identifier.fromNamespaceAndPath("test", name),
                 new ShapelessRecipe("", CraftingBookCategory.MISC, result, NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.STICK))));
     }
 

@@ -73,7 +73,7 @@ public final class BlockFaces1122 {
                     || (type == net.minecraft.world.level.block.state.properties.SlabType.TOP && d == Direction.UP)
                     || (type == net.minecraft.world.level.block.state.properties.SlabType.BOTTOM && d == Direction.DOWN);
         }
-        if (b instanceof net.minecraft.world.level.block.FarmBlock) return d.getAxis().isHorizontal();
+        if (b instanceof net.minecraft.world.level.block.FarmlandBlock) return d.getAxis().isHorizontal();
         if (b instanceof net.minecraft.world.level.block.SnowLayerBlock) return modern.getValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS) >= 8;
         if (b instanceof net.minecraft.world.level.block.HopperBlock && d == Direction.UP) return true;
         if (b == net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK) return true;

@@ -8,11 +8,11 @@ import legacyconnector.v1_7_10.net.minecraft.inventory.ContainerEnchantment;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.util.EnchantmentNameParts;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.model.BookModel;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
@@ -21,12 +21,12 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
  * and three offers with their level cost, drawn with the modern screen's sprites and book.
  */
 public class GuiEnchantment extends GuiContainer {
-    private static final ResourceLocation BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/container/enchanting_table.png");
-    private static final ResourceLocation BOOK = ResourceLocation.withDefaultNamespace("textures/entity/enchanting_table_book.png");
-    private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/enchanting_table/enchantment_slot");
-    private static final ResourceLocation SLOT_HOVERED = ResourceLocation.withDefaultNamespace("container/enchanting_table/enchantment_slot_highlighted");
-    private static final ResourceLocation SLOT_DISABLED = ResourceLocation.withDefaultNamespace("container/enchanting_table/enchantment_slot_disabled");
-    private static final ResourceLocation GALACTIC = ResourceLocation.withDefaultNamespace("alt");
+    private static final Identifier BACKGROUND = Identifier.withDefaultNamespace("textures/gui/container/enchanting_table.png");
+    private static final Identifier BOOK = Identifier.withDefaultNamespace("textures/entity/enchanting_table_book.png");
+    private static final Identifier SLOT = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot");
+    private static final Identifier SLOT_HOVERED = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot_highlighted");
+    private static final Identifier SLOT_DISABLED = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot_disabled");
+    private static final Identifier GALACTIC = Identifier.withDefaultNamespace("alt");
     private final java.util.Random random = new java.util.Random();
     private final ContainerEnchantment container;
     private final String title;
@@ -75,7 +75,7 @@ public class GuiEnchantment extends GuiContainer {
 
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GuiGraphics gui = RenderContext.gui();
+        GuiGraphicsExtractor gui = RenderContext.gui();
         if (gui == null) return;
         int left = (width - xSize) / 2, top = (height - ySize) / 2;
         gui.blit(BACKGROUND, left, top, 0, 0, xSize, ySize);
@@ -103,7 +103,7 @@ public class GuiEnchantment extends GuiContainer {
         }
     }
 
-    private void renderBook(GuiGraphics gui, int left, int top, float partialTicks) {
+    private void renderBook(GuiGraphicsExtractor gui, int left, int top, float partialTicks) {
         if (book == null) book = new BookModel(net.minecraft.client.Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.BOOK));
         float opened = Mth.lerp(partialTicks, oldOpen, open), flipped = Mth.lerp(partialTicks, oldFlip, flip);
         com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();

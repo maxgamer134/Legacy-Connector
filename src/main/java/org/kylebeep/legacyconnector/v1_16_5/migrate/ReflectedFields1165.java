@@ -83,7 +83,7 @@ public final class ReflectedFields1165 {
         boolean itemModels = "locations".equals(name) && (owner.getName().equals("net.minecraft.client.renderer.ItemModelShaper") || owner.getName().equals(REGISTRY_SHAPER));
         boolean flatStructures = "STRUCTURE_FEATURES".equals(name) && owner == net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.class;
         boolean reload = "dataPackRegistries".equals(name) && owner == net.neoforged.neoforge.event.AddReloadListenerEvent.class;
-        boolean effects = "effects".equals(name) && owner == net.minecraft.advancements.critereon.MobEffectsPredicate.class;
+        boolean effects = "effects".equals(name) && owner == net.minecraft.advancements.criterion.MobEffectsPredicate.class;
         if (!reload && !effects && !server && !capNbt && !toolClasses && !ister && !tooltip && !renderChecks && !itemModels && !flatStructures) return accessorField(owner, name);
         try {
             return ReflectedFields1165.class.getField(name);
@@ -175,7 +175,7 @@ public final class ReflectedFields1165 {
         if (field.getName().equals("blockRenderChecks")) return ClientRenderChecks.MAP;
         if (field.getName().equals("locations")) return ClientItemModels.MAP;
         if (field.getName().equals("effects")) {
-            return target instanceof net.minecraft.advancements.critereon.MobEffectsPredicate p
+            return target instanceof net.minecraft.advancements.criterion.MobEffectsPredicate p
                     ? org.kylebeep.legacyconnector.v1_20_1.migrate.AdvancementFields1201.effects(p) : null;
         }
         if (field.getName().equals("dataPackRegistries")) return target instanceof net.neoforged.neoforge.event.AddReloadListenerEvent e ? Misc1165.serverResources(e) : null;
@@ -195,11 +195,11 @@ public final class ReflectedFields1165 {
      * The read-only view behind {@link #blockRenderChecks}: a key is a block or its delegate (a supplier of the block); the value tests a render type
      * against the block's layers when it was read (as Forge 36's stored predicate). Iterating it yields nothing (NeoForge keeps no per-block predicates).
      */
-    private static final class ClientRenderChecks extends java.util.AbstractMap<Object, java.util.function.Predicate<net.minecraft.client.renderer.RenderType>> {
+    private static final class ClientRenderChecks extends java.util.AbstractMap<Object, java.util.function.Predicate<net.minecraft.client.renderer.rendertype.RenderType>> {
         static final ClientRenderChecks MAP = new ClientRenderChecks();
 
         @Override
-        public java.util.function.Predicate<net.minecraft.client.renderer.RenderType> get(Object key) {
+        public java.util.function.Predicate<net.minecraft.client.renderer.rendertype.RenderType> get(Object key) {
             Object entry = key instanceof java.util.function.Supplier<?> supplier ? supplier.get() : key;
             if (!(entry instanceof net.minecraft.world.level.block.Block block)) return null;
             // the block's layers now, as Forge 36 handed out the predicate stored then: a mod keeps it as the block's "existing" check and sets a
@@ -214,7 +214,7 @@ public final class ReflectedFields1165 {
         }
 
         @Override
-        public java.util.Set<Entry<Object, java.util.function.Predicate<net.minecraft.client.renderer.RenderType>>> entrySet() {
+        public java.util.Set<Entry<Object, java.util.function.Predicate<net.minecraft.client.renderer.rendertype.RenderType>>> entrySet() {
             return java.util.Set.of();
         }
     }

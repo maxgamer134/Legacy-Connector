@@ -21,7 +21,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.network.event.EventNetworkChan
 import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -67,7 +67,7 @@ class FacadeLeftovers1201Test {
 
     @Test
     void rawBytesOnAnEventChannelBecomeItsPayload() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "event_raw");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "event_raw");
         new EventNetworkChannel(id);
         CustomPacketPayload p = FacadeCompat.rawPayload(id, bytes(1, 2, 3));
         assertInstanceOf(EventNetworkChannel.Payload.class, p);
@@ -79,7 +79,7 @@ class FacadeLeftovers1201Test {
 
     @Test
     void rawBytesOnAnUnownedChannelTravelInTheEnvelope() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "nobody_owns_this");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "nobody_owns_this");
         FriendlyByteBuf src = bytes(4, 5);
         CustomPacketPayload p = FacadeCompat.rawPayload(id, src);
         assertInstanceOf(LegacyRawPayload.class, p);

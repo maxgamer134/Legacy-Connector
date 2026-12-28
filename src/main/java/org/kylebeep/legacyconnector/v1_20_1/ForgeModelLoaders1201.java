@@ -1,10 +1,10 @@
 package org.kylebeep.legacyconnector.v1_20_1;
 
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.CompositeModel;
-import net.neoforged.neoforge.client.model.DynamicFluidContainerModel;
+import net.minecraft.client.renderer.item.CompositeModel;
+import net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel;
 import net.neoforged.neoforge.client.model.ElementsModel;
 import net.neoforged.neoforge.client.model.EmptyModel;
 import net.neoforged.neoforge.client.model.ItemLayerModel;
@@ -47,7 +47,7 @@ final class ForgeModelLoaders1201 {
             IGeometryLoader<?> loader = neoForgeLoader(alias.getValue());
             if (loader == null) continue;
             try {
-                event.register(ResourceLocation.fromNamespaceAndPath("forge", alias.getKey()), loader);
+                event.register(Identifier.fromNamespaceAndPath("forge", alias.getKey()), loader);
             } catch (RuntimeException taken) {
                 // another mod already answers the Forge name: its loader stays
                 LOG.debug("Model loader forge:{} is registered already: {}", alias.getKey(), taken.toString());

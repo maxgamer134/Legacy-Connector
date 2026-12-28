@@ -10,16 +10,16 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import net.neoforged.neoforge.client.model.QuadTransformers;
@@ -57,7 +57,7 @@ public final class ItemLayerModel1165 implements IModelGeometry1182<ItemLayerMod
     }
 
     @Override
-    public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<ResourceLocation, UnbakedModel> modelGetter,
+    public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
             Set<Pair<String, String>> missingTextureErrors) {
         if (textures == null) textures = getTextures(owner);
         return textures;
@@ -65,7 +65,7 @@ public final class ItemLayerModel1165 implements IModelGeometry1182<ItemLayerMod
 
     @Override
     public BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform,
-            ItemOverrides overrides, ResourceLocation modelLocation) {
+            ItemOverrides overrides, Identifier modelLocation) {
         if (textures == null) textures = getTextures(owner);
         ImmutableMap<ItemDisplayContext, Transformation> transformMap = PerspectiveMapWrapper1165.getTransforms(
                 new ModelTransformComposition1165(owner.getCombinedTransform(), modelTransform));

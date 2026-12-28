@@ -2,8 +2,8 @@ package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.client.renderer.entity.ParrotRenderer;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.Parrot;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,10 +16,10 @@ import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 @Mixin(ParrotRenderer.class)
 public abstract class ParrotTextureHookMixin {
     @Inject(method = "getVariantTexture", at = @At("RETURN"), cancellable = true, require = 0)
-    private static void legacyconnector$coremodShoulderTexture(Parrot.Variant variant, CallbackInfoReturnable<ResourceLocation> cir) {
+    private static void legacyconnector$coremodShoulderTexture(Parrot.Variant variant, CallbackInfoReturnable<Identifier> cir) {
         CompoundTag tag = CoremodSites1122.SHOULDER_TAG.get();
         if (tag == null || !CoremodSites1122.SHOULDER_TEXTURE.listed()) return;
-        ResourceLocation changed = CoremodSites1122.shoulderTexture(cir.getReturnValue(), tag);
+        Identifier changed = CoremodSites1122.shoulderTexture(cir.getReturnValue(), tag);
         if (!changed.equals(cir.getReturnValue())) cir.setReturnValue(changed);
     }
 }

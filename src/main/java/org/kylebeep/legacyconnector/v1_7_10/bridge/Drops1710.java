@@ -12,7 +12,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerDrop
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /** What a dying creature drops, told to 1.7.10 mods: a player's as {@code PlayerDropsEvent}, which a {@code LivingDropsEvent} listener gets too. */
 public final class Drops1710 {

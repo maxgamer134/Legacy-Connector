@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.junit.jupiter.api.Test;
@@ -36,7 +36,7 @@ class ForgeSpriteLoader1192Test {
         LegacySpriteInfo1192 seen;
 
         @Override
-        public SpriteContents loadContents(ResourceLocation name, Resource resource, FrameSize frameSize, NativeImage image,
+        public SpriteContents loadContents(Identifier name, Resource resource, FrameSize frameSize, NativeImage image,
                 AnimationMetadataSection animationMeta, legacyconnector.v1_20_1.net.minecraftforge.client.textures.ForgeTextureMetadata forgeMetaData) {
             throw new AssertionError("a 1.19.2 loader is asked through load");
         }
@@ -51,7 +51,7 @@ class ForgeSpriteLoader1192Test {
 
     @Test
     void the1192SpriteWritesTheImageAtEachUpload() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "fx/cloud");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "fx/cloud");
         try (NativeImage image = new NativeImage(4, 4, true)) {
             Loader1192 loader = new Loader1192();
             LegacyAtlasSprite1192 sprite = ForgeSpriteLoaders1201.loadWith1192(loader, id, null, null, new FrameSize(4, 4), image,

@@ -3,7 +3,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.client.event;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
@@ -18,7 +18,7 @@ class HiddenOverlay1201Test {
 
     /** Whether drawing was tried: there is no window here, so a try ends in the list of overlays that failed. */
     private static boolean tried(String name) throws Exception {
-        var id = ResourceLocation.fromNamespaceAndPath("lctest", name);
+        var id = Identifier.fromNamespaceAndPath("lctest", name);
         RegisterGuiOverlaysEvent.layer(id, (gui, graphics, partial, width, height) -> {}).render(null, null);
         var failed = RegisterGuiOverlaysEvent.class.getDeclaredField("FAILED");
         failed.setAccessible(true);

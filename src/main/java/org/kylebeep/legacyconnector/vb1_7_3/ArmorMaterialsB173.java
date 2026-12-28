@@ -4,9 +4,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 
 /** ModLoader armor texture prefixes become native armor-material layers using the original PNG bytes. */
@@ -57,16 +57,16 @@ public final class ArmorMaterialsB173 {
         case 0->ArmorItem.Type.HELMET;case 1->ArmorItem.Type.CHESTPLATE;case 2->ArmorItem.Type.LEGGINGS;case 3->ArmorItem.Type.BOOTS;
         default->throw new IllegalArgumentException("Beta armor slot "+slot);
     };}
-    static ResourceLocation asset(String namespace,String prefix){
-        return ResourceLocation.fromNamespaceAndPath(namespace,"beta/"+HexFormat.of().formatHex(prefix.getBytes(StandardCharsets.UTF_8)));
+    static Identifier asset(String namespace,String prefix){
+        return Identifier.fromNamespaceAndPath(namespace,"beta/"+HexFormat.of().formatHex(prefix.getBytes(StandardCharsets.UTF_8)));
     }
-    static ResourceLocation texture(ResourceLocation asset,int layer){
+    static Identifier texture(Identifier asset,int layer){
         return asset.withPath(path->"textures/models/armor/"+path+"_layer_"+layer+".png");
     }
-    private static final Map<String,Optional<ResourceLocation>> OWN=new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String,Optional<Identifier>> OWN=new java.util.concurrent.ConcurrentHashMap<>();
     private static final Set<Class<?>> FAILED=java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** The file an armor item names through Forge's {@code IArmorTextureProvider}, or null: it is no provider, names none, or no mod has the file. */
-    static ResourceLocation ownTexture(legacyconnector.vb1_7_3.net.minecraft.item.ArmorItem armor){
+    static Identifier ownTexture(legacyconnector.vb1_7_3.net.minecraft.item.ArmorItem armor){
         if(!(armor instanceof legacyconnector.vb1_7_3.net.minecraft.src.forge.IArmorTextureProvider provider))return null;
         String file;
         try{file=provider.getArmorTextureFile();}catch(RuntimeException|LinkageError error){
@@ -83,14 +83,14 @@ public final class ArmorMaterialsB173 {
     static Holder<ArmorMaterial> material(legacyconnector.vb1_7_3.net.minecraft.item.ArmorItem armor){
         String prefix=prefix(armor);
         String namespace=armor.mcc$owner instanceof LegacyModRecord mod?mod.modernId:"legacyconnector";
-        ResourceLocation asset=asset(namespace,prefix);
+        Identifier asset=asset(namespace,prefix);
         // Built-in Beta prefixes use the native equivalents if no mod supplied a replacement PNG.
         String vanilla=switch(prefix){case "cloth"->"leather";case "chain"->"chainmail";case "iron","diamond"->prefix;case "gold"->"gold";default->null;};
         if(vanilla!=null){
             boolean replacement=false;
             for(var mod:org.kylebeep.legacyconnector.core.LegacyMods.all())if(PlatformB173.VERSION.equals(mod.version)
                     &&Files.isRegularFile(mod.container.getModInfo().getOwningFile().getFile().findResource("armor",prefix+"_1.png"))){replacement=true;break;}
-            if(!replacement)asset=ResourceLocation.withDefaultNamespace(vanilla);
+            if(!replacement)asset=Identifier.withDefaultNamespace(vanilla);
         }
         return Holder.direct(new ArmorMaterial(Map.of(type(armor.equipmentSlot),armor.maxProtection),0,
                 net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC,()->net.minecraft.world.item.crafting.Ingredient.EMPTY,

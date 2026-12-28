@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -433,7 +433,7 @@ public class CompatBufferBuilder implements VertexConsumer {
     }
 
     /** {@code putBulkData(pose, quad, brightness, r, g, b, lights, overlay, readAlpha)} of 1.20.1: 1.21.1 also takes the alpha (opaque here). */
-    public void putBulkData(com.mojang.blaze3d.vertex.PoseStack.Pose pose, net.minecraft.client.renderer.block.model.BakedQuad quad, float[] brightness,
+    public void putBulkData(com.mojang.blaze3d.vertex.PoseStack.Pose pose, net.minecraft.client.resources.model.geometry.BakedQuad quad, float[] brightness,
             float r, float g, float b, int[] lights, int overlay, boolean readAlpha) {
         b().putBulkData(pose, quad, brightness, r, g, b, 1.0F, lights, overlay, readAlpha);
         vertices += 4;
@@ -477,7 +477,7 @@ public class CompatBufferBuilder implements VertexConsumer {
     }
 
     /** {@code putBulkData(pose, quad, r, g, b, light, overlay)} of 1.20.1: 1.21.1 also takes the alpha (opaque here). */
-    public void putBulkData(com.mojang.blaze3d.vertex.PoseStack.Pose pose, net.minecraft.client.renderer.block.model.BakedQuad quad, float r, float g, float b, int light, int overlay) {
+    public void putBulkData(com.mojang.blaze3d.vertex.PoseStack.Pose pose, net.minecraft.client.resources.model.geometry.BakedQuad quad, float r, float g, float b, int light, int overlay) {
         putBulkData(pose, quad, r, g, b, 1.0F, light, overlay);
     }
 

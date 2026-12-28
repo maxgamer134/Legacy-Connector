@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
@@ -34,7 +34,7 @@ class RecipeSuperCallGuardTest {
         net.minecraft.server.Bootstrap.bootStrap();
     }
 
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("test", "stone");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("test", "stone");
     /** 1.20.1's smelting file: the result a bare item name. */
     private static final String SMELTING = "{\"type\":\"minecraft:smelting\",\"ingredient\":{\"item\":\"minecraft:cobblestone\"},\"result\":\"minecraft:stone\","
             + "\"experience\":0.1,\"cookingtime\":200}";
@@ -47,7 +47,7 @@ class RecipeSuperCallGuardTest {
             super(SmeltingRecipe::new, 200);
         }
 
-        public AbstractCookingRecipe fromJson(ResourceLocation id, JsonObject json) {
+        public AbstractCookingRecipe fromJson(Identifier id, JsonObject json) {
             calls++;
             return (AbstractCookingRecipe) RecipeCompat.fromJson(this, id, json);
         }
@@ -55,7 +55,7 @@ class RecipeSuperCallGuardTest {
 
     /** The same loop in a serializer with no game superclass: nothing could stand in. */
     public static final class LoopingOwnSerializer implements net.minecraft.world.item.crafting.RecipeSerializer<SmeltingRecipe> {
-        public Recipe<?> fromJson(ResourceLocation id, JsonObject json) {
+        public Recipe<?> fromJson(Identifier id, JsonObject json) {
             return RecipeCompat.fromJson(this, id, json);
         }
 

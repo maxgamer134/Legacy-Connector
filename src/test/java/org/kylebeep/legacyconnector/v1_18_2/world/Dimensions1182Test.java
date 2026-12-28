@@ -14,7 +14,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -35,14 +35,14 @@ class Dimensions1182Test {
     void aDimensionTypeOf1182KeepsItsPartsAndItsDragonFight() {
         // AE2 11's spatial storage type: fixed time, no sky light, the full 1.18 height
         DimensionType type = DimensionTypes1182.create(OptionalLong.of(12000L), false, false, false, false, 1.0D, false, false, false, false, false, 0, 256, 256,
-                BlockTags.INFINIBURN_OVERWORLD, ResourceLocation.fromNamespaceAndPath("ae2", "spatial_storage"), 0.0F);
+                BlockTags.INFINIBURN_OVERWORLD, Identifier.fromNamespaceAndPath("ae2", "spatial_storage"), 0.0F);
         assertEquals(0, type.minY());
         assertEquals(256, type.height());
         assertEquals(12000L, type.fixedTime().getAsLong());
         assertEquals(15, type.monsterSettings().monsterSpawnBlockLightLimit(), "1.18.2 counted block light in the 0..7 test, no separate limit");
         assertFalse(DimensionTypes1182.createDragonFight(type));
         DimensionType fight = DimensionTypes1182.create(OptionalLong.empty(), false, false, false, false, 1.0D, true, false, false, false, false, -64, 384, 384,
-                BlockTags.INFINIBURN_END, ResourceLocation.fromNamespaceAndPath("test", "arena"), 0.0F);
+                BlockTags.INFINIBURN_END, Identifier.fromNamespaceAndPath("test", "arena"), 0.0F);
         assertTrue(DimensionTypes1182.createDragonFight(fight), "as made");
     }
 

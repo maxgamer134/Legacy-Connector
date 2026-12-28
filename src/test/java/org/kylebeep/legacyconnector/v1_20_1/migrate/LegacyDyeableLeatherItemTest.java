@@ -62,7 +62,7 @@ class LegacyDyeableLeatherItemTest {
     @Test
     void itemsOfAnOldInterfaceJoinTheTagBesideItsOwn() {
         var tag = net.minecraft.tags.ItemTags.DYEABLE;
-        var tags = new java.util.HashMap<net.minecraft.resources.ResourceLocation, List<net.minecraft.tags.TagLoader.EntryWithSource>>();
+        var tags = new java.util.HashMap<net.minecraft.resources.Identifier, List<net.minecraft.tags.TagLoader.EntryWithSource>>();
         LegacyDyeableLeatherItem.addToTag(tags);
         assertTrue(tags.isEmpty()); // none of the game's items is a legacy one
         FoodMeat1201.addItems(tags, tag, item -> item == Items.LEATHER_BOOTS);

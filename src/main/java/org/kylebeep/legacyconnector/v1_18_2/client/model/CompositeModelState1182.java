@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_18_2.client.model;
 
 import com.mojang.math.Transformation;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 
 /**
  * Forge 36 to 40's {@code net.minecraftforge.client.model.CompositeModelState} (removed in Forge 41): two model states applied one after the other,

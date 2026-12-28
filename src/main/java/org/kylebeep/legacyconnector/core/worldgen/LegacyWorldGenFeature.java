@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
  * are legal.
  */
 public class LegacyWorldGenFeature extends Feature<NoneFeatureConfiguration> {
-    static final net.minecraft.resources.ResourceLocation ID = net.minecraft.resources.ResourceLocation.parse(LegacyGenerators.MODIFIER);
+    static final net.minecraft.resources.Identifier ID = net.minecraft.resources.Identifier.parse(LegacyGenerators.MODIFIER);
 
     /** Implemented by each legacy family's world generator bridge. */
     public interface Decorator {

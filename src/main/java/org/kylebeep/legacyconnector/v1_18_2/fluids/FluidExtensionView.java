@@ -6,10 +6,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -35,22 +35,22 @@ public class FluidExtensionView implements IClientFluidTypeExtensions {
     }
 
     @Override
-    public ResourceLocation getStillTexture() {
+    public Identifier getStillTexture() {
         return original.getStillTexture();
     }
 
     @Override
-    public ResourceLocation getFlowingTexture() {
+    public Identifier getFlowingTexture() {
         return original.getFlowingTexture();
     }
 
     @Override
-    public ResourceLocation getOverlayTexture() {
+    public Identifier getOverlayTexture() {
         return original.getOverlayTexture();
     }
 
     @Override
-    public ResourceLocation getRenderOverlayTexture(Minecraft mc) {
+    public Identifier getRenderOverlayTexture(Minecraft mc) {
         return original.getRenderOverlayTexture(mc);
     }
 
@@ -71,17 +71,17 @@ public class FluidExtensionView implements IClientFluidTypeExtensions {
     }
 
     @Override
-    public ResourceLocation getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+    public Identifier getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return original.getStillTexture(state, getter, pos);
     }
 
     @Override
-    public ResourceLocation getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+    public Identifier getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return original.getFlowingTexture(state, getter, pos);
     }
 
     @Override
-    public ResourceLocation getOverlayTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+    public Identifier getOverlayTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return original.getOverlayTexture(state, getter, pos);
     }
 
@@ -96,17 +96,17 @@ public class FluidExtensionView implements IClientFluidTypeExtensions {
     }
 
     @Override
-    public ResourceLocation getStillTexture(FluidStack stack) {
+    public Identifier getStillTexture(FluidStack stack) {
         return original.getStillTexture(stack);
     }
 
     @Override
-    public ResourceLocation getFlowingTexture(FluidStack stack) {
+    public Identifier getFlowingTexture(FluidStack stack) {
         return original.getFlowingTexture(stack);
     }
 
     @Override
-    public ResourceLocation getOverlayTexture(FluidStack stack) {
+    public Identifier getOverlayTexture(FluidStack stack) {
         return original.getOverlayTexture(stack);
     }
 }

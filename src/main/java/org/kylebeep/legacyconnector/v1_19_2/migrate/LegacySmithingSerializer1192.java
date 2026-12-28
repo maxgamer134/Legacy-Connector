@@ -12,7 +12,7 @@ import com.mojang.serialization.RecordBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.neoforged.bus.api.IEventBus;
@@ -29,7 +29,7 @@ import java.util.stream.Stream;
  * an empty template (the old recipe had no template slot), so the recipe the game keeps is the vanilla one and its own serializer writes it.
  */
 public final class LegacySmithingSerializer1192 implements RecipeSerializer<SmithingTransformRecipe> {
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("minecraft", "smithing");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath("minecraft", "smithing");
     public static final LegacySmithingSerializer1192 INSTANCE = new LegacySmithingSerializer1192();
 
     private LegacySmithingSerializer1192() {

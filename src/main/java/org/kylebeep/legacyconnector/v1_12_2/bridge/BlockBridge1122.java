@@ -5,7 +5,7 @@ import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.kylebeep.legacyconnector.core.Ids;
@@ -38,8 +38,8 @@ public final class BlockBridge1122 {
 
     private BlockBridge1122() {}
 
-    static ResourceLocation modernId(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
-        return ResourceLocation.fromNamespaceAndPath(UnitIds1122.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_'));
+    static Identifier modernId(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
+        return Identifier.fromNamespaceAndPath(UnitIds1122.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_'));
     }
 
     static net.minecraft.world.phys.Vec3 ownOffset(Block block, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter getter,
@@ -97,7 +97,7 @@ public final class BlockBridge1122 {
         if ("minecraft".equals(id.getNamespace()) && BuiltInRegistries.BLOCK.containsKey(id)) {
             // a mod that replaces a vanilla block (Colored Redstone's dust is "minecraft:redstone_wire"): 1.12 let the registry hand out its object
             // under the vanilla name; the modern vanilla block stays, and the mod's block lives next to it under an id of the layer's own
-            var alias = ResourceLocation.fromNamespaceAndPath("legacyconnector", "minecraft_" + id.getPath());
+            var alias = Identifier.fromNamespaceAndPath("legacyconnector", "minecraft_" + id.getPath());
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Blocks").info("{} replaces the vanilla block {}: registered as {}", block.getClass().getName(), id, alias);
             id = alias;
         }

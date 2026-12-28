@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.ForgeSpriteLoaders1201;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,7 +29,7 @@ public final class EvenSprites {
         return fitting(contents, mipLevel, HoledSprites::ofLegacyBlocks);
     }
 
-    static List<SpriteContents> fitting(List<SpriteContents> contents, int mipLevel, Predicate<ResourceLocation> wanted) {
+    static List<SpriteContents> fitting(List<SpriteContents> contents, int mipLevel, Predicate<Identifier> wanted) {
         if (mipLevel <= 0) return contents;
         int step = 1 << mipLevel;
         long start = System.nanoTime();

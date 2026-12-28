@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -31,13 +31,13 @@ class WaitingHolder1182Test {
 
     @Test
     void holderAskedBeforeTheRegistryIsNamedTakesItsKey() {
-        DeferredHolder<?, ?> h = Registries1182.holder(ResourceLocation.parse("mymod:gear"), SubThing.class, "mymod");
+        DeferredHolder<?, ?> h = Registries1182.holder(Identifier.parse("mymod:gear"), SubThing.class, "mymod");
         assertEquals(Registries1182.waitingKey(SubThing.class).location(), h.getKey().registry());
-        ResourceKey<? extends Registry<?>> key = ResourceKey.createRegistryKey(ResourceLocation.parse("mymod:things"));
+        ResourceKey<? extends Registry<?>> key = ResourceKey.createRegistryKey(Identifier.parse("mymod:things"));
         Registries1182.named(Thing.class, key);
         assertEquals(key.location(), h.getKey().registry());
-        assertEquals(ResourceLocation.parse("mymod:gear"), h.getId());
+        assertEquals(Identifier.parse("mymod:gear"), h.getId());
         // asked after: the registry at once
-        assertEquals(key.location(), Registries1182.holder(ResourceLocation.parse("mymod:cog"), Thing.class, "mymod").getKey().registry());
+        assertEquals(key.location(), Registries1182.holder(Identifier.parse("mymod:cog"), Thing.class, "mymod").getKey().registry());
     }
 }

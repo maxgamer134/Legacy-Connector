@@ -11,7 +11,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +30,7 @@ class DroppedItems1201Test {
         Bootstrap.bootStrap();
     }
 
-    private static ItemStack kept(ResourceLocation id) {
+    private static ItemStack kept(Identifier id) {
         // not frozen again: that fails when another test of this process made an item it never registered
         ((MappedRegistry<Item>) BuiltInRegistries.ITEM).unfreeze();
         return new ItemStack(Registry.register(BuiltInRegistries.ITEM, id, DroppedItems1201.create(id)));
@@ -71,7 +71,7 @@ class DroppedItems1201Test {
 
     @Test
     void theReportNamesEachItemAndTheModsThatNameIt() {
-        Map<ResourceLocation, List<String>> named = new TreeMap<>();
+        Map<Identifier, List<String>> named = new TreeMap<>();
         DroppedItems1201.read(List.of("irons_spellbooks:arcane_salvage"), "one", named);
         DroppedItems1201.read(List.of("irons_spellbooks:arcane_debris", "irons_spellbooks:arcane_salvage", "irons_spellbooks:other", ""), "two", named);
         assertEquals("irons_spellbooks:arcane_debris (two); irons_spellbooks:arcane_salvage (one, two)", DroppedItems1201.line(named));

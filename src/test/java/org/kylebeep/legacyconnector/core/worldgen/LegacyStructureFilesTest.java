@@ -16,7 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.junit.jupiter.api.BeforeAll;
@@ -28,7 +28,7 @@ import org.kylebeep.legacyconnector.core.worldgen.LegacyStructureFiles.Placed;
 
 /** The structure files of what old mods build in code. */
 class LegacyStructureFilesTest {
-    private static final ResourceLocation TOWER = ResourceLocation.fromNamespaceAndPath("mymod", "tower");
+    private static final Identifier TOWER = Identifier.fromNamespaceAndPath("mymod", "tower");
     @TempDir
     Path packs;
 

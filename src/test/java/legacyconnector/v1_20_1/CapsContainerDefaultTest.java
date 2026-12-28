@@ -9,7 +9,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -69,7 +69,7 @@ class CapsContainerDefaultTest {
         net.minecraft.server.Bootstrap.bootStrap();
         ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
         // the type stays in the registry for the tests after this one: on a block none of them asks about
-        boxType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("capsdefaulttest", "box"),
+        boxType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("capsdefaulttest", "box"),
                 BlockEntityType.Builder.of(Box::new, Blocks.STRUCTURE_VOID).build(null));
     }
 
@@ -128,7 +128,7 @@ class CapsContainerDefaultTest {
     private static java.lang.ref.WeakReference<?> gatheredAndDropped() {
         Object[] own = new Object[2]; // an object of a mod's own, which keeps its dispatcher as on Forge
         java.util.function.Consumer<legacyconnector.v1_20_1.net.minecraftforge.event.AttachCapabilitiesEvent> attach = e -> {
-            if (e.getObject() == asking) e.addCapability(ResourceLocation.fromNamespaceAndPath("capsdefaulttest", "own"), new Refers(asking));
+            if (e.getObject() == asking) e.addCapability(Identifier.fromNamespaceAndPath("capsdefaulttest", "own"), new Refers(asking));
         };
         var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
         bus.start();

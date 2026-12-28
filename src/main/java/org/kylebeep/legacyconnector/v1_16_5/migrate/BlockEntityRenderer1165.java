@@ -39,7 +39,7 @@ public abstract class BlockEntityRenderer1165<T extends BlockEntity> implements 
     public void init(BlockEntityRenderDispatcher dispatcher) {}
 
     /** 1.14's {@code bindTexture(location)}: the texture the next draw samples. */
-    public void bindTexture(net.minecraft.resources.ResourceLocation location) {
+    public void bindTexture(net.minecraft.resources.Identifier location) {
         Render1165.bind(net.minecraft.client.Minecraft.getInstance().getTextureManager(), location);
     }
 

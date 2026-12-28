@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -99,7 +99,7 @@ public final class NameMappings {
     private static final Map<Kind, Map<String, String[]>> RESOLVED = new EnumMap<>(Kind.class);
 
     /** Records the id a piece of content resolved to, for {@link #writeResolved}. */
-    public static void record(Kind kind, String mod, Object legacy, ResourceLocation id, String source) {
+    public static void record(Kind kind, String mod, Object legacy, Identifier id, String source) {
         if (mod == null || legacy == null || id == null) return;
         synchronized (RESOLVED) {
             RESOLVED.computeIfAbsent(kind, k -> new java.util.TreeMap<>(NameMappings::compareKeys))
@@ -164,7 +164,7 @@ public final class NameMappings {
         if (s.lastIndexOf('.') >= 0 && !s.contains(" ")) s = s.substring(s.lastIndexOf('.') + 1);
         s = s.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
         s = s.replaceAll("[^a-z0-9/._-]+", "_").replaceAll("_+", "_").replaceAll("^[_./-]+|[_./-]+$", "");
-        return s.isEmpty() || !ResourceLocation.isValidPath(s) ? null : s;
+        return s.isEmpty() || !Identifier.isValidPath(s) ? null : s;
     }
 
     /**
@@ -219,14 +219,14 @@ public final class NameMappings {
         }
     }
 
-    private static final Map<Kind, Map<ResourceLocation, ResourceLocation>> ALIASES = new EnumMap<>(Kind.class);
+    private static final Map<Kind, Map<Identifier, Identifier>> ALIASES = new EnumMap<>(Kind.class);
 
     /**
      * The id of a piece of content whose derived id (the name the layer gave it before, from the mod's own data) is {@code derived}:
      * the mapped name in the same namespace when a list names it, else {@code derived}. A renamed id keeps {@code derived} as an alias
      * ({@link #aliases}), so saved worlds and recipes still resolve.
      */
-    public static ResourceLocation mapped(Kind kind, ResourceLocation derived, String legacyModId, Object... legacyKeys) {
+    public static Identifier mapped(Kind kind, Identifier derived, String legacyModId, Object... legacyKeys) {
         String name = name(kind, legacyModId, derived.getNamespace(), legacyKeys);
         Object first = null;
         for (Object k : legacyKeys) if (first == null) first = k;
@@ -234,7 +234,7 @@ public final class NameMappings {
             if (kind != Kind.BLOCK_ITEM) record(kind, derived.getNamespace(), first, derived, name == null ? "derived" : source(kind, legacyModId, derived.getNamespace(), legacyKeys));
             return derived;
         }
-        ResourceLocation now = ResourceLocation.fromNamespaceAndPath(derived.getNamespace(), name);
+        Identifier now = Identifier.fromNamespaceAndPath(derived.getNamespace(), name);
         synchronized (ALIASES) {
             ALIASES.computeIfAbsent(kind, k -> new LinkedHashMap<>()).putIfAbsent(derived, now);
         }
@@ -315,14 +315,14 @@ public final class NameMappings {
     }
 
     /** Former ids handed out by {@link #noteFormer}, in the order of registration, as they were then. */
-    private static final java.util.Set<ResourceLocation> FORMER_IDS = new java.util.HashSet<>();
+    private static final java.util.Set<Identifier> FORMER_IDS = new java.util.HashSet<>();
 
     /** The id an earlier build gave content it called {@code former} becomes a former id of {@code now} ({@link #aliasRenamedSubtypes}). */
-    private static void noteFormer(Kind kind, String former, ResourceLocation now, java.util.function.Predicate<ResourceLocation> taken) {
+    private static void noteFormer(Kind kind, String former, Identifier now, java.util.function.Predicate<Identifier> taken) {
         if (former == null || ONLY_NAME.matcher(now.getPath()).matches()) return;
-        ResourceLocation was = ResourceLocation.fromNamespaceAndPath(now.getNamespace(), former);
+        Identifier was = Identifier.fromNamespaceAndPath(now.getNamespace(), former);
         for (int n = 2; FORMER_IDS.contains(was) || OWN_IDS.contains(was) || LearnedNames.used(was.getNamespace(), was.getPath()) || taken != null && taken.test(was); n++) {
-            was = ResourceLocation.fromNamespaceAndPath(now.getNamespace(), former + "_" + n);
+            was = Identifier.fromNamespaceAndPath(now.getNamespace(), former + "_" + n);
         }
         FORMER_IDS.add(was);
         noteRenamed(kind, was, now);
@@ -333,10 +333,10 @@ public final class NameMappings {
 
     private static final Map<Kind, Boolean> OWN_ON = new EnumMap<>(Kind.class);
     /** Ids given from the content's own name, and the derived ids they replaced. */
-    private static final java.util.Set<ResourceLocation> OWN_IDS = new java.util.HashSet<>();
-    private static final java.util.Set<ResourceLocation> OWN_BASES = new java.util.HashSet<>();
+    private static final java.util.Set<Identifier> OWN_IDS = new java.util.HashSet<>();
+    private static final java.util.Set<Identifier> OWN_BASES = new java.util.HashSet<>();
     /** kind|base|sub -> id: a subtype's id, asked for in several places, is the same every time. */
-    private static final Map<String, ResourceLocation> SUBTYPES = new HashMap<>();
+    private static final Map<String, Identifier> SUBTYPES = new HashMap<>();
 
     /** Own names are on for blocks, items and enchantments unless the kind's config value turns names off ({@code none}). */
     static boolean ownNamesOn(Kind kind) {
@@ -369,9 +369,9 @@ public final class NameMappings {
     }
 
     /** {@code ns:path}, or with {@code _2}, {@code _3}... when taken (registration order decides, the same on client and server). */
-    private static ResourceLocation unique(String namespace, String path, java.util.function.Predicate<ResourceLocation> taken) {
-        ResourceLocation c = ResourceLocation.fromNamespaceAndPath(namespace, path);
-        for (int n = 2; OWN_IDS.contains(c) || taken != null && taken.test(c); n++) c = ResourceLocation.fromNamespaceAndPath(namespace, path + "_" + n);
+    private static Identifier unique(String namespace, String path, java.util.function.Predicate<Identifier> taken) {
+        Identifier c = Identifier.fromNamespaceAndPath(namespace, path);
+        for (int n = 2; OWN_IDS.contains(c) || taken != null && taken.test(c); n++) c = Identifier.fromNamespaceAndPath(namespace, path + "_" + n);
         return c;
     }
 
@@ -381,20 +381,20 @@ public final class NameMappings {
      * ids gets readable ones without a list (Rival Rebels' {@code rivalrebelsblock7} -> {@code tsar_bomba}). {@code taken}: ids already in use.
      * Content whose natural id an earlier own name took gets a suffix (logged; rare, a mod naming one block after another's English name).
      */
-    public static ResourceLocation mappedOrOwnName(Kind kind, ResourceLocation derived, String legacyModId, java.util.function.Supplier<String> ownName,
-            java.util.function.Predicate<ResourceLocation> taken, Object... legacyKeys) {
+    public static Identifier mappedOrOwnName(Kind kind, Identifier derived, String legacyModId, java.util.function.Supplier<String> ownName,
+            java.util.function.Predicate<Identifier> taken, Object... legacyKeys) {
         return mappedOrOwnName(kind, derived, legacyModId, ownName, () -> null, taken, legacyKeys);
     }
 
     /** With the name an earlier build gave the content where that was another one ({@link #formerNameOfKey}): its id then stays an alias. */
-    public static ResourceLocation mappedOrOwnName(Kind kind, ResourceLocation derived, String legacyModId, java.util.function.Supplier<String> ownName,
-            java.util.function.Supplier<String> formerName, java.util.function.Predicate<ResourceLocation> taken, Object... legacyKeys) {
+    public static Identifier mappedOrOwnName(Kind kind, Identifier derived, String legacyModId, java.util.function.Supplier<String> ownName,
+            java.util.function.Supplier<String> formerName, java.util.function.Predicate<Identifier> taken, Object... legacyKeys) {
         synchronized (ALIASES) {
             if (name(kind, legacyModId, derived.getNamespace(), legacyKeys) == null && ownNamesOn(kind)
                     && numbered(derived.getPath(), derived.getNamespace(), legacyModId)) {
                 String own = own(ownName, derived.getPath(), derived.getNamespace(), legacyModId);
                 if (own != null) {
-                    ResourceLocation now = unique(derived.getNamespace(), own, taken);
+                    Identifier now = unique(derived.getNamespace(), own, taken);
                     OWN_IDS.add(now);
                     OWN_BASES.add(derived);
                     noteFormer(kind, formerName.get(), now, taken);
@@ -405,9 +405,9 @@ public final class NameMappings {
                     return now;
                 }
             }
-            ResourceLocation id = mapped(kind, derived, legacyModId, legacyKeys);
+            Identifier id = mapped(kind, derived, legacyModId, legacyKeys);
             if (kind == Kind.BLOCK_ITEM && id.equals(derived) && !org.kylebeep.legacyconnector.core.flags.Flags.KEEP_ID_PREFIXES.on()) {
-                ResourceLocation unprefixed = unprefixed(derived);
+                Identifier unprefixed = unprefixed(derived);
                 if (unprefixed != null) {
                     if (!OWN_IDS.contains(unprefixed) && (taken == null || !taken.test(unprefixed))) {
                         OWN_IDS.add(unprefixed);
@@ -421,14 +421,14 @@ public final class NameMappings {
                 }
             }
             if (!OWN_IDS.contains(id)) return id;
-            ResourceLocation moved = unique(id.getNamespace(), id.getPath(), taken);
+            Identifier moved = unique(id.getNamespace(), id.getPath(), taken);
             LOG.warn("{} is the own name of other content of {}; {} becomes {}", id, legacyModId, derived, moved);
             return moved;
         }
     }
 
     /** Derived ids whose unprefixed form was taken (logged once each). */
-    private static final java.util.Set<ResourceLocation> PREFIX_KEPT = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<Identifier> PREFIX_KEPT = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
      * {@code ns:foo} for a derived id {@code ns:item.foo} or {@code ns:tile.foo}, else null. Legacy mods often registered their content under
@@ -436,18 +436,18 @@ public final class NameMappings {
      * modern id the prefix only clutters /give, F3+H and JEI. The legacy name (findItem, findUniqueIdentifierFor, the ore dictionary) keeps
      * it; the prefixed id stays an alias, so saved worlds keep their content.
      */
-    public static ResourceLocation unprefixed(ResourceLocation derived) {
+    public static Identifier unprefixed(Identifier derived) {
         String path = derived.getPath();
         for (String prefix : new String[] {"item.", "tile."}) {
             if (path.startsWith(prefix) && path.length() > prefix.length() && path.charAt(prefix.length()) != '.') {
-                return ResourceLocation.fromNamespaceAndPath(derived.getNamespace(), path.substring(prefix.length()));
+                return Identifier.fromNamespaceAndPath(derived.getNamespace(), path.substring(prefix.length()));
             }
         }
         return null;
     }
 
     /** The id the layer derived for a renamed id (its alias), or the id itself. */
-    public static ResourceLocation derived(Kind kind, ResourceLocation id) {
+    public static Identifier derived(Kind kind, Identifier id) {
         synchronized (ALIASES) {
             for (var e : ALIASES.getOrDefault(kind, Map.of()).entrySet()) if (e.getValue().equals(id)) return e.getKey();
         }
@@ -459,40 +459,40 @@ public final class NameMappings {
      * variant, a flattened block subtype): the list's name for the derived subtype path ({@code b3_1}) when it has one, else the
      * base's name with the suffix. Sub 0 is the base itself. A renamed subtype keeps its derived id as an alias.
      */
-    public static ResourceLocation subtype(Kind kind, ResourceLocation base, int sub, String legacyModId) {
+    public static Identifier subtype(Kind kind, Identifier base, int sub, String legacyModId) {
         return subtype(kind, base, sub, legacyModId, null, null);
     }
 
     /**
-     * {@link #subtype(Kind, ResourceLocation, int, String)}; a subtype of content whose derived id is a number and that no list names takes
+     * {@link #subtype(Kind, Identifier, int, String)}; a subtype of content whose derived id is a number and that no list names takes
      * its own name ({@code ownName}, e.g. the English name of that damage value) when it has one different from its base's. The first answer
      * for a subtype stands (the item's variants and the flattened block subtypes ask for the same id).
      */
-    public static ResourceLocation subtype(Kind kind, ResourceLocation base, int sub, String legacyModId, java.util.function.Supplier<String> ownName,
-            java.util.function.Predicate<ResourceLocation> taken) {
+    public static Identifier subtype(Kind kind, Identifier base, int sub, String legacyModId, java.util.function.Supplier<String> ownName,
+            java.util.function.Predicate<Identifier> taken) {
         return subtype(kind, base, sub, legacyModId, ownName, null, taken);
     }
 
     /**
-     * {@link #subtype(Kind, ResourceLocation, int, String, java.util.function.Supplier, java.util.function.Predicate)} for every subtype, not
+     * {@link #subtype(Kind, Identifier, int, String, java.util.function.Supplier, java.util.function.Predicate)} for every subtype, not
      * only numbered content: a subtype is named after itself ({@code ownName}, its English name; else {@code unlocalized}, its name key; else
      * its base's id with its English name), so no id is {@code <base>_<number>} while a name tells the subtypes apart. The numbered id stays
      * an alias. Only a subtype without any name of its own (or a mapping list, or names turned off) keeps the number.
      */
-    public static ResourceLocation subtype(Kind kind, ResourceLocation base, int sub, String legacyModId, java.util.function.Supplier<String> ownName,
-            java.util.function.Supplier<String> unlocalized, java.util.function.Predicate<ResourceLocation> taken) {
+    public static Identifier subtype(Kind kind, Identifier base, int sub, String legacyModId, java.util.function.Supplier<String> ownName,
+            java.util.function.Supplier<String> unlocalized, java.util.function.Predicate<Identifier> taken) {
         if (sub == 0) return base;
         synchronized (ALIASES) {
             String memo = kind + "|" + base + "|" + sub;
-            ResourceLocation known = SUBTYPES.get(memo);
+            Identifier known = SUBTYPES.get(memo);
             if (known != null) return known;
-            ResourceLocation from = derived(kind, base);
-            ResourceLocation derivedSub = ResourceLocation.fromNamespaceAndPath(from.getNamespace(), from.getPath() + "_" + sub);
+            Identifier from = derived(kind, base);
+            Identifier derivedSub = Identifier.fromNamespaceAndPath(from.getNamespace(), from.getPath() + "_" + sub);
             String name = name(kind, legacyModId, base.getNamespace(), derivedSub.getPath());
-            ResourceLocation now = null;
+            Identifier now = null;
             String source = null;
             if (name != null) {
-                now = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), name);
+                now = Identifier.fromNamespaceAndPath(base.getNamespace(), name);
                 source = source(kind, legacyModId, base.getNamespace(), derivedSub.getPath());
             } else if (ownNamesOn(kind) && cached(base, derivedSub, taken) != null) {
                 // the name this subtype had on an earlier start (its own, or learned once its mod could name it): ids stay the same
@@ -505,7 +505,7 @@ public final class NameMappings {
                     own = own(unlocalized, derivedSub.getPath(), base.getNamespace(), from.getNamespace(), legacyModId);
                 }
                 if (own != null && !own.equals(now.getPath()) && !own.equals(base.getPath())) {
-                    ResourceLocation renamed = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), own);
+                    Identifier renamed = Identifier.fromNamespaceAndPath(base.getNamespace(), own);
                     if (!OWN_IDS.contains(renamed) && (taken == null || !taken.test(renamed))) {
                         LOG.info("Subtype {} of {} was {}; its own name now makes it {} (the old id stays an alias)", sub, base, now, renamed);
                         LearnedNames.rename(base.getNamespace(), derivedSub.getPath(), own);
@@ -526,7 +526,7 @@ public final class NameMappings {
                 if (own != null && !own.startsWith(base.getPath())) candidates.add(base.getPath() + "_" + own);
                 for (String c : candidates) {
                     if (c.equals(base.getPath())) continue;
-                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), c);
+                    Identifier id = Identifier.fromNamespaceAndPath(base.getNamespace(), c);
                     if (OWN_IDS.contains(id) || taken != null && taken.test(id)) continue;
                     now = id;
                     break;
@@ -543,13 +543,13 @@ public final class NameMappings {
             }
             boolean collided = false;
             if (now == null) {
-                now = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_" + sub);
+                now = Identifier.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_" + sub);
                 source = OWN_BASES.contains(from) ? "name" : source(kind, legacyModId, base.getNamespace(), from.getPath()); // follows its base
                 if (taken != null && taken.test(now)) {
                     // other content already has this id (a mod's block "leaves_3" beside subtype 3 of its block "leaves"): registering the
                     // subtype there dropped that content's own item as a duplicate and handed its stacks to the subtype. The subtype moves
                     // aside, and no alias is recorded (the numbered id belongs to the other content).
-                    ResourceLocation moved = unique(base.getNamespace(), now.getPath(), taken);
+                    Identifier moved = unique(base.getNamespace(), now.getPath(), taken);
                     LOG.warn("{} is the id of other content; subtype {} of {} becomes {}", now, sub, base, moved);
                     now = moved;
                     OWN_IDS.add(now);
@@ -560,22 +560,22 @@ public final class NameMappings {
                 ALIASES.computeIfAbsent(kind, k -> new LinkedHashMap<>()).putIfAbsent(derivedSub, now);
                 record(kind, base.getNamespace(), derivedSub.getPath(), now, source);
             }
-            for (String former : LearnedNames.formers(base.getNamespace(), derivedSub.getPath())) noteRenamed(kind, ResourceLocation.fromNamespaceAndPath(base.getNamespace(), former), now);
+            for (String former : LearnedNames.formers(base.getNamespace(), derivedSub.getPath())) noteRenamed(kind, Identifier.fromNamespaceAndPath(base.getNamespace(), former), now);
             SUBTYPES.put(memo, now);
             return now;
         }
     }
 
     /** Former subtype id -> its id now, per kind; a former id two subtypes claim is in {@link #AMBIGUOUS} instead. */
-    private static final Map<Kind, Map<ResourceLocation, ResourceLocation>> RENAMED = new EnumMap<>(Kind.class);
-    private static final Map<Kind, java.util.Set<ResourceLocation>> AMBIGUOUS = new EnumMap<>(Kind.class);
+    private static final Map<Kind, Map<Identifier, Identifier>> RENAMED = new EnumMap<>(Kind.class);
+    private static final Map<Kind, java.util.Set<Identifier>> AMBIGUOUS = new EnumMap<>(Kind.class);
 
-    private static void noteRenamed(Kind kind, ResourceLocation former, ResourceLocation now) {
+    private static void noteRenamed(Kind kind, Identifier former, Identifier now) {
         if (former.equals(now)) return;
         var amb = AMBIGUOUS.computeIfAbsent(kind, k -> new java.util.HashSet<>());
         if (amb.contains(former)) return;
         var m = RENAMED.computeIfAbsent(kind, k -> new LinkedHashMap<>());
-        ResourceLocation prev = m.putIfAbsent(former, now);
+        Identifier prev = m.putIfAbsent(former, now);
         if (prev != null && !prev.equals(now)) {
             m.remove(former);
             amb.add(former);
@@ -586,7 +586,7 @@ public final class NameMappings {
      * Former id -> id now of the subtypes renamed since an earlier start ({@link LearnedNames#formers}): the caller aliases each one whose
      * id no other content holds, so stacks saved under the former id load as the renamed subtype.
      */
-    public static Map<ResourceLocation, ResourceLocation> renamedSubtypes(Kind kind) {
+    public static Map<Identifier, Identifier> renamedSubtypes(Kind kind) {
         synchronized (ALIASES) {
             return Map.copyOf(RENAMED.getOrDefault(kind, Map.of()));
         }
@@ -601,7 +601,7 @@ public final class NameMappings {
         Kind kind = Kind.BLOCK_ITEM;
         int aliased = 0;
         for (var e : renamedSubtypes(kind).entrySet()) {
-            ResourceLocation former = e.getKey(), now = e.getValue();
+            Identifier former = e.getKey(), now = e.getValue();
             var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
             var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
             if (items.containsKey(former) || blocks.containsKey(former)) {
@@ -616,32 +616,32 @@ public final class NameMappings {
                 if (LOST_RENAMES.add(former)) LOG.warn("Could not alias the former id {} of {}: {}", former, now, ex.getMessage());
             }
         }
-        for (ResourceLocation former : ambiguousRenames(kind)) {
+        for (Identifier former : ambiguousRenames(kind)) {
             if (LOST_RENAMES.add(former)) LOG.warn("Lost: the former subtype id {} was had by two renamed subtypes, so stacks saved under it do not load", former);
         }
         if (aliased > 0 && ALIASED_LOGGED.compareAndSet(false, true)) LOG.info("{} renamed subtype id(s) kept as aliases", aliased);
     }
 
-    private static final java.util.Set<ResourceLocation> LOST_RENAMES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<Identifier> LOST_RENAMES = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.concurrent.atomic.AtomicBoolean ALIASED_LOGGED = new java.util.concurrent.atomic.AtomicBoolean();
 
     /** Former ids two renamed subtypes both had: no alias can say which one a saved stack was (a loss, logged by the caller). */
-    public static java.util.Set<ResourceLocation> ambiguousRenames(Kind kind) {
+    public static java.util.Set<Identifier> ambiguousRenames(Kind kind) {
         synchronized (ALIASES) {
             return java.util.Set.copyOf(AMBIGUOUS.getOrDefault(kind, java.util.Set.of()));
         }
     }
 
     /** The cached name of a numbered subtype (core/LearnedNames) as an id still free, or null. */
-    private static ResourceLocation cached(ResourceLocation base, ResourceLocation derivedSub, java.util.function.Predicate<ResourceLocation> taken) {
+    private static Identifier cached(Identifier base, Identifier derivedSub, java.util.function.Predicate<Identifier> taken) {
         String c = LearnedNames.get(base.getNamespace(), derivedSub.getPath());
         if (c == null || c.equals(base.getPath())) return null;
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), c);
+        Identifier id = Identifier.fromNamespaceAndPath(base.getNamespace(), c);
         return OWN_IDS.contains(id) || taken != null && taken.test(id) ? null : id;
     }
 
     /** Old id -> mapped id of the content of a kind renamed so far. */
-    public static Map<ResourceLocation, ResourceLocation> aliases(Kind kind) {
+    public static Map<Identifier, Identifier> aliases(Kind kind) {
         synchronized (ALIASES) {
             return Map.copyOf(ALIASES.getOrDefault(kind, Map.of()));
         }
@@ -731,7 +731,7 @@ public final class NameMappings {
                 return null;
             }
         }
-        if (!ResourceLocation.isValidPath(n) || n.isEmpty() || (kind == Kind.DIMENSION && n.startsWith("dim_"))) {
+        if (!Identifier.isValidPath(n) || n.isEmpty() || (kind == Kind.DIMENSION && n.startsWith("dim_"))) {
             LOG.warn("{}: '{}' is not a valid name (lower case letters, digits, _ - . /{}); ignored", source, n,
                     kind == Kind.DIMENSION ? ", not dim_..." : "");
             return null;

@@ -11,10 +11,10 @@ public final class GuiOverlayManager {
     }
 
     /** The overlays legacy mods registered ({@code RegisterGuiOverlaysEvent}), by id, in registration order. */
-    private static final java.util.Map<net.minecraft.resources.ResourceLocation, NamedGuiOverlay> REGISTERED = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>());
+    private static final java.util.Map<net.minecraft.resources.Identifier, NamedGuiOverlay> REGISTERED = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>());
 
     /** Called by {@code RegisterGuiOverlaysEvent} for each overlay it registers. */
-    public static NamedGuiOverlay mcc$registered(net.minecraft.resources.ResourceLocation id, IGuiOverlay overlay) {
+    public static NamedGuiOverlay mcc$registered(net.minecraft.resources.Identifier id, IGuiOverlay overlay) {
         NamedGuiOverlay named = new NamedGuiOverlay(id, overlay);
         REGISTERED.put(id, named);
         return named;
@@ -35,7 +35,7 @@ public final class GuiOverlayManager {
      * overlay a legacy mod registered; null for an unknown id, as Forge answered. The answer is the object {@code RenderGuiOverlayEvent.getOverlay()}
      * carries for that overlay, so a mod comparing the two finds it.
      */
-    public static NamedGuiOverlay findOverlay(net.minecraft.resources.ResourceLocation id) {
+    public static NamedGuiOverlay findOverlay(net.minecraft.resources.Identifier id) {
         if (id == null) return null;
         VanillaGuiOverlay vanilla = VanillaGuiOverlay.mcc$byId(id);
         if (vanilla == null) vanilla = VanillaGuiOverlay.byLayer(id);
@@ -43,7 +43,7 @@ public final class GuiOverlayManager {
     }
 
     /** The overlay a legacy mod registered under {@code id}, or null. */
-    public static NamedGuiOverlay mcc$registered(net.minecraft.resources.ResourceLocation id) {
+    public static NamedGuiOverlay mcc$registered(net.minecraft.resources.Identifier id) {
         return REGISTERED.get(id);
     }
 }

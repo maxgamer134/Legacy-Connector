@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 
 /**
  * 1.16's {@code MinMaxBounds.Floats} (MCP {@code FloatBound}) became 1.17's {@code MinMaxBounds.Doubles} (forward stage A1 renames the class): its

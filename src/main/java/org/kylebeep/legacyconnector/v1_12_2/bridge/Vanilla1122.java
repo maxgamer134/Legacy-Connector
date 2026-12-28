@@ -8,7 +8,7 @@ import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.util.Declared;
 
 /**
@@ -86,11 +86,11 @@ public final class Vanilla1122 {
 
     private Vanilla1122() {}
 
-    private static ResourceLocation find(net.minecraft.core.Registry<?> registry, String path) {
-        ResourceLocation id = ResourceLocation.withDefaultNamespace(path);
+    private static Identifier find(net.minecraft.core.Registry<?> registry, String path) {
+        Identifier id = Identifier.withDefaultNamespace(path);
         if (registry.containsKey(id)) return id;
         for (String prefix : new String[] {"oak_", "white_"}) {
-            id = ResourceLocation.withDefaultNamespace(prefix + path);
+            id = Identifier.withDefaultNamespace(prefix + path);
             if (registry.containsKey(id)) return id;
         }
         return null;
@@ -104,7 +104,7 @@ public final class Vanilla1122 {
     public static Block block(String field, Block b) {
         String legacy = legacyPath(field);
         b.setRegistryName("minecraft", legacy);
-        ResourceLocation id = find(BuiltInRegistries.BLOCK, BLOCK_NAMES.getOrDefault(field, legacy));
+        Identifier id = find(BuiltInRegistries.BLOCK, BLOCK_NAMES.getOrDefault(field, legacy));
         if (id != null) {
             var modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, id);
             VanillaBlocks1122.bind(b, modern);
@@ -136,7 +136,7 @@ public final class Vanilla1122 {
         // Loading vanilla constants may have installed the canonical wrapper reentrantly.
         registered = ITEM_REVERSE.get(modern);
         if (registered != null) return registered;
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+        Identifier id = BuiltInRegistries.ITEM.getKey(modern);
         Item i = wrapForeign(modern);
         i.setRegistryName(id.getNamespace(), id.getPath());
         i.mcc$modern = modern;
@@ -154,7 +154,7 @@ public final class Vanilla1122 {
     public static synchronized Item itemForModern(net.minecraft.world.item.Item modern) {
         Item existing = ITEM_REVERSE.get(modern);
         if (existing != null) return existing;
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
+        Identifier id = BuiltInRegistries.ITEM.getKey(modern);
         Item stand = STAND_INS.get(modern);
         Item i = stand != null ? stand : wrapForeign(modern);
         // Wrapping a seed can initialize Items, which may have installed its canonical object reentrantly.
@@ -186,7 +186,7 @@ public final class Vanilla1122 {
 
     public static synchronized Item item(String field) {
         String legacy = legacyPath(field);
-        ResourceLocation id = find(BuiltInRegistries.ITEM, ITEM_NAMES.getOrDefault(field, BLOCK_NAMES.getOrDefault(field, legacy)));
+        Identifier id = find(BuiltInRegistries.ITEM, ITEM_NAMES.getOrDefault(field, BLOCK_NAMES.getOrDefault(field, legacy)));
         var modern = id == null ? null : org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
         // a double slab, a lit lamp: 1.12.2 had no item of that name, and the one asked for first named the item of the slab or lamp for good
         if (modern != null && !VanillaNumbers1122.ITEMS.containsKey(legacy) && VanillaNumbers1122.BLOCKS.containsKey(legacy)) {
@@ -258,7 +258,7 @@ public final class Vanilla1122 {
     private static net.minecraft.world.item.Item modernOfName(String legacyPath) {
         String field = fieldOf(legacyPath);
         // a block's item has the block's legacy name (minecraft:double_plant)
-        ResourceLocation id = findByName(BuiltInRegistries.ITEM, field, ITEM_NAMES.getOrDefault(field, BLOCK_NAMES.getOrDefault(field, legacyPath)));
+        Identifier id = findByName(BuiltInRegistries.ITEM, field, ITEM_NAMES.getOrDefault(field, BLOCK_NAMES.getOrDefault(field, legacyPath)));
         return id == null ? null : org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
     }
 
@@ -356,10 +356,10 @@ public final class Vanilla1122 {
             // vanilla armor as ItemArmor with its 1.12 material (EpicFight reads the damage reduction of each piece)
             var mat = armor.getMaterial();
             legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial m =
-                    mat.is(net.minecraft.world.item.ArmorMaterials.LEATHER) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.LEATHER
-                    : mat.is(net.minecraft.world.item.ArmorMaterials.CHAIN) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.CHAIN
-                    : mat.is(net.minecraft.world.item.ArmorMaterials.IRON) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.IRON
-                    : mat.is(net.minecraft.world.item.ArmorMaterials.GOLD) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.GOLD
+                    mat.is(net.minecraft.world.item.equipment.ArmorMaterials.LEATHER) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.LEATHER
+                    : mat.is(net.minecraft.world.item.equipment.ArmorMaterials.CHAIN) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.CHAIN
+                    : mat.is(net.minecraft.world.item.equipment.ArmorMaterials.IRON) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.IRON
+                    : mat.is(net.minecraft.world.item.equipment.ArmorMaterials.GOLD) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.GOLD
                     : legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.DIAMOND; // diamond, netherite, turtle
             var slot = switch (armor.getType()) {
                 case HELMET -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.HEAD;
@@ -584,7 +584,7 @@ public final class Vanilla1122 {
     public static synchronized Block blockForModern(net.minecraft.world.level.block.Block modern) {
         Block existing = BLOCK_REVERSE.get(modern);
         if (existing != null) return existing;
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(modern);
+        Identifier id = BuiltInRegistries.BLOCK.getKey(modern);
         if (!"minecraft".equals(id.getNamespace())) return null;
         Block b = standInBlock(modern); // the object a mod may have read from the world before: two for one block never compare equal
         BLOCK_REVERSE.put(modern, b);
@@ -601,7 +601,7 @@ public final class Vanilla1122 {
     public static synchronized Block standInBlock(net.minecraft.world.level.block.Block modern) {
         Block existing = BLOCK_REVERSE.get(modern); // the registered one, once there is one
         if (existing != null || (existing = STAND_IN_BLOCKS.get(modern)) != null) return existing;
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(modern);
+        Identifier id = BuiltInRegistries.BLOCK.getKey(modern);
         Block b = new VanillaBlock(standInMaterial(modern));
         b.setRegistryName(id.getNamespace(), id.getPath());
         VanillaBlocks1122.bind(b, modern);
@@ -647,36 +647,36 @@ public final class Vanilla1122 {
         var name = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("minecraft", oldId == null ? field.toLowerCase(java.util.Locale.ROOT).replace('_', '.') : oldId);
         var sound = new legacyconnector.v1_12_2.net.minecraft.util.SoundEvent(name);
         sound.setRegistryName(name);
-        if (id != null) sound.mcc$modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.SOUND_EVENT, ResourceLocation.withDefaultNamespace(id));
+        if (id != null) sound.mcc$modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.SOUND_EVENT, Identifier.withDefaultNamespace(id));
         return sound;
     }
 
     /** 1.12's vanilla sound names to today's, only those that differ, and back. Built on first use: the game's sounds are registered long before. */
     private static final class SoundNames {
-        static final java.util.Map<String, ResourceLocation> MODERN = new java.util.HashMap<>();
-        static final java.util.Map<ResourceLocation, ResourceLocation> LEGACY = new java.util.HashMap<>();
+        static final java.util.Map<String, Identifier> MODERN = new java.util.HashMap<>();
+        static final java.util.Map<Identifier, Identifier> LEGACY = new java.util.HashMap<>();
 
         static {
             for (var e : VanillaSoundIds1122.IDS.entrySet()) {
-                if (BuiltInRegistries.SOUND_EVENT.containsKey(ResourceLocation.withDefaultNamespace(e.getValue()))) continue;
+                if (BuiltInRegistries.SOUND_EVENT.containsKey(Identifier.withDefaultNamespace(e.getValue()))) continue;
                 var modern = sound(e.getKey()).mcc$modern;
                 if (modern == null) continue;
                 MODERN.put(e.getValue(), modern.getLocation());
                 if (!VanillaSoundIds1122.IDS.containsValue(modern.getLocation().getPath())) {
-                    LEGACY.putIfAbsent(modern.getLocation(), ResourceLocation.withDefaultNamespace(e.getValue()));
+                    LEGACY.putIfAbsent(modern.getLocation(), Identifier.withDefaultNamespace(e.getValue()));
                 }
             }
         }
     }
 
     /** The id the game plays a sound by: today's name of a vanilla sound 1.13 or later renamed, every other id as it is. */
-    public static ResourceLocation soundId(ResourceLocation id) {
+    public static Identifier soundId(Identifier id) {
         if (!"minecraft".equals(id.getNamespace())) return id;
         return SoundNames.MODERN.getOrDefault(id.getPath(), id);
     }
 
     /** The other way: the 1.12 name of a vanilla sound, for mods that compare names; every other id as it is. */
-    public static ResourceLocation legacySoundId(ResourceLocation id) {
+    public static Identifier legacySoundId(Identifier id) {
         if (!"minecraft".equals(id.getNamespace())) return id;
         return SoundNames.LEGACY.getOrDefault(id, id);
     }
@@ -684,7 +684,7 @@ public final class Vanilla1122 {
     /** The game's sound event with this 1.12 (or today's) name; null for a name the game does not have. */
     public static net.minecraft.sounds.SoundEvent vanillaSound(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
         if (name == null || !"minecraft".equals(name.getNamespace())) return null;
-        ResourceLocation id = ResourceLocation.tryBuild("minecraft", name.getPath().toLowerCase(java.util.Locale.ROOT));
+        Identifier id = Identifier.tryBuild("minecraft", name.getPath().toLowerCase(java.util.Locale.ROOT));
         return id == null ? null : org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.SOUND_EVENT, soundId(id));
     }
 
@@ -738,7 +738,7 @@ public final class Vanilla1122 {
             for (String[] rule : SOUND_RENAMES) {
                 if (!c.startsWith(rule[0])) continue;
                 String id = rule[1] + c.substring(rule[0].length());
-                if (BuiltInRegistries.SOUND_EVENT.containsKey(ResourceLocation.withDefaultNamespace(id))) return id;
+                if (BuiltInRegistries.SOUND_EVENT.containsKey(Identifier.withDefaultNamespace(id))) return id;
             }
         }
         return null;
@@ -747,7 +747,7 @@ public final class Vanilla1122 {
     /** Tries "." and "_" between the remaining words until the result is a sound that exists. */
     private static String joinSound(String[] words, int index, String soFar) {
         if (index == words.length) {
-            return BuiltInRegistries.SOUND_EVENT.containsKey(ResourceLocation.withDefaultNamespace(soFar)) ? soFar : null;
+            return BuiltInRegistries.SOUND_EVENT.containsKey(Identifier.withDefaultNamespace(soFar)) ? soFar : null;
         }
         String r = joinSound(words, index + 1, soFar + "." + words[index]);
         return r != null ? r : joinSound(words, index + 1, soFar + "_" + words[index]);
@@ -779,7 +779,7 @@ public final class Vanilla1122 {
     }
 
     /** A native mod's effect as a 1.12.2 potion (registered once under its modern id), or null when no effect has that id. */
-    public static synchronized legacyconnector.v1_12_2.net.minecraft.potion.Potion effectForModern(net.minecraft.resources.ResourceLocation id) {
+    public static synchronized legacyconnector.v1_12_2.net.minecraft.potion.Potion effectForModern(net.minecraft.resources.Identifier id) {
         if (id == null || !BuiltInRegistries.MOB_EFFECT.containsKey(id)) return null;
         var key = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath());
         var known = Registries1122.POTIONS.find(key);
@@ -955,7 +955,7 @@ public final class Vanilla1122 {
         String legacy = legacyPath(field); // POTIONITEM is minecraft:potion
         if (o instanceof Block b) {
             b.setRegistryName("minecraft", legacy);
-            ResourceLocation id = find(BuiltInRegistries.BLOCK, BLOCK_NAMES.getOrDefault(field, legacy));
+            Identifier id = find(BuiltInRegistries.BLOCK, BLOCK_NAMES.getOrDefault(field, legacy));
             if (id != null) {
                 var modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, id);
                 b.mcc$modern = modern;
@@ -966,7 +966,7 @@ public final class Vanilla1122 {
             Registries1122.BLOCKS.registerVanilla(b);
         } else if (o instanceof Item i) {
             i.setRegistryName("minecraft", legacy);
-            ResourceLocation id = find(BuiltInRegistries.ITEM, ITEM_NAMES.getOrDefault(field, legacy));
+            Identifier id = find(BuiltInRegistries.ITEM, ITEM_NAMES.getOrDefault(field, legacy));
             if (id != null) {
                 var modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
                 i.mcc$modern = modern;
@@ -1297,7 +1297,7 @@ public final class Vanilla1122 {
     /** A vanilla block by its 1.12 registry path (stone, grass, log...). */
     public static Block blockByName(String legacyPath) {
         String field = fieldOf(legacyPath);
-        ResourceLocation modern = findByName(BuiltInRegistries.BLOCK, field, BLOCK_NAMES.getOrDefault(field, legacyPath));
+        Identifier modern = findByName(BuiltInRegistries.BLOCK, field, BLOCK_NAMES.getOrDefault(field, legacyPath));
         if (modern == null || org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, modern) == net.minecraft.world.level.block.Blocks.AIR && !legacyPath.equals("air")) {
             lacking("block", legacyPath);
             return null;
@@ -1319,9 +1319,9 @@ public final class Vanilla1122 {
      * "oak_"/"white_" prefix: any other name must exist as it is. Otherwise {@code minecraft:button}, which 1.12 never had, answered as
      * oak_button, and OpenComputers' recipes took that stray item instead of the stone button that 1.12 found by its "tile.button" name.
      */
-    private static ResourceLocation findByName(net.minecraft.core.Registry<?> registry, String field, String path) {
+    private static Identifier findByName(net.minecraft.core.Registry<?> registry, String field, String path) {
         if (legacyFields().contains(field)) return find(registry, path);
-        ResourceLocation id = ResourceLocation.tryBuild("minecraft", path);
+        Identifier id = Identifier.tryBuild("minecraft", path);
         return id != null && registry.containsKey(id) ? id : null;
     }
 
@@ -1660,7 +1660,7 @@ public final class Vanilla1122 {
         }
 
         @Override
-        public ResourceLocation mcc$namedEntity() {
+        public Identifier mcc$namedEntity() {
             return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(egg.getType(new net.minecraft.world.item.ItemStack(egg)));
         }
     }
@@ -1711,7 +1711,7 @@ public final class Vanilla1122 {
     }
 
     /** The foods 1.12.2's {@code Item.registerItems} made with {@code isWolfFood}. */
-    private static boolean isWolfMeat(net.minecraft.resources.ResourceLocation name) {
+    private static boolean isWolfMeat(net.minecraft.resources.Identifier name) {
         return name.getNamespace().equals("minecraft") && switch (name.getPath()) {
             case "porkchop", "cooked_porkchop", "beef", "cooked_beef", "chicken", "cooked_chicken", "rabbit", "cooked_rabbit", "mutton", "cooked_mutton", "rotten_flesh" -> true;
             default -> false;

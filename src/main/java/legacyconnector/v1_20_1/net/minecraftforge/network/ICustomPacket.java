@@ -2,7 +2,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.network;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 1.20.1's marker of a vanilla custom payload packet that carries a channel name, an index and its data (mods mix into it or read it for their own
@@ -18,7 +18,7 @@ public interface ICustomPacket<T extends Packet<?>> {
         return 0;
     }
 
-    default ResourceLocation getName() {
+    default Identifier getName() {
         return null;
     }
 

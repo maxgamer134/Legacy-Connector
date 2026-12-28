@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.potion.PotionEffect;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -74,7 +74,7 @@ public final class CoremodSitesResults1122 {
     private static final ThreadLocal<Boolean> ASKING = new ThreadLocal<>();
 
     private static Enchantment legacy(Holder<net.minecraft.world.item.enchantment.Enchantment> holder) {
-        ResourceLocation id = holder.unwrapKey().map(ResourceKey::location).orElse(null);
+        Identifier id = holder.unwrapKey().map(ResourceKey::location).orElse(null);
         return Enchantments1122.byId(id);
     }
 
@@ -127,7 +127,7 @@ public final class CoremodSitesResults1122 {
     }
 
     private static void set(GetEnchantmentLevelEvent event, Enchantment enchantment, int level) {
-        ResourceLocation id = Enchantments1122.idOf(enchantment);
+        Identifier id = Enchantments1122.idOf(enchantment);
         if (id == null) return;
         event.getLookup().get(ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id)).ifPresent(holder -> event.getEnchantments().set(holder, level));
     }

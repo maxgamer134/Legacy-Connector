@@ -301,9 +301,9 @@ public final class EventBridge1122 {
                 : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
     }
 
-    private static net.neoforged.neoforge.common.util.TriState tri(Event.Result r) {
-        return r == Event.Result.ALLOW ? net.neoforged.neoforge.common.util.TriState.TRUE
-                : r == Event.Result.DENY ? net.neoforged.neoforge.common.util.TriState.FALSE : net.neoforged.neoforge.common.util.TriState.DEFAULT;
+    private static net.minecraft.util.TriState tri(Event.Result r) {
+        return r == Event.Result.ALLOW ? net.minecraft.util.TriState.TRUE
+                : r == Event.Result.DENY ? net.minecraft.util.TriState.FALSE : net.minecraft.util.TriState.DEFAULT;
     }
 
     private static net.minecraft.world.InteractionResult result(legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult r) {
@@ -375,7 +375,7 @@ public final class EventBridge1122 {
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingDropsEvent e) -> {
             boolean isPlayer = e.getEntity() instanceof net.minecraft.world.entity.player.Player;
             if (!org.kylebeep.legacyconnector.core.EventRules.postsDrops(isPlayer,
-                    e.getEntity().level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY), e.getEntity().isSpectator())) return;
+                    e.getEntity().level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_KEEPINVENTORY), e.getEntity().isSpectator())) return;
             Class<? extends Event> type = isPlayer ? legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerDropsEvent.class
                     : legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDropsEvent.class;
             if (!wants(type) && !(isPlayer && wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDropsEvent.class))) return;

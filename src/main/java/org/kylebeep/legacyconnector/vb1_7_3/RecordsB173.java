@@ -4,12 +4,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.JukeboxSong;
 
 /** Original record sound names enter the native jukebox registry and lifecycle. */
 public final class RecordsB173 {
-    private static final Map<ResourceLocation,String> CUSTOM=new LinkedHashMap<>();
+    private static final Map<Identifier,String> CUSTOM=new LinkedHashMap<>();
     private RecordsB173(){}
     /** Copies one record into an empty native container; the original caller owns hand consumption. */
     static boolean insert(net.minecraft.world.item.ItemStack input,net.minecraft.world.item.ItemStack stored,
@@ -57,10 +57,10 @@ public final class RecordsB173 {
         });
         if(translated!=null)level.levelEvent(player!=null&&player.mcc$modern instanceof net.minecraft.world.entity.player.Player p?p:null,translated.id(),pos,translated.data());
     }
-    public static synchronized ResourceKey<JukeboxSong> song(ResourceLocation item,String sound){
+    public static synchronized ResourceKey<JukeboxSong> song(Identifier item,String sound){
         // The two Beta built-in streaming resources already have native song definitions.
-        if("cat".equals(sound)||"13".equals(sound))return ResourceKey.create(net.minecraft.core.registries.Registries.JUKEBOX_SONG,ResourceLocation.withDefaultNamespace(sound));
-        var id=ResourceLocation.fromNamespaceAndPath(item.getNamespace(),"beta/"+item.getPath());CUSTOM.put(id,sound);
+        if("cat".equals(sound)||"13".equals(sound))return ResourceKey.create(net.minecraft.core.registries.Registries.JUKEBOX_SONG,Identifier.withDefaultNamespace(sound));
+        var id=Identifier.fromNamespaceAndPath(item.getNamespace(),"beta/"+item.getPath());CUSTOM.put(id,sound);
         return ResourceKey.create(net.minecraft.core.registries.Registries.JUKEBOX_SONG,id);
     }
     public static synchronized void contribute(Map<String,Supplier<byte[]>> out){

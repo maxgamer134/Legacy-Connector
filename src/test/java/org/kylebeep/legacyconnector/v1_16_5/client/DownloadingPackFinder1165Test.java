@@ -16,7 +16,7 @@ import java.util.Collection;
 import java.util.Set;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.RepositorySource;
@@ -107,14 +107,14 @@ class DownloadingPackFinder1165Test {
         Files.writeString(rootObject, "{}");
 
         AssetIndex1165 index = new AssetIndex1165(assets.toFile(), "7");
-        File file = index.getFile(ResourceLocation.withDefaultNamespace("sounds/ambient/cave1.ogg"));
+        File file = index.getFile(Identifier.withDefaultNamespace("sounds/ambient/cave1.ogg"));
         assertNotNull(file);
         assertEquals(object.toFile().getCanonicalFile(), file.getCanonicalFile());
         assertEquals(rootObject.toFile().getCanonicalFile(), index.getRootFile("pack.mcmeta").getCanonicalFile());
-        assertNull(index.getFile(ResourceLocation.withDefaultNamespace("sounds/none.ogg")));
-        Collection<ResourceLocation> sounds = index.getFiles("sounds", "minecraft", Integer.MAX_VALUE, p -> p.endsWith(".ogg"));
-        assertEquals(java.util.List.of(ResourceLocation.withDefaultNamespace("sounds/ambient/cave1.ogg")), java.util.List.copyOf(sounds));
-        assertNull(new AssetIndex1165(assets.toFile(), "missing").getFile(ResourceLocation.withDefaultNamespace("sounds/ambient/cave1.ogg")));
+        assertNull(index.getFile(Identifier.withDefaultNamespace("sounds/none.ogg")));
+        Collection<Identifier> sounds = index.getFiles("sounds", "minecraft", Integer.MAX_VALUE, p -> p.endsWith(".ogg"));
+        assertEquals(java.util.List.of(Identifier.withDefaultNamespace("sounds/ambient/cave1.ogg")), java.util.List.copyOf(sounds));
+        assertNull(new AssetIndex1165(assets.toFile(), "missing").getFile(Identifier.withDefaultNamespace("sounds/ambient/cave1.ogg")));
     }
 
     /** A mod finder with its own download: the queue's downloader hands it each request; the file it selects is the result, a failure fails it. */

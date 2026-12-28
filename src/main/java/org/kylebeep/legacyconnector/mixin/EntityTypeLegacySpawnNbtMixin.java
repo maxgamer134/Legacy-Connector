@@ -14,7 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class EntityTypeLegacySpawnNbtMixin {
     @WrapMethod(
             method = "create(Lnet/minecraft/server/level/ServerLevel;Ljava/util/function/Consumer;"
-                    + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/MobSpawnType;ZZ)"
+                    + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntitySpawnReason;ZZ)"
                     + "Lnet/minecraft/world/entity/Entity;",
             require = 1
     )
@@ -39,7 +39,7 @@ public abstract class EntityTypeLegacySpawnNbtMixin {
             ServerLevel level,
             Consumer<Entity> consumer,
             BlockPos pos,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnType,
             boolean alignPosition,
             boolean invertY,
             Operation<Entity> original
@@ -75,12 +75,12 @@ public abstract class EntityTypeLegacySpawnNbtMixin {
     @WrapOperation(
             method = "spawn(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;"
                     + "Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;"
-                    + "Lnet/minecraft/world/entity/MobSpawnType;ZZ)Lnet/minecraft/world/entity/Entity;",
+                    + "Lnet/minecraft/world/entity/EntitySpawnReason;ZZ)Lnet/minecraft/world/entity/Entity;",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/EntityType;spawn("
                             + "Lnet/minecraft/server/level/ServerLevel;Ljava/util/function/Consumer;"
-                            + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/MobSpawnType;ZZ)"
+                            + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntitySpawnReason;ZZ)"
                             + "Lnet/minecraft/world/entity/Entity;"
             ),
             require = 1
@@ -90,7 +90,7 @@ public abstract class EntityTypeLegacySpawnNbtMixin {
             ServerLevel level,
             Consumer<Entity> consumer,
             BlockPos pos,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnType,
             boolean alignPosition,
             boolean invertY,
             Operation<Entity> original,
@@ -98,7 +98,7 @@ public abstract class EntityTypeLegacySpawnNbtMixin {
             ItemStack stack,
             Player player,
             BlockPos enclosingPos,
-            MobSpawnType enclosingSpawnType,
+            EntitySpawnReason enclosingSpawnType,
             boolean enclosingAlignPosition,
             boolean enclosingInvertY
     ) {

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
@@ -59,7 +59,7 @@ public final class PoolElements1165 {
         MapCodec<P> map = MapCodec.assumeMapUnsafe(codec);
         StructurePoolElementType<P> type = () -> map;
         return (StructurePoolElementType<P>) org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate(
-                (net.minecraft.core.Registry) BuiltInRegistries.STRUCTURE_POOL_ELEMENT, ResourceLocation.parse(id), type);
+                (net.minecraft.core.Registry) BuiltInRegistries.STRUCTURE_POOL_ELEMENT, Identifier.parse(id), type);
     }
 
     private static Holder<StructureProcessorList> empty() {

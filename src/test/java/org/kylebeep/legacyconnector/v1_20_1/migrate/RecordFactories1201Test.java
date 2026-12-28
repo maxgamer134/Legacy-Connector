@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
 import net.minecraft.world.food.FoodProperties;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

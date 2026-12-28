@@ -7,8 +7,8 @@ import java.net.URI;
 import java.net.URL;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.BlockUtil;
-import net.minecraft.Util;
+import net.minecraft.util.BlockUtil;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -17,7 +17,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -67,11 +67,11 @@ public final class Round11Compat {
         ApplyBonusCount.Formula deserialize(com.google.gson.JsonObject json, com.google.gson.JsonDeserializationContext context);
     }
 
-    private static volatile java.util.Map<net.minecraft.resources.ResourceLocation, LegacyFormulaDeserializer> formulaDeserializers;
+    private static volatile java.util.Map<net.minecraft.resources.Identifier, LegacyFormulaDeserializer> formulaDeserializers;
 
     /** 1.20.1's static {@code ApplyBonusCount.FORMULAS} (id to deserializer), built from 1.21.1's formula types and their codecs. */
-    public static java.util.Map<net.minecraft.resources.ResourceLocation, LegacyFormulaDeserializer> legacyFormulas() {
-        java.util.Map<net.minecraft.resources.ResourceLocation, LegacyFormulaDeserializer> map = formulaDeserializers;
+    public static java.util.Map<net.minecraft.resources.Identifier, LegacyFormulaDeserializer> legacyFormulas() {
+        java.util.Map<net.minecraft.resources.Identifier, LegacyFormulaDeserializer> map = formulaDeserializers;
         if (map == null) {
             map = new java.util.HashMap<>();
             for (ApplyBonusCount.FormulaType type : ApplyBonusCount.FORMULAS.values()) {
@@ -87,7 +87,7 @@ public final class Round11Compat {
     }
 
     /** 1.20.1's {@code Formula.getType()} was the formula's id. */
-    public static net.minecraft.resources.ResourceLocation formulaTypeId(ApplyBonusCount.Formula formula) {
+    public static net.minecraft.resources.Identifier formulaTypeId(ApplyBonusCount.Formula formula) {
         return formula.getType().id();
     }
 
@@ -102,12 +102,12 @@ public final class Round11Compat {
     }
 
     /** 1.20.1's {@code LootContextParamSets.get(id)} (null when unknown); 1.21.1 keeps the registry as a public BiMap. */
-    public static net.minecraft.world.level.storage.loot.parameters.LootContextParamSet lootParamSet(net.minecraft.resources.ResourceLocation id) {
+    public static net.minecraft.world.level.storage.loot.parameters.LootContextParamSet lootParamSet(net.minecraft.resources.Identifier id) {
         return net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.REGISTRY.get(id);
     }
 
     /** 1.20.1's {@code LootContextParamSets.getKey(set)} (null when unregistered). */
-    public static net.minecraft.resources.ResourceLocation lootParamSetKey(net.minecraft.world.level.storage.loot.parameters.LootContextParamSet set) {
+    public static net.minecraft.resources.Identifier lootParamSetKey(net.minecraft.world.level.storage.loot.parameters.LootContextParamSet set) {
         return net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.REGISTRY.inverse().get(set);
     }
 
@@ -215,9 +215,9 @@ public final class Round11Compat {
      * {@code LootTableReference.name} (the id of the referenced table). A reference that carries a table inline (1.21.1 only) answers the empty table id:
      * APPROXIMATION, 1.20.1 had no such entries.
      */
-    public static ResourceLocation nestedName(NestedLootTable entry) {
+    public static Identifier nestedName(NestedLootTable entry) {
         Either<ResourceKey<LootTable>, LootTable> c = entry.contents;
-        return c.left().map(ResourceKey::location).orElse(ResourceLocation.withDefaultNamespace("empty"));
+        return c.left().map(ResourceKey::location).orElse(Identifier.withDefaultNamespace("empty"));
     }
 
     /**
@@ -234,7 +234,7 @@ public final class Round11Compat {
     }
 
     /** {@code BlockBehaviour.Properties.drops} (the loot table id set with {@code lootFrom}/{@code noLootTable}); a resource key in 1.21.1. */
-    public static ResourceLocation propsDrops(net.minecraft.world.level.block.state.BlockBehaviour.Properties props) {
+    public static Identifier propsDrops(net.minecraft.world.level.block.state.BlockBehaviour.Properties props) {
         return props.drops == null ? null : props.drops.location();
     }
 
@@ -276,7 +276,7 @@ public final class Round11Compat {
     }
 
     /** {@code BuiltInRegistries.ROOT_REGISTRY_NAME} (the id of the registry of registries). */
-    public static ResourceLocation rootRegistryName() {
+    public static Identifier rootRegistryName() {
         return net.minecraft.core.registries.Registries.ROOT_REGISTRY_NAME;
     }
 
@@ -392,12 +392,12 @@ public final class Round11Compat {
     }
 
     /** {@code AbstractHorse.equipSaddle(sound)}: 1.21.1 takes the saddle stack. */
-    public static void equipSaddle(net.minecraft.world.entity.animal.horse.AbstractHorse horse, net.minecraft.sounds.SoundSource sound) {
+    public static void equipSaddle(net.minecraft.world.entity.animal.equine.AbstractHorse horse, net.minecraft.sounds.SoundSource sound) {
         horse.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), sound);
     }
 
     /** {@code LootTableTrigger.trigger(player, tableId)}: tables are resource keys now. */
-    public static void lootTableTrigger(net.minecraft.advancements.critereon.LootTableTrigger t, net.minecraft.server.level.ServerPlayer player, ResourceLocation id) {
+    public static void lootTableTrigger(net.minecraft.advancements.criterion.LootTableTrigger t, net.minecraft.server.level.ServerPlayer player, Identifier id) {
         t.trigger(player, ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id));
     }
 
@@ -514,24 +514,24 @@ public final class Round11Compat {
     // ---- criteria, effects, entity data, loot tables of entities --------------------------------------------------------------------------------
 
     /** {@code StatePropertiesPredicate.Builder.build()}: an optional predicate in 1.21.1 (always present for a builder). */
-    public static net.minecraft.advancements.critereon.StatePropertiesPredicate statePropertiesBuild(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder b) {
+    public static net.minecraft.advancements.criterion.StatePropertiesPredicate statePropertiesBuild(net.minecraft.advancements.criterion.StatePropertiesPredicate.Builder b) {
         return b.build().orElseThrow();
     }
 
     /** {@code BlockPredicate.Builder.setProperties(predicate)}: takes the finished predicate (1.21.1 wants the builder). */
-    public static net.minecraft.advancements.critereon.BlockPredicate.Builder blockPredicateProperties(net.minecraft.advancements.critereon.BlockPredicate.Builder b,
-            net.minecraft.advancements.critereon.StatePropertiesPredicate predicate) {
+    public static net.minecraft.advancements.criterion.BlockPredicate.Builder blockPredicateProperties(net.minecraft.advancements.criterion.BlockPredicate.Builder b,
+            net.minecraft.advancements.criterion.StatePropertiesPredicate predicate) {
         b.properties = Optional.ofNullable(predicate);
         return b;
     }
 
 
     /** {@code RandomizableContainerBlockEntity.lootTable} was a resource location. */
-    public static ResourceLocation containerLootTable(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity be) {
+    public static Identifier containerLootTable(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity be) {
         return be.lootTable == null ? null : be.lootTable.location();
     }
 
-    public static void setContainerLootTable(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity be, ResourceLocation id) {
+    public static void setContainerLootTable(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity be, Identifier id) {
         be.lootTable = id == null ? null : ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id);
     }
 
@@ -546,7 +546,7 @@ public final class Round11Compat {
     }
 
     /** The loot table id of an entity's default table (result adapter of the {@code getDefaultLootTable} bridge: the mod's id becomes the key 1.21.1 wants). */
-    public static ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTableKey(ResourceLocation id) {
+    public static ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTableKey(Identifier id) {
         return id == null ? null : ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id);
     }
 
@@ -563,22 +563,22 @@ public final class Round11Compat {
     // ---- more members of the second ranking ---------------------------------------------------------------------------------------------------
 
     /** {@code MinMaxBounds.Doubles.serializeToJson()}: the codec writes the same JSON ({@code null} for an unbounded range, as 1.20.1's JsonNull). */
-    public static com.google.gson.JsonElement doublesToJson(net.minecraft.advancements.critereon.MinMaxBounds.Doubles bounds) {
-        return net.minecraft.advancements.critereon.MinMaxBounds.Doubles.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, bounds).result()
+    public static com.google.gson.JsonElement doublesToJson(net.minecraft.advancements.criterion.MinMaxBounds.Doubles bounds) {
+        return net.minecraft.advancements.criterion.MinMaxBounds.Doubles.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, bounds).result()
                 .orElse(com.google.gson.JsonNull.INSTANCE);
     }
 
-    public static com.google.gson.JsonElement intsToJson(net.minecraft.advancements.critereon.MinMaxBounds.Ints bounds) {
+    public static com.google.gson.JsonElement intsToJson(net.minecraft.advancements.criterion.MinMaxBounds.Ints bounds) {
         // 1.20.1 wrote an unbounded range as JSON null
         if (bounds == null || bounds.isAny()) return com.google.gson.JsonNull.INSTANCE;
-        return net.minecraft.advancements.critereon.MinMaxBounds.Ints.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, bounds).result()
+        return net.minecraft.advancements.criterion.MinMaxBounds.Ints.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, bounds).result()
                 .orElse(com.google.gson.JsonNull.INSTANCE);
     }
 
     /** {@code new VillagerTrades.ItemsAndEmeraldsToItems(from, fromCount, emeralds, to, toCount, maxUses, xp)}: the price multiplier (0.05 in 1.20.1) is a parameter now. */
-    public static net.minecraft.world.entity.npc.VillagerTrades.ItemsAndEmeraldsToItems itemsAndEmeraldsToItems(net.minecraft.world.level.ItemLike from, int fromCount,
+    public static net.minecraft.world.item.trading.VillagerTrades.ItemsAndEmeraldsToItems itemsAndEmeraldsToItems(net.minecraft.world.level.ItemLike from, int fromCount,
             int emeralds, Item to, int toCount, int maxUses, int xp) {
-        return new net.minecraft.world.entity.npc.VillagerTrades.ItemsAndEmeraldsToItems(from, fromCount, emeralds, to, toCount, maxUses, xp, 0.05F);
+        return new net.minecraft.world.item.trading.VillagerTrades.ItemsAndEmeraldsToItems(from, fromCount, emeralds, to, toCount, maxUses, xp, 0.05F);
     }
 
     /**
@@ -625,7 +625,7 @@ public final class Round11Compat {
     }
 
     /** {@code predicate.checkState(definition, onInvalid)}: 1.21.1 answers the problem as an optional string. */
-    public static void checkState(net.minecraft.advancements.critereon.StatePropertiesPredicate predicate, net.minecraft.world.level.block.state.StateDefinition<?, ?> definition,
+    public static void checkState(net.minecraft.advancements.criterion.StatePropertiesPredicate predicate, net.minecraft.world.level.block.state.StateDefinition<?, ?> definition,
             java.util.function.Consumer<String> onInvalid) {
         predicate.checkState(definition).ifPresent(onInvalid);
     }

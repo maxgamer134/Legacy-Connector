@@ -114,7 +114,7 @@ public final class MoonlightCompat {
         put(c, properties, "canExtinguish", () -> type.canExtinguish((net.minecraft.world.entity.Entity) null));
         put(c, properties, "canHydrate", () -> type.canHydrate((net.minecraft.world.entity.Entity) null));
         put(c, properties, "canPushEntity", () -> type.canPushEntity(null));
-        put(c, properties, "supportsBoating", () -> type.supportsBoating((net.minecraft.world.entity.vehicle.Boat) null));
+        put(c, properties, "supportsBoating", () -> type.supportsBoating((net.minecraft.world.entity.vehicle.boat.Boat) null));
         put(c, properties, "motionScale", () -> type.motionScale(null));
         put(c, properties, "fallDistanceModifier", () -> type.getFallDistanceModifier(null));
         return properties;

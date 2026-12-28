@@ -39,8 +39,8 @@ class EffectParticles1201Test {
         var registry = legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.PARTICLE_TYPES;
         var effect = EffectParticles1201.entityEffect();
         var ambient = EffectParticles1201.ambientEntityEffect();
-        var entityName = net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity_effect");
-        var ambientName = net.minecraft.resources.ResourceLocation.withDefaultNamespace("ambient_entity_effect");
+        var entityName = net.minecraft.resources.Identifier.withDefaultNamespace("entity_effect");
+        var ambientName = net.minecraft.resources.Identifier.withDefaultNamespace("ambient_entity_effect");
         assertEquals(entityName, registry.getKey(effect));
         assertEquals(ambientName, registry.getKey(ambient));
         assertEquals(ambientName, registry.getKey(EffectParticles1201.ambientEntityEffect1165()));
@@ -88,7 +88,7 @@ class EffectParticles1201Test {
         assertEquals("legacyconnector:entity_effect", game.getKey(EffectParticles1201.entityEffect()).toString(), "saved and sent under the layer's name");
         everyLookup();
         var forge = legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.PARTICLE_TYPES;
-        var name = net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity_effect");
+        var name = net.minecraft.resources.Identifier.withDefaultNamespace("entity_effect");
         assertSame(EffectParticles1201.entityEffect(), forge.getHolder(name).orElseThrow().value());
         assertSame(EffectParticles1201.entityEffect(), forge.getHolder(EffectParticles1201.entityEffect()).orElseThrow().value());
     }
@@ -101,7 +101,7 @@ class EffectParticles1201Test {
         var names = new String[] {"entity_effect", "ambient_entity_effect"};
         for (int i = 0; i < 2; i++) {
             SimpleParticleType type = types[i];
-            var name = net.minecraft.resources.ResourceLocation.withDefaultNamespace(names[i]);
+            var name = net.minecraft.resources.Identifier.withDefaultNamespace(names[i]);
             var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.PARTICLE_TYPE, name);
             assertEquals(name, RegistryNames1182.getRegistryName(type));
             assertEquals(name, forge.getKey(type));
@@ -133,9 +133,9 @@ class EffectParticles1201Test {
         // other types and other registries answer as ever
         var witch = net.minecraft.core.particles.ParticleTypes.WITCH;
         assertEquals("minecraft:witch", EffectParticles1201.registryKey(game, witch).toString());
-        assertSame(witch, HolderCompat.registryGet(game, net.minecraft.resources.ResourceLocation.withDefaultNamespace("witch")));
+        assertSame(witch, HolderCompat.registryGet(game, net.minecraft.resources.Identifier.withDefaultNamespace("witch")));
         assertTrue(EffectParticles1201.registryGetOptional((net.minecraft.core.Registry) net.minecraft.core.registries.BuiltInRegistries.FLUID,
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity_effect")).isEmpty());
+                net.minecraft.resources.Identifier.withDefaultNamespace("entity_effect")).isEmpty());
     }
 
     /** Each has the sprites of the game's own effect. */

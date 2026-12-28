@@ -181,15 +181,15 @@ public class OpenGlHelper {
     // ------------------------------------------------------------------ framebuffer objects (GL 3.0 on every modern context)
 
     public static int func_153165_e() {
-        return RenderSystem.isOnRenderThread() ? com.mojang.blaze3d.platform.GlStateManager.glGenFramebuffers() : -1;
+        return RenderSystem.isOnRenderThread() ? com.mojang.blaze3d.opengl.GlStateManager.glGenFramebuffers() : -1;
     }
 
     public static int func_153185_f() {
-        return RenderSystem.isOnRenderThread() ? com.mojang.blaze3d.platform.GlStateManager.glGenRenderbuffers() : -1;
+        return RenderSystem.isOnRenderThread() ? com.mojang.blaze3d.opengl.GlStateManager.glGenRenderbuffers() : -1;
     }
 
     public static int func_153167_i(int target) {
-        return RenderSystem.isOnRenderThread() ? com.mojang.blaze3d.platform.GlStateManager.glCheckFramebufferStatus(target) : -1;
+        return RenderSystem.isOnRenderThread() ? com.mojang.blaze3d.opengl.GlStateManager.glCheckFramebufferStatus(target) : -1;
     }
 
     /**
@@ -204,32 +204,32 @@ public class OpenGlHelper {
             var main = net.minecraft.client.Minecraft.getInstance().getMainRenderTarget();
             if (main != null) framebuffer = main.frameBufferId;
         }
-        com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(target, framebuffer);
+        com.mojang.blaze3d.opengl.GlStateManager._glBindFramebuffer(target, framebuffer);
     }
 
     public static void func_153174_h(int framebuffer) {
-        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.platform.GlStateManager._glDeleteFramebuffers(framebuffer);
+        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.opengl.GlStateManager._glDeleteFramebuffers(framebuffer);
     }
 
     public static void func_153176_h(int target, int renderbuffer) {
-        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.platform.GlStateManager._glBindRenderbuffer(target, renderbuffer);
+        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.opengl.GlStateManager._glBindRenderbuffer(target, renderbuffer);
     }
 
     public static void func_153184_g(int renderbuffer) {
-        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.platform.GlStateManager._glDeleteRenderbuffers(renderbuffer);
+        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.opengl.GlStateManager._glDeleteRenderbuffers(renderbuffer);
     }
 
     public static void func_153186_a(int target, int internalFormat, int width, int height) {
-        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.platform.GlStateManager._glRenderbufferStorage(target, internalFormat, width, height);
+        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.opengl.GlStateManager._glRenderbufferStorage(target, internalFormat, width, height);
     }
 
     public static void func_153188_a(int target, int attachment, int textureTarget, int texture, int level) {
-        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.platform.GlStateManager._glFramebufferTexture2D(target, attachment, textureTarget, texture, level);
+        if (RenderSystem.isOnRenderThread()) com.mojang.blaze3d.opengl.GlStateManager._glFramebufferTexture2D(target, attachment, textureTarget, texture, level);
     }
 
     public static void func_153190_b(int target, int attachment, int renderbufferTarget, int renderbuffer) {
         if (RenderSystem.isOnRenderThread()) {
-            com.mojang.blaze3d.platform.GlStateManager._glFramebufferRenderbuffer(target, attachment, renderbufferTarget, renderbuffer);
+            com.mojang.blaze3d.opengl.GlStateManager._glFramebufferRenderbuffer(target, attachment, renderbufferTarget, renderbuffer);
         }
     }
 

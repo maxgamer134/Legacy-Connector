@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_15_2.world;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimension1152;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimensionType1152;
@@ -13,7 +13,7 @@ import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimensionType1152;
  * ({@link ModDimensions1152}).
  */
 public final class DimensionEffects1152 extends DimensionSpecialEffects {
-    private static final java.util.Map<ResourceLocation, DimensionSpecialEffects> MADE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<Identifier, DimensionSpecialEffects> MADE = new java.util.concurrent.ConcurrentHashMap<>();
     private final LegacyDimension1152 dimension;
 
     private DimensionEffects1152(LegacyDimension1152 dimension) {
@@ -22,7 +22,7 @@ public final class DimensionEffects1152 extends DimensionSpecialEffects {
     }
 
     /** The effects of the mod dimension {@code id} the client is in, or null (not a mod's dimension, or it failed). */
-    public static DimensionSpecialEffects of(ResourceLocation id) {
+    public static DimensionSpecialEffects of(Identifier id) {
         if (id == null || !LegacyDimensionType1152.anyOfMods() || !LegacyDimensionType1152.ofMods().containsKey(id)) return null;
         var level = Minecraft.getInstance().level;
         DimensionSpecialEffects now = level != null && level.dimension().location().equals(id) ? of(level) : null;
@@ -33,7 +33,7 @@ public final class DimensionEffects1152 extends DimensionSpecialEffects {
     public static DimensionSpecialEffects of(net.minecraft.client.multiplayer.ClientLevel level) {
         LegacyDimension1152 dimension = LegacyDimension1152.ofMod(level);
         if (dimension == null) return null;
-        ResourceLocation id = level.dimension().location();
+        Identifier id = level.dimension().location();
         if (MADE.get(id) instanceof DimensionEffects1152 e && e.dimension == dimension) return e;
         try {
             DimensionSpecialEffects made = new DimensionEffects1152(dimension);

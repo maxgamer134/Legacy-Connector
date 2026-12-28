@@ -463,7 +463,7 @@ public class RenderManager {
             try {
                 net.minecraft.client.renderer.entity.EntityRenderer<? super net.minecraft.world.entity.Entity> renderer =
                         net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(modern);
-                net.minecraft.resources.ResourceLocation id = renderer == null ? null : renderer.getTextureLocation(modern);
+                net.minecraft.resources.Identifier id = renderer == null ? null : renderer.getTextureLocation(modern);
                 return id == null ? null : new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath());
             } catch (RuntimeException e) {
                 return null;

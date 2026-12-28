@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelRo
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelStateComposition;
 import legacyconnector.v1_12_2.net.minecraftforge.common.model.IModelState;
 import legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation;
-import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import org.junit.jupiter.api.Test;
 
 /** The turn a legacy model state gives a whole model, however the mod wraps it (Forge 1.12.2 asked {@code state.apply(Optional.empty())}). */

@@ -114,7 +114,7 @@ public final class Generation1152 {
     }
 
     /** 1.15's {@code EndSpikeFeature.getSpikesForLevel(level)}, which took any level that has a seed; a mod's own spike feature asks it for every End chunk. */
-    public static java.util.List<net.minecraft.world.level.levelgen.feature.SpikeFeature.EndSpike> getSpikesForLevel(net.minecraft.world.level.LevelAccessor level) {
+    public static java.util.List<net.minecraft.world.level.levelgen.feature.EndSpikeFeature.EndSpike> getSpikesForLevel(net.minecraft.world.level.LevelAccessor level) {
         return level instanceof net.minecraft.world.level.WorldGenLevel world
                 ? net.minecraft.world.level.levelgen.feature.SpikeFeature.getSpikesForLevel(world) : java.util.List.of();
     }

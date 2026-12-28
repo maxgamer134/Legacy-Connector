@@ -10,9 +10,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.FungusBlock;
+import net.minecraft.world.level.block.NetherFungusBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.HugeFungusConfiguration;
@@ -35,7 +35,7 @@ public final class LateFeatures1192 {
     /** A key nothing is registered under, standing for {@code supplier}. */
     public static ResourceKey<ConfiguredFeature<?, ?>> placeholder(Supplier<?> supplier) {
         ResourceKey<ConfiguredFeature<?, ?>> key = ResourceKey.create(Registries.CONFIGURED_FEATURE,
-                ResourceLocation.fromNamespaceAndPath("legacyconnector", "late_feature_" + NEXT.getAndIncrement()));
+                Identifier.fromNamespaceAndPath("legacyconnector", "late_feature_" + NEXT.getAndIncrement()));
         if (supplier == null) return key;
         WAITING.put(key, supplier);
         synchronized (LateFeatures1192.class) {
@@ -49,8 +49,8 @@ public final class LateFeatures1192 {
 
     static void resolve(RegistryAccess registries) {
         for (Block block : BuiltInRegistries.BLOCK) {
-            if (!(block instanceof MushroomBlock || block instanceof FungusBlock)) continue;
-            Class<?> owner = block instanceof MushroomBlock ? MushroomBlock.class : FungusBlock.class;
+            if (!(block instanceof MushroomBlock || block instanceof NetherFungusBlock)) continue;
+            Class<?> owner = block instanceof MushroomBlock ? MushroomBlock.class : NetherFungusBlock.class;
             try {
                 Field field = owner.getDeclaredField("feature");
                 field.setAccessible(true);
@@ -58,7 +58,7 @@ public final class LateFeatures1192 {
                 if (supplier == null || !(supplier.get() instanceof Holder<?> holder)) continue;
                 Object key = holder.unwrapKey().orElse(null);
                 if (key == null) continue;
-                if (block instanceof FungusBlock) setGround(block, (ResourceKey<?>) key, registries);
+                if (block instanceof NetherFungusBlock) setGround(block, (ResourceKey<?>) key, registries);
                 field.set(block, key);
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 LoggerFactory.getLogger("LegacyConnector/1.19.2").warn("{}: its huge feature could not be found: {}",
@@ -71,7 +71,7 @@ public final class LateFeatures1192 {
     private static void setGround(Block block, ResourceKey<?> key, RegistryAccess registries) throws ReflectiveOperationException {
         ConfiguredFeature<?, ?> feature = registries.registryOrThrow(Registries.CONFIGURED_FEATURE).get(key.location());
         if (feature == null || !(feature.config() instanceof HugeFungusConfiguration fungus)) return;
-        Field ground = FungusBlock.class.getDeclaredField("requiredBlock");
+        Field ground = NetherFungusBlock.class.getDeclaredField("requiredBlock");
         ground.setAccessible(true);
         ground.set(block, fungus.validBaseState.getBlock());
     }

@@ -14,8 +14,8 @@ import legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRe
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.VillagerCareer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.trading.VillagerTrades.ItemListing;
 import net.minecraft.world.item.trading.MerchantOffer;
 import org.slf4j.LoggerFactory;
 

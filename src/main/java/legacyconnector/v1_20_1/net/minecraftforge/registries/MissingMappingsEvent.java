@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.Event;
 
 /**
@@ -59,7 +59,7 @@ public class MissingMappingsEvent extends Event {
     public static class Mapping<T> implements Comparable<Mapping<T>> {
         final IForgeRegistry<T> registry;
         final Registry<T> pool;
-        final ResourceLocation key;
+        final Identifier key;
         final int id;
         private Action action = Action.DEFAULT;
         private T target;
@@ -69,14 +69,14 @@ public class MissingMappingsEvent extends Event {
             this(null, null, null, -1);
         }
 
-        public Mapping(IForgeRegistry<T> registry, Registry<T> pool, ResourceLocation key, int id) {
+        public Mapping(IForgeRegistry<T> registry, Registry<T> pool, Identifier key, int id) {
             this.registry = registry;
             this.pool = pool;
             this.key = key;
             this.id = id;
         }
 
-        public ResourceLocation getKey() {
+        public Identifier getKey() {
             return key;
         }
 

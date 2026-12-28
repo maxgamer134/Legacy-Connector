@@ -7,17 +7,17 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
- * The baked model map of {@code ModelEvent.ModifyBakingResult} / {@code BakingCompleted} as 1.20.1 had it ({@code Map<ResourceLocation, BakedModel>}, keyed by
+ * The baked model map of {@code ModelEvent.ModifyBakingResult} / {@code BakingCompleted} as 1.20.1 had it ({@code Map<Identifier, BakedModel>}, keyed by
  * model locations): a LIVE view of NeoForge's {@code Map<ModelResourceLocation, BakedModel>}. Nothing is copied; writes go through to the real map.
  *
  * <p>Keys (see {@link ModelLocationCompat} for the mapping): iteration yields {@link LegacyModelResourceLocation}s for models with a variant and plain
- * {@link ResourceLocation}s for standalone ones; {@code get}/{@code containsKey}/{@code remove} take a legacy location (exact variant), a plain location
+ * {@link Identifier}s for standalone ones; {@code get}/{@code containsKey}/{@code remove} take a legacy location (exact variant), a plain location
  * (the standalone model, else the {@code inventory} variant: lookups only) or a record. {@code put} with a plain location writes the standalone entry.
  */
-public final class LegacyModelMap extends AbstractMap<ResourceLocation, BakedModel> {
+public final class LegacyModelMap extends AbstractMap<Identifier, BakedModel> {
     private final Map<ModelResourceLocation, BakedModel> real;
     /** Told of every write: the BakingCompleted map's writes reach the block-state cache (BakedStateModels1201). */
     private final Runnable onWrite;
@@ -42,7 +42,7 @@ public final class LegacyModelMap extends AbstractMap<ResourceLocation, BakedMod
         if (real.containsKey(m)) return m;
         ModelResourceLocation side = ModelLocationCompat.sideLoaded(m);
         if (side != null && real.containsKey(side)) return side;
-        if (!(key instanceof LegacyModelResourceLocation) && !(key instanceof ModelResourceLocation) && key instanceof ResourceLocation r) {
+        if (!(key instanceof LegacyModelResourceLocation) && !(key instanceof ModelResourceLocation) && key instanceof Identifier r) {
             ModelResourceLocation inv = ModelResourceLocation.inventory(m.id());
             if (real.containsKey(inv)) return inv;
         }
@@ -61,7 +61,7 @@ public final class LegacyModelMap extends AbstractMap<ResourceLocation, BakedMod
     }
 
     @Override
-    public BakedModel put(ResourceLocation key, BakedModel value) {
+    public BakedModel put(Identifier key, BakedModel value) {
         ModelResourceLocation m = ModelLocationCompat.written(real, key);
         if (m == null) throw new NullPointerException("model location");
         written();
@@ -93,10 +93,10 @@ public final class LegacyModelMap extends AbstractMap<ResourceLocation, BakedMod
     }
 
     @Override
-    public Set<Entry<ResourceLocation, BakedModel>> entrySet() {
+    public Set<Entry<Identifier, BakedModel>> entrySet() {
         return new AbstractSet<>() {
             @Override
-            public Iterator<Entry<ResourceLocation, BakedModel>> iterator() {
+            public Iterator<Entry<Identifier, BakedModel>> iterator() {
                 Iterator<Entry<ModelResourceLocation, BakedModel>> it = real.entrySet().iterator();
                 return new Iterator<>() {
                     @Override
@@ -105,13 +105,13 @@ public final class LegacyModelMap extends AbstractMap<ResourceLocation, BakedMod
                     }
 
                     @Override
-                    public Entry<ResourceLocation, BakedModel> next() {
+                    public Entry<Identifier, BakedModel> next() {
                         Entry<ModelResourceLocation, BakedModel> e = it.next();
                         return new Entry<>() {
-                            private final ResourceLocation key = ModelLocationCompat.legacy(e.getKey());
+                            private final Identifier key = ModelLocationCompat.legacy(e.getKey());
 
                             @Override
-                            public ResourceLocation getKey() {
+                            public Identifier getKey() {
                                 return key;
                             }
 

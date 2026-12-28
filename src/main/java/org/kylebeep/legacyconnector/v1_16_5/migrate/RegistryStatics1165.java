@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Static helpers of 1.16's {@code net.minecraft.core.Registry} that 1.21.1 dropped ({@code forward/1.16.5/mc-calls.tsv}). Mods reached the private
@@ -22,7 +22,7 @@ public final class RegistryStatics1165 {
     private RegistryStatics1165() {}
 
     public static <T> ResourceKey<Registry<T>> createRegistryKey(String name) {
-        return ResourceKey.createRegistryKey(ResourceLocation.parse(name));
+        return ResourceKey.createRegistryKey(Identifier.parse(name));
     }
 
     public static <T> T registerMapping(Registry<? super T> registry, int id, String name, T value) {

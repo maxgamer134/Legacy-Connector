@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,7 @@ class Toasts1192Test {
 
     private record TestToast(Object token) implements Toast {
         @Override
-        public Visibility render(GuiGraphics graphics, ToastComponent component, long time) {
+        public Visibility render(GuiGraphicsExtractor graphics, ToastComponent component, long time) {
             return Visibility.SHOW;
         }
 

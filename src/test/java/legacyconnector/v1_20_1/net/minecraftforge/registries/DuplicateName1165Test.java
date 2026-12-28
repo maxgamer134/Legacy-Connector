@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -26,17 +26,17 @@ class DuplicateName1165Test {
 
     @Test
     void anotherObjectUnderATakenNameLeavesTheFirstAndGoesOn() {
-        MappedRegistry<ResourceLocation> raw = new MappedRegistry<>(Registries.CUSTOM_STAT, Lifecycle.stable());
+        MappedRegistry<Identifier> raw = new MappedRegistry<>(Registries.CUSTOM_STAT, Lifecycle.stable());
         @SuppressWarnings("unchecked")
-        ForgeRegistry<ResourceLocation> registry = (ForgeRegistry<ResourceLocation>) (Object) ForgeRegistryWrapper.of(raw);
-        ResourceLocation name = ResourceLocation.fromNamespaceAndPath("legacytest", "tower");
-        ResourceLocation first = ResourceLocation.fromNamespaceAndPath("legacytest", "first");
-        ResourceLocation second = ResourceLocation.fromNamespaceAndPath("legacytest", "second");
-        ResourceLocation next = ResourceLocation.fromNamespaceAndPath("legacytest", "next");
+        ForgeRegistry<Identifier> registry = (ForgeRegistry<Identifier>) (Object) ForgeRegistryWrapper.of(raw);
+        Identifier name = Identifier.fromNamespaceAndPath("legacytest", "tower");
+        Identifier first = Identifier.fromNamespaceAndPath("legacytest", "first");
+        Identifier second = Identifier.fromNamespaceAndPath("legacytest", "second");
+        Identifier next = Identifier.fromNamespaceAndPath("legacytest", "next");
         registry.register(name, first);
         registry.register(name, second);   // threw before
-        registry.register(ResourceLocation.fromNamespaceAndPath("legacytest", "other"), next);
+        registry.register(Identifier.fromNamespaceAndPath("legacytest", "other"), next);
         assertSame(first, raw.get(name), "the first entry stays");
-        assertSame(next, raw.get(ResourceLocation.fromNamespaceAndPath("legacytest", "other")), "the mod's next entry registers");
+        assertSame(next, raw.get(Identifier.fromNamespaceAndPath("legacytest", "other")), "the mod's next entry registers");
     }
 }

@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.NameMappings.Entry;
 import org.kylebeep.legacyconnector.core.NameMappings.Kind;
 
@@ -20,8 +20,8 @@ class NameMappingsTest {
 
     // ------------------------------------------------------------------ subtypes renamed between builds
 
-    private static ResourceLocation rl(String path) {
-        return ResourceLocation.fromNamespaceAndPath("testmod", path);
+    private static Identifier rl(String path) {
+        return Identifier.fromNamespaceAndPath("testmod", path);
     }
 
     @Test
@@ -107,7 +107,7 @@ class NameMappingsTest {
         for (Kind kind : Kind.values()) {
             var seen = new HashSet<String>();
             for (Entry e : NameMappings.shipped(kind)) {
-                assertTrue(ResourceLocation.isValidPath(e.name()), e.name());
+                assertTrue(Identifier.isValidPath(e.name()), e.name());
                 assertTrue(seen.add(e.mod() + ":" + e.name()), "duplicate name " + e);
                 assertTrue(seen.add(e.mod() + "#" + e.legacy()), "duplicate key " + e);
             }
@@ -128,13 +128,13 @@ class NameMappingsTest {
     @Test
     void aRenamedIdKeepsItsDerivedIdAsAnAlias() {
         NameMappings.configureForTest(Kind.BLOCK_ITEM, "candycraftmod:b3:marshmallow_planks");
-        var derived = ResourceLocation.fromNamespaceAndPath("candycraftmod", "b3");
+        var derived = Identifier.fromNamespaceAndPath("candycraftmod", "b3");
         var mapped = NameMappings.mapped(Kind.BLOCK_ITEM, derived, "CandyCraftMod", "b3");
-        assertEquals(ResourceLocation.fromNamespaceAndPath("candycraftmod", "marshmallow_planks"), mapped);
+        assertEquals(Identifier.fromNamespaceAndPath("candycraftmod", "marshmallow_planks"), mapped);
         assertEquals(mapped, NameMappings.aliases(Kind.BLOCK_ITEM).get(derived));
         assertEquals(derived, NameMappings.derived(Kind.BLOCK_ITEM, mapped));
         // unlisted content keeps its derived id and gets no alias
-        var other = ResourceLocation.fromNamespaceAndPath("candycraftmod", "b4");
+        var other = Identifier.fromNamespaceAndPath("candycraftmod", "b4");
         assertSame(other, NameMappings.mapped(Kind.BLOCK_ITEM, other, "CandyCraftMod", "b4"));
         assertFalse(NameMappings.aliases(Kind.BLOCK_ITEM).containsKey(other));
     }
@@ -142,24 +142,24 @@ class NameMappingsTest {
     @Test
     void subtypesTakeTheirOwnNameOrFollowTheBase() {
         NameMappings.configureForTest(Kind.BLOCK_ITEM, "candycraftmod:b3:marshmallow_planks, candycraftmod:b3_1:dark_marshmallow_planks");
-        var base = NameMappings.mapped(Kind.BLOCK_ITEM, ResourceLocation.fromNamespaceAndPath("candycraftmod", "b3"), null, "b3");
+        var base = NameMappings.mapped(Kind.BLOCK_ITEM, Identifier.fromNamespaceAndPath("candycraftmod", "b3"), null, "b3");
         assertSame(base, NameMappings.subtype(Kind.BLOCK_ITEM, base, 0, null));
         // listed: its own name; the derived subtype id is the alias
         var dark = NameMappings.subtype(Kind.BLOCK_ITEM, base, 1, null);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("candycraftmod", "dark_marshmallow_planks"), dark);
-        assertEquals(dark, NameMappings.aliases(Kind.BLOCK_ITEM).get(ResourceLocation.fromNamespaceAndPath("candycraftmod", "b3_1")));
+        assertEquals(Identifier.fromNamespaceAndPath("candycraftmod", "dark_marshmallow_planks"), dark);
+        assertEquals(dark, NameMappings.aliases(Kind.BLOCK_ITEM).get(Identifier.fromNamespaceAndPath("candycraftmod", "b3_1")));
         // not listed: the base's name with the suffix, the old b3_2 aliased
         var two = NameMappings.subtype(Kind.BLOCK_ITEM, base, 2, null);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("candycraftmod", "marshmallow_planks_2"), two);
-        assertEquals(two, NameMappings.aliases(Kind.BLOCK_ITEM).get(ResourceLocation.fromNamespaceAndPath("candycraftmod", "b3_2")));
+        assertEquals(Identifier.fromNamespaceAndPath("candycraftmod", "marshmallow_planks_2"), two);
+        assertEquals(two, NameMappings.aliases(Kind.BLOCK_ITEM).get(Identifier.fromNamespaceAndPath("candycraftmod", "b3_2")));
     }
 
     @Test
     void namesOffKeepsTheDerivedIds() {
         NameMappings.configureForTest(Kind.BLOCK_ITEM, "none");
-        var derived = ResourceLocation.fromNamespaceAndPath("candycraftmod", "b3");
+        var derived = Identifier.fromNamespaceAndPath("candycraftmod", "b3");
         assertSame(derived, NameMappings.mapped(Kind.BLOCK_ITEM, derived, null, "b3"));
-        assertEquals(ResourceLocation.fromNamespaceAndPath("candycraftmod", "b3_1"), NameMappings.subtype(Kind.BLOCK_ITEM, derived, 1, null));
+        assertEquals(Identifier.fromNamespaceAndPath("candycraftmod", "b3_1"), NameMappings.subtype(Kind.BLOCK_ITEM, derived, 1, null));
         assertTrue(NameMappings.aliases(Kind.BLOCK_ITEM).isEmpty());
     }
 
@@ -189,73 +189,73 @@ class NameMappingsTest {
     @Test
     void numberedContentTakesItsOwnNameUnlessListed() {
         NameMappings.configureForTest(Kind.BLOCK_ITEM, "candycraftmod:b3:marshmallow_planks");
-        var listed = NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, ResourceLocation.fromNamespaceAndPath("candycraftmod", "b3"), "candycraftmod",
+        var listed = NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, Identifier.fromNamespaceAndPath("candycraftmod", "b3"), "candycraftmod",
                 () -> "Other Name", id -> false, "b3");
-        assertEquals(ResourceLocation.fromNamespaceAndPath("candycraftmod", "marshmallow_planks"), listed, "the list wins");
-        var derived = ResourceLocation.fromNamespaceAndPath("rivalrebels", "rivalrebelsblock7");
+        assertEquals(Identifier.fromNamespaceAndPath("candycraftmod", "marshmallow_planks"), listed, "the list wins");
+        var derived = Identifier.fromNamespaceAndPath("rivalrebels", "rivalrebelsblock7");
         var own = NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, derived, "rivalrebels", () -> "Tsar Bomba", id -> false, "rivalrebelsblock7");
-        assertEquals(ResourceLocation.fromNamespaceAndPath("rivalrebels", "tsar_bomba"), own);
+        assertEquals(Identifier.fromNamespaceAndPath("rivalrebels", "tsar_bomba"), own);
         assertEquals(own, NameMappings.aliases(Kind.BLOCK_ITEM).get(derived));
         // a second piece with the same English name gets a suffix; a readable id keeps its id whatever its name
-        var second = NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, ResourceLocation.fromNamespaceAndPath("rivalrebels", "rivalrebelsblock8"),
+        var second = NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, Identifier.fromNamespaceAndPath("rivalrebels", "rivalrebelsblock8"),
                 "rivalrebels", () -> "Tsar Bomba", id -> false, "rivalrebelsblock8");
-        assertEquals(ResourceLocation.fromNamespaceAndPath("rivalrebels", "tsar_bomba_2"), second);
-        var readable = ResourceLocation.fromNamespaceAndPath("rivalrebels", "nuke_crate");
+        assertEquals(Identifier.fromNamespaceAndPath("rivalrebels", "tsar_bomba_2"), second);
+        var readable = Identifier.fromNamespaceAndPath("rivalrebels", "nuke_crate");
         assertSame(readable, NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, readable, "rivalrebels", () -> "Nuclear Crate", id -> false, "nuke_crate"));
         // no readable own name: the derived id
-        var nameless = ResourceLocation.fromNamespaceAndPath("rivalrebels", "rivalrebelsblock9");
+        var nameless = Identifier.fromNamespaceAndPath("rivalrebels", "rivalrebelsblock9");
         assertSame(nameless, NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, nameless, "rivalrebels", () -> "tile.null", id -> false, "rivalrebelsblock9"));
         // a name key that is itself a number (another number, or the same id) is no own name: items keep their own numbers
-        var keyOnly = ResourceLocation.fromNamespaceAndPath("rivalrebels", "rivalrebelsitem22");
+        var keyOnly = Identifier.fromNamespaceAndPath("rivalrebels", "rivalrebelsitem22");
         assertSame(keyOnly, NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, keyOnly, "rivalrebels", () -> "item.rivalrebelsitem25", id -> false, "rivalrebelsitem22"));
-        var self = ResourceLocation.fromNamespaceAndPath("rivalrebels", "rivalrebelsarmor0");
+        var self = Identifier.fromNamespaceAndPath("rivalrebels", "rivalrebelsarmor0");
         assertSame(self, NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, self, "rivalrebels", () -> "rivalrebelsarmor0", id -> false, "rivalrebelsarmor0"));
-        var lotr = ResourceLocation.fromNamespaceAndPath("lotr", "wood5");
+        var lotr = Identifier.fromNamespaceAndPath("lotr", "wood5");
         assertSame(lotr, NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, lotr, "lotr", () -> "tile.lotr:wood5", id -> false, "wood5"));
         // an id an own name took moves aside
-        var natural = ResourceLocation.fromNamespaceAndPath("rivalrebels", "tsar_bomba");
-        assertEquals(ResourceLocation.fromNamespaceAndPath("rivalrebels", "tsar_bomba_3"),
+        var natural = Identifier.fromNamespaceAndPath("rivalrebels", "tsar_bomba");
+        assertEquals(Identifier.fromNamespaceAndPath("rivalrebels", "tsar_bomba_3"),
                 NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, natural, "rivalrebels", () -> null, id -> false, "tsar_bomba"));
     }
 
     @Test
     void subtypesOfNumberedContentTakeTheirOwnNamesOnce() {
         NameMappings.configureForTest(Kind.BLOCK_ITEM, "default");
-        var base = NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, ResourceLocation.fromNamespaceAndPath("somemod", "b9"), "somemod",
+        var base = NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, Identifier.fromNamespaceAndPath("somemod", "b9"), "somemod",
                 () -> "Pink Sweet Grass", id -> false, "b9");
-        assertEquals(ResourceLocation.fromNamespaceAndPath("somemod", "pink_sweet_grass"), base);
+        assertEquals(Identifier.fromNamespaceAndPath("somemod", "pink_sweet_grass"), base);
         var light = NameMappings.subtype(Kind.BLOCK_ITEM, base, 1, null, () -> "Light Pink Sweet Grass", id -> false);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("somemod", "light_pink_sweet_grass"), light);
-        assertEquals(light, NameMappings.aliases(Kind.BLOCK_ITEM).get(ResourceLocation.fromNamespaceAndPath("somemod", "b9_1")));
+        assertEquals(Identifier.fromNamespaceAndPath("somemod", "light_pink_sweet_grass"), light);
+        assertEquals(light, NameMappings.aliases(Kind.BLOCK_ITEM).get(Identifier.fromNamespaceAndPath("somemod", "b9_1")));
         // asked again (the flattened block subtype, without a name): the same id
         assertEquals(light, NameMappings.subtype(Kind.BLOCK_ITEM, base, 1, null));
         // the same name as the base: the base's name with the suffix
-        assertEquals(ResourceLocation.fromNamespaceAndPath("somemod", "pink_sweet_grass_2"),
+        assertEquals(Identifier.fromNamespaceAndPath("somemod", "pink_sweet_grass_2"),
                 NameMappings.subtype(Kind.BLOCK_ITEM, base, 2, null, () -> "Pink Sweet Grass", id -> false));
         // a readable base's subtypes are named after themselves too (no <base>_<n> while a name tells them apart)
-        var ore = ResourceLocation.fromNamespaceAndPath("somemod", "ore_block");
-        assertEquals(ResourceLocation.fromNamespaceAndPath("somemod", "tin_ore"), NameMappings.subtype(Kind.BLOCK_ITEM, ore, 1, null, () -> "Tin Ore", id -> false));
+        var ore = Identifier.fromNamespaceAndPath("somemod", "ore_block");
+        assertEquals(Identifier.fromNamespaceAndPath("somemod", "tin_ore"), NameMappings.subtype(Kind.BLOCK_ITEM, ore, 1, null, () -> "Tin Ore", id -> false));
     }
 
     @Test
     void aNumberedSubtypeIdThatOtherContentHasMovesAsideWithoutAnAlias() {
         NameMappings.configureForTest(Kind.BLOCK_ITEM, "default");
-        var base = ResourceLocation.fromNamespaceAndPath("somemod", "magic_leaves");
-        var other = ResourceLocation.fromNamespaceAndPath("somemod", "magic_leaves_3");
+        var base = Identifier.fromNamespaceAndPath("somemod", "magic_leaves");
+        var other = Identifier.fromNamespaceAndPath("somemod", "magic_leaves_3");
         var moved = NameMappings.subtype(Kind.BLOCK_ITEM, base, 3, null, () -> null, () -> null, other::equals);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("somemod", "magic_leaves_3_2"), moved);
+        assertEquals(Identifier.fromNamespaceAndPath("somemod", "magic_leaves_3_2"), moved);
         assertFalse(NameMappings.aliases(Kind.BLOCK_ITEM).containsKey(other), "the other content's id must not become an alias of the subtype");
         // asked again (the flattened block subtype): the same id
         assertEquals(moved, NameMappings.subtype(Kind.BLOCK_ITEM, base, 3, null));
         // a free numbered id stays as it was
-        assertEquals(ResourceLocation.fromNamespaceAndPath("somemod", "magic_leaves_1"),
+        assertEquals(Identifier.fromNamespaceAndPath("somemod", "magic_leaves_1"),
                 NameMappings.subtype(Kind.BLOCK_ITEM, base, 1, null, () -> null, () -> null, other::equals));
     }
 
     @Test
     void namesOffTurnsOwnNamesOffToo() {
         NameMappings.configureForTest(Kind.BLOCK_ITEM, "none");
-        var derived = ResourceLocation.fromNamespaceAndPath("rivalrebels", "rivalrebelsblock7");
+        var derived = Identifier.fromNamespaceAndPath("rivalrebels", "rivalrebelsblock7");
         assertSame(derived, NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, derived, "rivalrebels", () -> "Tsar Bomba", id -> false, "rivalrebelsblock7"));
     }
 
@@ -267,9 +267,9 @@ class NameMappingsTest {
         assertEquals("config", NameMappings.source(Kind.BIOME, "moda", null, 40));
         assertEquals("derived", NameMappings.source(Kind.BIOME, "moda", null, 41));
         assertEquals("list", NameMappings.source(Kind.DIMENSION, "lotr", null, 100));
-        NameMappings.mapped(Kind.BIOME, ResourceLocation.fromNamespaceAndPath("moda", "hills"), null, 40, "Hills");
-        NameMappings.mapped(Kind.BIOME, ResourceLocation.fromNamespaceAndPath("moda", "flats"), null, 41, "Flats");
-        NameMappings.mapped(Kind.BIOME, ResourceLocation.fromNamespaceAndPath("moda", "deep"), null, 9, "Deep");
+        NameMappings.mapped(Kind.BIOME, Identifier.fromNamespaceAndPath("moda", "hills"), null, 40, "Hills");
+        NameMappings.mapped(Kind.BIOME, Identifier.fromNamespaceAndPath("moda", "flats"), null, 41, "Flats");
+        NameMappings.mapped(Kind.BIOME, Identifier.fromNamespaceAndPath("moda", "deep"), null, 9, "Deep");
         var rows = NameMappings.resolved(Kind.BIOME);
         assertArrayEquals(new String[] {"moda", "9", "moda:deep", "derived"}, rows.get(0)); // numbers sorted numerically
         assertArrayEquals(new String[] {"moda", "40", "moda:alpha_hills", "config"}, rows.get(1));

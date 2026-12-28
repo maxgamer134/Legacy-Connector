@@ -3,12 +3,12 @@ package legacyconnector.v1_20_1;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.fml.ModLoadingContext;
 import net.minecraft.client.Minecraft;
@@ -216,18 +216,18 @@ public final class ForgeApiTailClient1201 {
      * delta tracker and the layer's name (what listeners match on; a legacy listener's getOverlay() answers the overlay by that name); the
      * layer itself draws nothing, as the poster has drawn the overlay already.
      */
-    public static RenderGuiLayerEvent.Pre layerPre(com.mojang.blaze3d.platform.Window window, net.minecraft.client.gui.GuiGraphics graphics, float partialTick,
+    public static RenderGuiLayerEvent.Pre layerPre(com.mojang.blaze3d.platform.Window window, net.minecraft.client.gui.GuiGraphicsExtractor graphics, float partialTick,
             legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.NamedGuiOverlay overlay) {
         return new RenderGuiLayerEvent.Pre(graphics, Minecraft.getInstance().getTimer(), eventName(overlay), layerOf(overlay));
     }
 
     /** {@link #layerPre}'s Post. */
-    public static RenderGuiLayerEvent.Post layerPost(com.mojang.blaze3d.platform.Window window, net.minecraft.client.gui.GuiGraphics graphics, float partialTick,
+    public static RenderGuiLayerEvent.Post layerPost(com.mojang.blaze3d.platform.Window window, net.minecraft.client.gui.GuiGraphicsExtractor graphics, float partialTick,
             legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.NamedGuiOverlay overlay) {
         return new RenderGuiLayerEvent.Post(graphics, Minecraft.getInstance().getTimer(), eventName(overlay), layerOf(overlay));
     }
 
-    private static net.minecraft.resources.ResourceLocation eventName(legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.NamedGuiOverlay overlay) {
+    private static net.minecraft.resources.Identifier eventName(legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.NamedGuiOverlay overlay) {
         var vanilla = legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.mcc$byId(overlay.id());
         return vanilla != null ? vanilla.mcc$eventName() : overlay.id();
     }
@@ -276,7 +276,7 @@ public final class ForgeApiTailClient1201 {
         return l instanceof ArrayList<String> a ? a : new ArrayList<>(l);
     }
 
-    // ---- audit of the client events (docs/wiki/Legacy-1.20.1-Client-Events.md): float -> DeltaTracker, String -> ResourceLocation, renamed getters
+    // ---- audit of the client events (docs/wiki/Legacy-1.20.1-Client-Events.md): float -> DeltaTracker, String -> Identifier, renamed getters
 
     public static float customizePartialTick(CustomizeGuiOverlayEvent event) {
         return partial(event.getPartialTick());
@@ -358,15 +358,15 @@ public final class ForgeApiTailClient1201 {
         return event.getSkin(PlayerSkin.Model.byName(skin)) instanceof LivingEntityRenderer<?, ?> living ? living : null;
     }
 
-    // the registrations that took a bare name in 1.20.1 and a ResourceLocation now: the name lives in the namespace of the mod being loaded, its content
+    // the registrations that took a bare name in 1.20.1 and a Identifier now: the name lives in the namespace of the mod being loaded, its content
     // namespace (a mod hosted under a reserved id as <id>_legacy keeps <id>: its model files name "<id>:turtle")
 
-    private static ResourceLocation activeName(String name) {
-        return name.indexOf(':') >= 0 ? ResourceLocation.parse(name) : ResourceLocation.fromNamespaceAndPath(legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
+    private static Identifier activeName(String name) {
+        return name.indexOf(':') >= 0 ? Identifier.parse(name) : Identifier.fromNamespaceAndPath(legacyconnector.v1_20_1.ForgeApiTail1201.activeNamespace(net.neoforged.fml.ModLoadingContext.get()), name);
     }
 
-    /** {@code ModelEvent.RegisterAdditional.register(ResourceLocation)}: the model is a standalone one in 1.21.1. */
-    public static void registerAdditionalModel(ModelEvent.RegisterAdditional event, ResourceLocation model) {
+    /** {@code ModelEvent.RegisterAdditional.register(Identifier)}: the model is a standalone one in 1.21.1. */
+    public static void registerAdditionalModel(ModelEvent.RegisterAdditional event, Identifier model) {
         org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat.registerAdditional(event, model);
     }
 

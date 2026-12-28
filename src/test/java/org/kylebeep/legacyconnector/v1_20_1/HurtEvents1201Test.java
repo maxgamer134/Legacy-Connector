@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 import legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.LivingDamageEvent;
 import legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.LivingHurtEvent;
 import legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.ShieldBlockEvent;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.neoforged.bus.api.Event;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;

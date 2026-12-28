@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_18_2.migrate;
 
 import java.util.Map;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.IdMappingEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 38-40's {@code RegistryEvent.IdMappingEvent}, {@code FMLModIdMappingEvent} before that (Forge 25-37): 1.20.1's {@link IdMappingEvent} with
@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 public class IdMapping1182 extends IdMappingEvent {
     public final boolean isFrozen;
 
-    public IdMapping1182(Map<ResourceLocation, Map<ResourceLocation, IdRemapping>> remaps, boolean isFrozen) {
+    public IdMapping1182(Map<Identifier, Map<Identifier, IdRemapping>> remaps, boolean isFrozen) {
         super(remaps, isFrozen);
         this.isFrozen = isFrozen;
     }

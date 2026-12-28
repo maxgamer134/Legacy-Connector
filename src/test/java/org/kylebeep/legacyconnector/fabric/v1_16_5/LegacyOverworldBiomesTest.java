@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import org.junit.jupiter.api.Test;
@@ -14,7 +14,7 @@ import org.kylebeep.legacyconnector.core.worldgen.BiomePlacement;
 /** Fabric API 1.16.5's biome lists as the layer's placement entries and variants. The lists are static, so each test names its own biomes. */
 class LegacyOverworldBiomesTest {
     private static ResourceKey<Biome> biome(String name) {
-        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("test", name));
+        return ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("test", name));
     }
 
     @Test

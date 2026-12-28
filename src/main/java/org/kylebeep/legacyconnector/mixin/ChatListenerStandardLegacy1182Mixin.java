@@ -3,8 +3,8 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.Util;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.util.Util;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.network.chat.Component;
@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = ChatListener.class, priority = 100)
 public abstract class ChatListenerStandardLegacy1182Mixin {
     @WrapOperation(method = "showMessageToPlayer", at = @At(value = "INVOKE", target =
-            "Lnet/minecraft/client/gui/components/ChatComponent;addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V"))
+            "Lnet/minecraft/client/gui/components/ChatComponent;addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V"))
     private void legacyconnector$player(ChatComponent chat, Component text, MessageSignature signature, GuiMessageTag tag, Operation<Void> original,
             @Local(argsOnly = true) PlayerChatMessage message) {
         if (!MixedIn1201.any(StandardChatListener1182.class)) original.call(chat, text, signature, tag);

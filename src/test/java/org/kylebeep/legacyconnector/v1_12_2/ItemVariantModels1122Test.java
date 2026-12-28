@@ -96,14 +96,14 @@ class ItemVariantModels1122Test {
         try (var loader = new java.net.URLClassLoader(new java.net.URL[] {dir.toUri().toURL()}, before)) {
             thread.setContextClassLoader(loader);
             var out = new java.util.HashMap<String, java.util.function.Supplier<byte[]>>();
-            var named = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("variantfiles", "named");
+            var named = net.minecraft.resources.Identifier.fromNamespaceAndPath("variantfiles", "named");
             assertTrue(Assets1122.writeNamedVariant(new ModelResourceLocation("variantfiles:both", "upgrade=solar"), named, java.util.Set.of(), out));
             var model = com.google.gson.JsonParser.parseString(new String(out.get("assets/legacyconnector/models/item/legacy_variant/variantfiles/named.json").get(),
                     java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
             assertEquals("variantmod:items/solar", model.getAsJsonObject("textures").get("layer0").getAsString());
             assertEquals("legacyconnector:item/legacy_variant/variantfiles/named", Assets1122.collidingItemModels().get(named).toString());
 
-            var other = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("variantfiles", "other");
+            var other = net.minecraft.resources.Identifier.fromNamespaceAndPath("variantfiles", "other");
             assertFalse(Assets1122.writeNamedVariant(new ModelResourceLocation("variantfiles:both", "upgrade=other"), other, java.util.Set.of(), out));
             assertNull(Assets1122.collidingItemModels().get(other));
         } finally {
@@ -154,7 +154,7 @@ class ItemVariantModels1122Test {
         var out = new java.util.HashMap<String, java.util.function.Supplier<byte[]>>();
         assertEquals("variantmod:item/lc1122/mesh/upgrade_upgrade_solar", Assets1122.variantItemModel(solar, out, file()));
         assertTrue(out.containsKey("assets/variantmod/models/item/lc1122/mesh/upgrade_upgrade_solar.json"));
-        var written = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("variantmod", "item/lc1122/mesh/upgrade_upgrade_solar");
+        var written = net.minecraft.resources.Identifier.fromNamespaceAndPath("variantmod", "item/lc1122/mesh/upgrade_upgrade_solar");
         var models = ModelLoader.mcc$allItemVariantModels();
         assertEquals(written, models.get(solar.toString()));
         assertEquals("variantmod:item/clip", models.get(plain.toString()).toString());

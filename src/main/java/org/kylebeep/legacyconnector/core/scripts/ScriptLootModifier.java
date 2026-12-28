@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,18 +26,18 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  */
 public final class ScriptLootModifier extends LootModifier {
     /** One added drop. */
-    public record Drop(ResourceLocation item, int min, int max, float chance) {
+    public record Drop(Identifier item, int min, int max, float chance) {
         public static final Codec<Drop> CODEC = RecordCodecBuilder.create(i -> i.group(
-                ResourceLocation.CODEC.fieldOf("item").forGetter(Drop::item),
+                Identifier.CODEC.fieldOf("item").forGetter(Drop::item),
                 Codec.INT.optionalFieldOf("min", 1).forGetter(Drop::min),
                 Codec.INT.optionalFieldOf("max", 1).forGetter(Drop::max),
                 Codec.FLOAT.optionalFieldOf("chance", 1f).forGetter(Drop::chance)).apply(i, Drop::new));
     }
 
     public static final MapCodec<ScriptLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst)
-            .and(ResourceLocation.CODEC.listOf().fieldOf("tables").forGetter(m -> m.tables))
+            .and(Identifier.CODEC.listOf().fieldOf("tables").forGetter(m -> m.tables))
             .and(Codec.BOOL.optionalFieldOf("clear", false).forGetter(m -> m.clear))
-            .and(ResourceLocation.CODEC.listOf().optionalFieldOf("remove", List.of()).forGetter(m -> m.remove))
+            .and(Identifier.CODEC.listOf().optionalFieldOf("remove", List.of()).forGetter(m -> m.remove))
             .and(Drop.CODEC.listOf().optionalFieldOf("add", List.of()).forGetter(m -> m.add))
             .apply(inst, ScriptLootModifier::new));
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> REGISTER =
@@ -45,12 +45,12 @@ public final class ScriptLootModifier extends LootModifier {
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<ScriptLootModifier>> SERIALIZER =
             REGISTER.register("script_loot", () -> CODEC);
 
-    private final List<ResourceLocation> tables;
+    private final List<Identifier> tables;
     private final boolean clear;
-    private final List<ResourceLocation> remove;
+    private final List<Identifier> remove;
     private final List<Drop> add;
 
-    public ScriptLootModifier(LootItemCondition[] conditions, List<ResourceLocation> tables, boolean clear, List<ResourceLocation> remove,
+    public ScriptLootModifier(LootItemCondition[] conditions, List<Identifier> tables, boolean clear, List<Identifier> remove,
                               List<Drop> add) {
         super(conditions);
         this.tables = List.copyOf(tables);

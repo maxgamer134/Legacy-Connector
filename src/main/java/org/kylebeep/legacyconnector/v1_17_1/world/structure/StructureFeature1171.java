@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
@@ -343,7 +343,7 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
     public String getFeatureName() {
         String name = STRUCTURES_REGISTRY.inverse().get(this);
         if (name != null) return name;
-        ResourceLocation id = BuiltInRegistries.STRUCTURE_TYPE.getKey(this);
+        Identifier id = BuiltInRegistries.STRUCTURE_TYPE.getKey(this);
         return id == null ? getClass().getName() : id.toString();
     }
 

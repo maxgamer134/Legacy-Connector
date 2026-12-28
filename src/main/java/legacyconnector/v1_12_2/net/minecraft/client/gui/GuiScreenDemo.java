@@ -25,7 +25,7 @@ public class GuiScreenDemo extends GuiScreen {
     protected void actionPerformed(GuiButton button) {
         if (button.id == 1) {
             button.enabled = false;
-            net.minecraft.Util.getPlatform().openUri("http://www.minecraft.net/store?source=demo");
+            net.minecraft.util.Util.getPlatform().openUri("http://www.minecraft.net/store?source=demo");
         } else if (button.id == 2) {
             mc.displayGuiScreen(null);
             mc.setIngameFocus();

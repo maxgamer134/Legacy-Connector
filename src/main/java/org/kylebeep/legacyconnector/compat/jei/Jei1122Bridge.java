@@ -29,9 +29,9 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
@@ -66,8 +66,8 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
     }
 
     @Override
-    public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "jei1122_bridge");
+    public Identifier getPluginUid() {
+        return Identifier.fromNamespaceAndPath("legacyconnector", "jei1122_bridge");
     }
 
     private void loadPlugins() {
@@ -1218,7 +1218,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
 
         /** JEI 4 drew the background at the recipe's origin, then the category's extras and the wrapper's info, as legacy GUI drawing. */
         @Override
-        public void draw(Recipe recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+        public void draw(Recipe recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
             var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
             RenderContext.beginGui(graphics);
             try {
@@ -1906,7 +1906,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
             }
 
             @Override
-            public void draw(GuiGraphics graphics, int x, int y) {
+            public void draw(GuiGraphicsExtractor graphics, int x, int y) {
                 RenderContext.beginGui(graphics);
                 try {
                     legacy.draw(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft(), x, y);
@@ -1965,7 +1965,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
         @Override
         public void draw(legacyconnector.v1_12_2.net.minecraft.client.Minecraft mc, int x, int y) {
             var g = RenderContext.gui();
-            if (g != null) g.blitSprite(ResourceLocation.withDefaultNamespace("container/slot"), x, y, 18, 18);
+            if (g != null) g.blitSprite(Identifier.withDefaultNamespace("container/slot"), x, y, 18, 18);
         }
 
         @Override
@@ -1990,7 +1990,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
     record TickTimer(int ticksPerCycle, int maxValue, boolean countDown) implements ITickTimer {
         @Override
         public int getValue() {
-            long ticks = net.minecraft.Util.getMillis() / 50L;
+            long ticks = net.minecraft.util.Util.getMillis() / 50L;
             int cycle = Math.max(1, ticksPerCycle);
             int value = (int) ((ticks % cycle) * (long) (maxValue + 1) / cycle);
             value = Math.min(value, maxValue);

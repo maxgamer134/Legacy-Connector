@@ -15,7 +15,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -145,7 +145,7 @@ public final class BackportBarrels {
     }
 
     private static boolean upgrade(ServerLevel level, BlockPos pos, String metal) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("etfuturum", metal);
+        Identifier id = Identifier.fromNamespaceAndPath("etfuturum", metal);
         BlockState was = level.getBlockState(pos);
         if (!(level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel) || was.getValue(BarrelBlock.OPEN) || !BuiltInRegistries.BLOCK.containsKey(id)) return false;
         barrel.unpackLootTable(null);

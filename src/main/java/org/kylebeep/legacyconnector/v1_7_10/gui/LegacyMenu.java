@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge;
@@ -62,7 +62,7 @@ public class LegacyMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void clicked(int slotId, int button, ClickType type, Player player) {
+    public void clicked(int slotId, int button, ContainerInput type, Player player) {
         boolean outermost = !inClick;
         inClick = true;
         try {
@@ -79,7 +79,7 @@ public class LegacyMenu extends AbstractContainerMenu {
     private boolean inClick;
 
     /** 1.7.10's click mode of a modern click type. */
-    private static int legacyMode(ClickType type) {
+    private static int legacyMode(ContainerInput type) {
         return switch (type) {
             case PICKUP -> 0;
             case QUICK_MOVE -> 1;
@@ -111,14 +111,14 @@ public class LegacyMenu extends AbstractContainerMenu {
     /** The button of a modern swap with the offhand (the swap-hands key over a slot). */
     static final int OFFHAND_SWAP_BUTTON = 40;
 
-    private void runClick(int slotId, int button, ClickType type, Player player) {
+    private void runClick(int slotId, int button, ContainerInput type, Player player) {
         // 1.7.10 had no offhand: its containers guard only the moves it knew (a held bag's screen refuses clicks on the bag), and the swap-hands
         // key would move such an item out from under the open screen
-        if (type == ClickType.SWAP && button == OFFHAND_SWAP_BUTTON) return;
+        if (type == ContainerInput.SWAP && button == OFFHAND_SWAP_BUTTON) return;
         if (slotId >= 0 && slotId < slots.size() && getSlot(slotId) instanceof LegacySlot slot
                 && slot.isAm2SpellBook() && swapAm2SpellBook(slot, button, type, player)) return;
         if (!overridesSlotClick || inSlotClick || mustRunModern(preDragEra, type)) {
-            if (type == ClickType.QUICK_MOVE && legacyQuickMove(slotId, button, player)) return;
+            if (type == ContainerInput.QUICK_MOVE && legacyQuickMove(slotId, button, player)) return;
             super.clicked(slotId, button, type, player);
             return;
         }
@@ -170,13 +170,13 @@ public class LegacyMenu extends AbstractContainerMenu {
      * (slot -999, the stage mask as the button) as plain clicks outside the window and drops the carried stack, so the drag is done by the
      * host, through the legacy slots' isItemValid / stack limits.
      */
-    static boolean mustRunModern(boolean preDragEra, ClickType type) {
+    static boolean mustRunModern(boolean preDragEra, ContainerInput type) {
         return preDragEra && type.ordinal() >= 4;
     }
 
-    private boolean swapAm2SpellBook(LegacySlot slot, int button, ClickType type, Player player) {
-        boolean cursor = type == ClickType.PICKUP && (button == 0 || button == 1);
-        boolean hotbar = type == ClickType.SWAP && (button >= 0 && button < 9 || button == 40);
+    private boolean swapAm2SpellBook(LegacySlot slot, int button, ContainerInput type, Player player) {
+        boolean cursor = type == ContainerInput.PICKUP && (button == 0 || button == 1);
+        boolean hotbar = type == ContainerInput.SWAP && (button >= 0 && button < 9 || button == 40);
         if (!cursor && !hotbar) return false;
         var replacement = cursor ? getCarried() : player.getInventory().getItem(button);
         var book = slot.getItem();
@@ -239,8 +239,8 @@ public class LegacyMenu extends AbstractContainerMenu {
     /** The modern click algorithm, for {@code Container.slotClick} to fall back to. */
     public void mcc$modernClick(int slotId, int button, int mode, EntityPlayer legacyPlayer) {
         if (mode == 1 && legacyQuickMove(slotId, button, player)) return;
-        var types = ClickType.values();
-        super.clicked(slotId, button, mode >= 0 && mode < types.length ? types[mode] : ClickType.PICKUP, player);
+        var types = ContainerInput.values();
+        super.clicked(slotId, button, mode >= 0 && mode < types.length ? types[mode] : ContainerInput.PICKUP, player);
     }
 
     /** The mod adds the player to the container's listeners itself (it opened the container by hand); the menu must not add another. */

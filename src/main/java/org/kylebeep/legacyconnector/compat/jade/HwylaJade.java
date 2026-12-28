@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -42,8 +42,8 @@ import snownee.jade.api.ui.IElementHelper;
 
 /** The client half of the Waila plugins of 1.13.2 to 1.16.5 mods: their lines, items and entity overrides in Jade's tooltip ({@link HwylaRegistrar}). */
 final class HwylaJade {
-    private static final ResourceLocation BLOCKS = ResourceLocation.fromNamespaceAndPath("legacyconnector", "hwyla_blocks");
-    private static final ResourceLocation ENTITIES = ResourceLocation.fromNamespaceAndPath("legacyconnector", "hwyla_entities");
+    private static final Identifier BLOCKS = Identifier.fromNamespaceAndPath("legacyconnector", "hwyla_blocks");
+    private static final Identifier ENTITIES = Identifier.fromNamespaceAndPath("legacyconnector", "hwyla_entities");
 
     private HwylaJade() {}
 
@@ -108,17 +108,17 @@ final class HwylaJade {
     /** The plugins' options: Jade's settings hold them; without those (outside a tooltip) the defaults the plugins gave. */
     private record Config(snownee.jade.api.config.IPluginConfig jade) implements IPluginConfig {
         @Override
-        public Set<ResourceLocation> getKeys(String namespace) {
+        public Set<Identifier> getKeys(String namespace) {
             return getKeys().stream().filter(k -> k.getNamespace().equals(namespace)).collect(Collectors.toSet());
         }
 
         @Override
-        public Set<ResourceLocation> getKeys() {
+        public Set<Identifier> getKeys() {
             return HwylaRegistrar.INSTANCE.config().keySet();
         }
 
         @Override
-        public boolean get(ResourceLocation key, boolean defaultValue) {
+        public boolean get(Identifier key, boolean defaultValue) {
             Boolean own = HwylaRegistrar.INSTANCE.config().get(key);
             if (own == null) return defaultValue;
             if (jade == null) return own;
@@ -155,7 +155,7 @@ final class HwylaJade {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return BLOCKS;
         }
     }
@@ -185,7 +185,7 @@ final class HwylaJade {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return ENTITIES;
         }
     }
@@ -199,7 +199,7 @@ final class HwylaJade {
      * Adds the plugins' lines after the listeners of {@link WailaTooltipEvent} saw them. Jade writes the name itself: an unchanged one is left out, one a
      * plugin replaced takes the place of Jade's.
      */
-    private static void addLines(ITooltip tooltip, HwylaAccessor accessor, ITaggableList<ResourceLocation, Component> lines, Component name) {
+    private static void addLines(ITooltip tooltip, HwylaAccessor accessor, ITaggableList<Identifier, Component> lines, Component name) {
         List<Component> shown = new ArrayList<>(lines);
         NeoForge.EVENT_BUS.post(new WailaTooltipEvent(shown, accessor));
         Component named = lines.getTag(HwylaRegistrar.NAME);
@@ -254,7 +254,7 @@ final class HwylaJade {
         }
 
         @Override
-        public void render(GuiGraphics graphics, float x, float y, float maxX, float maxY) {
+        public void render(GuiGraphicsExtractor graphics, float x, float y, float maxX, float maxY) {
             if (broken) return;
             graphics.flush();
             graphics.pose().pushPose();

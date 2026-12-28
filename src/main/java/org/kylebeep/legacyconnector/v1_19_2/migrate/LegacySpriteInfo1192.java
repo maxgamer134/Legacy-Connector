@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Minecraft 1.19.2's {@code TextureAtlasSprite.Info} (the name, frame size and animation of a texture an atlas loads), which 1.19.3 folded into
@@ -10,19 +10,19 @@ import net.minecraft.resources.ResourceLocation;
  * 1.18.2 and 1.19.2: mods extend it to carry what their sprites need through the stitching.
  */
 public class LegacySpriteInfo1192 implements net.minecraft.client.renderer.texture.Stitcher.Entry {
-    private final ResourceLocation name;
+    private final Identifier name;
     /** The frame size: 1.19.2's fields, which mods' mixins into the atlas loading set (a texture type's own frame layout). */
     public int width;
     public int height;
 
-    public LegacySpriteInfo1192(ResourceLocation name, int width, int height, AnimationMetadataSection metadata) {
+    public LegacySpriteInfo1192(Identifier name, int width, int height, AnimationMetadataSection metadata) {
         this.name = name;
         this.width = width;
         this.height = height;
     }
 
     @Override
-    public ResourceLocation name() {
+    public Identifier name() {
         return name;
     }
 

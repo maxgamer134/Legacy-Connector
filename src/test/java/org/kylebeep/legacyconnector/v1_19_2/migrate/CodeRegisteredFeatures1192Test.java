@@ -13,7 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -45,11 +45,11 @@ class CodeRegisteredFeatures1192Test {
         assertEquals(Holder.Kind.REFERENCE, placed.kind());
         assertTrue(placed.isBound());
         assertSame(configured.value(), placed.value().feature().value());
-        assertEquals(ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse("cr1192test:noop_placed")), placed.unwrapKey().orElseThrow());
+        assertEquals(ResourceKey.create(Registries.PLACED_FEATURE, Identifier.parse("cr1192test:noop_placed")), placed.unwrapKey().orElseThrow());
 
         // a biome's feature step: the mod's feature beside a vanilla one (a reference through the stand-in's lookup)
         Holder<PlacedFeature> vanilla = BuiltinRegistries1192.<PlacedFeature>referenceLookup(Registries.PLACED_FEATURE)
-                .getOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.withDefaultNamespace("ore_coal_upper")));
+                .getOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, Identifier.withDefaultNamespace("ore_coal_upper")));
         var written = PlacedFeature.LIST_CODEC.encodeStart(BuiltinRegistries1192.dataOps(JsonOps.INSTANCE), HolderSet.direct(List.of(vanilla, placed)));
         JsonElement json = written.result().orElseThrow(() -> new AssertionError(written.error().orElseThrow().message()));
         assertEquals("[\"minecraft:ore_coal_upper\",\"cr1192test:noop_placed\"]", json.toString());

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
 
 /**
@@ -16,8 +16,8 @@ public final class Round9ClientCompat {
      * {@code Toast.TEXTURE} ({@code textures/gui/toasts.png}): 1.21.1 draws toasts from the {@code toast/*} sprites of the GUI atlas and no longer ships the
      * sheet. APPROXIMATION: the old location is answered, a mod that blits it gets the missing texture, nothing fails to link or throws.
      */
-    public static net.minecraft.resources.ResourceLocation toastTexture() {
-        return net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/gui/toasts.png");
+    public static net.minecraft.resources.Identifier toastTexture() {
+        return net.minecraft.resources.Identifier.withDefaultNamespace("textures/gui/toasts.png");
     }
 
     /** Per class: the {@code builder(RenderType)} a mod's pack class declares, or empty. */

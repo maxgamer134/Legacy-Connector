@@ -3,14 +3,14 @@ package org.kylebeep.legacyconnector.vb1_7_3;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** Explicit original field writes own one transient modifier, preserving native bases and foreign modifiers. */
 public final class NativeMovementSpeedB173 {
-    static final ResourceLocation MODIFIER=ResourceLocation.fromNamespaceAndPath("legacyconnector","beta_movement_speed");
+    static final Identifier MODIFIER=Identifier.fromNamespaceAndPath("legacyconnector","beta_movement_speed");
     private static final class Intent {final double baseline;Float releasedTarget;Intent(double baseline){this.baseline=baseline;}}
     private static final Map<AttributeInstance,Intent> INTENTS=Collections.synchronizedMap(new WeakHashMap<>());
     private NativeMovementSpeedB173(){}

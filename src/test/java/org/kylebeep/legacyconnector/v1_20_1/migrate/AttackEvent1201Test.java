@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 import legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.NeoForge;
 import org.junit.jupiter.api.BeforeAll;

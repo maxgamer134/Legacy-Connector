@@ -87,13 +87,13 @@ public final class ReflectiveAdapters1201 {
                     && owner != null && net.minecraft.world.entity.LivingEntity.class.isAssignableFrom(owner))
                 return ReflectiveAdapters1201.class.getMethod("livingDropAllDeathLoot", net.minecraft.world.entity.LivingEntity.class,
                         net.minecraft.world.damagesource.DamageSource.class);
-            if (name.equals("getItemRaw") && params.length == 0 && owner == net.minecraft.world.entity.projectile.ThrowableItemProjectile.class)
+            if (name.equals("getItemRaw") && params.length == 0 && owner == net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile.class)
                 return ReflectiveAdapters1201.class.getMethod("throwableItemRaw", owner);
             // BuiltInLootTables.register(id), private static up to 1.20.1 (1.21.1's takes a ResourceKey): how mods without an access transformer registered
             // a loot table of their own, often in a static initialiser. A direct call gets the same (mc-calls.tsv of 1.20.1, LootTableCompat.lootTableId)
             if (owner == net.minecraft.world.level.storage.loot.BuiltInLootTables.class && "register".equals(name) && params.length == 1
-                    && params[0] == net.minecraft.resources.ResourceLocation.class)
-                return ReflectiveAdapters1201.class.getMethod("lootTableRegister", net.minecraft.resources.ResourceLocation.class);
+                    && params[0] == net.minecraft.resources.Identifier.class)
+                return ReflectiveAdapters1201.class.getMethod("lootTableRegister", net.minecraft.resources.Identifier.class);
             // CriteriaTriggers.register(trigger), private up to 1.13 and in every version called through reflection by mods without an access transformer
             // (1.21.1's takes a name): what a direct call gets (mc-calls.tsv of 1.20.1, MiscCompat.registerTrigger), under the id the trigger gives itself
             if (owner == net.minecraft.advancements.CriteriaTriggers.class && "register".equals(name) && params.length == 1
@@ -152,7 +152,7 @@ public final class ReflectiveAdapters1201 {
     }
 
     /** {@code ThrowableItemProjectile.getItemRaw()} ({@link ThrownItems1201#rawItem}). */
-    public static net.minecraft.world.item.ItemStack throwableItemRaw(net.minecraft.world.entity.projectile.ThrowableItemProjectile projectile) {
+    public static net.minecraft.world.item.ItemStack throwableItemRaw(net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile projectile) {
         return ThrownItems1201.rawItem(projectile);
     }
 
@@ -205,13 +205,13 @@ public final class ReflectiveAdapters1201 {
 
     /** {@code RecipeManager.byType(type)} as it was up to 1.20.1: the type's recipes by id (the receiver comes first, as Method.invoke hands it on).
      * Its declared type is the old one: a mod that unreflects the method calls the handle with invokeExact. */
-    public static java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.world.item.crafting.Recipe> recipeManagerByType(net.minecraft.world.item.crafting.RecipeManager manager,
+    public static java.util.Map<net.minecraft.resources.Identifier, net.minecraft.world.item.crafting.Recipe> recipeManagerByType(net.minecraft.world.item.crafting.RecipeManager manager,
             net.minecraft.world.item.crafting.RecipeType<?> type) {
         return RoundCompat.byType(manager, type);
     }
 
     /** {@code BuiltInLootTables.register(id)} as it was up to 1.20.1 (static). */
-    public static net.minecraft.resources.ResourceLocation lootTableRegister(net.minecraft.resources.ResourceLocation id) {
+    public static net.minecraft.resources.Identifier lootTableRegister(net.minecraft.resources.Identifier id) {
         return LootTableCompat.lootTableId(id);
     }
 
@@ -316,8 +316,8 @@ public final class ReflectiveAdapters1201 {
     /** Made on first use: a holder tries to bind when it is built, which reads the registries (this class also serves the early config lookups). */
     private static final class EmptyHolder {
         static final net.neoforged.neoforge.registries.DeferredHolder<Object, Object> INSTANCE = net.neoforged.neoforge.registries.DeferredHolder.create(
-                net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "empty")),
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "empty"));
+                net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "empty")),
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "empty"));
     }
 
     /**
@@ -350,7 +350,7 @@ public final class ReflectiveAdapters1201 {
 
     /** {@code updateReference(ResourceLocation)}, see {@link #updateReference(net.neoforged.neoforge.registries.DeferredHolder, Object)}. */
     @SuppressWarnings("rawtypes")
-    public static void updateReference(net.neoforged.neoforge.registries.DeferredHolder holder, net.minecraft.resources.ResourceLocation registryName) {
+    public static void updateReference(net.neoforged.neoforge.registries.DeferredHolder holder, net.minecraft.resources.Identifier registryName) {
         // bound on access
     }
 
@@ -363,7 +363,7 @@ public final class ReflectiveAdapters1201 {
     /** The declared parameter of the {@code updateReference} overload a lookup asked for (Object when Forge had none like it). */
     private static Class<?> updateReferenceArgument(Class<?> asked) {
         return asked == legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry.class || asked == net.minecraft.core.Registry.class
-                || asked == net.minecraft.resources.ResourceLocation.class || asked == net.neoforged.neoforge.registries.RegisterEvent.class ? asked : Object.class;
+                || asked == net.minecraft.resources.Identifier.class || asked == net.neoforged.neoforge.registries.RegisterEvent.class ? asked : Object.class;
     }
 
     /**
@@ -373,7 +373,7 @@ public final class ReflectiveAdapters1201 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder gameDataMakeRegistry(net.minecraft.resources.ResourceKey<?> key, Class<?> type, String defaultKey) {
         return legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder.of(key.location()).setType((Class) type)
-                .setDefaultKey(net.minecraft.resources.ResourceLocation.parse(defaultKey));
+                .setDefaultKey(net.minecraft.resources.Identifier.parse(defaultKey));
     }
 
     /** Whether a method came from {@link #find}: see {@code Reflect1201.adapterArguments} for how it is called. */
@@ -483,7 +483,7 @@ public final class ReflectiveAdapters1201 {
     public static net.minecraft.world.entity.ai.village.poi.PoiType poiRegister(String name,
             java.util.Set<net.minecraft.world.level.block.state.BlockState> states, int maxTickets, int validRange) {
         var registry = net.minecraft.core.registries.BuiltInRegistries.POINT_OF_INTEREST_TYPE;
-        var id = net.minecraft.resources.ResourceLocation.parse(name);
+        var id = net.minecraft.resources.Identifier.parse(name);
         if (registry.containsKey(id)) return registry.get(id);
         var type = new net.minecraft.world.entity.ai.village.poi.PoiType(java.util.Set.copyOf(states), maxTickets, validRange);
         org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.setRegistryName(type, id);

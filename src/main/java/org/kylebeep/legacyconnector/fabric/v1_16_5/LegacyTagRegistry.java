@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -18,24 +18,24 @@ import org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171;
 public final class LegacyTagRegistry {
     private LegacyTagRegistry() {}
 
-    public static Tag1171<Block> block(ResourceLocation id) {
+    public static Tag1171<Block> block(Identifier id) {
         return tag(Registries.BLOCK, id);
     }
 
-    public static Tag1171<EntityType<?>> entityType(ResourceLocation id) {
+    public static Tag1171<EntityType<?>> entityType(Identifier id) {
         return tag(Registries.ENTITY_TYPE, id);
     }
 
-    public static Tag1171<Fluid> fluid(ResourceLocation id) {
+    public static Tag1171<Fluid> fluid(Identifier id) {
         return tag(Registries.FLUID, id);
     }
 
-    public static Tag1171<Item> item(ResourceLocation id) {
+    public static Tag1171<Item> item(Identifier id) {
         return tag(Registries.ITEM, id);
     }
 
     /** A tag of a collection of the mod's choice, asked on every use as tags reload. */
-    public static <T> Tag1171.Named<T> create(ResourceLocation id, Supplier<TagCollection1171<T>> tags) {
+    public static <T> Tag1171.Named<T> create(Identifier id, Supplier<TagCollection1171<T>> tags) {
         return new Tag1171.Named<>() {
             private Tag1171<T> now() {
                 Tag1171<T> t = tags.get().getTag(id);
@@ -43,7 +43,7 @@ public final class LegacyTagRegistry {
             }
 
             @Override
-            public ResourceLocation getName() {
+            public Identifier getName() {
                 return id;
             }
 
@@ -59,7 +59,7 @@ public final class LegacyTagRegistry {
         };
     }
 
-    private static <T> Tag1171<T> tag(ResourceKey<? extends Registry<T>> registry, ResourceLocation id) {
+    private static <T> Tag1171<T> tag(ResourceKey<? extends Registry<T>> registry, Identifier id) {
         return NamedTag1171.of(FabricConventionTags.create(registry, id));
     }
 }

@@ -12,7 +12,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import org.junit.jupiter.api.BeforeAll;
@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 /** The point of interest types had the default {@code unemployed} until 1.18.2, for vanilla's registry and Forge's; 1.19.2 and 1.20.1 had none. */
 class PoiRegistryDefault1182Test {
-    private static final ResourceLocation UNEMPLOYED = ResourceLocation.withDefaultNamespace("unemployed"), UNKNOWN = ResourceLocation.fromNamespaceAndPath("m", "none");
+    private static final Identifier UNEMPLOYED = Identifier.withDefaultNamespace("unemployed"), UNKNOWN = Identifier.fromNamespaceAndPath("m", "none");
 
     @BeforeAll
     static void bootstrap() throws Exception {

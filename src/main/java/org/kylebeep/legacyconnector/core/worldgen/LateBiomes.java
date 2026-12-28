@@ -15,7 +15,7 @@ import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.common.NeoForge;
@@ -35,17 +35,17 @@ import org.slf4j.LoggerFactory;
 public final class LateBiomes {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Biomes");
     /** Every id registered this way in this session. */
-    private static final Set<ResourceLocation> LATE = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> LATE = ConcurrentHashMap.newKeySet();
 
     private LateBiomes() {}
 
     /** A biome source whose biomes a legacy mod's provider answers. */
     public interface Source {
         /** Creates the provider, if there is one, and lists the biomes mods have registered by now: their modern id and data pack form. */
-        Map<ResourceLocation, Supplier<JsonObject>> askProvider(ServerLevel level);
+        Map<Identifier, Supplier<JsonObject>> askProvider(ServerLevel level);
 
         /** These biomes are in the registry now. */
-        void joined(Map<ResourceLocation, Holder<Biome>> biomes);
+        void joined(Map<Identifier, Holder<Biome>> biomes);
     }
 
     public static void register() {
@@ -55,7 +55,7 @@ public final class LateBiomes {
     }
 
     /** Whether the biome was registered while a world loaded: no data pack of ours has it. */
-    public static boolean isLate(ResourceLocation id) {
+    public static boolean isLate(Identifier id) {
         return LATE.contains(id);
     }
 
@@ -63,7 +63,7 @@ public final class LateBiomes {
         var generator = level.getChunkSource().getGenerator();
         if (!(generator.getBiomeSource() instanceof Source source)) return;
         try {
-            Map<ResourceLocation, Holder<Biome>> all = add(level.registryAccess(), source.askProvider(level));
+            Map<Identifier, Holder<Biome>> all = add(level.registryAccess(), source.askProvider(level));
             if (all.isEmpty()) return;
             source.joined(all);
             generator.refreshFeaturesPerStep(); // the list of features was made of the biomes known before
@@ -73,8 +73,8 @@ public final class LateBiomes {
     }
 
     /** Registers what the registry lacks. Returns the late biomes among {@code biomes}, those of an earlier level of this server included. */
-    static Map<ResourceLocation, Holder<Biome>> add(RegistryAccess access, Map<ResourceLocation, Supplier<JsonObject>> biomes) {
-        Map<ResourceLocation, Holder<Biome>> all = new LinkedHashMap<>();
+    static Map<Identifier, Holder<Biome>> add(RegistryAccess access, Map<Identifier, Supplier<JsonObject>> biomes) {
+        Map<Identifier, Holder<Biome>> all = new LinkedHashMap<>();
         if (!(access.registryOrThrow(Registries.BIOME) instanceof MappedRegistry<Biome> registry)) return all;
         Map<ResourceKey<Biome>, Biome> made = new LinkedHashMap<>();
         biomes.forEach((id, json) -> {

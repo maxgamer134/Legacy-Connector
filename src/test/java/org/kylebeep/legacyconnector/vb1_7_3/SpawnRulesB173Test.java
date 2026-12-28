@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.function.Supplier;
 import legacyconnector.vb1_7_3.net.minecraft.entity.SpawnGroup;
 import legacyconnector.vb1_7_3.net.minecraft.world.biome.Biome;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 class SpawnRulesB173Test {
@@ -28,7 +28,7 @@ class SpawnRulesB173Test {
     @Test void generatesNativeModifiersWithOriginalWeightAndExplicitBiomeFamilies() {
         var registry=new SpawnRulesB173.Registry();registry.add(Creature.class,6,SpawnGroup.CREATURE,null);
         Map<String,Supplier<byte[]>> out=new LinkedHashMap<>();
-        SpawnRulesB173.contribute(out,registry.entries(),c->ResourceLocation.parse("fixture:creature"));
+        SpawnRulesB173.contribute(out,registry.entries(),c->Identifier.parse("fixture:creature"));
         var modifier=JsonParser.parseString(new String(out.values().iterator().next().get(),StandardCharsets.UTF_8)).getAsJsonObject();
         assertEquals("neoforge:add_spawns",modifier.get("type").getAsString());
         assertEquals("#minecraft:is_overworld",modifier.get("biomes").getAsString());
@@ -36,7 +36,7 @@ class SpawnRulesB173Test {
         assertEquals(1,spawner.get("minCount").getAsInt());assertEquals(4,spawner.get("maxCount").getAsInt());
         out.clear();registry.remove(Creature.class,SpawnGroup.CREATURE,null);
         registry.add(Creature.class,8,SpawnGroup.CREATURE,new Biome[]{Biome.FOREST,Biome.SEASONAL_FOREST});
-        SpawnRulesB173.contribute(out,registry.entries(),c->ResourceLocation.parse("fixture:creature"));
+        SpawnRulesB173.contribute(out,registry.entries(),c->Identifier.parse("fixture:creature"));
         String tag=out.entrySet().stream().filter(e->e.getKey().contains("tags/worldgen/biome")).map(e->new String(e.getValue().get(),StandardCharsets.UTF_8)).findFirst().orElseThrow();
         assertTrue(tag.contains("minecraft:forest"));assertTrue(tag.contains("c:"));
         assertEquals(1,JsonParser.parseString(tag).getAsJsonObject().getAsJsonArray("values").asList().stream().filter(v->v.isJsonPrimitive()&&v.getAsString().equals("minecraft:forest")).count());
@@ -49,7 +49,7 @@ class SpawnRulesB173Test {
         net.minecraft.SharedConstants.tryDetectVersion();net.minecraft.server.Bootstrap.bootStrap();
         var registry=new SpawnRulesB173.Registry();registry.add(Creature.class,6,SpawnGroup.CREATURE,null);
         Map<String,Supplier<byte[]>> out=new LinkedHashMap<>();
-        SpawnRulesB173.contribute(out,registry.entries(),c->ResourceLocation.parse("minecraft:zombie"),SpawnRulesB173::biomeIds,
+        SpawnRulesB173.contribute(out,registry.entries(),c->Identifier.parse("minecraft:zombie"),SpawnRulesB173::biomeIds,
                 c->net.minecraft.world.entity.EntityType.ZOMBIE);
         assertEquals(1,out.size(),out.keySet().toString());
         var modifier=JsonParser.parseString(new String(out.values().iterator().next().get(),StandardCharsets.UTF_8)).getAsJsonObject();
@@ -60,7 +60,7 @@ class SpawnRulesB173Test {
         assertEquals(6,modifier.get("weight").getAsInt());
         // a MISC host has no spawn list (SpawnerData would turn it into a pig)
         out.clear();
-        SpawnRulesB173.contribute(out,registry.entries(),c->ResourceLocation.parse("minecraft:item"),SpawnRulesB173::biomeIds,
+        SpawnRulesB173.contribute(out,registry.entries(),c->Identifier.parse("minecraft:item"),SpawnRulesB173::biomeIds,
                 c->net.minecraft.world.entity.EntityType.ITEM);
         assertTrue(out.isEmpty(),out.keySet().toString());
     }
@@ -69,10 +69,10 @@ class SpawnRulesB173Test {
         registry.add(Creature.class,6,SpawnGroup.CREATURE,null);
         SpawnRulesB173.contribute(out,registry.entries(),c->null);assertTrue(out.isEmpty());
         registry.add(Creature.class,0,SpawnGroup.CREATURE,null);
-        SpawnRulesB173.contribute(out,registry.entries(),c->ResourceLocation.parse("fixture:creature"));assertTrue(out.isEmpty());
+        SpawnRulesB173.contribute(out,registry.entries(),c->Identifier.parse("fixture:creature"));assertTrue(out.isEmpty());
         registry.remove(Creature.class,SpawnGroup.CREATURE,null);
         registry.add(Creature.class,6,SpawnGroup.CREATURE,new Biome[]{new UnknownBiome()});
-        SpawnRulesB173.contribute(out,registry.entries(),c->ResourceLocation.parse("fixture:creature"));assertTrue(out.isEmpty());
+        SpawnRulesB173.contribute(out,registry.entries(),c->Identifier.parse("fixture:creature"));assertTrue(out.isEmpty());
     }
     @Test void originalSpawnGroupOverridesAmbiguousFamilyAndConflictsRemainDiagnosed() {
         var registry=new SpawnRulesB173.Registry();
@@ -97,7 +97,7 @@ class SpawnRulesB173Test {
     }
     @Test void explicitRemovalGeneratesOneAuthoritativeModifierForOnlyRequestedCategoryAndBiomes(){
         var registry=new SpawnRulesB173.Registry();registry.remove(Creature.class,SpawnGroup.CREATURE,new Biome[]{Biome.FOREST});
-        var out=new LinkedHashMap<String,Supplier<byte[]>>();SpawnRulesB173.contribute(out,registry.changes(),c->ResourceLocation.parse("fixture:creature"));
+        var out=new LinkedHashMap<String,Supplier<byte[]>>();SpawnRulesB173.contribute(out,registry.changes(),c->Identifier.parse("fixture:creature"));
         var json=out.entrySet().stream().filter(e->e.getKey().contains("biome_modifier")).map(e->JsonParser.parseString(new String(e.getValue().get(),StandardCharsets.UTF_8)).getAsJsonObject()).findFirst().orElseThrow();
         assertEquals("legacyconnector:beta_spawn_override",json.get("type").getAsString());assertEquals("fixture:creature",json.get("entity").getAsString());
         assertEquals("creature",json.get("category").getAsString());assertEquals(0,json.get("weight").getAsInt());assertNotEquals("#minecraft:is_overworld",json.get("biomes").getAsString());
@@ -127,15 +127,15 @@ class SpawnRulesB173Test {
         var registry=new SpawnRulesB173.Registry();registry.capture(List.of(source));
         var out=new LinkedHashMap<String,Supplier<byte[]>>();
         java.util.function.Function<Biome,List<String>> keys=b->List.of("fixture:dimension_2/shared","fixture:dimension_3/shared");
-        SpawnRulesB173.contribute(out,registry.overrides(),c->ResourceLocation.parse("fixture:creature"),keys);assertTrue(out.isEmpty());
+        SpawnRulesB173.contribute(out,registry.overrides(),c->Identifier.parse("fixture:creature"),keys);assertTrue(out.isEmpty());
         registry.add(Creature.class,0,SpawnGroup.CREATURE,new Biome[]{source});
-        SpawnRulesB173.contribute(out,registry.overrides(),c->ResourceLocation.parse("fixture:creature"),keys);
+        SpawnRulesB173.contribute(out,registry.overrides(),c->Identifier.parse("fixture:creature"),keys);
         String tag=out.entrySet().stream().filter(e->e.getKey().contains("tags/worldgen/biome")).map(e->new String(e.getValue().get(),StandardCharsets.UTF_8)).findFirst().orElseThrow();
         assertTrue(tag.contains("fixture:dimension_2/shared"));assertTrue(tag.contains("fixture:dimension_3/shared"));
         var json=out.entrySet().stream().filter(e->e.getKey().contains("biome_modifier")).map(e->JsonParser.parseString(new String(e.getValue().get(),StandardCharsets.UTF_8)).getAsJsonObject()).findFirst().orElseThrow();
         assertEquals("legacyconnector:beta_spawn_override",json.get("type").getAsString());assertEquals(0,json.get("weight").getAsInt());
         out.clear();registry.add(Creature.class,5,SpawnGroup.CREATURE,new Biome[]{source});
-        SpawnRulesB173.contribute(out,registry.overrides(),c->ResourceLocation.parse("fixture:creature"),keys);
+        SpawnRulesB173.contribute(out,registry.overrides(),c->Identifier.parse("fixture:creature"),keys);
         assertEquals(1,out.keySet().stream().filter(k->k.contains("biome_modifier")).count());
         assertTrue(out.entrySet().stream().filter(e->e.getKey().contains("biome_modifier")).allMatch(e->new String(e.getValue().get(),StandardCharsets.UTF_8).contains("\"weight\":5")));
     }

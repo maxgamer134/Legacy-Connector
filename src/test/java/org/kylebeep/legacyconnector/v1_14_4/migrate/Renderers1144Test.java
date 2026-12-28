@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.mojang.datafixers.util.Either;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;

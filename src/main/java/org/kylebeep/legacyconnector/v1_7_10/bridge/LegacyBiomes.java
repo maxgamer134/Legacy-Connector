@@ -21,7 +21,7 @@ import legacyconnector.v1_7_10.net.minecraft.init.Blocks;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -42,9 +42,9 @@ public final class LegacyBiomes {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
     /** Decoration step "vegetal_decoration". */
     private static final int VEGETAL_DECORATION = 9;
-    private static volatile Map<ResourceLocation, BiomeGenBase> byId = Map.of();
+    private static volatile Map<Identifier, BiomeGenBase> byId = Map.of();
     /** The mods' biomes in the place of vanilla ones, by the modern biome they generate as. */
-    private static volatile Map<ResourceLocation, BiomeGenBase> replaced = Map.of();
+    private static volatile Map<Identifier, BiomeGenBase> replaced = Map.of();
     private static boolean hooked;
     /** Chunks the legacy biome decoration ran in (diagnostics). */
     public static final java.util.concurrent.atomic.AtomicInteger DECORATED = new java.util.concurrent.atomic.AtomicInteger();
@@ -67,15 +67,15 @@ public final class LegacyBiomes {
     }
 
     /** The mod biomes registered by now, in their data pack form (LateBiomes). */
-    public static Map<ResourceLocation, Supplier<JsonObject>> registered() {
-        Map<ResourceLocation, Supplier<JsonObject>> out = new java.util.LinkedHashMap<>();
+    public static Map<Identifier, Supplier<JsonObject>> registered() {
+        Map<Identifier, Supplier<JsonObject>> out = new java.util.LinkedHashMap<>();
         for (BiomeGenBase b : allModBiomes()) out.putIfAbsent(b.mcc$modernId(), () -> biomeJson(b));
         return out;
     }
 
     private static List<BiomeGenBase> scan(List<BiomeGenBase> unlisted) {
         List<BiomeGenBase> out = new ArrayList<>();
-        Map<ResourceLocation, BiomeGenBase> map = new HashMap<>();
+        Map<Identifier, BiomeGenBase> map = new HashMap<>();
         for (BiomeGenBase b : BiomeGenBase.getBiomeGenArray()) {
             if (b == null || !b.mcc$isModBiome()) continue;
             if (map.putIfAbsent(b.mcc$modernId(), b) == null) {
@@ -114,11 +114,11 @@ public final class LegacyBiomes {
      * The mods' biomes that took a vanilla biome's place, by its modern id. Where several legacy biomes generate as one modern biome (Forest and Forest
      * Hills), the main one decides. Not the Nether's: 1.7.10's chunk provider there never asked the biome to decorate.
      */
-    static Map<ResourceLocation, BiomeGenBase> findReplaced() {
-        Map<ResourceLocation, BiomeGenBase> out = new java.util.LinkedHashMap<>();
+    static Map<Identifier, BiomeGenBase> findReplaced() {
+        Map<Identifier, BiomeGenBase> out = new java.util.LinkedHashMap<>();
         for (BiomeGenBase b : BiomeGenBase.getBiomeGenArray()) {
             if (b == null || b.biomeID == 8 || !b.mcc$replacesVanilla()) continue;
-            ResourceLocation id = LegacyEntitySpawns.modernBiome(b);
+            Identifier id = LegacyEntitySpawns.modernBiome(b);
             if (id != null && id.getNamespace().equals("minecraft") && LegacyEntitySpawns.legacyBiome(id) == b) out.put(id, b);
         }
         return out;
@@ -188,7 +188,7 @@ public final class LegacyBiomes {
         return false;
     }
 
-    public static BiomeGenBase byModernId(ResourceLocation id) {
+    public static BiomeGenBase byModernId(Identifier id) {
         return byId.get(id);
     }
 
@@ -249,7 +249,7 @@ public final class LegacyBiomes {
             if (org.kylebeep.legacyconnector.core.worldgen.LateBiomes.isLate(b.mcc$modernId())) continue; // its mod makes it again with its world
             try {
                 JsonObject json = biomeJson(b);
-                ResourceLocation id = b.mcc$modernId();
+                Identifier id = b.mcc$modernId();
                 byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
                 out.put("data/" + id.getNamespace() + "/worldgen/biome/" + id.getPath() + ".json", () -> bytes);
                 n++;
@@ -349,7 +349,7 @@ public final class LegacyBiomes {
     }
 
     /** The biome ids a data-pack biome tag contains (nested tags resolved), read from the vanilla and NeoForge jars. */
-    private static java.util.Set<String> resolveTag(ResourceLocation tag, Map<String, java.util.Set<String>> cache, java.util.Set<String> visiting) {
+    private static java.util.Set<String> resolveTag(Identifier tag, Map<String, java.util.Set<String>> cache, java.util.Set<String> visiting) {
         String id = tag.toString();
         var cached = cache.get(id);
         if (cached != null) return cached;
@@ -363,7 +363,7 @@ public final class LegacyBiomes {
                 JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
                 for (JsonElement v : json.getAsJsonArray("values")) {
                     String value = v.isJsonObject() ? v.getAsJsonObject().get("id").getAsString() : v.getAsString();
-                    if (value.startsWith("#")) members.addAll(resolveTag(ResourceLocation.parse(value.substring(1)), cache, visiting));
+                    if (value.startsWith("#")) members.addAll(resolveTag(Identifier.parse(value.substring(1)), cache, visiting));
                     else members.add(value);
                 }
             } catch (Exception ignored) {
@@ -440,7 +440,7 @@ public final class LegacyBiomes {
                 var entries = b.getSpawnableList(types[i]);
                 if (entries == null) continue;
                 for (var entry : entries) {
-                    ResourceLocation typeId = SpawnClasses.modernId(entry.entityClass);
+                    Identifier typeId = SpawnClasses.modernId(entry.entityClass);
                     if (typeId == null || entry.itemWeight <= 0) continue;
                     // a type has one modern category and the modifiers' lists must match it ("added under AMBIENT but registered as CREATURE"
                     // made mobs count against another cap): the type's own category decides the list, a MISC one takes the legacy list's
@@ -478,7 +478,7 @@ public final class LegacyBiomes {
     public static void contributeClimates(Map<String, Supplier<byte[]>> out) {
         if (!org.kylebeep.legacyconnector.core.LegacyConfig.biomeClimate()) return;
         BiomeGenBase.mcc$climateChanges().forEach((legacy, change) -> {
-            ResourceLocation id = LegacyEntitySpawns.modernBiome(legacy);
+            Identifier id = LegacyEntitySpawns.modernBiome(legacy);
             // several legacy biomes can stand on one modern biome (Desert and DesertHills): the main one decides, a variant edited alone changes nothing
             if (id == null || !id.getNamespace().equals("minecraft") || LegacyEntitySpawns.legacyBiome(id) != legacy) return;
             org.kylebeep.legacyconnector.core.worldgen.LegacyClimateModifier.contribute(out, "1710", id, change);
@@ -565,7 +565,7 @@ public final class LegacyBiomes {
         return decorate(ctx, replaced);
     }
 
-    private static boolean decorate(FeaturePlaceContext<NoneFeatureConfiguration> ctx, Map<ResourceLocation, BiomeGenBase> biomes) {
+    private static boolean decorate(FeaturePlaceContext<NoneFeatureConfiguration> ctx, Map<Identifier, BiomeGenBase> biomes) {
         WorldGenLevel level = ctx.level();
         BlockPos origin = ctx.origin();
         int chunkX = origin.getX() >> 4;
@@ -599,7 +599,7 @@ public final class LegacyBiomes {
     }
 
     /** The ground of the chunk's legacy biomes: every column has its own biome's, as ChunkProviderGenerate.replaceBlocksForBiome did it. */
-    private static void surfaces(WorldGenLevel level, int chunkX, int chunkZ, Map<ResourceLocation, BiomeGenBase> biomes) {
+    private static void surfaces(WorldGenLevel level, int chunkX, int chunkZ, Map<Identifier, BiomeGenBase> biomes) {
         if (biomes.isEmpty()) return;
         var at = new BlockPos.MutableBlockPos();
         for (BiomeGenBase legacy : org.kylebeep.legacyconnector.core.worldgen.OwnSurface.kinds(chunkX, chunkZ, (x, z) -> level.getBiome(
@@ -682,7 +682,7 @@ public final class LegacyBiomes {
     }
 
     /** The legacy biome's topBlock/fillerBlock replace grass/dirt in its columns: what genTerrainBlocks did for a biome that does not override it. */
-    private static void applySurface(WorldGenLevel level, int chunkX, int chunkZ, BiomeGenBase legacy, Map<ResourceLocation, BiomeGenBase> biomes, byte[] done) {
+    private static void applySurface(WorldGenLevel level, int chunkX, int chunkZ, BiomeGenBase legacy, Map<Identifier, BiomeGenBase> biomes, byte[] done) {
         Block top = legacy.topBlock;
         Block filler = legacy.fillerBlock;
         if ((top == null || top == Blocks.grass) && (filler == null || filler == Blocks.dirt)) return;

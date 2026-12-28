@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_15_2.migrate;
 
 import com.google.common.cache.LoadingCache;
-import net.minecraft.BlockUtil;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;

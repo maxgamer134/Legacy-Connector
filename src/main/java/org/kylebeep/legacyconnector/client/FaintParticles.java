@@ -9,7 +9,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.kylebeep.legacyconnector.compat.IrisFixedState;
@@ -67,7 +67,7 @@ public final class FaintParticles {
     private static void load(RegisterShadersEvent event) {
         program = null; // a resource reload closes the previous one
         try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath("legacyconnector", "particle_alpha"),
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Identifier.fromNamespaceAndPath("legacyconnector", "particle_alpha"),
                     DefaultVertexFormat.PARTICLE), loaded -> program = loaded);
         } catch (IOException | RuntimeException e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("Could not load the particle_alpha shader: faint particles of old mods stay unseen", e);

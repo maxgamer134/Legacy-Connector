@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.init.Items;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.potion.Potion;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.EffectCure;
 import net.neoforged.neoforge.common.EffectCures;
 
@@ -46,7 +46,7 @@ public final class Cures1122 {
         for (EffectCure cure : cures) {
             if (cure == EffectCures.MILK) milk = true;
             else if (cure.name().startsWith(ITEM)) {
-                var id = ResourceLocation.tryParse(cure.name().substring(ITEM.length()));
+                var id = Identifier.tryParse(cure.name().substring(ITEM.length()));
                 var item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
                 if (item != null) items.add(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(item)));
             }

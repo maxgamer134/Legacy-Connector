@@ -7,12 +7,12 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -78,7 +78,7 @@ class EnchantmentCombat1201Test {
     private static ItemStack with(String id, int level) {
         var registry = new net.minecraft.core.MappedRegistry<>(Registries.ENCHANTMENT, com.mojang.serialization.Lifecycle.stable());
         var definition = Enchantment.definition(net.minecraft.core.HolderSet.empty(), 1, 5, Enchantment.constantCost(1), Enchantment.constantCost(2), 1);
-        var holder = registry.register(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(id)), new Enchantment(net.minecraft.network.chat.Component.literal(id),
+        var holder = registry.register(ResourceKey.create(Registries.ENCHANTMENT, Identifier.parse(id)), new Enchantment(net.minecraft.network.chat.Component.literal(id),
                 definition, net.minecraft.core.HolderSet.empty(), net.minecraft.core.component.DataComponentMap.EMPTY), net.minecraft.core.RegistrationInfo.BUILT_IN);
         ItemStack stack = new ItemStack(Items.DIAMOND_SWORD);
         stack.enchant(holder, level);
@@ -87,7 +87,7 @@ class EnchantmentCombat1201Test {
 
     @Test
     void aModsEnchantmentsProtectAndAnswerAHit() throws Exception {
-        net.minecraft.core.Registry.register(LegacyEnchantments.REGISTRY, ResourceLocation.fromNamespaceAndPath("combattest", "ward"), new Ench());
+        net.minecraft.core.Registry.register(LegacyEnchantments.REGISTRY, Identifier.fromNamespaceAndPath("combattest", "ward"), new Ench());
         Mob hurt = bare(Mob.class), attacker = bare(Mob.class);
         hurt.gear = Map.of(EquipmentSlot.MAINHAND, with("combattest:ward", 1), EquipmentSlot.CHEST, with("combattest:ward", 2), EquipmentSlot.HEAD, with("minecraft:protection", 4));
         attacker.gear = Map.of(EquipmentSlot.MAINHAND, with("combattest:ward", 3), EquipmentSlot.FEET, with("othermod:modern", 3));

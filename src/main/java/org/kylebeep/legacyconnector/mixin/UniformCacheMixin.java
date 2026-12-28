@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import com.mojang.blaze3d.shaders.Shader;
-import com.mojang.blaze3d.shaders.Uniform;
+import com.mojang.blaze3d.opengl.Uniform;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import org.kylebeep.legacyconnector.core.glsl.UniformCache;

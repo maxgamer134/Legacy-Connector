@@ -8,7 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -26,7 +26,7 @@ public class ItemParser1165 {
     private Item item;
     private CompoundTag nbt;
     private TagKey<Item> tag;
-    private ResourceLocation tagId;
+    private Identifier tagId;
 
     public ItemParser1165(StringReader reader, boolean forTesting) {
         this.reader = reader;
@@ -42,7 +42,7 @@ public class ItemParser1165 {
 
     private void readItem() throws CommandSyntaxException {
         int start = reader.getCursor();
-        ResourceLocation id = ResourceLocation.read(reader);
+        Identifier id = Identifier.read(reader);
         item = BuiltInRegistries.ITEM.getOptional(id).orElseThrow(() -> {
             reader.setCursor(start);
             return ERROR_UNKNOWN_ITEM.createWithContext(reader, id.toString());
@@ -52,7 +52,7 @@ public class ItemParser1165 {
     private void readTag() throws CommandSyntaxException {
         int start = reader.getCursor();
         reader.expect('#');
-        tagId = ResourceLocation.read(reader);
+        tagId = Identifier.read(reader);
         tag = TagKey.create(Registries.ITEM, tagId);
         if (tagsBound() && BuiltInRegistries.ITEM.getTag(tag).isEmpty()) {
             reader.setCursor(start);
@@ -78,7 +78,7 @@ public class ItemParser1165 {
         return tag;
     }
 
-    public ResourceLocation getTagId() {
+    public Identifier getTagId() {
         return tagId;
     }
 }

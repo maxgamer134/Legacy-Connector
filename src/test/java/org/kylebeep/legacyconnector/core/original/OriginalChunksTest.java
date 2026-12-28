@@ -341,7 +341,7 @@ class OriginalChunksTest {
     void theOldFolderOfAModsDimensionIsUsedAndItsPlayerStandsThereAgain() throws java.io.IOException {
         table();
         var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("somemod", "moon"));
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("somemod", "moon"));
         OriginalChunks.lanes = () -> List.of(new OriginalLane() {
             @Override
             public net.minecraft.world.level.block.state.BlockState block(String name, int meta) {
@@ -405,8 +405,8 @@ class OriginalChunksTest {
             }
 
             @Override
-            public net.minecraft.resources.ResourceLocation biome(String name, int id) {
-                return id == 40 || id == 200 ? net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("somemod", "biome_" + id) : null;
+            public net.minecraft.resources.Identifier biome(String name, int id) {
+                return id == 40 || id == 200 ? net.minecraft.resources.Identifier.fromNamespaceAndPath("somemod", "biome_" + id) : null;
             }
         });
         CompoundTag level = new CompoundTag();

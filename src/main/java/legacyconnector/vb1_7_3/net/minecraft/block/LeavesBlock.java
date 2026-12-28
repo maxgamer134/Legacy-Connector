@@ -42,7 +42,7 @@ public class LeavesBlock extends TransparentBlock {
         net.minecraft.world.level.BlockGetter getter = view instanceof org.kylebeep.legacyconnector.vb1_7_3.BlockQueryB173 query ? query.mcc$getter()
                 : view instanceof World world ? world.mcc$access() : null;
         var pos = new net.minecraft.core.BlockPos(x, y, z);
-        if (getter instanceof net.minecraft.world.level.BlockAndTintGetter tint && !(getter instanceof net.minecraft.server.level.ServerLevel)
+        if (getter instanceof net.minecraft.client.renderer.block.BlockAndTintGetter tint && !(getter instanceof net.minecraft.server.level.ServerLevel)
                 && !(getter instanceof net.minecraft.server.level.WorldGenRegion) && net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
             return org.kylebeep.legacyconnector.vb1_7_3.client.FoliageTintB173.color(tint, pos);
         if (getter instanceof net.minecraft.world.level.LevelReader reader) return reader.getBiome(pos).value().getFoliageColor();

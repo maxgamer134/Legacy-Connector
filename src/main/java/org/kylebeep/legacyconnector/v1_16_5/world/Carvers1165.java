@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.biome.Biome;
@@ -43,7 +43,7 @@ public final class Carvers1165 {
     /** The replaceable blocks of the game's carvers as 1.16 code sees and sets them. */
     private static final Map<WorldCarver<?>, Set<Block>> GAME_SETS = new ConcurrentHashMap<>();
     /** Blocks added to the game's carvers, by tag (overworld or nether carver replaceables). */
-    private static final Map<ResourceLocation, Set<Block>> ADDED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Set<Block>> ADDED = new ConcurrentHashMap<>();
     private static volatile boolean contributing;
     private static volatile boolean warnedNether;
 
@@ -67,7 +67,7 @@ public final class Carvers1165 {
         GAME_SETS.put(carver, blocks);
         boolean nether = carver == WorldCarver.NETHER_CAVE;
         Set<Block> base = defaults(nether);
-        ResourceLocation tag = (nether ? BlockTags.NETHER_CARVER_REPLACEABLES : BlockTags.OVERWORLD_CARVER_REPLACEABLES).location();
+        Identifier tag = (nether ? BlockTags.NETHER_CARVER_REPLACEABLES : BlockTags.OVERWORLD_CARVER_REPLACEABLES).location();
         for (Block b : blocks) if (!base.contains(b)) ADDED.computeIfAbsent(tag, k -> ConcurrentHashMap.newKeySet()).add(b);
         contribute();
     }
@@ -93,7 +93,7 @@ public final class Carvers1165 {
 
     private static void tags(PackType type, Map<String, java.util.function.Supplier<byte[]>> out) {
         if (type != PackType.SERVER_DATA) return;
-        for (Map.Entry<ResourceLocation, Set<Block>> e : ADDED.entrySet()) {
+        for (Map.Entry<Identifier, Set<Block>> e : ADDED.entrySet()) {
             JsonArray values = new JsonArray();
             new java.util.TreeSet<>(e.getValue().stream().map(b -> BuiltInRegistries.BLOCK.getKey(b).toString()).toList()).forEach(values::add);
             JsonObject json = new JsonObject();

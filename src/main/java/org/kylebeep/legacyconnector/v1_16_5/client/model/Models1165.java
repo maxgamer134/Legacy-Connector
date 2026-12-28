@@ -8,23 +8,23 @@ import java.util.List;
 import java.util.function.Function;
 import legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.SimpleModelState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelDataManager;
+import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelDataManager;
 import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
 
 /** Forge 36 model helpers NeoForge removed or reshaped (forward stage A1, {@code forward/1.16.5/mc-calls.tsv}). */
@@ -85,17 +85,17 @@ public final class Models1165 {
     }
 
     /** Forge 36 {@code ModelLoader.getModelOrMissing(location)}. */
-    public static net.minecraft.client.resources.model.UnbakedModel getModelOrMissing(ModelBakery bakery, ResourceLocation location) {
+    public static net.minecraft.client.resources.model.UnbakedModel getModelOrMissing(ModelBakery bakery, Identifier location) {
         return ForgeModelBakery.of(bakery).getModelOrMissing(location);
     }
 
     /** Forge 36 {@code ModelLoader.getSpecialModels()}: the models mods asked for with {@code addSpecialModel}. */
-    public static java.util.Set<ResourceLocation> getSpecialModels(ModelBakery bakery) {
+    public static java.util.Set<Identifier> getSpecialModels(ModelBakery bakery) {
         return ForgeModelBakery.specialModels();
     }
 
     /** Forge 36 {@code ModelLoader.addSpecialModel(location)}. */
-    public static void addSpecialModel(ResourceLocation location) {
+    public static void addSpecialModel(Identifier location) {
         ForgeModelBakery.addSpecialModel(location);
     }
 
@@ -105,7 +105,7 @@ public final class Models1165 {
     }
 
     /** Forge 36 {@code ModelLoader.defaultModelGetter()}. */
-    public static Function<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel> defaultModelGetter() {
+    public static Function<Identifier, net.minecraft.client.resources.model.UnbakedModel> defaultModelGetter() {
         return ForgeModelBakery.defaultModelGetter();
     }
 
@@ -120,7 +120,7 @@ public final class Models1165 {
     }
 
     /** Forge 36's {@code ModelBakery.getBakedModel(location, state, sprites)}: the bake of the model through the bakery (or the bake in progress). */
-    public static BakedModel getBakedModel(ModelBakery bakery, ResourceLocation location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public static BakedModel getBakedModel(ModelBakery bakery, Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
         return ForgeModelBakery.of(bakery).getBakedModel(location, state, sprites);
     }
     // ---- model loader members of Forge 36 and 1.16 (round 4)
@@ -139,7 +139,7 @@ public final class Models1165 {
     public static org.kylebeep.legacyconnector.v1_18_2.client.model.IModelGeometry1182<?> deserializeGeometry(
             com.google.gson.JsonDeserializationContext context, com.google.gson.JsonObject data) {
         if (!data.has("loader")) return null;
-        ResourceLocation loader = ResourceLocation.parse(net.minecraft.util.GsonHelper.getAsString(data, "loader"));
+        Identifier loader = Identifier.parse(net.minecraft.util.GsonHelper.getAsString(data, "loader"));
         // Forge 36's own OBJ loader (an OBJ part of a mod's model file; the jar's "forge:" loader ids may already read "neoforge:")
         if (loader.getPath().equals("obj") && (loader.getNamespace().equals("forge") || loader.getNamespace().equals("neoforge"))) {
             return org.kylebeep.legacyconnector.v1_16_5.client.model.obj.OBJLoader1165.INSTANCE.read(context, data);

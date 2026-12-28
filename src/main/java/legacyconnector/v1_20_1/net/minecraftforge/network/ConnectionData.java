@@ -3,7 +3,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.network;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 1.20.1's {@code ConnectionData}: what the other end of a connection announced during the login handshake (its mods with versions and its
@@ -13,9 +13,9 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class ConnectionData {
     private final ImmutableMap<String, Map.Entry<String, String>> modData;
-    private final ImmutableMap<ResourceLocation, String> channels;
+    private final ImmutableMap<Identifier, String> channels;
 
-    public ConnectionData(Map<String, Map.Entry<String, String>> modData, Map<ResourceLocation, String> channels) {
+    public ConnectionData(Map<String, Map.Entry<String, String>> modData, Map<Identifier, String> channels) {
         this.modData = ImmutableMap.copyOf(modData);
         this.channels = ImmutableMap.copyOf(channels);
     }
@@ -29,7 +29,7 @@ public class ConnectionData {
         return modData;
     }
 
-    public ImmutableMap<ResourceLocation, String> getChannels() {
+    public ImmutableMap<Identifier, String> getChannels() {
         return channels;
     }
 }

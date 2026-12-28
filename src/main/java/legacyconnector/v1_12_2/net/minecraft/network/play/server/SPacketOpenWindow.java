@@ -85,7 +85,7 @@ public class SPacketOpenWindow implements Packet<INetHandlerPlayClient> {
         if (inventoryType == null) return null;
         if (inventoryType.equals("EntityHorse")) {
             // 1.12.2 counts the slots (2, or 2 + 3 per column with a chest); the modern packet counts the chest's columns
-            return new net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket(windowId, Math.max(0, slotCount - 2) / 3, entityId);
+            return new net.minecraft.network.protocol.game.ClientboundMountScreenOpenPacket(windowId, Math.max(0, slotCount - 2) / 3, entityId);
         }
         var type = mcc$menuType();
         var title = windowTitle == null ? net.minecraft.network.chat.Component.empty() : windowTitle.mcc$modern();

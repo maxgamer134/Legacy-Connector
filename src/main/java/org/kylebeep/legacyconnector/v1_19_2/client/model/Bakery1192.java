@@ -4,12 +4,12 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * The model baker of the bake in progress, for 1.18.2 and 1.19.2 models.
@@ -109,9 +109,9 @@ public final class Bakery1192 {
     }
 
     /** {@code bakery.getModel(location)}. */
-    public static UnbakedModel getModel(ModelBakery bakery, ResourceLocation location) {
+    public static UnbakedModel getModel(ModelBakery bakery, Identifier location) {
         bakery = known(bakery);
-        // a block state variant or item model location (1.20.1 and older: a ModelResourceLocation was a ResourceLocation and the bakery answered its
+        // a block state variant or item model location (1.20.1 and older: a ModelResourceLocation was a Identifier and the bakery answered its
         // top-level model); 1.21.1 keeps those apart from the model files
         if (bakery != null && location instanceof org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelResourceLocation) {
             UnbakedModel top = bakery.topLevelModels.get(org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat.modern(location));
@@ -121,12 +121,12 @@ public final class Bakery1192 {
     }
 
     /** {@code bakery.bake(location, state, sprites)}. */
-    public static BakedModel bake(ModelBakery bakery, ResourceLocation location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public static BakedModel bake(ModelBakery bakery, Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
         return baker(bakery).bake(location, state, sprites);
     }
 
     /** {@code bakery.bake(location, state)}. */
-    public static BakedModel bake(ModelBakery bakery, ResourceLocation location, ModelState state) {
+    public static BakedModel bake(ModelBakery bakery, Identifier location, ModelState state) {
         ModelBaker baker = baker(bakery);
         return baker.bake(location, state, baker.getModelTextureGetter());
     }

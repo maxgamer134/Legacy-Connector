@@ -46,8 +46,8 @@ public class EntityPainting extends EntityHanging {
         super(modern);
     }
 
-    private net.minecraft.world.entity.decoration.Painting mcc$painting() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.decoration.Painting p ? p : null;
+    private net.minecraft.world.entity.decoration.painting.Painting mcc$painting() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.decoration.painting.Painting p ? p : null;
     }
 
     public static EnumArt mcc$get$art(EntityPainting e) {
@@ -86,7 +86,7 @@ public class EntityPainting extends EntityHanging {
 
     @Override
     public void onBroken(Entity brokenEntity) {
-        if (mcc$entity == null || !mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) return;
+        if (mcc$entity == null || !mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS)) return;
         playSound(org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122.legacy(net.minecraft.sounds.SoundEvents.PAINTING_BREAK), 1.0F, 1.0F);
         if (brokenEntity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p && p.isCreative()) return;
         entityDropItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId("minecraft:painting")), 0.0F);
@@ -137,8 +137,8 @@ public class EntityPainting extends EntityHanging {
         }
 
         /** The modern variant of this art. */
-        public net.minecraft.resources.ResourceLocation mcc$variant() {
-            return net.minecraft.resources.ResourceLocation.withDefaultNamespace(this == AZTEC_2 ? "aztec2" : name().toLowerCase(java.util.Locale.ROOT));
+        public net.minecraft.resources.Identifier mcc$variant() {
+            return net.minecraft.resources.Identifier.withDefaultNamespace(this == AZTEC_2 ? "aztec2" : name().toLowerCase(java.util.Locale.ROOT));
         }
     }
 }

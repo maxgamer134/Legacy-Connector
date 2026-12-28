@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk;
 import legacyconnector.v1_12_2.net.minecraft.world.chunk.ChunkPrimer;
 import legacyconnector.v1_12_2.net.minecraft.world.gen.IChunkGenerator;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;

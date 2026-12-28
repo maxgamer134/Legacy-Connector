@@ -112,7 +112,7 @@ public final class TooManyItemsPanelB173 {
         }
     }
 
-    private static void frame(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY) {
+    private static void frame(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         var container = (AbstractContainerScreen<?>) screen;
         var minecraft = legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$instance();
         try (var reads = legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$serverReads(); var scope = context(minecraft)) {

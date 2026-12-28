@@ -80,7 +80,7 @@ public final class NumberTablesReset implements BeforeAllCallback, AfterAllCallb
     /** Made for a name no block or item of the game or a modern mod has. */
     private static boolean standIn(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         if (info == null || info.legacyId() >= 0 || info.modern() == null || info.legacyName().startsWith("minecraft:")) return false;
-        var name = net.minecraft.resources.ResourceLocation.tryParse(info.legacyName());
+        var name = net.minecraft.resources.Identifier.tryParse(info.legacyName());
         return name == null || !net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(name) && !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(name);
     }
 

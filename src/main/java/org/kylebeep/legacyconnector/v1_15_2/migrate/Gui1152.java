@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -17,7 +17,7 @@ import org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192;
  * GUI drawing of Minecraft 1.15.2 on 1.21.1 (forward stage A0, {@code forward/1.15.2/mc-calls.tsv}, {@code mc-bridges.tsv}). 1.15 drew without a
  * matrix argument: what the screen had applied (a container's offset) was in the GL model-view matrix; 1.16 passed a {@code PoseStack} instead. A 1.15
  * screen's {@code render(int, int, float)} is reached through the 1.16-shaped bridge {@code render(PoseStack, ...)} and the 1.19.2 stage's
- * {@code render(GuiGraphics, ...)} ({@link Gui1192#pose}), which remembers the frame's graphics object; the 1.15 drawing calls here draw with its
+ * {@code render(GuiGraphicsExtractor, ...)} ({@link Gui1192#pose}), which remembers the frame's graphics object; the 1.15 drawing calls here draw with its
  * matrix ({@link #pose()}), or the identity outside a screen (a block entity renderer drawing text uses the model-view matrix the mod set up).
  *
  * <p>Render thread only, as the GUI is. Text that was a {@code String} in 1.15 widgets is a literal component.
@@ -27,12 +27,12 @@ public final class Gui1152 {
 
     /** The matrix stack 1.15 drawing implies: the current frame's graphics object's stack, or a fresh identity one outside a frame. */
     public static PoseStack pose() {
-        GuiGraphics g = Gui1192.current();
+        GuiGraphicsExtractor g = Gui1192.current();
         return g != null ? g.pose() : new PoseStack();
     }
 
     /** {@code =args} token: the frame's graphics object for a 1.15 call whose 1.21.1 form takes one ({@code super.render(mouseX, mouseY, partial)}). */
-    public static GuiGraphics graphics() {
+    public static GuiGraphicsExtractor graphics() {
         return Gui1192.frameGraphics();
     }
 
@@ -238,17 +238,17 @@ public final class Gui1152 {
 
     /** Forge 1.15's {@code GuiUtils.drawGradientRect(zLevel, left, top, right, bottom, startColor, endColor)}: vanilla's vertical gradient fill. */
     public static void drawGradientRect(int zLevel, int left, int top, int right, int bottom, int startColor, int endColor) {
-        GuiGraphics g = graphics();
+        GuiGraphicsExtractor g = graphics();
         if (g != null) g.fillGradient(left, top, right, bottom, zLevel, startColor, endColor);
     }
 
     /** 1.15's {@code RenderTypeLookup.getRenderType(stack)}: 1.16 added whether the item is drawn directly (true: in a GUI or hand, no fabulous sorting). */
-    public static net.minecraft.client.renderer.RenderType itemRenderType(ItemStack stack) {
+    public static net.minecraft.client.renderer.rendertype.RenderType itemRenderType(ItemStack stack) {
         return net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderType(stack, true);
     }
 
     /** 1.15's {@code RenderTypeLookup.getRenderType(state)}: the entity layer a block drawn as an entity uses (1.16: with the direct flag). */
-    public static net.minecraft.client.renderer.RenderType blockRenderType(net.minecraft.world.level.block.state.BlockState state) {
+    public static net.minecraft.client.renderer.rendertype.RenderType blockRenderType(net.minecraft.world.level.block.state.BlockState state) {
         return net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderType(state, true);
     }
 
@@ -267,7 +267,7 @@ public final class Gui1152 {
     }
 
     /** 1.15's {@code fontManager.get(fontId)}: the game's font (1.16 picks the font set per text style; a mod's text keeps the default set). */
-    public static Font font(net.minecraft.client.gui.font.FontManager manager, net.minecraft.resources.ResourceLocation id) {
+    public static Font font(net.minecraft.client.gui.font.FontManager manager, net.minecraft.resources.Identifier id) {
         return net.minecraft.client.Minecraft.getInstance().font;
     }
 
@@ -297,7 +297,7 @@ public final class Gui1152 {
 
     /** {@code selectionList.renderHoleBackground(from, to, alphaFrom, alphaTo)}: the dirt between two heights, as wide as the list was built. */
     public static void renderHoleBackground(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int from, int to, int alphaFrom, int alphaTo) {
-        GuiGraphics g = graphics();
+        GuiGraphicsExtractor g = graphics();
         if (g != null) org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyListDirt1201.drawHole(g, list.getX(),
                 ((org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyListLook) list).legacyconnector$oldWidth(), from, to, alphaFrom, alphaTo);
     }

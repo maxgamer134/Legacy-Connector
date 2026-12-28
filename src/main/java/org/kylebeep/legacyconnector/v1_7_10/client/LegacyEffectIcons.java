@@ -2,9 +2,9 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import legacyconnector.v1_7_10.net.minecraft.potion.Potion;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
@@ -19,7 +19,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge;
  */
 public final class LegacyEffectIcons {
     /** Stands for 1.7.10's inventory.png while the potion picks its icon. */
-    private static final ResourceLocation VANILLA_SHEET = org.kylebeep.legacyconnector.core.client.LegacySplitSheets.LEGACY_INVENTORY;
+    private static final Identifier VANILLA_SHEET = org.kylebeep.legacyconnector.core.client.LegacySplitSheets.LEGACY_INVENTORY;
 
     private LegacyEffectIcons() {}
 
@@ -28,7 +28,7 @@ public final class LegacyEffectIcons {
         if (effects.isEmpty()) return;
         event.registerMobEffect(new IClientMobEffectExtensions() {
             @Override
-            public boolean renderInventoryIcon(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y,
+            public boolean renderInventoryIcon(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphicsExtractor graphics, int x, int y,
                     int blitOffset) {
                 // x is where the game draws its icon: 1.7.10 drew it 6 right of the row's corner and gave the potion the corner
                 draw(instance, graphics, x, y + 7, 1.0F);
@@ -38,7 +38,7 @@ public final class LegacyEffectIcons {
 
             /** Forge's shouldRenderInvText: false leaves the name and time out of the inventory's effect panel (true here = drawn, nothing more). */
             @Override
-            public boolean renderInventoryText(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y,
+            public boolean renderInventoryText(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphicsExtractor graphics, int x, int y,
                     int blitOffset) {
                 Potion potion = PotionBridge.legacyOf(instance.getEffect().value());
                 if (potion == null) return false;
@@ -50,7 +50,7 @@ public final class LegacyEffectIcons {
             }
 
             @Override
-            public boolean renderGuiIcon(MobEffectInstance instance, net.minecraft.client.gui.Gui gui, GuiGraphics graphics, int x, int y, float z,
+            public boolean renderGuiIcon(MobEffectInstance instance, net.minecraft.client.gui.Gui gui, GuiGraphicsExtractor graphics, int x, int y, float z,
                     float alpha) {
                 draw(instance, graphics, x + 3, y + 3, alpha);
                 return true;
@@ -63,7 +63,7 @@ public final class LegacyEffectIcons {
      * IV) and the time left. More than five move closer together.
      */
     public static void list(int x, int y) {
-        GuiGraphics graphics = RenderContext.gui();
+        GuiGraphicsExtractor graphics = RenderContext.gui();
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (graphics == null || mc.player == null) return;
         record Row(MobEffectInstance modern, legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect effect) {}
@@ -72,7 +72,7 @@ public final class LegacyEffectIcons {
         int step = rows.size() > 5 ? 132 / (rows.size() - 1) : 33;
         for (Row row : rows) {
             graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-            graphics.blitSprite(ResourceLocation.withDefaultNamespace("container/inventory/effect_background_large"), x, y, 120, 32);
+            graphics.blitSprite(Identifier.withDefaultNamespace("container/inventory/effect_background_large"), x, y, 120, 32);
             Potion potion = PotionBridge.legacyOf(row.modern.getEffect().value());
             if (potion == null) graphics.blit(x + 6, y + 7, 0, 18, 18, mc.getMobEffectTextures().get(row.modern.getEffect()));
             else draw(row.modern, graphics, x + 6, y + 7, 1.0F);
@@ -89,10 +89,10 @@ public final class LegacyEffectIcons {
     }
 
     /** Forge 1.7.10's InventoryEffectRenderer called the potion's {@code renderInventoryEffect} for each row, at the row's corner (mods draw their icon there). */
-    private static void renderInventoryEffect(MobEffectInstance instance, GuiGraphics graphics, int x, int y) {
+    private static void renderInventoryEffect(MobEffectInstance instance, GuiGraphicsExtractor graphics, int x, int y) {
         Potion potion = PotionBridge.legacyOf(instance.getEffect().value());
         if (potion == null || !OWN_ROW.get(potion.getClass())) return;
-        ResourceLocation previous = RenderContext.texture();
+        Identifier previous = RenderContext.texture();
         RenderContext.beginGui(graphics);
         try {
             potion.renderInventoryEffect(x, y, legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wrap(instance),
@@ -124,15 +124,15 @@ public final class LegacyEffectIcons {
         }
     };
 
-    private static void draw(MobEffectInstance instance, GuiGraphics graphics, int x, int y, float alpha) {
+    private static void draw(MobEffectInstance instance, GuiGraphicsExtractor graphics, int x, int y, float alpha) {
         Potion potion = PotionBridge.legacyOf(instance.getEffect().value());
         if (potion == null) return;
-        ResourceLocation previous = RenderContext.texture();
+        Identifier previous = RenderContext.texture();
         try {
             if (!potion.hasStatusIcon()) return;
             RenderContext.bindTexture(VANILLA_SHEET);
             int index = potion.getStatusIconIndex();
-            ResourceLocation sheet = RenderContext.texture();
+            Identifier sheet = RenderContext.texture();
             graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
             try {
                 if (sheet == null || sheet.equals(VANILLA_SHEET)) {

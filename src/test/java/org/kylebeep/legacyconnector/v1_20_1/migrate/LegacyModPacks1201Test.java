@@ -16,7 +16,7 @@ import java.util.Set;
 import legacyconnector.v1_20_1.net.minecraftforge.resource.PathPackResources;
 import legacyconnector.v1_20_1.net.minecraftforge.resource.ResourceCacheManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
@@ -59,7 +59,7 @@ class LegacyModPacks1201Test {
         try (PathPackResources pack = new PathPackResources(where, true, root)) {
             assertEquals("mod/crystal", pack.packId());
             assertEquals(root, pack.getSource());
-            assertNotNull(pack.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.fromNamespaceAndPath("crystal", "models/a.json")));
+            assertNotNull(pack.getResource(PackType.CLIENT_RESOURCES, Identifier.fromNamespaceAndPath("crystal", "models/a.json")));
             Field f = PathPackResources.class.getDeclaredField("cacheManager");
             f.setAccessible(true);
             ResourceCacheManager cache = (ResourceCacheManager) f.get(pack);
@@ -78,14 +78,14 @@ class LegacyModPacks1201Test {
         PackLocationInfo where = new PackLocationInfo("mod/crystal", Component.literal("crystal"), PackSource.BUILT_IN, Optional.empty());
         try (PathPackResources pack = new PathPackResources(where, true, root)) {
             for (String path : List.of("icons/back.png", "/icons/back.png", "icons//back.png")) {
-                var found = pack.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.fromNamespaceAndPath("crystal", path));
+                var found = pack.getResource(PackType.CLIENT_RESOURCES, Identifier.fromNamespaceAndPath("crystal", path));
                 assertNotNull(found, path);
                 try (var in = found.get()) {
                     assertEquals("icon", new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
                 }
             }
             for (String path : List.of("/", "/icons/../icons/back.png", "/icons/none.png")) {
-                assertNull(pack.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.fromNamespaceAndPath("crystal", path)), path);
+                assertNull(pack.getResource(PackType.CLIENT_RESOURCES, Identifier.fromNamespaceAndPath("crystal", path)), path);
             }
         }
     }

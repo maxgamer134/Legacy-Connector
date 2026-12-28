@@ -64,7 +64,7 @@ public final class LegacyBiomeClimate {
                 for (BiomeMapEdits.Edit edit : edits()) {
                     String replaced = edit.biome() == b.biomeID ? LegacyEntitySpawns.vanillaPath(edit.replaced()) : null;
                     if (replaced == null) continue;
-                    var place = ResourceKey.create(Registries.BIOME, net.minecraft.resources.ResourceLocation.withDefaultNamespace(replaced));
+                    var place = ResourceKey.create(Registries.BIOME, net.minecraft.resources.Identifier.withDefaultNamespace(replaced));
                     if (place.equals(analog) || !added.add(b.biomeID + replaced)) continue;
                     out.add(new BiomePlacement.Entry(ResourceKey.create(Registries.BIOME, b.mcc$modernId()), place, edit.weight()));
                     onTheMap = true;

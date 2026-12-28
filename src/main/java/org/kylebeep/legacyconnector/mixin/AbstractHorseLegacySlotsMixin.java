@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import org.kylebeep.legacyconnector.v1_20_1.LegacyHorseSlots1201;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.HorseInventory1201;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,7 +30,7 @@ public abstract class AbstractHorseLegacySlotsMixin implements LegacyHorseSlots1
     }
 
     @ModifyExpressionValue(method = "createInventory", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/animal/horse/AbstractHorse;getInventorySize()I"), require = 0)
+            target = "Lnet/minecraft/world/entity/animal/equine/AbstractHorse;getInventorySize()I"), require = 0)
     private int legacyconnector$inventorySize(int size) {
         return Math.max(1, size + this.lc$inventorySize() - (this.getInventorySize() + 1));
     }

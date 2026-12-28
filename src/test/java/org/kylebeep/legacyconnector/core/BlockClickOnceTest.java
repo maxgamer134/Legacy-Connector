@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import org.junit.jupiter.api.Test;
 
 class BlockClickOnceTest {

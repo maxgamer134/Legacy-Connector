@@ -120,7 +120,7 @@ public class ModelRabbit extends ModelBase {
 
     /** 1.12's {@code EntityRabbit.setJumpCompletion}: how far through its hop the rabbit is (the modern rabbit's jump progress). */
     private static float mcc$jumpCompletion(Entity entity, float partialTicks) {
-        if (entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.animal.Rabbit rabbit) return rabbit.getJumpCompletion(partialTicks);
+        if (entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.animal.rabbit.Rabbit rabbit) return rabbit.getJumpCompletion(partialTicks);
         return 0.0F;
     }
 }

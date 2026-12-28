@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.bridge;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
 import net.minecraft.sounds.SoundEvent;
@@ -227,7 +227,7 @@ public final class CoremodSitesClient {
         // a type a mod added: its sound event and pauses
         legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation location = type.getMusicTickerLocation();
         if (location == null) return null;
-        ResourceLocation id = ResourceLocation.tryBuild(location.getResourceDomain(), location.getResourcePath());
+        Identifier id = Identifier.tryBuild(location.getResourceDomain(), location.getResourcePath());
         if (id == null) return null;
         return MUSIC_BY_LOCATION.computeIfAbsent(id + "|" + type.getMinDelay() + "|" + type.getMaxDelay(), k -> {
             Holder<SoundEvent> event = BuiltInRegistries.SOUND_EVENT.getHolder(id).<Holder<SoundEvent>>map(h -> h)
@@ -273,7 +273,7 @@ public final class CoremodSitesClient {
         float viewPitch = view.getPitch();
         double poolVolume = viewVolume != 0.0F ? volume / (double) viewVolume : 1.0D;
         double poolPitch = viewPitch != 0.0F ? pitch / (double) viewPitch : 1.0D;
-        ResourceLocation file = sound.getLocation();
+        Identifier file = sound.getLocation();
         var pool = new legacyconnector.v1_7_10.net.minecraft.client.audio.SoundPoolEntry(
                 new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(file.getNamespace(), file.getPath()), poolPitch, poolVolume, sound.shouldStream());
         return new Object[] {view, pool, legacyconnector.v1_7_10.net.minecraft.client.audio.SoundCategory.mcc$of(src.getSource())};
@@ -371,7 +371,7 @@ public final class CoremodSitesClient {
     }
 
     /** {@link #SLOT_DRAW_START} / {@link #SLOT_DRAW_END}: hooks draw with legacy GL calls at the slot's GUI coordinates (the pose is at the GUI's corner). */
-    public static void slotDrawn(Site site, AbstractContainerScreen<?> screen, GuiGraphics graphics, Slot slot) {
+    public static void slotDrawn(Site site, AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
         if (graphics == null || !(slot instanceof LegacySlot legacySlot) || !site.active()) return;
         var gui = hostedGui(screen);
         if (gui == null) return;

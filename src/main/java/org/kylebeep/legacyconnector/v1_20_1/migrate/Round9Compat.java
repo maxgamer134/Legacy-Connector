@@ -12,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -106,13 +106,13 @@ public final class Round9Compat {
     /** The pattern of an old code, or of the id {@link #code} gives one the old list never had; null when there is none (any more). */
     static Holder<BannerPattern> pattern(String code) {
         String path = PATTERN_CODES.getOrDefault(code, code);
-        ResourceLocation id = ResourceLocation.tryParse(path);
+        Identifier id = Identifier.tryParse(path);
         var patterns = id == null ? null : MigrateContext.registries().lookup(Registries.BANNER_PATTERN).orElse(null);
         return patterns == null ? null : patterns.get(ResourceKey.create(Registries.BANNER_PATTERN, id)).orElse(null);
     }
 
     private static String code(Holder<BannerPattern> pattern) {
-        ResourceLocation id = pattern.unwrapKey().map(ResourceKey::location).orElse(ResourceLocation.withDefaultNamespace("base"));
+        Identifier id = pattern.unwrapKey().map(ResourceKey::location).orElse(Identifier.withDefaultNamespace("base"));
         if (!id.getNamespace().equals("minecraft")) return id.toString(); // a mod's or data pack's pattern: found again by its whole id
         for (Map.Entry<String, String> e : PATTERN_CODES.entrySet()) if (e.getValue().equals(id.getPath())) return e.getKey();
         return id.getPath();
@@ -126,7 +126,7 @@ public final class Round9Compat {
     }
 
     /** {@code BannerPattern.location(key, banner)} (removed in 1.20.5): {@code entity/banner/<path>} or {@code entity/shield/<path>}. */
-    public static ResourceLocation bannerPatternLocation(ResourceKey<?> pattern, boolean banner) {
+    public static Identifier bannerPatternLocation(ResourceKey<?> pattern, boolean banner) {
         String prefix = banner ? "entity/banner/" : "entity/shield/";
         return pattern.location().withPrefix(prefix);
     }
@@ -179,7 +179,7 @@ public final class Round9Compat {
             ItemStackNbt.removeTagKey(stack, "BlockEntityTag");
             return;
         }
-        ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
+        Identifier id = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
         if (id != null) data.putString("id", id.toString());
         ItemStackNbt.addTagElement(stack, "BlockEntityTag", data);
     }

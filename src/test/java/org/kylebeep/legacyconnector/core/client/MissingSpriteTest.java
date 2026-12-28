@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.junit.jupiter.api.BeforeAll;
@@ -29,7 +29,7 @@ class MissingSpriteTest {
 
     private static final class Sprite extends TextureAtlasSprite {
         Sprite(String name, int x) {
-            super(InventoryMenu.BLOCK_ATLAS, new SpriteContents(ResourceLocation.parse(name), new FrameSize(2, 2), new NativeImage(2, 2, true),
+            super(InventoryMenu.BLOCK_ATLAS, new SpriteContents(Identifier.parse(name), new FrameSize(2, 2), new NativeImage(2, 2, true),
                     ResourceMetadata.EMPTY), 16, 16, x, 0);
         }
     }
@@ -64,7 +64,7 @@ class MissingSpriteTest {
         Allocated.set(atlas, TextureAtlas.class, "missingSprite", missing);
         var field = StitchedAtlases.class.getDeclaredField("STITCHED");
         field.setAccessible(true);
-        var stitched = (Map<ResourceLocation, TextureAtlas>) field.get(null);
+        var stitched = (Map<Identifier, TextureAtlas>) field.get(null);
         var map = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(0, "textures/blocks");
         var none = map.getAtlasSprite("missingno");
         assertNotSame(none, map.getAtlasSprite("testmod:none"), "no atlas to ask yet");

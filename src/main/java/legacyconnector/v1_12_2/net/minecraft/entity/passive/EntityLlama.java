@@ -25,8 +25,8 @@ public class EntityLlama extends AbstractChestHorse implements legacyconnector.v
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.horse.Llama mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.horse.Llama m ? m : null;
+    protected net.minecraft.world.entity.animal.equine.Llama mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.equine.Llama m ? m : null;
     }
 
     private static final DataParameter<Integer> DATA_STRENGTH_ID = EntityDataManager.createKey(EntityLlama.class, DataSerializers.VARINT);
@@ -123,7 +123,7 @@ public class EntityLlama extends AbstractChestHorse implements legacyconnector.v
     private EntityLlama caravanHead;
     private EntityLlama caravanTail;
 
-    private net.minecraft.world.entity.animal.horse.Llama mcc$game() {
+    private net.minecraft.world.entity.animal.equine.Llama mcc$game() {
         return mcc$hosted() ? null : mcc$self();
     }
 
@@ -337,7 +337,7 @@ public class EntityLlama extends AbstractChestHorse implements legacyconnector.v
     public void setVariant(int variant) {
         var l = mcc$self();
         if (l != null && !mcc$hosted()) {
-            l.setVariant(net.minecraft.world.entity.animal.horse.Llama.Variant.byId(variant));
+            l.setVariant(net.minecraft.world.entity.animal.equine.Llama.Variant.byId(variant));
             return;
         }
         dataManager.set(DATA_VARIANT_ID, variant);
@@ -354,7 +354,7 @@ public class EntityLlama extends AbstractChestHorse implements legacyconnector.v
 
     private static java.lang.reflect.Method mcc$strengthSetter() {
         try {
-            var m = net.minecraft.world.entity.animal.horse.Llama.class.getDeclaredMethod("setStrength", int.class);
+            var m = net.minecraft.world.entity.animal.equine.Llama.class.getDeclaredMethod("setStrength", int.class);
             m.setAccessible(true);
             return m;
         } catch (ReflectiveOperationException | RuntimeException e) {

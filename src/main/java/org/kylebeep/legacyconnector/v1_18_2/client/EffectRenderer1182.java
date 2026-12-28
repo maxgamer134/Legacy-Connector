@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_18_2.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -61,14 +61,14 @@ public abstract class EffectRenderer1182 implements IClientMobEffectExtensions {
     }
 
     @Override
-    public boolean renderInventoryText(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y,
+    public boolean renderInventoryText(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphicsExtractor graphics, int x, int y,
             int blitOffset) {
         renderInventoryEffect(instance, screen, Gui1192.pose(graphics), x, y, blitOffset);
         return !shouldRenderInvText(instance);
     }
 
     @Override
-    public boolean renderGuiIcon(MobEffectInstance instance, Gui gui, GuiGraphics graphics, int x, int y, float z, float alpha) {
+    public boolean renderGuiIcon(MobEffectInstance instance, Gui gui, GuiGraphicsExtractor graphics, int x, int y, float z, float alpha) {
         // Forge 40 order: the vanilla icon first, then the mod's drawing on top
         TextureAtlasSprite sprite = Minecraft.getInstance().getMobEffectTextures().get(instance.getEffect());
         graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
@@ -78,7 +78,7 @@ public abstract class EffectRenderer1182 implements IClientMobEffectExtensions {
         return true;
     }
 
-    /** The in-game GUI as the 1.18.2 {@code GuiComponent} a HUD renderer draws through (its blit calls go to the current GuiGraphics). */
+    /** The in-game GUI as the 1.18.2 {@code GuiComponent} a HUD renderer draws through (its blit calls go to the current GuiGraphicsExtractor). */
     private static final class HudComponent extends LegacyGuiComponent {
         static final HudComponent INSTANCE = new HudComponent();
     }

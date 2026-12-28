@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
@@ -24,7 +24,7 @@ public final class BiomeSourceB173 extends BiomeSource implements org.kylebeep.l
   Biome.LIST_CODEC.fieldOf("biomes").forGetter(s->s.biomes)).apply(i,BiomeSourceB173::new));
  private final int dimension;
  private final HolderSet<Biome> biomes;
- private final Map<ResourceLocation,Holder<Biome>> byKey=new HashMap<>();
+ private final Map<Identifier,Holder<Biome>> byKey=new HashMap<>();
  private final AtomicLong failures=new AtomicLong();
  public BiomeSourceB173(int dimension,HolderSet<Biome> biomes){
   this.dimension=dimension;this.biomes=biomes;
@@ -60,7 +60,7 @@ public final class BiomeSourceB173 extends BiomeSource implements org.kylebeep.l
      var actor=legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$currentPlayerContext();
      try(var context=legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(provider.world,actor!=null&&actor.world==provider.world?actor:null)){
      var legacy=manager.getBiome((x<<2)+2,(z<<2)+2);
-     ResourceLocation key=legacy==null?null:DimensionsB173.biomeKey(dimension,legacy);
+     Identifier key=legacy==null?null:DimensionsB173.biomeKey(dimension,legacy);
      var holder=key==null?null:byKey.get(key);
      if(holder!=null)result.set(holder);
      else failure(()->new IllegalStateException("Unregistered legacy biome "+(legacy==null?"null":legacy.getClass().getName())));

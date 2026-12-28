@@ -9,7 +9,7 @@ import legacyconnector.vb1_7_3.net.minecraft.entity.WaterCreatureEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Squid;
+import net.minecraft.world.entity.animal.squid.Squid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
@@ -46,7 +46,7 @@ public final class MoreCreepsSquidViewSelfTestB173 {
                 var pos=origin.offset(x,y,z);level.getChunk(pos);blocks.put(pos,level.getBlockState(pos));level.setBlock(pos,net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(),2);
             }
             player.setPos(origin.getX()-5,origin.getY(),origin.getZ()-5);level.addNewPlayer(player);
-            var squid=new Squid(EntityType.SQUID,level);var glow=new net.minecraft.world.entity.GlowSquid(EntityType.GLOW_SQUID,level);
+            var squid=new Squid(EntityType.SQUID,level);var glow=new net.minecraft.world.entity.animal.squid.GlowSquid(EntityType.GLOW_SQUID,level);
             int index=0;for(var nativeSquid:List.of(squid,glow)){
                 nativeSquid.setPos(origin.getX()+index*6+.5,origin.getY(),origin.getZ()+.5);require(level.addFreshEntity(nativeSquid),"native squid enters loaded query sections");
                 nativeSquid.tick();require(nativeSquid.isInWater(),"actual native squid establishes controlled wet habitat");

@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
@@ -37,7 +37,7 @@ public final class UnlistedListing1192 {
     private static final Map<ResourceManager, Files> CACHE = Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** The blockstate and model files (full paths, {@code ns:blockstates/x.json}) the legacy packs of a resource manager serve. */
-    record Files(Set<ResourceLocation> blockStates, Set<ResourceLocation> models) {
+    record Files(Set<Identifier> blockStates, Set<Identifier> models) {
         static final Files NONE = new Files(Set.of(), Set.of());
     }
 
@@ -45,12 +45,12 @@ public final class UnlistedListing1192 {
     }
 
     /** {@code FileToIdConverter.listMatchingResources}: the listed files, with the legacy packs' blockstates or models added (prefix {@code blockstates}/{@code models}). */
-    public static Map<ResourceLocation, Resource> resources(String prefix, String extension, Map<ResourceLocation, Resource> listed, ResourceManager manager) {
+    public static Map<Identifier, Resource> resources(String prefix, String extension, Map<Identifier, Resource> listed, ResourceManager manager) {
         return withFiles(listed, filesFor(prefix, extension, manager), file -> manager.getResource(file).orElse(null));
     }
 
     /** {@code FileToIdConverter.listMatchingResourceStacks}: as {@link #resources}, each file with its whole stack. */
-    public static Map<ResourceLocation, List<Resource>> resourceStacks(String prefix, String extension, Map<ResourceLocation, List<Resource>> listed,
+    public static Map<Identifier, List<Resource>> resourceStacks(String prefix, String extension, Map<Identifier, List<Resource>> listed,
             ResourceManager manager) {
         return withFiles(listed, filesFor(prefix, extension, manager), file -> {
             List<Resource> stack = manager.getResourceStack(file);
@@ -59,17 +59,17 @@ public final class UnlistedListing1192 {
     }
 
     /** A copy of the listed map with each added file's value read by id (the top pack's), a listed entry included; a file read as null is left as it was. */
-    static <V> Map<ResourceLocation, V> withFiles(Map<ResourceLocation, V> listed, Set<ResourceLocation> add, java.util.function.Function<ResourceLocation, V> byId) {
+    static <V> Map<Identifier, V> withFiles(Map<Identifier, V> listed, Set<Identifier> add, java.util.function.Function<Identifier, V> byId) {
         if (add.isEmpty()) return listed;
-        Map<ResourceLocation, V> out = new TreeMap<>(listed);
-        for (ResourceLocation file : add) {
+        Map<Identifier, V> out = new TreeMap<>(listed);
+        for (Identifier file : add) {
             V value = byId.apply(file);
             if (value != null) out.put(file, value);
         }
         return out;
     }
 
-    private static Set<ResourceLocation> filesFor(String prefix, String extension, ResourceManager manager) {
+    private static Set<Identifier> filesFor(String prefix, String extension, ResourceManager manager) {
         if (!".json".equals(extension) || manager == null) return Set.of();
         boolean states = "blockstates".equals(prefix);
         if (!states && !"models".equals(prefix)) return Set.of();
@@ -91,25 +91,25 @@ public final class UnlistedListing1192 {
             }
         });
         if (packs.isEmpty() || namespaces.isEmpty()) return Files.NONE;
-        Set<ResourceLocation> states = new HashSet<>();
-        Set<ResourceLocation> models = new HashSet<>();
-        Deque<ResourceLocation> todo = new ArrayDeque<>();
-        for (ResourceLocation block : BuiltInRegistries.BLOCK.keySet()) {
+        Set<Identifier> states = new HashSet<>();
+        Set<Identifier> models = new HashSet<>();
+        Deque<Identifier> todo = new ArrayDeque<>();
+        for (Identifier block : BuiltInRegistries.BLOCK.keySet()) {
             if (!namespaces.contains(block.getNamespace())) continue;
-            ResourceLocation file = block.withPath(p -> "blockstates/" + p + ".json");
+            Identifier file = block.withPath(p -> "blockstates/" + p + ".json");
             Optional<Resource> r = manager.getResource(file);
             if (r.isEmpty()) continue;
             if (serves(packs, file)) states.add(file);
             collect(read(r.get()), "model", todo);
         }
-        for (ResourceLocation item : BuiltInRegistries.ITEM.keySet()) {
+        for (Identifier item : BuiltInRegistries.ITEM.keySet()) {
             if (namespaces.contains(item.getNamespace())) todo.add(item.withPrefix("item/"));
         }
-        Set<ResourceLocation> seen = new HashSet<>();
+        Set<Identifier> seen = new HashSet<>();
         while (!todo.isEmpty()) {
-            ResourceLocation model = todo.poll();
+            Identifier model = todo.poll();
             if (!seen.add(model) || seen.size() > 200_000) continue;
-            ResourceLocation file = model.withPath(p -> "models/" + p + ".json");
+            Identifier file = model.withPath(p -> "models/" + p + ".json");
             Optional<Resource> r = manager.getResource(file);
             if (r.isEmpty()) continue;
             if (serves(packs, file)) models.add(file);
@@ -124,7 +124,7 @@ public final class UnlistedListing1192 {
         return new Files(Set.copyOf(states), Set.copyOf(models));
     }
 
-    public static boolean serves(List<PackResources> packs, ResourceLocation file) {
+    public static boolean serves(List<PackResources> packs, Identifier file) {
         for (PackResources pack : packs) {
             try {
                 if (pack.getNamespaces(PackType.CLIENT_RESOURCES).contains(file.getNamespace()) && pack.getResource(PackType.CLIENT_RESOURCES, file) != null) {
@@ -146,7 +146,7 @@ public final class UnlistedListing1192 {
     }
 
     /** Every lower-case string under {@code key} (at any depth) as a model id. */
-    public static void collect(JsonElement json, String key, Deque<ResourceLocation> out) {
+    public static void collect(JsonElement json, String key, Deque<Identifier> out) {
         if (json == null) return;
         if (json.isJsonArray()) {
             for (JsonElement e : json.getAsJsonArray()) collect(e, key, out);
@@ -154,7 +154,7 @@ public final class UnlistedListing1192 {
             for (Map.Entry<String, JsonElement> e : o.entrySet()) {
                 if (e.getKey().equals(key) && e.getValue().isJsonPrimitive()) {
                     String v = e.getValue().getAsString();
-                    ResourceLocation id = v.equals(v.toLowerCase(java.util.Locale.ROOT)) ? ResourceLocation.tryParse(v) : null;
+                    Identifier id = v.equals(v.toLowerCase(java.util.Locale.ROOT)) ? Identifier.tryParse(v) : null;
                     if (id != null) out.add(id);
                 } else {
                     collect(e.getValue(), key, out);

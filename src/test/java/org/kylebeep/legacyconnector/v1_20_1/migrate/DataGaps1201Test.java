@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -33,10 +33,10 @@ class DataGaps1201Test {
 
     @Test
     void anEnchantmentSetMatchesByKey() {
-        var key = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace("silk_touch"));
+        var key = ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace("silk_touch"));
         var set = new LiveKeyHolderSet<>(Registries.ENCHANTMENT, List.of(key));
         assertTrue(set.contains(net.minecraft.core.Holder.Reference.createStandAlone(null, key)));
-        var other = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace("fortune"));
+        var other = ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace("fortune"));
         assertFalse(set.contains(net.minecraft.core.Holder.Reference.createStandAlone(null, other)));
         assertTrue(set.unwrapKey().isEmpty());
     }

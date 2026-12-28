@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
@@ -61,23 +61,23 @@ public final class FacadeCompat {
      * id ({@code SimpleChannel}: the first byte is the message index, as Forge wrote it), so that channel's receiver gets them; a channel no 1.20.1 channel
      * object owns travels as a {@link LegacyRawPayload}, which NeoForge can always send.
      */
-    static CustomPacketPayload rawPayload(ResourceLocation id, FriendlyByteBuf data) {
+    static CustomPacketPayload rawPayload(Identifier id, FriendlyByteBuf data) {
         byte[] bytes = ByteBufUtil.getBytes(data, data.readerIndex(), data.readableBytes());
         CustomPacketPayload owned = legacyconnector.v1_20_1.net.minecraftforge.network.RawChannels.fromWire(id, bytes);
         return owned != null ? owned : new LegacyRawPayload(id, bytes);
     }
 
     /** {@code new ClientboundCustomPayloadPacket(id, buf)}, see {@link #rawPayload}. */
-    public static ClientboundCustomPayloadPacket newClientboundPayload(ResourceLocation id, FriendlyByteBuf data) {
+    public static ClientboundCustomPayloadPacket newClientboundPayload(Identifier id, FriendlyByteBuf data) {
         return new ClientboundCustomPayloadPacket(rawPayload(id, data));
     }
 
-    public static ServerboundCustomPayloadPacket newServerboundPayload(ResourceLocation id, FriendlyByteBuf data) {
+    public static ServerboundCustomPayloadPacket newServerboundPayload(Identifier id, FriendlyByteBuf data) {
         return new ServerboundCustomPayloadPacket(rawPayload(id, data));
     }
 
     /** The channel of a custom payload packet built empty ({@code new SCustomPayloadPlayPacket()}) until the mod names it. */
-    private static final ResourceLocation UNNAMED = ResourceLocation.fromNamespaceAndPath("legacyconnector", "unnamed_payload");
+    private static final Identifier UNNAMED = Identifier.fromNamespaceAndPath("legacyconnector", "unnamed_payload");
 
     /**
      * Forge 36's {@code new SCustomPayloadPlayPacket()} / {@code new CCustomPayloadPacket()}, which Forge's {@code ICustomPacket.setName(channel)} and
@@ -94,7 +94,7 @@ public final class FacadeCompat {
         return new ServerboundCustomPayloadPacket(new LegacyRawPayload(UNNAMED, new byte[0]));
     }
 
-    public static void clientboundSetName(ClientboundCustomPayloadPacket packet, ResourceLocation name) {
+    public static void clientboundSetName(ClientboundCustomPayloadPacket packet, Identifier name) {
         ((org.kylebeep.legacyconnector.mixin.ClientboundCustomPayloadAccess) (Object) packet).legacyconnector$setPayload(rawPayload(name, payloadData(packet.payload())));
     }
 
@@ -102,7 +102,7 @@ public final class FacadeCompat {
         ((org.kylebeep.legacyconnector.mixin.ClientboundCustomPayloadAccess) (Object) packet).legacyconnector$setPayload(rawPayload(payloadId(packet.payload()), data));
     }
 
-    public static void serverboundSetName(ServerboundCustomPayloadPacket packet, ResourceLocation name) {
+    public static void serverboundSetName(ServerboundCustomPayloadPacket packet, Identifier name) {
         ((org.kylebeep.legacyconnector.mixin.ServerboundCustomPayloadAccess) (Object) packet).legacyconnector$setPayload(rawPayload(name, payloadData(packet.payload())));
     }
 
@@ -111,15 +111,15 @@ public final class FacadeCompat {
     }
 
     /** {@code packet.getIdentifier()}: the channel of the payload (a raw payload's own channel, not its envelope type). */
-    public static ResourceLocation clientboundPayloadId(ClientboundCustomPayloadPacket packet) {
+    public static Identifier clientboundPayloadId(ClientboundCustomPayloadPacket packet) {
         return payloadId(packet.payload());
     }
 
-    public static ResourceLocation serverboundPayloadId(ServerboundCustomPayloadPacket packet) {
+    public static Identifier serverboundPayloadId(ServerboundCustomPayloadPacket packet) {
         return payloadId(packet.payload());
     }
 
-    static ResourceLocation payloadId(CustomPacketPayload payload) {
+    static Identifier payloadId(CustomPacketPayload payload) {
         return LegacyRawPayload.idOf(payload);
     }
 
@@ -142,8 +142,8 @@ public final class FacadeCompat {
     }
 
     /** {@code ClientboundCustomPayloadPacket.DEBUG_PATHFINDING_PACKET} (a debug channel id; the debug renderers of 1.21.1 are not fed through it). */
-    public static ResourceLocation debugPathfindingChannel() {
-        return ResourceLocation.withDefaultNamespace("debug/path");
+    public static Identifier debugPathfindingChannel() {
+        return Identifier.withDefaultNamespace("debug/path");
     }
 
     // ---- ModContainer.dispatchConfigEvent ----------------------------------------------------------------------------------------------------

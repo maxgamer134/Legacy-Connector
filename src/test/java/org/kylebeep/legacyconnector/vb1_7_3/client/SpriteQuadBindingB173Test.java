@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.vb1_7_3.client;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
@@ -12,7 +12,7 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173;
 
 class SpriteQuadBindingB173Test {
-    private static final ResourceLocation FIRE=ResourceLocation.parse("minecraft:textures/block/fire_0.png");
+    private static final Identifier FIRE=Identifier.parse("minecraft:textures/block/fire_0.png");
     private static final SpriteQuadBindingB173.Bounds CELL=new SpriteQuadBindingB173.Bounds(.25F,.5F,.5F,.75F);
     @BeforeAll static void bootstrap()throws Exception {
         var dist=net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");dist.setAccessible(true);dist.set(null,net.neoforged.api.distmarker.Dist.CLIENT);
@@ -21,7 +21,7 @@ class SpriteQuadBindingB173Test {
     }
     @Test void animatedSourceUsesAtlasFrameAndAppliesLegacyMatrixBeforeAtlasMapping(){
         var legacy=new Matrix4f().translation(.2F,.3F,0).scale(.5F,.25F,1);var saved=new Matrix4f(legacy);
-        var binding=SpriteQuadBindingB173.resolve(FIRE,legacy,true,id->{assertEquals(ResourceLocation.parse("minecraft:block/fire_0"),id);return CELL;});
+        var binding=SpriteQuadBindingB173.resolve(FIRE,legacy,true,id->{assertEquals(Identifier.parse("minecraft:block/fire_0"),id);return CELL;});
         assertEquals(TextureAtlas.LOCATION_BLOCKS,binding.texture());assertEquals(saved,legacy);
         var uv=binding.matrix().transformPosition(new Vector3f(1,1,0));
         assertEquals(.425F,uv.x,.000001);assertEquals(.6375F,uv.y,.000001);
@@ -30,13 +30,13 @@ class SpriteQuadBindingB173Test {
     }
     @Test void arbitraryCustomTexturesMissingSpritesAndUntexturedDrawsKeepTheirBinding(){
         var matrix=new Matrix4f().translation(.2F,.3F,0);
-        var custom=ResourceLocation.parse("fixture:textures/entity/custom_mob.png");
+        var custom=Identifier.parse("fixture:textures/entity/custom_mob.png");
         var direct=SpriteQuadBindingB173.resolve(custom,matrix,true,id->fail("custom mob skin must not enter atlas lookup"));
         assertEquals(custom,direct.texture());assertEquals(matrix,direct.matrix());assertNotSame(matrix,direct.matrix());
         assertEquals(FIRE,SpriteQuadBindingB173.resolve(FIRE,matrix,true,id->null).texture());
         assertEquals(FIRE,SpriteQuadBindingB173.resolve(FIRE,matrix,false,id->fail("untextured draw does not resolve a sprite")).texture());
-        var item=ResourceLocation.parse("fixture:textures/item/custom.png");
-        assertEquals(TextureAtlas.LOCATION_BLOCKS,SpriteQuadBindingB173.resolve(item,matrix,true,id->{assertEquals(ResourceLocation.parse("fixture:item/custom"),id);return CELL;}).texture());
+        var item=Identifier.parse("fixture:textures/item/custom.png");
+        assertEquals(TextureAtlas.LOCATION_BLOCKS,SpriteQuadBindingB173.resolve(item,matrix,true,id->{assertEquals(Identifier.parse("fixture:item/custom"),id);return CELL;}).texture());
     }
     @Test void nativeQuadBackendEmitsAtlasUvsOnceAndRestoresLegacyTextureMatrix(){
         var matrix=new Matrix4f().translation(.2F,.3F,0).scale(.5F,.25F,1);
@@ -48,7 +48,7 @@ class SpriteQuadBindingB173Test {
             assertEquals(1,capture.size());assertEquals(TextureAtlas.LOCATION_BLOCKS,capture.texture(0));
             assertEquals(.3,capture.get(0,0,3),.000001);assertEquals(.575,capture.get(0,0,4),.000001);
             assertEquals(.425,capture.get(0,2,3),.000001);assertEquals(.6375,capture.get(0,2,4),.000001);
-            var custom=ResourceLocation.parse("fixture:textures/entity/custom_mob.png");RenderContext.bindTexture(custom);
+            var custom=Identifier.parse("fixture:textures/entity/custom_mob.png");RenderContext.bindTexture(custom);
             RenderContext.quad(new double[][]{{0,0,0,0,0,-1,0,1},{1,0,0,1,0,-1,0,1},{1,1,0,1,1,-1,0,1},{0,1,0,0,1,-1,0,1}},0,0,1);
             assertEquals(custom,capture.texture(1));assertEquals(.2,capture.get(1,0,3),.000001);assertEquals(.3,capture.get(1,0,4),.000001);
             assertEquals(.7,capture.get(1,2,3),.000001);assertEquals(.55,capture.get(1,2,4),.000001);

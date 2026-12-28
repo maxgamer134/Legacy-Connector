@@ -4,7 +4,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceMetadata;
@@ -32,7 +32,7 @@ public abstract class LegacyResource1182 extends Resource {
 
     // ---- 1.18.2's interface, which the mod's class implements (these are its defaults where it did not)
 
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
         return null;
     }
 

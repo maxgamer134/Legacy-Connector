@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.core.scripts;
 
 import java.util.Locale;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 
 /**
@@ -33,7 +33,7 @@ final class ItemLookup {
         } catch (RuntimeException | LinkageError e) {
             // not a legacy name: try the modern registry
         }
-        ResourceLocation id = ResourceLocation.tryParse(full.toLowerCase(Locale.ROOT));
+        Identifier id = Identifier.tryParse(full.toLowerCase(Locale.ROOT));
         return id == null ? null : LegacyScripts.registered(id);
     }
 }

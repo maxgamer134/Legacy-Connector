@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 class MoonlightCompatTest {
@@ -53,11 +53,11 @@ class MoonlightCompatTest {
 
     @Test
     void messageIdsAreValidAndStablePerClass() {
-        ResourceLocation a = LegacyMoonlightNetwork.idOf("Some Mod:Channel", MessageA.class);
-        ResourceLocation b = LegacyMoonlightNetwork.idOf("Some Mod:Channel", Message$B.class);
+        Identifier a = LegacyMoonlightNetwork.idOf("Some Mod:Channel", MessageA.class);
+        Identifier b = LegacyMoonlightNetwork.idOf("Some Mod:Channel", Message$B.class);
         assertEquals("legacyconnector", a.getNamespace());
         assertTrue(a.getPath().startsWith("moonlight/some_mod_channel/"), a.getPath());
-        assertTrue(ResourceLocation.isValidPath(b.getPath()), b.getPath());
+        assertTrue(Identifier.isValidPath(b.getPath()), b.getPath());
         assertNotEquals(a, b);
         assertSame(a, LegacyMoonlightNetwork.idOf("other", MessageA.class), "a class keeps its first id");
     }

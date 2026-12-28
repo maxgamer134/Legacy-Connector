@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.registries.GameData;
@@ -175,8 +175,8 @@ public final class LegacyLifecycle {
     }
 
     public static void onRegister(RegisterEvent event) {
-        ResourceLocation last = null;
-        for (ResourceLocation rl : GameData.getRegistrationOrder()) last = rl;
+        Identifier last = null;
+        for (Identifier rl : GameData.getRegistrationOrder()) last = rl;
         if (ran || !event.getRegistryKey().location().equals(last)) return;
         ran = true;
         registrationOpen = true;
@@ -237,8 +237,8 @@ public final class LegacyLifecycle {
     private static final java.util.Map<net.neoforged.fml.loading.progress.ProgressMeter, String> RENAMED = new java.util.IdentityHashMap<>();
 
     private static void renameRegistryBars() {
-        ResourceLocation last = null;
-        for (ResourceLocation rl : GameData.getRegistrationOrder()) last = rl;
+        Identifier last = null;
+        for (Identifier rl : GameData.getRegistrationOrder()) last = rl;
         if (last == null) return;
         String name = last.toString();
         for (var meter : net.neoforged.fml.loading.progress.StartupNotificationManager.getCurrentProgress()) {

@@ -27,7 +27,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.BlockItem;
@@ -74,7 +74,7 @@ import org.slf4j.LoggerFactory;
 public final class TwinOres1165 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
 
-    public record Twin(ResourceLocation baseId, ResourceLocation twinId, Block baseBlock, Block twinBlock) {}
+    public record Twin(Identifier baseId, Identifier twinId, Block baseBlock, Block twinBlock) {}
 
     private static final Map<Block, Twin> BY_BASE = new ConcurrentHashMap<>();
     private static final Map<Item, Item> ITEM_BY_BASE = new ConcurrentHashMap<>();
@@ -152,13 +152,13 @@ public final class TwinOres1165 {
     private static void onRegister(RegisterEvent event) {
         if (!enabled()) return;
         if (event.getRegistryKey().equals(Registries.BLOCK)) {
-            List<Map.Entry<ResourceLocation, Block>> candidates = new ArrayList<>();
+            List<Map.Entry<Identifier, Block>> candidates = new ArrayList<>();
             for (var entry : BuiltInRegistries.BLOCK.entrySet()) {
-                ResourceLocation id = entry.getKey().location();
+                Identifier id = entry.getKey().location();
                 if (!is1165Namespace(id.getNamespace())) continue;
                 if (!isStoneOrePath(id.getPath()) || !isCube(entry.getValue())) continue;
-                ResourceLocation deepslateSuffix = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate");
-                ResourceLocation deepslatePrefix = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "deepslate_" + id.getPath());
+                Identifier deepslateSuffix = Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate");
+                Identifier deepslatePrefix = Identifier.fromNamespaceAndPath(id.getNamespace(), "deepslate_" + id.getPath());
                 if (BuiltInRegistries.BLOCK.containsKey(deepslateSuffix) || BuiltInRegistries.BLOCK.containsKey(deepslatePrefix)) continue;
                 if (OreHost.inOtherRock(List.of(id.getPath())) || OreHost.drawnOn(id, path -> text(id.getNamespace(), path)) != null) {
                     // worlds of an earlier build may hold the variant: it reads as the ore
@@ -172,9 +172,9 @@ public final class TwinOres1165 {
             event.register(Registries.BLOCK, helper -> {
                 int created = 0;
                 for (var entry : candidates) {
-                    ResourceLocation baseId = entry.getKey();
+                    Identifier baseId = entry.getKey();
                     Block base = entry.getValue();
-                    ResourceLocation twinId = ResourceLocation.fromNamespaceAndPath(baseId.getNamespace(), baseId.getPath() + "_deepslate");
+                    Identifier twinId = Identifier.fromNamespaceAndPath(baseId.getNamespace(), baseId.getPath() + "_deepslate");
                     if (BuiltInRegistries.BLOCK.containsKey(twinId) || BY_BASE.containsKey(base)) continue;
                     try {
                         float baseDestroy = Math.max(0.0F, base.defaultDestroyTime());
@@ -581,7 +581,7 @@ public final class TwinOres1165 {
         Map<String, String> textures = new LinkedHashMap<>();
         String at = model;
         for (int depth = 0; at != null && depth < 16; depth++) {
-            ResourceLocation id = ResourceLocation.tryParse(at);
+            Identifier id = Identifier.tryParse(at);
             JsonObject json = id == null ? null : readJson(id.getNamespace(), "assets/" + id.getNamespace() + "/models/" + id.getPath() + ".json", out);
             if (json == null) break;
             if (json.get("textures") instanceof JsonObject tx) {
@@ -598,7 +598,7 @@ public final class TwinOres1165 {
         }
         String result = model;
         if (changed.size() > 0) {
-            ResourceLocation id = ResourceLocation.parse(model);
+            Identifier id = Identifier.parse(model);
             result = id.getNamespace() + ":block/deepslate_ore/" + id.getPath();
             JsonObject json = new JsonObject();
             json.addProperty("parent", model);
@@ -610,7 +610,7 @@ public final class TwinOres1165 {
     }
 
     private static String recolorTexture(String sprite, Map<String, Supplier<byte[]>> out) {
-        ResourceLocation id = ResourceLocation.tryParse(sprite.toLowerCase(Locale.ROOT));
+        Identifier id = Identifier.tryParse(sprite.toLowerCase(Locale.ROOT));
         if (id == null) return null;
         if (id.getNamespace().equals("minecraft")) {
             return id.getPath().equals("block/stone") || id.getPath().equals("blocks/stone") ? "minecraft:block/deepslate" : null;

@@ -68,7 +68,7 @@ public final class ClientB173 implements MenusB173.Client {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 register(e, org.kylebeep.legacyconnector.LegacyConnector.BETA_VANILLA_ARROW, context ->
                         new net.minecraft.client.renderer.entity.ArrowRenderer<org.kylebeep.legacyconnector.vb1_7_3.LegacyB173VanillaArrow>(context) {
-                            @Override public net.minecraft.resources.ResourceLocation getTextureLocation(org.kylebeep.legacyconnector.vb1_7_3.LegacyB173VanillaArrow arrow) {
+                            @Override public net.minecraft.resources.Identifier getTextureLocation(org.kylebeep.legacyconnector.vb1_7_3.LegacyB173VanillaArrow arrow) {
                                 return org.kylebeep.legacyconnector.vb1_7_3.ProjectileTexturesB173.FALLBACK;
                             }
                         }));
@@ -76,7 +76,7 @@ public final class ClientB173 implements MenusB173.Client {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 register(e, org.kylebeep.legacyconnector.LegacyConnector.BETA_ARROW, context ->
                         new net.minecraft.client.renderer.entity.ArrowRenderer<org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Arrow>(context) {
-                            @Override public net.minecraft.resources.ResourceLocation getTextureLocation(org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Arrow arrow) {
+                            @Override public net.minecraft.resources.Identifier getTextureLocation(org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Arrow arrow) {
                                 return arrow.texture();
                             }
                         }));
@@ -157,7 +157,7 @@ public final class ClientB173 implements MenusB173.Client {
     private static final class AdvancementAccess {
         static final java.lang.reflect.Field PROGRESS=net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.multiplayer.ClientAdvancements.class,"progress");
     }
-    @Override public boolean hasAchievement(net.minecraft.resources.ResourceLocation id){
+    @Override public boolean hasAchievement(net.minecraft.resources.Identifier id){
         var connection=Minecraft.getInstance().getConnection();if(connection==null)return false;
         try {
             var progress=(java.util.Map<?,?>)AdvancementAccess.PROGRESS.get(connection.getAdvancements());

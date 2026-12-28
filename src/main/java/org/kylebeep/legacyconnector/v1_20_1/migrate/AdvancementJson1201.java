@@ -11,7 +11,7 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.DisplayInfo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,14 +28,14 @@ public final class AdvancementJson1201 {
     private AdvancementJson1201() {}
 
     /** The advancements to load ({@code json}: the files they were read from). */
-    public static Map<ResourceLocation, AdvancementHolder> built(Map<ResourceLocation, AdvancementHolder> read, Map<ResourceLocation, JsonElement> json) {
+    public static Map<Identifier, AdvancementHolder> built(Map<Identifier, AdvancementHolder> read, Map<Identifier, JsonElement> json) {
         if (!MixedIn1201.any(AdvancementJson1201.class)) return read;
         return built(read, json, AdvancementJson1201::fromJson);
     }
 
-    static Map<ResourceLocation, AdvancementHolder> built(Map<ResourceLocation, AdvancementHolder> read, Map<ResourceLocation, JsonElement> json,
+    static Map<Identifier, AdvancementHolder> built(Map<Identifier, AdvancementHolder> read, Map<Identifier, JsonElement> json,
             java.util.function.BiFunction<JsonObject, LegacyDeserializationContext, Advancement.Builder> fromJson) {
-        ImmutableMap.Builder<ResourceLocation, AdvancementHolder> out = ImmutableMap.builder();
+        ImmutableMap.Builder<Identifier, AdvancementHolder> out = ImmutableMap.builder();
         boolean logged = false;
         for (var e : read.entrySet()) {
             AdvancementHolder holder = e.getValue();
@@ -60,7 +60,7 @@ public final class AdvancementJson1201 {
 
     /** The old method, its locals in the old order up to the {@code new} mods inject at. */
     public static Advancement.Builder fromJson(JsonObject json, LegacyDeserializationContext context) {
-        ResourceLocation parent = READ.get().parent().orElse(null);
+        Identifier parent = READ.get().parent().orElse(null);
         DisplayInfo display = READ.get().display().orElse(null);
         AdvancementRewards rewards = READ.get().rewards();
         Map<String, Criterion<?>> criteria = new LinkedHashMap<>(READ.get().criteria());
@@ -71,18 +71,18 @@ public final class AdvancementJson1201 {
     }
 
     /** {@code new Advancement.Builder(parent, display, rewards, criteria, requirements)} (to 1.19.2). */
-    public static Advancement.Builder newBuilder(ResourceLocation parent, DisplayInfo display, AdvancementRewards rewards, Map<String, Criterion<?>> criteria,
+    public static Advancement.Builder newBuilder(Identifier parent, DisplayInfo display, AdvancementRewards rewards, Map<String, Criterion<?>> criteria,
             String[][] requirements) {
         return fill(new Advancement.Builder(), parent, display, rewards, criteria, requirements, false);
     }
 
     /** {@code new Advancement.Builder(parent, display, rewards, criteria, requirements, sendsTelemetryEvent)} (1.20.1). */
-    public static Advancement.Builder newBuilder(ResourceLocation parent, DisplayInfo display, AdvancementRewards rewards, Map<String, Criterion<?>> criteria,
+    public static Advancement.Builder newBuilder(Identifier parent, DisplayInfo display, AdvancementRewards rewards, Map<String, Criterion<?>> criteria,
             String[][] requirements, boolean telemetry) {
         return fill(new Advancement.Builder(), parent, display, rewards, criteria, requirements, telemetry);
     }
 
-    private static Advancement.Builder fill(Advancement.Builder builder, ResourceLocation parent, DisplayInfo display, AdvancementRewards rewards,
+    private static Advancement.Builder fill(Advancement.Builder builder, Identifier parent, DisplayInfo display, AdvancementRewards rewards,
             Map<String, Criterion<?>> criteria, String[][] requirements, boolean telemetry) {
         if (parent != null) builder.parent(parent);
         if (display != null) builder.display(display);

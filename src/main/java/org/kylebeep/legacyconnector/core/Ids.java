@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.core;
 
 import java.util.Locale;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Identifier normalization shared by all shims. Must stay in sync with the loader's
@@ -46,11 +46,11 @@ public final class Ids {
     }
 
     /** {@code "domain:path"} or {@code "path"} (minecraft) to a modern location. */
-    public static ResourceLocation location(String legacy, String defaultNamespace) {
+    public static Identifier location(String legacy, String defaultNamespace) {
         int colon = legacy.indexOf(':');
         String ns = colon < 0 ? defaultNamespace : namespace(legacy.substring(0, colon));
         String path = normalizePath(colon < 0 ? legacy : legacy.substring(colon + 1));
         if (path.isEmpty()) path = "unnamed";
-        return ResourceLocation.fromNamespaceAndPath(ns, path);
+        return Identifier.fromNamespaceAndPath(ns, path);
     }
 }

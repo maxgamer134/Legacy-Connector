@@ -13,7 +13,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -40,7 +40,7 @@ public final class FabricBiomes1192 {
      * starts, so here it is left out and named once instead of ending the start.
      */
     private static <T> ResourceKey<T> key(ResourceKey<? extends Registry<T>> registry, T value) {
-        ResourceLocation id = BuiltinRegistries1192.nameOf(registry, value);
+        Identifier id = BuiltinRegistries1192.nameOf(registry, value);
         if (id != null) return ResourceKey.create(registry, id);
         if (UNKNOWN.add(value)) LOG.warn("A biome modification names an object that is in no registry {}; it is left out: {}", registry.location(), value);
         return null;
@@ -103,7 +103,7 @@ public final class FabricBiomes1192 {
     public static Predicate<BiomeSelectionContext> builtIn() {
         Predicate<BiomeSelectionContext> vanilla = BiomeSelectors.vanilla();
         // asked for every biome of a world: the ids are read once, by then no mod registers any more
-        Supplier<Set<ResourceLocation>> mods = Suppliers.memoize(() -> BuiltinRegistries1192.registeredIds(Registries.BIOME));
+        Supplier<Set<Identifier>> mods = Suppliers.memoize(() -> BuiltinRegistries1192.registeredIds(Registries.BIOME));
         return context -> vanilla.test(context) || mods.get().contains(context.getBiomeKey().location());
     }
 }

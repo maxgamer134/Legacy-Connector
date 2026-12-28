@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -120,11 +120,11 @@ public final class RecipeSerializerCompat {
 
     // ------------------------------------------------------------------ ShapedRecipe.Serializer (its codecs are constants: the registered instance's)
 
-    public static ShapedRecipe shapedFromJson(ShapedRecipe.Serializer s, ResourceLocation id, JsonObject json) {
+    public static ShapedRecipe shapedFromJson(ShapedRecipe.Serializer s, Identifier id, JsonObject json) {
         return (ShapedRecipe) readJson(RecipeSerializer.SHAPED_RECIPE.codec(), json);
     }
 
-    public static ShapedRecipe shapedFromNetwork(ShapedRecipe.Serializer s, ResourceLocation id, FriendlyByteBuf buf) {
+    public static ShapedRecipe shapedFromNetwork(ShapedRecipe.Serializer s, Identifier id, FriendlyByteBuf buf) {
         return (ShapedRecipe) readNetwork(RecipeSerializer.SHAPED_RECIPE.streamCodec(), buf);
     }
 
@@ -134,11 +134,11 @@ public final class RecipeSerializerCompat {
 
     // ------------------------------------------------------------------ ShapelessRecipe.Serializer (constants too)
 
-    public static ShapelessRecipe shapelessFromJson(ShapelessRecipe.Serializer s, ResourceLocation id, JsonObject json) {
+    public static ShapelessRecipe shapelessFromJson(ShapelessRecipe.Serializer s, Identifier id, JsonObject json) {
         return (ShapelessRecipe) readJson(RecipeSerializer.SHAPELESS_RECIPE.codec(), json);
     }
 
-    public static ShapelessRecipe shapelessFromNetwork(ShapelessRecipe.Serializer s, ResourceLocation id, FriendlyByteBuf buf) {
+    public static ShapelessRecipe shapelessFromNetwork(ShapelessRecipe.Serializer s, Identifier id, FriendlyByteBuf buf) {
         return (ShapelessRecipe) readNetwork(RecipeSerializer.SHAPELESS_RECIPE.streamCodec(), buf);
     }
 
@@ -148,11 +148,11 @@ public final class RecipeSerializerCompat {
 
     // ------------------------------------------------------------------ SingleItemRecipe.Serializer (codecs built per instance from its factory)
 
-    public static SingleItemRecipe singleFromJson(SingleItemRecipe.Serializer<?> s, ResourceLocation id, JsonObject json) {
+    public static SingleItemRecipe singleFromJson(SingleItemRecipe.Serializer<?> s, Identifier id, JsonObject json) {
         return (SingleItemRecipe) readJson(singleCodec(s), json);
     }
 
-    public static SingleItemRecipe singleFromNetwork(SingleItemRecipe.Serializer<?> s, ResourceLocation id, FriendlyByteBuf buf) {
+    public static SingleItemRecipe singleFromNetwork(SingleItemRecipe.Serializer<?> s, Identifier id, FriendlyByteBuf buf) {
         return (SingleItemRecipe) readNetwork(singleStreamCodec(s), buf);
     }
 
@@ -214,11 +214,11 @@ public final class RecipeSerializerCompat {
         writeNetwork(requireGameCodec(vanilla, self, StreamCodec.class), buf, recipe);
     }
 
-    public static net.minecraft.world.item.crafting.AbstractCookingRecipe cookingFromJson(net.minecraft.world.item.crafting.SimpleCookingSerializer<?> s, ResourceLocation id, JsonObject json) {
+    public static net.minecraft.world.item.crafting.AbstractCookingRecipe cookingFromJson(net.minecraft.world.item.crafting.SimpleCookingSerializer<?> s, Identifier id, JsonObject json) {
         return (net.minecraft.world.item.crafting.AbstractCookingRecipe) superJson(net.minecraft.world.item.crafting.SimpleCookingSerializer.class, s, json);
     }
 
-    public static net.minecraft.world.item.crafting.AbstractCookingRecipe cookingFromNetwork(net.minecraft.world.item.crafting.SimpleCookingSerializer<?> s, ResourceLocation id, FriendlyByteBuf buf) {
+    public static net.minecraft.world.item.crafting.AbstractCookingRecipe cookingFromNetwork(net.minecraft.world.item.crafting.SimpleCookingSerializer<?> s, Identifier id, FriendlyByteBuf buf) {
         return (net.minecraft.world.item.crafting.AbstractCookingRecipe) superRead(net.minecraft.world.item.crafting.SimpleCookingSerializer.class, s, buf);
     }
 
@@ -226,11 +226,11 @@ public final class RecipeSerializerCompat {
         superWrite(net.minecraft.world.item.crafting.SimpleCookingSerializer.class, s, buf, recipe);
     }
 
-    public static net.minecraft.world.item.crafting.CraftingRecipe craftingFromJson(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<?> s, ResourceLocation id, JsonObject json) {
+    public static net.minecraft.world.item.crafting.CraftingRecipe craftingFromJson(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<?> s, Identifier id, JsonObject json) {
         return (net.minecraft.world.item.crafting.CraftingRecipe) superJson(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer.class, s, json);
     }
 
-    public static net.minecraft.world.item.crafting.CraftingRecipe craftingFromNetwork(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<?> s, ResourceLocation id, FriendlyByteBuf buf) {
+    public static net.minecraft.world.item.crafting.CraftingRecipe craftingFromNetwork(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<?> s, Identifier id, FriendlyByteBuf buf) {
         return (net.minecraft.world.item.crafting.CraftingRecipe) superRead(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer.class, s, buf);
     }
 
@@ -238,11 +238,11 @@ public final class RecipeSerializerCompat {
         superWrite(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer.class, s, buf, recipe);
     }
 
-    public static net.minecraft.world.item.crafting.SmithingTransformRecipe smithingTransformFromJson(net.minecraft.world.item.crafting.SmithingTransformRecipe.Serializer s, ResourceLocation id, JsonObject json) {
+    public static net.minecraft.world.item.crafting.SmithingTransformRecipe smithingTransformFromJson(net.minecraft.world.item.crafting.SmithingTransformRecipe.Serializer s, Identifier id, JsonObject json) {
         return (net.minecraft.world.item.crafting.SmithingTransformRecipe) superJson(net.minecraft.world.item.crafting.SmithingTransformRecipe.Serializer.class, s, json);
     }
 
-    public static net.minecraft.world.item.crafting.SmithingTransformRecipe smithingTransformFromNetwork(net.minecraft.world.item.crafting.SmithingTransformRecipe.Serializer s, ResourceLocation id, FriendlyByteBuf buf) {
+    public static net.minecraft.world.item.crafting.SmithingTransformRecipe smithingTransformFromNetwork(net.minecraft.world.item.crafting.SmithingTransformRecipe.Serializer s, Identifier id, FriendlyByteBuf buf) {
         return (net.minecraft.world.item.crafting.SmithingTransformRecipe) superRead(net.minecraft.world.item.crafting.SmithingTransformRecipe.Serializer.class, s, buf);
     }
 
@@ -250,11 +250,11 @@ public final class RecipeSerializerCompat {
         superWrite(net.minecraft.world.item.crafting.SmithingTransformRecipe.Serializer.class, s, buf, recipe);
     }
 
-    public static net.minecraft.world.item.crafting.SmithingTrimRecipe smithingTrimFromJson(net.minecraft.world.item.crafting.SmithingTrimRecipe.Serializer s, ResourceLocation id, JsonObject json) {
+    public static net.minecraft.world.item.crafting.SmithingTrimRecipe smithingTrimFromJson(net.minecraft.world.item.crafting.SmithingTrimRecipe.Serializer s, Identifier id, JsonObject json) {
         return (net.minecraft.world.item.crafting.SmithingTrimRecipe) superJson(net.minecraft.world.item.crafting.SmithingTrimRecipe.Serializer.class, s, json);
     }
 
-    public static net.minecraft.world.item.crafting.SmithingTrimRecipe smithingTrimFromNetwork(net.minecraft.world.item.crafting.SmithingTrimRecipe.Serializer s, ResourceLocation id, FriendlyByteBuf buf) {
+    public static net.minecraft.world.item.crafting.SmithingTrimRecipe smithingTrimFromNetwork(net.minecraft.world.item.crafting.SmithingTrimRecipe.Serializer s, Identifier id, FriendlyByteBuf buf) {
         return (net.minecraft.world.item.crafting.SmithingTrimRecipe) superRead(net.minecraft.world.item.crafting.SmithingTrimRecipe.Serializer.class, s, buf);
     }
 
@@ -264,19 +264,19 @@ public final class RecipeSerializerCompat {
 
     // virtual calls through a field typed with one of these classes (not super calls): the object's own (legacy or modern) method, as RecipeCompat dispatches
 
-    public static net.minecraft.world.item.crafting.AbstractCookingRecipe cookingFromJsonVirtual(net.minecraft.world.item.crafting.SimpleCookingSerializer<?> s, ResourceLocation id, JsonObject json) {
+    public static net.minecraft.world.item.crafting.AbstractCookingRecipe cookingFromJsonVirtual(net.minecraft.world.item.crafting.SimpleCookingSerializer<?> s, Identifier id, JsonObject json) {
         return (net.minecraft.world.item.crafting.AbstractCookingRecipe) RecipeCompat.fromJson(s, id, json);
     }
 
-    public static net.minecraft.world.item.crafting.AbstractCookingRecipe cookingFromNetworkVirtual(net.minecraft.world.item.crafting.SimpleCookingSerializer<?> s, ResourceLocation id, FriendlyByteBuf buf) {
+    public static net.minecraft.world.item.crafting.AbstractCookingRecipe cookingFromNetworkVirtual(net.minecraft.world.item.crafting.SimpleCookingSerializer<?> s, Identifier id, FriendlyByteBuf buf) {
         return (net.minecraft.world.item.crafting.AbstractCookingRecipe) RecipeCompat.fromNetwork(s, id, buf);
     }
 
-    public static net.minecraft.world.item.crafting.CraftingRecipe craftingFromJsonVirtual(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<?> s, ResourceLocation id, JsonObject json) {
+    public static net.minecraft.world.item.crafting.CraftingRecipe craftingFromJsonVirtual(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<?> s, Identifier id, JsonObject json) {
         return (net.minecraft.world.item.crafting.CraftingRecipe) RecipeCompat.fromJson(s, id, json);
     }
 
-    public static net.minecraft.world.item.crafting.CraftingRecipe craftingFromNetworkVirtual(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<?> s, ResourceLocation id, FriendlyByteBuf buf) {
+    public static net.minecraft.world.item.crafting.CraftingRecipe craftingFromNetworkVirtual(net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<?> s, Identifier id, FriendlyByteBuf buf) {
         return (net.minecraft.world.item.crafting.CraftingRecipe) RecipeCompat.fromNetwork(s, id, buf);
     }
 
@@ -290,7 +290,7 @@ public final class RecipeSerializerCompat {
     /** {@code ShapedRecipe.itemFromJson(json)}: the item named by {@code "item"}. */
     public static Item itemFromJson(JsonObject json) {
         String name = GsonHelper.getAsString(json, "item");
-        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(name))
+        Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(name))
                 .orElseThrow(() -> new JsonSyntaxException("Unknown item '" + name + "'"));
         if (item == net.minecraft.world.item.Items.AIR) throw new JsonSyntaxException("Invalid item: " + name);
         return item;

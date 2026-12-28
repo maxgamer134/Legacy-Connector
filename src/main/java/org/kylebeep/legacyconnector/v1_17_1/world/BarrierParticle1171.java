@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_17_1.world;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -15,7 +15,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * construction gets it. Registered under the same switch as the rest of the 1.20.1 pipeline, so a client and a server agree on the synced registry.
  */
 public final class BarrierParticle1171 {
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "barrier");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath("legacyconnector", "barrier");
     public static final SimpleParticleType TYPE = new SimpleParticleType(false);
     private static volatile boolean registered;
 

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.renderer.block.model.ItemOverride;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.junit.jupiter.api.Test;
@@ -16,10 +16,10 @@ import org.junit.jupiter.api.Test;
 class LevelRender1165Test {
     @Test
     void anOverrideKeepsItsPropertiesInOrder() {
-        Map<ResourceLocation, Float> predicates = new LinkedHashMap<>();
-        predicates.put(ResourceLocation.parse("m:pull"), 0.65F);
-        predicates.put(ResourceLocation.parse("m:pulling"), 1.0F);
-        ItemOverride override = new ItemOverride(ResourceLocation.parse("m:item/bow_2"), LevelRender1165.overridePredicates(predicates));
+        Map<Identifier, Float> predicates = new LinkedHashMap<>();
+        predicates.put(Identifier.parse("m:pull"), 0.65F);
+        predicates.put(Identifier.parse("m:pulling"), 1.0F);
+        ItemOverride override = new ItemOverride(Identifier.parse("m:item/bow_2"), LevelRender1165.overridePredicates(predicates));
         assertEquals(predicates, LevelRender1165.overrideMap(override));
         assertEquals(List.of("m:pull", "m:pulling"), override.getPredicates().map(p -> p.getProperty().toString()).toList());
     }

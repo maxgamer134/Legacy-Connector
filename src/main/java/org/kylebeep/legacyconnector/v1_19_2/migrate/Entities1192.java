@@ -10,7 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultContainer;
@@ -173,14 +173,14 @@ public final class Entities1192 {
      */
     @Nullable
     public static <T extends Entity> T spawn(EntityType<T> type, ServerLevel level, @Nullable CompoundTag tag, @Nullable Component name,
-            @Nullable Player player, BlockPos pos, MobSpawnType spawnType, boolean alignPosition, boolean invertY) {
+            @Nullable Player player, BlockPos pos, EntitySpawnReason spawnType, boolean alignPosition, boolean invertY) {
         return type.spawn(level, e -> configure(level, tag, name, player, e), pos, spawnType, alignPosition, invertY);
     }
 
     /** {@code type.create(level, tag, customName, player, pos, spawnType, alignPosition, invertY)}: as {@link #spawn}, without adding the entity. */
     @Nullable
     public static <T extends Entity> T create(EntityType<T> type, ServerLevel level, @Nullable CompoundTag tag, @Nullable Component name,
-            @Nullable Player player, BlockPos pos, MobSpawnType spawnType, boolean alignPosition, boolean invertY) {
+            @Nullable Player player, BlockPos pos, EntitySpawnReason spawnType, boolean alignPosition, boolean invertY) {
         return type.create(level, e -> configure(level, tag, name, player, e), pos, spawnType, alignPosition, invertY);
     }
 

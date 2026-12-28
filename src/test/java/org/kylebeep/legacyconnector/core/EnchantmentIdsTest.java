@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class EnchantmentIdsTest {
     /** As the bridge describes a 1.7.10 enchantment: the former id is the key in lower case. */
     private static Unnamed old(String mod, String key, Map<String, String> english) {
         String path = key.substring("enchantment.".length()).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
-        return new Unnamed(ResourceLocation.fromNamespaceAndPath(mod.toLowerCase(java.util.Locale.ROOT), path), mod, key, "EnchantmentThing", english);
+        return new Unnamed(Identifier.fromNamespaceAndPath(mod.toLowerCase(java.util.Locale.ROOT), path), mod, key, "EnchantmentThing", english);
     }
 
     private static String id(Unnamed e) {
@@ -72,13 +72,13 @@ class EnchantmentIdsTest {
         assertEquals("minechem:molecule_aspartic_acid_coated", id(old("minechem", "enchantment.molecule.asparticAcid.coated", Map.of())));
         assertEquals("thaumcraft:special_sapless", id(old("Thaumcraft", "enchantment.special.sapless", Map.of("enchantment.special.sapless", "Sapping %s"))));
         // a mod that never named it: 1.7.10 answers enchantment.null
-        assertEquals("testmod:frost_step", id(new Unnamed(ResourceLocation.parse("testmod:enchantment_90"), "testmod", "enchantment.null", "EnchantmentFrostStep", Map.of())));
-        assertEquals("testmod:enchantment_90", id(new Unnamed(ResourceLocation.parse("testmod:enchantment_90"), "testmod", "enchantment.null", "", Map.of())));
+        assertEquals("testmod:frost_step", id(new Unnamed(Identifier.parse("testmod:enchantment_90"), "testmod", "enchantment.null", "EnchantmentFrostStep", Map.of())));
+        assertEquals("testmod:enchantment_90", id(new Unnamed(Identifier.parse("testmod:enchantment_90"), "testmod", "enchantment.null", "", Map.of())));
     }
 
     @Test
     void anIdTheModChoseStays() {
-        assertEquals("enderio:witherarrow", id(new Unnamed(ResourceLocation.parse("enderio:witherarrow"), "enderio", null, "EnchantmentWitherArrow", Map.of())));
+        assertEquals("enderio:witherarrow", id(new Unnamed(Identifier.parse("enderio:witherarrow"), "enderio", null, "EnchantmentWitherArrow", Map.of())));
     }
 
     private static List<Unnamed> crowd() {
@@ -89,24 +89,24 @@ class EnchantmentIdsTest {
         for (String k : swapped.keySet()) all.add(old("swap", k, swapped));
         for (String k : MOLECULES.keySet()) if (k.startsWith("molecule.")) all.add(old("minechem", "enchantment." + k + ".coated", MOLECULES));
         // one key twice: the bridge puts the number behind the second one's former id
-        all.add(new Unnamed(ResourceLocation.parse("swap:twice"), "swap", "enchantment.twice", "", Map.of()));
-        all.add(new Unnamed(ResourceLocation.parse("swap:twice_77"), "swap", "enchantment.twice", "", Map.of()));
+        all.add(new Unnamed(Identifier.parse("swap:twice"), "swap", "enchantment.twice", "", Map.of()));
+        all.add(new Unnamed(Identifier.parse("swap:twice_77"), "swap", "enchantment.twice", "", Map.of()));
         return all;
     }
 
     @Test
     void sharedNamesAndIdsOthersHad() {
         var now = EnchantmentIds.assign(crowd()).now();
-        assertEquals("wiz:magic_sword", now.get(ResourceLocation.parse("wiz:wiz_magic_sword")).toString());
-        assertEquals("wiz:magic_bow", now.get(ResourceLocation.parse("wiz:wiz_magic_bow")).toString());
-        assertEquals("wiz:fire_imbuement", now.get(ResourceLocation.parse("wiz:wiz_flaming_weapon")).toString());
+        assertEquals("wiz:magic_sword", now.get(Identifier.parse("wiz:wiz_magic_sword")).toString());
+        assertEquals("wiz:magic_bow", now.get(Identifier.parse("wiz:wiz_magic_bow")).toString());
+        assertEquals("wiz:fire_imbuement", now.get(Identifier.parse("wiz:wiz_flaming_weapon")).toString());
         // "Rush" would be swap:rush, which stacks of another enchantment are saved with
-        assertEquals("swap:haste", now.get(ResourceLocation.parse("swap:haste")).toString());
-        assertEquals("swap:speed", now.get(ResourceLocation.parse("swap:rush")).toString());
-        assertEquals("swap:one", now.get(ResourceLocation.parse("swap:a.one")).toString());
-        assertEquals("swap:two", now.get(ResourceLocation.parse("swap:b.two")).toString());
-        assertEquals("swap:twice", now.get(ResourceLocation.parse("swap:twice")).toString());
-        assertEquals("swap:twice_77", now.get(ResourceLocation.parse("swap:twice_77")).toString());
+        assertEquals("swap:haste", now.get(Identifier.parse("swap:haste")).toString());
+        assertEquals("swap:speed", now.get(Identifier.parse("swap:rush")).toString());
+        assertEquals("swap:one", now.get(Identifier.parse("swap:a.one")).toString());
+        assertEquals("swap:two", now.get(Identifier.parse("swap:b.two")).toString());
+        assertEquals("swap:twice", now.get(Identifier.parse("swap:twice")).toString());
+        assertEquals("swap:twice_77", now.get(Identifier.parse("swap:twice_77")).toString());
         assertEquals(now.size(), new java.util.HashSet<>(now.values()).size(), "every enchantment has an id of its own");
     }
 
@@ -135,11 +135,11 @@ class EnchantmentIdsTest {
         NameMappings.configureForTest(Kind.ENCHANTMENT, "default, minechem:molecule.asparticacid.coated:acid_blade");
         var named = EnchantmentIds.assign(List.of(acid));
         assertEquals("minechem:acid_blade", named.now().get(acid.former()).toString());
-        assertEquals("minechem:acid_blade", named.current(ResourceLocation.parse("minechem:aspartic_acid_coated")).toString(), "the id it had without the entry");
+        assertEquals("minechem:acid_blade", named.current(Identifier.parse("minechem:aspartic_acid_coated")).toString(), "the id it had without the entry");
         NameMappings.configureForTest(Kind.ENCHANTMENT, "none");
         var off = EnchantmentIds.assign(List.of(acid));
         assertEquals(acid.former(), off.now().get(acid.former()));
-        assertEquals(acid.former(), off.current(ResourceLocation.parse("minechem:aspartic_acid_coated")), "a stack saved with the names on");
+        assertEquals(acid.former(), off.current(Identifier.parse("minechem:aspartic_acid_coated")), "a stack saved with the names on");
     }
 
     /** The texts come from the mod's own file, not from what another mod or running code says about the key. */

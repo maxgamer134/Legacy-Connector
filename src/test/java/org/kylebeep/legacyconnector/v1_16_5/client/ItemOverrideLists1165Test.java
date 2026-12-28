@@ -8,7 +8,7 @@ import java.util.List;
 import net.minecraft.client.renderer.block.model.ItemOverride;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -32,12 +32,12 @@ class ItemOverrideLists1165Test {
         ItemOverrides sub = new ItemOverrides() {};
         // as the subclass's constructor: overrideModels = new ArrayList(); then for each override: overrides.add(o); overrideModels.add(model)
         RemovedFields1165.setOverrideModels(sub, new ArrayList<>());
-        ResourceLocation pull = ResourceLocation.parse("minecraft:pull");
-        ResourceLocation pulling = ResourceLocation.parse("minecraft:pulling");
+        Identifier pull = Identifier.parse("minecraft:pull");
+        Identifier pulling = Identifier.parse("minecraft:pulling");
         BakedModel first = model(), second = model();
-        RemovedFields1165.overrides(sub).add(new ItemOverride(ResourceLocation.parse("m:a"), List.of(new ItemOverride.Predicate(pulling, 1), new ItemOverride.Predicate(pull, 0.5F))));
+        RemovedFields1165.overrides(sub).add(new ItemOverride(Identifier.parse("m:a"), List.of(new ItemOverride.Predicate(pulling, 1), new ItemOverride.Predicate(pull, 0.5F))));
         RemovedFields1165.overrideModels(sub).add(first);
-        RemovedFields1165.overrides(sub).add(new ItemOverride(ResourceLocation.parse("m:b"), List.of(new ItemOverride.Predicate(pulling, 1))));
+        RemovedFields1165.overrides(sub).add(new ItemOverride(Identifier.parse("m:b"), List.of(new ItemOverride.Predicate(pulling, 1))));
         assertEquals(1, sub.getOverrides().size()); // the second override waits for its model
         RemovedFields1165.overrideModels(sub).add(second);
 
@@ -52,8 +52,8 @@ class ItemOverrideLists1165Test {
     @Test
     void aBakedInstanceHasTheOverridesOfItsFile() throws ReflectiveOperationException {
         ItemOverrides baked = new ItemOverrides() {};
-        ItemOverride a = new ItemOverride(ResourceLocation.parse("m:item/a"), List.of(new ItemOverride.Predicate(ResourceLocation.parse("m:swing"), 1)));
-        ItemOverride b = new ItemOverride(ResourceLocation.parse("m:item/b"), List.of(new ItemOverride.Predicate(ResourceLocation.parse("m:swing"), 2)));
+        ItemOverride a = new ItemOverride(Identifier.parse("m:item/a"), List.of(new ItemOverride.Predicate(Identifier.parse("m:swing"), 1)));
+        ItemOverride b = new ItemOverride(Identifier.parse("m:item/b"), List.of(new ItemOverride.Predicate(Identifier.parse("m:swing"), 2)));
         BakedModel modelA = model(), modelB = model();
         // 1.21.1's constructor bakes the file's list backwards (b first)
         RemovedFields1165.setOverrideModels(baked, new ArrayList<>());

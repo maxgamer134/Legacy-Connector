@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -42,7 +42,7 @@ class ForeignSubtypes1122Test {
     private static LegacyItemAdapter register(legacyconnector.v1_7_10.net.minecraft.item.Item item, int meta, String path) {
         var modern = new LegacyItemAdapter(item, meta, new net.minecraft.world.item.Item.Properties());
         item.mcc$variants.put(meta, modern);
-        return Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("testmod", path), modern);
+        return Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("testmod", path), modern);
     }
 
     @Test

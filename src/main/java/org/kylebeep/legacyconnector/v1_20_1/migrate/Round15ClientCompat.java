@@ -12,7 +12,7 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.MapRenderer;
+import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.gui.components.SubtitleOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.recipebook.GhostRecipe;
@@ -28,7 +28,7 @@ import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.BlockFaceUV;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.SkinManager;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.sounds.WeighedSoundEvents;
@@ -36,7 +36,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.BannerPattern;
@@ -59,7 +59,7 @@ public final class Round15ClientCompat {
      * 1.20.1's private {@code Gui.renderHeart(graphics, type, x, y, v, blinking, half)} (opened by mods' invokers and access transformers): the row {@code v}
      * of the icons sheet, 45 for the hardcore hearts, is a flag of the heart sprite in 1.21.1.
      */
-    public static void renderHeart(Gui gui, net.minecraft.client.gui.GuiGraphics graphics, Gui.HeartType type, int x, int y, int v, boolean blinking, boolean half) {
+    public static void renderHeart(Gui gui, net.minecraft.client.gui.GuiGraphicsExtractor graphics, Gui.HeartType type, int x, int y, int v, boolean blinking, boolean half) {
         gui.renderHeart(graphics, type, x, y, v >= 45, blinking, half);
     }
 
@@ -86,17 +86,17 @@ public final class Round15ClientCompat {
 
     // ---- gui texture constants that became sprites ------------------------------------------------------------------------------
 
-    public static ResourceLocation accessibilityTexture() {
-        return ResourceLocation.withDefaultNamespace("textures/gui/sprites/icon/accessibility.png");
+    public static Identifier accessibilityTexture() {
+        return Identifier.withDefaultNamespace("textures/gui/sprites/icon/accessibility.png");
     }
 
     /** {@code Screen.BACKGROUND_LOCATION} (the dirt tile): the tile a mod wrote there, else the dirt tile. */
-    public static ResourceLocation screenBackground() {
+    public static Identifier screenBackground() {
         return MenuBackgrounds1201.menuBackgroundLocation();
     }
 
-    public static ResourceLocation panoramaOverlay() {
-        return ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
+    public static Identifier panoramaOverlay() {
+        return Identifier.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
     }
 
     private static Field panoramaField;
@@ -188,11 +188,11 @@ public final class Round15ClientCompat {
      * 1.20.1 {@code PlayerInfo.textureLocations} (skin, cape and elytra texture by profile texture type, read through a mod's accessor or field access):
      * 1.21.1 keeps them in the player's skin record; a map of the ones it has.
      */
-    public static java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, ResourceLocation> playerTextureLocations(
+    public static java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, Identifier> playerTextureLocations(
             net.minecraft.client.multiplayer.PlayerInfo info) {
-        java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, ResourceLocation> map =
+        java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, Identifier> map =
                 new java.util.EnumMap<>(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.class);
-        net.minecraft.client.resources.PlayerSkin skin = info.getSkin();
+        net.minecraft.world.entity.player.PlayerSkin skin = info.getSkin();
         if (skin.texture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN, skin.texture());
         if (skin.capeTexture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.CAPE, skin.capeTexture());
         if (skin.elytraTexture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.ELYTRA, skin.elytraTexture());
@@ -201,14 +201,14 @@ public final class Round15ClientCompat {
 
     /** {@code TextureAtlas.getTextureLocations()}: the names of the stitched sprites. */
     @SuppressWarnings("unchecked")
-    public static Set<ResourceLocation> atlasLocations(TextureAtlas atlas) {
+    public static Set<Identifier> atlasLocations(TextureAtlas atlas) {
         try {
             if (texturesByName == null) {
                 Field f = TextureAtlas.class.getDeclaredField("texturesByName");
                 f.setAccessible(true);
                 texturesByName = f;
             }
-            return Set.copyOf(((Map<ResourceLocation, ?>) texturesByName.get(atlas)).keySet());
+            return Set.copyOf(((Map<Identifier, ?>) texturesByName.get(atlas)).keySet());
         } catch (ReflectiveOperationException | RuntimeException e) {
             return Set.of();
         }
@@ -237,7 +237,7 @@ public final class Round15ClientCompat {
         return mc.getTimer().getGameTimeDeltaPartialTick(false);
     }
 
-    public static net.minecraft.resources.ResourceLocation insecureSkinLocation(SkinManager manager, GameProfile profile) {
+    public static net.minecraft.resources.Identifier insecureSkinLocation(SkinManager manager, GameProfile profile) {
         return manager.getInsecureSkin(profile).texture();
     }
 
@@ -276,8 +276,8 @@ public final class Round15ClientCompat {
 
     private static RecipeHolder<?> holder(Recipe<?> recipe) {
         if (recipe == null) return null;
-        ResourceLocation id = RecipeCompat.getId(recipe);
-        return new RecipeHolder<>(id != null ? id : ResourceLocation.fromNamespaceAndPath("legacyconnector", "unknown"), recipe);
+        Identifier id = RecipeCompat.getId(recipe);
+        return new RecipeHolder<>(id != null ? id : Identifier.fromNamespaceAndPath("legacyconnector", "unknown"), recipe);
     }
 
     public static void handlePlaceRecipe(MultiPlayerGameMode mode, int containerId, Recipe<?> recipe, boolean shift) {
@@ -308,12 +308,12 @@ public final class Round15ClientCompat {
     /** {@code MultiLineEditBox.tick()} is gone (the cursor blink is computed when it renders). */
     public static void editBoxTick(net.minecraft.client.gui.components.MultiLineEditBox box) {}
 
-    public static ResourceLocation furnaceLitSprite(ResourceLocation texture) {
-        return ResourceLocation.withDefaultNamespace("container/furnace/lit_progress");
+    public static Identifier furnaceLitSprite(Identifier texture) {
+        return Identifier.withDefaultNamespace("container/furnace/lit_progress");
     }
 
-    public static ResourceLocation furnaceBurnSprite(ResourceLocation texture) {
-        return ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
+    public static Identifier furnaceBurnSprite(Identifier texture) {
+        return Identifier.withDefaultNamespace("container/furnace/burn_progress");
     }
 
     /** {@code new LinearLayout(x, y, width, height, orientation)}: 1.21.1 takes the size and a position is set afterwards. */
@@ -328,8 +328,8 @@ public final class Round15ClientCompat {
     }
 
     /** {@code new Sound(String name, ...)}: the name is a location now. */
-    public static ResourceLocation soundLocation(String name) {
-        return ResourceLocation.parse(name);
+    public static Identifier soundLocation(String name) {
+        return Identifier.parse(name);
     }
 
     public static boolean onDrawHighlight(LevelRenderer renderer, Camera camera, net.minecraft.world.phys.HitResult hit, float partialTick,

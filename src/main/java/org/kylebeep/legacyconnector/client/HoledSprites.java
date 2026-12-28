@@ -9,13 +9,13 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import org.kylebeep.legacyconnector.core.LegacyMods;
 import org.slf4j.Logger;
@@ -30,19 +30,19 @@ public final class HoledSprites {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Render");
     private static final String NAMESPACE = "legacyconnector", PREFIX = "holed/";
     /** The sprites that got a copy in the last stitch of the block atlas. */
-    private static volatile Set<ResourceLocation> copied = Set.of();
+    private static volatile Set<Identifier> copied = Set.of();
 
     private HoledSprites() {}
 
     /** The sprites to stitch: with the copies, when it is the block atlas and a legacy mod is there. */
-    public static List<SpriteContents> withCopies(ResourceLocation atlas, List<SpriteContents> contents) {
+    public static List<SpriteContents> withCopies(Identifier atlas, List<SpriteContents> contents) {
         if (!TextureAtlas.LOCATION_BLOCKS.equals(atlas) || FaintCutout.idle()) return contents;
         return withCopies(contents, HoledSprites::ofLegacyBlocks);
     }
 
-    static List<SpriteContents> withCopies(List<SpriteContents> contents, Predicate<ResourceLocation> wanted) {
+    static List<SpriteContents> withCopies(List<SpriteContents> contents, Predicate<Identifier> wanted) {
         List<SpriteContents> out = new ArrayList<>(contents);
-        Set<ResourceLocation> names = new TreeSet<>();
+        Set<Identifier> names = new TreeSet<>();
         for (SpriteContents sprite : contents) {
             // a subclass draws itself: its copy would stand still
             if (sprite.getClass() != SpriteContents.class || !wanted.test(sprite.name())) continue;
@@ -61,14 +61,14 @@ public final class HoledSprites {
     }
 
     /** Not the textures of native mods: legacy blocks do not use them, and each copy costs room in the atlas. */
-    static boolean ofLegacyBlocks(ResourceLocation name) {
+    static boolean ofLegacyBlocks(Identifier name) {
         String namespace = name.getNamespace();
         ModList mods = ModList.get();
         return namespace.equals("minecraft") || mods == null || !mods.isLoaded(namespace) || LegacyMods.find(namespace) != null || FaintCutout.inPlaceHalfAlpha(namespace);
     }
 
-    static ResourceLocation copyName(ResourceLocation name) {
-        return ResourceLocation.fromNamespaceAndPath(NAMESPACE, PREFIX + name.getNamespace() + "/" + name.getPath());
+    static Identifier copyName(Identifier name) {
+        return Identifier.fromNamespaceAndPath(NAMESPACE, PREFIX + name.getNamespace() + "/" + name.getPath());
     }
 
     /** The image with no texel left that the old limit discarded; their colour stays, for the smaller versions of the texture. */
@@ -109,9 +109,9 @@ public final class HoledSprites {
     }
 
     /** The copies of the last stitch by the name of their sprite. Only names that were stitched are asked for: the getter reports the others as missing. */
-    static Map<ResourceLocation, Pair> pairs(Function<Material, TextureAtlasSprite> atlas) {
-        Map<ResourceLocation, Pair> out = new HashMap<>();
-        for (ResourceLocation name : copied) {
+    static Map<Identifier, Pair> pairs(Function<Material, TextureAtlasSprite> atlas) {
+        Map<Identifier, Pair> out = new HashMap<>();
+        for (Identifier name : copied) {
             out.put(name, new Pair(atlas.apply(new Material(TextureAtlas.LOCATION_BLOCKS, name)), atlas.apply(new Material(TextureAtlas.LOCATION_BLOCKS, copyName(name)))));
         }
         return out;

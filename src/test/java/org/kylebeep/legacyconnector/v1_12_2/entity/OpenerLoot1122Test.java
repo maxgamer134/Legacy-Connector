@@ -43,7 +43,7 @@ class OpenerLoot1122Test {
         }
     }
 
-    private static final class Cart extends net.minecraft.world.entity.vehicle.MinecartChest {
+    private static final class Cart extends net.minecraft.world.entity.vehicle.minecart.MinecartChest {
         private java.util.ArrayList<net.minecraft.world.entity.player.Player> openers;
 
         Cart() {

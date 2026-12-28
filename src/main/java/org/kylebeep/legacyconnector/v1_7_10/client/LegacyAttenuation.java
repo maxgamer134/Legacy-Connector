@@ -13,7 +13,7 @@ import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -140,7 +140,7 @@ public final class LegacyAttenuation implements TickableSoundInstance {
     private static volatile Set<String> namespaces;
 
     /** Whether a sound event belongs to a legacy mod: its asset namespaces, or a sound file played for one ({@code legacyconnector:legacy_file/...}). */
-    static boolean legacyNamespace(ResourceLocation location) {
+    static boolean legacyNamespace(Identifier location) {
         if (location == null) return false;
         String ns = location.getNamespace();
         if (ns.equals("legacyconnector")) return location.getPath().startsWith("legacy_file/");
@@ -239,7 +239,7 @@ public final class LegacyAttenuation implements TickableSoundInstance {
     }
 
     @Override
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
         return inner.getLocation();
     }
 

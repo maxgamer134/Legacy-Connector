@@ -24,12 +24,12 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
     }
 
     /** View of a modern vanilla chest or hopper cart. */
-    protected EntityMinecartContainer(net.minecraft.world.entity.vehicle.AbstractMinecartContainer modern) {
+    protected EntityMinecartContainer(net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer modern) {
         super(modern);
     }
 
     private net.minecraft.world.Container mcc$container() {
-        return mcc$entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecartContainer c ? c : null;
+        return mcc$entity instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer c ? c : null;
     }
 
     @Override

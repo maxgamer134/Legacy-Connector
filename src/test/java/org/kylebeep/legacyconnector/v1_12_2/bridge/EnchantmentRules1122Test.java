@@ -32,7 +32,7 @@ class EnchantmentRules1122Test {
         var registry = new net.minecraft.core.MappedRegistry<>(net.minecraft.core.registries.Registries.ENCHANTMENT, com.mojang.serialization.Lifecycle.stable());
         var definition = net.minecraft.world.item.enchantment.Enchantment.definition(net.minecraft.core.HolderSet.empty(), 1, 5,
                 net.minecraft.world.item.enchantment.Enchantment.constantCost(1), net.minecraft.world.item.enchantment.Enchantment.constantCost(2), 1);
-        var holder = registry.register(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.ResourceLocation.parse(id)),
+        var holder = registry.register(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.Identifier.parse(id)),
                 new net.minecraft.world.item.enchantment.Enchantment(net.minecraft.network.chat.Component.literal(id), definition, net.minecraft.core.HolderSet.empty(),
                         net.minecraft.core.component.DataComponentMap.EMPTY), net.minecraft.core.RegistrationInfo.BUILT_IN);
         var stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);

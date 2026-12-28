@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin({AbstractButton.class, ImageButton.class})
 public abstract class ButtonToolTip1192Mixin {
     @Inject(method = "renderWidget", at = @At("TAIL"), require = 0)
-    private void legacyconnector$legacyToolTip(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void legacyconnector$legacyToolTip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         Gui1192Widgets.afterButtonDrawn((AbstractWidget) (Object) this, graphics, mouseX, mouseY);
     }
 }

@@ -116,7 +116,7 @@ public final class ArchitecturyRegistryCompat {
      * object the layer's {@code Registry} view gives for it.
      */
     static Object vanillaFallback(Method method, Object[] args, Object answer) {
-        if (args == null || args.length != 1 || !(args[0] instanceof net.minecraft.resources.ResourceLocation id)) return answer;
+        if (args == null || args.length != 1 || !(args[0] instanceof net.minecraft.resources.Identifier id)) return answer;
         switch (method.getName()) {
             case "get":
                 return answer == null && HolderCompat.VANILLA_ENCHANTMENTS.contains(id) ? LegacyEnchantment.ofId(id) : answer;

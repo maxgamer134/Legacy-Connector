@@ -38,13 +38,13 @@ public class ItemTransformVec3f implements legacyconnector.v1_12_2.net.minecraft
     }
 
     /** The modern transform with the same values. */
-    public net.minecraft.client.renderer.block.model.ItemTransform mcc$modern() {
-        return new net.minecraft.client.renderer.block.model.ItemTransform(new org.joml.Vector3f(rotation.x, rotation.y, rotation.z),
+    public net.minecraft.client.resources.model.cuboid.ItemTransform mcc$modern() {
+        return new net.minecraft.client.resources.model.cuboid.ItemTransform(new org.joml.Vector3f(rotation.x, rotation.y, rotation.z),
                 new org.joml.Vector3f(translation.x, translation.y, translation.z), new org.joml.Vector3f(scale.x, scale.y, scale.z));
     }
 
-    public static ItemTransformVec3f mcc$of(net.minecraft.client.renderer.block.model.ItemTransform t) {
-        if (t == null || t == net.minecraft.client.renderer.block.model.ItemTransform.NO_TRANSFORM) return DEFAULT;
+    public static ItemTransformVec3f mcc$of(net.minecraft.client.resources.model.cuboid.ItemTransform t) {
+        if (t == null || t == net.minecraft.client.resources.model.cuboid.ItemTransform.NO_TRANSFORM) return DEFAULT;
         return new ItemTransformVec3f(new Vector3f(t.rotation.x(), t.rotation.y(), t.rotation.z()), new Vector3f(t.translation.x(), t.translation.y(), t.translation.z()),
                 new Vector3f(t.scale.x(), t.scale.y(), t.scale.z()));
     }

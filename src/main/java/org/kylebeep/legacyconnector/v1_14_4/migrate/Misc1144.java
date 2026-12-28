@@ -6,9 +6,9 @@ import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
 import java.util.stream.IntStream;
-import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -92,8 +92,8 @@ public final class Misc1144 {
     }
 
     /** A mod slot's {@code getNoItemIcon()}: 1.14 named the sprite of the block atlas, 1.15 names the atlas too. */
-    public static Pair<ResourceLocation, ResourceLocation> slotIcon(String sprite) {
-        ResourceLocation id = sprite == null ? null : ResourceLocation.tryParse(sprite);
+    public static Pair<Identifier, Identifier> slotIcon(String sprite) {
+        Identifier id = sprite == null ? null : Identifier.tryParse(sprite);
         return id == null ? null : Pair.of(InventoryMenu.BLOCK_ATLAS, id);
     }
 

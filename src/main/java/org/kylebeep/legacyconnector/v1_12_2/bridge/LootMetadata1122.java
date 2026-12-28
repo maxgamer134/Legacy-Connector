@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
@@ -45,7 +45,7 @@ public final class LootMetadata1122 {
     public static LootTable withReplacementPools(LootTable source, LootTable replacement) {
         List<LootPool> pools = read(LootTable.class, "pools", replacement);
         List<LootItemFunction> functions = read(LootTable.class, "functions", source);
-        Optional<ResourceLocation> sequence = read(LootTable.class, "randomSequence", source);
+        Optional<Identifier> sequence = read(LootTable.class, "randomSequence", source);
         var builder = LootTable.lootTable().setParamSet(source.getParamSet());
         sequence.ifPresent(builder::setRandomSequence);
         for (var function : functions) builder.apply(() -> function);

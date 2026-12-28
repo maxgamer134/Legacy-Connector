@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Balm 7 (1.20.1) API that Balm 21 (1.21.1) changed, other than networking ({@link BalmNetworkCompat}). Balm is no compile dependency of the
@@ -23,15 +23,15 @@ public final class BalmCompat {
     private static final Map<Class<?>, CustomPacketPayload.Type<?>> SYNC_TYPES = new ConcurrentHashMap<>();
 
     /** {@code BalmItems.registerCreativeModeTab(id, icon)}: Balm 21 kept only the {@code (icon, id)} order. */
-    public static Object registerCreativeModeTab(Object items, ResourceLocation id, Supplier<?> icon) {
-        return invoke(items, "registerCreativeModeTab", new Class<?>[] {Supplier.class, ResourceLocation.class}, icon, id);
+    public static Object registerCreativeModeTab(Object items, Identifier id, Supplier<?> icon) {
+        return invoke(items, "registerCreativeModeTab", new Class<?>[] {Supplier.class, Identifier.class}, icon, id);
     }
 
     /**
      * {@code SyncConfigMessage.register(id, messageClass, factory, dataClass, defaults)}: Balm 21 names the message by its payload type and syncs it
      * itself (the mod's message class extends Balm 21's {@code SyncConfigMessage}, a payload).
      */
-    public static void registerSyncConfig(ResourceLocation id, Class<?> messageClass, Function<?, ?> factory, Class<?> dataClass, Supplier<?> defaults) {
+    public static void registerSyncConfig(Identifier id, Class<?> messageClass, Function<?, ?> factory, Class<?> dataClass, Supplier<?> defaults) {
         CustomPacketPayload.Type<?> type = new CustomPacketPayload.Type<>(id);
         SYNC_TYPES.put(dataClass, type);
         try {
@@ -53,7 +53,7 @@ public final class BalmCompat {
         }
         // not registered (a message built before its registration): a stable id from the data class
         String name = data == null ? "unknown" : data.getClass().getName().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
-        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "balm_sync/" + name));
+        return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("legacyconnector", "balm_sync/" + name));
     }
 
     /**
@@ -62,7 +62,7 @@ public final class BalmCompat {
      * that Balm block entities and entities build.
      */
     public static void registerForgeProvider(Object providers, Class<?> providerClass, Object capabilityToken) {
-        ResourceLocation name = ResourceLocation.fromNamespaceAndPath("legacyconnector",
+        Identifier name = Identifier.fromNamespaceAndPath("legacyconnector",
                 "balm/" + providerClass.getName().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
         invoke(providers, "registerBlockProvider", new Class<?>[] {Class.class, net.neoforged.neoforge.capabilities.BlockCapability.class},
                 providerClass, net.neoforged.neoforge.capabilities.BlockCapability.createSided(name, providerClass));

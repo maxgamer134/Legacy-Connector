@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.core;
 
 import java.lang.reflect.Field;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;

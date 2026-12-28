@@ -5,7 +5,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -114,7 +114,7 @@ public final class Gui1192Widgets {
      * After a 1.21.1 Button or ImageButton drew itself (the mixin): 1.19.2 called {@code renderToolTip} there while the button was hovered or focused.
      * Only a translated class's own override runs here; a vanilla button's OnTooltip is run by {@link LegacyButton1192} itself.
      */
-    public static void afterButtonDrawn(AbstractWidget button, GuiGraphics graphics, int mouseX, int mouseY) {
+    public static void afterButtonDrawn(AbstractWidget button, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (!(button instanceof Button) || !button.isHoveredOrFocused()) return;
         MethodHandle own = LEGACY_TOOLTIP.get(button.getClass());
         if (own != null) invoke(own, button, Gui1192.pose(graphics), mouseX, mouseY);

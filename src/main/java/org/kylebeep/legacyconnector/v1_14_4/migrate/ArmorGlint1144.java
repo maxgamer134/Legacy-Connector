@@ -2,10 +2,10 @@ package org.kylebeep.legacyconnector.v1_14_4.migrate;
 
 import java.util.function.Consumer;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -17,7 +17,7 @@ public final class ArmorGlint1144 {
      * {@code renderFoil(bindTexture, entity, model, limbSwing, amount, partialTicks, age, headYaw, headPitch, scale)}. A model with a drawing method of its own
      * draws with plain textures there, so it gets no glint instead of being drawn over itself.
      */
-    public static void renderFoil(Consumer<ResourceLocation> bindTexture, Entity entity, EntityModel<?> model, float limbSwing, float amount, float partialTicks,
+    public static void renderFoil(Consumer<Identifier> bindTexture, Entity entity, EntityModel<?> model, float limbSwing, float amount, float partialTicks,
             float age, float headYaw, float headPitch, float scale) {
         if (model instanceof Model1144.OldModel || model instanceof Model1144.OldLivingModel) return;
         Model1144.callSetupAnim(model, entity, limbSwing, amount, age, headYaw, headPitch, scale);
@@ -28,6 +28,6 @@ public final class ArmorGlint1144 {
     /** 1.13's {@code renderEnchantedGlint(renderer, entity, model, ...)}. */
     public static void renderFoil(LivingEntityRenderer<?, ?> renderer, LivingEntity entity, EntityModel<?> model, float limbSwing, float amount, float partialTicks,
             float age, float headYaw, float headPitch, float scale) {
-        renderFoil((Consumer<ResourceLocation>) null, entity, model, limbSwing, amount, partialTicks, age, headYaw, headPitch, scale);
+        renderFoil((Consumer<Identifier>) null, entity, model, limbSwing, amount, partialTicks, age, headYaw, headPitch, scale);
     }
 }

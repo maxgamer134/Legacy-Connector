@@ -81,7 +81,7 @@ public final class ScreenFields1165 {
      * has passed, its narration ("button" and the message) is said (when the narrator speaks system messages) and the time is cleared.
      */
     public static void narrate(net.minecraft.client.gui.components.AbstractWidget widget) {
-        if (!widget.active || !widget.isHoveredOrFocused() || net.minecraft.Util.getMillis() <= nextNarration(widget)) return;
+        if (!widget.active || !widget.isHoveredOrFocused() || net.minecraft.util.Util.getMillis() <= nextNarration(widget)) return;
         String text = net.minecraft.network.chat.Component.translatable("gui.narrate.button", widget.getMessage()).getString();
         if (text.isEmpty()) return;
         Minecraft.getInstance().getNarrator().sayNow(text);
@@ -100,7 +100,7 @@ public final class ScreenFields1165 {
 
     /** 1.16 {@code widget.queueNarration(delay)}: {@code nextNarration = now + delay}, said by the next {@link #narrate} after that time. */
     public static void queueNarration(net.minecraft.client.gui.components.AbstractWidget widget, int delay) {
-        NEXT_NARRATION.put(widget, net.minecraft.Util.getMillis() + delay);
+        NEXT_NARRATION.put(widget, net.minecraft.util.Util.getMillis() + delay);
     }
 
     // ------------------------------------------------------------------ CreateWorldScreen.displayOptions

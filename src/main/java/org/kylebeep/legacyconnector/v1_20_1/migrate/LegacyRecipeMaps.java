@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -49,12 +49,12 @@ public final class LegacyRecipeMaps {
     }
 
     /** {@code RecipeManager.recipes} (field read). */
-    public static Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> recipes(RecipeManager manager) {
+    public static Map<RecipeType<?>, Map<Identifier, Recipe<?>>> recipes(RecipeManager manager) {
         return new ByType(manager);
     }
 
     /** {@code RecipeManager.byName} (field read). */
-    public static Map<ResourceLocation, Recipe<?>> byName(RecipeManager manager) {
+    public static Map<Identifier, Recipe<?>> byName(RecipeManager manager) {
         return new ById(manager, null);
     }
 
@@ -65,11 +65,11 @@ public final class LegacyRecipeMaps {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void setByName(RecipeManager manager, Map map) {
-        Map<ResourceLocation, RecipeHolder<?>> out = new LinkedHashMap<>();
+        Map<Identifier, RecipeHolder<?>> out = new LinkedHashMap<>();
         if (map != null) {
             for (Object o : map.entrySet()) {
                 Map.Entry e = (Map.Entry) o;
-                if (!(e.getKey() instanceof ResourceLocation id) || e.getValue() == null) continue;
+                if (!(e.getKey() instanceof Identifier id) || e.getValue() == null) continue;
                 Object v = e.getValue();
                 if (v instanceof RecipeHolder<?> h) out.put(id, h);
                 else if (v instanceof Recipe<?> r) out.put(id, new RecipeHolder<>(id, r));
@@ -92,10 +92,10 @@ public final class LegacyRecipeMaps {
             store.accept(byName);
             return;
         }
-        Map<ResourceLocation, RecipeHolder<?>> out = new LinkedHashMap<>();
+        Map<Identifier, RecipeHolder<?>> out = new LinkedHashMap<>();
         java.util.List<RecipeHolder<?>> added = new java.util.ArrayList<>();
         for (Map.Entry<?, ?> e : byName.entrySet()) {
-            if (!(e.getKey() instanceof ResourceLocation id)) continue;
+            if (!(e.getKey() instanceof Identifier id)) continue;
             if (e.getValue() instanceof RecipeHolder<?> h) out.put(id, h);
             else if (e.getValue() instanceof Recipe<?> r) {
                 RecipeHolder<?> h = new RecipeHolder<>(id, r);
@@ -122,7 +122,7 @@ public final class LegacyRecipeMaps {
     }
 
     /** Adds {@code recipe} as {@code id} to the manager, replacing a recipe of that id. */
-    static void add(RecipeManager manager, ResourceLocation id, Recipe<?> recipe) {
+    static void add(RecipeManager manager, Identifier id, Recipe<?> recipe) {
         if (id == null || recipe == null) {
             if (WARNED.add(recipe == null ? "null" : recipe.getClass().getName())) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Recipes").warn("A legacy mod put a recipe without an id into the recipe manager ({}); left out",
@@ -142,8 +142,8 @@ public final class LegacyRecipeMaps {
         }
     }
 
-    private static Map<ResourceLocation, Recipe<?>> snapshot(RecipeManager manager, RecipeType<?> type) {
-        Map<ResourceLocation, Recipe<?>> out = new LinkedHashMap<>();
+    private static Map<Identifier, Recipe<?>> snapshot(RecipeManager manager, RecipeType<?> type) {
+        Map<Identifier, Recipe<?>> out = new LinkedHashMap<>();
         for (RecipeHolder<?> h : type == null ? manager.byName.values() : manager.byType.get(type)) {
             out.put(h.id(), h.value());
             // a mod that rebuilds the manager from these maps reads each recipe's id back while the server is not current yet (the first data load)
@@ -153,7 +153,7 @@ public final class LegacyRecipeMaps {
     }
 
     /** Recipes of one type (or all, {@code type == null}) by id. */
-    private static final class ById extends AbstractMap<ResourceLocation, Recipe<?>> {
+    private static final class ById extends AbstractMap<Identifier, Recipe<?>> {
         private final RecipeManager manager;
         private final RecipeType<?> type;
 
@@ -164,7 +164,7 @@ public final class LegacyRecipeMaps {
 
         @Override
         public Recipe<?> get(Object key) {
-            RecipeHolder<?> h = key instanceof ResourceLocation id ? manager.byName.get(id) : null;
+            RecipeHolder<?> h = key instanceof Identifier id ? manager.byName.get(id) : null;
             if (h == null || (type != null && h.value().getType() != type)) return null;
             RecipeCompat.rememberId(h.value(), h.id());
             return h.value();
@@ -176,20 +176,20 @@ public final class LegacyRecipeMaps {
         }
 
         @Override
-        public Recipe<?> put(ResourceLocation id, Recipe<?> recipe) {
+        public Recipe<?> put(Identifier id, Recipe<?> recipe) {
             Recipe<?> old = get(id);
             add(manager, id, recipe);
             return old;
         }
 
         @Override
-        public Set<Entry<ResourceLocation, Recipe<?>>> entrySet() {
+        public Set<Entry<Identifier, Recipe<?>>> entrySet() {
             return java.util.Collections.unmodifiableMap(snapshot(manager, type)).entrySet();
         }
     }
 
     /** Recipes by type: each value a {@link ById} view of that type. */
-    private static final class ByType extends AbstractMap<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> {
+    private static final class ByType extends AbstractMap<RecipeType<?>, Map<Identifier, Recipe<?>>> {
         private final RecipeManager manager;
 
         ByType(RecipeManager manager) {
@@ -197,7 +197,7 @@ public final class LegacyRecipeMaps {
         }
 
         @Override
-        public Map<ResourceLocation, Recipe<?>> get(Object key) {
+        public Map<Identifier, Recipe<?>> get(Object key) {
             return key instanceof RecipeType<?> type && (manager.byType.containsKey(type) || emptyTypes(manager).contains(type)) ? new ById(manager, type) : null;
         }
 
@@ -207,15 +207,15 @@ public final class LegacyRecipeMaps {
         }
 
         @Override
-        public Map<ResourceLocation, Recipe<?>> computeIfAbsent(RecipeType<?> type,
-                Function<? super RecipeType<?>, ? extends Map<ResourceLocation, Recipe<?>>> mapping) {
+        public Map<Identifier, Recipe<?>> computeIfAbsent(RecipeType<?> type,
+                Function<? super RecipeType<?>, ? extends Map<Identifier, Recipe<?>>> mapping) {
             // the mod's new map would be detached from the manager: the view of the type takes its place, empty until a recipe is put
             return new ById(manager, type);
         }
 
         @Override
-        public Map<ResourceLocation, Recipe<?>> put(RecipeType<?> type, Map<ResourceLocation, Recipe<?>> recipes) {
-            Map<ResourceLocation, Recipe<?>> old = get(type);
+        public Map<Identifier, Recipe<?>> put(RecipeType<?> type, Map<Identifier, Recipe<?>> recipes) {
+            Map<Identifier, Recipe<?>> old = get(type);
             // a view of this very manager put back changes nothing
             if (!(recipes instanceof ById view && view.manager == manager && view.type == type)) recipes.forEach((id, recipe) -> add(manager, id, recipe));
             if (!manager.byType.containsKey(type)) keepType(manager, type);
@@ -223,8 +223,8 @@ public final class LegacyRecipeMaps {
         }
 
         @Override
-        public Set<Entry<RecipeType<?>, Map<ResourceLocation, Recipe<?>>>> entrySet() {
-            Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> now = new LinkedHashMap<>();
+        public Set<Entry<RecipeType<?>, Map<Identifier, Recipe<?>>>> entrySet() {
+            Map<RecipeType<?>, Map<Identifier, Recipe<?>>> now = new LinkedHashMap<>();
             for (RecipeType<?> type : manager.byType.keySet()) now.put(type, new ById(manager, type));
             for (RecipeType<?> type : emptyTypes(manager)) now.putIfAbsent(type, new ById(manager, type));
             return now.entrySet();

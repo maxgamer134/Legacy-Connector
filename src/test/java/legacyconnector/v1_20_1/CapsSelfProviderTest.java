@@ -10,7 +10,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilit
 import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
 import legacyconnector.v1_20_1.net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.NeoForge;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -39,7 +39,7 @@ class CapsSelfProviderTest {
         net.minecraft.server.Bootstrap.bootStrap();
         // a handler that attaches the object itself, as a library holding "E extends ICapabilityProvider" did on Forge
         NeoForge.EVENT_BUS.addListener((AttachCapabilitiesEvent<?> event) -> {
-            if (event.getObject() instanceof GameObject o) event.addCapability(ResourceLocation.fromNamespaceAndPath("test", "self"), Caps1201.asProvider(o));
+            if (event.getObject() instanceof GameObject o) event.addCapability(Identifier.fromNamespaceAndPath("test", "self"), Caps1201.asProvider(o));
         });
     }
 

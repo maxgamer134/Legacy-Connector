@@ -59,7 +59,7 @@ public class EntityArrow extends Entity implements IProjectile {
     public EntityArrow(World world, EntityLivingBase shooter) {
         this(world, shooter.mcc$x(), shooter.mcc$y() + shooter.getEyeHeight() - 0.10000000149011612D, shooter.mcc$z());
         mcc$shooter = shooter;
-        if (!mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.AbstractArrow a && shooter.mcc$entity != null) a.setOwner(shooter.mcc$entity);
+        if (!mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow a && shooter.mcc$entity != null) a.setOwner(shooter.mcc$entity);
         if (shooter instanceof EntityPlayer) mcc$set$pickupStatus(this, PickupStatus.ALLOWED);
     }
 
@@ -87,8 +87,8 @@ public class EntityArrow extends Entity implements IProjectile {
         super(modern);
     }
 
-    private net.minecraft.world.entity.projectile.AbstractArrow mcc$arrow() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.AbstractArrow a ? a : null;
+    private net.minecraft.world.entity.projectile.arrow.AbstractArrow mcc$arrow() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow a ? a : null;
     }
 
     public static PickupStatus mcc$get$pickupStatus(EntityArrow e) {
@@ -99,7 +99,7 @@ public class EntityArrow extends Entity implements IProjectile {
     public static void mcc$set$pickupStatus(EntityArrow e, PickupStatus v) {
         e.mcc$pickup = v == null ? PickupStatus.DISALLOWED : v;
         var a = e.mcc$arrow();
-        if (a != null) a.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.byOrdinal(e.mcc$pickup.ordinal());
+        if (a != null) a.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.byOrdinal(e.mcc$pickup.ordinal());
     }
 
     public static Entity mcc$get$shootingEntity(EntityArrow e) {

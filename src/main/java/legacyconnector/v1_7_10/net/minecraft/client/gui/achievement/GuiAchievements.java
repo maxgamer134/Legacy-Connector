@@ -197,7 +197,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
 
     private static net.minecraft.client.renderer.texture.TextureAtlasSprite blockSprite(String name) {
         return net.minecraft.client.Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)
-                .apply(net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/" + name));
+                .apply(net.minecraft.resources.Identifier.withDefaultNamespace("block/" + name));
     }
 
     protected void drawAchievementScreen(int mouseX, int mouseY, float partialTicks) {
@@ -279,12 +279,12 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
                 String frame = "advancements/" + (a.getSpecial() ? "challenge" : "task") + "_frame_" + (done ? "obtained" : "unobtained");
                 gui.setColor(shade, shade, shade, 1.0F);
                 com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-                gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace(frame), x - 2, y - 2, 26, 26);
+                gui.blitSprite(net.minecraft.resources.Identifier.withDefaultNamespace(frame), x - 2, y - 2, 26, 26);
                 gui.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                 if (a.theItemStack != null) {
                     gui.renderItem(a.theItemStack.mcc$modern(), x + 3, y + 3);
                     // 1.7.10 drew achievements that cannot be unlocked yet as dark silhouettes
-                    if (!canUnlock(a)) gui.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), x + 3, y + 3, x + 19, y + 19, 400, 0xE0101010);
+                    if (!canUnlock(a)) gui.fill(net.minecraft.client.renderer.rendertype.RenderType.guiOverlay(), x + 3, y + 3, x + 19, y + 19, 400, 0xE0101010);
                 }
                 if (mapMouseX >= x && mapMouseX <= x + 22 && mapMouseY >= y && mapMouseY <= y + 22) hovered = a;
             }
@@ -299,7 +299,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
     }
 
     /** The grey window around the map (1.7.10 drew it from achievement_background.png, which no longer exists). */
-    private void drawWindowFrame(net.minecraft.client.gui.GuiGraphics gui, int left, int top, int mapLeft, int mapTop) {
+    private void drawWindowFrame(net.minecraft.client.gui.GuiGraphicsExtractor gui, int left, int top, int mapLeft, int mapTop) {
         int right = left + field_146555_f;
         int bottom = top + field_146557_g;
         int panel = 0xFFC6C6C6;

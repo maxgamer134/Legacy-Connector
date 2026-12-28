@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import legacyconnector.v1_20_1.net.minecraftforge.resource.PathPackResources;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
  * maps paths there (a pack inside an archive) or wraps the stream is read through them on 1.21.1 too; a plain pack keeps 1.21.1's own reads.
  */
 class LegacyPathPackReads1192Test {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("gun", "data/a.json");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath("gun", "data/a.json");
 
     private static String read(IoSupplier<InputStream> supplier) throws IOException {
         try (InputStream in = supplier.get()) {
@@ -79,7 +79,7 @@ class LegacyPathPackReads1192Test {
         write(real.resolve("pack.mcmeta"), "{}");
         try (MappedPack pack = new MappedPack(source, real)) {
             assertEquals("mapped", read(pack.getResource(PackType.CLIENT_RESOURCES, ID)));
-            assertNull(pack.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.fromNamespaceAndPath("gun", "none.json")));
+            assertNull(pack.getResource(PackType.CLIENT_RESOURCES, Identifier.fromNamespaceAndPath("gun", "none.json")));
             assertNotNull(pack.getRootResource("pack.mcmeta"));
             assertEquals(Set.of("gun"), pack.getNamespaces(PackType.CLIENT_RESOURCES));
             List<String> listed = new ArrayList<>();

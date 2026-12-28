@@ -2,9 +2,9 @@ package org.kylebeep.legacyconnector.v1_13_2.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import org.kylebeep.legacyconnector.v1_13_2.migrate.EffectIcon1132;
 
@@ -13,11 +13,11 @@ import org.kylebeep.legacyconnector.v1_13_2.migrate.EffectIcon1132;
  * has an icon and which (mods bind their own texture in either method), then the cell is drawn from what is bound, 198 pixels down, 18 by 18.
  */
 public final class EffectIcons1132 {
-    private static final ResourceLocation INVENTORY = ResourceLocation.withDefaultNamespace("textures/gui/container/inventory.png");
+    private static final Identifier INVENTORY = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
 
     private EffectIcons1132() {}
 
-    public static void draw(MobEffect effect, GuiGraphics graphics, int x, int y, float alpha) {
+    public static void draw(MobEffect effect, GuiGraphicsExtractor graphics, int x, int y, float alpha) {
         var textures = Minecraft.getInstance().getTextureManager();
         int inventory = textures.getTexture(INVENTORY).getId();
         RenderSystem.setShaderTexture(0, INVENTORY);
@@ -45,7 +45,7 @@ public final class EffectIcons1132 {
     }
 
     /** The cell of a texture known by its GL name only (a mod binds textures the texture manager does not name). */
-    private static void cell(GuiGraphics graphics, int texture, int x, int y, float u, float v) {
+    private static void cell(GuiGraphicsExtractor graphics, int texture, int x, int y, float u, float v) {
         float size = 18 / 256.0F;
         graphics.flush();
         RenderSystem.setShaderTexture(0, texture);

@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.NameMappings.Kind;
 import org.kylebeep.legacyconnector.core.pack.GeneratedTranslations;
 import org.kylebeep.legacyconnector.core.worldgen.LegacyStructureNames;
@@ -40,14 +40,14 @@ public final class EnchantmentIds {
      * @param type the simple name of its class, for one without a key
      * @param english the mod's English texts
      */
-    public record Unnamed(ResourceLocation former, String modId, String key, String type, Map<String, String> english) {}
+    public record Unnamed(Identifier former, String modId, String key, String type, Map<String, String> english) {}
 
     /** The ids of one family of versions: {@code now} by former id, and every other id that leads to one of them. */
-    public record Ids(Map<ResourceLocation, ResourceLocation> now, Map<ResourceLocation, ResourceLocation> aliases) {
+    public record Ids(Map<Identifier, Identifier> now, Map<Identifier, Identifier> aliases) {
         public static final Ids NONE = new Ids(Map.of(), Map.of());
 
         /** The id an enchantment has now, asked with that one or another it had; {@code id} itself when it is none of these. */
-        public ResourceLocation current(ResourceLocation id) {
+        public Identifier current(Identifier id) {
             return aliases.getOrDefault(id, id);
         }
     }
@@ -56,14 +56,14 @@ public final class EnchantmentIds {
 
     /** Gives every enchantment its id. The same enchantments get the same ids in any order. */
     public static Ids assign(Collection<Unnamed> all) {
-        Set<ResourceLocation> formers = new HashSet<>();
+        Set<Identifier> formers = new HashSet<>();
         for (Unnamed e : all) formers.add(e.former);
         List<Unnamed> list = List.copyOf(all);
-        List<List<ResourceLocation>> names = new ArrayList<>();
+        List<List<Identifier>> names = new ArrayList<>();
         for (Unnamed e : list) {
-            Set<ResourceLocation> own = new LinkedHashSet<>();
+            Set<Identifier> own = new LinkedHashSet<>();
             for (String path : paths(e)) {
-                ResourceLocation id = path == null ? null : ResourceLocation.tryBuild(e.former.getNamespace(), path);
+                Identifier id = path == null ? null : Identifier.tryBuild(e.former.getNamespace(), path);
                 // never what another enchantment was called: a stack saved with that id would turn into this one
                 if (id != null && (id.equals(e.former) || !formers.contains(id))) own.add(id);
             }
@@ -76,7 +76,7 @@ public final class EnchantmentIds {
         // several with one name: none of them gets it, each goes on to its next one; the last, its former id, is its own
         for (boolean again = true; again;) {
             again = false;
-            Map<ResourceLocation, List<Integer>> wanted = new HashMap<>();
+            Map<Identifier, List<Integer>> wanted = new HashMap<>();
             for (int i = 0; i < at.length; i++) wanted.computeIfAbsent(names.get(i).get(at[i]), k -> new ArrayList<>()).add(i);
             for (List<Integer> same : wanted.values()) {
                 if (same.size() < 2) continue;
@@ -87,16 +87,16 @@ public final class EnchantmentIds {
                 }
             }
         }
-        Map<ResourceLocation, ResourceLocation> now = new LinkedHashMap<>();
+        Map<Identifier, Identifier> now = new LinkedHashMap<>();
         for (int i = 0; i < at.length; i++) now.put(list.get(i).former, names.get(i).get(at[i]));
         // the names it could have had lead to it as well, unless they are more than one's: the switch, a name in the config or another version of the mod
         // changes which of them is the id
-        Set<ResourceLocation> taken = new HashSet<>(now.values());
-        Map<ResourceLocation, ResourceLocation> aliases = new HashMap<>();
-        Set<ResourceLocation> ambiguous = new HashSet<>();
+        Set<Identifier> taken = new HashSet<>(now.values());
+        Map<Identifier, Identifier> aliases = new HashMap<>();
+        Set<Identifier> ambiguous = new HashSet<>();
         for (int i = 0; i < at.length; i++) {
-            ResourceLocation id = now.get(list.get(i).former);
-            for (ResourceLocation other : names.get(i)) {
+            Identifier id = now.get(list.get(i).former);
+            for (Identifier other : names.get(i)) {
                 if (taken.contains(other) || ambiguous.contains(other)) continue;
                 if (aliases.putIfAbsent(other, id) != null) {
                     aliases.remove(other);

@@ -4,7 +4,7 @@ import io.netty.buffer.Unpooled;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
@@ -14,7 +14,7 @@ import org.kylebeep.legacyconnector.core.network.LegacyPayload;
 /** One particles-only request per original block break; no sound or block mutation is implied. */
 public final class BlockBreakParticlesB173 {
     private static final String FAMILY="b1.7.3-block-break-particles";
-    public record Request(ResourceLocation dimension,BlockPos position,BlockState state){}
+    public record Request(Identifier dimension,BlockPos position,BlockState state){}
     public record Sample(double x,double y,double z,double velocityX,double velocityY,double velocityZ){}
     private static volatile Consumer<Request> client;
     private static boolean installed;

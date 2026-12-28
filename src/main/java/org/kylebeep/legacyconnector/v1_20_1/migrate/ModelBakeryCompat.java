@@ -3,10 +3,10 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.Map;
 import java.util.function.BiFunction;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Bridges the old sprite-getter function used by AlienEvo's static block model baker, and 1.20.1's {@code ModelBakery.cacheAndQueueDependencies} for
@@ -15,27 +15,27 @@ import net.minecraft.resources.ResourceLocation;
 public final class ModelBakeryCompat {
     private ModelBakeryCompat() {}
 
-    public static BiFunction<ResourceLocation, Material, TextureAtlasSprite> asBiFunction(
+    public static BiFunction<Identifier, Material, TextureAtlasSprite> asBiFunction(
             ModelBakery.TextureGetter textureGetter) {
         return (location, material) ->
                 textureGetter.get(ModelResourceLocation.standalone(location), material);
     }
 
     /** 1.20.1's {@code ModelBakery.blockStateResources} (the block state files by their path), which 1.21.1 only hands to the bakery's constructor. */
-    public static Map<ResourceLocation, java.util.List<net.minecraft.client.resources.model.BlockStateModelLoader.LoadedJson>> blockStateResources(ModelBakery bakery) {
+    public static Map<Identifier, java.util.List<net.minecraft.client.resources.model.BlockStateModelLoader.LoadedJson>> blockStateResources(ModelBakery bakery) {
         return ((BlockStateFiles) bakery).legacyconnector$blockStateResources();
     }
 
     /** The bakery with the block state files it was made with (its mixin). */
     public interface BlockStateFiles {
-        Map<ResourceLocation, java.util.List<net.minecraft.client.resources.model.BlockStateModelLoader.LoadedJson>> legacyconnector$blockStateResources();
+        Map<Identifier, java.util.List<net.minecraft.client.resources.model.BlockStateModelLoader.LoadedJson>> legacyconnector$blockStateResources();
 
         /** The models are in use: the files (tens of megabytes in a large pack) need not stay. */
         void legacyconnector$letGoOfBlockStateFiles();
     }
 
     /** The block state files of the current resources, read as the model manager reads them. */
-    public static Map<ResourceLocation, java.util.List<net.minecraft.client.resources.model.BlockStateModelLoader.LoadedJson>> readBlockStateFiles() {
+    public static Map<Identifier, java.util.List<net.minecraft.client.resources.model.BlockStateModelLoader.LoadedJson>> readBlockStateFiles() {
         return org.kylebeep.legacyconnector.mixin.ModelManagerBlockStatesAccess.legacyconnector$loadBlockStates(
                 net.minecraft.client.Minecraft.getInstance().getResourceManager(), Runnable::run).join();
     }
@@ -46,11 +46,11 @@ public final class ModelBakeryCompat {
      * mixin-targets.tsv) hands a model location: then the model is the top-level model of that block state or item, as 1.20.1's {@code loadTopLevel} made
      * it from the cache. Any other location is a plain cached model.
      */
-    public static void cacheAndQueueDependencies(ModelBakery bakery, ResourceLocation location, net.minecraft.client.resources.model.UnbakedModel model) {
+    public static void cacheAndQueueDependencies(ModelBakery bakery, Identifier location, net.minecraft.client.resources.model.UnbakedModel model) {
         var access = (org.kylebeep.legacyconnector.mixin.ModelBakeryModelsAccess) bakery;
         access.legacyconnector$unbakedCache().put(location, model);
         if (location instanceof LegacyModelResourceLocation) access.legacyconnector$topLevelModels().put(ModelLocationCompat.modern(location), model);
-        for (ResourceLocation dependency : model.getDependencies()) {
+        for (Identifier dependency : model.getDependencies()) {
             try {
                 access.legacyconnector$getModel(dependency);
             } catch (RuntimeException e) {
@@ -92,7 +92,7 @@ public final class ModelBakeryCompat {
             if (access.legacyconnector$topLevelModels().containsKey(location)) continue; // a static definition (the item frame's)
             net.minecraft.client.resources.model.UnbakedModel model = blockState(bakery, location);
             if (model == null) continue;
-            for (ResourceLocation dependency : model.getDependencies()) access.legacyconnector$getModel(dependency);
+            for (Identifier dependency : model.getDependencies()) access.legacyconnector$getModel(dependency);
             model.resolveParents(access::legacyconnector$getModel);
             access.legacyconnector$topLevelModels().put(location, model);
         }
@@ -109,7 +109,7 @@ public final class ModelBakeryCompat {
      * definition of {@code BLOCK.get(id)}: air's for an unknown block, whose only state is the variant {@code ""}. A file that is not there, or that has no
      * such variant, gives the missing model; a location with another variant names no state of air (null).
      */
-    static net.minecraft.client.resources.model.UnbakedModel blockState(Map<ResourceLocation, java.util.List<net.minecraft.client.resources.model.BlockStateModelLoader.LoadedJson>> files,
+    static net.minecraft.client.resources.model.UnbakedModel blockState(Map<Identifier, java.util.List<net.minecraft.client.resources.model.BlockStateModelLoader.LoadedJson>> files,
             net.minecraft.client.resources.model.UnbakedModel missing, ModelResourceLocation location) {
         Map<ModelResourceLocation, net.minecraft.client.resources.model.UnbakedModel> found = new java.util.HashMap<>();
         // a loader of its own: the game's keeps the model groups of real blocks
@@ -128,13 +128,13 @@ public final class ModelBakeryCompat {
      */
     public static void promoteLegacyLocations(ModelBakery bakery) {
         var access = (org.kylebeep.legacyconnector.mixin.ModelBakeryModelsAccess) bakery;
-        Map<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel> cache = access.legacyconnector$unbakedCache();
+        Map<Identifier, net.minecraft.client.resources.model.UnbakedModel> cache = access.legacyconnector$unbakedCache();
         Map<ModelResourceLocation, net.minecraft.client.resources.model.UnbakedModel> top = access.legacyconnector$topLevelModels();
-        java.util.List<Map.Entry<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel>> legacy = new java.util.ArrayList<>();
-        for (Map.Entry<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel> e : cache.entrySet()) {
+        java.util.List<Map.Entry<Identifier, net.minecraft.client.resources.model.UnbakedModel>> legacy = new java.util.ArrayList<>();
+        for (Map.Entry<Identifier, net.minecraft.client.resources.model.UnbakedModel> e : cache.entrySet()) {
             if (e.getKey() instanceof LegacyModelResourceLocation && e.getValue() != null) legacy.add(Map.entry(e.getKey(), e.getValue()));
         }
-        for (Map.Entry<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel> e : legacy) {
+        for (Map.Entry<Identifier, net.minecraft.client.resources.model.UnbakedModel> e : legacy) {
             ModelResourceLocation modern = ModelLocationCompat.modern(e.getKey());
             if (modern == null) continue;
             boolean listed = top.containsKey(modern);

@@ -350,7 +350,7 @@ public final class CoremodSitesGame1122 {
         var holder = known == null ? null : known.get(name);
         if (holder != null) return holder;
         var registry = enchantments();
-        var id = net.minecraft.resources.ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(name));
+        var id = net.minecraft.resources.Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(name));
         if (registry == null || id == null) return null;
         return registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id)).orElse(null);
     }
@@ -701,7 +701,7 @@ public final class CoremodSitesGame1122 {
     /** As above; {@code inherited} is what the container answers without a hook (Container's default, which other mods may have changed). */
     public static int containerStackLimit(Object container, int inherited) {
         if (container instanceof net.minecraft.world.level.block.entity.ChestBlockEntity) return size(CHEST_STACK_LIMIT, inherited);
-        if (container instanceof net.minecraft.world.entity.vehicle.AbstractMinecartContainer) return size(CART_STACK_LIMIT, inherited);
+        if (container instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer) return size(CART_STACK_LIMIT, inherited);
         return inherited;
     }
 
@@ -899,7 +899,7 @@ public final class CoremodSitesGame1122 {
     private static final java.util.regex.Pattern TEMPLE = java.util.regex.Pattern.compile("village/[^/]+/(?:zombie/)?houses/[^/]+_temple_\\d+");
 
     /** Whether a template is a village temple. */
-    public static boolean isVillageTemple(net.minecraft.resources.ResourceLocation id) {
+    public static boolean isVillageTemple(net.minecraft.resources.Identifier id) {
         return id != null && TEMPLE.matcher(id.getPath()).matches();
     }
 
@@ -976,7 +976,7 @@ public final class CoremodSitesGame1122 {
      * door of the biome at each door. 1.12's own choice for a village of that style (acacia in savanna, spruce in taiga, oak elsewhere) keeps the
      * template's door, so only a door a hook really chose differently is swapped.
      */
-    public static net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings villageDoors(net.minecraft.resources.ResourceLocation id,
+    public static net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings villageDoors(net.minecraft.resources.Identifier id,
             net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings settings) {
         if (settings == null || id == null || !id.getPath().startsWith("village/") || !VILLAGE_DOOR.listed()) return settings;
         String[] parts = id.getPath().split("/");

@@ -63,12 +63,12 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
     }
 
     public int getFleeceColor() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Sheep s && !mcc$hosted()) return s.getColor().getId();
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep s && !mcc$hosted()) return s.getColor().getId();
         return dataWatcher.getWatchableObjectByte(16) & 15;
     }
 
     public void setFleeceColor(int color) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Sheep s && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep s && !mcc$hosted()) {
             s.setColor(net.minecraft.world.item.DyeColor.byId(color & 15));
             return;
         }
@@ -77,12 +77,12 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
     }
 
     public boolean getSheared() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Sheep s && !mcc$hosted()) return s.isSheared();
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep s && !mcc$hosted()) return s.isSheared();
         return (dataWatcher.getWatchableObjectByte(16) & 16) != 0;
     }
 
     public void setSheared(boolean sheared) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Sheep s && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep s && !mcc$hosted()) {
             s.setSheared(sheared);
             return;
         }
@@ -93,7 +93,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
     /** Grazing: the fleece grows back, a lamb grows a little. */
     @Override
     public void eatGrassBonus() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Sheep s && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep s && !mcc$hosted()) {
             s.ate();
             return;
         }
@@ -155,7 +155,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
 
     /** How far the head is lowered while eating grass (0 up .. 1 down), for the sheep model. */
     public float getHeadRotationPointY(float partialTicks) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Sheep s && !mcc$hosted()) return s.getHeadEatPositionScale(partialTicks);
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep s && !mcc$hosted()) return s.getHeadEatPositionScale(partialTicks);
         if (sheepTimer <= 0) return 0.0F;
         if (sheepTimer >= 4 && sheepTimer <= 36) return 1.0F;
         return sheepTimer < 4 ? (sheepTimer - partialTicks) / 4.0F : -(sheepTimer - 40 - partialTicks) / 4.0F;
@@ -163,7 +163,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
 
     /** The head's pitch (radians), nodding while eating grass. */
     public float getHeadRotationAngleX(float partialTicks) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Sheep s && !mcc$hosted()) return s.getHeadEatAngleScale(partialTicks);
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep s && !mcc$hosted()) return s.getHeadEatAngleScale(partialTicks);
         if (sheepTimer > 4 && sheepTimer <= 36) return 0.62831855F + 0.2199115F * MathHelper.sin((sheepTimer - 4 - partialTicks) / 32.0F * 28.7F);
         if (sheepTimer > 0) return 0.62831855F;
         return legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$rotationPitch(this) / (180.0F / (float) Math.PI);
@@ -173,7 +173,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
     @Override
     public boolean isShearable(legacyconnector.v1_7_10.net.minecraft.item.ItemStack item, legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y,
             int z) {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Sheep s && !mcc$hosted()) return s.readyForShearing();
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep s && !mcc$hosted()) return s.readyForShearing();
         return !getSheared() && !isChild();
     }
 
@@ -182,7 +182,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
     public java.util.ArrayList<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> onSheared(legacyconnector.v1_7_10.net.minecraft.item.ItemStack item,
             legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int fortune) {
         java.util.ArrayList<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> drops = new java.util.ArrayList<>();
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Sheep s && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.animal.sheep.Sheep s && !mcc$hosted()) {
             s.shear(net.minecraft.sounds.SoundSource.PLAYERS);
             return drops;
         }

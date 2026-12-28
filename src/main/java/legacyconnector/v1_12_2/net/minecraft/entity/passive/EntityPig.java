@@ -29,8 +29,8 @@ public class EntityPig extends EntityAnimal {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.Pig mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.Pig m ? m : null;
+    protected net.minecraft.world.entity.animal.pig.Pig mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.pig.Pig m ? m : null;
     }
 
     /** Phantom: the ticks since the rider boosted the pig with a carrot on a stick, and how many the boost lasts. */

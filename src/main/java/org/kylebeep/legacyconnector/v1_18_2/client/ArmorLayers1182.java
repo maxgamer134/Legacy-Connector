@@ -7,7 +7,7 @@ import java.lang.reflect.Method;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * A call of 1.18.2's {@code HumanoidArmorLayer.renderModel(pose, buffers, light, foil, model, r, g, b, texture)} from a mod's mixin shadow: the layer's
@@ -20,7 +20,7 @@ public final class ArmorLayers1182 {
     private static volatile MethodHandle putBack;
 
     public static void renderModel(HumanoidArmorLayer<?, ?, ?> layer, PoseStack pose, MultiBufferSource buffers, int light, boolean foil, Model model,
-            float r, float g, float b, ResourceLocation texture) {
+            float r, float g, float b, Identifier texture) {
         try {
             putBack().invoke(layer, pose, buffers, light, foil, model, r, g, b, texture);
         } catch (RuntimeException | Error e) {
@@ -34,7 +34,7 @@ public final class ArmorLayers1182 {
         MethodHandle h = putBack;
         if (h == null) {
             Method m = HumanoidArmorLayer.class.getDeclaredMethod("renderModel", PoseStack.class, MultiBufferSource.class, int.class, boolean.class, Model.class,
-                    float.class, float.class, float.class, ResourceLocation.class);
+                    float.class, float.class, float.class, Identifier.class);
             m.setAccessible(true);
             putBack = h = MethodHandles.lookup().unreflect(m);
         }

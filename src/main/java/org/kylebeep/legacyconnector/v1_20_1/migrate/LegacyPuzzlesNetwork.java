@@ -12,7 +12,7 @@ import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,8 +31,8 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 public final class LegacyPuzzlesNetwork {
     private LegacyPuzzlesNetwork() {}
 
-    private static final Map<Class<?>, ResourceLocation> IDS = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, Class<?>> CLASSES = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Identifier> IDS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Class<?>> CLASSES = new ConcurrentHashMap<>();
 
     /** {@code network.v2.MessageV2}. */
     public interface MessageV2<T extends MessageV2<T>> {
@@ -145,7 +145,7 @@ public final class LegacyPuzzlesNetwork {
         @Override
         @SuppressWarnings({"unchecked", "rawtypes"})
         public <T extends MessageV2<T>> void register(Class<? extends T> type, Supplier<T> factory, MessageDirection direction) {
-            ResourceLocation id = idOf(channel, type);
+            Identifier id = idOf(channel, type);
             boolean toClient = direction == MessageDirection.TO_CLIENT;
             LegacyLibChannel.register(id, type, (message, buf) -> ((MessageV2) message).write(buf), buf -> {
                         MessageV2 message = factory.get();
@@ -193,15 +193,15 @@ public final class LegacyPuzzlesNetwork {
      * The packet id of a message class: {@code legacyconnector:puzzleslib/<mod>/<context>/<class>}, lower case with every character an id cannot hold
      * made {@code _}. Two classes whose names fold to one id get a counter, in registration order (the same on both sides: the mod's own code registers).
      */
-    static ResourceLocation idOf(String channel, Class<?> type) {
-        ResourceLocation known = IDS.get(type);
+    static Identifier idOf(String channel, Class<?> type) {
+        Identifier known = IDS.get(type);
         if (known != null) return known;
         synchronized (IDS) {
             known = IDS.get(type);
             if (known != null) return known;
             String base = "puzzleslib/" + clean(channel) + "/" + clean(type.getName());
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", base);
-            for (int n = 2; CLASSES.containsKey(id); n++) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", base + "_" + n);
+            Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", base);
+            for (int n = 2; CLASSES.containsKey(id); n++) id = Identifier.fromNamespaceAndPath("legacyconnector", base + "_" + n);
             IDS.put(type, id);
             CLASSES.put(id, type);
             return id;
@@ -210,7 +210,7 @@ public final class LegacyPuzzlesNetwork {
 
     private static String clean(String s) {
         StringBuilder b = new StringBuilder(s.length());
-        for (char c : s.toLowerCase(Locale.ROOT).toCharArray()) b.append(ResourceLocation.validPathChar(c) ? c : '_');
+        for (char c : s.toLowerCase(Locale.ROOT).toCharArray()) b.append(Identifier.validPathChar(c) ? c : '_');
         return b.toString();
     }
 }

@@ -6,7 +6,7 @@ import com.google.gson.JsonParser;
 import java.io.Reader;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.tuple.Pair;
 import org.kylebeep.legacyconnector.v1_16_5.client.IAnimationStateMachine1165;
 import org.slf4j.LoggerFactory;
@@ -16,11 +16,11 @@ import org.slf4j.LoggerFactory;
  * state, and no events come.
  */
 final class StateMachine1144 implements IAnimationStateMachine1165 {
-    private final ResourceLocation file;
+    private final Identifier file;
     private JsonObject json;
     private String state;
 
-    StateMachine1144(ResourceLocation file) {
+    StateMachine1144(Identifier file) {
         this.file = file;
     }
 

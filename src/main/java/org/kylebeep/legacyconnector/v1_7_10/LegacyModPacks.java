@@ -15,7 +15,7 @@ import legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer;
 import legacyconnector.v1_7_10.net.minecraft.client.resources.IResourcePack;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -79,7 +79,7 @@ public final class LegacyModPacks extends AbstractPackResources {
      * What the packs mods added have under {@code location}: the newest one's file, as in 1.7.10. A sounds.json or a language file adds to those of the
      * other packs; the game reads one per pack, and all of these are one pack to it.
      */
-    static IoSupplier<InputStream> added(List<PackResources> packs, ResourceLocation location) {
+    static IoSupplier<InputStream> added(List<PackResources> packs, Identifier location) {
         boolean sounds = location.getPath().equals("sounds.json");
         List<IoSupplier<InputStream>> found = new ArrayList<>();
         for (PackResources pack : packs) {
@@ -278,7 +278,7 @@ public final class LegacyModPacks extends AbstractPackResources {
     }
 
     @Override
-    public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
+    public IoSupplier<InputStream> getResource(PackType type, Identifier location) {
         if (type != PackType.CLIENT_RESOURCES) return null;
         var legacy = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(), location.getPath());
         List<IResourcePack> added = kind.added();
@@ -303,7 +303,7 @@ public final class LegacyModPacks extends AbstractPackResources {
         return null;
     }
 
-    private static IoSupplier<InputStream> serve(IResourcePack pack, legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation legacy, ResourceLocation location) {
+    private static IoSupplier<InputStream> serve(IResourcePack pack, legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation legacy, Identifier location) {
         boolean sounds = location.getPath().equals("sounds.json");
         return () -> {
             InputStream in = pack.getInputStream(legacy);
@@ -369,7 +369,7 @@ public final class LegacyModPacks extends AbstractPackResources {
             return;
         }
         if (!(path.equals("sounds") || path.startsWith("sounds/"))) return;
-        IoSupplier<InputStream> json = getResource(type, ResourceLocation.fromNamespaceAndPath(namespace, "sounds.json"));
+        IoSupplier<InputStream> json = getResource(type, Identifier.fromNamespaceAndPath(namespace, "sounds.json"));
         if (json == null) return;
         com.google.gson.JsonObject root;
         try (InputStream in = json.get()) {
@@ -383,9 +383,9 @@ public final class LegacyModPacks extends AbstractPackResources {
             for (var sound : list) {
                 String name = sound.isJsonPrimitive() ? sound.getAsString()
                         : sound instanceof com.google.gson.JsonObject o && o.has("name") && !"event".equals(o.has("type") ? o.get("type").getAsString() : "") ? o.get("name").getAsString() : null;
-                ResourceLocation id = name == null ? null : ResourceLocation.tryParse(name);
+                Identifier id = name == null ? null : Identifier.tryParse(name);
                 if (id == null || !id.getNamespace().equals(namespace)) continue;
-                ResourceLocation file = id.withPath(p -> "sounds/" + p + ".ogg");
+                Identifier file = id.withPath(p -> "sounds/" + p + ".ogg");
                 if (!file.getPath().startsWith(path) || !listed.add(file.getPath())) continue;
                 IoSupplier<InputStream> data = getResource(type, file);
                 if (data != null) output.accept(file, data);
@@ -398,13 +398,13 @@ public final class LegacyModPacks extends AbstractPackResources {
         for (String id : legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap.mcc$spriteIds()) {
             int colon = id.indexOf(':');
             if (!id.substring(0, colon).equals(namespace)) continue;
-            ResourceLocation file = ResourceLocation.tryBuild(namespace, "textures/" + id.substring(colon + 1) + ".png");
+            Identifier file = Identifier.tryBuild(namespace, "textures/" + id.substring(colon + 1) + ".png");
             if (file == null || !file.getPath().startsWith(path + "/") || !listed.add(file.getPath())) continue;
             IoSupplier<InputStream> data = getResource(type, file);
             if (data == null) continue;
             output.accept(file, data);
             // the game takes a texture's animation only from a listed .mcmeta beside it
-            ResourceLocation meta = file.withSuffix(".mcmeta");
+            Identifier meta = file.withSuffix(".mcmeta");
             IoSupplier<InputStream> animation = getResource(type, meta);
             if (animation != null) output.accept(meta, animation);
         }
@@ -415,14 +415,14 @@ public final class LegacyModPacks extends AbstractPackResources {
         Set<String> out = new HashSet<>();
         if (type != PackType.CLIENT_RESOURCES) return out;
         if (kind != Kind.CONTAINERS) {
-            for (String d : LegacyResourcePacks.domains(kind.added())) if (ResourceLocation.isValidNamespace(d)) out.add(d);
+            for (String d : LegacyResourcePacks.domains(kind.added())) if (Identifier.isValidNamespace(d)) out.add(d);
             return out;
         }
         for (IResourcePack[] pair : packs()) {
             try {
                 Set<?> domains = pair[0].getResourceDomains();
                 if (domains != null) for (Object d : domains) {
-                    if (d instanceof String s && ResourceLocation.isValidNamespace(s)) out.add(s);
+                    if (d instanceof String s && Identifier.isValidNamespace(s)) out.add(s);
                 }
             } catch (RuntimeException | LinkageError ignored) {
                 // a broken pack serves nothing

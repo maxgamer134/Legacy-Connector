@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.core;
 import static org.junit.jupiter.api.Assertions.*;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +12,7 @@ import org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind;
 
 /** A legacy tile or entity whose NBT write throws (or yields a tag the chunk writer rejects) must not fail the chunk save. */
 class NbtSaveGuardTest {
-    private static final ResourceLocation TYPE = ResourceLocation.fromNamespaceAndPath("thermalexpansion", "teleport");
+    private static final Identifier TYPE = Identifier.fromNamespaceAndPath("thermalexpansion", "teleport");
 
     @BeforeEach
     @AfterEach

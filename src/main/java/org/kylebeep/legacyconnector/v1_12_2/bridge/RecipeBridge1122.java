@@ -42,7 +42,7 @@ public final class RecipeBridge1122 {
     private static final List<Object[]> SMELTING = new ArrayList<>();
     private static final Set<String> TAG_NAMES = new LinkedHashSet<>();
     /** The id each smelting input key got in the last generated pack. */
-    private static volatile Map<Object, net.minecraft.resources.ResourceLocation> smeltingIds = Map.of();
+    private static volatile Map<Object, net.minecraft.resources.Identifier> smeltingIds = Map.of();
     private static long generatedState;
     private static int generatedRemoved;
     private static final List<Table> TABLES = new ArrayList<>();
@@ -74,13 +74,13 @@ public final class RecipeBridge1122 {
     }
 
     /** Whether a recipe of the game was made from one of the table's registered recipes. */
-    public static boolean isGenerated(Table table, net.minecraft.resources.ResourceLocation id) {
+    public static boolean isGenerated(Table table, net.minecraft.resources.Identifier id) {
         for (var name : table.registered().get().keySet()) if (id.equals(tableId(table, name))) return true;
         return false;
     }
 
-    private static net.minecraft.resources.ResourceLocation tableId(Table table, legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UnitIds1122.modernModId(name.getNamespace()),
+    private static net.minecraft.resources.Identifier tableId(Table table, legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath(UnitIds1122.modernModId(name.getNamespace()),
                 Ids.normalizePath(name.getPath()).replace('/', '_') + "_" + table.suffix() + "_code");
     }
 
@@ -148,7 +148,7 @@ public final class RecipeBridge1122 {
         generatedRemoved = GameRecipes1122.removed();
         var listed = legacyconnector.v1_12_2.net.minecraft.item.crafting.FurnaceRecipes.instance().getSmeltingList();
         Set<SmeltingContent.Entry> smelts = SmeltingContent.set(smeltingEntries(listed));
-        Map<Object, net.minecraft.resources.ResourceLocation> ids = new java.util.IdentityHashMap<>();
+        Map<Object, net.minecraft.resources.Identifier> ids = new java.util.IdentityHashMap<>();
         var used = new org.kylebeep.legacyconnector.core.pack.UniqueNames();
         int emptyResults = 0;
         for (IRecipe r : RECIPES) {
@@ -197,7 +197,7 @@ public final class RecipeBridge1122 {
                 var outId = BuiltInRegistries.ITEM.getKey(Stacks1122.toModern((ItemStack) s[1]).getItem());
                 String path = used.of("legacyconnector", "smelting_1122/" + outId.getNamespace() + "/" + outId.getPath());
                 out.put("data/legacyconnector/recipe/" + path + ".json", () -> bytes);
-                ids.put(s[0], net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", path));
+                ids.put(s[0], net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", path));
             } catch (RuntimeException e) {
                 org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.12.2 furnace recipe conversion", null, e);
                 LOG.warn("Could not translate a legacy furnace recipe: {}", e.toString());
@@ -449,7 +449,7 @@ public final class RecipeBridge1122 {
             }
             var base = ItemBridge1122.modern(stack.getItem(), 0);
             if (base != null) out.add(new net.minecraft.world.item.ItemStack(base));
-            for (String id : variants(stack)) out.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id))));
+            for (String id : variants(stack)) out.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(id))));
         }
         return out;
     }
@@ -521,7 +521,7 @@ public final class RecipeBridge1122 {
         ids.remove("minecraft:air");
         // a mod ore's deepslate variant is that ore: recipes take it and it is in the ore's tags
         for (String id : new java.util.ArrayList<>(ids)) {
-            var twin = TwinOres1122.deepslateForm(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id)));
+            var twin = TwinOres1122.deepslateForm(BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(id)));
             if (twin != null) ids.add(BuiltInRegistries.ITEM.getKey(twin).toString());
         }
         if (ids.isEmpty()) return null;

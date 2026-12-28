@@ -297,7 +297,7 @@ class BetaTypesB173Test {
     }
 
     @Test void achievementBoxGoesOverTheWire() {
-        var shown = new HudOverlayB173.Achievement(true, false, "N\u00e4me", "Text", net.minecraft.resources.ResourceLocation.parse("minecraft:book"));
+        var shown = new HudOverlayB173.Achievement(true, false, "N\u00e4me", "Text", net.minecraft.resources.Identifier.parse("minecraft:book"));
         assertEquals(shown, HudOverlayB173.decodeAchievement(HudOverlayB173.encodeAchievement(shown)));
         var plain = new HudOverlayB173.Achievement(false, true, "a", "b", null);
         assertEquals(plain, HudOverlayB173.decodeAchievement(HudOverlayB173.encodeAchievement(plain)));

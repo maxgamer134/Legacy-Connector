@@ -96,10 +96,10 @@ public final class MixinTargets1165 {
         net.minecraft.client.Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
         int lightmap = com.mojang.blaze3d.systems.RenderSystem.getShaderTexture(2);
         com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(2, slot);
-        com.mojang.blaze3d.platform.GlStateManager._activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE2);
-        com.mojang.blaze3d.platform.GlStateManager._bindTexture(lightmap);
-        com.mojang.blaze3d.platform.GlStateManager._activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);
-        com.mojang.blaze3d.platform.GlStateManager._bindTexture(atlas);
+        com.mojang.blaze3d.opengl.GlStateManager._activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE2);
+        com.mojang.blaze3d.opengl.GlStateManager._bindTexture(lightmap);
+        com.mojang.blaze3d.opengl.GlStateManager._activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);
+        com.mojang.blaze3d.opengl.GlStateManager._bindTexture(atlas);
         return viewPose(view);
     }
 
@@ -121,7 +121,7 @@ public final class MixinTargets1165 {
     // ---- rendering targets (session mc1165-render, 2026-12-18)
 
     /** 1.16 GUI draws took the pose stack; 1.20 hands a GuiGraphics, whose pose is that stack ({@code LoadingOverlay.drawProgressBar}). */
-    public static PoseStack poseOf(net.minecraft.client.gui.GuiGraphics graphics) {
+    public static PoseStack poseOf(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         return graphics.pose();
     }
 

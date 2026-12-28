@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MenuBackgrounds1201;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Round15ClientCompat;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,9 +23,9 @@ public abstract class PanoramaRenderer1201Mixin {
     }
 
     @ModifyArg(method = "render", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIFFIIII)V"), index = 0)
-    private ResourceLocation legacyconnector$overlay(ResourceLocation texture) {
-        ResourceLocation swapped = MenuBackgrounds1201.panoramaOverlay();
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIIFFIIII)V"), index = 0)
+    private Identifier legacyconnector$overlay(Identifier texture) {
+        Identifier swapped = MenuBackgrounds1201.panoramaOverlay();
         return swapped != null && (Object) this == Round15ClientCompat.titlePanorama(null) ? swapped : texture;
     }
 }

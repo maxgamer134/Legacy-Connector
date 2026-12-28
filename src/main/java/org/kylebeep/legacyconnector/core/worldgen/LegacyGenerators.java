@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.WorldGenLevel;
 
 /**
@@ -62,7 +62,7 @@ public final class LegacyGenerators {
     }
 
     /** The shifted pass feature of a generator feature id ({@code <ns>:legacy_worldgen_deep/<name>}). */
-    public static ResourceLocation deepId(ResourceLocation id) {
+    public static Identifier deepId(Identifier id) {
         return id.withPath(p -> p.replaceFirst("^legacy_worldgen/", "legacy_worldgen_deep/"));
     }
 
@@ -73,8 +73,8 @@ public final class LegacyGenerators {
 
     private static final List<Source> SOURCES = new CopyOnWriteArrayList<>();
     /** Assigned ids, by generator identity: an id never changes in a session (pack rebuilds, /reload). */
-    private static final Map<Object, ResourceLocation> IDS = new IdentityHashMap<>();
-    private static final Map<ResourceLocation, Generator> BY_ID = new ConcurrentHashMap<>();
+    private static final Map<Object, Identifier> IDS = new IdentityHashMap<>();
+    private static final Map<Identifier, Generator> BY_ID = new ConcurrentHashMap<>();
 
     public static final String MODIFIER = "legacyconnector:legacy_worldgen";
     public static final String TAG = "legacyconnector:legacy_generators";
@@ -89,7 +89,7 @@ public final class LegacyGenerators {
     /** Sources whose legacy world reports its writes to {@link InPlaceStructureGuard} (their builds can be recorded as structures). */
     private static final java.util.Set<Source> OBSERVABLE = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Feature ids of generators of observable sources. */
-    private static final java.util.Set<ResourceLocation> OBSERVABLE_IDS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<Identifier> OBSERVABLE_IDS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
      * As {@link #addSource}, for a family whose legacy world reports every write to {@link InPlaceStructureGuard#allowWrite}: what its
@@ -101,12 +101,12 @@ public final class LegacyGenerators {
     }
 
     /** The generator a {@code legacyconnector:legacy_generator} feature names, or null. */
-    static Generator byId(ResourceLocation id) {
+    static Generator byId(Identifier id) {
         return BY_ID.get(id);
     }
 
     /** The id of a legacy generator's feature, or null when it has none (registered after the generated pack was built). */
-    public static ResourceLocation idOf(Object generator) {
+    public static Identifier idOf(Object generator) {
         synchronized (IDS) {
             return IDS.get(generator);
         }
@@ -117,7 +117,7 @@ public final class LegacyGenerators {
      * pack that removed it from the biomes still counts: then it is meant not to run). The catch-all feature runs the others.
      */
     public static boolean covered(WorldGenLevel level, Object generator) {
-        ResourceLocation id = idOf(generator);
+        Identifier id = idOf(generator);
         if (id == null) return false;
         try {
             return level.registryAccess().registry(Registries.PLACED_FEATURE).map(r -> r.containsKey(id)).orElse(false);
@@ -127,8 +127,8 @@ public final class LegacyGenerators {
     }
 
     /** All generators of all families in legacy order, with their ids (assigned on first sight). */
-    private static List<Map.Entry<ResourceLocation, Generator>> snapshot() {
-        List<Map.Entry<ResourceLocation, Generator>> out = new ArrayList<>();
+    private static List<Map.Entry<Identifier, Generator>> snapshot() {
+        List<Map.Entry<Identifier, Generator>> out = new ArrayList<>();
         synchronized (IDS) {
             for (Source s : SOURCES) {
                 List<Generator> gens;
@@ -140,7 +140,7 @@ public final class LegacyGenerators {
                 }
                 for (Generator g : gens) {
                     if (g == null || g.generator() == null) continue;
-                    ResourceLocation id = IDS.get(g.generator());
+                    Identifier id = IDS.get(g.generator());
                     if (id == null) {
                         id = newId(g);
                         IDS.put(g.generator(), id);
@@ -154,11 +154,11 @@ public final class LegacyGenerators {
         return out;
     }
 
-    private static ResourceLocation newId(Generator g) {
+    private static Identifier newId(Generator g) {
         String namespace = namespace(g.modId());
         String base = "legacy_worldgen/" + (g.generator() instanceof OwnedGenerator owned ? owned.mcc$registryName() : baseName(g.generator().getClass()));
-        ResourceLocation id = ResourceLocation.tryBuild(namespace, base);
-        if (id == null) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_worldgen/generator");
+        Identifier id = Identifier.tryBuild(namespace, base);
+        if (id == null) id = Identifier.fromNamespaceAndPath("legacyconnector", "legacy_worldgen/generator");
         for (int n = 2; new java.util.HashSet<>(IDS.values()).contains(id); n++) id = id.withPath(base + "_" + n);
         return id;
     }
@@ -201,10 +201,10 @@ public final class LegacyGenerators {
         StringBuilder features = new StringBuilder("\"").append(MODIFIER).append('"');
         StringBuilder tag = new StringBuilder();
         // a feature listed twice in one step is a feature order cycle in every biome (vanilla's indexer throws): each id once
-        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
-        List<ResourceLocation> observable = new ArrayList<>();
+        java.util.Set<Identifier> seen = new java.util.HashSet<>();
+        List<Identifier> observable = new ArrayList<>();
         for (var e : snapshot()) {
-            ResourceLocation id = e.getKey();
+            Identifier id = e.getKey();
             if (!seen.add(id)) continue;
             if (OBSERVABLE_IDS.contains(id)) observable.add(id);
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.registered(e.getValue().modId(), e.getValue().generator());
@@ -214,12 +214,12 @@ public final class LegacyGenerators {
             put(out, dir + "placed_feature/" + id.getPath() + ".json", "{\"feature\":\"" + id + "\",\"placement\":[]}");
             features.append(",\"").append(id).append('"');
             if (shifted(e.getValue())) {
-                ResourceLocation deep = deepId(id);
+                Identifier deep = deepId(id);
                 put(out, dir + "configured_feature/" + deep.getPath() + ".json",
                         "{\"type\":\"legacyconnector:legacy_generator_deep\",\"config\":{\"generator\":\"" + id + "\"}}");
                 StringBuilder deepIds = new StringBuilder();
                 for (int k = 0; k < OreSpread.featureCount(unspread(e.getValue())); k++) {
-                    ResourceLocation did = k == 0 ? deep : deep.withPath(deep.getPath() + "_s" + k);
+                    Identifier did = k == 0 ? deep : deep.withPath(deep.getPath() + "_s" + k);
                     put(out, dir + "placed_feature/" + did.getPath() + ".json",
                             "{\"feature\":\"" + deep + "\",\"placement\":[{\"type\":\"minecraft:height_range\",\"height\":{\"above_bottom\":" + k * OreSpread.step() + "}}]}");
                     if (k > 0) deepIds.append(',');

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** Forge 1.18.2 kept its model loaders in a map: the second one under an id is the one that reads. */
@@ -22,7 +22,7 @@ class ModelLoaderReplaced1182Test {
 
     @Test
     void theSecondLoaderTakesThePlaceOfTheFirst() {
-        ResourceLocation id = ResourceLocation.parse("testmod:loader_twice");
+        Identifier id = Identifier.parse("testmod:loader_twice");
         ModelLoaderRegistry1182.registerLoader(id, named("first"));
         ModelLoaderRegistry1182.registerLoader(id, named("second"));
         assertEquals("second", assertThrows(IllegalStateException.class, () -> ModelLoaderRegistry1182.getModel(id, null, new JsonObject())).getMessage());

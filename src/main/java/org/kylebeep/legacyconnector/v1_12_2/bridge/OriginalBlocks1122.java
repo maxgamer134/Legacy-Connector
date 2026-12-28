@@ -63,7 +63,7 @@ public final class OriginalBlocks1122 implements OriginalLane {
     }
 
     @Override
-    public net.minecraft.resources.ResourceLocation biome(String name, int id) {
+    public net.minecraft.resources.Identifier biome(String name, int id) {
         if (name == null || name.startsWith("minecraft:")) return null;
         for (var biome : Registries1122.BIOMES.getValues()) {
             if (biome == null || !name.equalsIgnoreCase(String.valueOf(biome.getRegistryName()))) continue;

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.client;
 import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.GuiButton;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -101,7 +101,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (legacy != null) {
             if (!failed && !(legacy.mcc$originUnset() && menu.slots.isEmpty())) followOrigin();
             syncSlotPositions();
@@ -153,7 +153,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     private boolean tooltipFailed;
 
     /** The hovered slot's tooltip through the GUI's own {@code renderToolTip}. True when the GUI has one and there is a stack to show. */
-    private boolean screenTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    private boolean screenTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (tooltipFailed || !customRenderToolTip || !menu.getCarried().isEmpty() || hoveredSlot == null || !hoveredSlot.hasItem()) return false;
         var stack = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(hoveredSlot.getItem());
         graphics.pose().pushPose();
@@ -169,7 +169,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     }
 
     /** NEI's tooltip order: the screen's own lines for the pointer, else the stack's tooltip as the screen changes it. True when drawn. */
-    private boolean modTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    private boolean modTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (tooltipFailed || !(customTooltip || customItemTooltip || TransferAreas.has(legacy))) return false;
         try {
             java.util.List<?> lines = customTooltip ? legacy.handleTooltip(mouseX, mouseY, new java.util.ArrayList<>()) : null;
@@ -199,7 +199,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     private boolean slotDrawFailed;
     /** The modern slot being drawn through the legacy GUI (its base drawing hands a plain stack back to {@link #renderModernSlot}). */
     private net.minecraft.world.inventory.Slot drawingSlot;
-    private GuiGraphics drawingGraphics;
+    private GuiGraphicsExtractor drawingGraphics;
 
     /**
      * 1.7.10 drew every slot through GuiContainer's slot drawing, which GUIs override to tint slots or swap the item renderer for one with
@@ -207,7 +207,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
      * size-0 stack as empty and drew nothing, #359). Such a GUI gets its override called; the rest keep the modern drawing.
      */
     @Override
-    protected void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
+    protected void renderSlot(GuiGraphicsExtractor graphics, net.minecraft.world.inventory.Slot slot) {
         if (legacy != null) org.kylebeep.legacyconnector.compat.nei.GhostRecipes.draw(graphics, legacy, slot);
         if (!customSlotDraw || slotDrawFailed || failed || !(slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot ls)) {
             org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot.showing(() -> super.renderSlot(graphics, slot));
@@ -242,12 +242,12 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics graphics, int x, int y) {
+    protected void renderTooltip(GuiGraphicsExtractor graphics, int x, int y) {
         if (!deferTooltip) org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot.showing(() -> super.renderTooltip(graphics, x, y));
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
         if (legacy == null || failed) return;
         RenderContext.beginGui(graphics);
         try {
@@ -258,7 +258,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (legacy == null || failed) return;
         // The foreground layer (text, tooltips such as Forestry's) was drawn over the slots; modern items would hide it at z 0.
         graphics.pose().pushPose();
@@ -313,10 +313,10 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
      * terminals: taking an item out of the network) only ever got the plain container click (#359). Plain clicks (not drags) go through the override.
      */
     @Override
-    protected void slotClicked(net.minecraft.world.inventory.Slot slot, int slotId, int button, net.minecraft.world.inventory.ClickType type) {
+    protected void slotClicked(net.minecraft.world.inventory.Slot slot, int slotId, int button, net.minecraft.world.inventory.ContainerInput type) {
         // NEI's slot click handlers see the click before the GUI does; the last of them hands it to the GUI's own handleMouseClick
         boolean hooked = legacy != null && legacyconnector.v1_7_10.codechicken.nei.guihook.GuiContainerManager.mcc$hasSlotClickHandlers();
-        if ((customSlotClick || hooked) && !failed && type.ordinal() <= net.minecraft.world.inventory.ClickType.THROW.ordinal()) {
+        if ((customSlotClick || hooked) && !failed && type.ordinal() <= net.minecraft.world.inventory.ContainerInput.THROW.ordinal()) {
             var legacySlot = slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot ls ? ls.legacy() : null;
             failed = !ScreenGuard.run(this, () -> {
                 if (hooked) legacyconnector.v1_7_10.codechicken.nei.guihook.GuiContainerManager.getManager(legacy).handleMouseClick(legacySlot, slotId, button, type.ordinal());

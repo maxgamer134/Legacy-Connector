@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.neoforged.neoforge.client.model.obj.ObjLoader;
@@ -39,7 +39,7 @@ public class OBJLoader1165 implements IModelLoader1182<OBJModel1165> {
         boolean ambientToFullbright = flag(modelContents, "ambientToFullbright", "emissive_ambient", true);
         String override = modelContents.has("materialLibraryOverride") ? "materialLibraryOverride" : modelContents.has("mtl_override") ? "mtl_override" : null;
         String materialLibraryOverrideLocation = override != null ? GsonHelper.getAsString(modelContents, override) : null;
-        return loadModel(new OBJModel1165.ModelSettings(ResourceLocation.parse(modelLocation), detectCullableFaces, diffuseLighting, flipV,
+        return loadModel(new OBJModel1165.ModelSettings(Identifier.parse(modelLocation), detectCullableFaces, diffuseLighting, flipV,
                 ambientToFullbright, materialLibraryOverrideLocation));
     }
 
@@ -54,7 +54,7 @@ public class OBJLoader1165 implements IModelLoader1182<OBJModel1165> {
     }
 
     /** Forge 36's {@code loadMaterialLibrary}: NeoForge's library, whose materials are Forge 36's. */
-    public ObjMaterialLibrary loadMaterialLibrary(ResourceLocation materialLocation) {
+    public ObjMaterialLibrary loadMaterialLibrary(Identifier materialLocation) {
         return ObjLoader.INSTANCE.loadMaterialLibrary(materialLocation);
     }
 }

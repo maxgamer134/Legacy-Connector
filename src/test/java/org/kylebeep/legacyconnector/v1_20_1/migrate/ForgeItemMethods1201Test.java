@@ -8,7 +8,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -48,7 +48,7 @@ class ForgeItemMethods1201Test {
         MigrateContext.remember(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(BuiltInRegistries.ITEM.asLookup(),
                 BuiltInRegistries.DATA_COMPONENT_TYPE.asLookup())));
         ShareTags1201.hosted = c -> c == BothTicks.class;
-        both = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("itemmethods", "both"), new BothTicks());
+        both = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("itemmethods", "both"), new BothTicks());
     }
 
     @Test

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result;
 import net.minecraft.world.item.ArmorItem;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import org.junit.jupiter.api.Test;
 
 /** Citadel 1.20.1 API the 2.7 build (1.21.1) lost ({@link CitadelCompat}). */

@@ -45,7 +45,7 @@ public class BlockSilverfish extends Block {
     @Override
     public void dropBlockAsItemWithChance(World worldIn, BlockPos pos, IBlockState state, float chance, int fortune) {
         var level = worldIn.mcc$level();
-        if (level instanceof net.minecraft.server.level.ServerLevel server && server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS)) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server && server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOBLOCKDROPS)) {
             var fish = net.minecraft.world.entity.EntityType.SILVERFISH.create(server);
             if (fish != null) {
                 fish.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);

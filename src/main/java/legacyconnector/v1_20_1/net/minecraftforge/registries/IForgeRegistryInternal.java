@@ -1,6 +1,6 @@
 package legacyconnector.v1_20_1.net.minecraftforge.registries;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Forge 1.20.1's internal registry view handed to registry callbacks. Callbacks may keep maps alongside a registry
@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
  * vanilla registry may be made more than once.
  */
 public interface IForgeRegistryInternal<V> extends IForgeRegistry<V> {
-    default void setSlaveMap(ResourceLocation name, Object obj) {
+    default void setSlaveMap(Identifier name, Object obj) {
         synchronized (SLAVE_MAPS) {
             SLAVE_MAPS.computeIfAbsent(slaveKey(this), k -> new java.util.HashMap<>()).put(name, obj);
         }

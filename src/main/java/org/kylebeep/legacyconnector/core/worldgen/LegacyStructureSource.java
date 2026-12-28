@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.core.worldgen;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -17,10 +17,10 @@ public interface LegacyStructureSource {
     String key();
 
     /** Registry id of the structure and of its structure set, under the legacy mod's namespace. */
-    ResourceLocation id();
+    Identifier id();
 
     /** Modern biomes the legacy generator lists as its spawn biomes; empty: no list found (the dimension's biomes). */
-    List<ResourceLocation> biomes();
+    List<Identifier> biomes();
 
     /** The mod's generation lock (legacy generators are not thread safe). */
     ReentrantLock lock();

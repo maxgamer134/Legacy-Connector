@@ -26,8 +26,8 @@ public class EntitySnowman extends EntityGolem implements legacyconnector.v1_12_
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.SnowGolem mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.SnowGolem m ? m : null;
+    protected net.minecraft.world.entity.animal.golem.SnowGolem mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.golem.SnowGolem m ? m : null;
     }
 
     private static final DataParameter<Byte> PUMPKIN_EQUIPPED = EntityDataManager.createKey(EntitySnowman.class, DataSerializers.BYTE);

@@ -4,7 +4,7 @@ import java.lang.reflect.*;
 import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.src.PlayerBase;
 import net.minecraft.nbt.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** A closed scalar schema from registered original bases; no wire-supplied class is ever loaded. */
 public final class PlayerPresentationStateB173 {
@@ -13,12 +13,12 @@ public final class PlayerPresentationStateB173 {
     private static final ClassValue<List<Field>> SCHEMA=new ClassValue<>(){
         @Override protected List<Field> computeValue(Class<?> type){return declaredFields(type);}
     };
-    public record Identity(UUID subject,int entity,ResourceLocation dimension,long revision){}
-    public static boolean matches(Identity wire,UUID self,UUID actual,int entity,ResourceLocation dimension,long revision){
+    public record Identity(UUID subject,int entity,Identifier dimension,long revision){}
+    public static boolean matches(Identity wire,UUID self,UUID actual,int entity,Identifier dimension,long revision){
         return wire.revision()>revision&&wire.entity()==entity&&wire.subject().equals(actual)
                 &&!wire.subject().equals(self)&&wire.dimension().equals(dimension);
     }
-    public static boolean matchesOwner(Identity wire,UUID self,int entity,ResourceLocation dimension,long revision){
+    public static boolean matchesOwner(Identity wire,UUID self,int entity,Identifier dimension,long revision){
         return wire.revision()>revision&&wire.subject().equals(self)&&wire.entity()==entity&&wire.dimension().equals(dimension);
     }
     /** A replacement native player starts a fresh revision lifetime, including death within one level. */

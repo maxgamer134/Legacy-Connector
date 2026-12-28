@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** 1.19 system messages chose chat or the action bar by chat type; 1.21.1 by the overlay flag. */
 class ChatTypeOverlay1192Test {
     private static ResourceKey<?> type(String path) {
-        return ResourceKey.create(Registries.CHAT_TYPE, ResourceLocation.withDefaultNamespace(path));
+        return ResourceKey.create(Registries.CHAT_TYPE, Identifier.withDefaultNamespace(path));
     }
 
     @Test
@@ -23,7 +23,7 @@ class ChatTypeOverlay1192Test {
     void everyOtherTypeIsChat() {
         assertFalse(LinkGaps1192.overlay(type("system")));
         assertFalse(LinkGaps1192.overlay(type("chat")));
-        assertFalse(LinkGaps1192.overlay(ResourceKey.create(Registries.CHAT_TYPE, ResourceLocation.fromNamespaceAndPath("somemod", "game_info"))));
+        assertFalse(LinkGaps1192.overlay(ResourceKey.create(Registries.CHAT_TYPE, Identifier.fromNamespaceAndPath("somemod", "game_info"))));
         assertFalse(LinkGaps1192.overlay(null));
     }
 

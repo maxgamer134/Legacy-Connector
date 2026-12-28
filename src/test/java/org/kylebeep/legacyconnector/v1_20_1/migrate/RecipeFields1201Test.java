@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -33,27 +33,27 @@ class RecipeFields1201Test {
                 net.minecraft.core.NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.OAK_PLANKS)));
     }
 
-    private static Set<ResourceLocation> ids(RecipeManager manager) {
+    private static Set<Identifier> ids(RecipeManager manager) {
         return manager.getRecipes().stream().map(h -> h.id()).collect(Collectors.toSet());
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void readingFilteringAndWritingBothMapsRemovesTheRecipe() {
-        ResourceLocation keep = ResourceLocation.fromNamespaceAndPath("somemod", "keep");
-        ResourceLocation drop = ResourceLocation.fromNamespaceAndPath("somemod", "drop");
+        Identifier keep = Identifier.fromNamespaceAndPath("somemod", "keep");
+        Identifier drop = Identifier.fromNamespaceAndPath("somemod", "drop");
         RecipeManager manager = new RecipeManager(net.minecraft.data.registries.VanillaRegistries.createLookup());
         Round6Compat.setRecipes(manager, Map.of("any", Map.of(keep, recipe(), drop, recipe())));
         assertEquals(Set.of(keep, drop), ids(manager));
 
         // the mod's pattern: read both maps, rebuild them without the removed ids, write them back
-        Map<Object, Map<ResourceLocation, Recipe<?>>> byType = (Map<Object, Map<ResourceLocation, Recipe<?>>>) RecipeFields1201.getPrivateValue(RecipeManager.class, manager, "recipes");
-        Map<Object, Map<ResourceLocation, Recipe<?>>> filtered = byType.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey,
+        Map<Object, Map<Identifier, Recipe<?>>> byType = (Map<Object, Map<Identifier, Recipe<?>>>) RecipeFields1201.getPrivateValue(RecipeManager.class, manager, "recipes");
+        Map<Object, Map<Identifier, Recipe<?>>> filtered = byType.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey,
                 e -> e.getValue().entrySet().stream().filter(r -> !r.getKey().equals(drop)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue))));
         StairBases1201.setPrivateValue(RecipeManager.class, manager, filtered, "recipes");
         assertEquals(Set.of(keep), ids(manager));
 
-        Map<ResourceLocation, Recipe<?>> byName = (Map<ResourceLocation, Recipe<?>>) RecipeFields1201.getPrivateValue(RecipeManager.class, manager, "byName");
+        Map<Identifier, Recipe<?>> byName = (Map<Identifier, Recipe<?>>) RecipeFields1201.getPrivateValue(RecipeManager.class, manager, "byName");
         assertTrue(byName.containsKey(keep));
         StairBases1201.setPrivateValue(RecipeManager.class, manager, Map.copyOf(byName), "byName");
         assertEquals(Set.of(keep), ids(manager));

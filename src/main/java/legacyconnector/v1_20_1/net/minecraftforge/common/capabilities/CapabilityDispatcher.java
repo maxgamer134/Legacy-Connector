@@ -7,7 +7,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Forge 1.20.1's collection of the providers attached to one object: asks them in order, saves the serializable ones by name. */
 public final class CapabilityDispatcher implements ICapabilityProvider, ICapabilitySerializable<CompoundTag> {
@@ -17,7 +17,7 @@ public final class CapabilityDispatcher implements ICapabilityProvider, ICapabil
     private final List<Runnable> listeners = new ArrayList<>();
 
     @SuppressWarnings("unchecked")
-    public CapabilityDispatcher(Map<ResourceLocation, ICapabilityProvider> list, List<Runnable> listeners, ICapabilityProvider parent) {
+    public CapabilityDispatcher(Map<Identifier, ICapabilityProvider> list, List<Runnable> listeners, ICapabilityProvider parent) {
         if (parent != null) {
             caps.add(parent);
             // Forge saved a serializable parent (an item's initCapabilities provider) under "Parent"
@@ -44,7 +44,7 @@ public final class CapabilityDispatcher implements ICapabilityProvider, ICapabil
         return this;
     }
 
-    public CapabilityDispatcher(Map<ResourceLocation, ICapabilityProvider> list, List<Runnable> listeners) {
+    public CapabilityDispatcher(Map<Identifier, ICapabilityProvider> list, List<Runnable> listeners) {
         this(list, listeners, null);
     }
 

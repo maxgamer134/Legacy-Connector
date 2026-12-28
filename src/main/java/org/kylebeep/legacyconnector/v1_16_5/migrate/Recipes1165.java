@@ -1,13 +1,13 @@
 package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.tags.TagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -47,9 +47,9 @@ public final class Recipes1165 {
      * {@code ItemDurabilityTrigger.TriggerInstance.changedDurability(player, item, durability)}: 1.20.2's factory takes optionals (absent for null, which
      * the old factory read as "any") and answers the criterion; the mod gets its condition.
      */
-    public static net.minecraft.advancements.critereon.ItemDurabilityTrigger.TriggerInstance changedDurability(
-            net.minecraft.advancements.critereon.ContextAwarePredicate player, ItemPredicate item, net.minecraft.advancements.critereon.MinMaxBounds.Ints durability) {
-        return net.minecraft.advancements.critereon.ItemDurabilityTrigger.TriggerInstance.changedDurability(
+    public static net.minecraft.advancements.criterion.ItemDurabilityTrigger.TriggerInstance changedDurability(
+            net.minecraft.advancements.criterion.ContextAwarePredicate player, ItemPredicate item, net.minecraft.advancements.criterion.MinMaxBounds.Ints durability) {
+        return net.minecraft.advancements.criterion.ItemDurabilityTrigger.TriggerInstance.changedDurability(
                 java.util.Optional.ofNullable(player), java.util.Optional.ofNullable(item), durability).triggerInstance();
     }
 
@@ -82,9 +82,9 @@ public final class Recipes1165 {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static ResourceLocation nameOf(Object value) {
+    private static Identifier nameOf(Object value) {
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
-            ResourceLocation name = ((Registry) registry).getKey(value);
+            Identifier name = ((Registry) registry).getKey(value);
             // a defaulted registry answers its default name for a value it does not hold: only a value it really holds counts
             if (name != null && ((Registry) registry).containsKey(name) && ((Registry) registry).get(name) == value) return name;
         }

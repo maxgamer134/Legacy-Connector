@@ -4,7 +4,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,12 +62,12 @@ public final class BalmNetworkCompat {
         }
     }
 
-    public static <T> void registerClientbound(Object networking, ResourceLocation id, Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder,
+    public static <T> void registerClientbound(Object networking, Identifier id, Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder,
             Function<FriendlyByteBuf, T> decoder, BiConsumer<Player, T> handler) {
         LegacyLibChannel.registerClientbound(id, type, encoder, decoder, handler);
     }
 
-    public static <T> void registerServerbound(Object networking, ResourceLocation id, Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder,
+    public static <T> void registerServerbound(Object networking, Identifier id, Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder,
             Function<FriendlyByteBuf, T> decoder, BiConsumer<ServerPlayer, T> handler) {
         LegacyLibChannel.registerServerbound(id, type, encoder, decoder, handler);
     }

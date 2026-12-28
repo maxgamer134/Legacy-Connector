@@ -8,15 +8,15 @@ group = mod_group_id
 version = rootProject.version
 base.archivesName = 'legacyconnector-loader'
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 // Loader helper processes and test workers must use the same Java 21 toolchain as the compiled classes,
 // even when IntelliJ starts the Gradle daemon on Java 17.
 tasks.withType(JavaExec).configureEach {
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }
 tasks.withType(Test).configureEach {
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }
 // -PlcTmp=<dir> / LEGACYCONNECTOR_TMP: temporary files of the loader's tools and tests go there (as in the root build)
 def lcTmp = project.findProperty('lcTmp') ?: System.getenv('LEGACYCONNECTOR_TMP')
@@ -117,12 +117,12 @@ configurations {
 }
 
 dependencies {
-    compileOnly("net.neoforged.fancymodloader:loader:4.0.45") { transitive = false }
+    compileOnly("net.neoforged.fancymodloader:loader:11.0.15") { transitive = false }
     compileOnly "org.apache.maven:maven-artifact:3.8.5"
-    compileOnly("cpw.mods:securejarhandler:3.0.8") { transitive = false }
-    compileOnly("cpw.mods:modlauncher:11.0.5") { transitive = false }
+    // host 26.1.2 has neither: compileOnly("cpw.mods:securejarhandler:3.0.8") { transitive = false }
+    // host 26.1.2 has neither: compileOnly("cpw.mods:modlauncher:11.0.5") { transitive = false }
     // the legacy-style early loading window (earlywindow/LegacySplashWindow) draws through FML's early display
-    compileOnly("net.neoforged.fancymodloader:earlydisplay:4.0.45") { transitive = false }
+    compileOnly("net.neoforged.fancymodloader:earlydisplay:11.0.15") { transitive = false }
     compileOnly("org.lwjgl:lwjgl:3.3.3") { transitive = false }
     compileOnly("org.lwjgl:lwjgl-opengl:3.3.3") { transitive = false }
     compileOnly "org.slf4j:slf4j-api:2.0.9"
@@ -1404,7 +1404,7 @@ sourceSets.main.runtimeClasspath += files(betaMappingsDir).builtBy(genBetaMappin
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = 25
 }
 
 test {

@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -9,12 +9,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class LegacyEnchantmentViewsTest {
     @Test
     void vanillaEntriesGetTheirOldClass() {
-        assertInstanceOf(LegacyDamageEnchantment.class, LegacyEnchantmentViews.create(ResourceLocation.withDefaultNamespace("smite")));
-        assertEquals(1, ((LegacyDamageEnchantment) LegacyEnchantmentViews.create(ResourceLocation.withDefaultNamespace("smite"))).type);
-        assertInstanceOf(LegacyArrowPiercingEnchantment.class, LegacyEnchantmentViews.create(ResourceLocation.withDefaultNamespace("piercing")));
-        assertInstanceOf(LegacyProtectionEnchantment.class, LegacyEnchantmentViews.create(ResourceLocation.withDefaultNamespace("feather_falling")));
-        assertNull(LegacyEnchantmentViews.create(ResourceLocation.withDefaultNamespace("density")));
-        assertNull(LegacyEnchantmentViews.create(ResourceLocation.fromNamespaceAndPath("somemod", "sharpness")));
+        assertInstanceOf(LegacyDamageEnchantment.class, LegacyEnchantmentViews.create(Identifier.withDefaultNamespace("smite")));
+        assertEquals(1, ((LegacyDamageEnchantment) LegacyEnchantmentViews.create(Identifier.withDefaultNamespace("smite"))).type);
+        assertInstanceOf(LegacyArrowPiercingEnchantment.class, LegacyEnchantmentViews.create(Identifier.withDefaultNamespace("piercing")));
+        assertInstanceOf(LegacyProtectionEnchantment.class, LegacyEnchantmentViews.create(Identifier.withDefaultNamespace("feather_falling")));
+        assertNull(LegacyEnchantmentViews.create(Identifier.withDefaultNamespace("density")));
+        assertNull(LegacyEnchantmentViews.create(Identifier.fromNamespaceAndPath("somemod", "sharpness")));
     }
 
     @Test
@@ -46,7 +46,7 @@ class LegacyEnchantmentViewsTest {
 
     @Test
     void everyListedVanillaIdHasAStandIn() {
-        for (String id : LegacyEnchantmentViews.VANILLA_IDS) assertNotNull(LegacyEnchantmentViews.create(ResourceLocation.withDefaultNamespace(id)), id);
+        for (String id : LegacyEnchantmentViews.VANILLA_IDS) assertNotNull(LegacyEnchantmentViews.create(Identifier.withDefaultNamespace(id)), id);
     }
 
     @Test

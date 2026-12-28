@@ -10,7 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -58,12 +58,12 @@ public final class Structures1152 {
      * Records a structure a mod starts in a biome as a structure of the layer's data pack. 1.15 needed no id for it (its registry name was the feature's);
      * the structure takes that one, a second configuration of the same feature a number behind it.
      */
-    private static final java.util.Set<ResourceLocation> OWN_CONFIG = new java.util.HashSet<>();
+    private static final java.util.Set<Identifier> OWN_CONFIG = new java.util.HashSet<>();
 
     static synchronized void record(ConfiguredStructureFeature1171<?> structure) {
         if (org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165.structureOf(structure) != null) return;   // a vanilla structure
         if (WorldgenData1192.idOf(Registries.STRUCTURE, structure) != null) return;
-        ResourceLocation id = idOf(structure.feature);
+        Identifier id = idOf(structure.feature);
         if (id == null) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.15.2").warn("Legacy Connector: the structure {} was started in a biome before it had a name; it is left out",
                     structure.feature.getClass().getName());
@@ -77,16 +77,16 @@ public final class Structures1152 {
             }
             return;
         }
-        ResourceLocation free = id;
+        Identifier free = id;
         for (int n = 2; WorldgenData1192.recordedValue(Registries.STRUCTURE, free) != null; n++) free = id.withSuffix("_" + n);
         BuiltinRegistries1192.registerData(Registries.STRUCTURE, free, structure);
     }
 
     /** The id of a structure feature: its registry's, the name the mod gave it, or 1.15's structure name. */
-    static ResourceLocation idOf(StructureFeature1171<?> feature) {
-        ResourceLocation id = BuiltInRegistries.STRUCTURE_TYPE.getKey(feature);
+    static Identifier idOf(StructureFeature1171<?> feature) {
+        Identifier id = BuiltInRegistries.STRUCTURE_TYPE.getKey(feature);
         if (id == null) id = RegistryNames1182.getRegistryName(feature);
-        if (id == null) id = ResourceLocation.tryParse(feature.getFeatureName().toLowerCase(java.util.Locale.ROOT));
+        if (id == null) id = Identifier.tryParse(feature.getFeatureName().toLowerCase(java.util.Locale.ROOT));
         return id;
     }
 
@@ -167,7 +167,7 @@ public final class Structures1152 {
      * {@code JigsawPlacement.addPieces(pool, size, factory, generator, templates, pos, pieces, random)}: 1.15 always stood the start piece on the ground
      * and always grew the boxes of small pieces, which 1.16 made two switches.
      */
-    public static void addPieces(ResourceLocation pool, int size, JigsawPlacement1182.PieceFactory factory, ChunkGenerator generator,
+    public static void addPieces(Identifier pool, int size, JigsawPlacement1182.PieceFactory factory, ChunkGenerator generator,
             StructureTemplateManager templates, BlockPos pos, List<StructurePiece> pieces, Random random) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return;
@@ -181,7 +181,7 @@ public final class Structures1152 {
     }
 
     /** {@code new StructureTemplatePool(name, fallback, elements, projection)}: 1.15's list held elements, each of which took the projection. */
-    public static StructureTemplatePool newPool(ResourceLocation name, ResourceLocation fallback, List<Pair<StructurePoolElement, Integer>> elements,
+    public static StructureTemplatePool newPool(Identifier name, Identifier fallback, List<Pair<StructurePoolElement, Integer>> elements,
             StructureTemplatePool.Projection projection) {
         List<Pair<StructurePoolElement, Integer>> projected = new ArrayList<>();
         for (Pair<StructurePoolElement, Integer> e : elements) projected.add(Pair.of(e.getFirst().setProjection(projection), e.getSecond()));
@@ -203,8 +203,8 @@ public final class Structures1152 {
     }
 
     /** The template of a 1.15 single element (its name as a string). */
-    public static Either<ResourceLocation, StructureTemplate> template(String location) {
-        return Either.left(ResourceLocation.parse(location));
+    public static Either<Identifier, StructureTemplate> template(String location) {
+        return Either.left(Identifier.parse(location));
     }
 
     public static StructureTemplatePool.Projection rigid() {

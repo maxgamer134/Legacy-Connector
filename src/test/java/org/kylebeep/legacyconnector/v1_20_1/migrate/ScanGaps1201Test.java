@@ -105,19 +105,19 @@ class ScanGaps1201Test {
     @Test
     void aChangedConstructorLookedUpReflectivelyAnswersTheStandIn() throws Exception {
         var c = legacyconnector.v1_20_1.Early1201.classGetDeclaredConstructor(net.minecraft.client.resources.model.ModelBakery.ModelBakerImpl.class,
-                net.minecraft.client.resources.model.ModelBakery.class, java.util.function.BiFunction.class, net.minecraft.resources.ResourceLocation.class);
+                net.minecraft.client.resources.model.ModelBakery.class, java.util.function.BiFunction.class, net.minecraft.resources.Identifier.class);
         assertEquals(LegacyModelBakerImpl.class, c.getDeclaringClass());
     }
 
     @Test
     void wrappedVanillaEnchantmentsHaveTheir1201Category() {
-        assertEquals(LegacyEnchantmentCategory.DIGGER, LegacyEnchantment.categoryOf(net.minecraft.resources.ResourceLocation.withDefaultNamespace("efficiency")));
-        assertEquals(LegacyEnchantmentCategory.ARMOR_FEET, LegacyEnchantment.categoryOf(net.minecraft.resources.ResourceLocation.withDefaultNamespace("feather_falling")));
-        assertEquals(LegacyEnchantmentCategory.BREAKABLE, LegacyEnchantment.categoryOf(net.minecraft.resources.ResourceLocation.withDefaultNamespace("mending")));
-        assertEquals(LegacyEnchantmentCategory.MACE, LegacyEnchantment.categoryOf(net.minecraft.resources.ResourceLocation.withDefaultNamespace("density")));
+        assertEquals(LegacyEnchantmentCategory.DIGGER, LegacyEnchantment.categoryOf(net.minecraft.resources.Identifier.withDefaultNamespace("efficiency")));
+        assertEquals(LegacyEnchantmentCategory.ARMOR_FEET, LegacyEnchantment.categoryOf(net.minecraft.resources.Identifier.withDefaultNamespace("feather_falling")));
+        assertEquals(LegacyEnchantmentCategory.BREAKABLE, LegacyEnchantment.categoryOf(net.minecraft.resources.Identifier.withDefaultNamespace("mending")));
+        assertEquals(LegacyEnchantmentCategory.MACE, LegacyEnchantment.categoryOf(net.minecraft.resources.Identifier.withDefaultNamespace("density")));
         assertTrue(LegacyEnchantmentCategory.MACE.canEnchant(net.minecraft.world.item.Items.MACE));
         assertFalse(LegacyEnchantmentCategory.MACE.canEnchant(net.minecraft.world.item.Items.IRON_HELMET));
-        assertNotNull(LegacyEnchantment.ofId(net.minecraft.resources.ResourceLocation.withDefaultNamespace("sharpness")).category);
+        assertNotNull(LegacyEnchantment.ofId(net.minecraft.resources.Identifier.withDefaultNamespace("sharpness")).category);
     }
 
     @Test
@@ -143,8 +143,8 @@ class ScanGaps1201Test {
         var recipe = com.google.gson.JsonParser.parseString(
                 "{\"type\":\"minecraft:crafting_shaped\",\"result\":{\"id\":\"minecraft:stick\",\"count\":2,"
                         + "\"components\":{\"minecraft:custom_data\":{\"a\":1}}}}").getAsJsonObject();
-        var files = new java.util.HashMap<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement>();
-        files.put(net.minecraft.resources.ResourceLocation.withDefaultNamespace("r"), recipe);
+        var files = new java.util.HashMap<net.minecraft.resources.Identifier, com.google.gson.JsonElement>();
+        files.put(net.minecraft.resources.Identifier.withDefaultNamespace("r"), recipe);
         RecipeCompat.addLegacyResultKeys(files);
         var result = recipe.getAsJsonObject("result");
         assertEquals("minecraft:stick", result.get("item").getAsString());
@@ -192,12 +192,12 @@ class ScanGaps1201Test {
     @Test
     void vanillaEnchantmentIdsAnswerBeforeAWorldExists() {
         var registry = HolderCompat.enchantmentRegistry();
-        var unbreaking = net.minecraft.resources.ResourceLocation.withDefaultNamespace("unbreaking");
+        var unbreaking = net.minecraft.resources.Identifier.withDefaultNamespace("unbreaking");
         Object found = registry.get(unbreaking);
         assertNotNull(found, "1.20.1 had vanilla enchantments from the start");
         assertEquals(unbreaking, ((LegacyEnchantment) found).wrappedId());
         assertTrue(registry.containsKey(unbreaking));
-        assertNull(registry.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace("no_such_enchantment")));
+        assertNull(registry.get(net.minecraft.resources.Identifier.withDefaultNamespace("no_such_enchantment")));
     }
 
     @Test
@@ -210,9 +210,9 @@ class ScanGaps1201Test {
     /** A mod's painting variant (a static registry in 1.20.1, data-driven in 1.21.1) becomes a data file of the generated pack. */
     @Test
     void deferredEntriesOfADataDrivenRegistryBecomeDataFiles() {
-        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("paintmod", "sunset");
+        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("paintmod", "sunset");
         DataDrivenEntries1201.record(net.minecraft.core.registries.Registries.PAINTING_VARIANT, id,
-                () -> new net.minecraft.world.entity.decoration.PaintingVariant(2, 1, id));
+                () -> new net.minecraft.world.entity.decoration.painting.PaintingVariant(2, 1, id));
         DataDrivenEntries1201.record(net.minecraft.core.registries.Registries.ITEM, id, () -> null);
         var out = new java.util.HashMap<String, java.util.function.Supplier<byte[]>>();
         DataDrivenEntries1201.contribute(net.minecraft.server.packs.PackType.SERVER_DATA, out);
@@ -227,9 +227,9 @@ class ScanGaps1201Test {
     /** 1.20.1's minecraft:sweeping is minecraft:sweeping_edge in 1.21.1: an id from a mod's config still finds it. */
     @Test
     void theOldSweepingIdNamesSweepingEdge() {
-        assertEquals(net.minecraft.resources.ResourceLocation.withDefaultNamespace("sweeping_edge"),
-                HolderCompat.renamedEnchantmentId(net.minecraft.resources.ResourceLocation.withDefaultNamespace("sweeping")));
-        var other = net.minecraft.resources.ResourceLocation.withDefaultNamespace("sharpness");
+        assertEquals(net.minecraft.resources.Identifier.withDefaultNamespace("sweeping_edge"),
+                HolderCompat.renamedEnchantmentId(net.minecraft.resources.Identifier.withDefaultNamespace("sweeping")));
+        var other = net.minecraft.resources.Identifier.withDefaultNamespace("sharpness");
         assertSame(other, HolderCompat.renamedEnchantmentId(other));
     }
 

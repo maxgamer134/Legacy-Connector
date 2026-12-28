@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.IOException;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 /**
@@ -24,7 +24,7 @@ public final class PositionTexLightmapColorClient1201 {
         shader = null; // a resource reload closes the previous program
         try {
             event.registerShader(new PositionTexColorNormalShaderClient1201.Blending(event.getResourceProvider(),
-                    ResourceLocation.fromNamespaceAndPath("legacyconnector", "position_tex_lightmap_color_1201"), DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR),
+                    Identifier.fromNamespaceAndPath("legacyconnector", "position_tex_lightmap_color_1201"), DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR),
                     loaded -> shader = loaded);
         } catch (IOException | RuntimeException error) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("Could not load the 1.20.1 position_tex_lightmap_color shader", error);

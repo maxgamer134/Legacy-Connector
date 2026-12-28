@@ -9,11 +9,11 @@ import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.IModelBuilder;
 import org.kylebeep.legacyconnector.v1_18_2.client.model.IModelConfiguration1182;
 import org.kylebeep.legacyconnector.v1_18_2.client.model.IModelGeometry1182;
@@ -32,7 +32,7 @@ public interface IMultipartModelGeometry1165<T extends IMultipartModelGeometry11
     Optional<? extends IModelGeometryPart1182> getPart(String name);
 
     default void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter,
-            ModelState modelTransform, ResourceLocation modelLocation) {
+            ModelState modelTransform, Identifier modelLocation) {
         for (IModelGeometryPart1182 part : getParts()) {
             if (owner.getPartVisibility(part)) part.addQuads(owner, modelBuilder, bakery, spriteGetter, modelTransform, modelLocation);
         }
@@ -40,7 +40,7 @@ public interface IMultipartModelGeometry1165<T extends IMultipartModelGeometry11
 
     @Override
     default BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform,
-            ItemOverrides overrides, ResourceLocation modelLocation) {
+            ItemOverrides overrides, Identifier modelLocation) {
         TextureAtlasSprite particle = spriteGetter.apply(owner.resolveTexture("particle"));
         IModelBuilder<?> builder = ModelLoaderRegistry1182.modelBuilderOf(owner, overrides, particle);
         addQuads(owner, builder, bakery, spriteGetter, modelTransform, modelLocation);
@@ -48,7 +48,7 @@ public interface IMultipartModelGeometry1165<T extends IMultipartModelGeometry11
     }
 
     @Override
-    default Collection<Material> getTextures(IModelConfiguration1182 owner, Function<ResourceLocation, UnbakedModel> modelGetter,
+    default Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
             Set<Pair<String, String>> missingTextureErrors) {
         Set<Material> combined = new LinkedHashSet<>();
         for (IModelGeometryPart1182 part : getParts()) combined.addAll(part.getTextures(owner, modelGetter, missingTextureErrors));

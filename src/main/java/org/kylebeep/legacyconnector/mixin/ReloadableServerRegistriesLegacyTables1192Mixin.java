@@ -7,7 +7,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.storage.loot.LootDataType;
@@ -27,14 +27,14 @@ public abstract class ReloadableServerRegistriesLegacyTables1192Mixin {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void legacyconnector$legacyTableHooks(Map map, BiConsumer parse, Operation<Void> original, @Local(argsOnly = true) LootDataType<?> type,
             @Local(argsOnly = true) ResourceManager resources, @Local(argsOnly = true) RegistryOps<?> ops) {
-        LegacyLootData.parseHooks(type, (Map<ResourceLocation, JsonElement>) map, resources); // 1.20.1's hooks, on every type
+        LegacyLootData.parseHooks(type, (Map<Identifier, JsonElement>) map, resources); // 1.20.1's hooks, on every type
         if (type != LootDataType.TABLE) {
             original.call(map, parse);
             return;
         }
-        org.kylebeep.legacyconnector.compat.kubejs.old.OldData.loot((Map<ResourceLocation, JsonElement>) map);
+        org.kylebeep.legacyconnector.compat.kubejs.old.OldData.loot((Map<Identifier, JsonElement>) map);
         try {
-            LegacyLootData.applyTables((Map<ResourceLocation, JsonElement>) map, (BiConsumer<ResourceLocation, JsonElement>) parse, resources,
+            LegacyLootData.applyTables((Map<Identifier, JsonElement>) map, (BiConsumer<Identifier, JsonElement>) parse, resources,
                     (RegistryOps<JsonElement>) ops);
         } catch (RuntimeException | LinkageError e) {
             // not parsed again: tables the hooks already passed on are registered, a second pass would register them twice

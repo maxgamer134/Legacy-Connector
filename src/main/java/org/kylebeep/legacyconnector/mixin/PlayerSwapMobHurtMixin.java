@@ -17,10 +17,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @CoremodHook
 @Mixin(targets = {
-        "net.minecraft.world.entity.LivingEntity", "net.minecraft.world.entity.animal.horse.AbstractHorse", "net.minecraft.world.entity.ambient.Bat",
-        "net.minecraft.world.entity.monster.Zombie", "net.minecraft.world.entity.monster.EnderMan", "net.minecraft.world.entity.monster.Ghast",
-        "net.minecraft.world.entity.animal.Squid", "net.minecraft.world.entity.animal.IronGolem", "net.minecraft.world.entity.monster.Silverfish",
-        "net.minecraft.world.entity.boss.wither.WitherBoss", "net.minecraft.world.entity.animal.Wolf", "net.minecraft.world.entity.animal.Parrot",
+        "net.minecraft.world.entity.LivingEntity", "net.minecraft.world.entity.animal.equine.AbstractHorse", "net.minecraft.world.entity.ambient.Bat",
+        "net.minecraft.world.entity.monster.zombie.Zombie", "net.minecraft.world.entity.monster.EnderMan", "net.minecraft.world.entity.monster.Ghast",
+        "net.minecraft.world.entity.animal.squid.Squid", "net.minecraft.world.entity.animal.golem.IronGolem", "net.minecraft.world.entity.monster.Silverfish",
+        "net.minecraft.world.entity.boss.wither.WitherBoss", "net.minecraft.world.entity.animal.wolf.Wolf", "net.minecraft.world.entity.animal.parrot.Parrot",
         "net.minecraft.world.entity.monster.Guardian", "net.minecraft.world.entity.monster.Shulker"
     })
 public abstract class PlayerSwapMobHurtMixin {

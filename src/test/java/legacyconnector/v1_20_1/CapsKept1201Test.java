@@ -18,7 +18,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -60,9 +60,9 @@ class CapsKept1201Test {
     }
 
     private static CapabilityDispatcher both(Value first, Value second) {
-        var list = new java.util.LinkedHashMap<ResourceLocation, ICapabilityProvider>();
-        list.put(ResourceLocation.fromNamespaceAndPath("test", "first"), first);
-        list.put(ResourceLocation.fromNamespaceAndPath("test", "second"), second);
+        var list = new java.util.LinkedHashMap<Identifier, ICapabilityProvider>();
+        list.put(Identifier.fromNamespaceAndPath("test", "first"), first);
+        list.put(Identifier.fromNamespaceAndPath("test", "second"), second);
         return new CapabilityDispatcher(list, java.util.List.of());
     }
 

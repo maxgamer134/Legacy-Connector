@@ -6,7 +6,7 @@ import java.util.function.Function;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
@@ -18,13 +18,13 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
  * as {@code Recipes1192} gives the other 1.19.2 recipe constructors.
  */
 public class LegacySimpleRecipeSerializer1192<T extends Recipe<?>> implements RecipeSerializer<T> {
-    static final ResourceLocation UNKNOWN = ResourceLocation.fromNamespaceAndPath("legacyconnector", "unknown");
+    static final Identifier UNKNOWN = Identifier.fromNamespaceAndPath("legacyconnector", "unknown");
 
-    private final Function<ResourceLocation, T> factory;
+    private final Function<Identifier, T> factory;
     private final MapCodec<T> codec;
     private final StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
 
-    public LegacySimpleRecipeSerializer1192(Function<ResourceLocation, T> factory) {
+    public LegacySimpleRecipeSerializer1192(Function<Identifier, T> factory) {
         this.factory = factory;
         this.codec = MapCodec.unit(() -> factory.apply(UNKNOWN));
         this.streamCodec = StreamCodec.of((buffer, recipe) -> {}, buffer -> factory.apply(UNKNOWN));
@@ -41,17 +41,17 @@ public class LegacySimpleRecipeSerializer1192<T extends Recipe<?>> implements Re
     }
 
     /** {@code fromJson(id, json)} (1.19.2): the recipe the factory makes (its JSON holds nothing else). */
-    public T fromJson(ResourceLocation id, JsonObject json) {
+    public T fromJson(Identifier id, JsonObject json) {
         return factory.apply(id);
     }
 
     /** Forge's {@code fromJson(id, json, context)}: the condition context changes nothing for these recipes. */
-    public T fromJson(ResourceLocation id, JsonObject json, net.neoforged.neoforge.common.conditions.ICondition.IContext context) {
+    public T fromJson(Identifier id, JsonObject json, net.neoforged.neoforge.common.conditions.ICondition.IContext context) {
         return fromJson(id, json);
     }
 
     /** {@code fromNetwork(id, buffer)} (1.19.2): the recipe the factory makes (nothing is sent). */
-    public T fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
+    public T fromNetwork(Identifier id, FriendlyByteBuf buffer) {
         return factory.apply(id);
     }
 

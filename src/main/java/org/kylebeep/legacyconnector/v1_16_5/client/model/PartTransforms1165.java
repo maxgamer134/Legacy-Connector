@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_16_5.client.model;
 
 import com.mojang.math.Transformation;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 
 /**
  * Forge 36's {@code IModelTransform.getPartTransformation(Object part)}: a model state could carry one transformation per part (an item display context,

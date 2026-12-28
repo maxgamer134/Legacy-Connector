@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -22,14 +22,14 @@ public final class Packs1144 {
 
     /** A mod pack with the 1.14 listing. */
     public interface Listing {
-        Collection<ResourceLocation> getResources(PackType type, String path, int maxDepth, Predicate<String> filter);
+        Collection<Identifier> getResources(PackType type, String path, int maxDepth, Predicate<String> filter);
     }
 
     /** The 1.21.1 {@code listResources} of such a pack: what it lists in the namespace, each file opened through the pack. */
     public static void list(Object self, PackType type, String namespace, String path, PackResources.ResourceOutput out) {
-        Collection<ResourceLocation> ids = ((Listing) self).getResources(type, PackPaths1201.path(type, path), Integer.MAX_VALUE, name -> true);
+        Collection<Identifier> ids = ((Listing) self).getResources(type, PackPaths1201.path(type, path), Integer.MAX_VALUE, name -> true);
         if (ids == null) return;
-        for (ResourceLocation id : ids) {
+        for (Identifier id : ids) {
             if (!id.getNamespace().equals(namespace)) continue;
             IoSupplier<InputStream> in = self instanceof PackResources1192.Open open ? () -> open.getResource(type, id) : ((PackResources) self).getResource(type, id);
             if (in != null) PackResources1192.listed(type, path, id, in, out);
@@ -37,9 +37,9 @@ public final class Packs1144 {
     }
 
     /** A call of the old listing on any pack. */
-    public static Collection<ResourceLocation> getResources(PackResources pack, PackType type, String path, int maxDepth, Predicate<String> filter) {
+    public static Collection<Identifier> getResources(PackResources pack, PackType type, String path, int maxDepth, Predicate<String> filter) {
         if (pack instanceof Listing own) return own.getResources(type, path, maxDepth, filter);
-        List<ResourceLocation> out = new ArrayList<>();
+        List<Identifier> out = new ArrayList<>();
         for (String namespace : pack.getNamespaces(type)) out.addAll(PackListing1182.getResources(pack, type, namespace, path, maxDepth, filter));
         return out;
     }

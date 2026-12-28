@@ -23,8 +23,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,9 +35,9 @@ import org.kylebeep.legacyconnector.v1_18_2.migrate.Misc1182;
 /** An entry of any registry, static or the world's, written to a packet's buffer the ways 1.18.2 to 1.20.1 mods did, reads back as the same entry (#483). */
 @SuppressWarnings({"unchecked", "rawtypes"})
 class RegistryNumbers1201Test {
-    private static final ResourceLocation OWN = ResourceLocation.fromNamespaceAndPath("numbers_test", "own");
+    private static final Identifier OWN = Identifier.fromNamespaceAndPath("numbers_test", "own");
     private static final PaintingVariant IN_CODE = new PaintingVariant(2, 1, OWN);
-    private static final PaintingVariant IN_WORLD = new PaintingVariant(2, 1, ResourceLocation.fromNamespaceAndPath("numbers_test", "from_file"));
+    private static final PaintingVariant IN_WORLD = new PaintingVariant(2, 1, Identifier.fromNamespaceAndPath("numbers_test", "from_file"));
     private static RegistryAccess world;
 
     @BeforeAll
@@ -104,7 +104,7 @@ class RegistryNumbers1201Test {
         int entries = 0;
         for (Registry registry : all) {
             if (registry.key() == (Object) Registries.ENCHANTMENT) registry = HolderCompat.enchantmentRegistry();
-            ResourceLocation name = registry.key().location();
+            Identifier name = registry.key().location();
             for (Object entry : registry) {
                 FriendlyByteBuf buf = buffer();
                 MiscCompat.writeId(buf, registry, entry);
@@ -124,7 +124,7 @@ class RegistryNumbers1201Test {
         int handles = 0;
         for (var field : ForgeRegistries.class.getFields()) {
             if (!IForgeRegistry.class.isAssignableFrom(field.getType()) || !(field.get(null) instanceof ForgeRegistry registry)) continue;
-            ResourceLocation key = registry.getRegistryName();
+            Identifier key = registry.getRegistryName();
             Registry<?> entries = RegistryNumbers1201.named(key);
             if (entries == null) continue; // NeoForge's own registries, which only a loading game makes
             handles++;
@@ -158,13 +158,13 @@ class RegistryNumbers1201Test {
 
     @Test
     void enchantmentsTravelThroughTheWorldsRegistryAndAsHolders() {
-        LegacyEnchantment fortune = ForgeRegistries.ENCHANTMENTS.getValue(ResourceLocation.withDefaultNamespace("fortune"));
+        LegacyEnchantment fortune = ForgeRegistries.ENCHANTMENTS.getValue(Identifier.withDefaultNamespace("fortune"));
         Registry real = world.registryOrThrow(Registries.ENCHANTMENT);
         Registry view = HolderCompat.enchantmentRegistry();
         FriendlyByteBuf buf = buffer();
         MiscCompat.writeId(buf, real, fortune);
         assertEquals(fortune, MiscCompat.readById(buf, real));
-        assertEquals(real.getId(real.get(ResourceLocation.withDefaultNamespace("fortune"))), view.getIdOrThrow(fortune));
+        assertEquals(real.getId(real.get(Identifier.withDefaultNamespace("fortune"))), view.getIdOrThrow(fortune));
         var holders = view.asHolderIdMap();
         var holder = (net.minecraft.core.Holder<?>) holders.byId(view.getId(fortune));
         assertInstanceOf(LegacyEnchantment.class, holder.value());
@@ -175,7 +175,7 @@ class RegistryNumbers1201Test {
 
     @Test
     void aStrangerIsRefusedWhereItIsWritten() {
-        PaintingVariant stranger = new PaintingVariant(9, 9, ResourceLocation.fromNamespaceAndPath("numbers_test", "stranger"));
+        PaintingVariant stranger = new PaintingVariant(9, 9, Identifier.fromNamespaceAndPath("numbers_test", "stranger"));
         assertThrows(IllegalArgumentException.class, () -> MiscCompat.writeId(buffer(), world.registryOrThrow(Registries.PAINTING_VARIANT), stranger));
     }
 }

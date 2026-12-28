@@ -16,7 +16,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -172,7 +172,7 @@ public final class LegacyEmulation {
     }
 
     private static Block findCounterpart(Block b) {
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(b);
+        Identifier id = BuiltInRegistries.BLOCK.getKey(b);
         String p = id.getPath();
         if (!p.contains("deepslate") || b == Blocks.DEEPSLATE) return null;
         boolean ore = b.builtInRegistryHolder().is(Tags.Blocks.ORES) || b.builtInRegistryHolder().is(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)
@@ -180,7 +180,7 @@ public final class LegacyEmulation {
         if (!ore) return null;
         for (String candidate : new String[] {p.replace("deepslate_", ""), p.replace("_deepslate", ""), p.replace("deepslate", "stone")}) {
             if (candidate.equals(p) || candidate.isEmpty()) continue;
-            Optional<Block> found = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), candidate));
+            Optional<Block> found = BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath(id.getNamespace(), candidate));
             if (found.isPresent() && found.get() != b && found.get() != Blocks.AIR) return found.get();
         }
         return null;
@@ -247,7 +247,7 @@ public final class LegacyEmulation {
         if (set == null) {
             Set<Item> s = new HashSet<>();
             for (var e : BuiltInRegistries.ITEM.entrySet()) {
-                ResourceLocation id = e.getKey().location();
+                Identifier id = e.getKey().location();
                 if (id.getNamespace().equals("minecraft") && id.getPath().contains("copper")) s.add(e.getValue());
             }
             copperItems = set = s;
@@ -261,7 +261,7 @@ public final class LegacyEmulation {
         Set<String> ids = copperIds;
         if (ids == null) {
             Set<String> s = new HashSet<>();
-            for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
+            for (Identifier id : BuiltInRegistries.ITEM.keySet()) {
                 if (id.getNamespace().equals("minecraft") && id.getPath().contains("copper")) {
                     s.add(id.toString());
                 }
@@ -274,7 +274,7 @@ public final class LegacyEmulation {
     /** A raw material an ore drops instead of itself. */
     public static boolean isRawOre(ItemStack stack) {
         if (stack.is(Tags.Items.RAW_MATERIALS)) return true;
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return id.getPath().startsWith("raw_") && !(stack.getItem() instanceof net.minecraft.world.item.BlockItem);
     }
 
@@ -327,10 +327,10 @@ public final class LegacyEmulation {
      * takes the common tag instead ({@code c:ingots/copper}, ...), so the spyglass, lightning rod, brush and mods' recipes work with any
      * mod's copper. A recipe that takes a copper item without a common tag (cut copper, bulbs) is left out.
      */
-    public static Map<ResourceLocation, JsonElement> filterRecipes(Map<ResourceLocation, JsonElement> recipes) {
+    public static Map<Identifier, JsonElement> filterRecipes(Map<Identifier, JsonElement> recipes) {
         if (!NO_COPPER || recipes == null) return recipes;
         Set<String> ids = copperIds();
-        Map<ResourceLocation, JsonElement> out = new LinkedHashMap<>(recipes.size());
+        Map<Identifier, JsonElement> out = new LinkedHashMap<>(recipes.size());
         int dropped = 0, converted = 0;
         for (var e : recipes.entrySet()) {
             JsonElement json = e.getValue();
@@ -429,10 +429,10 @@ public final class LegacyEmulation {
             }
             List<RecipeHolder<?>> added = new ArrayList<>();
             for (TagKey<Item> rawTag : BuiltInRegistries.ITEM.getTagNames().toList()) {
-                ResourceLocation tid = rawTag.location();
+                Identifier tid = rawTag.location();
                 if (!tid.getNamespace().equals("c") || !tid.getPath().startsWith("raw_materials/")) continue;
                 String metal = tid.getPath().substring("raw_materials/".length());
-                TagKey<Item> oreTag = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ores/" + metal));
+                TagKey<Item> oreTag = ItemTags.create(Identifier.fromNamespaceAndPath("c", "ores/" + metal));
                 List<Item> raws = items(rawTag), ores = items(oreTag);
                 if (raws.isEmpty() || ores.isEmpty()) continue;
                 for (RecipeType<?> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
@@ -448,9 +448,9 @@ public final class LegacyEmulation {
                     if (result.isEmpty()) continue;
                     for (Item ore : ores) {
                         if (acceptedBy(rm, type, ore)) continue;
-                        ResourceLocation oid = BuiltInRegistries.ITEM.getKey(ore);
+                        Identifier oid = BuiltInRegistries.ITEM.getKey(ore);
                         String typeName = type == RecipeType.SMELTING ? "smelting" : "blasting";
-                        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector",
+                        Identifier id = Identifier.fromNamespaceAndPath("legacyconnector",
                                 SMELT_PREFIX + typeName + "/" + oid.getNamespace() + "/" + oid.getPath());
                         AbstractCookingRecipe recipe = type == RecipeType.SMELTING
                                 ? new SmeltingRecipe("", CookingBookCategory.MISC, Ingredient.of(ore), result.copy(), model.getExperience(), model.getCookingTime())

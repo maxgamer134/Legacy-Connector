@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.lang.reflect.Method;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -16,7 +16,7 @@ class GlobalLootModifierSerializer1182RegistryNameTest {
     void theTypedSetRegistryNameOverloadsExist() throws NoSuchMethodException {
         Class<?> c = GlobalLootModifierSerializer1182.class;
         for (Method m : new Method[] {
-                c.getMethod("setRegistryName", ResourceLocation.class),
+                c.getMethod("setRegistryName", Identifier.class),
                 c.getMethod("setRegistryName", String.class),
                 c.getMethod("setRegistryName", String.class, String.class)}) {
             assertEquals(c, m.getReturnType(), m.toString());

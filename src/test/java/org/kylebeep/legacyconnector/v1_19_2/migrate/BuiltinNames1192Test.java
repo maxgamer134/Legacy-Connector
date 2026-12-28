@@ -32,8 +32,8 @@ class BuiltinNames1192Test {
     void aWantedConfiguredFeatureWithoutAPlacedOneGetsATwin() {
         var lookup = net.minecraft.data.registries.VanillaRegistries.createLookup();
         var feature = lookup.lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(net.minecraft.data.worldgen.features.VegetationFeatures.PATCH_GRASS).value();
-        var id = net.minecraft.resources.ResourceLocation.parse("my:ore");
-        var other = net.minecraft.resources.ResourceLocation.parse("my:other");
+        var id = net.minecraft.resources.Identifier.parse("my:ore");
+        var other = net.minecraft.resources.Identifier.parse("my:other");
         var out = WorldgenData1192.withTwins(Map.of(), Map.of(id, feature, other, feature), id::equals);
         assertEquals(java.util.Set.of(id), out.keySet());
         assertSame(feature, out.get(id).feature().value());

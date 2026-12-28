@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.Gui1152;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyListBackground1152;
@@ -109,7 +109,7 @@ public abstract class AbstractSelectionListLookLegacy1201Mixin implements Legacy
     }
 
     @Inject(method = "renderListBackground", at = @At("HEAD"), cancellable = true)
-    private void legacyconnector$background(GuiGraphics graphics, CallbackInfo ci) {
+    private void legacyconnector$background(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (this instanceof LegacyListBackground1201 own) own.renderBackground(graphics);
         if (this instanceof LegacyListBackground1192 own) own.renderBackground(graphics.pose());
         if (this instanceof LegacyListBackground1152 own) own.renderBackground();
@@ -123,7 +123,7 @@ public abstract class AbstractSelectionListLookLegacy1201Mixin implements Legacy
     }
 
     @Inject(method = "renderListSeparators", at = @At("HEAD"), cancellable = true)
-    private void legacyconnector$topAndBottom(GuiGraphics graphics, CallbackInfo ci) {
+    private void legacyconnector$topAndBottom(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         int era = legacyconnector$look();
         if (!legacyconnector$noTopAndBottom && era == LegacyListDirt1201.NONE) return;
         ci.cancel();
@@ -145,16 +145,16 @@ public abstract class AbstractSelectionListLookLegacy1201Mixin implements Legacy
      * strips clipping looks the same.
      */
     @WrapWithCondition(method = "renderWidget", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/AbstractSelectionList;enableScissor(Lnet/minecraft/client/gui/GuiGraphics;)V"))
-    private boolean legacyconnector$clip(AbstractSelectionList<?> list, GuiGraphics graphics) {
+            target = "Lnet/minecraft/client/gui/components/AbstractSelectionList;enableScissor(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private boolean legacyconnector$clip(AbstractSelectionList<?> list, GuiGraphicsExtractor graphics) {
         int era = legacyconnector$look();
         legacyconnector$unclipped = era == LegacyListDirt1201.SWITCHES && legacyconnector$noTopAndBottom
                 || era == LegacyListDirt1201.HOLES && this instanceof LegacyListHoles1152;
         return !legacyconnector$unclipped;
     }
 
-    @WrapWithCondition(method = "renderWidget", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;disableScissor()V"))
-    private boolean legacyconnector$unclip(GuiGraphics graphics) {
+    @WrapWithCondition(method = "renderWidget", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;disableScissor()V"))
+    private boolean legacyconnector$unclip(GuiGraphicsExtractor graphics) {
         return !legacyconnector$unclipped;
     }
 
@@ -166,7 +166,7 @@ public abstract class AbstractSelectionListLookLegacy1201Mixin implements Legacy
     }
 
     @Inject(method = "renderSelection", at = @At("HEAD"), cancellable = true)
-    private void legacyconnector$selection(GuiGraphics graphics, int top, int width, int height, int outer, int inner, CallbackInfo ci) {
+    private void legacyconnector$selection(GuiGraphicsExtractor graphics, int top, int width, int height, int outer, int inner, CallbackInfo ci) {
         if (legacyconnector$noSelection) ci.cancel();
     }
 }

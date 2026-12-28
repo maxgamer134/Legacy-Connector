@@ -24,7 +24,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
         return t;
     });
     private static final net.minecraft.client.multiplayer.ServerStatusPinger MCC_PINGER = new net.minecraft.client.multiplayer.ServerStatusPinger();
-    private static final net.minecraft.resources.ResourceLocation MCC_UNKNOWN_ICON = net.minecraft.resources.ResourceLocation.withDefaultNamespace(
+    private static final net.minecraft.resources.Identifier MCC_UNKNOWN_ICON = net.minecraft.resources.Identifier.withDefaultNamespace(
             "textures/misc/unknown_server.png");
 
     protected final GuiMultiplayer field_148303_c;
@@ -79,9 +79,9 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
             int bars = ms < 150L ? 5 : ms < 300L ? 4 : ms < 600L ? 3 : ms < 1000L ? 2 : 1;
             ping = "server_list/ping_" + bars;
         }
-        gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace(ping), x + listWidth - 15, y, 10, 8);
+        gui.blitSprite(net.minecraft.resources.Identifier.withDefaultNamespace(ping), x + listWidth - 15, y, 10, 8);
         mcc$updateIcon();
-        net.minecraft.resources.ResourceLocation icon = mcc$icon != null && mcc$iconBytes != null ? mcc$icon.textureLocation() : MCC_UNKNOWN_ICON;
+        net.minecraft.resources.Identifier icon = mcc$icon != null && mcc$iconBytes != null ? mcc$icon.textureLocation() : MCC_UNKNOWN_ICON;
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         gui.blit(icon, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();

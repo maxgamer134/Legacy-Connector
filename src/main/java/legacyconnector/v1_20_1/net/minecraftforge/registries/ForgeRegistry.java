@@ -14,7 +14,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Forge 1.20.1's concrete registry class (mods cast {@code ForgeRegistries.X} to it for the numeric ids). The facade is {@link ForgeRegistryWrapper}. */
 public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IForgeRegistryModifiable<V> {
@@ -60,7 +60,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         return none == null ? -1 : r.getId(none);
     }
 
-    public int getID(ResourceLocation key) {
+    public int getID(Identifier key) {
         if (mcc$enchantments()) return getID(getValue(key));
         V v = mcc$get(mcc$registry(), key);
         return v == null ? -1 : mcc$registry().getId(v);
@@ -83,7 +83,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         return org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.isStandInKey(mcc$key()) && mcc$registryOrNull() == null;
     }
 
-    public ResourceLocation getKey(int id) {
+    public Identifier getKey(int id) {
         if (mcc$enchantments()) return getKey(mcc$byWireId(id));
         if (mcc$beforeWorld()) return org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.keyBeforeWorld(mcc$key(), id);
         V v = mcc$byId(mcc$registry(), id);
@@ -91,7 +91,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
     }
 
     /** {@code ForgeRegistry.addAlias(old, new)}: NeoForge keeps the aliases in the registry itself. */
-    public void addAlias(ResourceLocation from, ResourceLocation to) {
+    public void addAlias(Identifier from, Identifier to) {
         mcc$registry().addAlias(from, to);
     }
 
@@ -105,7 +105,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
     }
 
     // Forge's ForgeRegistry declares the queries itself: mixins that shadow or inject into them (getValues, getKey, isEmpty) look for them in this class
-    public boolean containsKey(ResourceLocation k) {
+    public boolean containsKey(Identifier k) {
         k = mcc$currentBiomeName(k);
         if (mcc$particles() && org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.byOldName(k) != null) return true;
         if (mcc$view() != null) return getRaw(k) != null;
@@ -127,7 +127,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         // a vanilla or native enchantment (data-driven in 1.21.1): known when the registries of the running reload or server have it, as getValue reads it
         return k != null && ((Object) mcc$key()) == org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.KEY
                 && org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.lookupLegacy(
-                        (ResourceLocation) org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat.renamedEnchantmentId(k)) != null;
+                        (Identifier) org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat.renamedEnchantmentId(k)) != null;
     }
 
     public boolean containsValue(V value) {
@@ -148,13 +148,13 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
 
     @SuppressWarnings("unchecked")
     /** A vanilla biome asked for under the name it had before 1.18 ({@code minecraft:mountains}): the name it has now. */
-    private ResourceLocation mcc$currentBiomeName(ResourceLocation k) {
+    private Identifier mcc$currentBiomeName(Identifier k) {
         if (k == null || ((Object) mcc$key()) != net.minecraft.core.registries.Registries.BIOME) return k;
-        ResourceLocation now = org.kylebeep.legacyconnector.v1_16_5.world.BiomeNames1165.currentName(k);
+        Identifier now = org.kylebeep.legacyconnector.v1_16_5.world.BiomeNames1165.currentName(k);
         return now == null ? k : now;
     }
 
-    public V getValue(ResourceLocation k) {
+    public V getValue(Identifier k) {
         k = mcc$currentBiomeName(k);
         if (mcc$particles()) {
             Object old = org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.byOldName(k);
@@ -173,7 +173,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         if (v == null && ((Object) mcc$key()) == org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.KEY) {
             // a vanilla or native enchantment: data-driven in 1.21.1, read from the registries of the running reload (recipes parse before any server exists);
             // under its 1.21.1 name when 1.21 renamed it (sweeping)
-            k = (ResourceLocation) org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat.renamedEnchantmentId(k);
+            k = (Identifier) org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat.renamedEnchantmentId(k);
             @SuppressWarnings("unchecked")
             V found = (V) org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.lookupLegacy(k);
             // no world yet (a mod's setup or config parse): a stand-in bound to the world's entry once one exists
@@ -184,10 +184,10 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
     }
 
     /**
-     * Forge 36-47's {@code getRaw(key)}: the entry, or null when there is none; unlike {@link #getValue(ResourceLocation)} never the default of a
+     * Forge 36-47's {@code getRaw(key)}: the entry, or null when there is none; unlike {@link #getValue(Identifier)} never the default of a
      * defaulted registry (air, pig), so a mod's "unknown id" check still sees the miss.
      */
-    public V getRaw(ResourceLocation k) {
+    public V getRaw(Identifier k) {
         if (k == null) return null;
         Registry<V> r = mcc$registryOrNull();
         if (r != null && org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultKey(r) != null && !r.containsKey(k)) return null;
@@ -208,7 +208,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
      * whose default id has no entry threw on every absent name ("this.defaultValue is null"): mods declared a default id they never registered as a
      * "none" marker (Forbidden Arcanus' modifiers, read for every item name; the integrated server stopped at start).
      */
-    static <V> V mcc$get(Registry<V> r, ResourceLocation k) {
+    static <V> V mcc$get(Registry<V> r, Identifier k) {
         if (org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultKey(r) == null) return r.get(k);
         Optional<V> v = k == null ? Optional.empty() : r.getOptional(k);
         return v.isPresent() ? v.get() : org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultEntry(r);
@@ -222,18 +222,18 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         return org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultEntry(r);
     }
 
-    public ResourceLocation getKey(V value) {
+    public Identifier getKey(V value) {
         if (mcc$particles()) {
-            ResourceLocation old = org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.oldName(value);
+            Identifier old = org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.oldName(value);
             if (old != null) return old;
         }
         Registry<V> r = mcc$registryOrNull();
-        ResourceLocation standIn = org.kylebeep.legacyconnector.v1_20_1.migrate.StandInNames.of(r, value);
+        Identifier standIn = org.kylebeep.legacyconnector.v1_20_1.migrate.StandInNames.of(r, value);
         if (standIn != null) return standIn;
         // paintings and banner patterns: the mod's object is not the one a world reads from the written data
-        ResourceLocation inCode = org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.registeredName(mcc$key(), value);
+        Identifier inCode = org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.registeredName(mcc$key(), value);
         if (inCode != null) return inCode;
-        ResourceLocation id = r == null || value == null ? null : r.getKey(mcc$raw(value));
+        Identifier id = r == null || value == null ? null : r.getKey(mcc$raw(value));
         // a wrapper of a data-driven (vanilla or native) enchantment is not an entry of the legacy registry: its own id answers
         if (id == null && value instanceof org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment e) return e.wrappedId();
         // a data-driven world generation registry before any world: a mod's entry registered in code so far (the reverse of getValue)
@@ -243,7 +243,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         return id != null ? id : getDefaultKey();
     }
 
-    public ResourceLocation getDefaultKey() {
+    public Identifier getDefaultKey() {
         Registry<V> r = mcc$registryOrNull();
         // a data-driven registry without a world yet has its default all the same (paintings: kebab)
         return r != null ? org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultKey(r)
@@ -254,23 +254,23 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         Registry<V> r = mcc$registryOrNull();
         if (value == null) return Optional.empty();
         if (mcc$particles()) {
-            ResourceLocation old = org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.oldName(value);
+            Identifier old = org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.oldName(value);
             if (old != null) return Optional.of(ResourceKey.create(getRegistryKey(), old));
         }
-        ResourceLocation standIn = org.kylebeep.legacyconnector.v1_20_1.migrate.StandInNames.of(r, value);
+        Identifier standIn = org.kylebeep.legacyconnector.v1_20_1.migrate.StandInNames.of(r, value);
         if (standIn != null) return Optional.of(ResourceKey.create(getRegistryKey(), standIn));
-        ResourceLocation inCode = org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.registeredName(mcc$key(), value);
+        Identifier inCode = org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.registeredName(mcc$key(), value);
         if (inCode != null) return Optional.of(ResourceKey.create(getRegistryKey(), inCode));
         if (r != null) return r.getResourceKey(mcc$raw(value));
         // a data-driven world generation registry before any world: a mod's entry registered in code so far (Forge 40 answered from its registry)
-        ResourceLocation id = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.keyBeforeWorld(mcc$key(), mcc$raw(value));
+        Identifier id = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.keyBeforeWorld(mcc$key(), mcc$raw(value));
         if (id == null) id = org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.gameNameBeforeWorld(mcc$key(), value);
         return id == null ? Optional.empty() : Optional.of(ResourceKey.create(getRegistryKey(), id));
     }
 
-    public Set<ResourceLocation> getKeys() {
+    public Set<Identifier> getKeys() {
         if (mcc$particles()) {
-            Set<ResourceLocation> names = new java.util.LinkedHashSet<>();
+            Set<Identifier> names = new java.util.LinkedHashSet<>();
             for (V v : getValues()) names.add(getKey(v));
             return Collections.unmodifiableSet(names);
         }
@@ -279,7 +279,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         Registry<V> r = mcc$registryOrNull();
         if (r == null) return Set.of();
         if (mcc$view() == null) return Collections.unmodifiableSet(r.keySet());
-        Set<ResourceLocation> out = new java.util.LinkedHashSet<>();
+        Set<Identifier> out = new java.util.LinkedHashSet<>();
         for (var e : r.entrySet()) if (mcc$legacy(e.getValue()) != null) out.add(e.getKey().location());
         return Collections.unmodifiableSet(out);
     }
@@ -334,7 +334,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         }
         if (((Object) mcc$key()) == org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.KEY) {
             for (var e : org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.all()) {
-                ResourceLocation id = getKey((V) e);
+                Identifier id = getKey((V) e);
                 if (id != null) out.putIfAbsent(ResourceKey.create(mcc$key(), id), (V) e);
             }
             return Collections.unmodifiableSet(out.entrySet());
@@ -352,14 +352,14 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         if (((Object) mcc$key()) == org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.KEY) {
             // the legacy registry holds only the mods' own enchantments; a vanilla or native one (data-driven in 1.21.1, "minecraft:efficiency" in a
             // mod's data file) is found the way getValue finds it, and written back under its own id
-            return ResourceLocation.CODEC.comapFlatMap(id -> {
+            return Identifier.CODEC.comapFlatMap(id -> {
                 V v = getValue(id);
                 return v != null ? com.mojang.serialization.DataResult.success(v)
                         : com.mojang.serialization.DataResult.error(() -> "Unknown enchantment: " + id);
             }, this::getKey);
         }
         if (mcc$particles()) {
-            return ResourceLocation.CODEC.comapFlatMap(id -> {
+            return Identifier.CODEC.comapFlatMap(id -> {
                 V v = getValue(id);
                 return v != null ? com.mojang.serialization.DataResult.success(v) : com.mojang.serialization.DataResult.error(() -> "Unknown registry key in " + getRegistryName() + ": " + id);
             }, this::getKey);
@@ -383,7 +383,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         return r == null ? Optional.empty() : r.getHolder(k);
     }
 
-    public Optional<Holder.Reference<V>> getHolder(ResourceLocation location) {
+    public Optional<Holder.Reference<V>> getHolder(Identifier location) {
         return getHolder(ResourceKey.create(mcc$key(), location));
     }
 
@@ -468,7 +468,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
                 ? (ResourceKey) net.minecraft.core.registries.Registries.ENCHANTMENT : key;
     }
 
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return getRegistryKey().location();
     }
 
@@ -477,7 +477,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
     }
 
     @SuppressWarnings("unchecked")
-    public void register(ResourceLocation k, V value) {
+    public void register(Identifier k, V value) {
         // a side-by-side copy registering in its installed native build's namespace: the native build registers its own entry (it may come later)
         if (org.kylebeep.legacyconnector.v1_20_1.SideBySideRegistry1201.leaveOut(k)) return;
         // a view of a 1.21.1 entry registers that entry
@@ -521,7 +521,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
 
     private static final java.util.Set<String> DUPLICATES_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    private void duplicate(ResourceLocation k) {
+    private void duplicate(Identifier k) {
         if (DUPLICATES_LOGGED.add(mcc$key().location() + " " + k))
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Registries").warn(
                     "Registry {}: a legacy mod registered another object under {}, which is taken; the first entry stays (Forge overrode it, NeoForge has no overrides)",
@@ -536,11 +536,11 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         register(checkPrefix(k), value);
     }
 
-    static ResourceLocation checkPrefix(String name) {
-        if (name.indexOf(':') >= 0) return ResourceLocation.parse(name);
+    static Identifier checkPrefix(String name) {
+        if (name.indexOf(':') >= 0) return Identifier.parse(name);
         // a side-by-side copy registers under the original mod's namespace
         String ns = legacyconnector.v1_20_1.ForgeApi1201.originalNamespace(net.neoforged.fml.ModLoadingContext.get().getActiveNamespace());
-        return ResourceLocation.fromNamespaceAndPath(ns == null || ns.isEmpty() ? "minecraft" : ns, name);
+        return Identifier.fromNamespaceAndPath(ns == null || ns.isEmpty() ? "minecraft" : ns, name);
     }
 
     /** Registries a mod opened with {@link #unfreeze} (Forge's lock off until its {@link #freeze}). */

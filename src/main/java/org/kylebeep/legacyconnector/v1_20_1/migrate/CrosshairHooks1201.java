@@ -3,8 +3,8 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192;
 
 /**
@@ -16,12 +16,12 @@ public final class CrosshairHooks1201 {
     private CrosshairHooks1201() {}
 
     /** The sheet the sprite was cut from. */
-    public static ResourceLocation sheet(ResourceLocation sprite) {
+    public static Identifier sheet(Identifier sprite) {
         return Gui1192.guiIconsLocation();
     }
 
     /** Where in the sheet the sprite was: the crosshair at its corner, the attack indicator's pictures at 94. */
-    public static int u(ResourceLocation sprite) {
+    public static int u(Identifier sprite) {
         return switch (sprite.getPath()) {
             case "hud/crosshair_attack_indicator_full" -> 68;
             case "hud/crosshair_attack_indicator_background" -> 36;
@@ -29,22 +29,22 @@ public final class CrosshairHooks1201 {
         };
     }
 
-    public static int v(ResourceLocation sprite) {
+    public static int v(Identifier sprite) {
         return sprite.getPath().startsWith("hud/crosshair_attack_indicator_") ? 94 : 0;
     }
 
     /** {@code graphics.blit(texture, x, y, u, v, width, height)} over the wrapped {@code graphics.blitSprite(sprite, x, y, width, height)}. */
-    public static Operation<Void> blit(Operation<Void> original, ResourceLocation sprite) {
+    public static Operation<Void> blit(Operation<Void> original, Identifier sprite) {
         return a -> {
-            ResourceLocation texture = (ResourceLocation) a[1];
+            Identifier texture = (Identifier) a[1];
             if (sheet(sprite).equals(texture) && sameCut(a, sprite)) return original.call(a[0], sprite, a[2], a[3], a[6], a[7]);
-            ((GuiGraphics) a[0]).blit(texture, (Integer) a[2], (Integer) a[3], (Integer) a[4], (Integer) a[5], (Integer) a[6], (Integer) a[7]);
+            ((GuiGraphicsExtractor) a[0]).blit(texture, (Integer) a[2], (Integer) a[3], (Integer) a[4], (Integer) a[5], (Integer) a[6], (Integer) a[7]);
             return null;
         };
     }
 
     /** {@code gui.blit(poseStack, x, y, u, v, width, height)} of the bound texture, which was the sheet unless the wrapper binds another. */
-    public static Operation<Void> blitBound(Operation<Void> original, GuiGraphics graphics, ResourceLocation sprite) {
+    public static Operation<Void> blitBound(Operation<Void> original, GuiGraphicsExtractor graphics, Identifier sprite) {
         RenderSystem.setShaderTexture(0, sheet(sprite));
         int sheet = RenderSystem.getShaderTexture(0);
         return a -> {
@@ -55,12 +55,12 @@ public final class CrosshairHooks1201 {
     }
 
     /** {@code gui.blit(x, y, u, v, width, height)} of the bound texture: 1.15.2 and older had no pose stack. */
-    public static Operation<Void> blitPlain(Operation<Void> original, GuiGraphics graphics, ResourceLocation sprite) {
+    public static Operation<Void> blitPlain(Operation<Void> original, GuiGraphicsExtractor graphics, Identifier sprite) {
         Operation<Void> posed = blitBound(original, graphics, sprite);
         return a -> posed.call(a[0], Gui1192.pose(graphics), a[1], a[2], a[3], a[4], a[5], a[6]);
     }
 
-    private static boolean sameCut(Object[] a, ResourceLocation sprite) {
+    private static boolean sameCut(Object[] a, Identifier sprite) {
         return a[4].equals(u(sprite)) && a[5].equals(v(sprite));
     }
 }

@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
  */
 public class DragonFightManager {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Dragon");
-    private final net.minecraft.world.level.dimension.end.EndDragonFight mcc$modern;
+    private final net.minecraft.world.level.dimension.end.EnderDragonFight mcc$modern;
     /** True for a fight a mod created (the modern level does not tick it). */
     private final boolean mcc$own;
     /** Phantom: redirected to {@link #mcc$get$dragonKilled}. */
@@ -28,17 +28,17 @@ public class DragonFightManager {
     @Deprecated
     public boolean scanForLegacyFight;
 
-    public DragonFightManager(net.minecraft.world.level.dimension.end.EndDragonFight modern) {
+    public DragonFightManager(net.minecraft.world.level.dimension.end.EnderDragonFight modern) {
         this.mcc$modern = modern;
         this.mcc$own = false;
     }
 
     /** A fight of the world read from 1.12's NBT (DragonKilled, PreviouslyKilled, DragonUUID, ExitPortalLocation, Gateways). */
     public DragonFightManager(legacyconnector.v1_12_2.net.minecraft.world.WorldServer worldIn, NBTTagCompound compound) {
-        net.minecraft.world.level.dimension.end.EndDragonFight fight = null;
+        net.minecraft.world.level.dimension.end.EnderDragonFight fight = null;
         var level = worldIn == null ? null : worldIn.mcc$serverLevel();
         if (level != null) {
-            var data = net.minecraft.world.level.dimension.end.EndDragonFight.Data.DEFAULT;
+            var data = net.minecraft.world.level.dimension.end.EnderDragonFight.Data.DEFAULT;
             if (compound != null) {
                 java.util.Optional<java.util.UUID> uuid = compound.hasUniqueId("DragonUUID") ? java.util.Optional.of(compound.getUniqueId("DragonUUID")) : java.util.Optional.empty();
                 java.util.Optional<net.minecraft.core.BlockPos> exit = java.util.Optional.empty();
@@ -55,11 +55,11 @@ public class DragonFightManager {
                 }
                 // 1.12: without a saved fight the dragon counts as killed before (the arena scan finds a living one)
                 boolean saved = compound.hasKey("DragonKilled", 99);
-                data = new net.minecraft.world.level.dimension.end.EndDragonFight.Data(true, !saved || compound.getBoolean("DragonKilled"),
+                data = new net.minecraft.world.level.dimension.end.EnderDragonFight.Data(true, !saved || compound.getBoolean("DragonKilled"),
                         !saved || compound.getBoolean("PreviouslyKilled"), saved && compound.getBoolean("IsRespawning"), uuid, exit, gateways);
             }
             try {
-                fight = new net.minecraft.world.level.dimension.end.EndDragonFight(level, level.getSeed(), data);
+                fight = new net.minecraft.world.level.dimension.end.EnderDragonFight(level, level.getSeed(), data);
             } catch (RuntimeException e) {
                 LOG.warn("Could not create the dragon fight of {}: {}", level.dimension().location(), e.toString());
             }
@@ -72,7 +72,7 @@ public class DragonFightManager {
 
     private static java.lang.reflect.Field mcc$field(String name) {
         try {
-            var f = net.minecraft.world.level.dimension.end.EndDragonFight.class.getDeclaredField(name);
+            var f = net.minecraft.world.level.dimension.end.EnderDragonFight.class.getDeclaredField(name);
             f.setAccessible(true);
             return f;
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -186,7 +186,7 @@ public class DragonFightManager {
     public void spawnNewGateway() {
         if (mcc$modern == null) return;
         try {
-            var m = net.minecraft.world.level.dimension.end.EndDragonFight.class.getDeclaredMethod("spawnNewGateway");
+            var m = net.minecraft.world.level.dimension.end.EnderDragonFight.class.getDeclaredMethod("spawnNewGateway");
             m.setAccessible(true);
             m.invoke(mcc$modern);
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -198,7 +198,7 @@ public class DragonFightManager {
 
     private static java.lang.reflect.Field mcc$barField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.level.dimension.end.EndDragonFight.class, "dragonEvent");
+            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.level.dimension.end.EnderDragonFight.class, "dragonEvent");
         } catch (RuntimeException e) {
             return null;
         }

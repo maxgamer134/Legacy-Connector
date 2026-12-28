@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -38,19 +38,19 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 public final class GameResourcesFolderPack extends AbstractPackResources {
     /** A translated blockstate and the exact folder file it replaces. */
     public record ConvertedBlockstate(Path source, java.util.function.Supplier<byte[]> contents) {}
-    private static final ThreadLocal<Map<ResourceLocation, ConvertedBlockstate>> TRANSLATED_BLOCKSTATES = ThreadLocal.withInitial(Map::of);
+    private static final ThreadLocal<Map<Identifier, ConvertedBlockstate>> TRANSLATED_BLOCKSTATES = ThreadLocal.withInitial(Map::of);
 
     /** Each pack set is opened and then handed to the resource manager on the same thread. */
-    public static void setTranslatedBlockstates(Map<ResourceLocation, ConvertedBlockstate> sources) {
+    public static void setTranslatedBlockstates(Map<Identifier, ConvertedBlockstate> sources) {
         TRANSLATED_BLOCKSTATES.set(Map.copyOf(sources));
     }
 
     private final Path root;
     // Pack data is first queried after the pack set has been opened; freeze that reload's publication on first read.
-    private volatile Map<ResourceLocation, ConvertedBlockstate> converted;
+    private volatile Map<Identifier, ConvertedBlockstate> converted;
 
-    private Map<ResourceLocation, ConvertedBlockstate> conversionSnapshot() {
-        Map<ResourceLocation, ConvertedBlockstate> snapshot = converted;
+    private Map<Identifier, ConvertedBlockstate> conversionSnapshot() {
+        Map<Identifier, ConvertedBlockstate> snapshot = converted;
         if (snapshot == null) {
             synchronized (this) {
                 if (converted == null) converted = TRANSLATED_BLOCKSTATES.get();
@@ -60,7 +60,7 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
         return snapshot;
     }
 
-    private IoSupplier<InputStream> resource(ResourceLocation id, Path file) {
+    private IoSupplier<InputStream> resource(Identifier id, Path file) {
         if (id.getPath().startsWith("models/") && id.getPath().endsWith(".json"))
             return () -> new ByteArrayInputStream(modelWithLegacyReferences(file));
         if (!id.getPath().startsWith("blockstates/") || !id.getPath().endsWith(".json")) return open(file);
@@ -74,7 +74,7 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
     private final Map<String, Map<String, Path>> files = new HashMap<>();
 
     /** The source bytes before a legacy blockstate is converted for the host. */
-    public IoSupplier<InputStream> rawResource(ResourceLocation id) {
+    public IoSupplier<InputStream> rawResource(Identifier id) {
         Map<String, Path> entries = files.get(id.getNamespace());
         Path file = entries == null ? null : entries.get(id.getPath());
         return file == null ? null : open(file);
@@ -132,7 +132,7 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
         try (Stream<Path> dirs = Files.list(root)) {
             dirs.filter(Files::isDirectory).forEach(d -> {
                 String ns = d.getFileName().toString().toLowerCase(Locale.ROOT);
-                if (!ResourceLocation.isValidNamespace(ns)) return;
+                if (!Identifier.isValidNamespace(ns)) return;
                 Map<String, Path> out = files.computeIfAbsent(ns, k -> new HashMap<>());
                 try (Stream<Path> walk = Files.walk(d)) {
                     walk.filter(Files::isRegularFile).forEach(f -> {
@@ -174,7 +174,7 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
         return a.compareTo(b) < 0; // stable when the folder contains multiple case variants
     }
 
-    /** 1.12 ResourceLocation lowercased model and texture paths; modern model parsing rejects uppercase. */
+    /** 1.12 Identifier lowercased model and texture paths; modern model parsing rejects uppercase. */
     private static byte[] modelWithLegacyReferences(Path file) throws IOException {
         byte[] source = Files.readAllBytes(file);
         try {
@@ -202,7 +202,7 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
         if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) return false;
         String text = value.getAsString();
         String lower = text.toLowerCase(Locale.ROOT);
-        if (text.startsWith("#") || text.equals(lower) || ResourceLocation.tryParse(lower) == null) return false;
+        if (text.startsWith("#") || text.equals(lower) || Identifier.tryParse(lower) == null) return false;
         object.addProperty(key, lower);
         return true;
     }
@@ -228,7 +228,7 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
     }
 
     @Override
-    public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
+    public IoSupplier<InputStream> getResource(PackType type, Identifier location) {
         if (type != PackType.CLIENT_RESOURCES) return null;
         Map<String, Path> ns = files.get(location.getNamespace());
         Path file = ns == null ? null : ns.get(location.getPath());
@@ -238,16 +238,16 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
     /** Snapshot uniquely sourced folder blockstates using the packs' case-insensitive indexing.
      * If multiple folders offer the same id, their order may have been changed by the user, so leave that id untouched.
      */
-    public static Map<ResourceLocation, Path> legacyBlockstates(Path game) {
-        Map<ResourceLocation, Path> result = new LinkedHashMap<>();
-        Set<ResourceLocation> ambiguous = new HashSet<>();
+    public static Map<Identifier, Path> legacyBlockstates(Path game) {
+        Map<Identifier, Path> result = new LinkedHashMap<>();
+        Set<Identifier> ambiguous = new HashSet<>();
         var info = new PackLocationInfo("legacy-folder-scan", Component.literal("legacy folder scan"), PackSource.BUILT_IN, Optional.empty());
         // Preserve the exact indexed path as well as the normalized id.
         for (Path root : new Path[] {game.resolve("resources"), game.resolve("config/txloader/load"), game.resolve("config/txloader/forceload")}) {
             var pack = new GameResourcesFolderPack(info, root);
             pack.files.forEach((namespace, entries) -> entries.forEach((path, file) -> {
                 if (!path.startsWith("blockstates/") || !path.endsWith(".json")) return;
-                var id = ResourceLocation.tryBuild(namespace, path);
+                var id = Identifier.tryBuild(namespace, path);
                 if (id == null || ambiguous.contains(id)) return;
                 if (result.containsKey(id)) {
                     result.remove(id);
@@ -313,7 +313,7 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
         String prefix = path.endsWith("/") ? path : path + "/";
         ns.forEach((rel, file) -> {
             if (!rel.startsWith(prefix)) return;
-            ResourceLocation rl = ResourceLocation.tryBuild(namespace, rel);
+            Identifier rl = Identifier.tryBuild(namespace, rel);
             if (rl != null) output.accept(rl, resource(rl, file));
         });
     }

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.junit.jupiter.api.Test;
 
@@ -18,12 +18,12 @@ import org.junit.jupiter.api.Test;
 class TextureResources1192Test {
     @Test
     void theTexturesOldFileIsTheResourceTheSourceFound() throws FileNotFoundException {
-        ResourceLocation file = ResourceLocation.parse("minecraft:textures/brown_banner.png");
+        Identifier file = Identifier.parse("minecraft:textures/brown_banner.png");
         Resource found = new Resource(null, () -> new ByteArrayInputStream(new byte[0]));
         TextureResources1192 resources = new TextureResources1192(null, file, found);
         assertSame(found, resources.getResourceOrThrow(file));
         assertEquals(List.of(found), resources.getResourceStack(file));
-        assertTrue(resources.getResource(ResourceLocation.parse("minecraft:textures/other.png")).isEmpty());
+        assertTrue(resources.getResource(Identifier.parse("minecraft:textures/other.png")).isEmpty());
         assertTrue(resources.listResources("textures", x -> true).isEmpty());
     }
 }

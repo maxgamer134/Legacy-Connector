@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.SimpleTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Beta mods swapped the sun and moon by writing another texture under {@code /terrain/sun.png} or {@code /terrain/moon.png} in the render
@@ -12,8 +12,8 @@ import net.minecraft.resources.ResourceLocation;
  * table's override is placed on that texture (every phase shows the mod's image) and taken off again when the mod restores the default.
  */
 public final class SkyTexturesB173 {
-    private static final ResourceLocation SUN = ResourceLocation.withDefaultNamespace("textures/environment/sun.png");
-    private static final ResourceLocation MOON = ResourceLocation.withDefaultNamespace("textures/environment/moon_phases.png");
+    private static final Identifier SUN = Identifier.withDefaultNamespace("textures/environment/sun.png");
+    private static final Identifier MOON = Identifier.withDefaultNamespace("textures/environment/moon_phases.png");
     private static String appliedSun, appliedMoon;
 
     private SkyTexturesB173() {}
@@ -25,7 +25,7 @@ public final class SkyTexturesB173 {
         if (!java.util.Objects.equals(moon, appliedMoon)) { apply(MOON, moon, 4, 2); appliedMoon = moon; }
     }
 
-    private static void apply(ResourceLocation target, String path, int columns, int rows) {
+    private static void apply(Identifier target, String path, int columns, int rows) {
         var textures = Minecraft.getInstance().getTextureManager();
         if (path == null) { textures.register(target, new SimpleTexture(target)); return; }
         java.awt.image.BufferedImage image = ClientGuiB173.read(path);

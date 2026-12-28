@@ -101,7 +101,7 @@ class PlayerQueryFeedbackB173Test {
         PlayerApiB173.withPlayer(actor,()->assertEquals(7,PlayerAbilitiesB173.nativeDistance(actor.mcc$modern,1,2,3,7)));
         assertEquals(0,actor.calls);assertEquals(0,unrelated.calls);
         assertEquals(7,PlayerAbilitiesB173.nativeDistance(null,1,2,3,7));
-        assertEquals(7,PlayerAbilitiesB173.nativeDistance(blank(net.minecraft.world.entity.animal.Pig.class),1,2,3,7));
+        assertEquals(7,PlayerAbilitiesB173.nativeDistance(blank(net.minecraft.world.entity.animal.pig.Pig.class),1,2,3,7));
     }
     private static java.util.Map<String,java.util.List<String>> nativeCalls(Class<?> type) throws Exception {
         var calls=new java.util.HashMap<String,java.util.List<String>>();

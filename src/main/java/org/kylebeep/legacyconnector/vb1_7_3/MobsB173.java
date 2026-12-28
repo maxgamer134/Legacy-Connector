@@ -7,7 +7,7 @@ import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
@@ -27,7 +27,7 @@ public final class MobsB173 {
     private MobsB173(){}
     public static void registerEvents(IEventBus modBus,IEventBus game){
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e)->{
-            for(var info:BY_TYPE.values())e.put(info.type(),net.minecraft.world.entity.animal.Cow.createAttributes().build());
+            for(var info:BY_TYPE.values())e.put(info.type(),net.minecraft.world.entity.animal.cow.Cow.createAttributes().build());
         });
         modBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event)->{
             // Only registered hosted cows enter the Beta candidate walk; native cows keep their own placement predicate.
@@ -105,7 +105,7 @@ public final class MobsB173 {
             try{Declared.publicConstructor(legacy, World.class);}catch(NoSuchMethodException e){reject(legacy,"missing public World constructor");return;}
             String path=registration.name().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]+","_");
             if(path.isEmpty())path="entity_"+registration.id();
-            ResourceLocation id=ResourceLocation.fromNamespaceAndPath(registration.mod().modernId,path);
+            Identifier id=Identifier.fromNamespaceAndPath(registration.mod().modernId,path);
             if(BuiltInRegistries.ENTITY_TYPE.containsKey(id)){reject(legacy,"duplicate entity registry key "+id);return;}
             EntityType<LegacyB173Cow> type=EntityType.Builder.<LegacyB173Cow>of((t,l)->{
                 try{return new LegacyB173Cow(t,l,null);}catch(RuntimeException|LinkageError e){LOG.error("Cannot construct Beta mob {}",legacy.getName(),e);return null;}

@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
@@ -32,7 +32,7 @@ public abstract class GuiExperienceLevelLegacyMixin {
     }
 
     @Unique
-    private GuiGraphics legacyconnector$graphics;
+    private GuiGraphicsExtractor legacyconnector$graphics;
     @Unique
     private Runnable legacyconnector$number;
     /** The level the hooks answered, while {@link #legacyconnector$number} is set. */
@@ -40,7 +40,7 @@ public abstract class GuiExperienceLevelLegacyMixin {
     private int legacyconnector$level;
 
     @WrapMethod(method = "renderExperienceLevel")
-    private void legacyconnector$aroundTheNumber(GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
+    private void legacyconnector$aroundTheNumber(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
         if (this.minecraft.player == null || !this.isExperienceBarVisible()) {
             original.call(graphics, delta);
             return;
@@ -67,8 +67,8 @@ public abstract class GuiExperienceLevelLegacyMixin {
         this.lc$experienceLevel(this.legacyconnector$graphics, x);
     }
 
-    /** The second half of 1.20.1's {@code renderExperienceBar(GuiGraphics, int)}, with the same two reads. */
-    public void lc$experienceLevel(GuiGraphics graphics, int x) {
+    /** The second half of 1.20.1's {@code renderExperienceBar(GuiGraphicsExtractor, int)}, with the same two reads. */
+    public void lc$experienceLevel(GuiGraphicsExtractor graphics, int x) {
         int level = 0;
         if (this.minecraft.player.experienceLevel > 0) level = this.minecraft.player.experienceLevel;
         // what a hook of this shape left alone keeps the answer of the hooks of the other shape

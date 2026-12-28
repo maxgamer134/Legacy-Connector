@@ -20,7 +20,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -305,7 +305,7 @@ class RecipeTransferItems1122Test {
             }
 
             @Override
-            public void clicked(int slot, int button, ClickType type, Player player) {
+            public void clicked(int slot, int button, ContainerInput type, Player player) {
                 Slot s = getSlot(slot);
                 if (slot < 3) {
                     s.set(getCarried().isEmpty() ? ItemStack.EMPTY : getCarried().copyWithCount(1));

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 import legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result;
 import net.minecraft.CrashReport;
-import net.minecraft.BlockUtil;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
@@ -23,7 +23,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -33,11 +33,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.gossip.GossipContainer;
-import net.minecraft.world.entity.animal.Parrot;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -84,7 +84,7 @@ public final class LinkGaps1192 {
      * {@code ForgeEventFactory.canEntitySpawn(mob, level, x, y, z, spawner, type)}: posts the spawn position check and answers its result as Forge 43 did
      * (DEFAULT leaves the vanilla rules to the caller). The mob already stands at x, y, z, as Forge 43 required.
      */
-    public static Event$Result canEntitySpawn(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, MobSpawnType type) {
+    public static Event$Result canEntitySpawn(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, EntitySpawnReason type) {
         if (!(level instanceof ServerLevelAccessor server)) return Event$Result.DEFAULT;
         MobSpawnEvent.PositionCheck event = new MobSpawnEvent.PositionCheck(mob, server, type, spawner);
         NeoForge.EVENT_BUS.post(event);
@@ -137,7 +137,7 @@ public final class LinkGaps1192 {
     }
 
     /** {@code new ClientboundCustomSoundPacket(sound, source, pos, volume, pitch, seed)}: the sound packet with a direct holder of that sound. */
-    public static ClientboundSoundPacket customSoundPacket(ResourceLocation sound, SoundSource source, Vec3 pos, float volume, float pitch, long seed) {
+    public static ClientboundSoundPacket customSoundPacket(Identifier sound, SoundSource source, Vec3 pos, float volume, float pitch, long seed) {
         return new ClientboundSoundPacket(Holder.direct(SoundEvent.createVariableRangeEvent(sound)), source, pos.x, pos.y, pos.z, volume, pitch, seed);
     }
 
@@ -256,14 +256,14 @@ public final class LinkGaps1192 {
      * Forge 43 {@code ForgeHooks.canEntitySpawn(mob, level, x, y, z, spawner, type)}: the position check's result as a number, as Forge 43 answered it
      * (-1 denied, 0 the vanilla rules decide, 1 allowed).
      */
-    public static int canEntitySpawnNumber(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, MobSpawnType type) {
+    public static int canEntitySpawnNumber(Mob mob, LevelAccessor level, double x, double y, double z, BaseSpawner spawner, EntitySpawnReason type) {
         Event$Result result = canEntitySpawn(mob, level, x, y, z, spawner, type);
         return result == Event$Result.DEFAULT ? 0 : result == Event$Result.DENY ? -1 : 1;
     }
 
     /** {@code FarmBlock.turnToDirt(state, level, pos)}: 1.21.1 names the entity that trampled it first; 1.19.2 callers have none. */
     public static void turnToDirt(BlockState state, Level level, BlockPos pos) {
-        net.minecraft.world.level.block.FarmBlock.turnToDirt(null, state, level, pos);
+        net.minecraft.world.level.block.FarmlandBlock.turnToDirt(null, state, level, pos);
     }
 
     /** {@code CommonComponents.joinForNarration(a, b)}: 1.21.1 takes any number of parts. */
@@ -337,7 +337,7 @@ public final class LinkGaps1192 {
     // ---- group 3 of the ATM8 audit -------------------------------------------------------------------------------------------------------------
 
     /** 1.19.2 {@code new Advancement(id, parent, display, rewards, criteria, requirements)}: 1.20 added the telemetry flag, which 1.19.2 never sent. */
-    public static net.minecraft.advancements.AdvancementHolder newAdvancement(ResourceLocation id, net.minecraft.advancements.AdvancementHolder parent,
+    public static net.minecraft.advancements.AdvancementHolder newAdvancement(Identifier id, net.minecraft.advancements.AdvancementHolder parent,
             net.minecraft.advancements.DisplayInfo display, net.minecraft.advancements.AdvancementRewards rewards,
             java.util.Map<String, net.minecraft.advancements.Criterion<?>> criteria, String[][] requirements) {
         return org.kylebeep.legacyconnector.v1_20_1.migrate.AdvancementCompat.newAdvancement(id, parent, display, rewards, criteria, requirements, false);
@@ -372,7 +372,7 @@ public final class LinkGaps1192 {
     }
 
     /** {@code Horse.getCustomJump()}: the horse's jump strength (1.19.2 read the same attribute). */
-    public static double getCustomJump(net.minecraft.world.entity.animal.horse.AbstractHorse horse) {
+    public static double getCustomJump(net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
         return horse.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
     }
 
@@ -385,7 +385,7 @@ public final class LinkGaps1192 {
         list.broadcastSystemMessage(message, overlay(chatType));
     }
 
-    private static final ResourceLocation GAME_INFO = ResourceLocation.withDefaultNamespace("game_info");
+    private static final Identifier GAME_INFO = Identifier.withDefaultNamespace("game_info");
 
     /** A 1.19 system message's chat type as 1.21.1's overlay flag: {@code ChatType.GAME_INFO} was the action bar, every other type chat. */
     public static boolean overlay(ResourceKey<?> chatType) {
@@ -432,14 +432,14 @@ public final class LinkGaps1192 {
     }
 
     /** {@code MushroomCow.getMushroomType()}: the variant. */
-    public static net.minecraft.world.entity.animal.MushroomCow.MushroomType getMushroomType(net.minecraft.world.entity.animal.MushroomCow cow) {
+    public static net.minecraft.world.entity.animal.cow.MushroomCow.MushroomType getMushroomType(net.minecraft.world.entity.animal.cow.MushroomCow cow) {
         return cow.getVariant();
     }
 
     // ---- group 5 of the ATM8 audit -------------------------------------------------------------------------------------------------------------
 
     /** {@code ThrownTrident.tridentItem}: the trident stack, which 1.21.1 keeps as the arrow's pickup stack. */
-    public static net.minecraft.world.item.ItemStack tridentItem(net.minecraft.world.entity.projectile.ThrownTrident trident) {
+    public static net.minecraft.world.item.ItemStack tridentItem(net.minecraft.world.entity.projectile.arrow.ThrownTrident trident) {
         return trident.getPickupItemStackOrigin();
     }
 
@@ -455,7 +455,7 @@ public final class LinkGaps1192 {
     }
 
     /** A write of {@code ThrownTrident.tridentItem}: the arrow's pickup stack (an empty stack gives the default one, as {@code setPickupItemStack}). */
-    public static void setTridentItem(net.minecraft.world.entity.projectile.ThrownTrident trident, net.minecraft.world.item.ItemStack stack) {
+    public static void setTridentItem(net.minecraft.world.entity.projectile.arrow.ThrownTrident trident, net.minecraft.world.item.ItemStack stack) {
         trident.pickupItemStack = stack.isEmpty() ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TRIDENT) : stack;
     }
 
@@ -478,13 +478,13 @@ public final class LinkGaps1192 {
     }
 
     /** {@code MinMaxBounds.serializeToJson()}: the bounds as 1.19.2 wrote them (a number when exact, else min/max, null when any). */
-    public static com.google.gson.JsonElement boundsToJson(net.minecraft.advancements.critereon.MinMaxBounds<?> bounds) {
-        if (bounds instanceof net.minecraft.advancements.critereon.MinMaxBounds.Ints ints) {
-            return net.minecraft.advancements.critereon.MinMaxBounds.Ints.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, ints)
+    public static com.google.gson.JsonElement boundsToJson(net.minecraft.advancements.criterion.MinMaxBounds<?> bounds) {
+        if (bounds instanceof net.minecraft.advancements.criterion.MinMaxBounds.Ints ints) {
+            return net.minecraft.advancements.criterion.MinMaxBounds.Ints.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, ints)
                     .result().orElse(com.google.gson.JsonNull.INSTANCE);
         }
-        if (bounds instanceof net.minecraft.advancements.critereon.MinMaxBounds.Doubles doubles) {
-            return net.minecraft.advancements.critereon.MinMaxBounds.Doubles.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, doubles)
+        if (bounds instanceof net.minecraft.advancements.criterion.MinMaxBounds.Doubles doubles) {
+            return net.minecraft.advancements.criterion.MinMaxBounds.Doubles.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, doubles)
                     .result().orElse(com.google.gson.JsonNull.INSTANCE);
         }
         return com.google.gson.JsonNull.INSTANCE;
@@ -516,7 +516,7 @@ public final class LinkGaps1192 {
     /** {@code EntitySelector.predicate}: the selector's filters that need no position (1.21.1 keeps them as a list). */
     public static java.util.function.Predicate<net.minecraft.world.entity.Entity> selectorPredicate(
             net.minecraft.commands.arguments.selector.EntitySelector selector) {
-        return net.minecraft.Util.allOf(selector.contextFreePredicates);
+        return net.minecraft.util.Util.allOf(selector.contextFreePredicates);
     }
 
     /** {@code EntitySelectorParser.ORDER_ARBITRARY}: leaves the entities in the order they were found. */
@@ -766,7 +766,7 @@ public final class LinkGaps1192 {
     public static void placeRecipe(net.minecraft.recipebook.PlaceRecipe place, int width, int height, int output,
             net.minecraft.world.item.crafting.Recipe recipe, java.util.Iterator ingredients, int max) {
         place.placeRecipe(width, height, output, new net.minecraft.world.item.crafting.RecipeHolder<>(
-                ResourceLocation.fromNamespaceAndPath("legacyconnector", "placed_recipe"), recipe), ingredients, max);
+                Identifier.fromNamespaceAndPath("legacyconnector", "placed_recipe"), recipe), ingredients, max);
     }
 
     /**
@@ -830,7 +830,7 @@ public final class LinkGaps1192 {
     static net.minecraft.world.item.crafting.RecipeHolder<?> holderOf(net.minecraft.world.item.crafting.Recipe<?> recipe,
             net.minecraft.world.item.crafting.RecipeManager manager) {
         if (manager != null) for (var h : manager.getRecipes()) if (h.value() == recipe) return h;
-        return new net.minecraft.world.item.crafting.RecipeHolder(ResourceLocation.fromNamespaceAndPath("legacyconnector", "unlisted_recipe"), recipe);
+        return new net.minecraft.world.item.crafting.RecipeHolder(Identifier.fromNamespaceAndPath("legacyconnector", "unlisted_recipe"), recipe);
     }
 
     /** Per class: a mod block's own {@code getFallDamageSource()}. */

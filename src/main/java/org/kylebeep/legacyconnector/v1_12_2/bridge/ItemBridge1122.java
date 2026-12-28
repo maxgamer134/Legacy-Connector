@@ -11,7 +11,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemBlock;
 import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockItem;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item;
@@ -310,13 +310,13 @@ public final class ItemBridge1122 {
     }
 
     private static void registerNow(Item item) {
-        ResourceLocation base = BlockBridge1122.modernId(item.getRegistryName());
+        Identifier base = BlockBridge1122.modernId(item.getRegistryName());
         if (item instanceof ItemBlock ib && ib.getBlock() != null && BlockBridge1122.modern(ib.getBlock()) != null) {
             var block = BlockBridge1122.modern(ib.getBlock());
-            ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(block);
+            Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
             // an ItemBlock registered under its own name keeps it (BuildCraft's pipes: one pipe_holder block, an item per pipe type);
             // under the block's id they all collided and every one but the first was dropped, leaving unregistered items in the tabs
-            ResourceLocation itemId = base != null && !base.equals(blockId) ? base : blockId;
+            Identifier itemId = base != null && !base.equals(blockId) ? base : blockId;
             // known before the subtypes are listed: a block's getSubBlocks builds stacks of the block (new ItemStack(block, 1, meta)), which resolve to
             // this item only through here (BuildCraft's engines listed nothing but the first)
             if (itemId.equals(blockId) || !BLOCK_ITEMS.containsKey(ib.getBlock())) BLOCK_ITEMS.put(ib.getBlock(), item);
@@ -324,7 +324,7 @@ public final class ItemBridge1122 {
             Map<Integer, net.minecraft.world.item.Item> v = new LinkedHashMap<>();
             List<Integer> metas = hasSubtypes(item) ? metas(item) : List.of(0);
             for (int meta : metas) {
-                ResourceLocation id = v.isEmpty() ? itemId : subtypeId(item, itemId, meta);
+                Identifier id = v.isEmpty() ? itemId : subtypeId(item, itemId, meta);
                 v.put(meta, registerVariant(id, new Legacy1122BlockItem(item, meta, block, properties(item))));
             }
             var modern = v.values().iterator().next();
@@ -338,7 +338,7 @@ public final class ItemBridge1122 {
         }
         Map<Integer, net.minecraft.world.item.Item> variants = new LinkedHashMap<>();
         for (int meta : metas(item)) {
-            ResourceLocation id = meta == 0 ? base : subtypeId(item, base, meta);
+            Identifier id = meta == 0 ? base : subtypeId(item, base, meta);
             variants.put(meta, registerVariant(id, new Legacy1122Item(item, meta, properties(item))));
         }
         item.mcc$modern = variants.values().iterator().next();
@@ -364,12 +364,12 @@ public final class ItemBridge1122 {
      * stacks of the dropped one resolve to the item registered there. Keeping the unregistered copy left items with an unbound registry holder,
      * which vanilla code that reads it (advancement inventory triggers, tags) fails on.
      */
-    private static net.minecraft.world.item.Item registerVariant(ResourceLocation id, net.minecraft.world.item.Item variant) {
+    private static net.minecraft.world.item.Item registerVariant(Identifier id, net.minecraft.world.item.Item variant) {
         net.minecraft.world.item.Item kept = LegacyRegistrar.register(BuiltInRegistries.ITEM, id, variant);
         return kept != null ? kept : variant;
     }
 
-    private static ResourceLocation subtypeId(Item item, ResourceLocation base, int meta) {
+    private static Identifier subtypeId(Item item, Identifier base, int meta) {
         java.util.function.Supplier<String> key = () -> {
             try {
                 return item.getUnlocalizedName(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(item, 1, meta));
@@ -377,10 +377,10 @@ public final class ItemBridge1122 {
                 return null;
             }
         };
-        ResourceLocation id = org.kylebeep.legacyconnector.core.NameMappings.subtype(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
+        Identifier id = org.kylebeep.legacyconnector.core.NameMappings.subtype(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
                 base, meta, null, () -> org.kylebeep.legacyconnector.core.NameMappings.nameOfKey(key.get()),
                 () -> org.kylebeep.legacyconnector.core.NameMappings.keyWithoutName(key.get()), c -> BuiltInRegistries.ITEM.containsKey(c) || BuiltInRegistries.BLOCK.containsKey(c));
-        ResourceLocation numbered = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_" + meta);
+        Identifier numbered = Identifier.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_" + meta);
         if (!numbered.equals(id) && !BuiltInRegistries.ITEM.containsKey(numbered) && !BuiltInRegistries.BLOCK.containsKey(numbered)) {
             try {
                 BuiltInRegistries.ITEM.addAlias(numbered, id);
@@ -417,16 +417,16 @@ public final class ItemBridge1122 {
         if (!hasSubtypes(item) && !SUBTYPE_FAILURES.contains(item) && !DEFERRED_ENUMERATION.contains(item)) return;
         Map<Integer, net.minecraft.world.item.Item> variants = VARIANTS.get(item);
         if (variants == null || item.getRegistryName() == null) return;
-        ResourceLocation base = BlockBridge1122.modernId(item.getRegistryName());
+        Identifier base = BlockBridge1122.modernId(item.getRegistryName());
         var listed = metas(item);
         for (int meta : listed) {
             if (variants.containsKey(meta)) continue;
             net.minecraft.world.item.Item modern;
-            ResourceLocation id;
+            Identifier id;
             if (item instanceof ItemBlock) {
                 var first = variants.values().iterator().next();
                 if (!(first instanceof Legacy1122BlockItem firstItem)) continue;
-                ResourceLocation firstId = BuiltInRegistries.ITEM.getKey(first);
+                Identifier firstId = BuiltInRegistries.ITEM.getKey(first);
                 modern = new Legacy1122BlockItem(item, meta, firstItem.getBlock(), properties(item));
                 id = subtypeId(item, firstId, meta);
             } else {

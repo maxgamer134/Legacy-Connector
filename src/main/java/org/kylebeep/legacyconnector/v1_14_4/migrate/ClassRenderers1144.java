@@ -73,7 +73,7 @@ public final class ClassRenderers1144 {
 
     /** {@code public static final EntityType<Pig> PIG}: the class is in the field's generic signature. */
     private static synchronized void declared() {
-        if (TYPES.containsKey(net.minecraft.world.entity.animal.Pig.class)) return;
+        if (TYPES.containsKey(net.minecraft.world.entity.animal.pig.Pig.class)) return;
         for (java.lang.reflect.Field f : EntityType.class.getFields()) {
             if (f.getType() != EntityType.class || !(f.getGenericType() instanceof java.lang.reflect.ParameterizedType t)
                     || !(t.getActualTypeArguments()[0] instanceof Class<?> c)) continue;

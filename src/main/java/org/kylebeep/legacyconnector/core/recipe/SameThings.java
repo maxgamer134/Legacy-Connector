@@ -19,7 +19,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -74,16 +74,16 @@ public final class SameThings {
     }
 
     /** A group: its tag and the item ids in it (registry order). */
-    public record Group(ResourceLocation tag, Kind kind, String name, List<ResourceLocation> items) {}
+    public record Group(Identifier tag, Kind kind, String name, List<Identifier> items) {}
 
     /** The groups of the items registered now. */
     public static List<Group> groups() {
-        Map<String, Set<ResourceLocation>> byKey = new TreeMap<>();
+        Map<String, Set<Identifier>> byKey = new TreeMap<>();
         Map<String, Kind> kinds = new LinkedHashMap<>();
         Map<String, String> names = new LinkedHashMap<>();
         for (Item item : BuiltInRegistries.ITEM) {
             if (item == Items.AIR) continue;
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
             try {
                 ItemStack stack = new ItemStack(item);
                 Kind kind = kindOf(stack);
@@ -104,12 +104,12 @@ public final class SameThings {
         for (var e : byKey.entrySet()) {
             Set<String> namespaces = new LinkedHashSet<>();
             boolean legacy = false;
-            for (ResourceLocation id : e.getValue()) {
+            for (Identifier id : e.getValue()) {
                 namespaces.add(id.getNamespace());
                 legacy |= org.kylebeep.legacyconnector.api.LegacyApi.versionOfNamespace(id.getNamespace()).isPresent();
             }
             if (namespaces.size() < 2 || !legacy) continue;
-            out.add(new Group(ResourceLocation.fromNamespaceAndPath("legacyconnector", "same/" + e.getKey()), kinds.get(e.getKey()),
+            out.add(new Group(Identifier.fromNamespaceAndPath("legacyconnector", "same/" + e.getKey()), kinds.get(e.getKey()),
                     names.get(e.getKey()), List.copyOf(e.getValue())));
         }
         return out;
@@ -172,7 +172,7 @@ public final class SameThings {
         for (Group g : groups) {
             Set<String> items = new LinkedHashSet<>();
             Set<String> blocks = new LinkedHashSet<>();
-            for (ResourceLocation id : g.items()) {
+            for (Identifier id : g.items()) {
                 items.add(id.toString());
                 tagOf.put(id.toString(), g.tag().toString());
                 if (BuiltInRegistries.ITEM.get(id) instanceof BlockItem bi) blocks.add(BuiltInRegistries.BLOCK.getKey(bi.getBlock()).toString());
@@ -262,7 +262,7 @@ public final class SameThings {
         return t;
     }
 
-    public static void putTag(Map<String, Supplier<byte[]>> out, String kind, ResourceLocation tag, Set<String> ids) {
+    public static void putTag(Map<String, Supplier<byte[]>> out, String kind, Identifier tag, Set<String> ids) {
         JsonObject json = new JsonObject();
         json.addProperty("replace", false);
         JsonArray values = new JsonArray();

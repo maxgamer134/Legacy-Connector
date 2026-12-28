@@ -16,7 +16,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -165,7 +165,7 @@ public final class ApiCompat {
     // ------------------------------------------------------------------ blocks and block entities
 
     /** {@code Block.getLootTable()}: the id (1.21.1 answers a resource key). */
-    public static ResourceLocation blockLootTable(Block block) {
+    public static Identifier blockLootTable(Block block) {
         return block.getLootTable().location();
     }
 
@@ -199,14 +199,14 @@ public final class ApiCompat {
      * which runs mods' injections into it, as the 1.20.1 method did after its own lines.
      */
     public static void appendUpgradeHoverText(ItemStack stack, net.minecraft.core.RegistryAccess registryAccess, java.util.List<net.minecraft.network.chat.Component> lines) {
-        net.minecraft.world.item.armortrim.ArmorTrim trim = stack.get(DataComponents.TRIM);
+        net.minecraft.world.item.equipment.trim.ArmorTrim trim = stack.get(DataComponents.TRIM);
         if (trim != null) {
             trim.addToTooltip(net.minecraft.world.item.Item.TooltipContext.of(registryAccess), lines::add, net.minecraft.world.item.TooltipFlag.NORMAL);
         }
         java.lang.reflect.Method m = upgradeHoverHook;
         if (m == null && !upgradeHoverHookFailed) {
             try {
-                m = net.minecraft.world.item.armortrim.ArmorTrim.class.getDeclaredMethod("appendUpgradeHoverText", ItemStack.class,
+                m = net.minecraft.world.item.equipment.trim.ArmorTrim.class.getDeclaredMethod("appendUpgradeHoverText", ItemStack.class,
                         net.minecraft.core.RegistryAccess.class, java.util.List.class);
                 m.setAccessible(true);
                 upgradeHoverHook = m;
@@ -352,7 +352,7 @@ public final class ApiCompat {
                 // The 1.21.1 ParticleArgument parser uses the particle registry
                 // plus each ParticleType's codec, replacing the removed
                 // ParticleOptions.Deserializer#fromCommand implementation.
-                net.minecraft.resources.ResourceLocation id =
+                net.minecraft.resources.Identifier id =
                         net.minecraft.core.registries.BuiltInRegistries.PARTICLE_TYPE.getKey(type);
                 if (id == null) {
                     throw net.minecraft.commands.arguments.ParticleArgument.ERROR_UNKNOWN_PARTICLE

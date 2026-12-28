@@ -13,7 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.stats.AchievementList;
 import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.AchievementEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -58,7 +58,7 @@ class AchievementEvent1112Test {
 
     @Test
     void theGamesAdvancementsStandForItsOldAchievements() {
-        assertEquals(List.of(AchievementList.DIAMONDS), Achievements1112.vanillaOf(ResourceLocation.withDefaultNamespace("story/mine_diamond")));
-        assertEquals(List.of(), Achievements1112.vanillaOf(ResourceLocation.fromNamespaceAndPath("testmod", "story/mine_diamond")));
+        assertEquals(List.of(AchievementList.DIAMONDS), Achievements1112.vanillaOf(Identifier.withDefaultNamespace("story/mine_diamond")));
+        assertEquals(List.of(), Achievements1112.vanillaOf(Identifier.fromNamespaceAndPath("testmod", "story/mine_diamond")));
     }
 }

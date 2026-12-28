@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,15 +15,15 @@ import net.minecraft.world.level.block.state.BlockState;
  * keeps the registrations (names and order) for the mods that read them and answers {@code isCorrectTierForDrops} from the tag.
  */
 public final class TierSortingRegistry {
-    private static final Map<ResourceLocation, Tier> BY_NAME = new LinkedHashMap<>();
-    private static final Map<Tier, ResourceLocation> NAMES = new java.util.IdentityHashMap<>();
+    private static final Map<Identifier, Tier> BY_NAME = new LinkedHashMap<>();
+    private static final Map<Tier, Identifier> NAMES = new java.util.IdentityHashMap<>();
     private static final List<Tier> SORTED = new ArrayList<>();
 
     static {
         // Forge 1.20.1's order (gold right after wood); Tiers.values() is wood, stone, iron, diamond, gold, netherite, which made every index
         // past wood one tier off (a gold-hammer requirement read as tier 4)
         for (Tiers t : new Tiers[] {Tiers.WOOD, Tiers.GOLD, Tiers.STONE, Tiers.IRON, Tiers.DIAMOND, Tiers.NETHERITE}) {
-            ResourceLocation name = ResourceLocation.withDefaultNamespace(t.name().toLowerCase(java.util.Locale.ROOT));
+            Identifier name = Identifier.withDefaultNamespace(t.name().toLowerCase(java.util.Locale.ROOT));
             BY_NAME.put(name, t);
             NAMES.put(t, name);
             SORTED.add(t);
@@ -32,7 +32,7 @@ public final class TierSortingRegistry {
 
     private TierSortingRegistry() {}
 
-    public static synchronized Tier registerTier(Tier tier, ResourceLocation name, List<Object> after, List<Object> before) {
+    public static synchronized Tier registerTier(Tier tier, Identifier name, List<Object> after, List<Object> before) {
         if (BY_NAME.containsKey(name)) return BY_NAME.get(name);
         BY_NAME.put(name, tier);
         NAMES.put(tier, name);
@@ -52,7 +52,7 @@ public final class TierSortingRegistry {
     @Nullable
     private static Tier resolve(Object o) {
         if (o instanceof Tier t) return t;
-        if (o instanceof ResourceLocation rl) return BY_NAME.get(rl);
+        if (o instanceof Identifier rl) return BY_NAME.get(rl);
         return null;
     }
 
@@ -61,12 +61,12 @@ public final class TierSortingRegistry {
     }
 
     @Nullable
-    public static synchronized Tier byName(ResourceLocation name) {
+    public static synchronized Tier byName(Identifier name) {
         return BY_NAME.get(name);
     }
 
     @Nullable
-    public static synchronized ResourceLocation getName(Tier tier) {
+    public static synchronized Identifier getName(Tier tier) {
         return NAMES.get(tier);
     }
 

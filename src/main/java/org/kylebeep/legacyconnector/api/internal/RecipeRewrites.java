@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -32,7 +32,7 @@ public final class RecipeRewrites {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/AddonRecipes");
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
     /** Tag -> item ids, in declaration order. */
-    private static final Map<ResourceLocation, Set<ResourceLocation>> GROUPS = new LinkedHashMap<>();
+    private static final Map<Identifier, Set<Identifier>> GROUPS = new LinkedHashMap<>();
     /** Item id -> the id recipes make instead. */
     private static final Map<String, String> RESULTS = new LinkedHashMap<>();
     private static boolean registered;
@@ -42,14 +42,14 @@ public final class RecipeRewrites {
 
     private RecipeRewrites() {}
 
-    public static synchronized void sameThing(ResourceLocation tag, Collection<ResourceLocation> items) {
+    public static synchronized void sameThing(Identifier tag, Collection<Identifier> items) {
         if (tag == null || items == null) throw new IllegalArgumentException("tag and items are required");
         GROUPS.computeIfAbsent(tag, t -> new LinkedHashSet<>()).addAll(items);
         sameAs = null;
         register();
     }
 
-    public static synchronized void resultAs(ResourceLocation from, ResourceLocation to) {
+    public static synchronized void resultAs(Identifier from, Identifier to) {
         if (from == null || to == null) throw new IllegalArgumentException("from and to are required");
         if (!from.equals(to)) RESULTS.putIfAbsent(from.toString(), to.toString());
         anyResult = !RESULTS.isEmpty();
@@ -71,9 +71,9 @@ public final class RecipeRewrites {
     private static synchronized Map<Item, List<Item>> buildSameAs() {
         if (sameAs != null) return sameAs;
         Map<Item, Set<Item>> out = new java.util.HashMap<>();
-        for (Set<ResourceLocation> group : GROUPS.values()) {
+        for (Set<Identifier> group : GROUPS.values()) {
             List<Item> items = new ArrayList<>();
-            for (ResourceLocation id : group) {
+            for (Identifier id : group) {
                 if (BuiltInRegistries.ITEM.containsKey(id)) items.add(BuiltInRegistries.ITEM.get(id));
             }
             // an item in two groups takes the first one declared, as its recipe ingredients do
@@ -106,7 +106,7 @@ public final class RecipeRewrites {
             to = RESULTS.get(BuiltInRegistries.ITEM.getKey(made.getItem()).toString());
         }
         if (to == null) return made;
-        ResourceLocation id = ResourceLocation.parse(to);
+        Identifier id = Identifier.parse(to);
         if (!BuiltInRegistries.ITEM.containsKey(id)) return made;
         return new ItemStack(BuiltInRegistries.ITEM.get(id), made.getCount());
     }
@@ -123,7 +123,7 @@ public final class RecipeRewrites {
         for (var g : GROUPS.entrySet()) {
             Set<String> items = new LinkedHashSet<>();
             Set<String> blocks = new LinkedHashSet<>();
-            for (ResourceLocation id : g.getValue()) {
+            for (Identifier id : g.getValue()) {
                 if (!BuiltInRegistries.ITEM.containsKey(id)) continue;
                 items.add(id.toString());
                 tagOf.putIfAbsent(id.toString(), g.getKey().toString());
@@ -135,7 +135,7 @@ public final class RecipeRewrites {
         }
         Map<String, String> results = new LinkedHashMap<>();
         for (var e : RESULTS.entrySet()) {
-            if (BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(e.getValue()))) results.put(e.getKey(), e.getValue());
+            if (BuiltInRegistries.ITEM.containsKey(Identifier.parse(e.getValue()))) results.put(e.getKey(), e.getValue());
         }
         int widened = 0;
         int swapped = 0;

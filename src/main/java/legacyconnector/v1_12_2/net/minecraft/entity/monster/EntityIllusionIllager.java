@@ -45,8 +45,8 @@ public class EntityIllusionIllager extends EntitySpellcasterIllager implements l
         return isAggressive(1) ? IllagerArmPose.BOW_AND_ARROW : IllagerArmPose.CROSSED;
     }
 
-    protected net.minecraft.world.entity.monster.Illusioner mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.Illusioner m ? m : null;
+    protected net.minecraft.world.entity.monster.illager.Illusioner mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.illager.Illusioner m ? m : null;
     }
 
     /** Phantom: the ticks left of the mirror images' slide to their new places. */

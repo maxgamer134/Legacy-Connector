@@ -10,14 +10,14 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import legacyconnector.vb1_7_3.net.minecraft.world.biome.Biome;
 import legacyconnector.vb1_7_3.net.minecraft.world.dimension.Dimension;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.vb1_7_3.dimension.DimensionRegistrationsB173;
 
 /** Original dimension registrations and player travel backed by native server levels. */
 public final class DimensionsB173 {
-    public static final ResourceLocation EFFECTS=ResourceLocation.fromNamespaceAndPath("legacyconnector","legacy_b173_dimension");
+    public static final Identifier EFFECTS=Identifier.fromNamespaceAndPath("legacyconnector","legacy_b173_dimension");
     private static final Map<UUID,PortalState> PORTALS=new HashMap<>();
     private static final Map<UUID,LinkedList<Integer>> HISTORY=new HashMap<>();
     private static final Set<String> REPORTED=new HashSet<>();
@@ -37,7 +37,7 @@ public final class DimensionsB173 {
     public static Dimension provider(int id){return DimensionRegistrationsB173.provider(id);}
     public static Integer registeredId(Level level){return DimensionRegistrationsB173.registeredId(level);}
     public static int worldId(Level level){return DimensionRegistrationsB173.worldId(level);}
-    public static ResourceLocation biomeKey(int id,Biome biome){return DimensionRegistrationsB173.biomeKey(id,biome);}
+    public static Identifier biomeKey(int id,Biome biome){return DimensionRegistrationsB173.biomeKey(id,biome);}
     public static List<String> biomeIds(int id){return DimensionRegistrationsB173.biomeIds(id);}
     public static ResourceKey<Level> levelKey(int id){return DimensionRegistrationsB173.levelKey(id);}
     public static void contribute(Map<String,Supplier<byte[]>> out){DimensionRegistrationsB173.contribute(out);}

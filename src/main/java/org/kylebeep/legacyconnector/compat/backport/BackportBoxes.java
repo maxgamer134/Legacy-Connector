@@ -13,7 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -35,7 +35,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
  */
 public final class BackportBoxes {
     static final String NAME = "etfuturum:shulker_box", UPGRADE = "etfuturum:shulker_box_upgrade";
-    private static final ResourceLocation ID = ResourceLocation.parse(NAME);
+    private static final Identifier ID = Identifier.parse(NAME);
     /** The upgrades that fit a plain box, by their damage: iron and copper ({@code ItemShulkerBoxUpgrade}), as the box's type ({@code ShulkerBoxType}). */
     private static final int[] UPGRADES = {1, 4};
 
@@ -46,7 +46,7 @@ public final class BackportBoxes {
     }
 
     private static Block block(int colour) {
-        return BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(BackportSwitches.box(colour)));
+        return BuiltInRegistries.BLOCK.get(Identifier.withDefaultNamespace(BackportSwitches.box(colour)));
     }
 
     // ------------------------------------------------------------------ saved worlds
@@ -58,7 +58,7 @@ public final class BackportBoxes {
     }
 
     /** The game's item for a saved box with this tag, or null for a metal one. */
-    static ResourceLocation item(CompoundTag data) {
+    static Identifier item(CompoundTag data) {
         return on() && data.getByte("Type") == 0 ? BuiltInRegistries.ITEM.getKey(block(data.getByte("Color")).asItem()) : null;
     }
 

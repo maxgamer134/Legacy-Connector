@@ -8,20 +8,20 @@ import java.util.List;
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.BuiltInModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
 
 /** The empty model of an item without a model file is the missing model to a mod that asks (Extra Utilities 2 puts its tools only there). */
 class StandInItemModel1122Test {
-    private static final ResourceLocation THING = ResourceLocation.fromNamespaceAndPath("testmod", "thing");
+    private static final Identifier THING = Identifier.fromNamespaceAndPath("testmod", "thing");
     private static final ModelResourceLocation ITEM = ModelResourceLocation.inventory(THING);
 
     @BeforeAll
@@ -34,7 +34,7 @@ class StandInItemModel1122Test {
     }
 
     private static SimpleBakedModel cube() {
-        Map<Direction, List<net.minecraft.client.renderer.block.model.BakedQuad>> sides = new java.util.EnumMap<>(Direction.class);
+        Map<Direction, List<net.minecraft.client.resources.model.geometry.BakedQuad>> sides = new java.util.EnumMap<>(Direction.class);
         for (Direction d : Direction.values()) sides.put(d, List.of());
         return new SimpleBakedModel(List.of(), sides, true, true, true, null, ItemTransforms.NO_TRANSFORMS, ItemOverrides.EMPTY);
     }

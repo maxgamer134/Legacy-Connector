@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import org.junit.jupiter.api.BeforeAll;
@@ -23,7 +23,7 @@ class Banners1165Test {
     void valuesBeforeAWorldAreVanillasPatternsAsAWorldLoadsThem() {
         BannerPattern[] values = Banners1165.values();
         assertTrue(values.length >= 40, "vanilla's patterns: " + values.length);
-        BannerPattern creeper = new BannerPattern(ResourceLocation.withDefaultNamespace("creeper"), "block.minecraft.banner.creeper");
+        BannerPattern creeper = new BannerPattern(Identifier.withDefaultNamespace("creeper"), "block.minecraft.banner.creeper");
         assertTrue(Arrays.asList(values).contains(creeper), "equal to the world's record");
         assertTrue(Arrays.stream(values).anyMatch(p -> p.assetId().getPath().equals("base")));
     }

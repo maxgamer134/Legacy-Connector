@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -17,17 +17,17 @@ import org.slf4j.LoggerFactory;
  * sprites at the old positions and registered under its old name, so particles and mods binding the sheet draw the right cell.
  */
 public final class LegacyParticleSheets {
-    public static final ResourceLocation PARTICLES = ResourceLocation.withDefaultNamespace("textures/particle/particles.png");
-    public static final ResourceLocation EXPLOSION = ResourceLocation.withDefaultNamespace("textures/entity/explosion.png");
-    public static final ResourceLocation FOOTPRINT = ResourceLocation.withDefaultNamespace("textures/particle/footprint.png");
+    public static final Identifier PARTICLES = Identifier.withDefaultNamespace("textures/particle/particles.png");
+    public static final Identifier EXPLOSION = Identifier.withDefaultNamespace("textures/entity/explosion.png");
+    public static final Identifier FOOTPRINT = Identifier.withDefaultNamespace("textures/particle/footprint.png");
     /** 1.9 to 1.12 sweep attack sheet (128x32: 4 x 2 frames of 32x16), which 1.13 replaced by textures/particle/sweep_0..7. */
-    public static final ResourceLocation SWEEP = ResourceLocation.withDefaultNamespace("textures/entity/sweep.png");
+    public static final Identifier SWEEP = Identifier.withDefaultNamespace("textures/entity/sweep.png");
     private static final Map<String, Boolean> DONE = new HashMap<>();
 
     private LegacyParticleSheets() {}
 
     /** The sheet for a legacy vanilla path, composed on first use; null when the path is not one of the sheets. */
-    static ResourceLocation forPath(String path) {
+    static Identifier forPath(String path) {
         switch (path) {
             case "textures/particle/particles.png" -> {
                 ensure(path, LegacyParticleSheets::particles, PARTICLES);
@@ -56,7 +56,7 @@ public final class LegacyParticleSheets {
         DONE.clear();
     }
 
-    private static void ensure(String key, java.util.function.Supplier<NativeImage> build, ResourceLocation location) {
+    private static void ensure(String key, java.util.function.Supplier<NativeImage> build, Identifier location) {
         if (DONE.containsKey(key) || !RenderSystem.isOnRenderThread()) return;
         DONE.put(key, Boolean.TRUE);
         try {
@@ -167,7 +167,7 @@ public final class LegacyParticleSheets {
     }
 
     private static NativeImage read(String path) {
-        var resource = Minecraft.getInstance().getResourceManager().getResource(ResourceLocation.withDefaultNamespace(path));
+        var resource = Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace(path));
         if (resource.isEmpty()) return null;
         try (InputStream in = resource.get().open()) {
             return NativeImage.read(in);

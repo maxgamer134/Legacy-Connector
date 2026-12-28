@@ -6,7 +6,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
@@ -70,7 +70,7 @@ public final class Commands1192 {
     }
 
     /** {@code EntitySummonArgument.getSummonableEntity(context, name)}: the id of a summonable entity type (1.19.2 answered the id). */
-    public static ResourceLocation getSummonableEntity(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+    public static Identifier getSummonableEntity(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return ResourceArgument.getSummonableEntityType(context, name).key().location();
     }
 }

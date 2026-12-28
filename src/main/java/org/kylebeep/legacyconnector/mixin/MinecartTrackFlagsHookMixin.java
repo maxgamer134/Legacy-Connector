@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyRails;
@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(AbstractMinecart.class)
 public abstract class MinecartTrackFlagsHookMixin {
     @ModifyVariable(method = "moveAlongTrack", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/vehicle/AbstractMinecart;getSlopeAdjustment()D"), ordinal = 0, require = 0)
+            target = "Lnet/minecraft/world/entity/vehicle/minecart/AbstractMinecart;getSlopeAdjustment()D"), ordinal = 0, require = 0)
     private boolean legacyconnector$trackBoost(boolean flag, BlockPos pos, BlockState state) {
         return CoremodSitesWorld.RAIL_POWERED.listed() ? LegacyRails.railFlag(CoremodSitesWorld.RAIL_POWERED, (AbstractMinecart) (Object) this, pos, state, flag) : flag;
     }
 
     @ModifyVariable(method = "moveAlongTrack", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/vehicle/AbstractMinecart;getSlopeAdjustment()D"), ordinal = 1, require = 0)
+            target = "Lnet/minecraft/world/entity/vehicle/minecart/AbstractMinecart;getSlopeAdjustment()D"), ordinal = 1, require = 0)
     private boolean legacyconnector$trackBrake(boolean flag1, BlockPos pos, BlockState state) {
         return CoremodSitesWorld.RAIL_DEPOWERED.listed() ? LegacyRails.railFlag(CoremodSitesWorld.RAIL_DEPOWERED, (AbstractMinecart) (Object) this, pos, state, flag1) : flag1;
     }

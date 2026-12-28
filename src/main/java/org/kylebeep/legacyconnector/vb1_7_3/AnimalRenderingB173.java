@@ -1,22 +1,22 @@
 package org.kylebeep.legacyconnector.vb1_7_3;
 
 import java.util.function.BiConsumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /** Shared original-renderer dispatch; both native drawing and server callback proofs use this path. */
 public final class AnimalRenderingB173 {
     private AnimalRenderingB173(){}
-    public static void draw(LegacyB173Animal entity,float partial,BiConsumer<ModelGeometryB173.Draw,ResourceLocation> sink){
+    public static void draw(LegacyB173Animal entity,float partial,BiConsumer<ModelGeometryB173.Draw,Identifier> sink){
         draw(entity,partial,sink,new RendererContextB173.Extras(){});
     }
-    public static void draw(LegacyB173Animal entity,float partial,BiConsumer<ModelGeometryB173.Draw,ResourceLocation> sink,RendererContextB173.Extras extras){
+    public static void draw(LegacyB173Animal entity,float partial,BiConsumer<ModelGeometryB173.Draw,Identifier> sink,RendererContextB173.Extras extras){
         try(var readOnly=EntityViewsB173.readOnly()){
             drawView(entity.prepareRenderView(partial),Mth.rotLerp(partial,entity.yRotO,entity.getYRot()),partial,sink,extras);
         }
     }
     /** Runs the captured original renderer on an already posed legacy mob (any host family). */
-    public static void drawView(legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity view,float yaw,float partial,BiConsumer<ModelGeometryB173.Draw,ResourceLocation> sink,RendererContextB173.Extras extras){
+    public static void drawView(legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity view,float yaw,float partial,BiConsumer<ModelGeometryB173.Draw,Identifier> sink,RendererContextB173.Extras extras){
         {
             var info=RenderersB173.info(view.getClass());
             if(info==null)throw new IllegalStateException("No original renderer for "+view.getClass().getName());

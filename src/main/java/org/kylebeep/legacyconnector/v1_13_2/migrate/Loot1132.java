@@ -1,13 +1,13 @@
 package org.kylebeep.legacyconnector.v1_13_2.migrate;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** 1.13's {@code LootTableList} fields 1.14 dropped (an entity's table comes from its type since), by SRG id, under the names the tables have today. */
 public final class Loot1132 {
     private Loot1132() {}
 
-    public static ResourceLocation table(String field) {
-        return ResourceLocation.withDefaultNamespace(switch (field) {
+    public static Identifier table(String field) {
+        return Identifier.withDefaultNamespace(switch (field) {
             case "field_186423_e" -> "chests/village/village_weaponsmith";
             case "field_186432_n" -> "entities/witch";
             case "field_186433_o" -> "entities/blaze";

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_18_2.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagBuilder;
 import org.junit.jupiter.api.Test;
 
@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 class TagBuilders1182Test {
     @Test
     void theTagFileJsonHasReplaceAndValues() {
-        TagBuilder b = TagBuilder.create().addElement(ResourceLocation.fromNamespaceAndPath("minecraft", "stone"))
-                .addTag(ResourceLocation.fromNamespaceAndPath("minecraft", "logs"));
+        TagBuilder b = TagBuilder.create().addElement(Identifier.fromNamespaceAndPath("minecraft", "stone"))
+                .addTag(Identifier.fromNamespaceAndPath("minecraft", "logs"));
         JsonObject json = TagBuilders1182.serializeToJson(b);
         assertEquals(false, json.get("replace").getAsBoolean());
         assertEquals("minecraft:stone", json.getAsJsonArray("values").get(0).getAsString());

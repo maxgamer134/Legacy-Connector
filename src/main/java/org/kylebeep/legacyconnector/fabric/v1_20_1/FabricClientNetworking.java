@@ -9,13 +9,13 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRawPayload;
 
 /** {@code ClientPlayNetworking} by channel id, see {@link FabricNetworking}. */
 public final class FabricClientNetworking {
-    private static final ChannelReceivers<ResourceLocation, ClientChannelHandler> RECEIVERS = new ChannelReceivers<>();
+    private static final ChannelReceivers<Identifier, ClientChannelHandler> RECEIVERS = new ChannelReceivers<>();
     /** A client has one connection; mods register for it from {@code ClientPlayConnectionEvents.INIT}, before the game knows it. */
     private static final Object CONNECTION = new Object();
     private static boolean installed;
@@ -51,7 +51,7 @@ public final class FabricClientNetworking {
         return connection;
     }
 
-    public static boolean registerGlobalReceiver(ResourceLocation channel, ClientChannelHandler handler) {
+    public static boolean registerGlobalReceiver(Identifier channel, ClientChannelHandler handler) {
         install();
         return RECEIVERS.register(channel, handler);
     }
@@ -60,7 +60,7 @@ public final class FabricClientNetworking {
         return registerGlobalReceiver(type.getId(), new TypedReceiver<>(type, handler));
     }
 
-    public static ClientChannelHandler unregisterGlobalReceiver(ResourceLocation channel) {
+    public static ClientChannelHandler unregisterGlobalReceiver(Identifier channel) {
         return RECEIVERS.unregister(channel);
     }
 
@@ -68,7 +68,7 @@ public final class FabricClientNetworking {
         return RECEIVERS.unregister(type.getId()) instanceof TypedReceiver<?> typed ? typed.handler() : null;
     }
 
-    public static boolean registerReceiver(ResourceLocation channel, ClientChannelHandler handler) {
+    public static boolean registerReceiver(Identifier channel, ClientChannelHandler handler) {
         install();
         return RECEIVERS.register(CONNECTION, channel, handler);
     }
@@ -77,7 +77,7 @@ public final class FabricClientNetworking {
         return registerReceiver(type.getId(), new TypedReceiver<>(type, handler));
     }
 
-    public static ClientChannelHandler unregisterReceiver(ResourceLocation channel) {
+    public static ClientChannelHandler unregisterReceiver(Identifier channel) {
         return RECEIVERS.unregister(CONNECTION, channel);
     }
 
@@ -85,20 +85,20 @@ public final class FabricClientNetworking {
         return RECEIVERS.unregister(CONNECTION, type.getId()) instanceof TypedReceiver<?> typed ? typed.handler() : null;
     }
 
-    public static Set<ResourceLocation> getGlobalReceivers() {
-        Set<ResourceLocation> out = RECEIVERS.channels();
+    public static Set<Identifier> getGlobalReceivers() {
+        Set<Identifier> out = RECEIVERS.channels();
         out.addAll(ClientPlayNetworking.getGlobalReceivers());
         return out;
     }
 
-    public static Set<ResourceLocation> getReceived() {
-        Set<ResourceLocation> out = RECEIVERS.channels(CONNECTION);
+    public static Set<Identifier> getReceived() {
+        Set<Identifier> out = RECEIVERS.channels(CONNECTION);
         out.addAll(ClientPlayNetworking.getReceived());
         return out;
     }
 
     /** False outside a world, as before. */
-    public static boolean canSend(ResourceLocation channel) {
+    public static boolean canSend(Identifier channel) {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         return connection != null && (FabricNetworking.reaches(connection) || ClientPlayNetworking.canSend(channel));
     }
@@ -107,11 +107,11 @@ public final class FabricClientNetworking {
         return canSend(type.getId());
     }
 
-    public static Packet<?> createC2SPacket(ResourceLocation channel, FriendlyByteBuf buf) {
+    public static Packet<?> createC2SPacket(Identifier channel, FriendlyByteBuf buf) {
         return new ServerboundCustomPayloadPacket(FabricNetworking.payload(channel, buf));
     }
 
-    public static void send(ResourceLocation channel, FriendlyByteBuf buf) {
+    public static void send(Identifier channel, FriendlyByteBuf buf) {
         send(FabricNetworking.payload(channel, buf));
     }
 

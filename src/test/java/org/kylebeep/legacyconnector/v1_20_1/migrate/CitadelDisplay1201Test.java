@@ -11,7 +11,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /** What a 1.20.1 mod's data names on Citadel's display items reaches the components of both 1.21.1 shapes. */
 class CitadelDisplay1201Test {
-    private static final DataComponentType<ResourceLocation> ICON_271 = DataComponentType.<ResourceLocation>builder().persistent(ResourceLocation.CODEC).build();
+    private static final DataComponentType<Identifier> ICON_271 = DataComponentType.<Identifier>builder().persistent(Identifier.CODEC).build();
     private static final DataComponentType<String> ICON_276 = DataComponentType.<String>builder().persistent(Codec.STRING.fieldOf("icon_location").codec()).build();
     private static final DataComponentType<CompoundTag> FANCY = DataComponentType.<CompoundTag>builder().persistent(CompoundTag.CODEC).build();
 

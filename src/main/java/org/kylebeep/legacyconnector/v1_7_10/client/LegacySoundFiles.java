@@ -18,7 +18,7 @@ import legacyconnector.v1_7_10.net.minecraft.client.resources.IResourceManager;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.valueproviders.ConstantFloat;
@@ -51,17 +51,17 @@ public final class LegacySoundFiles {
 
     /** A sound file a legacy sound names: its modern id, the one-sound event playing it, and where its data is. */
     public static final class LegacyFile {
-        private final ResourceLocation id;
+        private final Identifier id;
         private final Sound sound;
         private final IoSupplier<InputStream> data;
 
-        LegacyFile(ResourceLocation id, boolean stream, IoSupplier<InputStream> data) {
+        LegacyFile(Identifier id, boolean stream, IoSupplier<InputStream> data) {
             this.id = id;
             this.sound = new Sound(id, ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1, Sound.Type.FILE, stream, false, 16);
             this.data = data;
         }
 
-        public ResourceLocation id() {
+        public Identifier id() {
             return id;
         }
 
@@ -74,9 +74,9 @@ public final class LegacySoundFiles {
          * only from there; a resource reload clears it, so it is checked on every play).
          */
         public WeighedSoundEvents resolve(SoundManager manager) {
-            Map<ResourceLocation, Resource> cache = soundCache(manager);
+            Map<Identifier, Resource> cache = soundCache(manager);
             if (cache == null) return null;
-            ResourceLocation file = sound.getPath();
+            Identifier file = sound.getPath();
             if (!cache.containsKey(file)) cache.put(file, new Resource(null, data));
             return new WeighedSoundEvents(id, null);
         }
@@ -135,8 +135,8 @@ public final class LegacySoundFiles {
         }
         String key = (domain + "/" + entry.substring(0, entry.length() - ".ogg".length())).toLowerCase(Locale.ROOT);
         StringBuilder id = new StringBuilder("legacy_file/");
-        for (char c : key.toCharArray()) id.append(ResourceLocation.validPathChar(c) ? c : '_');
-        return new LegacyFile(ResourceLocation.fromNamespaceAndPath("legacyconnector", id.toString()), size > STREAM_BYTES, data);
+        for (char c : key.toCharArray()) id.append(Identifier.validPathChar(c) ? c : '_');
+        return new LegacyFile(Identifier.fromNamespaceAndPath("legacyconnector", id.toString()), size > STREAM_BYTES, data);
     }
 
     /** By file URL: the files 1.4-1.6 mods put into the sound pools. */
@@ -153,11 +153,11 @@ public final class LegacySoundFiles {
     @SuppressWarnings("unchecked")
     public static int registerPoolEvents(SoundManager manager, Map<String, ? extends java.util.List<URL>> events) {
         if (events.isEmpty()) return 0;
-        Map<ResourceLocation, WeighedSoundEvents> registry;
+        Map<Identifier, WeighedSoundEvents> registry;
         try {
             Field f = SoundManager.class.getDeclaredField("registry");
             f.setAccessible(true);
-            registry = (Map<ResourceLocation, WeighedSoundEvents>) f.get(manager);
+            registry = (Map<Identifier, WeighedSoundEvents>) f.get(manager);
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOG.warn("Legacy sound pools cannot be played: the sound manager's registry is out of reach ({})", e.toString());
             return 0;
@@ -167,7 +167,7 @@ public final class LegacySoundFiles {
             var modern = org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.sound(event.getKey());
             if (modern == null || registry.containsKey(modern.getLocation())) continue;
             WeighedSoundEvents weighed = new WeighedSoundEvents(modern.getLocation(), null);
-            Map<ResourceLocation, Resource> cache = soundCache(manager);
+            Map<Identifier, Resource> cache = soundCache(manager);
             if (cache == null) return added;
             for (URL url : event.getValue()) {
                 LegacyFile file = POOL_FILES.computeIfAbsent(url.toString(), k -> Optional.ofNullable(poolFile(url))).orElse(null);
@@ -194,8 +194,8 @@ public final class LegacySoundFiles {
         String full = url.getPath().toLowerCase(Locale.ROOT).replaceAll("\\.ogg$", "");
         String tail = full.substring(Math.max(0, full.length() - 40));
         StringBuilder id = new StringBuilder("legacy_pool/" + Integer.toHexString(url.toString().hashCode()) + "_");
-        for (char c : tail.toCharArray()) id.append(ResourceLocation.validPathChar(c) && c != '/' ? c : '_');
-        return new LegacyFile(ResourceLocation.fromNamespaceAndPath("legacyconnector", id.toString()), size > STREAM_BYTES, data);
+        for (char c : tail.toCharArray()) id.append(Identifier.validPathChar(c) && c != '/' ? c : '_');
+        return new LegacyFile(Identifier.fromNamespaceAndPath("legacyconnector", id.toString()), size > STREAM_BYTES, data);
     }
 
     private static InputStream stream(IResource resource) throws IOException {
@@ -241,7 +241,7 @@ public final class LegacySoundFiles {
 
     /** The sound manager's file cache, which its engine reads sound data from (private; null if it cannot be reached). */
     @SuppressWarnings("unchecked")
-    private static synchronized Map<ResourceLocation, Resource> soundCache(SoundManager manager) {
+    private static synchronized Map<Identifier, Resource> soundCache(SoundManager manager) {
         if (soundCacheMissing) return null;
         try {
             if (soundCacheField == null) {
@@ -257,7 +257,7 @@ public final class LegacySoundFiles {
                 found.setAccessible(true);
                 soundCacheField = found;
             }
-            return (Map<ResourceLocation, Resource>) soundCacheField.get(manager);
+            return (Map<Identifier, Resource>) soundCacheField.get(manager);
         } catch (ReflectiveOperationException | RuntimeException e) {
             soundCacheMissing = true;
             LOG.warn("Legacy sound files cannot be played: the sound manager's file cache is out of reach ({})", e.toString());

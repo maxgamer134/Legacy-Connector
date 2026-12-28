@@ -42,7 +42,7 @@ public interface IPlayerFileData {
                 net.minecraft.nbt.NbtIo.writeCompressed(tag, tmp.toPath());
                 java.io.File target = new java.io.File(dir, p.getStringUUID() + ".dat");
                 java.io.File old = new java.io.File(dir, p.getStringUUID() + ".dat_old");
-                net.minecraft.Util.safeReplaceFile(target.toPath(), tmp.toPath(), old.toPath());
+                net.minecraft.util.Util.safeReplaceFile(target.toPath(), tmp.toPath(), old.toPath());
             } catch (Exception e) {
                 LOG.warn("Failed to save player data for {}", p.getName().getString(), e);
             }

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.bridge;
 import net.minecraft.world.InteractionHand;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
 

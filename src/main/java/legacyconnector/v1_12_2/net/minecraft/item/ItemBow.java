@@ -100,7 +100,7 @@ public class ItemBow extends Item {
 
     /** The enchantments this bow's code knows nothing of (a modern mod's) act through the arrow's weapon, as on the game's bow. */
     private static void mcc$otherEnchantments(ItemStack stack, EntityArrow arrow) {
-        if (!(arrow.mcc$modern() instanceof net.minecraft.world.entity.projectile.AbstractArrow modern)
+        if (!(arrow.mcc$modern() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow modern)
                 || !(modern.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
         var weapon = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack).copy();
         if (!mcc$keepOthers(weapon)) return;

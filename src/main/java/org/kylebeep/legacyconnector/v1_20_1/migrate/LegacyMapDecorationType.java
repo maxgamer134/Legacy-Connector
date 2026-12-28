@@ -58,7 +58,7 @@ public enum LegacyMapDecorationType {
     }
 
     /** The 1.21.1 type a registration pass makes for an extension constant (the 1.20.1 constructor parameters; the icon is the constant's own asset). */
-    MapDecorationType extensionType(net.minecraft.resources.ResourceLocation assetId) {
+    MapDecorationType extensionType(net.minecraft.resources.Identifier assetId) {
         return new MapDecorationType(assetId, extFrame, extColor, false, extTrack);
     }
 

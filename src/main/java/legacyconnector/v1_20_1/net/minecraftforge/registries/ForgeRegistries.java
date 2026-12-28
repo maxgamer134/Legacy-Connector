@@ -7,7 +7,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potion;
@@ -42,7 +42,7 @@ public final class ForgeRegistries {
     public static final IForgeRegistry<BlockEntityType<?>> BLOCK_ENTITY_TYPES = new ForgeRegistryWrapper(BuiltInRegistries.BLOCK_ENTITY_TYPE);
     public static final IForgeRegistry<net.minecraft.core.particles.ParticleType<?>> PARTICLE_TYPES = new ForgeRegistryWrapper(BuiltInRegistries.PARTICLE_TYPE);
     public static final IForgeRegistry<MenuType<?>> MENU_TYPES = new ForgeRegistryWrapper(BuiltInRegistries.MENU);
-    public static final IForgeRegistry<net.minecraft.world.entity.decoration.PaintingVariant> PAINTING_VARIANTS = new ForgeRegistryWrapper<>(Registries.PAINTING_VARIANT);
+    public static final IForgeRegistry<net.minecraft.world.entity.decoration.painting.PaintingVariant> PAINTING_VARIANTS = new ForgeRegistryWrapper<>(Registries.PAINTING_VARIANT);
     public static final IForgeRegistry<RecipeType<?>> RECIPE_TYPES = new ForgeRegistryWrapper(BuiltInRegistries.RECIPE_TYPE);
     public static final IForgeRegistry<RecipeSerializer<?>> RECIPE_SERIALIZERS = new ForgeRegistryWrapper(BuiltInRegistries.RECIPE_SERIALIZER);
     public static final IForgeRegistry<Attribute> ATTRIBUTES = new ForgeRegistryWrapper(BuiltInRegistries.ATTRIBUTE);
@@ -80,7 +80,7 @@ public final class ForgeRegistries {
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<Block>> BLOCKS = Registries.BLOCK;
         /** Forge's registry of item display contexts, an extensible enum on NeoForge: no registry has this key, so nothing is registered under it. */
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<Object>> DISPLAY_CONTEXTS =
-                net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("forge", "display_contexts"));
+                net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("forge", "display_contexts"));
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<Fluid>> FLUIDS = Registries.FLUID;
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<Item>> ITEMS = Registries.ITEM;
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<MobEffect>> MOB_EFFECTS = Registries.MOB_EFFECT;
@@ -112,7 +112,7 @@ public final class ForgeRegistries {
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.entity.schedule.Activity>> ACTIVITIES = Registries.ACTIVITY;
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.carver.WorldCarver<?>>> WORLD_CARVERS = Registries.CARVER;
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.stats.StatType<?>>> STAT_TYPES = Registries.STAT_TYPE;
-        public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.entity.decoration.PaintingVariant>> PAINTING_VARIANTS = Registries.PAINTING_VARIANT;
+        public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.entity.decoration.painting.PaintingVariant>> PAINTING_VARIANTS = Registries.PAINTING_VARIANT;
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType<?>>> BLOCK_STATE_PROVIDER_TYPES = Registries.BLOCK_STATE_PROVIDER_TYPE;
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType<?>>> FOLIAGE_PLACER_TYPES = Registries.FOLIAGE_PLACER_TYPE;
         public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType<?>>> TREE_DECORATOR_TYPES = Registries.TREE_DECORATOR_TYPE;

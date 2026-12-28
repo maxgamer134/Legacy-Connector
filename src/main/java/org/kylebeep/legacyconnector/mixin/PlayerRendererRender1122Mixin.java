@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -35,7 +35,7 @@ public abstract class PlayerRendererRender1122Mixin {
     }
 
     @Inject(method = "renderHand", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/model/PlayerModel;setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", shift = At.Shift.AFTER), require = 0)
+            target = "Lnet/minecraft/client/model/player/PlayerModel;setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", shift = At.Shift.AFTER), require = 0)
     private void legacyconnector$coremodRender1122ArmPosed(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, ModelPart arm,
             ModelPart sleeve, CallbackInfo ci) {
         if (!CoremodSitesRender1122.RIGHT_ARM_POSED.listed() && !CoremodSitesRender1122.LEFT_ARM_POSED.listed()) return;

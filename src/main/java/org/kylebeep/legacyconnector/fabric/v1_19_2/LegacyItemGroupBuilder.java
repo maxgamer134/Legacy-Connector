@@ -5,25 +5,25 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyCreativeModeTab1192;
 
 /** Fabric API's {@code FabricItemGroupBuilder}, gone since 1.19.3 made creative tabs registry entries: it makes the layer's 1.19.2 tab, registered with the given id. */
 public final class LegacyItemGroupBuilder {
-    private final ResourceLocation id;
+    private final Identifier id;
     private Supplier<ItemStack> icon = () -> ItemStack.EMPTY;
     private BiConsumer<List<ItemStack>, LegacyCreativeModeTab1192> items;
 
-    private LegacyItemGroupBuilder(ResourceLocation id) {
+    private LegacyItemGroupBuilder(Identifier id) {
         this.id = id;
     }
 
-    public static LegacyItemGroupBuilder create(ResourceLocation id) {
+    public static LegacyItemGroupBuilder create(Identifier id) {
         return new LegacyItemGroupBuilder(id);
     }
 
-    public static LegacyCreativeModeTab1192 build(ResourceLocation id, Supplier<ItemStack> icon) {
+    public static LegacyCreativeModeTab1192 build(Identifier id, Supplier<ItemStack> icon) {
         return create(id).icon(icon).build();
     }
 
@@ -53,7 +53,7 @@ public final class LegacyItemGroupBuilder {
         private final Supplier<ItemStack> icon;
         private final BiConsumer<List<ItemStack>, LegacyCreativeModeTab1192> items;
 
-        Tab(ResourceLocation id, Supplier<ItemStack> icon, BiConsumer<List<ItemStack>, LegacyCreativeModeTab1192> items) {
+        Tab(Identifier id, Supplier<ItemStack> icon, BiConsumer<List<ItemStack>, LegacyCreativeModeTab1192> items) {
             super(id);
             this.icon = icon;
             this.items = items;

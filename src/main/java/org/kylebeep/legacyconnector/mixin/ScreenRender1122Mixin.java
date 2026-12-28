@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.At;
 @CoremodHook
 @Mixin(Screen.class)
 public abstract class ScreenRender1122Mixin {
-    @ModifyExpressionValue(method = "renderTransparentBackground(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At(value = "CONSTANT", args = "intValue=-1072689136"), require = 0)
+    @ModifyExpressionValue(method = "renderTransparentBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "CONSTANT", args = "intValue=-1072689136"), require = 0)
     private int legacyconnector$coremodRender1122BackgroundTop(int value) {
         return CoremodSitesRender1122.SCREEN_BACKGROUND.listed() ? CoremodSitesRender1122.screenBackground(value, false) : value;
     }
 
-    @ModifyExpressionValue(method = "renderTransparentBackground(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At(value = "CONSTANT", args = "intValue=-804253680"), require = 0)
+    @ModifyExpressionValue(method = "renderTransparentBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "CONSTANT", args = "intValue=-804253680"), require = 0)
     private int legacyconnector$coremodRender1122BackgroundBottom(int value) {
         return CoremodSitesRender1122.SCREEN_BACKGROUND.listed() ? CoremodSitesRender1122.screenBackground(value, true) : value;
     }

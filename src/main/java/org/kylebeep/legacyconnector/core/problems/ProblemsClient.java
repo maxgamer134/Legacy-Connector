@@ -11,7 +11,7 @@ import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.RenderShape;
@@ -136,7 +136,7 @@ final class ProblemsClient {
 
     /** Models of legacy namespaces that are the missing model, or whose static quads and particle use the missing sprite. */
     private static void scanModels(Map<ModelResourceLocation, BakedModel> models, BakedModel missing) {
-        ResourceLocation missingSprite = MissingTextureAtlasSprite.getLocation();
+        Identifier missingSprite = MissingTextureAtlasSprite.getLocation();
         RandomSource random = RandomSource.create(0);
         for (var e : models.entrySet()) {
             ModelResourceLocation key = e.getKey();
@@ -190,21 +190,21 @@ final class ProblemsClient {
         return true;
     }
 
-    private static boolean usesMissingSprite(BakedModel model, Direction side, RandomSource random, ResourceLocation missingSprite) {
+    private static boolean usesMissingSprite(BakedModel model, Direction side, RandomSource random, Identifier missingSprite) {
         for (var quad : model.getQuads(null, side, random)) {
             if (isMissing(quad.getSprite(), missingSprite) && !org.kylebeep.legacyconnector.core.client.MissingTextures.flat(quad)) return true;
         }
         return false;
     }
 
-    private static boolean isMissing(net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, ResourceLocation missingSprite) {
+    private static boolean isMissing(net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, Identifier missingSprite) {
         return sprite != null && sprite.contents().name().equals(missingSprite);
     }
 
     private static void scanBlocks(Map<ModelResourceLocation, BakedModel> models, BakedModel missing) {
         Map<String, long[]> perMod = new java.util.HashMap<>(); // blocks, with a model
         for (var entry : BuiltInRegistries.BLOCK.entrySet()) {
-            ResourceLocation id = entry.getKey().location();
+            Identifier id = entry.getKey().location();
             if (!LegacyProblems.isLegacyNamespace(id.getNamespace())) continue;
             var block = entry.getValue();
             long[] c = perMod.computeIfAbsent(id.getNamespace(), k -> new long[2]);
@@ -241,7 +241,7 @@ final class ProblemsClient {
         org.kylebeep.legacyconnector.v1_7_10.adapter.ItemCallbacks.QUIET_NAMES.set(Boolean.TRUE);
         try {
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            ResourceLocation id = entry.getKey().location();
+            Identifier id = entry.getKey().location();
             if (!LegacyProblems.isLegacyNamespace(id.getNamespace())) continue;
             var item = entry.getValue();
             long[] c = perMod.computeIfAbsent(id.getNamespace(), k -> new long[2]);

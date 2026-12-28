@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.core;
 import com.google.common.collect.MapMaker;
 import java.util.Map;
 import java.util.Objects;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 
 /**
  * Up to 1.8 a right-click was one event. Since 1.9 the game asks for the main hand and, when that did nothing, for the off hand: the

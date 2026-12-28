@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 
 /**
@@ -19,17 +19,17 @@ public final class MobNames {
     private MobNames() {}
 
     public static String of(EntityType<?> type) {
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-        return ResourceLocation.DEFAULT_NAMESPACE.equals(id.getNamespace()) ? id.getPath() : id.getNamespace() + "." + id.getPath();
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        return Identifier.DEFAULT_NAMESPACE.equals(id.getNamespace()) ? id.getPath() : id.getNamespace() + "." + id.getPath();
     }
 
     /** The type an id, a name of {@link #of} or a path only one entity has stands for; null when there is none. */
     public static EntityType<?> type(String name) {
         if (name == null || name.isEmpty()) return null;
-        if (name.indexOf(':') >= 0) return get(ResourceLocation.tryParse(name));
-        EntityType<?> found = get(ResourceLocation.tryBuild(ResourceLocation.DEFAULT_NAMESPACE, name));
+        if (name.indexOf(':') >= 0) return get(Identifier.tryParse(name));
+        EntityType<?> found = get(Identifier.tryBuild(Identifier.DEFAULT_NAMESPACE, name));
         for (int dot = name.indexOf('.'); found == null && dot > 0; dot = name.indexOf('.', dot + 1)) {
-            found = get(ResourceLocation.tryBuild(name.substring(0, dot), name.substring(dot + 1)));
+            found = get(Identifier.tryBuild(name.substring(0, dot), name.substring(dot + 1)));
         }
         return found != null ? found : byPath().getOrDefault(name, Optional.empty()).orElse(null);
     }
@@ -42,7 +42,7 @@ public final class MobNames {
     }
 
     /** Never by {@code get}: the registry answers a pig for an id it does not know. */
-    private static EntityType<?> get(ResourceLocation id) {
+    private static EntityType<?> get(Identifier id) {
         return id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
     }
 

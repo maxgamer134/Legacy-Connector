@@ -47,7 +47,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -235,7 +235,7 @@ public final class OldHost {
         if (v instanceof CharSequence s) return s.toString().trim().startsWith("{") && OldValues.nbt(s.toString().trim()) != null;
         if (!(v instanceof Map<?, ?> map) || map.isEmpty()) return false;
         for (Object key : map.keySet()) {
-            ResourceLocation id = ResourceLocation.tryParse(String.valueOf(key));
+            Identifier id = Identifier.tryParse(String.valueOf(key));
             if (id == null || !BuiltInRegistries.DATA_COMPONENT_TYPE.containsKey(id)) return true;
         }
         return false;
@@ -310,7 +310,7 @@ public final class OldHost {
         }
         if (o instanceof Boolean b) return new JsonPrimitive(b);
         if (o instanceof Number n) return new JsonPrimitive(n.doubleValue() == Math.rint(n.doubleValue()) && Math.abs(n.doubleValue()) < 1e15 ? (Number) n.longValue() : n);
-        return o instanceof CharSequence || o instanceof ResourceLocation ? new JsonPrimitive(o.toString())
+        return o instanceof CharSequence || o instanceof Identifier ? new JsonPrimitive(o.toString())
                 : (JsonElement) cx.jsToJava(o, TypeInfo.of(JsonElement.class));
     }
 
@@ -334,11 +334,11 @@ public final class OldHost {
             return asWritten(cx, event, now);
         }
         String type = json.get("type").getAsString();
-        ResourceLocation id = ResourceLocation.tryParse(type);
+        Identifier id = Identifier.tryParse(type);
         JsonObject now = json;
         if (id == null || !BuiltInRegistries.RECIPE_SERIALIZER.containsKey(id) || onlyOld(cx, json) || !reads(cx, id, json)) {
             JsonObject converted = OldValues.convert("recipes", json.deepCopy());
-            ResourceLocation to = converted.has("type") && converted.get("type").isJsonPrimitive() ? ResourceLocation.tryParse(converted.get("type").getAsString()) : null;
+            Identifier to = converted.has("type") && converted.get("type").isJsonPrimitive() ? Identifier.tryParse(converted.get("type").getAsString()) : null;
             if (to == null || !BuiltInRegistries.RECIPE_SERIALIZER.containsKey(to)) {
                 say(cx, "no installed mod has the recipe type " + type + "; its recipes are left out");
                 return null;
@@ -350,7 +350,7 @@ public final class OldHost {
 
     /** A recipe with the JSON as it is, past the checks of KubeJS's description of the type (it refuses an empty ingredient, the game does not). */
     private static KubeRecipe asWritten(Context cx, RecipesKubeEvent event, JsonObject json) {
-        ResourceLocation id = ResourceLocation.parse(json.get("type").getAsString());
+        Identifier id = Identifier.parse(json.get("type").getAsString());
         var type = new UnknownRecipeSchemaType(event.recipeSchemaStorage.namespaces.get(id.getNamespace()), id, BuiltInRegistries.RECIPE_SERIALIZER.get(id));
         var function = new dev.latvian.mods.kubejs.recipe.RecipeTypeFunction(event, type);
         return event.addRecipe(type.schema.deserialize(dev.latvian.mods.kubejs.script.SourceLine.of(cx), function, null, json), true);
@@ -382,7 +382,7 @@ public final class OldHost {
         return false;
     }
 
-    private static boolean reads(Context cx, ResourceLocation type, JsonObject json) {
+    private static boolean reads(Context cx, Identifier type, JsonObject json) {
         try {
             RecipeSerializer<?> serializer = BuiltInRegistries.RECIPE_SERIALIZER.get(type);
             return serializer.codec().codec().parse(RegistryAccessContainer.of(cx).json(), json).result().isPresent();
@@ -406,19 +406,19 @@ public final class OldHost {
 
     /** A file a script writes under its old path, into today's folder and shape. {@code side} is {@code data} or {@code assets}. */
     public void file(Context cx, KubeResourceGenerator out, String side, String id, Object content) {
-        ResourceLocation at = ResourceLocation.parse(id);
+        Identifier at = Identifier.parse(id);
         boolean text = OldValues.unwrap(content) instanceof CharSequence;
         String path = text || at.getPath().endsWith(".json") ? at.getPath() : at.getPath() + ".json";
         byte[] bytes = (text ? content.toString() : json(cx, content).toString()).getBytes(StandardCharsets.UTF_8);
         for (var e : PackPaths1201.convertFile(side + "/" + at.getNamespace() + "/" + path, bytes).entrySet()) {
             String[] parts = e.getKey().split("/", 3);
-            if (parts.length == 3) out.text(ResourceLocation.fromNamespaceAndPath(parts[1], parts[2]), new String(e.getValue(), StandardCharsets.UTF_8));
+            if (parts.length == 3) out.text(Identifier.fromNamespaceAndPath(parts[1], parts[2]), new String(e.getValue(), StandardCharsets.UTF_8));
         }
     }
 
     /** A data file a startup script asks for (world generation): written into KubeJS's data pack at each server load. */
     public void later(Context cx, String id, Object content) {
-        OldData.STARTUP.put(ResourceLocation.parse(id), json(cx, content));
+        OldData.STARTUP.put(Identifier.parse(id), json(cx, content));
     }
 
     public void forgetLater() {
@@ -441,8 +441,8 @@ public final class OldHost {
     }
 
     public boolean registered(String registry, String id) {
-        var r = BuiltInRegistries.REGISTRY.get(ResourceLocation.parse(registry));
-        ResourceLocation key = ResourceLocation.tryParse(id);
+        var r = BuiltInRegistries.REGISTRY.get(Identifier.parse(registry));
+        Identifier key = Identifier.tryParse(id);
         return r != null && key != null && r.containsKey(key);
     }
 
@@ -496,8 +496,8 @@ public final class OldHost {
     }
 
     public List<String> ids(String registry) {
-        var r = BuiltInRegistries.REGISTRY.get(ResourceLocation.parse(registry));
-        return r == null ? List.of() : r.keySet().stream().map(ResourceLocation::toString).sorted().toList();
+        var r = BuiltInRegistries.REGISTRY.get(Identifier.parse(registry));
+        return r == null ? List.of() : r.keySet().stream().map(Identifier::toString).sorted().toList();
     }
 
     public List<String> groups() {
@@ -578,11 +578,11 @@ public final class OldHost {
     }
 
     public boolean inTag(Context cx, ItemStack stack, String tag) {
-        return stack.is(TagKey.create(Registries.ITEM, ResourceLocation.parse(plainTag(cx, tag))));
+        return stack.is(TagKey.create(Registries.ITEM, Identifier.parse(plainTag(cx, tag))));
     }
 
     public boolean blockInTag(Context cx, BlockState state, String tag) {
-        return state.is(TagKey.create(Registries.BLOCK, ResourceLocation.parse(plainTag(cx, tag))));
+        return state.is(TagKey.create(Registries.BLOCK, Identifier.parse(plainTag(cx, tag))));
     }
 
     private static String plainTag(Context cx, String tag) {
@@ -611,7 +611,7 @@ public final class OldHost {
     }
 
     public ItemBuilder attribute(ItemBuilder item, String attribute, String name, double amount, String operation) {
-        var holder = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(attribute)).orElse(null);
+        var holder = BuiltInRegistries.ATTRIBUTE.getHolder(Identifier.parse(attribute)).orElse(null);
         if (holder == null) {
             scope.say(OldScope.position(scope.cx), "no attribute " + attribute);
             return item;
@@ -621,14 +621,14 @@ public final class OldHost {
             case "multiply_total", "add_multiplied_total" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
             default -> AttributeModifier.Operation.ADD_VALUE;
         };
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(item.id.getNamespace(), name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_./-]", "_"));
+        Identifier id = Identifier.fromNamespaceAndPath(item.id.getNamespace(), name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_./-]", "_"));
         ItemAttributeModifiers before = item.itemAttributeModifiers == null ? ItemAttributeModifiers.EMPTY : item.itemAttributeModifiers;
         item.itemAttributeModifiers = before.withModifierAdded(holder, new AttributeModifier(id, amount, op), EquipmentSlotGroup.ANY);
         return item;
     }
 
     public List<String> blockIds(BlockStatePredicate blocks) {
-        return blocks.getBlockIds().stream().map(ResourceLocation::toString).toList();
+        return blocks.getBlockIds().stream().map(Identifier::toString).toList();
     }
 
     /** A block state written {@code mod:block[axis=y]}, as the JSON world generation files have; the block need not be registered yet. */
@@ -638,7 +638,7 @@ public final class OldHost {
                 : v instanceof net.minecraft.world.level.block.Block b ? BuiltInRegistries.BLOCK.getKey(b).toString() : String.valueOf(v);
         int at = s.indexOf('[');
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("Name", ResourceLocation.parse(at < 0 ? s : s.substring(0, at)).toString());
+        out.put("Name", Identifier.parse(at < 0 ? s : s.substring(0, at)).toString());
         if (at >= 0) {
             Map<String, Object> properties = new LinkedHashMap<>();
             for (String p : s.substring(at + 1, s.length() - 1).split(",")) {
@@ -686,7 +686,7 @@ public final class OldHost {
 
     /** Whether an installed KubeJS or add-on describes the arguments of this recipe type. */
     public boolean hasSchema(RecipesKubeEvent event, String id) {
-        ResourceLocation type = ResourceLocation.tryParse(id);
+        Identifier type = Identifier.tryParse(id);
         if (type == null) return false;
         var ns = event.recipeSchemaStorage.namespaces.get(type.getNamespace());
         var schema = ns == null ? null : ns.get(type.getPath());
@@ -716,7 +716,7 @@ public final class OldHost {
     // ---- files written later -----------------------------------------------------------------------------------------------------------------------------
 
     public void asset(Context cx, String id, Object content) {
-        OldData.ASSETS.put(ResourceLocation.parse(id + ".json"), json(cx, content));
+        OldData.ASSETS.put(Identifier.parse(id + ".json"), json(cx, content));
     }
 
     private static Map<String, String> classNames;

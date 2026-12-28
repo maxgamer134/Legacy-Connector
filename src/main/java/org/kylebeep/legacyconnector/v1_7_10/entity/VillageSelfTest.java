@@ -77,7 +77,7 @@ public final class VillageSelfTest {
                 }
             }
         }
-        for (var entity : level.getAllEntities()) if (entity instanceof net.minecraft.world.entity.npc.Villager) villagers++;
+        for (var entity : level.getAllEntities()) if (entity instanceof net.minecraft.world.entity.npc.villager.Villager) villagers++;
         log.info("VILLAGE TEST: village near {} {}; blocks of mods in the 9x9 chunks around it: {}; villagers loaded: {}", found.getX(), found.getZ(), blocks, villagers);
         legacyBuildings(level, log, found);
         final int[] ticks = {0};

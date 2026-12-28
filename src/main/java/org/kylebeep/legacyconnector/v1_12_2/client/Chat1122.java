@@ -8,9 +8,9 @@ import java.util.function.Function;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiIngame;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiNewChat;
 import legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.Style;
@@ -164,7 +164,7 @@ public final class Chat1122 {
     // ------------------------------------------------------------------ what the modern chat asks; true: it has nothing left to do
 
     /** Drawn from 48 above the bottom edge, where 1.12.2's HUD had moved the origin to. */
-    public static boolean draw(GuiGraphics graphics, int updateCounter) {
+    public static boolean draw(GuiGraphicsExtractor graphics, int updateCounter) {
         if (replaced() == null) return false;
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, graphics.guiHeight() - 48.0F, 0.0F);

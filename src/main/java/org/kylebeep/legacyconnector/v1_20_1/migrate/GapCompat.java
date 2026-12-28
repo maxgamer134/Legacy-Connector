@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -48,17 +48,17 @@ public final class GapCompat {
         return net.minecraft.world.level.chunk.status.ChunkPyramid.GENERATION_PYRAMID.getStepTo(status).directDependencies().getRadius();
     }
 
-    private static ResourceKey<LootTable> table(ResourceLocation id) {
+    private static ResourceKey<LootTable> table(Identifier id) {
         return ResourceKey.create(Registries.LOOT_TABLE, id);
     }
 
-    /** {@code BrushableBlockEntity.setLootTable(ResourceLocation, long)}. */
-    public static void setLootTable(BrushableBlockEntity entity, ResourceLocation id, long seed) {
+    /** {@code BrushableBlockEntity.setLootTable(Identifier, long)}. */
+    public static void setLootTable(BrushableBlockEntity entity, Identifier id, long seed) {
         entity.setLootTable(table(id), seed);
     }
 
-    /** {@code AbstractMinecartContainer.setLootTable(ResourceLocation, long)} (chest, hopper minecarts). */
-    public static void setLootTable(net.minecraft.world.entity.vehicle.AbstractMinecartContainer minecart, ResourceLocation id, long seed) {
+    /** {@code AbstractMinecartContainer.setLootTable(Identifier, long)} (chest, hopper minecarts). */
+    public static void setLootTable(net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer minecart, Identifier id, long seed) {
         minecart.setLootTable(table(id), seed);
     }
 
@@ -69,8 +69,8 @@ public final class GapCompat {
 
     /** {@code Player.triggerRecipeCrafted(Recipe, List)}: 1.21.1 takes the holder (the recipe's id is looked up in the recipe manager). */
     public static void triggerRecipeCrafted(Player player, Recipe<?> recipe, List<ItemStack> items) {
-        ResourceLocation id = RecipeCompat.getId(recipe);
-        if (id == null) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "unknown");
+        Identifier id = RecipeCompat.getId(recipe);
+        if (id == null) id = Identifier.fromNamespaceAndPath("legacyconnector", "unknown");
         player.triggerRecipeCrafted(new RecipeHolder<>(id, recipe), items);
     }
 

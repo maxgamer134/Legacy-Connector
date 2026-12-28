@@ -8,13 +8,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** Structures of old mods are named as a modern mod names them, and the names older builds wrote into chunks lead to them. */
 class LegacyStructureNamesTest {
-    private static ResourceLocation id(String s) {
-        return ResourceLocation.parse(s);
+    private static Identifier id(String s) {
+        return Identifier.parse(s);
     }
 
     @Test
@@ -27,9 +27,9 @@ class LegacyStructureNamesTest {
 
     @Test
     void theOldNameLeadsToTheNewOne() {
-        Set<ResourceLocation> used = new HashSet<>();
+        Set<Identifier> used = new HashSet<>();
         for (String expected : List.of("m1:old_mine", "m1:old_mine_2")) {
-            ResourceLocation now = LegacyStructureNames.id("m1", "old_mine", "oldmine", used::contains);
+            Identifier now = LegacyStructureNames.id("m1", "old_mine", "oldmine", used::contains);
             assertEquals(id(expected), now);
             used.add(now);
         }
@@ -41,9 +41,9 @@ class LegacyStructureNamesTest {
 
     @Test
     void aNameOtherModsHaveTooGetsTheModsInitials() {
-        Set<ResourceLocation> used = new HashSet<>();
+        Set<Identifier> used = new HashSet<>();
         for (String expected : List.of("sw:sw_tower", "sw:sw_tower_2")) {
-            ResourceLocation now = LegacyStructureNames.id("sw", "tower", "tower", used::contains, true, "sw_");
+            Identifier now = LegacyStructureNames.id("sw", "tower", "tower", used::contains, true, "sw_");
             assertEquals(id(expected), now);
             used.add(now);
         }
@@ -136,7 +136,7 @@ class LegacyStructureNamesTest {
         var groups = LegacyStructureNames.groups(ids);
         assertEquals(java.util.Set.of(id("m:angmar"), id("m:tower"), id("m:blue_mountains")), groups.keySet());
         assertEquals(3, groups.get(id("m:angmar")).size(), "another mod's is not in it");
-        Map<ResourceLocation, ResourceLocation> own = new HashMap<>();
+        Map<Identifier, Identifier> own = new HashMap<>();
         ids.forEach(i -> own.put(i, i));
         Map<String, Supplier<byte[]>> out = new HashMap<>();
         LegacyStructureNames.tags(own, o -> o.equals(id("m:tower")), out);

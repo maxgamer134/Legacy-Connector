@@ -25,7 +25,7 @@ public class RenderWolf extends RenderLiving {
 
     /** The tail angle: up when angry, by health when tamed. */
     protected float handleRotationFloat(EntityWolf wolf, float partialTicks) {
-        if (wolf.mcc$entity instanceof net.minecraft.world.entity.animal.Wolf modern) return modern.getTailAngle();
+        if (wolf.mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf modern) return modern.getTailAngle();
         if (wolf.isAngry()) return 1.5393804F;
         if (wolf.isTamed()) return (0.55F - (20.0F - wolf.getHealth()) * 0.02F) * (float) Math.PI;
         return (float) Math.PI / 5.0F;
@@ -37,7 +37,7 @@ public class RenderWolf extends RenderLiving {
     }
 
     protected int shouldRenderPass(EntityWolf wolf, int pass, float partialTicks) {
-        if (pass == 0 && wolf.mcc$entity instanceof net.minecraft.world.entity.animal.Wolf modern && modern.isWet()) {
+        if (pass == 0 && wolf.mcc$entity instanceof net.minecraft.world.entity.animal.wolf.Wolf modern && modern.isWet()) {
             float shade = wolf.getBrightness(partialTicks) * modern.getWetShade(partialTicks);
             bindTexture(wolfTextures);
             GL11.glColor3f(shade, shade, shade);

@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_18_2.client;
 
 import java.util.Set;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 
@@ -13,20 +13,20 @@ import net.neoforged.fml.event.IModBusEvent;
  */
 public class TextureStitchPre1182 extends Event implements IModBusEvent {
     private final TextureAtlas atlas;
-    private final Set<ResourceLocation> sprites;
+    private final Set<Identifier> sprites;
 
-    public TextureStitchPre1182(TextureAtlas atlas, Set<ResourceLocation> sprites) {
+    public TextureStitchPre1182(TextureAtlas atlas, Set<Identifier> sprites) {
         this.atlas = atlas;
         this.sprites = sprites;
         STITCHING.put(atlas, sprites);
     }
 
     /** The sprite set of the last stitch event per atlas, for {@link #registerSprite}. */
-    private static final java.util.Map<TextureAtlas, Set<ResourceLocation>> STITCHING = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Map<TextureAtlas, Set<Identifier>> STITCHING = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** 1.13's {@code textureMap.registerSprite(resourceManager, location)}, called in the stitch event's handler: the event's {@link #addSprite}. */
-    public static void registerSprite(TextureAtlas atlas, net.minecraft.server.packs.resources.ResourceManager manager, ResourceLocation sprite) {
-        Set<ResourceLocation> sprites = STITCHING.get(atlas);
+    public static void registerSprite(TextureAtlas atlas, net.minecraft.server.packs.resources.ResourceManager manager, Identifier sprite) {
+        Set<Identifier> sprites = STITCHING.get(atlas);
         if (sprites != null) sprites.add(sprite);
     }
 
@@ -35,7 +35,7 @@ public class TextureStitchPre1182 extends Event implements IModBusEvent {
     }
 
     /** Adds a sprite (a texture path without {@code textures/} and {@code .png}) to the atlas; false when it was added already. */
-    public boolean addSprite(ResourceLocation sprite) {
+    public boolean addSprite(Identifier sprite) {
         return sprites.add(sprite);
     }
 }

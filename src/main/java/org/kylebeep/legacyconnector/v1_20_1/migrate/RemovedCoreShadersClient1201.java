@@ -5,9 +5,9 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.io.IOException;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 /**
@@ -34,7 +34,7 @@ public final class RemovedCoreShadersClient1201 {
     private static void load(RegisterShadersEvent event, String name, VertexFormat format, java.util.function.Consumer<ShaderInstance> sink) {
         try {
             event.registerShader(new PositionTexColorNormalShaderClient1201.Blending(event.getResourceProvider(),
-                    ResourceLocation.fromNamespaceAndPath("legacyconnector", name), format), sink);
+                    Identifier.fromNamespaceAndPath("legacyconnector", name), format), sink);
         } catch (IOException | RuntimeException error) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("Could not load the legacy {} shader", name, error);
         }

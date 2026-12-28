@@ -38,7 +38,7 @@ class LegacyRecipeMaps1201Test {
         // a mod's hook puts plain recipes into the builders before the data pack's are parsed; getRecipeFor takes the first match
         RecipeType<?> type = new RecipeType<>() {};
         RecipeManager manager = new RecipeManager(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.empty()));
-        java.util.function.Function<String, net.minecraft.resources.ResourceLocation> id = net.minecraft.resources.ResourceLocation::withDefaultNamespace;
+        java.util.function.Function<String, net.minecraft.resources.Identifier> id = net.minecraft.resources.Identifier::withDefaultNamespace;
         var data = new net.minecraft.world.item.crafting.RecipeHolder<>(id.apply("data"), recipe(type));
         manager.byType = com.google.common.collect.ImmutableMultimap.of(type, data);
         java.util.Map<Object, Object> byName = new java.util.LinkedHashMap<>();

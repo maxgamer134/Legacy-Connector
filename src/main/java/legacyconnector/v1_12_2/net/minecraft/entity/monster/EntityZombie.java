@@ -57,8 +57,8 @@ public class EntityZombie extends EntityMob {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.Zombie mcc$zombie() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.Zombie z ? z : null;
+    protected net.minecraft.world.entity.monster.zombie.Zombie mcc$zombie() {
+        return mcc$entity instanceof net.minecraft.world.entity.monster.zombie.Zombie z ? z : null;
     }
 
     @Override
@@ -222,7 +222,7 @@ public class EntityZombie extends EntityMob {
 
     /** 1.9: the profession's id. */
     public int getVillagerType() {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.ZombieVillager v && !mcc$hosted()) {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager v && !mcc$hosted()) {
             return legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$legacyProfession(v.getVillagerData().getProfession());
         }
         Integer type = dataManager.get(VILLAGER_TYPE);
@@ -243,7 +243,7 @@ public class EntityZombie extends EntityMob {
         org.kylebeep.legacyconnector.core.EntityKinds.become(z, villager ? net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER
                 : net.minecraft.world.entity.EntityType.ZOMBIE, e -> {
             if (e != mcc$entity) org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.bind(this, e);
-            if (profession >= 0 && e instanceof net.minecraft.world.entity.monster.ZombieVillager v) {
+            if (profession >= 0 && e instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager v) {
                 v.setVillagerData(v.getVillagerData().setProfession(legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$modernProfession(profession)));
             }
         });
@@ -251,7 +251,7 @@ public class EntityZombie extends EntityMob {
 
     /** 1.8 to 1.10 (and 1.12's zombie villager): whether it is being cured. */
     public boolean isConverting() {
-        return mcc$entity instanceof net.minecraft.world.entity.monster.ZombieVillager v && !mcc$hosted() && v.isConverting();
+        return mcc$entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager v && !mcc$hosted() && v.isConverting();
     }
 
     @Override
@@ -460,7 +460,7 @@ public class EntityZombie extends EntityMob {
         risen.copyLocationAndAnglesFrom(villager);
         world.removeEntity(villager);
         risen.onInitialSpawn(world.getDifficultyForLocation(new BlockPos(risen)), new GroupData(false));
-        if (risen.mcc$entity instanceof net.minecraft.world.entity.monster.ZombieVillager to && villager.mcc$entity instanceof net.minecraft.world.entity.npc.Villager from) {
+        if (risen.mcc$entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager to && villager.mcc$entity instanceof net.minecraft.world.entity.npc.villager.Villager from) {
             to.setVillagerData(from.getVillagerData());
         } else {
             risen.setProfession(villager.getProfession());

@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.compat.backport.BackportLists;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * The crops a back-port mod's bees grew also grow under the game's bee that stands in for them (compat/backport). The game's bee only knows how to age its
  * own crop classes, a tag alone does not reach a legacy crop.
  */
-@Mixin(targets = "net.minecraft.world.entity.animal.Bee$BeeGrowCropGoal")
+@Mixin(targets = "net.minecraft.world.entity.animal.bee.Bee$BeeGrowCropGoal")
 public abstract class BeeGrowCropBackportsMixin {
     @Shadow
     @Final

@@ -12,7 +12,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemBlock;
 import legacyconnector.v1_7_10.net.minecraft.util.IIcon;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
@@ -303,7 +303,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
      * {@link #texture} maps back to it: bare in its own atlas ({@code block}: the blocks one), else with its legacy folder
      * ({@code blocks/sapling_oak} for an item drawn with a block texture); null for other namespaces and folders.
      */
-    public static String legacyVanillaTexture(ResourceLocation modern, boolean block) {
+    public static String legacyVanillaTexture(Identifier modern, boolean block) {
         String path = modern.getPath();
         boolean isBlock = path.startsWith("block/");
         if (!modern.getNamespace().equals("minecraft") || !isBlock && !path.startsWith("item/")) return null;
@@ -472,11 +472,11 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         if (b.mcc$modern == null) return;
         writeBlockModels(b, BuiltInRegistries.BLOCK.getKey(b.mcc$modern), false, out);
         if (b.mcc$modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter a && a.deepVariant() != null) {
-            ResourceLocation deep = BuiltInRegistries.BLOCK.getKey(a.deepVariant().block());
+            Identifier deep = BuiltInRegistries.BLOCK.getKey(a.deepVariant().block());
             writeBlockModels(b, deep, true, out);
             for (var t : org.kylebeep.legacyconnector.v1_7_10.bridge.TwinOreItems1710.all()) {
                 if (!org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.sameFamily(t.item().getBlock(), a.deepVariant().block())) continue;
-                ResourceLocation item = BuiltInRegistries.ITEM.getKey(t.item());
+                Identifier item = BuiltInRegistries.ITEM.getKey(t.item());
                 JsonObject model = new JsonObject();
                 if (isbrhIn3d(b)) {
                     // drawn by the ore's own block renderer, like the ore's item, with deepslate icons (DeepSprites)
@@ -493,7 +493,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         }
     }
 
-    private static void writeBlockModels(Block b, ResourceLocation id, boolean deepslate, Map<String, Supplier<byte[]>> out) {
+    private static void writeBlockModels(Block b, Identifier id, boolean deepslate, Map<String, Supplier<byte[]>> out) {
         // another version's assets translated this block's own files (a 1.12.2 add-on's block extending a mod's 1.7.10 block)
         if (org.kylebeep.legacyconnector.core.pack.BlockAssetClaims.claimed(id)) return;
         boolean oreBlock = b.mcc$modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter a && a.deepVariant() != null;
@@ -548,7 +548,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         if (b.mcc$modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter base && (!deepslate || base.deepVariant() != null)) {
             // flattened subtype blocks (BlockFlattening1710) show the base block's models of the metadata values they hold
             for (var member : (deepslate ? base.deepVariant() : base).members()) {
-                ResourceLocation mid = BuiltInRegistries.BLOCK.getKey(member.block());
+                Identifier mid = BuiltInRegistries.BLOCK.getKey(member.block());
                 int[] metas = member.ownMetas();
                 JsonObject memberVariants = new JsonObject();
                 for (int meta : metas) memberVariants.add(metas.length == 1 ? "" : "meta=" + meta, variants.get("meta=" + meta).deepCopy());
@@ -1130,7 +1130,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             int meta = e.getKey();
             boolean live = first && tabIconWithoutVariant;
             first = false;
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(e.getValue());
+            Identifier id = BuiltInRegistries.ITEM.getKey(e.getValue());
             JsonObject model = new JsonObject();
             IIcon icon = null;
             try {
@@ -1208,7 +1208,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 model.add("textures", tex);
             } else if (item instanceof ItemBlock ib && (icon == null || ib.mcc$block().getItemIconName() == null)) {
                 Block block = ib.mcc$block();
-                ResourceLocation bid = BuiltInRegistries.BLOCK.getKey(block.mcc$modern);
+                Identifier bid = BuiltInRegistries.BLOCK.getKey(block.mcc$modern);
                 int blockMeta = legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.mcc$itemMeta(block.getRenderType(), item.getMetadata(meta) & 15);
                 JsonObject own = itemShape(block, blockMeta);
                 if (own != null) model = own;

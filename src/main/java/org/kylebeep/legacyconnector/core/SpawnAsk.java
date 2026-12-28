@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.core;
 
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 
 /**
  * When Forge 1.7.10 to 1.12.2 posted {@code LivingSpawnEvent.CheckSpawn} and the game asked a block whether a mob may spawn on it: the natural spawner, the
@@ -11,7 +11,7 @@ import net.minecraft.world.entity.MobSpawnType;
 public final class SpawnAsk {
     private SpawnAsk() {}
 
-    public static boolean due(MobSpawnType type) {
-        return type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION || type == MobSpawnType.SPAWNER || type == MobSpawnType.TRIAL_SPAWNER;
+    public static boolean due(EntitySpawnReason type) {
+        return type == EntitySpawnReason.NATURAL || type == EntitySpawnReason.CHUNK_GENERATION || type == EntitySpawnReason.SPAWNER || type == EntitySpawnReason.TRIAL_SPAWNER;
     }
 }

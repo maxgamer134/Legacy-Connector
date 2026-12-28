@@ -8,7 +8,7 @@ import java.util.function.IntSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -28,8 +28,8 @@ public final class LegacyMoonlightNetwork {
     private LegacyMoonlightNetwork() {}
 
     /** The packet id of each registered message class, so a class registered twice (by two channels or both sides) keeps one id. */
-    private static final Map<Class<?>, ResourceLocation> IDS = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, Class<?>> CLASSES = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Identifier> IDS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Class<?>> CLASSES = new ConcurrentHashMap<>();
 
     /** {@code network.Message} of 1.20.1. */
     public interface LegacyMlMessage {
@@ -107,7 +107,7 @@ public final class LegacyMoonlightNetwork {
         }
 
         /** The constructor of the library's 1.18.2 builds: the subclass of a nested copy calls it. */
-        protected LegacyMlChannel(ResourceLocation id) {
+        protected LegacyMlChannel(Identifier id) {
             this(id.toString());
         }
 
@@ -115,11 +115,11 @@ public final class LegacyMoonlightNetwork {
             return new LegacyMlBuilder(name);
         }
 
-        public static LegacyMlChannel createChannel(ResourceLocation id, int version) {
+        public static LegacyMlChannel createChannel(Identifier id, int version) {
             return new LegacyMlChannel(id.toString());
         }
 
-        public static LegacyMlChannel createChannel(ResourceLocation id) {
+        public static LegacyMlChannel createChannel(Identifier id) {
             return new LegacyMlChannel(id.toString());
         }
 
@@ -133,7 +133,7 @@ public final class LegacyMoonlightNetwork {
 
         @SuppressWarnings("unchecked")
         public <M extends LegacyMlMessage> void register(LegacyMlDirection direction, Class<M> type, Function<FriendlyByteBuf, M> decoder) {
-            ResourceLocation id = idOf(name, type);
+            Identifier id = idOf(name, type);
             boolean toClient = direction != LegacyMlDirection.PLAY_TO_SERVER;
             boolean toServer = direction != LegacyMlDirection.PLAY_TO_CLIENT;
             LegacyLibChannel.register(id, type, (msg, buf) -> ((LegacyMlMessage) msg).writeToBuffer(buf), buf -> decoder.apply(buf),
@@ -189,15 +189,15 @@ public final class LegacyMoonlightNetwork {
      * The packet id of a message class: {@code legacyconnector:moonlight/<channel>/<class>}, lower case with every character an id cannot hold made
      * {@code _}. Two classes whose names fold to one id get a counter, in registration order (the same on both sides: the mod's own code registers).
      */
-    static ResourceLocation idOf(String channel, Class<?> type) {
-        ResourceLocation known = IDS.get(type);
+    static Identifier idOf(String channel, Class<?> type) {
+        Identifier known = IDS.get(type);
         if (known != null) return known;
         synchronized (IDS) {
             known = IDS.get(type);
             if (known != null) return known;
             String base = "moonlight/" + clean(channel) + "/" + clean(type.getName());
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", base);
-            for (int n = 2; CLASSES.containsKey(id); n++) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", base + "_" + n);
+            Identifier id = Identifier.fromNamespaceAndPath("legacyconnector", base);
+            for (int n = 2; CLASSES.containsKey(id); n++) id = Identifier.fromNamespaceAndPath("legacyconnector", base + "_" + n);
             IDS.put(type, id);
             CLASSES.put(id, type);
             return id;
@@ -206,7 +206,7 @@ public final class LegacyMoonlightNetwork {
 
     private static String clean(String s) {
         StringBuilder b = new StringBuilder(s.length());
-        for (char c : s.toLowerCase(Locale.ROOT).toCharArray()) b.append(ResourceLocation.validPathChar(c) ? c : '_');
+        for (char c : s.toLowerCase(Locale.ROOT).toCharArray()) b.append(Identifier.validPathChar(c) ? c : '_');
         return b.toString();
     }
 }

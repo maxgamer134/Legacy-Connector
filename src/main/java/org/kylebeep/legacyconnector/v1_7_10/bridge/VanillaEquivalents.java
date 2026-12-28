@@ -4,7 +4,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.kylebeep.legacyconnector.util.Declared;
 
@@ -69,7 +69,7 @@ public final class VanillaEquivalents {
 
     private static void put(Block block, int meta, String vanilla) {
         if (vanilla == null) return;
-        var modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, ResourceLocation.parse(vanilla));
+        var modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.BLOCK, Identifier.parse(vanilla));
         if (modern == null) return;
         Map<Block, net.minecraft.world.level.block.state.BlockState[]> next = new IdentityHashMap<>(blocks);
         var byMeta = next.get(block);
@@ -273,7 +273,7 @@ public final class VanillaEquivalents {
         if (newVanilla != null) return newVanilla;
         Map<String, Item> out = new java.util.HashMap<>();
         for (var e : BuiltInRegistries.ITEM.entrySet()) {
-            ResourceLocation id = e.getKey().location();
+            Identifier id = e.getKey().location();
             Item modern = e.getValue();
             // plain items only (no block, tool, armour or item with code of its own), and only ones 1.7.10 had no counterpart of
             if (!"minecraft".equals(id.getNamespace()) || modern.getClass() != Item.class) continue;

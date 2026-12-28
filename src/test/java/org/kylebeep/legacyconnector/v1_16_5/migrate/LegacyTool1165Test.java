@@ -10,7 +10,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
  * types), and a digger's block set gives speed, not drops.
  */
 class LegacyTool1165Test {
-    private static final TagKey<Block> DIGGER = BlockTags.create(ResourceLocation.fromNamespaceAndPath("legacyconnector", "forge36_digger_0"));
+    private static final TagKey<Block> DIGGER = BlockTags.create(Identifier.fromNamespaceAndPath("legacyconnector", "forge36_digger_0"));
 
     @BeforeAll
     static void bootstrap() throws Exception {

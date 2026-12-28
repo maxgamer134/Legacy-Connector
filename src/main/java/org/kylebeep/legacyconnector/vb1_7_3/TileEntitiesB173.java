@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
 
@@ -28,7 +28,7 @@ public final class TileEntitiesB173 {
         if (type != null || BLOCKS.isEmpty()) return;
         BlockEntityType<LegacyB173BlockEntity> built = BlockEntityType.Builder.of(LegacyB173BlockEntity::new,
                 BLOCKS.toArray(new net.minecraft.world.level.block.Block[0])).build(null);
-        LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tile_b1_7_3"),
+        LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("legacyconnector", "legacy_tile_b1_7_3"),
                 (BlockEntityType<?>) built);
         type = built;
     }

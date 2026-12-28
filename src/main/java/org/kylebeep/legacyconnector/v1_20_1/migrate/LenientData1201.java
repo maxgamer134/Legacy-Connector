@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.fml.ModList;
 import org.kylebeep.legacyconnector.core.degraded.Degraded;
@@ -92,7 +92,7 @@ public final class LenientData1201 {
     }
 
     private static boolean knownEntity(String id) {
-        ResourceLocation rl = ResourceLocation.tryParse(id);
+        Identifier rl = Identifier.tryParse(id);
         return rl != null && BuiltInRegistries.ENTITY_TYPE.containsKey(rl);
     }
 

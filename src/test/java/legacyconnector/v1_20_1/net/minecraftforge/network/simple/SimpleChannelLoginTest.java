@@ -18,7 +18,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.network.NetworkEvent;
 import legacyconnector.v1_20_1.net.minecraftforge.network.RawChannels;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 /** Forge 1.20.1 login messages of a SimpleChannel (sent in the configuration phase here) and the channel's wire format for hand-built packets. */
@@ -46,7 +46,7 @@ class SimpleChannelLoginTest {
     }
 
     private static SimpleChannel channel(String path) {
-        return new SimpleChannel(ResourceLocation.fromNamespaceAndPath("lctest", path), () -> "1", v -> true, v -> true);
+        return new SimpleChannel(Identifier.fromNamespaceAndPath("lctest", path), () -> "1", v -> true, v -> true);
     }
 
     private static <M> void noop(M m, Supplier<NetworkEvent.Context> c) {
@@ -83,7 +83,7 @@ class SimpleChannelLoginTest {
      */
     @Test
     void secondChannelOfANameSharesItsPackets() {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lctest", "shared");
+        Identifier id = Identifier.fromNamespaceAndPath("lctest", "shared");
         assertNull(SimpleChannel.existing(id));
         SimpleChannel first = new SimpleChannel(id, () -> "2", v -> true, v -> true);
         assertSame(first, SimpleChannel.existing(id));
@@ -142,7 +142,7 @@ class SimpleChannelLoginTest {
         CustomPacketPayload p = RawChannels.fromWire(ch.getName(), wire);
         assertInstanceOf(SimpleChannel.Payload.class, p);
         assertArrayEquals(wire, ((RawChannels.WireBytes) p).wireBytes());
-        assertNull(RawChannels.fromWire(ResourceLocation.fromNamespaceAndPath("lctest", "nobody"), wire));
+        assertNull(RawChannels.fromWire(Identifier.fromNamespaceAndPath("lctest", "nobody"), wire));
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.wrappedBuffer(wire));
         assertEquals(5, buf.readableBytes());
     }

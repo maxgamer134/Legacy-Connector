@@ -4,7 +4,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 
 /**
@@ -12,8 +12,8 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
  * name. A 1.12 stack with the tag becomes the modern book stack, and a modern book stack shows the tag to legacy code.
  */
 final class BookStacks1122 {
-    private static final ResourceLocation GUIDE_BOOK = ResourceLocation.fromNamespaceAndPath("patchouli", "guide_book");
-    private static final ResourceLocation BOOK_COMPONENT = ResourceLocation.fromNamespaceAndPath("patchouli", "book");
+    private static final Identifier GUIDE_BOOK = Identifier.fromNamespaceAndPath("patchouli", "guide_book");
+    private static final Identifier BOOK_COMPONENT = Identifier.fromNamespaceAndPath("patchouli", "book");
     private static final String TAG = "patchouli:book";
 
     private BookStacks1122() {}
@@ -25,7 +25,7 @@ final class BookStacks1122 {
                 if (converted.isEmpty() || !isGuideBook(converted)) return converted;
                 NBTTagCompound tag = legacy.getTagCompound();
                 if (tag == null || !tag.hasKey(TAG)) return converted;
-                ResourceLocation book = ResourceLocation.tryParse(tag.getString(TAG));
+                Identifier book = Identifier.tryParse(tag.getString(TAG));
                 if (book == null) return converted;
                 var stack = vazkii.patchouli.api.PatchouliAPI.get().getBookStack(book);
                 if (stack.isEmpty()) return converted;

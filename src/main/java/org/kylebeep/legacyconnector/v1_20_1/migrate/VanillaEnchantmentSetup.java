@@ -4,7 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -34,7 +34,7 @@ final class VanillaEnchantmentSetup {
     }
 
     /** Vanilla's own entry of the id, without a world; null for another id. */
-    static Holder.Reference<Enchantment> vanilla(ResourceLocation id) {
+    static Holder.Reference<Enchantment> vanilla(Identifier id) {
         if (id == null || !"minecraft".equals(id.getNamespace())) return null;
         try {
             return builtIn().lookupOrThrow(Registries.ENCHANTMENT).get(ResourceKey.create(Registries.ENCHANTMENT, id)).orElse(null);
@@ -65,7 +65,7 @@ final class VanillaEnchantmentSetup {
      */
     static void contribute(Map<String, java.util.function.Supplier<byte[]>> out, Iterable<LegacyEnchantment> written) {
         for (LegacyEnchantment e : written) {
-            ResourceLocation id = e.wrappedId();
+            Identifier id = e.wrappedId();
             Holder.Reference<Enchantment> h = vanilla(id);
             if (h == null) continue;
             Enchantment v = h.value();

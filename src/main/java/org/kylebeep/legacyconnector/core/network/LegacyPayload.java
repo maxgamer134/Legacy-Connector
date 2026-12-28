@@ -4,14 +4,14 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Carrier for every legacy network message: which legacy family and channel it belongs to, the legacy
  * discriminator, and the raw bytes the legacy message serialized itself into.
  */
 public record LegacyPayload(String version, String channel, int discriminator, byte[] data) implements CustomPacketPayload {
-    public static final Type<LegacyPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy"));
+    public static final Type<LegacyPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("legacyconnector", "legacy"));
     /** The layer's own family names are short. */
     static final int MAX_FAMILY = 64;
     /** Channel names and ids are short too, but entity views list their changed values here. */

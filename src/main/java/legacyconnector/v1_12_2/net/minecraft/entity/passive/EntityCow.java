@@ -25,8 +25,8 @@ public class EntityCow extends EntityAnimal {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.animal.Cow mcc$self() {
-        return mcc$entity instanceof net.minecraft.world.entity.animal.Cow m ? m : null;
+    protected net.minecraft.world.entity.animal.cow.Cow mcc$self() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.cow.Cow m ? m : null;
     }
 
     @Override

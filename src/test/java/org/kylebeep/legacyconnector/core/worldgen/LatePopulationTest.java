@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import org.junit.jupiter.api.BeforeAll;
@@ -66,7 +66,7 @@ class LatePopulationTest {
                 "{\"features\":[\"legacyconnector:legacy_worldgen\",\"a:legacy_worldgen/b\"],\"asked\":[\"TREE\",\"NOT_A_KIND\"],\"stood\":8}")).getOrThrow();
         var saved = LatePopulation.Waiting.CODEC.encodeStart(NbtOps.INSTANCE, waiting).getOrThrow();
         var back = LatePopulation.Waiting.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
-        assertEquals(List.of(LegacyWorldGenFeature.ID, ResourceLocation.parse("a:legacy_worldgen/b")), back.features);
+        assertEquals(List.of(LegacyWorldGenFeature.ID, Identifier.parse("a:legacy_worldgen/b")), back.features);
         assertEquals(EnumSet.of(Kind.TREE), back.asked());
         assertEquals(LatePopulation.beside(-1, 0), back.stood);
     }

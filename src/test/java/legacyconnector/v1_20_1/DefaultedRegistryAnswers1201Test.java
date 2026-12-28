@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
@@ -17,7 +17,7 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat;
 
 /** An unknown entry of a registry that had a default until 1.20.1 answers the default, as Forge's registry did (a block entity saving the id of a null potion). */
 class DefaultedRegistryAnswers1201Test {
-    private static final ResourceLocation EMPTY = ResourceLocation.withDefaultNamespace("empty"), UNKNOWN = ResourceLocation.fromNamespaceAndPath("m", "none");
+    private static final Identifier EMPTY = Identifier.withDefaultNamespace("empty"), UNKNOWN = Identifier.fromNamespaceAndPath("m", "none");
 
     @BeforeAll
     static void bootstrap() throws Exception {
@@ -38,11 +38,11 @@ class DefaultedRegistryAnswers1201Test {
         assertEquals(EMPTY, potions.getKey(new Potion()));
         assertSame(water, potions.get(UNKNOWN));
         assertSame(water, potions.get(EMPTY));
-        assertSame(water, potions.get((ResourceLocation) null));
+        assertSame(water, potions.get((Identifier) null));
         assertSame(water, potions.byId(-1));
         assertEquals(BuiltInRegistries.POTION.getId(water), potions.getId(new Potion()));
-        assertEquals(ResourceLocation.withDefaultNamespace("luck"), potions.getKey(luck));
-        assertSame(luck, potions.get(ResourceLocation.withDefaultNamespace("luck")));
+        assertEquals(Identifier.withDefaultNamespace("luck"), potions.getKey(luck));
+        assertSame(luck, potions.get(Identifier.withDefaultNamespace("luck")));
         assertEquals(BuiltInRegistries.POTION.getId(luck), potions.getId(luck));
         assertEquals(java.util.Optional.empty(), potions.getOptional(UNKNOWN));
     }
@@ -53,7 +53,7 @@ class DefaultedRegistryAnswers1201Test {
         assertEquals(EMPTY, ForgeRegistries.POTIONS.getDefaultKey());
         assertSame(Potions.WATER.value(), ForgeRegistries.POTIONS.getValue(UNKNOWN));
         assertEquals(false, ForgeRegistries.POTIONS.containsKey(UNKNOWN));
-        assertEquals(ResourceLocation.withDefaultNamespace("air"), ForgeRegistries.ITEMS.getKey(null));
+        assertEquals(Identifier.withDefaultNamespace("air"), ForgeRegistries.ITEMS.getKey(null));
         assertSame(Items.AIR, ForgeRegistries.ITEMS.getValue(UNKNOWN));
         assertNull(ForgeRegistries.MOB_EFFECTS.getKey(null), "a registry that never had a default");
         assertNull(ForgeRegistries.MOB_EFFECTS.getValue(UNKNOWN));

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Items 1.12.2 never had, in what its mods save. A stack is saved by its item's name, and such an item's name finds nothing when it is read (another
@@ -31,7 +31,7 @@ public final class SavedItems1122 {
     public static Item read(NBTTagCompound tag, Item byName) {
         String name = tag.getString("id");
         String was = tag.hasKey(WAS, 8) ? tag.getString(WAS) : byName == null ? name : null;
-        ResourceLocation id = was == null || was.isEmpty() ? null : ResourceLocation.tryParse(was);
+        Identifier id = was == null || was.isEmpty() ? null : Identifier.tryParse(was);
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return byName;
         var modern = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
         if (modern == net.minecraft.world.item.Items.AIR) return byName;

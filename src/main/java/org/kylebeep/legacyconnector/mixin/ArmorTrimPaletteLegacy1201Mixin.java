@@ -1,10 +1,10 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.armortrim.ArmorTrim;
-import net.minecraft.world.item.armortrim.TrimPattern;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.minecraft.world.item.equipment.trim.TrimPattern;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ArmorCompat;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyArmorMaterial;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Round6Compat;
@@ -41,13 +41,13 @@ public abstract class ArmorTrimPaletteLegacy1201Mixin {
     }
 
     @Inject(method = "innerTexture", at = @At("HEAD"), cancellable = true)
-    private void legacyconnector$innerTexture(Holder<ArmorMaterial> armorMaterial, CallbackInfoReturnable<ResourceLocation> cir) {
+    private void legacyconnector$innerTexture(Holder<ArmorMaterial> armorMaterial, CallbackInfoReturnable<Identifier> cir) {
         String s = legacyconnector$changedSuffix(armorMaterial);
         if (s != null) cir.setReturnValue(pattern.value().assetId().withPath(p -> "trims/models/armor/" + p + "_leggings_" + s));
     }
 
     @Inject(method = "outerTexture", at = @At("HEAD"), cancellable = true)
-    private void legacyconnector$outerTexture(Holder<ArmorMaterial> armorMaterial, CallbackInfoReturnable<ResourceLocation> cir) {
+    private void legacyconnector$outerTexture(Holder<ArmorMaterial> armorMaterial, CallbackInfoReturnable<Identifier> cir) {
         String s = legacyconnector$changedSuffix(armorMaterial);
         if (s != null) cir.setReturnValue(pattern.value().assetId().withPath(p -> "trims/models/armor/" + p + "_" + s));
     }

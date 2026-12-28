@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,7 +28,7 @@ public abstract class ParticleSpriteSetUnboundMixin {
         if (sprites == null || sprites.isEmpty()) {
             // the particle atlas is the particle engine's own: the model manager's atlas lookup does not know it
             if (Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES) instanceof TextureAtlas atlas) {
-                cir.setReturnValue(atlas.getSprite(ResourceLocation.withDefaultNamespace("generic_0")));
+                cir.setReturnValue(atlas.getSprite(Identifier.withDefaultNamespace("generic_0")));
             }
         }
     }

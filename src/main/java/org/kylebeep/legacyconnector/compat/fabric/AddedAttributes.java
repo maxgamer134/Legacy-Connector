@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.compat.fabric;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -18,12 +18,12 @@ public enum AddedAttributes {
     ENTITY_REACH("reach-entity-attributes", "attack_range"),
     STEP_HEIGHT("stepheightentityattribute", "stepheight");
 
-    final ResourceLocation id;
+    final Identifier id;
     private Holder<Attribute> attribute;
     private boolean asked;
 
     AddedAttributes(String namespace, String path) {
-        id = ResourceLocation.fromNamespaceAndPath(namespace, path);
+        id = Identifier.fromNamespaceAndPath(namespace, path);
     }
 
     /** {@code base} and what the entity's attribute adds. */

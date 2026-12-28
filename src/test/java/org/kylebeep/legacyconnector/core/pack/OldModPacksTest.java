@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
@@ -46,12 +46,12 @@ class OldModPacksTest {
         var where = new PackLocationInfo("mod/old", Component.literal("old"), PackSource.BUILT_IN, Optional.empty());
         try (var pack = new OldModPacks.WithoutData(where, root)) {
             assertEquals(Set.of(), pack.getNamespaces(PackType.SERVER_DATA));
-            assertNull(pack.getResource(PackType.SERVER_DATA, ResourceLocation.withDefaultNamespace("tags/item/logs.json")));
-            List<ResourceLocation> listed = new ArrayList<>();
+            assertNull(pack.getResource(PackType.SERVER_DATA, Identifier.withDefaultNamespace("tags/item/logs.json")));
+            List<Identifier> listed = new ArrayList<>();
             pack.listResources(PackType.SERVER_DATA, "minecraft", "tags", (id, in) -> listed.add(id));
             assertEquals(List.of(), listed);
             assertEquals(Set.of("old"), pack.getNamespaces(PackType.CLIENT_RESOURCES));
-            assertNotNull(pack.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.fromNamespaceAndPath("old", "lang/en_us.json")));
+            assertNotNull(pack.getResource(PackType.CLIENT_RESOURCES, Identifier.fromNamespaceAndPath("old", "lang/en_us.json")));
         }
         assertTrue(Files.exists(root.resolve("data/minecraft/tags/item/logs.json")), "the mod still finds its file");
     }
@@ -63,13 +63,13 @@ class OldModPacksTest {
         write(root.resolve("data/old/tags/block/logs.json"), "{}");
         write(root.resolve("data/minecraft/tags/item/logs.json"), "{}");
         var where = new PackLocationInfo("mod/old", Component.literal("old"), PackSource.BUILT_IN, Optional.empty());
-        var well = ResourceLocation.fromNamespaceAndPath("old", "structure/ruins/well.nbt");
+        var well = Identifier.fromNamespaceAndPath("old", "structure/ruins/well.nbt");
         try (var pack = new OldModPacks.WithoutData(where, root)) {
             assertEquals(Set.of("old"), pack.getNamespaces(PackType.SERVER_DATA));
             assertNotNull(pack.getResource(PackType.SERVER_DATA, well));
-            assertNull(pack.getResource(PackType.SERVER_DATA, ResourceLocation.fromNamespaceAndPath("old", "tags/block/logs.json")));
+            assertNull(pack.getResource(PackType.SERVER_DATA, Identifier.fromNamespaceAndPath("old", "tags/block/logs.json")));
             for (String path : List.of("structure", "structure/ruins", "tags/block")) {
-                List<ResourceLocation> listed = new ArrayList<>();
+                List<Identifier> listed = new ArrayList<>();
                 pack.listResources(PackType.SERVER_DATA, "old", path, (id, in) -> listed.add(id));
                 assertEquals(path.startsWith("structure") ? List.of(well) : List.of(), listed, path);
             }

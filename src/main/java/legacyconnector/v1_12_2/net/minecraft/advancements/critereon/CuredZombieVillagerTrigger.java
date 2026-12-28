@@ -37,8 +37,8 @@ public class CuredZombieVillagerTrigger implements ICriterionTrigger<CuredZombie
             legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager villager) {
         var sp = player == null ? null : player.mcc$serverPlayer();
         if (sp == null) return;
-        if (zombie != null && villager != null && zombie.mcc$modern() instanceof net.minecraft.world.entity.monster.Zombie z
-                && villager.mcc$modern() instanceof net.minecraft.world.entity.npc.Villager v) net.minecraft.advancements.CriteriaTriggers.CURED_ZOMBIE_VILLAGER.trigger(sp, z, v);
+        if (zombie != null && villager != null && zombie.mcc$modern() instanceof net.minecraft.world.entity.monster.zombie.Zombie z
+                && villager.mcc$modern() instanceof net.minecraft.world.entity.npc.villager.Villager v) net.minecraft.advancements.CriteriaTriggers.CURED_ZOMBIE_VILLAGER.trigger(sp, z, v);
     }
 
     public static class Instance extends AbstractCriterionInstance {

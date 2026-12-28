@@ -162,7 +162,7 @@ class GuardedReloadListenersTest {
         for (PreparableReloadListener l : listeners) {
             futures.add(l.reload(barrier, ResourceManager.Empty.INSTANCE, InactiveProfiler.INSTANCE, InactiveProfiler.INSTANCE, Runnable::run, Runnable::run));
         }
-        return net.minecraft.Util.sequenceFailFast(futures);
+        return net.minecraft.util.Util.sequenceFailFast(futures);
     }
 
     @Test

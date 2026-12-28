@@ -28,7 +28,7 @@ final class ItemUseSelfTestB173 {
             legacy = new ProbeItem(id - 256);
             host = new LegacyB173Item(legacy, org.kylebeep.legacyconnector.core.host.HostProperties.item());
             org.kylebeep.legacyconnector.core.registry.LegacyRegistrar.register(net.minecraft.core.registries.BuiltInRegistries.ITEM,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "b173_item_use_test"), host);
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "b173_item_use_test"), host);
         } finally {
             ContentB173.release(mark);
         }

@@ -13,7 +13,7 @@ public class ResourceLocation {
      * Not legacy: the modern texture this location binds, worked out on its first bind (TextureLocations.modern), for a plain location
      * of a mod's namespace (renderers bind the same constant every frame: a new modern location per bind otherwise).
      */
-    public net.minecraft.resources.ResourceLocation mcc$texture;
+    public net.minecraft.resources.Identifier mcc$texture;
     /** {@code ClasspathTextures.generation()} when {@link #mcc$texture} was remembered. */
     public int mcc$textureGeneration;
 
@@ -57,7 +57,7 @@ public class ResourceLocation {
         return 31 * resourceDomain.hashCode() + resourcePath.hashCode();
     }
 
-    public net.minecraft.resources.ResourceLocation mcc$modern() {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Ids.normalizePath(resourceDomain), Ids.normalizePath(resourcePath));
+    public net.minecraft.resources.Identifier mcc$modern() {
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath(Ids.normalizePath(resourceDomain), Ids.normalizePath(resourcePath));
     }
 }

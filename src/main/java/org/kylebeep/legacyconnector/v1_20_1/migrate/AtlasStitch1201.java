@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -28,28 +28,28 @@ public final class AtlasStitch1201 {
     }
 
     /** The names mods add to those of {@code atlas} through the old method. */
-    public static Set<ResourceLocation> added(TextureAtlas atlas, Set<ResourceLocation> names, ResourceManager resources) {
+    public static Set<Identifier> added(TextureAtlas atlas, Set<Identifier> names, ResourceManager resources) {
         if (!MixedIn1201.any(AtlasStitch1201.class)) return Set.of();
-        Set<ResourceLocation> all = new AtlasStitch1201(atlas).prepareToStitch(resources, names.stream(), InactiveProfiler.INSTANCE, 0);
+        Set<Identifier> all = new AtlasStitch1201(atlas).prepareToStitch(resources, names.stream(), InactiveProfiler.INSTANCE, 0);
         all.addAll(new AtlasStitch1201(atlas).prepareToStitch1144(resources, new LinkedHashSet<>(all), InactiveProfiler.INSTANCE));
         all.removeAll(names);
         return all;
     }
 
     /** The old method up to its second section: the set is its first local, there when the profiler moves on. */
-    private Set<ResourceLocation> prepareToStitch(ResourceManager resources, Stream<ResourceLocation> names, ProfilerFiller profiler, int mipLevel) {
+    private Set<Identifier> prepareToStitch(ResourceManager resources, Stream<Identifier> names, ProfilerFiller profiler, int mipLevel) {
         profiler.push("preparing");
-        Set<ResourceLocation> sprites = names.collect(Collectors.toCollection(LinkedHashSet::new));
+        Set<Identifier> sprites = names.collect(Collectors.toCollection(LinkedHashSet::new));
         profiler.popPush("extracting_frames");
         profiler.pop();
         return sprites;
     }
 
     /** The same in 1.14.4, whose method took the names as an {@code Iterable} and made the set before its first section. */
-    private Set<ResourceLocation> prepareToStitch1144(ResourceManager resources, Iterable<ResourceLocation> names, ProfilerFiller profiler) {
-        Set<ResourceLocation> sprites = new LinkedHashSet<>();
+    private Set<Identifier> prepareToStitch1144(ResourceManager resources, Iterable<Identifier> names, ProfilerFiller profiler) {
+        Set<Identifier> sprites = new LinkedHashSet<>();
         profiler.push("preparing");
-        for (ResourceLocation name : names) sprites.add(name);
+        for (Identifier name : names) sprites.add(name);
         profiler.popPush("extracting_frames");
         profiler.pop();
         return sprites;

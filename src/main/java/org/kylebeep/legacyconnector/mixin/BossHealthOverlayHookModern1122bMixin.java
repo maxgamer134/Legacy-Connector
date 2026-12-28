@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesModern1122b;
@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(BossHealthOverlay.class)
 public abstract class BossHealthOverlayHookModern1122bMixin {
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;hasNext()Z"), require = 0)
-    private void legacyconnector$coremodModernBossBars(GuiGraphics graphics, CallbackInfo ci, @Local(ordinal = 1) int height) {
+    private void legacyconnector$coremodModernBossBars(GuiGraphicsExtractor graphics, CallbackInfo ci, @Local(ordinal = 1) int height) {
         if (CoremodSitesModern1122b.Client.BOSS_BARS.listed()) CoremodSitesModern1122b.Client.bossBars(height);
     }
 }

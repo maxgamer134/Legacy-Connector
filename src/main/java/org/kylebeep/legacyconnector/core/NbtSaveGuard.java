@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +30,7 @@ public final class NbtSaveGuard {
      * Runs a tile entity's writer. @return the fresh tag when the write worked and the tag serializes, else null (the failure is recorded);
      * the caller then saves its last good tag (and keeps the fresh one as the new last good when the result is non-null).
      */
-    public static CompoundTag attempt(Supplier<CompoundTag> writer, Object owner, ResourceLocation type, String where) {
+    public static CompoundTag attempt(Supplier<CompoundTag> writer, Object owner, Identifier type, String where) {
         try {
             CompoundTag tag = writer.get();
             if (tag != null) validate(tag);
@@ -45,7 +45,7 @@ public final class NbtSaveGuard {
      * An entity's writer adds keys to {@code tag} in place. On success returns the keys it added (the new last good delta); on a failure
      * removes whatever the failed write left, merges {@code lastGood}, records the problem and returns {@code lastGood} unchanged.
      */
-    public static CompoundTag guardInPlace(CompoundTag tag, CompoundTag lastGood, Runnable writer, Object owner, ResourceLocation type, String where) {
+    public static CompoundTag guardInPlace(CompoundTag tag, CompoundTag lastGood, Runnable writer, Object owner, Identifier type, String where) {
         Set<String> before = new HashSet<>(tag.getAllKeys());
         try {
             writer.run();
@@ -90,7 +90,7 @@ public final class NbtSaveGuard {
     }
 
     /** Records one failure (problems list always, log once per class). */
-    public static void failed(Object owner, ResourceLocation type, String where, Throwable e) {
+    public static void failed(Object owner, Identifier type, String where, Throwable e) {
         String cls = owner == null ? "?" : owner.getClass().getName();
         String ns = type == null ? LegacyProblems.OTHER : type.getNamespace();
         String subject = (type == null ? cls : type.toString()) + (where == null ? "" : " " + where);

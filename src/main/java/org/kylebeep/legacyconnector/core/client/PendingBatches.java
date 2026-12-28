@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.core.client;
 
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 /** What the game's own buffer source has begun and not drawn yet ({@code BufferSourceSuccessorMixin} answers from its fields). */
 public interface PendingBatches {

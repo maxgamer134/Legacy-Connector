@@ -26,8 +26,8 @@ public abstract class AbstractIllager extends EntityMob {
         super(modern);
     }
 
-    protected net.minecraft.world.entity.monster.AbstractIllager mcc$illager() {
-        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.monster.AbstractIllager i ? i : null;
+    protected net.minecraft.world.entity.monster.illager.AbstractIllager mcc$illager() {
+        return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.monster.illager.AbstractIllager i ? i : null;
     }
 
     @Override

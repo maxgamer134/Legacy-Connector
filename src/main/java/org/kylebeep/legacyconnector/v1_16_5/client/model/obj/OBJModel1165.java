@@ -17,14 +17,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec2;
 import net.neoforged.neoforge.client.model.IModelBuilder;
 import net.neoforged.neoforge.client.model.obj.ObjMaterialLibrary;
@@ -56,7 +56,7 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
     public final boolean diffuseLighting;
     public final boolean flipV;
     public final boolean ambientToFullbright;
-    public final ResourceLocation modelLocation;
+    public final Identifier modelLocation;
     @Nullable
     public final String materialLibraryOverrideLocation;
 
@@ -180,12 +180,12 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
 
         @Override
         public void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, ModelBakery bakery,
-                Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ResourceLocation modelLocation) {
+                Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation) {
             for (ModelMesh mesh : meshes) mesh.addQuads(owner, modelBuilder, spriteGetter, modelTransform);
         }
 
         @Override
-        public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<ResourceLocation, UnbakedModel> modelGetter,
+        public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
                 Set<Pair<String, String>> missingTextureErrors) {
             Set<Material> textures = new LinkedHashSet<>();
             for (ModelMesh mesh : meshes) {
@@ -225,7 +225,7 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
 
         @Override
         public void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, ModelBakery bakery,
-                Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ResourceLocation modelLocation) {
+                Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation) {
             super.addQuads(owner, modelBuilder, bakery, spriteGetter, modelTransform, modelLocation);
             for (ModelObject part : parts.values()) {
                 if (owner.getPartVisibility(part)) part.addQuads(owner, modelBuilder, bakery, spriteGetter, modelTransform, modelLocation);
@@ -233,7 +233,7 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
         }
 
         @Override
-        public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<ResourceLocation, UnbakedModel> modelGetter,
+        public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
                 Set<Pair<String, String>> missingTextureErrors) {
             Set<Material> combined = new LinkedHashSet<>(super.getTextures(owner, modelGetter, missingTextureErrors));
             for (ModelObject part : parts.values()) combined.addAll(part.getTextures(owner, modelGetter, missingTextureErrors));
@@ -286,7 +286,7 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
 
     /** Forge 36's {@code OBJModel.ModelSettings}: what a model file asks of the loader. */
     public static class ModelSettings {
-        public final ResourceLocation modelLocation;
+        public final Identifier modelLocation;
         public final boolean detectCullableFaces;
         public final boolean diffuseLighting;
         public final boolean flipV;
@@ -294,7 +294,7 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
         @Nullable
         public final String materialLibraryOverrideLocation;
 
-        public ModelSettings(ResourceLocation modelLocation, boolean detectCullableFaces, boolean diffuseLighting, boolean flipV, boolean ambientToFullbright,
+        public ModelSettings(Identifier modelLocation, boolean detectCullableFaces, boolean diffuseLighting, boolean flipV, boolean ambientToFullbright,
                 @Nullable String materialLibraryOverrideLocation) {
             this.modelLocation = modelLocation;
             this.detectCullableFaces = detectCullableFaces;

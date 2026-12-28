@@ -9,12 +9,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,7 +43,7 @@ public final class Round12ClientCompat {
 
     // ---- the widgets texture -------------------------------------------------------------------------------------------------------------------
 
-    private static final ResourceLocation WIDGETS = ResourceLocation.withDefaultNamespace("textures/gui/legacy_widgets.png");
+    private static final Identifier WIDGETS = Identifier.withDefaultNamespace("textures/gui/legacy_widgets.png");
     private static boolean widgetsRegistered;
 
     /**
@@ -52,7 +52,7 @@ public final class Round12ClientCompat {
      * {@code LegacyWidgets.compose}), so a mod that blits its own button backgrounds from it still sees buttons.
      * Regions of the old file with no sprite counterpart stay transparent.
      */
-    public static synchronized ResourceLocation widgetsLocation() {
+    public static synchronized Identifier widgetsLocation() {
         if (!widgetsRegistered) {
             widgetsRegistered = true;
             Runnable register = () -> {
@@ -71,7 +71,7 @@ public final class Round12ClientCompat {
         return WIDGETS;
     }
 
-    private static final ResourceLocation BUNDLE = ResourceLocation.withDefaultNamespace("textures/gui/container/legacy_bundle.png");
+    private static final Identifier BUNDLE = Identifier.withDefaultNamespace("textures/gui/container/legacy_bundle.png");
     private static boolean bundleRegistered;
 
     /**
@@ -80,7 +80,7 @@ public final class Round12ClientCompat {
      * draw. The location answered is a sheet the layer composes once from the 1.21.1 sprites at those places: the slot at 0,0 and the blocked slot at 0,40 (18x20
      * each), the one-pixel border (the background sprite's edge colour) along row 20 and row 60 and down column 0 from row 21 to 37.
      */
-    public static synchronized ResourceLocation bundleLocation() {
+    public static synchronized Identifier bundleLocation() {
         if (!bundleRegistered) {
             bundleRegistered = true;
             Runnable register = () -> registerBundleSheet(BUNDLE);
@@ -91,11 +91,11 @@ public final class Round12ClientCompat {
     }
 
     /** 1.20.1's own name of the bundle sheet, which 1.21.1 does not ship. */
-    public static final ResourceLocation ORIGINAL_BUNDLE = ResourceLocation.withDefaultNamespace("textures/gui/container/bundle.png");
+    public static final Identifier ORIGINAL_BUNDLE = Identifier.withDefaultNamespace("textures/gui/container/bundle.png");
     private static boolean originalBundleRegistered;
 
     /**
-     * A mod that names 1.20.1's sheet itself ({@code new ResourceLocation("textures/gui/container/bundle.png")}, not the field) gets the same composed
+     * A mod that names 1.20.1's sheet itself ({@code new Identifier("textures/gui/container/bundle.png")}, not the field) gets the same composed
      * sheet under that name, the first time the texture manager is asked for it ({@code LegacyGuiSheets}, render thread).
      */
     public static synchronized void ensureOriginalBundle() {
@@ -104,7 +104,7 @@ public final class Round12ClientCompat {
         registerBundleSheet(ORIGINAL_BUNDLE);
     }
 
-    private static void registerBundleSheet(ResourceLocation name) {
+    private static void registerBundleSheet(Identifier name) {
         try {
             Minecraft mc = Minecraft.getInstance();
             NativeImage image = new NativeImage(128, 128, true);
@@ -126,7 +126,7 @@ public final class Round12ClientCompat {
 
     /** The colour (NativeImage ABGR) of a sprite's left edge at half height, or 0 when the sprite cannot be read. */
     private static int edgeColour(Minecraft mc, String sprite) {
-        ResourceLocation file = ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png");
+        Identifier file = Identifier.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png");
         try (InputStream in = mc.getResourceManager().getResourceOrThrow(file).open(); NativeImage src = NativeImage.read(in)) {
             return src.getPixelRGBA(0, src.getHeight() / 2);
         } catch (Exception e) {
@@ -136,7 +136,7 @@ public final class Round12ClientCompat {
     }
 
     private static void paste(Minecraft mc, NativeImage target, String sprite, int x, int y) {
-        ResourceLocation file = ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png");
+        Identifier file = Identifier.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png");
         try (InputStream in = mc.getResourceManager().getResourceOrThrow(file).open(); NativeImage src = NativeImage.read(in)) {
             for (int j = 0; j < src.getHeight() && y + j < target.getHeight(); j++) {
                 for (int i = 0; i < src.getWidth() && x + i < target.getWidth(); i++) target.setPixelRGBA(x + i, y + j, src.getPixelRGBA(i, j));
@@ -210,7 +210,7 @@ public final class Round12ClientCompat {
     }
 
     /** {@code AbstractSelectionList.renderBackground(graphics)} (1.20.1): empty, a place for a list's own drawing before the dirt ({@link LegacyListBackground1201}). */
-    public static void listBackgroundHook(AbstractSelectionList<?> list, net.minecraft.client.gui.GuiGraphics graphics) {}
+    public static void listBackgroundHook(AbstractSelectionList<?> list, net.minecraft.client.gui.GuiGraphicsExtractor graphics) {}
 
     /** {@code AbstractSelectionList.setRenderSelection(boolean)} (1.20.1): the box around the chosen row. */
     public static void setRenderSelection(AbstractSelectionList<?> list, boolean render) {
@@ -240,6 +240,6 @@ public final class Round12ClientCompat {
 
     /** The three colour floats of 1.20.1's layer renderers as the opaque ARGB int 1.21.1's take. */
     public static int rgb(float r, float g, float b) {
-        return FastColor.ARGB32.colorFromFloat(1.0F, r, g, b);
+        return ARGB.ARGB32.colorFromFloat(1.0F, r, g, b);
     }
 }

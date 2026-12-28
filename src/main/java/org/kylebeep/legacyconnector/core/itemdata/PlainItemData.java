@@ -23,7 +23,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -496,7 +496,7 @@ public final class PlainItemData {
                 int operation = c.getInt("Operation");
                 // the old versions skipped a modifier with half an id
                 if (attribute == null || operation < 0 || operation > 2 || uuid.getMostSignificantBits() == 0 || uuid.getLeastSignificantBits() == 0) return null;
-                ResourceLocation id = HolderCompat.modifierId(uuid);
+                Identifier id = HolderCompat.modifierId(uuid);
                 EquipmentSlotGroup slot = EquipmentSlotGroup.ANY;
                 for (var e : known) {
                     if (!e.attribute().equals(attribute) || !MiddleCompat.modifierUuid(e.modifier()).equals(uuid)) continue;

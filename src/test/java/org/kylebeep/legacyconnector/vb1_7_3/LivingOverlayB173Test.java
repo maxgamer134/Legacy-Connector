@@ -7,7 +7,7 @@ import legacyconnector.vb1_7_3.net.minecraft.client.render.entity.LivingEntityRe
 import legacyconnector.vb1_7_3.net.minecraft.client.render.entity.model.EntityModel;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.org.lwjgl.opengl.GL11;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;
 
@@ -44,7 +44,7 @@ class LivingOverlayB173Test {
             renderer.color=state>=4?0x80402010:0;
             boolean hurt=mob.hurtTime>0||mob.deathTime>0;
             int overlays=(hurt?1:0)+(state>=4?1:0);
-            try(var scope=RendererContextB173.open(path->ResourceLocation.withDefaultNamespace("test"),(draw,texture)->{})){
+            try(var scope=RendererContextB173.open(path->Identifier.withDefaultNamespace("test"),(draw,texture)->{})){
                 renderer.render(mob,2,3,4,0,.5F);
                 assertEquals(2+2*overlays,samples.size(),"state "+state);
                 assertEquals(List.of("normal0","normal1","normal2","normal3","extras","color"),renderer.calls.subList(0,6));
@@ -74,7 +74,7 @@ class LivingOverlayB173Test {
         var renderer=new LivingEntityRenderer(new EntityModel(){},0){
             @Override public void render(LivingEntity entity,double x,double y,double z,float yaw,float partial){draws[0]++;}
         };
-        try(var scope=RendererContextB173.open(path->ResourceLocation.withDefaultNamespace("test"),(draw,texture)->fail("replacement must control its draws"))){
+        try(var scope=RendererContextB173.open(path->Identifier.withDefaultNamespace("test"),(draw,texture)->fail("replacement must control its draws"))){
             renderer.render(mob,0,0,0,0,.5F);assertEquals(1,draws[0]);assertEquals(-1,RendererContextB173.argb());
         }
     }

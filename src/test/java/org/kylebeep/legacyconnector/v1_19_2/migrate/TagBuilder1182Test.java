@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagLoader;
 import org.junit.jupiter.api.BeforeAll;
@@ -29,30 +29,30 @@ class TagBuilder1182Test {
     void theLoadersListsAreTheLegacyBuildersAndWriteThrough() {
         // what TagLoader.load does with the factory the mixin hands it
         Function factory = TagBuilder1182.listFactory(k -> new java.util.ArrayList<>());
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> map = new HashMap<>();
-        ResourceLocation id = ResourceLocation.parse("minecraft:logs");
+        Map<Identifier, List<TagLoader.EntryWithSource>> map = new HashMap<>();
+        Identifier id = Identifier.parse("minecraft:logs");
         List<TagLoader.EntryWithSource> list = (List<TagLoader.EntryWithSource>) map.computeIfAbsent(id, factory);
-        list.add(new TagLoader.EntryWithSource(TagEntry.element(ResourceLocation.parse("minecraft:oak_log")), "vanilla"));
+        list.add(new TagLoader.EntryWithSource(TagEntry.element(Identifier.parse("minecraft:oak_log")), "vanilla"));
 
         // a 1.18.2 mod: (Tag.Builder) value, its entries field, addElement, a new builder put into the map
         TagBuilder1182 builder = (TagBuilder1182) map.get(id);
         assertSame(builder, builder.entries);
-        builder.addElement(ResourceLocation.parse("kubejs:log"), "kubejs");
-        builder.removeElement(ResourceLocation.parse("minecraft:oak_log"), "kubejs");
-        map.put(ResourceLocation.parse("kubejs:new"), TagBuilder1182.tag().addTag(id, "kubejs"));
+        builder.addElement(Identifier.parse("kubejs:log"), "kubejs");
+        builder.removeElement(Identifier.parse("minecraft:oak_log"), "kubejs");
+        map.put(Identifier.parse("kubejs:new"), TagBuilder1182.tag().addTag(id, "kubejs"));
 
         assertEquals(3, list.size());
         assertEquals(2, builder.getEntries().count());
         assertEquals(1, builder.getRemoveEntries().count());
         assertTrue(list.get(2).remove());
-        assertEquals("kubejs", map.get(ResourceLocation.parse("kubejs:new")).get(0).source());
+        assertEquals("kubejs", map.get(Identifier.parse("kubejs:new")).get(0).source());
     }
 
     @Test
     void tagFilesRoundTrip() {
         JsonObject json = JsonParser.parseString("{\"replace\":true,\"values\":[\"minecraft:stone\",{\"id\":\"#minecraft:logs\",\"required\":false}],"
                 + "\"remove\":[\"minecraft:dirt\"]}").getAsJsonObject();
-        TagBuilder1182 b = TagBuilder1182.tag().addElement(ResourceLocation.parse("minecraft:gone"), "old").addFromJson(json, "pack");
+        TagBuilder1182 b = TagBuilder1182.tag().addElement(Identifier.parse("minecraft:gone"), "old").addFromJson(json, "pack");
         assertEquals(3, b.size(), "replace clears the earlier entry");
         JsonObject out = b.serializeToJson();
         assertTrue(out.get("replace").getAsBoolean());

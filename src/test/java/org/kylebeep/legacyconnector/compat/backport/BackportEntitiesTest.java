@@ -19,7 +19,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
@@ -78,7 +78,7 @@ class BackportEntitiesTest {
         for (String name : List.of("rabbit", "wooden_armorstand", "endermite", "tipped_arrow", "husk", "stray", "lingering_potion", "lingering_effect", "villager_zombie",
                 "end_crystal", "ender_dragon", "snow_golem", "brown_mooshroom", "new_boat", "chest_boat", "shulker", "shulker_candy", "boosting_firework_rocket", "bee", "fox")) {
             String to = BackportEntities.id("etfuturum:" + name);
-            assertTrue(to.startsWith("minecraft:") && BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(to)), name + " -> " + to);
+            assertTrue(to.startsWith("minecraft:") && BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.parse(to)), name + " -> " + to);
         }
         assertEquals("minecraft:cow", BackportEntities.id("minecraft:cow"));
         assertEquals("etfuturum:fireproof_item", BackportEntities.id("etfuturum:fireproof_item"));
@@ -243,7 +243,7 @@ class BackportEntitiesTest {
         java.io.File file = new java.io.File("config/etfuturum/functions.cfg");
         List<String> bans = List.of(BackportSwitches.answer(file, "shulkerBans", new String[] {"Botania:flowerBag"}));
         assertEquals(18, bans.size());
-        for (String b : bans.subList(1, 18)) assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(b)), b);
+        for (String b : bans.subList(1, 18)) assertTrue(BuiltInRegistries.ITEM.containsKey(Identifier.parse(b)), b);
         for (int i = 0; i <= 16; i++) assertEquals(i, BackportSwitches.boxColour(BackportSwitches.box(i)));
         Flags.BACKPORT_COPIES.set("etfuturum:enableshulkerboxes");
         assertEquals(1, BackportSwitches.answer(file, "shulkerBans", new String[] {"Botania:flowerBag"}).length);

@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.WorldProvider;
 import legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
@@ -25,14 +25,14 @@ public final class Dimensions1122 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
     private static final String NAMESPACE = "legacyconnector";
     private static final String PREFIX = "dim_";
-    public static final ResourceLocation EFFECTS = ResourceLocation.fromNamespaceAndPath(NAMESPACE, "legacy_dimension_1122");
+    public static final Identifier EFFECTS = Identifier.fromNamespaceAndPath(NAMESPACE, "legacy_dimension_1122");
 
     private Dimensions1122() {}
 
     /** Keys decided so far (once the dimension's type is registered); and back. */
-    private static final Map<Integer, ResourceLocation> KEYS = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, Integer> IDS = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, Integer> MISSES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Integer, Identifier> KEYS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, Integer> IDS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, Integer> MISSES = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * The level key's location of mod dimension {@code dimension}, under its mod's namespace: its configured name
@@ -40,15 +40,15 @@ public final class Dimensions1122 {
      * class suggests; else {@code legacyconnector:dim_<id>}, which stays an alias of the named key (commands, saved players, the
      * folder of a world saved before).
      */
-    public static ResourceLocation id(int dimension) {
-        ResourceLocation known = KEYS.get(dimension);
+    public static Identifier id(int dimension) {
+        Identifier known = KEYS.get(dimension);
         if (known != null) return known;
         // an id no mod registered (a modern level's number) has no provider: its key is the plain one, not an exception
         DimensionType type = dimension >= -1 && dimension <= 1 || !DimensionManager.isDimensionRegistered(dimension) ? null
                 : DimensionManager.getProviderType(dimension);
-        ResourceLocation key = null;
+        Identifier key = null;
         String mod = null, source = "derived";
-        java.util.List<ResourceLocation> plainNames = new java.util.ArrayList<>(2);
+        java.util.List<Identifier> plainNames = new java.util.ArrayList<>(2);
         Class<?> provider = type == null ? null : type.mcc$providerClass();
         var record = provider == null ? null : owner(provider);
         if (record != null) {
@@ -69,15 +69,15 @@ public final class Dimensions1122 {
             if (LATER.contains(dimension) && numbered != null) {
                 // one of several: the plain names would go to whichever is asked for first, another one after a restart, and with them the folder
                 candidates.removeIf(c -> c[1].equals("type") || c[1].equals("inferred"));
-                if (ResourceLocation.isValidNamespace(namespace)) for (String name : new String[] {typeName != null && !typeName.startsWith("dim") ? typeName : null, inferred}) {
-                    if (name != null && ResourceLocation.isValidPath(name)) plainNames.add(ResourceLocation.fromNamespaceAndPath(namespace, name));
+                if (Identifier.isValidNamespace(namespace)) for (String name : new String[] {typeName != null && !typeName.startsWith("dim") ? typeName : null, inferred}) {
+                    if (name != null && Identifier.isValidPath(name)) plainNames.add(Identifier.fromNamespaceAndPath(namespace, name));
                 }
             }
             if (numbered != null) candidates.add(new String[] {numbered, "inferred"});
-            if (ResourceLocation.isValidNamespace(namespace)) {
+            if (Identifier.isValidNamespace(namespace)) {
                 for (String[] c : candidates) {
-                    if (c[0] == null || !ResourceLocation.isValidPath(c[0])) continue;
-                    ResourceLocation named = ResourceLocation.fromNamespaceAndPath(namespace, c[0]);
+                    if (c[0] == null || !Identifier.isValidPath(c[0])) continue;
+                    Identifier named = Identifier.fromNamespaceAndPath(namespace, c[0]);
                     Integer taken = IDS.putIfAbsent(named, dimension);
                     if (taken == null || taken == dimension) {
                         key = named;
@@ -89,7 +89,7 @@ public final class Dimensions1122 {
         }
         if (key == null) key = plain(dimension);
         if (type != null) { // decided for good once the dimension is registered
-            ResourceLocation previous = KEYS.putIfAbsent(dimension, key);
+            Identifier previous = KEYS.putIfAbsent(dimension, key);
             if (previous != null) return previous;
             IDS.putIfAbsent(key, dimension);
             if (LATER.contains(dimension)) FormerKeys1122.decided(new FormerKeys1122.Entry(dimension, key, java.util.List.copyOf(plainNames)));
@@ -106,7 +106,7 @@ public final class Dimensions1122 {
     public static void registered(int id, int typeId) {
         if (typeId != id && org.kylebeep.legacyconnector.core.LegacyLifecycle.loadingDone()) LATER.add(id);
         else LATER.remove(id);
-        ResourceLocation known = KEYS.remove(id);
+        Identifier known = KEYS.remove(id);
         if (known != null) IDS.remove(known, id);
         MISSES.clear();
         if (LATER.contains(id)) FormerKeys1122.registered(id);
@@ -118,12 +118,12 @@ public final class Dimensions1122 {
     }
 
     /** Whether a dimension has the key. */
-    static boolean decidedKey(ResourceLocation key) {
+    static boolean decidedKey(Identifier key) {
         return IDS.containsKey(key);
     }
 
-    private static ResourceLocation plain(int dimension) {
-        return ResourceLocation.fromNamespaceAndPath(NAMESPACE, PREFIX + dimension);
+    private static Identifier plain(int dimension) {
+        return Identifier.fromNamespaceAndPath(NAMESPACE, PREFIX + dimension);
     }
 
     /** The legacy mod whose classes include the provider (same module, or same class loader outside modules). */
@@ -150,10 +150,10 @@ public final class Dimensions1122 {
      * {@link #contributeReplacedEnd} and {@link RuntimeDimensions1122} give them. Null for a dimension the client knows nothing of.
      */
     public static net.minecraft.core.Holder<net.minecraft.world.level.dimension.DimensionType> clientType(net.minecraft.core.RegistryAccess registries, int id) {
-        java.util.List<ResourceLocation> names = new java.util.ArrayList<>();
-        if (id == 1 && replacedEnd() != null) names.add(ResourceLocation.parse(REPLACED_END_TYPE));
+        java.util.List<Identifier> names = new java.util.ArrayList<>();
+        if (id == 1 && replacedEnd() != null) names.add(Identifier.parse(REPLACED_END_TYPE));
         if (id >= -1 && id <= 1) {
-            names.add(ResourceLocation.withDefaultNamespace(id == 0 ? "overworld" : id == 1 ? "the_end" : "the_nether"));
+            names.add(Identifier.withDefaultNamespace(id == 0 ? "overworld" : id == 1 ? "the_end" : "the_nether"));
         } else if (DimensionManager.isDimensionRegistered(id)) {
             names.add(plain(id));
             boolean sky = true;
@@ -166,7 +166,7 @@ public final class Dimensions1122 {
             names.add(RuntimeDimensions1122.typeId(sky));
         }
         var types = registries.registryOrThrow(Registries.DIMENSION_TYPE);
-        for (ResourceLocation name : names) {
+        for (Identifier name : names) {
             var known = types.getHolder(ResourceKey.create(Registries.DIMENSION_TYPE, name));
             if (known.isPresent()) return known.get();
         }
@@ -198,7 +198,7 @@ public final class Dimensions1122 {
     }
 
     /** The legacy dimension id of a mod dimension's key ({@code twilightforest:twilight_forest}, or {@code legacyconnector:dim_<id>}), or null. */
-    public static Integer idOf(ResourceLocation location) {
+    public static Integer idOf(Identifier location) {
         if (location == null) return null;
         Integer plain = plainIdOf(location);
         if (plain != null) return plain; // the plain key: the dimension's own while it has no name, else an alias of its name
@@ -215,7 +215,7 @@ public final class Dimensions1122 {
         return found;
     }
 
-    private static Integer plainIdOf(ResourceLocation location) {
+    private static Integer plainIdOf(Identifier location) {
         if (!NAMESPACE.equals(location.getNamespace()) || !location.getPath().startsWith(PREFIX)) return null;
         try {
             return Integer.parseInt(location.getPath().substring(PREFIX.length()));
@@ -237,32 +237,32 @@ public final class Dimensions1122 {
         } catch (RuntimeException e) {
             return null; // an unknown id throws in 1.12.2: no alias
         }
-        ResourceLocation current = id(id);
+        Identifier current = id(id);
         return current.equals(key.location()) ? null : ResourceKey.create(Registries.DIMENSION, current);
     }
 
     /** The dimension that had {@code key} in a world saved before its mod got a namespace of its own beside a newer copy (UnitIds1122), or null. */
-    private static Integer idBeforeUnit(ResourceLocation key) {
+    private static Integer idBeforeUnit(Identifier key) {
         String own = org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(key.getNamespace());
-        return own.equals(key.getNamespace()) || !free(key) ? null : idOf(ResourceLocation.fromNamespaceAndPath(own, key.getPath()));
+        return own.equals(key.getNamespace()) || !free(key) ? null : idOf(Identifier.fromNamespaceAndPath(own, key.getPath()));
     }
 
     /** Whether the running world has no dimension of that key; false when nobody can say. */
-    private static boolean free(ResourceLocation key) {
+    private static boolean free(Identifier key) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         return server != null && server.registryAccess().registry(Registries.LEVEL_STEM).map(stems -> !stems.containsKey(key)).orElse(false);
     }
 
     /** The folders a named 1.12.2 dimension had in a world saved before: of its plain key, and of its name before its mod got a namespace of its own. */
-    public static java.util.List<ResourceLocation> otherKeys(ResourceLocation current) {
+    public static java.util.List<Identifier> otherKeys(Identifier current) {
         Integer id = IDS.get(current);
         if (id == null) return java.util.List.of();
-        java.util.List<ResourceLocation> out = new java.util.ArrayList<>(2);
-        ResourceLocation old = plain(id);
+        java.util.List<Identifier> out = new java.util.ArrayList<>(2);
+        Identifier old = plain(id);
         if (!old.equals(current)) out.add(old);
         String legacy = org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.legacy(current.getNamespace());
         if (!legacy.equals(current.getNamespace())) {
-            ResourceLocation before = ResourceLocation.fromNamespaceAndPath(legacy, current.getPath());
+            Identifier before = Identifier.fromNamespaceAndPath(legacy, current.getPath());
             if (free(before)) out.add(before);
         }
         return out;
@@ -441,7 +441,7 @@ public final class Dimensions1122 {
         }
         JsonObject type = dimensionType(sky, ambient, respawn, vaporizes);
         byte[] typeBytes = type.toString().getBytes(StandardCharsets.UTF_8);
-        ResourceLocation key = id(id);
+        Identifier key = id(id);
         String name = PREFIX + id;
         out.put("data/" + NAMESPACE + "/dimension_type/" + name + ".json", () -> typeBytes);
 

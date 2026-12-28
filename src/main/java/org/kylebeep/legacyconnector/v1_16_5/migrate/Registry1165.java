@@ -8,7 +8,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoadingContext;
@@ -26,7 +26,7 @@ public final class Registry1165 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/1.16.5");
     private static volatile NewRegistryEvent current;
     /** The registries {@link #create} made, by name, for {@link #getWrapper}: NeoForge adds them to the registry of registries only after the event. */
-    private static final java.util.Map<net.minecraft.resources.ResourceLocation, Registry<?>> MADE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<net.minecraft.resources.Identifier, Registry<?>> MADE = new java.util.concurrent.ConcurrentHashMap<>();
 
     private Registry1165() {}
 
@@ -80,7 +80,7 @@ public final class Registry1165 {
      * a mod that looks its new registry up right after making it ({@code RegistryManager.ACTIVE.getRegistry(Type.class)}, a
      * {@code DeferredRegister.create} in a class the handler loads) gets it from here.
      */
-    public static Registry<?> made(ResourceLocation name) {
+    public static Registry<?> made(Identifier name) {
         return name == null ? null : MADE.get(name);
     }
 

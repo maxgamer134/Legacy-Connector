@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.Render1182;
 
@@ -23,7 +23,7 @@ public final class MinecraftForgeClient {
      * Forge 36's registration of a custom sprite loader, named by a texture's {@code .mcmeta} ({@code "forge": {"loader": "modid:name"}}); Forge 37 moved
      * it to an event. A second loader for the same name is refused as Forge refused it.
      */
-    public static void registerTextureAtlasSpriteLoader(net.minecraft.resources.ResourceLocation name,
+    public static void registerTextureAtlasSpriteLoader(net.minecraft.resources.Identifier name,
             legacyconnector.v1_20_1.net.minecraftforge.client.textures.ITextureAtlasSpriteLoader loader) {
         if (!legacyconnector.v1_20_1.net.minecraftforge.client.textures.TextureAtlasSpriteLoaderManager.mcc$register(name, loader))
             throw new IllegalStateException("TextureAtlasSpriteLoader " + name + " already registered");
@@ -31,21 +31,21 @@ public final class MinecraftForgeClient {
 
     /** Forge 36's lookup of a registered sprite loader, null when none has the name. */
     public static legacyconnector.v1_20_1.net.minecraftforge.client.textures.ITextureAtlasSpriteLoader getTextureAtlasSpriteLoader(
-            net.minecraft.resources.ResourceLocation name) {
+            net.minecraft.resources.Identifier name) {
         return legacyconnector.v1_20_1.net.minecraftforge.client.textures.TextureAtlasSpriteLoaderManager.get(name);
     }
 
-    private static final Map<net.minecraft.resources.ResourceLocation, java.util.function.Supplier<com.mojang.blaze3d.platform.NativeImage>> IMAGE_LAYERS =
+    private static final Map<net.minecraft.resources.Identifier, java.util.function.Supplier<com.mojang.blaze3d.platform.NativeImage>> IMAGE_LAYERS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Forge 28 and 31: an image made in code for a layer of a layered texture. */
-    public static void registerImageLayerSupplier(net.minecraft.resources.ResourceLocation name,
+    public static void registerImageLayerSupplier(net.minecraft.resources.Identifier name,
             java.util.function.Supplier<com.mojang.blaze3d.platform.NativeImage> supplier) {
         IMAGE_LAYERS.put(name, supplier);
     }
 
     /** Forge 28 and 31: the registered image of that name, else the texture file. */
-    public static com.mojang.blaze3d.platform.NativeImage getImageLayer(net.minecraft.resources.ResourceLocation name,
+    public static com.mojang.blaze3d.platform.NativeImage getImageLayer(net.minecraft.resources.Identifier name,
             net.minecraft.server.packs.resources.ResourceManager resources) throws java.io.IOException {
         var supplier = IMAGE_LAYERS.get(name);
         if (supplier != null) return supplier.get();

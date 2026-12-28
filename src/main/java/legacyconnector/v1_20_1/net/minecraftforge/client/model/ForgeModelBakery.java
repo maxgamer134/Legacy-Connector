@@ -4,15 +4,15 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 
 /**
@@ -24,13 +24,13 @@ import net.minecraft.client.resources.model.UnbakedModel;
  * wraps the game's {@link ModelBakery} and bakes through the baker of the bake in progress, or a baker of its own outside one.</p>
  */
 public final class ForgeModelBakery {
-    private static final Set<ResourceLocation> SPECIAL = new LinkedHashSet<>();
+    private static final Set<Identifier> SPECIAL = new LinkedHashSet<>();
     /**
      * Forge 1.18.2's {@code ModelBakery.MISSING_MODEL_LOCATION} ({@code builtin/missing#missing}): the key of the missing model in the baked model maps
      * (Balm hands it out as its fallback model). Built from its name, so this class's initialiser loads no bakery class.
      */
     public static final org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelResourceLocation MISSING_MODEL_LOCATION =
-            new org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelResourceLocation(ResourceLocation.withDefaultNamespace("builtin/missing"), "missing");
+            new org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelResourceLocation(Identifier.withDefaultNamespace("builtin/missing"), "missing");
     private static ModelEvent.RegisterAdditional current;
 
     private final ModelBakery bakery;
@@ -106,7 +106,7 @@ public final class ForgeModelBakery {
      * Forge 1.18.2's {@code ModelBakery.getBakedTopLevelModels()} (the baked models by model location; FramedBlocks reads the camouflage models from it):
      * a live view of the bakery's map, keyed as 1.18.2 keyed it ({@code LegacyModelMap}); empty before the first model load.
      */
-    public java.util.Map<ResourceLocation, BakedModel> getBakedTopLevelModels() {
+    public java.util.Map<Identifier, BakedModel> getBakedTopLevelModels() {
         ModelBakery b = bakery();
         return b == null ? java.util.Map.of() : new org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelMap(b.getBakedTopLevelModels());
     }
@@ -116,7 +116,7 @@ public final class ForgeModelBakery {
         return org.kylebeep.legacyconnector.v1_19_2.migrate.ClientGaps1192.getAtlasSet(bakery());
     }
 
-    private ModelBaker baker(ResourceLocation location) {
+    private ModelBaker baker(Identifier location) {
         ModelBaker inProgress = org.kylebeep.legacyconnector.v1_19_2.client.model.Bakery1192.current();
         if (inProgress != null) return inProgress;
         ModelBakery b = bakery();
@@ -128,7 +128,7 @@ public final class ForgeModelBakery {
      * {@code getModel(location)}: the unbaked model (the missing model when there is none). Asked while a legacy model loader reads its file, before this
      * load's bakery exists: a model resolved through that bakery later ({@code DeferredUnbakedModel1201}), as Forge 36's loader read it on demand.
      */
-    public UnbakedModel getModel(ResourceLocation location) {
+    public UnbakedModel getModel(Identifier location) {
         if (org.kylebeep.legacyconnector.v1_20_1.DeferredUnbakedModel1201.reading()
                 && org.kylebeep.legacyconnector.v1_19_2.client.model.Bakery1192.current() == null) {
             return new org.kylebeep.legacyconnector.v1_20_1.DeferredUnbakedModel1201(location);
@@ -137,38 +137,38 @@ public final class ForgeModelBakery {
     }
 
     /** Forge 36 {@code getModelOrMissing(location)}. */
-    public UnbakedModel getModelOrMissing(ResourceLocation location) {
+    public UnbakedModel getModelOrMissing(Identifier location) {
         return getModel(location);
     }
 
     /** Forge 36 {@code getBakedModel(location, state, sprites)}. */
-    public BakedModel getBakedModel(ResourceLocation location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public BakedModel getBakedModel(Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
         return baker(location).bake(location, state, sprites);
     }
 
     /** Forge 37 to 40 {@code bake(location, state, sprites)}: baked with the caller's sprites. */
-    public BakedModel bake(ResourceLocation location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public BakedModel bake(Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
         return getBakedModel(location, state, sprites);
     }
 
     /** {@code bake(location, state)} with the atlases' sprites. */
-    public BakedModel bake(ResourceLocation location, ModelState state) {
+    public BakedModel bake(Identifier location, ModelState state) {
         ModelBaker baker = baker(location);
         return baker.bake(location, state, baker.getModelTextureGetter());
     }
 
     /** Forge 36 {@code ModelLoader.defaultModelGetter()}: unbaked models by name from the current bakery. */
-    public static Function<ResourceLocation, UnbakedModel> defaultModelGetter() {
+    public static Function<Identifier, UnbakedModel> defaultModelGetter() {
         return location -> instance().getModel(location);
     }
 
     /** Forge 36 {@code ModelLoader.getInventoryVariant(name)}: {@code name#inventory}. */
     public static org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelResourceLocation getInventoryVariant(String name) {
         return name.contains("#") ? new org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelResourceLocation(name)
-                : new org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelResourceLocation(ResourceLocation.parse(name), "inventory");
+                : new org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModelResourceLocation(Identifier.parse(name), "inventory");
     }
 
-    public static synchronized void addSpecialModel(ResourceLocation model) {
+    public static synchronized void addSpecialModel(Identifier model) {
         if (!SPECIAL.add(model)) return;
         // a model location with the inventory variant (Forge 36 mods passed those) side-loads the item model, as Forge loaded it
         if (current != null) org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat.registerAdditional(current, model);
@@ -178,13 +178,13 @@ public final class ForgeModelBakery {
      * The models mods asked for with {@link #addSpecialModel}, as Forge 36-40's live set: a mod that adds to it (Integrated Dynamics adds the sub-models
      * of its variable model while its geometry is read) asks for that model, as {@link #addSpecialModel} does. Iteration walks a snapshot.
      */
-    public static Set<ResourceLocation> specialModels() {
+    public static Set<Identifier> specialModels() {
         return SPECIAL_VIEW;
     }
 
-    private static final Set<ResourceLocation> SPECIAL_VIEW = new java.util.AbstractSet<>() {
+    private static final Set<Identifier> SPECIAL_VIEW = new java.util.AbstractSet<>() {
         @Override
-        public java.util.Iterator<ResourceLocation> iterator() {
+        public java.util.Iterator<Identifier> iterator() {
             synchronized (ForgeModelBakery.class) {
                 return java.util.List.copyOf(SPECIAL).iterator();
             }
@@ -205,7 +205,7 @@ public final class ForgeModelBakery {
         }
 
         @Override
-        public boolean add(ResourceLocation model) {
+        public boolean add(Identifier model) {
             synchronized (ForgeModelBakery.class) {
                 if (SPECIAL.contains(model)) return false;
                 addSpecialModel(model);
@@ -218,7 +218,7 @@ public final class ForgeModelBakery {
      * The models mods asked for with {@link #addSpecialModel} (static, as jars linked against this shim call it). Forge 37 to 40 had an instance method of
      * that name (Integrated Dynamics reads it on the bakery): a 1.18.2 jar's call goes to {@code ClientHooks1182.specialModels(bakery)}.
      */
-    public static Set<ResourceLocation> getSpecialModels() {
+    public static Set<Identifier> getSpecialModels() {
         return specialModels();
     }
 
@@ -242,7 +242,7 @@ public final class ForgeModelBakery {
         } finally {
             synchronized (ForgeModelBakery.class) {
                 current = null;
-                for (ResourceLocation model : SPECIAL) org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat.registerAdditional(event, model);
+                for (Identifier model : SPECIAL) org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat.registerAdditional(event, model);
             }
         }
     }

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_12_2;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.TwinOres1122;
 
@@ -20,10 +20,10 @@ class TwinOresNameOnly1122Test {
     /** The item of a deepslate ore is drawn from what the ore's item draws, wherever that model was written (magenta before, #746). */
     @Test
     void theItemsModelIsTheOresOwn() {
-        var item = ResourceLocation.parse("metals:tin_ore_deepslate");
+        var item = Identifier.parse("metals:tin_ore_deepslate");
         assertEquals("metals:item/tin_ore", TwinOreAssets1122.baseModel(item, Map.of()));
         assertEquals("legacyconnector:item/legacy_inventory/metals/tin_ore", TwinOreAssets1122.baseModel(item,
-                Map.of(ResourceLocation.parse("metals:tin_ore"), ResourceLocation.parse("legacyconnector:item/legacy_inventory/metals/tin_ore"))));
+                Map.of(Identifier.parse("metals:tin_ore"), Identifier.parse("legacyconnector:item/legacy_inventory/metals/tin_ore"))));
     }
 
     @Test

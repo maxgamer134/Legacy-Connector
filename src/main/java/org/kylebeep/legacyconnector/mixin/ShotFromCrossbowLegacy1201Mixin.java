@@ -5,7 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.CrossbowShot1201;
@@ -44,7 +44,7 @@ public abstract class ShotFromCrossbowLegacy1201Mixin extends Entity implements 
         return CrossbowShot1201.answer(this.entityData.get(ID_FLAGS), modern);
     }
 
-    @Inject(method = "onHitBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/AbstractArrow;resetPiercedEntities()V"))
+    @Inject(method = "onHitBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;resetPiercedEntities()V"))
     private void legacyconnector$sticks(BlockHitResult hit, CallbackInfo ci) {
         if (legacyconnector$isTold()) this.setFlag(CrossbowShot1201.SHOT, false);
     }

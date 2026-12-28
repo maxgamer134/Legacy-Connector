@@ -70,7 +70,7 @@ public class Gui {
      * The modern fill is modulated by the shader colour at flush time: Mystcraft's pulsing panel (glColor4f(.5,.5,.5,alpha)) turned the
      * black name field of the book binder translucent. The fill is drawn with a white modulator and flushed before the colour returns.
      */
-    static void mcc$unmodulated(net.minecraft.client.gui.GuiGraphics gui, Runnable draw) {
+    static void mcc$unmodulated(net.minecraft.client.gui.GuiGraphicsExtractor gui, Runnable draw) {
         float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderColor();
         if (c[0] == 1f && c[1] == 1f && c[2] == 1f && c[3] == 1f) {
             draw.run();
@@ -92,7 +92,7 @@ public class Gui {
         if (gui == null) return;
         // 1.7.10 drew the gradient at zLevel (tooltips raise it to 300 to lie over items); a lowered one stays at z 0 as it always did here
         int z = Math.max(0, (int) zLevel);
-        var type = RenderContext.mcc$guiDepthOff() ? net.minecraft.client.renderer.RenderType.guiOverlay() : net.minecraft.client.renderer.RenderType.gui();
+        var type = RenderContext.mcc$guiDepthOff() ? net.minecraft.client.renderer.rendertype.RenderType.guiOverlay() : net.minecraft.client.renderer.rendertype.RenderType.gui();
         mcc$unmodulated(gui, () -> gui.fillGradient(type, x1, y1, x2, y2, colorTop, colorBottom, z));
     }
 
@@ -131,7 +131,7 @@ public class Gui {
      * not exist any more: each 16x16 cell is the sprite the sheet tables name ({@code SpriteSheets147}), so the rectangle is drawn cell by
      * cell from the block atlas, partial cells included. False when another texture is bound.
      */
-    private static boolean mcc$blitVanillaSheet(net.minecraft.client.gui.GuiGraphics gui, int x, int y, int u, int v, int width, int height) {
+    private static boolean mcc$blitVanillaSheet(net.minecraft.client.gui.GuiGraphicsExtractor gui, int x, int y, int u, int v, int width, int height) {
         String sheet = RenderContext.sheet();
         if (sheet == null) return false;
         String norm = org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.normalize(sheet);
@@ -148,7 +148,7 @@ public class Gui {
                 if (org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.drawnTile(sheet, index) == index) {
                     IIcon icon = org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.icon(sheet, index, terrain);
                     if (icon != null) {
-                        var sprite = atlas.apply(net.minecraft.resources.ResourceLocation.parse(icon.mcc$modernName()));
+                        var sprite = atlas.apply(net.minecraft.resources.Identifier.parse(icon.mcc$modernName()));
                         int sw = sprite.contents().width(), sh = sprite.contents().height();
                         float du = sprite.getU1() - sprite.getU0(), dv = sprite.getV1() - sprite.getV0();
                         if (du > 0 && dv > 0) {
@@ -179,7 +179,7 @@ public class Gui {
         }
         RenderContext.mcc$flushGui(gui);
         var sprite =net.minecraft.client.Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)
-                .apply(net.minecraft.resources.ResourceLocation.parse(icon.mcc$modernName()));
+                .apply(net.minecraft.resources.Identifier.parse(icon.mcc$modernName()));
         gui.blit(x, y, 0, width, height, sprite);
     }
 
@@ -191,7 +191,7 @@ public class Gui {
     }
 
     /** 1.7.10's options background (the dirt tile); {@code textures/gui/options_background.png} is gone, the block texture is the same image. */
-    public static final net.minecraft.resources.ResourceLocation MCC_OPTIONS_BACKGROUND = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/block/dirt.png");
+    public static final net.minecraft.resources.Identifier MCC_OPTIONS_BACKGROUND = net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/dirt.png");
 
     /**
      * Tiles the options background over a rectangle as 1.7.10's lists did with the Tessellator: 32 screen pixels per tile, the texture

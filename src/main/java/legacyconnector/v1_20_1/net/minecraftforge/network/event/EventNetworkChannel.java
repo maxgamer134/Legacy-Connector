@@ -12,7 +12,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.network.RawChannels;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.BusBuilder;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -34,7 +34,7 @@ import org.kylebeep.legacyconnector.util.Declared;
 public class EventNetworkChannel {
     private static final List<EventNetworkChannel> CHANNELS = new ArrayList<>();
 
-    private final ResourceLocation name;
+    private final Identifier name;
     private final String version;
     private final CustomPacketPayload.Type<Payload> type;
     private final IEventBus bus = BusBuilder.builder().build();
@@ -43,11 +43,11 @@ public class EventNetworkChannel {
     private volatile boolean login;
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector");
 
-    public EventNetworkChannel(ResourceLocation name) {
+    public EventNetworkChannel(Identifier name) {
         this(name, () -> "1");
     }
 
-    public EventNetworkChannel(ResourceLocation name, Supplier<String> version) {
+    public EventNetworkChannel(Identifier name, Supplier<String> version) {
         this.name = name;
         this.version = version.get();
         this.type = new CustomPacketPayload.Type<>(ChannelIds.payloadId(name));
@@ -75,7 +75,7 @@ public class EventNetworkChannel {
         }
     }
 
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return name;
     }
 
@@ -98,7 +98,7 @@ public class EventNetworkChannel {
         }
 
         @Override
-        public ResourceLocation channel() {
+        public Identifier channel() {
             return name;
         }
     }

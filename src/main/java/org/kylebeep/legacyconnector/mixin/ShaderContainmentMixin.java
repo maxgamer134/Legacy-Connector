@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
 import org.slf4j.Logger;
@@ -33,10 +33,10 @@ public abstract class ShaderContainmentMixin {
     private static final ThreadLocal<Boolean> VERTEX_FAILED = new ThreadLocal<>();
     private static volatile Set<String> legacyNamespaces;
 
-    @WrapOperation(method = "<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V", require = 0,
+    @WrapOperation(method = "<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/Identifier;Lcom/mojang/blaze3d/vertex/VertexFormat;)V", require = 0,
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderInstance;getOrCreate(Lnet/minecraft/server/packs/resources/ResourceProvider;Lcom/mojang/blaze3d/shaders/Program$Type;Ljava/lang/String;)Lcom/mojang/blaze3d/shaders/Program;"))
     private static Program legacyconnector$containProgram(ResourceProvider provider, Program.Type type, String name, Operation<Program> original,
-                                                          @Local(argsOnly = true) ResourceLocation shader) {
+                                                          @Local(argsOnly = true) Identifier shader) {
         if (!legacy(shader.getNamespace())) return original.call(provider, type, name);
         boolean fragment = type == Program.Type.FRAGMENT;
         boolean forced = fragment && Boolean.TRUE.equals(VERTEX_FAILED.get());

@@ -10,7 +10,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -54,7 +54,7 @@ public final class Structures1171 {
     }
 
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/1.17.1");
-    private static final Map<StructureFeature1171<?>, Set<ResourceLocation>> BIOMES = new ConcurrentHashMap<>();
+    private static final Map<StructureFeature1171<?>, Set<Identifier>> BIOMES = new ConcurrentHashMap<>();
     private static final Set<StructureFeature1171<?>> ADAPTS = ConcurrentHashMap.newKeySet();
     private static final Map<Object, HolderSet<Biome>> RESOLVED = new ConcurrentHashMap<>();
     private static volatile Object resolvedFor;
@@ -92,7 +92,7 @@ public final class Structures1171 {
 
     /** A structure set per 1.17 configured structure registered in code whose feature has a placement grid (1.17 placed no structure without one). */
     private static void structureSets(Map<String, Supplier<byte[]>> out) {
-        for (Map.Entry<ResourceLocation, Object> e : WorldgenData1192.recorded(Registries.STRUCTURE).entrySet()) {
+        for (Map.Entry<Identifier, Object> e : WorldgenData1192.recorded(Registries.STRUCTURE).entrySet()) {
             if (!(e.getValue() instanceof ConfiguredStructureFeature1171<?> c)) continue;
             // a structure of a vanilla feature: the world's own sets place that feature (the defaults are for generators that place structures themselves)
             if (c.feature instanceof VanillaStructureFeature1171 vanilla && vanilla.isVanillaView()
@@ -153,10 +153,10 @@ public final class Structures1171 {
         return set;
     }
 
-    private static final Set<ResourceLocation> NO_GRID = ConcurrentHashMap.newKeySet();
+    private static final Set<Identifier> NO_GRID = ConcurrentHashMap.newKeySet();
 
     /** 1.16 and 1.17 placed no structure without a grid either; said once. A grid a mod adds only when a world loads comes too late here (no mod seen doing so). */
-    private static void noGrid(ResourceLocation structure) {
+    private static void noGrid(Identifier structure) {
         if (NO_GRID.add(structure)) LOG.info("Legacy Connector: the structure {} has no spacing in the structure settings before the world loads; it is not placed", structure);
     }
 
@@ -248,7 +248,7 @@ public final class Structures1171 {
 
     /** {@code generation.getStructures()}: a list whose additions put the structure into the biome being loaded. */
     public static List<Supplier<?>> structures(BiomeGenerationSettings.PlainBuilder builder) {
-        ResourceLocation biome = BiomeLoading1182.biomeOf(builder);
+        Identifier biome = BiomeLoading1182.biomeOf(builder);
         return new ArrayList<>() {
             @Override
             public boolean add(Supplier<?> s) {
@@ -260,8 +260,8 @@ public final class Structures1171 {
 
     /** {@code generation.addStructureStart(configuredStructure)}. */
     public static BiomeGenerationSettings.Builder addStructureStart(BiomeGenerationSettings.PlainBuilder builder, ConfiguredStructureFeature1182<?> structure) {
-        ResourceLocation biome = BiomeLoading1182.biomeOf(builder);
-        ResourceLocation vanilla = org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165.structureOf(structure);
+        Identifier biome = BiomeLoading1182.biomeOf(builder);
+        Identifier vanilla = org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165.structureOf(structure);
         // a biome built in code (not loading): the structure joins its biome tag once the biome is registered
         if (biome == null && vanilla != null) org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.structureStart(builder, vanilla);
         record(biome, structure);
@@ -269,14 +269,14 @@ public final class Structures1171 {
     }
 
     /** A 1.16/1.17 configured structure added to the biome {@code biome} outside a builder (a write to a built biome's settings). */
-    public static void addToBiome(ResourceLocation biome, Object structure) {
+    public static void addToBiome(Identifier biome, Object structure) {
         record(biome, structure);
     }
 
-    private static void record(ResourceLocation biome, Object structure) {
+    private static void record(Identifier biome, Object structure) {
         if (biome == null || !(structure instanceof ConfiguredStructureFeature1182<?> c) || !(c.feature instanceof StructureFeature1171<?> f)) return;
         // 1.16's StructureFeatures constants: the vanilla structure's biome tag gets the biome (StructureFeatures1165)
-        ResourceLocation vanilla = org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165.structureOf(c);
+        Identifier vanilla = org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165.structureOf(c);
         if (vanilla != null) {
             org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165.addBiome(vanilla, biome);
             return;
@@ -291,7 +291,7 @@ public final class Structures1171 {
      * {@code <mod>:has_structure/<name>}, the name of the configured structure).
      */
     static HolderSet<Biome> biomes(StructureFeature1171<?> feature, ConfiguredStructureFeature1171<?> structure) {
-        Set<ResourceLocation> ids = BIOMES.get(feature);
+        Set<Identifier> ids = BIOMES.get(feature);
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         RegistryAccess access = server.registryAccess();
@@ -302,13 +302,13 @@ public final class Structures1171 {
         }
         HolderSet<Biome> known = RESOLVED.get(structure);
         if (known != null) return known;
-        ResourceLocation key = access.registryOrThrow(Registries.STRUCTURE).getKey(structure);
+        Identifier key = access.registryOrThrow(Registries.STRUCTURE).getKey(structure);
         java.util.Optional<HolderSet.Named<Biome>> started = key == null ? java.util.Optional.empty()
                 : registry.getTag(net.minecraft.tags.TagKey.create(Registries.BIOME, key.withPrefix("has_structure/")));
         if (ids == null && started.isEmpty()) return null;
         java.util.LinkedHashSet<Holder<Biome>> holders = new java.util.LinkedHashSet<>();
         started.ifPresent(t -> t.forEach(holders::add));
-        if (ids != null) for (ResourceLocation id : ids) registry.getHolder(ResourceKey.create(Registries.BIOME, id)).ifPresent(holders::add);
+        if (ids != null) for (Identifier id : ids) registry.getHolder(ResourceKey.create(Registries.BIOME, id)).ifPresent(holders::add);
         HolderSet<Biome> set = HolderSet.direct(new ArrayList<>(holders));
         RESOLVED.put(structure, set);
         return set;

@@ -3,9 +3,9 @@ package org.kylebeep.legacyconnector.mixin;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
-import net.minecraft.client.model.SkullModelBase;
+import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -32,14 +32,14 @@ public abstract class SkullRenderCoremodHookMixin {
     /** The render type getRenderType answered for it: a renderSkull call with another one is not that head. */
     private static RenderType lc$pendingType;
 
-    @Inject(method = "getRenderType(Lnet/minecraft/world/level/block/SkullBlock$Type;Lnet/minecraft/world/item/component/ResolvableProfile;)Lnet/minecraft/client/renderer/RenderType;",
+    @Inject(method = "getRenderType(Lnet/minecraft/world/level/block/SkullBlock$Type;Lnet/minecraft/world/item/component/ResolvableProfile;)Lnet/minecraft/client/renderer/rendertype/RenderType;",
             at = @At("RETURN"), require = 0)
     private static void lc$rememberHead(SkullBlock.Type type, @Nullable ResolvableProfile profile, CallbackInfoReturnable<RenderType> cir) {
         lc$pendingHead = type == SkullBlock.Types.PLAYER && profile != null && CoremodSites.Client.SKULL_MODEL.listed() ? profile.gameProfile() : null;
         lc$pendingType = lc$pendingHead != null ? cir.getReturnValue() : null;
     }
 
-    @Inject(method = "renderSkull(Lnet/minecraft/core/Direction;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/SkullModelBase;Lnet/minecraft/client/renderer/RenderType;)V",
+    @Inject(method = "renderSkull(Lnet/minecraft/core/Direction;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/SkullModelBase;Lnet/minecraft/client/renderer/rendertype/RenderType;)V",
             at = @At("HEAD"), cancellable = true, require = 0)
     private static void lc$hookedHead(@Nullable Direction direction, float yRot, float animation, PoseStack pose, MultiBufferSource buffers, int light,
             SkullModelBase model, RenderType renderType, CallbackInfo ci) {

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 /**
  * {@code MultiBufferSource.BufferSource.getBuffer(RenderType)} of a legacy mod. In 1.20.1 every render type that has no fixed buffer shared ONE

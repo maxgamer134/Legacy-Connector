@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,9 +43,9 @@ public final class RemovedFields1165 {
 
     private static final Set<Material> UNREFERENCED_TEXTURES = ConcurrentHashMap.newKeySet();
     /** The atlas definitions of vanilla's atlases ({@code textures/atlas/<name>.png} reads {@code atlases/<name>.json}) a material can name. */
-    private static final java.util.List<net.minecraft.resources.ResourceLocation> ATLAS_DEFINITIONS = java.util.stream.Stream.of("blocks",
+    private static final java.util.List<net.minecraft.resources.Identifier> ATLAS_DEFINITIONS = java.util.stream.Stream.of("blocks",
             "banner_patterns", "beds", "chests", "shield_patterns", "signs", "shulker_boxes", "particles", "paintings", "mob_effects")
-            .map(net.minecraft.resources.ResourceLocation::withDefaultNamespace).toList();
+            .map(net.minecraft.resources.Identifier::withDefaultNamespace).toList();
 
     /**
      * {@code ModelBakery.UNREFERENCED_TEXTURES}: the materials no model names that 1.16 stitched anyway. Mods add theirs to it, mostly from
@@ -60,7 +60,7 @@ public final class RemovedFields1165 {
     /** Called once while the 1.16.5 client layer installs (before the first resource load). */
     public static void installAtlasSprites() {
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addLateAtlasSprites(ATLAS_DEFINITIONS, definition -> {
-            java.util.List<net.minecraft.resources.ResourceLocation> out = new java.util.ArrayList<>();
+            java.util.List<net.minecraft.resources.Identifier> out = new java.util.ArrayList<>();
             for (Material m : UNREFERENCED_TEXTURES) {
                 if (definition.equals(atlasDefinition(m.atlasLocation()))) out.add(m.texture());
             }
@@ -69,23 +69,23 @@ public final class RemovedFields1165 {
     }
 
     /** {@code minecraft:textures/atlas/blocks.png} -> {@code minecraft:blocks}; null for a texture that is not an atlas of that form. */
-    static net.minecraft.resources.ResourceLocation atlasDefinition(net.minecraft.resources.ResourceLocation atlas) {
+    static net.minecraft.resources.Identifier atlasDefinition(net.minecraft.resources.Identifier atlas) {
         String path = atlas.getPath();
         if (!path.startsWith("textures/atlas/") || !path.endsWith(".png")) return null;
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(atlas.getNamespace(), path.substring("textures/atlas/".length(), path.length() - 4));
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath(atlas.getNamespace(), path.substring("textures/atlas/".length(), path.length() - 4));
     }
 
     // ------------------------------------------------------------------ SkullTileEntityRenderer.MODEL_BY_TYPE
 
     private static net.minecraft.client.model.geom.EntityModelSet skullModelSet;
-    private static java.util.Map<net.minecraft.world.level.block.SkullBlock.Type, net.minecraft.client.model.SkullModelBase> skullModels;
+    private static java.util.Map<net.minecraft.world.level.block.SkullBlock.Type, net.minecraft.client.model.object.skull.SkullModelBase> skullModels;
 
     /**
      * {@code SkullTileEntityRenderer.MODEL_BY_TYPE}: 1.16's one static map of head models; since 1.17 each renderer builds its own from the entity model
      * set ({@code SkullBlockRenderer.createSkullRenderers}, the instance field {@code modelByType} the stage renames it to). The same models, built once
      * per model set: a mod drawing a head with the player head model gets the 1.21.1 one.
      */
-    public static synchronized java.util.Map<net.minecraft.world.level.block.SkullBlock.Type, net.minecraft.client.model.SkullModelBase> skullModels() {
+    public static synchronized java.util.Map<net.minecraft.world.level.block.SkullBlock.Type, net.minecraft.client.model.object.skull.SkullModelBase> skullModels() {
         // mods fill their own head maps from this during client setup, before the game's model set is loaded: the layer's early set then
         var set = org.kylebeep.legacyconnector.v1_16_5.migrate.Render1165.entityModels();
         if (skullModels == null || set != skullModelSet) {
@@ -138,7 +138,7 @@ public final class RemovedFields1165 {
         /** Writes the 1.21.1 arrays from the pairs both lists hold (an override without its model yet waits for it). */
         synchronized void rebuild() {
             int n = models == null ? 0 : Math.min(overrides.size(), models.size());
-            it.unimi.dsi.fastutil.objects.Object2IntMap<net.minecraft.resources.ResourceLocation> index = new it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap<>();
+            it.unimi.dsi.fastutil.objects.Object2IntMap<net.minecraft.resources.Identifier> index = new it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap<>();
             Object baked = java.lang.reflect.Array.newInstance(ItemOverrides.BakedOverride.class, n);
             try {
                 for (int i = 0; i < n; i++) {
@@ -152,7 +152,7 @@ public final class RemovedFields1165 {
                     java.lang.reflect.Array.set(baked, i, BAKED_NEW.newInstance(matchers, models.get(i)));
                 }
                 OVERRIDES.set(owner, baked);
-                PROPERTIES.set(owner, index.keySet().toArray(new net.minecraft.resources.ResourceLocation[0]));
+                PROPERTIES.set(owner, index.keySet().toArray(new net.minecraft.resources.Identifier[0]));
             } catch (ReflectiveOperationException | RuntimeException e) {
                 LOG.warn("1.16.5 stand-in: item overrides of {} not rebuilt ({})", owner.getClass().getName(), e.toString());
             }
@@ -258,14 +258,14 @@ public final class RemovedFields1165 {
 
     // ------------------------------------------------------------------ ModelBakery.STATIC_DEFINITIONS
 
-    private static volatile Map<net.minecraft.resources.ResourceLocation, net.minecraft.world.level.block.state.StateDefinition<net.minecraft.world.level.block.Block,
+    private static volatile Map<net.minecraft.resources.Identifier, net.minecraft.world.level.block.state.StateDefinition<net.minecraft.world.level.block.Block,
             net.minecraft.world.level.block.state.BlockState>> STATIC_DEFINITIONS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * {@code ModelBakery.STATIC_DEFINITIONS = map}: mods replaced 1.16's immutable map with a mutable copy before adding their own entries; later reads
      * answer the map they put, as in 1.16.
      */
-    public static void setStaticDefinitions(Map<net.minecraft.resources.ResourceLocation, net.minecraft.world.level.block.state.StateDefinition<
+    public static void setStaticDefinitions(Map<net.minecraft.resources.Identifier, net.minecraft.world.level.block.state.StateDefinition<
             net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>> map) {
         STATIC_DEFINITIONS = map;
     }
@@ -275,7 +275,7 @@ public final class RemovedFields1165 {
      * own). 1.21.1 keeps an immutable map private in {@code BlockStateModelLoader}: what mods put here is kept here and loaded after the
      * game's own ones ({@link StaticDefinitions1165}).
      */
-    public static Map<net.minecraft.resources.ResourceLocation, net.minecraft.world.level.block.state.StateDefinition<net.minecraft.world.level.block.Block,
+    public static Map<net.minecraft.resources.Identifier, net.minecraft.world.level.block.state.StateDefinition<net.minecraft.world.level.block.Block,
             net.minecraft.world.level.block.state.BlockState>> staticDefinitions() {
         return STATIC_DEFINITIONS;
     }

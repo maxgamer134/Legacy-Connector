@@ -279,7 +279,7 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
                     // the legacy weapon UUIDs are the player's base attack damage / speed modifiers: use the ids the tooltip
                     // recognises, so it shows "base + modifier" (1.6 attack speed, not -2.4) like the legacy one did
                     String raw = modifier.id().getPath();
-                    net.minecraft.resources.ResourceLocation modId = raw.endsWith("cb3f55d3-645c-4f38-a497-9c13a33db5cf") ? BASE_ATTACK_DAMAGE_ID
+                    net.minecraft.resources.Identifier modId = raw.endsWith("cb3f55d3-645c-4f38-a497-9c13a33db5cf") ? BASE_ATTACK_DAMAGE_ID
                             : raw.endsWith("fa233e1c-4180-4865-b01b-bcce9785aca3") ? BASE_ATTACK_SPEED_ID
                             : modifier.id().withSuffix("/" + slot.getName());
                     if (oldCombat && modId.equals(BASE_ATTACK_SPEED_ID)) continue; // 1.12.2's class says it, 1.8.9's had none

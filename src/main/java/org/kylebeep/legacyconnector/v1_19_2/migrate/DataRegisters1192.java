@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -47,7 +47,7 @@ public final class DataRegisters1192 {
         if (!BuiltinRegistries1192.isStandInKey(registryKey) && !forgeDataRegistry(registryKey)) {
             return legacyconnector.v1_20_1.ForgeApi1201.drRegister(register, name, supplier);
         }
-        ResourceKey key = ResourceKey.create((ResourceKey) registryKey, ResourceLocation.fromNamespaceAndPath(register.getNamespace(), name));
+        ResourceKey key = ResourceKey.create((ResourceKey) registryKey, Identifier.fromNamespaceAndPath(register.getNamespace(), name));
         DataHolder holder = new DataHolder(key, supplier);
         synchronized (PENDING) {
             PENDING.add(holder);

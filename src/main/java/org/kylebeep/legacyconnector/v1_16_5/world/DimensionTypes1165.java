@@ -7,7 +7,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -44,8 +44,8 @@ public final class DimensionTypes1165 {
 
     /** 1.16's {@code new DimensionType(fixedTime, skyLight, ceiling, ultraWarm, natural, scale, piglinSafe, bedWorks, anchorWorks, raids, logicalHeight, infiniburn, effects, ambientLight)}. */
     public static DimensionType create(OptionalLong fixedTime, boolean hasSkyLight, boolean hasCeiling, boolean ultraWarm, boolean natural, double coordinateScale,
-            boolean piglinSafe, boolean bedWorks, boolean respawnAnchorWorks, boolean hasRaids, int logicalHeight, ResourceLocation infiniburn,
-            ResourceLocation effectsLocation, float ambientLight) {
+            boolean piglinSafe, boolean bedWorks, boolean respawnAnchorWorks, boolean hasRaids, int logicalHeight, Identifier infiniburn,
+            Identifier effectsLocation, float ambientLight) {
         return create(fixedTime, hasSkyLight, hasCeiling, ultraWarm, natural, coordinateScale, false, piglinSafe, bedWorks, respawnAnchorWorks, hasRaids,
                 logicalHeight, FuzzyOffsetBiomeZoomer1171.INSTANCE, infiniburn, effectsLocation, ambientLight);
     }
@@ -53,7 +53,7 @@ public final class DimensionTypes1165 {
     /** 1.16's sixteen-part constructor (with the dragon fight and the biome zoomer). */
     public static DimensionType create(OptionalLong fixedTime, boolean hasSkyLight, boolean hasCeiling, boolean ultraWarm, boolean natural, double coordinateScale,
             boolean createDragonFight, boolean piglinSafe, boolean bedWorks, boolean respawnAnchorWorks, boolean hasRaids, int logicalHeight,
-            BiomeZoomer1171 zoomer, ResourceLocation infiniburn, ResourceLocation effectsLocation, float ambientLight) {
+            BiomeZoomer1171 zoomer, Identifier infiniburn, Identifier effectsLocation, float ambientLight) {
         DimensionType made = new DimensionType(fixedTime, hasSkyLight, hasCeiling, ultraWarm, natural, coordinateScale, bedWorks, respawnAnchorWorks, 0, 256,
                 Math.max(0, Math.min(256, logicalHeight)), TagKey.create(Registries.BLOCK, infiniburn), effectsLocation, ambientLight,
                 new DimensionType.MonsterSettings(piglinSafe, hasRaids, UniformInt.of(0, 7), 15));
@@ -151,7 +151,7 @@ public final class DimensionTypes1165 {
     /** 1.17's {@code DimensionType.create(...)}: 1.16's parts and the heights. A height the game does not take throws, as it did there. */
     public static DimensionType create(OptionalLong fixedTime, boolean hasSkyLight, boolean hasCeiling, boolean ultraWarm, boolean natural, double coordinateScale,
             boolean createDragonFight, boolean piglinSafe, boolean bedWorks, boolean respawnAnchorWorks, boolean hasRaids, int minY, int height, int logicalHeight,
-            BiomeZoomer1171 zoomer, ResourceLocation infiniburn, ResourceLocation effectsLocation, float ambientLight) {
+            BiomeZoomer1171 zoomer, Identifier infiniburn, Identifier effectsLocation, float ambientLight) {
         DimensionType made = new DimensionType(fixedTime, hasSkyLight, hasCeiling, ultraWarm, natural, coordinateScale, bedWorks, respawnAnchorWorks, minY, height,
                 logicalHeight, TagKey.create(Registries.BLOCK, infiniburn), effectsLocation, ambientLight,
                 new DimensionType.MonsterSettings(piglinSafe, hasRaids, UniformInt.of(0, 7), 15));

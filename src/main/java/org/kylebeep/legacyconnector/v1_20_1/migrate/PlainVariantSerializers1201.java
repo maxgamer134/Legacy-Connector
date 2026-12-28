@@ -3,9 +3,9 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.CatVariant;
-import net.minecraft.world.entity.animal.FrogVariant;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.feline.CatVariant;
+import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -32,8 +32,8 @@ public final class PlainVariantSerializers1201 {
 
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, helper -> {
-            helper.register(ResourceLocation.fromNamespaceAndPath("legacyconnector", "plain_cat_variant"), Built.CAT);
-            helper.register(ResourceLocation.fromNamespaceAndPath("legacyconnector", "plain_frog_variant"), Built.FROG);
+            helper.register(Identifier.fromNamespaceAndPath("legacyconnector", "plain_cat_variant"), Built.CAT);
+            helper.register(Identifier.fromNamespaceAndPath("legacyconnector", "plain_frog_variant"), Built.FROG);
         });
     }
 }

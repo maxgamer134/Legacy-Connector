@@ -8,7 +8,7 @@ import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrappe
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165;
 import org.kylebeep.legacyconnector.v1_18_2.Buses1182;
 
@@ -19,7 +19,7 @@ import org.kylebeep.legacyconnector.v1_18_2.Buses1182;
  */
 public final class SurfaceBuilders1165 {
     public static final ResourceKey<net.minecraft.core.Registry<Object>> KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "surface_builder_1165"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("legacyconnector", "surface_builder_1165"));
     private static final Map<String, SurfaceBuilder1165> BY_ID = new ConcurrentHashMap<>();
     private static volatile boolean posted;
     /** The layer's registry of 1.16 surface builders: the event's, and {@code ForgeRegistries.SURFACE_BUILDERS} / {@code Registry.SURFACE_BUILDER}. */
@@ -52,7 +52,7 @@ public final class SurfaceBuilders1165 {
     /** The builder registered as {@code id} ({@code minecraft:<name>}: the vanilla one), or null. */
     public static SurfaceBuilder1165 get(String id) {
         SurfaceBuilder1165 b = BY_ID.get(id);
-        if (b == null && OWN.get(ResourceLocation.tryParse(id)) instanceof SurfaceBuilder1165 registered) b = registered;
+        if (b == null && OWN.get(Identifier.tryParse(id)) instanceof SurfaceBuilder1165 registered) b = registered;
         if (b == null && id.startsWith("minecraft:")) b = SurfaceBuilder1165.vanilla(id.substring(10));
         return b;
     }

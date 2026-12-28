@@ -23,7 +23,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -170,7 +170,7 @@ class ItemData1710Test {
     }
 
     private static ItemAttributeModifiers modifiers(Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation, long most, long least) {
-        var id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "modifier/" + new UUID(most, least));
+        var id = Identifier.fromNamespaceAndPath("legacyconnector", "modifier/" + new UUID(most, least));
         List<ItemAttributeModifiers.Entry> entries = new java.util.ArrayList<>();
         entries.add(new ItemAttributeModifiers.Entry(attribute, new AttributeModifier(id, amount, operation), EquipmentSlotGroup.ANY));
         // 1.7.10 has no name for a weapon's attack speed: its list cannot take it away

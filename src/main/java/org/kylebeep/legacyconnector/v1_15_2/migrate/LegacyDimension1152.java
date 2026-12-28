@@ -430,7 +430,7 @@ public abstract class LegacyDimension1152 {
 
     /** 1.15's {@code end.TheEndDimension}. */
     public static class End extends View {
-        protected net.minecraft.world.level.dimension.end.EndDragonFight dragonFight;
+        protected net.minecraft.world.level.dimension.end.EnderDragonFight dragonFight;
 
         public End(Level level, LegacyDimensionType1152 type) {
             super(level, type);
@@ -438,7 +438,7 @@ public abstract class LegacyDimension1152 {
         }
 
         /** The end's fight of this level, or null (a client, or an end without one). */
-        public net.minecraft.world.level.dimension.end.EndDragonFight getDragonFight() {
+        public net.minecraft.world.level.dimension.end.EnderDragonFight getDragonFight() {
             return dragonFight != null || !(level instanceof net.minecraft.server.level.ServerLevel l) ? dragonFight : l.getDragonFight();
         }
     }

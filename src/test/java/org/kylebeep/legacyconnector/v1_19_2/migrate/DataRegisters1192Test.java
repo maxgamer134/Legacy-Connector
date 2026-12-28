@@ -11,7 +11,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -50,10 +50,10 @@ class DataRegisters1192Test {
         });
         assertEquals(0, calls[0], "the entry waits for its first read");
         Registry<PlacedFeature> standIn = (Registry<PlacedFeature>) BuiltinRegistries1192.registry("PLACED_FEATURE");
-        ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath("dr1192test", "placed_disk"));
+        ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath("dr1192test", "placed_disk"));
         Holder.Reference<PlacedFeature> holder = standIn.getHolderOrThrow(key);
         assertSame(feature, holder.value());
-        assertTrue(standIn.containsKey(ResourceLocation.fromNamespaceAndPath("dr1192test", "placed_disk")));
+        assertTrue(standIn.containsKey(Identifier.fromNamespaceAndPath("dr1192test", "placed_disk")));
         assertEquals(1, calls[0]);
         DataRegisters1192.flush();
         assertEquals(1, calls[0], "made once");
@@ -76,7 +76,7 @@ class DataRegisters1192Test {
     void aSupplierReadingItsOwnKeyDoesNotRecurse() {
         DeferredRegister<PlacedFeature> register = DeferredRegister.create(Registries.PLACED_FEATURE, "dr1192test");
         Registry<PlacedFeature> standIn = (Registry<PlacedFeature>) BuiltinRegistries1192.registry("PLACED_FEATURE");
-        ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath("dr1192test", "self"));
+        ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath("dr1192test", "self"));
         PlacedFeature feature = new PlacedFeature(Holder.direct(new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE)), List.of());
         boolean[] sawItself = {true};
         DataRegisters1192.register(register, "self", () -> {
@@ -98,7 +98,7 @@ class DataRegisters1192Test {
         DeferredRegister<ConfiguredFeature<?, ?>> configured = DeferredRegister.create(Registries.CONFIGURED_FEATURE, "dr1192order");
         Registry<ConfiguredFeature<?, ?>> configuredStandIn = (Registry<ConfiguredFeature<?, ?>>) BuiltinRegistries1192.registry("CONFIGURED_FEATURE");
         ResourceKey<ConfiguredFeature<?, ?>> treeKey = ResourceKey.create(Registries.CONFIGURED_FEATURE,
-                ResourceLocation.fromNamespaceAndPath("dr1192order", "tree"));
+                Identifier.fromNamespaceAndPath("dr1192order", "tree"));
         ConfiguredFeature<?, ?> tree = new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE);
         Holder[] seen = {null};
         DeferredHolder trees = DataRegisters1192.register(placed, "trees", () -> {

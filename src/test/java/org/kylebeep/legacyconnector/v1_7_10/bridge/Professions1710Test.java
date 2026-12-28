@@ -17,7 +17,7 @@ import legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipeList;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.core.entity.LegacyProfessions;
@@ -100,15 +100,15 @@ class Professions1710Test {
     }
 
     /** A villager without a world (never constructed). */
-    static final class Loose extends net.minecraft.world.entity.npc.Villager {
-        net.minecraft.world.entity.npc.VillagerData data;
+    static final class Loose extends net.minecraft.world.entity.npc.villager.Villager {
+        net.minecraft.world.entity.npc.villager.VillagerData data;
 
         private Loose() {
             super(net.minecraft.world.entity.EntityType.VILLAGER, null);
         }
 
         @Override
-        public net.minecraft.world.entity.npc.VillagerData getVillagerData() {
+        public net.minecraft.world.entity.npc.villager.VillagerData getVillagerData() {
             return data;
         }
     }
@@ -119,7 +119,7 @@ class Professions1710Test {
         Loose villager = org.kylebeep.legacyconnector.Allocated.of(Loose.class);
         for (var e : Map.of(VillagerBridge.professionOf(WIZARD), true, VillagerBridge.professionOf(PLAIN), false, VillagerProfession.NONE, false, VillagerProfession.FARMER, false,
                 VillagerProfession.CARTOGRAPHER, false).entrySet()) {
-            villager.data = new net.minecraft.world.entity.npc.VillagerData(net.minecraft.world.entity.npc.VillagerType.PLAINS, e.getKey(), 1);
+            villager.data = new net.minecraft.world.entity.npc.villager.VillagerData(net.minecraft.world.entity.npc.villager.VillagerType.PLAINS, e.getKey(), 1);
             assertEquals(e.getValue(), VillagerBridge.tradesOfMods(villager), e.getKey().name());
         }
     }

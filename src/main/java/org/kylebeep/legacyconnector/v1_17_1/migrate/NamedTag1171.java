@@ -6,7 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 
 /**
@@ -35,7 +35,7 @@ public final class NamedTag1171<T> implements Tag1171.Named<T> {
      * the loader moved that data to ({@link org.kylebeep.legacyconnector.v1_20_1.migrate.ConventionTags1201#map}, the table the data packs went
      * through), so a tag bound from a string in code or a mod's own config finds the same values the data put there.
      */
-    public static <T> NamedTag1171<T> of(ResourceKey<? extends Registry<T>> registry, ResourceLocation name) {
+    public static <T> NamedTag1171<T> of(ResourceKey<? extends Registry<T>> registry, Identifier name) {
         return of(TagKey.create(registry, org.kylebeep.legacyconnector.v1_20_1.migrate.ConventionTags1201.map(name)));
     }
 
@@ -44,7 +44,7 @@ public final class NamedTag1171<T> implements Tag1171.Named<T> {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return key.location();
     }
 

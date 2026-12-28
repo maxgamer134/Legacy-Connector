@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 import legacyconnector.v1_12_2.net.minecraft.client.Minecraft;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiContainer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,11 +22,11 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     private final boolean customKeys;
     private final KeyRouter1122 keys = new KeyRouter1122();
     private boolean failed;
-    private GuiGraphics graphics;
+    private GuiGraphicsExtractor graphics;
     /** The GUI overrides drawSlot: slots are drawn through it, as 1.12's drawScreen drew them. */
     private final boolean customSlotDraw;
     private boolean slotDrawFailed;
-    private GuiGraphics slotGraphics;
+    private GuiGraphicsExtractor slotGraphics;
     private net.minecraft.world.inventory.Slot drawingSlot;
 
     public LegacyContainerScreen1122(LegacyMenu1122 menu, Inventory inventory, Component title) {
@@ -109,7 +109,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         syncSlots();
         if (legacy == null || failed) {
             super.render(graphics, mouseX, mouseY, partialTick);
@@ -165,14 +165,14 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         // legacy drawScreen draws its own darkening (drawDefaultBackground); only the container background layer is drawn here
         if (legacy == null) super.renderBackground(graphics, mouseX, mouseY, partialTick);
         else renderBg(graphics, partialTick, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
         if (legacy == null || failed) return;
         RenderContext.beginGui(graphics);
         try {
@@ -183,7 +183,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     }
 
     @Override
-    protected void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
+    protected void renderSlot(GuiGraphicsExtractor graphics, net.minecraft.world.inventory.Slot slot) {
         if (!customSlotDraw || slotDrawFailed || failed || drawingSlot != null || !(slot instanceof LegacySlot1122 ls)) {
             renderWithBackground(graphics, slot);
             return;
@@ -210,7 +210,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
      * The game's drawing of a slot, and before it what Forge's drawSlot drew into an empty one: the slot's background sprite with the slot's own texture
      * bound. The game does the same for its blocks atlas ({@code getNoItemIcon}).
      */
-    private void renderWithBackground(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
+    private void renderWithBackground(GuiGraphicsExtractor graphics, net.minecraft.world.inventory.Slot slot) {
         if (legacy != null && slot instanceof LegacySlot1122 ls && slot.isActive() && slot.getItem().isEmpty() && !quickCraftSlots.contains(slot)) {
             var sheet = ls.mcc$ownSheet();
             var sprite = sheet == null ? null : ls.legacy().getBackgroundSprite();
@@ -249,7 +249,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (legacy == null || failed) return;
         RenderContext.beginGui(graphics);
         try {

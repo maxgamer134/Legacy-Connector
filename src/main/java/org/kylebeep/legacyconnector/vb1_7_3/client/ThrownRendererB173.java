@@ -3,18 +3,18 @@ package org.kylebeep.legacyconnector.vb1_7_3.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Arrow;
 
 /** Beta's thrown-item sprite or a standalone, camera-facing projectile PNG. */
 public final class ThrownRendererB173 extends EntityRenderer<LegacyB173Arrow> {
     private final net.minecraft.client.renderer.entity.ItemRenderer items;
     public ThrownRendererB173(EntityRendererProvider.Context context) { super(context);items=context.getItemRenderer(); }
-    @Override public ResourceLocation getTextureLocation(LegacyB173Arrow entity) { return entity.texture(); }
+    @Override public Identifier getTextureLocation(LegacyB173Arrow entity) { return entity.texture(); }
     @Override public void render(LegacyB173Arrow entity,float yaw,float partial,PoseStack poses,MultiBufferSource buffers,int light) {
         poses.pushPose();
         poses.mulPose(entityRenderDispatcher.cameraOrientation());

@@ -13,7 +13,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.conditions.FalseCondition;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.TrueCondition;
@@ -37,7 +37,7 @@ class ConditionsInOrder1201Test {
     }
 
     private static void register(String id, com.mojang.serialization.MapCodec<? extends ICondition> codec) {
-        ResourceLocation key = ResourceLocation.parse(id);
+        Identifier key = Identifier.parse(id);
         if (!NeoForgeRegistries.CONDITION_SERIALIZERS.containsKey(key)) CraftingHelper.registerConditionCodec(key, codec);
         assertTrue(NeoForgeRegistries.CONDITION_SERIALIZERS.containsKey(key), id);
     }

@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.renderer.block.model.BlockElement;
-import net.minecraft.client.renderer.block.model.ItemModelGenerator;
+import net.minecraft.client.resources.model.cuboid.ItemModelGenerator;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.kylebeep.legacyconnector.mixinplugin.LegacyHookTargets;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,7 +22,7 @@ public abstract class ItemModelGeneratorSeamsLegacy1201Mixin {
             target = "Lnet/neoforged/neoforge/client/ClientHooks;fixItemModelSeams(Ljava/util/List;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)Ljava/util/List;"),
             require = 0)
     private List<BlockElement> lc$noSecondSeamStep(List<BlockElement> elements, TextureAtlasSprite sprite, Operation<List<BlockElement>> original) {
-        return LegacyHookTargets.hooksAny("net/minecraft/client/renderer/block/model/ItemModelGenerator", Set.of("createSideElements")) ? elements
+        return LegacyHookTargets.hooksAny("net/minecraft/client/resources/model/cuboid/ItemModelGenerator", Set.of("createSideElements")) ? elements
                 : original.call(elements, sprite);
     }
 }

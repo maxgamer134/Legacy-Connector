@@ -6,7 +6,7 @@ import java.io.IOException;
 import legacyconnector.v1_6_4.forward.Forward164;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.network.Packet;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 
 /**
  * 1.6.4's click-in-window packet, sent by the client: {@code holdingShift} is the click mode (0 pickup, 1 quick move, 2 swap, 3 clone, 4 throw,
@@ -32,14 +32,14 @@ public class Packet102WindowClick extends Packet {
         this.action = action;
     }
 
-    /** The ordinal of the modern {@link ClickType} for a legacy mode: the modern enum lists the modes in the legacy order (an unknown mode is a pickup). */
+    /** The ordinal of the modern {@link ContainerInput} for a legacy mode: the modern enum lists the modes in the legacy order (an unknown mode is a pickup). */
     public static int clickOrdinal(int mode) {
         return mode >= 0 && mode <= 6 ? mode : 0;
     }
 
     /** The modern click type of a legacy mode. */
-    public static ClickType clickType(int mode) {
-        return ClickType.values()[clickOrdinal(mode)];
+    public static ContainerInput clickType(int mode) {
+        return ContainerInput.values()[clickOrdinal(mode)];
     }
 
     @Override

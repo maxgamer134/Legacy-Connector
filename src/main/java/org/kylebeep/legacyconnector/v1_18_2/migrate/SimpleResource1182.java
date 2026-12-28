@@ -4,7 +4,7 @@ import java.io.InputStream;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -23,7 +23,7 @@ import net.minecraft.server.packs.resources.ResourceMetadata;
 public final class SimpleResource1182 {
     private SimpleResource1182() {}
 
-    public static Resource newResource(String packName, ResourceLocation id, InputStream stream, InputStream metadata) {
+    public static Resource newResource(String packName, Identifier id, InputStream stream, InputStream metadata) {
         IoSupplier<ResourceMetadata> meta = metadata == null ? ResourceMetadata.EMPTY_SUPPLIER : new IoSupplier<>() {
             private ResourceMetadata read;
 
@@ -49,7 +49,7 @@ public final class SimpleResource1182 {
         }
 
         @Override
-        public IoSupplier<InputStream> getResource(PackType type, ResourceLocation id) {
+        public IoSupplier<InputStream> getResource(PackType type, Identifier id) {
             return null;
         }
 
