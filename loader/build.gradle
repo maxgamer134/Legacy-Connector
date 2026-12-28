@@ -783,6 +783,30 @@ tasks.named('jar') {
 }
 sourceSets.main.runtimeClasspath += files(srgMojangDir1132).builtBy(gen1132)
 
+// Which classes of each in-place version declared a method with an SRG id, by descriptor (SrgMethodOwners; SelfCallCollisions tells a mod's own method from
+// an override with it). Built from the same MCPConfig files, never committed.
+def srgMethodsDir = layout.buildDirectory.dir('generated/srg-methods')
+def genSrgMethods = tasks.register('genSrgMethods', JavaExec) {
+    def versions = ['1.14.4', '1.15.2', '1.16.1', '1.16.5', '1.17.1', '1.18.1', '1.18.2', '1.19.2', '1.19.3', '1.19.4', '1.20.1']
+    dependsOn versions.collect { "extractMcpConfigJoinedTsrg${it.replace('.', '')}" }, gen1132, tasks.named('classes')
+    // from 1.17 on MCPConfig numbers the classes and the jars use Mojang's names
+    def mojangNamed = versions.findAll { !(it in ['1.14.4', '1.15.2', '1.16.1', '1.16.5']) }
+    dependsOn mojangNamed.collect { "verifySrgMojangInputs${it.replace('.', '')}" }
+    def files = (['1.13.2'] + versions).collectEntries { v ->
+        [(v): [layout.buildDirectory.file("tmp/mcpconfig${v.replace('.', '')}/joined.tsrg")] + (v in mojangNamed ? [layout.buildDirectory.file("mojang-mappings/${v}-client.txt")] : [])]
+    }
+    inputs.files(files.values().flatten())
+    outputs.dir(srgMethodsDir)
+    classpath = sourceSets.main.output
+    mainClass = 'org.kylebeep.legacyconnector.loader.mapping.SrgMethodOwners'
+    argumentProviders.add({ [srgMethodsDir.get().asFile.absolutePath] + files.collect { v, f -> ([v] + f.collect { it.get().asFile.absolutePath }).join('=') } } as CommandLineArgumentProvider)
+}
+tasks.named('jar') {
+    dependsOn genSrgMethods
+    from(srgMethodsDir)
+}
+sourceSets.main.runtimeClasspath += files(srgMethodsDir).builtBy(genSrgMethods)
+
 // The order the game's classes declared their fields in, per in-place version (FieldOrderTable; mods take a private field by its position). Built from Mojang's
 // mappings, never committed. The runtime reads it (OldFieldOrder1201), so the root build packs it there.
 def fieldOrderDir = layout.buildDirectory.dir('generated/field-order')

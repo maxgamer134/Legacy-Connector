@@ -106,6 +106,111 @@ class SelfCallCollisionsTest {
         assertFalse(asked.contains(GAME_PACKET), "the game's classes are never asked of the set");
     }
 
+    private static final String EDIT_BOX = "net/minecraft/client/gui/components/EditBox";
+    private static final Function<String, String> BOX = Map.of("m_94192_", "moveCursorTo", "m_94196_", "setCursorPosition", "m_179281_", "get")::get;
+
+    /** What a game had that declared the two cursor methods on EditBox and a get() on LazyLoadedValue, each under an id. */
+    private static OldGameMethods boxGame() {
+        return new OldGameMethods(org.kylebeep.legacyconnector.loader.mapping.SrgMethodOwnersTest.of(BOX, "tsrg2 left right", "a " + EDIT_BOX, "\ta (I)V m_94192_",
+                "\tb (I)V m_94196_", "b net/minecraft/util/LazyLoadedValue", "\ta ()Ljava/lang/Object; m_179281_"), n -> n);
+    }
+
+    private static SelfCallCollisions.Result separate(Map<String, byte[]> classes) {
+        return SelfCallCollisions.apply(classes, BOX, Forge1201Transformer::srgSideType, null, boxGame());
+    }
+
+    /** A text field whose setCursorPosition(int) calls the game's moveCursorTo, which calls the game's setCursorPosition (MaFgLib's GuiTextFieldGeneric). */
+    private static ClassNode field(String superName) {
+        ClassNode field = cls("mod/Field", superName);
+        field.methods.add(method("setCursorPosition", "(I)V", new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ILOAD, 1),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "mod/Field", "m_94192_", "(I)V", false), new InsnNode(Opcodes.RETURN)));
+        return field;
+    }
+
+    @Test
+    void aMethodOnlyTheGameCallsUnderThatNameIsSeparatedToo() {
+        Map<String, byte[]> classes = new HashMap<>();
+        // the game class is above through a class of the mod
+        classes.put("mod/Base", bytes(cls("mod/Base", EDIT_BOX)));
+        ClassNode field = field("mod/Base");
+        field.methods.add(method("value", "()Ljava/lang/Object;", new VarInsnNode(Opcodes.ALOAD, 1),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/util/LazyLoadedValue", "m_179281_", "()Ljava/lang/Object;", false), new InsnNode(Opcodes.ARETURN)));
+        classes.put("mod/Field", bytes(field));
+        assertTrue(SelfCallCollisions.apply(new HashMap<>(classes), BOX, Forge1201Transformer::srgSideType).isEmpty(), "the class never calls m_94196_ itself");
+
+        SelfCallCollisions.Result r = separate(classes);
+
+        assertEquals(java.util.Set.of("mod/Field.setCursorPosition(I)V"), r.renamed());
+        ClassNode out = node(classes.get("mod/Field"));
+        assertEquals(List.of("setCursorPosition$mod", "value"), out.methods.stream().map(m -> m.name).toList());
+        assertEquals("m_94192_", calls(out).get(0).name);
+    }
+
+    @Test
+    void whatNoIdStoodForStays() {
+        Map<String, byte[]> classes = new HashMap<>();
+        ClassNode field = field(EDIT_BOX);
+        // another descriptor, a name the game had no id for (Forge's own additions, overridden by name); then a private and a static method
+        field.methods.add(method("setCursorPosition", "(J)V", new InsnNode(Opcodes.RETURN)));
+        field.methods.add(method("onForgeEvent", "(I)V", new InsnNode(Opcodes.RETURN)));
+        classes.put(field.name, bytes(field));
+        for (int access : new int[] { Opcodes.ACC_PRIVATE, Opcodes.ACC_STATIC }) {
+            ClassNode own = cls("mod/Own" + access, EDIT_BOX);
+            own.methods.add(method("setCursorPosition", "(I)V", new InsnNode(Opcodes.RETURN)));
+            own.methods.get(0).access = access;
+            classes.put(own.name, bytes(own));
+        }
+        // the same method below a game class that never had it, and in a mixin into the one that did
+        ClassNode other = cls("mod/Other", "net/minecraft/client/gui/screens/Screen");
+        other.methods.add(method("setCursorPosition", "(I)V", new InsnNode(Opcodes.RETURN)));
+        classes.put(other.name, bytes(other));
+        ClassNode mixin = cls("mod/BoxMixin", EDIT_BOX);
+        mixin.invisibleAnnotations = List.of(new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;"));
+        mixin.methods.add(method("setCursorPosition", "(I)V", new InsnNode(Opcodes.RETURN)));
+        classes.put(mixin.name, bytes(mixin));
+        // more ids than such methods, had they all counted
+        ClassNode ids = cls("mod/Ids", "java/lang/Object");
+        ids.methods.add(method("a", "(L" + EDIT_BOX + ";)V", new VarInsnNode(Opcodes.ALOAD, 0),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, EDIT_BOX, "m_179281_", "()V", false), new InsnNode(Opcodes.RETURN)));
+        classes.put(ids.name, bytes(ids));
+
+        assertEquals(java.util.Set.of("mod/Field.setCursorPosition(I)V"), separate(classes).renamed());
+    }
+
+    @Test
+    void aJarWithMojangsNamesIsLeftAlone() {
+        Map<String, byte[]> classes = new HashMap<>();
+        ClassNode field = cls("mod/Field", EDIT_BOX);
+        field.methods.add(method("setCursorPosition", "(I)V", new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ILOAD, 1),
+                new MethodInsnNode(Opcodes.INVOKESPECIAL, EDIT_BOX, "setCursorPosition", "(I)V", false), new InsnNode(Opcodes.RETURN)));
+        classes.put(field.name, bytes(field));
+        assertTrue(separate(classes).isEmpty(), "an override written with Mojang's names");
+        // one id (a string of a coremod) beside as many overrides does not make it a jar with SRG names
+        ClassNode text = cls("mod/Text", "java/lang/Object");
+        text.methods.add(method("m_94192_", "()V", new InsnNode(Opcodes.RETURN)));
+        classes.put(text.name, bytes(text));
+        assertTrue(separate(classes).isEmpty());
+    }
+
+    @Test
+    void aNameForgeDeclaresIsAnOverrideOfForges() {
+        Map<String, byte[]> classes = new HashMap<>();
+        ClassNode lazy = cls("mod/Lazy", "net/minecraft/util/LazyLoadedValue");
+        lazy.interfaces = List.of("net/minecraftforge/common/util/NonNullSupplier");
+        lazy.methods.add(method("get", "()Ljava/lang/Object;", new InsnNode(Opcodes.ACONST_NULL), new InsnNode(Opcodes.ARETURN)));
+        lazy.methods.add(method("a", "()V", new VarInsnNode(Opcodes.ALOAD, 0),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "mod/Lazy", "m_94192_", "()V", false),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "mod/Lazy", "m_94196_", "()V", false), new InsnNode(Opcodes.RETURN)));
+        classes.put(lazy.name, bytes(lazy));
+        SelfCallCollisions.Result r = separate(classes);
+        assertEquals(java.util.Set.of(), r.renamed());
+        assertEquals(java.util.Set.of("mod/Lazy.get()Ljava/lang/Object;"), r.kept());
+        // without the interface it is the mod's own
+        lazy.interfaces = List.of();
+        classes.put(lazy.name, bytes(lazy));
+        assertEquals(java.util.Set.of("mod/Lazy.get()Ljava/lang/Object;"), separate(classes).renamed());
+    }
+
     @Test
     void methodOfAnOutsideTypeKeepsItsName() {
         Map<String, byte[]> classes = new HashMap<>();

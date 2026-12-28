@@ -33,6 +33,11 @@ import org.objectweb.asm.tree.MethodNode;
  * jar makes to it (calls, method handles), so the SRG call still reaches the game's method after its rename. Same rule as the 1.7.10 path's
  * {@code LegacyRemapper.preventInheritedCallCollisions}; run on the jar's classes before its SRG ids are renamed.
  * <p>
+ * The class need not call the game's method itself: a text field with its own {@code setCursorPosition(int)} that calls the game's {@code moveCursorTo} came
+ * back to itself through the game, and a mob's own {@code getScale()} sized the mob for the game. {@link OldGameMethods} tells such a method from an override:
+ * the game's method had an SRG id, which the reobfuscation would have given an override. A jar that names the game's methods as Mojang does (more such methods
+ * than SRG ids) is left alone, and so is a name that Forge itself declares.
+ * <p>
  * Only concrete methods are separated: one that still has the Mojang name in a production jar was not an override of the game method when the mod was
  * built (the reobfuscation would have given it the SRG id). A family with an abstract declaration is separated too when every class of the jar that has it
  * gets it from a method of the jar (a routing node's interface {@code getBlockPos()} whose tiles all answer {@code getPos()}). It keeps its name when one
@@ -83,6 +88,12 @@ public final class SelfCallCollisions {
      * @param peers    the classes of the other jars of the set by name (null: none), with what their own pass renamed
      */
     public static Result apply(Map<String, byte[]> classes, Function<String, String> srgName, Predicate<String> gameType, Function<String, ClassInfo> peers) {
+        return apply(classes, srgName, gameType, peers, null);
+    }
+
+    /** @param game what the game of the jar's version declared (null: only methods the jar calls through an SRG id are found) */
+    static Result apply(Map<String, byte[]> classes, Function<String, String> srgName, Predicate<String> gameType, Function<String, ClassInfo> peers,
+            OldGameMethods game) {
         Map<String, ClassNode> nodes = new HashMap<>();
         for (var e : classes.entrySet()) {
             // only the structure of a class without SRG ids or lambdas is needed, unless the set may have renamed something it calls
@@ -111,6 +122,12 @@ public final class SelfCallCollisions {
                     if (declarer != null) found.add(declarer + "." + mojang + call.desc);
                 }
             }
+        }
+
+        // 1b. a method of the mod's own that would override a game method once that one's id is renamed, whoever calls it
+        if (game != null) {
+            Set<String> unintended = unintendedOverrides(nodes, index, srgName, gameType, game);
+            if (!unintended.isEmpty() && srgIds(classes.values(), srgName, unintended.size())) found.addAll(unintended);
         }
 
         // 2. each one with the jar's other declarations of the same method (ancestors and subclasses); kept whole when a type outside may declare it
@@ -142,8 +159,8 @@ public final class SelfCallCollisions {
             }
             for (String member : asked) {
                 for (String a : index.outsideAncestors(member)) {
-                    if (gameType.test(a) || a.equals("java/lang/Object")) continue;
-                    if (!jdkDeclares(a, name, desc, true)) continue;
+                    if (a.equals("java/lang/Object") || gameType.test(a) && !(game != null && OldGameMethods.forgeDeclares(a, name, desc))) continue;
+                    if (!gameType.test(a) && !jdkDeclares(a, name, desc, true)) continue;
                     outside = true;
                 }
             }
@@ -212,6 +229,55 @@ public final class SelfCallCollisions {
             }
         }
         return new Result(Set.copyOf(renamed), Set.copyOf(kept), Set.copyOf(reflected));
+    }
+
+    /** The jar's instance methods ({@code owner.name+desc}) under the readable name of a method with an SRG id of a game class above theirs. */
+    private static Set<String> unintendedOverrides(Map<String, ClassNode> nodes, Index index, Function<String, String> srgName, Predicate<String> gameType,
+            OldGameMethods game) {
+        Set<String> out = new LinkedHashSet<>();
+        for (ClassNode n : nodes.values()) {
+            // a mixin's methods are added to its target under the names it gives them
+            if (isMixin(n)) continue;
+            List<String> above = null;
+            for (MethodNode m : n.methods) {
+                if (m.name.startsWith("<") || (m.access & (org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_PRIVATE)) != 0
+                        || srgName.apply(m.name) != null) continue;
+                if (above == null) above = index.outsideAncestors(n.name).stream().filter(gameType).toList();
+                for (String a : above) {
+                    if (!game.hadId(a, m.name, m.desc)) continue;
+                    out.add(n.name + "." + m.name + m.desc);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean isMixin(ClassNode n) {
+        return n.invisibleAnnotations != null && n.invisibleAnnotations.stream().anyMatch(a -> a.desc.equals("Lorg/spongepowered/asm/mixin/Mixin;"));
+    }
+
+    /** True when the classes name more than {@code least} different SRG method ids. */
+    private static boolean srgIds(java.util.Collection<byte[]> classes, Function<String, String> srgName, int least) {
+        Set<String> ids = new HashSet<>();
+        for (byte[] data : classes) {
+            if (!mentionsSrg(data)) continue;
+            try {
+                ClassReader r = new ClassReader(data);
+                for (int i = 1; i < r.getItemCount(); i++) {
+                    int at = r.getItem(i);
+                    // a text constant (tag 1): its length, then the text; the ids are ASCII. The second half of a long or double has no place of its own (0)
+                    if (at == 0 || r.readByte(at - 1) != 1) continue;
+                    int length = r.readUnsignedShort(at), first = r.readByte(at + 2);
+                    if (length > 64 || first != 'm' && first != 'f') continue;
+                    String text = new String(data, at + 2, length, java.nio.charset.StandardCharsets.US_ASCII);
+                    if (srgName.apply(text) != null && ids.add(text) && ids.size() > least) return true;
+                }
+            } catch (RuntimeException ex) {
+                // an unreadable class is reported where it is translated
+            }
+        }
+        return false;
     }
 
     /** What the other jars of the set renamed, as their classes publish it; asked only of classes outside the jar and the game. */
