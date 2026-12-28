@@ -60,7 +60,7 @@ public class SrgMethodOwnersTest {
         try {
             for (String v : List.of("1.13.2", "1.14.4", "1.15.2", "1.16.1", "1.16.5", "1.17.1", "1.18.1", "1.18.2", "1.19.2", "1.19.3", "1.19.4", "1.20.1")) {
                 boolean mcp = v.compareTo("1.17") < 0;
-                SrgMethodOwners t = SrgMethodOwners.get(v, id -> id, o -> o);
+                SrgMethodOwners t = SrgMethodOwners.get(v, id -> id.indexOf(SrgMojangTable.OWNER_KEY) < 0 ? id : null, o -> o);
                 assertNotNull(t, v);
                 assertEquals(Set.of(v.equals("1.13.2") ? "net/minecraft/client/gui/GuiTextField"
                         : mcp ? "net/minecraft/client/gui/widget/TextFieldWidget" : "net/minecraft/client/gui/components/EditBox"),
