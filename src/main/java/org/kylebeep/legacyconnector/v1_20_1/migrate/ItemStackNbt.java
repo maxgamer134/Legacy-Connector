@@ -418,7 +418,7 @@ public final class ItemStackNbt {
         if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "components", Tag.TAG_COMPOUND)) {
             CompoundTag modern = new CompoundTag();
             modern.putString("id", id.toString());
-            int saved = Math.max(1, org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? tag.getIntOr("count", 0) : tag.getByteOr("Count", (byte) 0));
+            int saved = Math.max(1, org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "count", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? tag.getIntOr("count", 0) : tag.getByteOr("Count", (byte) 0));
             modern.putInt("count", Math.min(saved, 99));
             modern.put("components", tag.getCompoundOrEmpty("components"));
             ItemStack parsed = org.kylebeep.legacyconnector.core.OldStacks.parseOptional(MigrateContext.provider(), modern);
@@ -427,7 +427,7 @@ public final class ItemStackNbt {
                 return parsed;
             }
         }
-        int count = org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? tag.getIntOr("count", 0) : org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? tag.getByteOr("Count", (byte) 0) : 1;
+        int count = org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "count", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? tag.getIntOr("count", 0) : org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Count", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? tag.getByteOr("Count", (byte) 0) : 1;
         ItemStack stack = new ItemStack(item, count);
         if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "tag", Tag.TAG_COMPOUND)) setTag(stack, tag.getCompoundOrEmpty("tag"));
         loaded(stack, MigrateContext.provider());
@@ -508,7 +508,7 @@ public final class ItemStackNbt {
         int next = 0;
         for (int i = 0; i < items.size(); i++) {
             CompoundTag t = items.getCompoundOrEmpty(i);
-            int slot = org.kylebeep.legacyconnector.core.OldNbt.contains(t, "Slot", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? t.getByteOr("Slot", (byte) 0) & 255 : next;
+            int slot = org.kylebeep.legacyconnector.core.OldNbt.contains(t, "Slot", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? t.getByteOr("Slot", (byte) 0) & 255 : next;
             next = slot + 1;
             ItemStack s = of(t);
             if (s.isEmpty()) continue;

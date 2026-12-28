@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -557,15 +557,15 @@ public final class VanillaSwap1122 {
         ItemInteractionResult[] of = {null};
         boolean used = activate(s, state, level, pos, player, hand, hit, () -> {
             of[0] = vanilla.get();
-            if (of[0] == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == InteractionHand.MAIN_HAND) {
+            if (of[0] == ItemInteractionResult.TRY_WITH_EMPTY_HAND && hand == InteractionHand.MAIN_HAND) {
                 plain(s.replacement, "onBlockActivated", () -> {
-                    if (state.useWithoutItem(level, player, hit).consumesAction()) of[0] = ItemInteractionResult.sidedSuccess(level.isClientSide());
+                    if (state.useWithoutItem(level, player, hit).consumesAction()) of[0] = ItemInteractionResult.SUCCESS;
                 });
             }
             return of[0].consumesAction();
         });
-        if (!used) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        return of[0] != null && of[0].consumesAction() ? of[0] : ItemInteractionResult.sidedSuccess(level.isClientSide());
+        if (!used) return ItemInteractionResult.PASS;
+        return of[0] != null && of[0].consumesAction() ? of[0] : ItemInteractionResult.SUCCESS;
     }
 
     /** A right click asked for without an item (code of other mods; the game's own click went through {@link #useItemOn}), or null as there. */

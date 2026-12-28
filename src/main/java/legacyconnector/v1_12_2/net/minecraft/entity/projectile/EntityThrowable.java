@@ -281,7 +281,7 @@ public abstract class EntityThrowable extends Entity implements IProjectile {
         }
         if (mcc$thrower == null && throwerName != null && !throwerName.isEmpty() && mcc$entity != null) {
             for (var p : mcc$entity.level().players()) {
-                if (p.getGameProfile().getName().equals(throwerName)
+                if (p.getGameProfile().name().equals(throwerName)
                         && org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(p) instanceof EntityLivingBase l) {
                     mcc$thrower = l;
                 }

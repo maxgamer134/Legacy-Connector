@@ -60,8 +60,8 @@ public class ForgeChunkManager {
                 var bound = t.entity.mcc$entity();
                 e.putInt("type", 1);
                 org.kylebeep.legacyconnector.core.OldNbt.putUuid(e, "entity", bound.getUUID());
-                e.putInt("chunkX", bound.chunkPosition().x);
-                e.putInt("chunkZ", bound.chunkPosition().z);
+                e.putInt("chunkX", bound.chunkPosition().x());
+                e.putInt("chunkZ", bound.chunkPosition().z());
             }
             out.add(e);
         }

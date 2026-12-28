@@ -62,7 +62,7 @@ public class Food1132 extends Item {
 
     /** {@code onFoodEaten(stack, world, player)}. */
     protected void func_77849_c(ItemStack stack, Level level, Player player) {
-        if (!level.isClientSide() && effect != null && level.random.nextFloat() < effectProbability) player.addEffect(new MobEffectInstance(effect));
+        if (!level.isClientSide() && effect != null && level.getRandom().nextFloat() < effectProbability) player.addEffect(new MobEffectInstance(effect));
     }
 
     @Override

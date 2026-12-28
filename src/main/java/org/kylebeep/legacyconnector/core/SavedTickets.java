@@ -9,7 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
 /**
  * One level's chunk loading tickets of one legacy version, as saved data in a file of that version. Earlier builds used one file for all: with
@@ -47,7 +47,7 @@ public final class SavedTickets extends SavedData {
     }
 
     /** The tickets of {@code version} in {@code storage}; {@code live} lists them as they are when the level is saved. */
-    public static SavedTickets open(DimensionDataStorage storage, String version, Supplier<ListTag> live) {
+    public static SavedTickets open(SavedDataStorage storage, String version, Supplier<ListTag> live) {
         SavedTickets own = storage.get(factory(live), file(version));
         if (own != null) return own;
         SavedTickets old = storage.get(factory(ListTag::new), SHARED);

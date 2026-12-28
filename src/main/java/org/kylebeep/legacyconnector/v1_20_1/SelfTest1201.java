@@ -111,7 +111,7 @@ public final class SelfTest1201 {
                     for (int i = 0; i < TICKS && level.getBlockEntity(pos) == tile; i++) tick(level, pos, tile);
                 }
                 step = "a random tick";
-                if (level.getBlockState(pos).isRandomlyTicking()) level.getBlockState(pos).randomTick(level, pos, level.random);
+                if (level.getBlockState(pos).isRandomlyTicking()) level.getBlockState(pos).randomTick(level, pos, level.getRandom());
                 if (level.getBlockState(pos).is(block)) {
                     step = "a right click";
                     level.getBlockState(pos).useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));

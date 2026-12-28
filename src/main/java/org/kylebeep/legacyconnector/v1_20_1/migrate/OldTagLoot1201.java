@@ -17,7 +17,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.CopyCustomDataFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider;
 import net.minecraft.world.level.storage.loot.providers.nbt.NbtProviders;
@@ -93,7 +93,7 @@ public final class OldTagLoot1201 {
         }
 
         @Override
-        public Set<LootContextParam<?>> getReferencedContextParams() {
+        public Set<ContextKey<?>> getReferencedContextParams() {
             return source.getReferencedContextParams();
         }
 

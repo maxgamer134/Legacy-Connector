@@ -657,7 +657,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (nativeEntity == null) return e.addedToChunk;
         var pos = nativeEntity.chunkPosition();
         return nativeEntity.isAddedToLevel() && !nativeEntity.isRemoved()
-                && nativeEntity.level().getChunkSource().hasChunk(pos.x, pos.z);
+                && nativeEntity.level().getChunkSource().hasChunk(pos.x(), pos.z());
     }
 
     /** Detached legacy entities keep their directly assigned field until a native entity owns their lifecycle. */

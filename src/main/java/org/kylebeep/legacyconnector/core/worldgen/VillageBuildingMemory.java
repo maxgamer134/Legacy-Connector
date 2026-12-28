@@ -149,7 +149,7 @@ public final class VillageBuildingMemory {
      * (the old game marked the structure's data after every chunk, {@code MapGenStructure.generateStructuresInChunk}).
      */
     static void changed(WorldGenLevel level, ChunkPos start) {
-        if (!level.hasChunk(start.x, start.z)) return;
-        level.getChunk(start.x, start.z, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, true).setUnsaved(true);
+        if (!level.hasChunk(start.x(), start.z())) return;
+        org.kylebeep.legacyconnector.core.OldSaving.unsaved(level.getChunk(start.x(), start.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, true), true);
     }
 }

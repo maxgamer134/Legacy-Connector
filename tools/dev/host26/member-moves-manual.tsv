@@ -126,8 +126,8 @@ m	net/minecraft/world/entity/item/ItemEntity	hurt	{r}.hurtOrSimulate({a})	(Lnet/
 m	net/minecraft/world/entity/player/Player	hurt	{r}.hurtOrSimulate({a})	(Lnet/minecraft/world/damagesource/DamageSource;F)Z
 m	net/minecraft/world/entity/Mob	hurt	{r}.hurtOrSimulate({a})	(Lnet/minecraft/world/damagesource/DamageSource;F)Z
 m	net/minecraft/world/InteractionResult	sidedSuccess	{r}.SUCCESS
-f	net/minecraft/world/InteractionResult	SUCCESS_NO_ITEM_USED	SUCCESS
-f	net/minecraft/world/InteractionResult	CONSUME_PARTIAL	CONSUME
+f	net/minecraft/world/InteractionResult	SUCCESS_NO_ITEM_USED	{r}.SUCCESS.withoutItem()
+f	net/minecraft/world/InteractionResult	CONSUME_PARTIAL	{r}.CONSUME.withoutItem()
 m	net/minecraft/world/item/component/CustomData	getUnsafe	{r}.tag
 m	net/minecraft/world/entity/player/PlayerSkin	texture	{r}.body().texturePath()
 m	net/minecraft/client/resources/model/geometry/BakedQuad	getSprite	{r}.materialInfo().sprite()

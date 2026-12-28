@@ -59,7 +59,7 @@ public final class OriginalDimensions {
 
     /** A player as the old game saved it, before the game's upgrade, which knows no number but vanilla's and would put it in the overworld. */
     static void mark(CompoundTag player) {
-        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(player, "Dimension", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(player, "Dimension", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return;
         int id = player.getIntOr("Dimension", 0);
         String key = id >= -1 && id <= 1 ? null : key(id);
         if (key != null) player.putString(MARK, key);

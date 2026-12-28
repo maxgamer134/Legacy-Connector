@@ -88,7 +88,7 @@ public class LegacyHarvestDrops1132 extends BlockEvent {
             list.addAll(shown);
             var event = new LegacyHarvestDrops1132(level, e.getPos(), e.getState(), reported, 1.0F, list, harvester, silkTouch);
             NeoForge.EVENT_BUS.post(event);
-            return dropped(list, event.getDropChance(), level.random::nextFloat);
+            return dropped(list, event.getDropChance(), level.getRandom()::nextFloat);
         });
         if (same(before, after)) return;
         e.getDrops().clear();

@@ -213,7 +213,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
     }
 
     public String getServerOwner() {
-        return mcc$server.getSingleplayerProfile() == null ? null : mcc$server.getSingleplayerProfile().getName();
+        return mcc$server.getSingleplayerProfile() == null ? null : mcc$server.getSingleplayerProfile().name();
     }
 
     public String getMOTD() {

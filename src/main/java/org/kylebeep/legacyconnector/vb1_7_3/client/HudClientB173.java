@@ -5,7 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -102,7 +102,7 @@ final class HudClientB173 {
             return shown;
         }
 
-        @Override public Visibility render(GuiGraphicsExtractor graphics, ToastComponent toasts, long shownFor) {
+        @Override public Visibility render(GuiGraphicsExtractor graphics, ToastManager toasts, long shownFor) {
             var font = toasts.getMinecraft().font;
             graphics.blitSprite(shown.tutorial() ? HINT : GOT, 0, 0, width(), height());
             if (shown.tutorial()) {

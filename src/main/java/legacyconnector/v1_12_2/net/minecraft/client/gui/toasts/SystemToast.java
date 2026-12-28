@@ -3,7 +3,7 @@ package legacyconnector.v1_12_2.net.minecraft.client.gui.toasts;
 import legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.network.chat.Component;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
@@ -129,7 +129,7 @@ public class SystemToast implements IToast {
         }
 
         @Override
-        public Visibility render(GuiGraphicsExtractor gui, ToastComponent toasts, long time) {
+        public Visibility render(GuiGraphicsExtractor gui, ToastManager toasts, long time) {
             if (changed) {
                 shownAt = time;
                 changed = false;

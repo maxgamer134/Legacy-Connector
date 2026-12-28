@@ -67,7 +67,7 @@ public abstract class TabCompleter {
             String word = (space < 0 ? prefix : prefix.substring(space + 1)).toLowerCase(java.util.Locale.ROOT);
             List<String> out = new ArrayList<>();
             for (var info : connection.getOnlinePlayers()) {
-                String name = info.getProfile().getName();
+                String name = info.getProfile().name();
                 if (name.toLowerCase(java.util.Locale.ROOT).startsWith(word)) out.add(name);
             }
             mc.schedule(() -> setCompletions(out.toArray(new String[0])));

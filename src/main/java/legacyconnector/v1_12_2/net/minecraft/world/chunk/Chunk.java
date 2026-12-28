@@ -54,8 +54,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     private Chunk(World world, net.minecraft.world.level.chunk.ChunkAccess access) {
         this.world = world;
         this.access = access;
-        this.x = access.getPos().x;
-        this.z = access.getPos().z;
+        this.x = access.getPos().x();
+        this.z = access.getPos().z();
         this.primer = null;
         this.loaded = access instanceof net.minecraft.world.level.chunk.LevelChunk;
     }
@@ -434,12 +434,12 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     public void markDirty() {
         if (access == null) return;
         org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkSections1122.settle(access);
-        access.setUnsaved(true);
+        org.kylebeep.legacyconnector.core.OldSaving.unsaved(access, true);
         // a view a mod kept from the time the chunk was generated: the game made a new chunk of it since, and that one is saved
         if (access instanceof net.minecraft.world.level.chunk.ProtoChunk && world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level
                 && level.getServer().isSameThread()) {
             var full = level.getChunkSource().getChunkNow(x, z);
-            if (full != null) full.setUnsaved(true);
+            if (full != null) org.kylebeep.legacyconnector.core.OldSaving.unsaved(full, true);
         }
     }
 

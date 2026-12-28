@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
 
@@ -52,7 +52,7 @@ public final class AskedRespawn {
         Asked asked = ASKED.get();
         if (asked == null || e.getEntity() != asked.player || asked.level == null) return;
         var player = asked.player;
-        DimensionTransition found = e.getOriginalDimensionTransition();
+        TeleportTransition found = e.getOriginalDimensionTransition();
         boolean stored = player.getRespawnPosition() != null && player.getRespawnDimension() == asked.level.dimension();
         boolean bed = stored && !found.missingRespawnBlock();
         if (bed) {
@@ -61,7 +61,7 @@ public final class AskedRespawn {
         }
         BlockPos spot = asked.spot.apply(asked.level, player);
         if (spot == null) spot = player.adjustSpawnLocation(asked.level, asked.level.getRespawnData().pos());
-        e.setDimensionTransition(new DimensionTransition(asked.level, Vec3.atBottomCenterOf(spot), Vec3.ZERO, asked.level.getRespawnData().yaw(), 0.0F,
+        e.setDimensionTransition(new TeleportTransition(asked.level, Vec3.atBottomCenterOf(spot), Vec3.ZERO, asked.level.getRespawnData().yaw(), 0.0F,
                 stored && found.missingRespawnBlock(), found.postDimensionTransition()));
     }
 }

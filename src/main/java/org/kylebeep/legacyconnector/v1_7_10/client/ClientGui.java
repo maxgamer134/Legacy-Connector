@@ -154,7 +154,7 @@ public final class ClientGui {
             case "GuiShareToLan" -> new net.minecraft.client.gui.screens.ShareToLanScreen(parent);
             case "GuiSleepMP" -> mc.player == null || !mc.player.isSleeping() ? null : new net.minecraft.client.gui.screens.InBedChatScreen();
             case "GuiDownloadTerrain" -> new net.minecraft.client.gui.screens.ReceivingLevelScreen(
-                    () -> mc.player == null || mc.level == null || mc.level.getChunkSource().hasChunk(mc.player.chunkPosition().x, mc.player.chunkPosition().z),
+                    () -> mc.player == null || mc.level == null || mc.level.getChunkSource().hasChunk(mc.player.chunkPosition().x(), mc.player.chunkPosition().z()),
                     net.minecraft.client.gui.screens.LevelLoadingScreen.Reason.OTHER);
             case "GuiScreenBook" -> screen instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreenBook book ? book.mcc$modern() : null;
             case "GuiConnecting" -> screen instanceof legacyconnector.v1_7_10.net.minecraft.client.multiplayer.GuiConnecting connecting

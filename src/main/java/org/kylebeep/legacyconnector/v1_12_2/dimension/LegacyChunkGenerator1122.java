@@ -605,7 +605,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
             emptyBecause = "no legacy chunk generator";
             return chunk;
         }
-        int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int cx = chunk.getPos().x(), cz = chunk.getPos().z();
         Chunk generated;
         try {
             long t0 = System.nanoTime();
@@ -762,7 +762,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
             // populated with a neighbour already; what other chunks have put into it since goes in now
             WorldGenLevel previous = World.mcc$enterRegion(level);
             try {
-                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
+                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x(), chunk.getPos().z());
             } finally {
                 World.mcc$leaveRegion(previous);
             }
@@ -772,7 +772,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     /** What 1.12 did with one new chunk: its load events, the generator's {@code populate}, the mods' world generators. */
     private void decorate(WorldGenLevel level, ChunkAccess chunk) {
         IChunkGenerator generator = legacy();
-        int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int cx = chunk.getPos().x(), cz = chunk.getPos().z();
         WorldGenLevel previous = World.mcc$enterRegion(level);
         wanted.incrementAndGet();
         try {

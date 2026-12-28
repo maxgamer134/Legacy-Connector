@@ -56,8 +56,8 @@ public final class Shears1122 {
         for (var drop : drops) {
             var modern = Stacks1122.toModern(drop);
             if (modern.isEmpty()) continue;
-            var item = new net.minecraft.world.entity.item.ItemEntity(level, at.getX() + level.random.nextFloat() * 0.7F + 0.15D,
-                    at.getY() + level.random.nextFloat() * 0.7F + 0.15D, at.getZ() + level.random.nextFloat() * 0.7F + 0.15D, modern);
+            var item = new net.minecraft.world.entity.item.ItemEntity(level, at.getX() + level.getRandom().nextFloat() * 0.7F + 0.15D,
+                    at.getY() + level.getRandom().nextFloat() * 0.7F + 0.15D, at.getZ() + level.getRandom().nextFloat() * 0.7F + 0.15D, modern);
             item.setDefaultPickUpDelay();
             level.addFreshEntity(item);
         }

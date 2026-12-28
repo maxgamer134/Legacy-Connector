@@ -55,7 +55,7 @@ public final class DragonFightNbt1201 {
 
     /** The record of an old tag; no {@code DragonKilled} means a world from before the fight was saved, read as killed (as the old versions did). */
     public static EnderDragonFight.Data toData(CompoundTag tag) {
-        boolean known = tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "DragonKilled", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER);
+        boolean known = tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "DragonKilled", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER);
         boolean scan = tag == null || !tag.contains("NeedsStateScanning") || tag.getBooleanOr("NeedsStateScanning", false);
         Optional<UUID> dragon = known && org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "Dragon") ? Optional.of(org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "Dragon")) : Optional.empty();
         Optional<BlockPos> portal = Optional.empty();

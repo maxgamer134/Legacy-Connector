@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -483,17 +483,17 @@ public final class VanillaSwap1710 {
     public static ItemInteractionResult useItemOn(BlockSwap s, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit,
             Supplier<ItemInteractionResult> vanilla) {
         if (!s.activated || isPlain(s, "onBlockActivated")) return null; // the click without an item that may follow is still part of it
-        if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION; // 1.7.10 had no off hand
+        if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.PASS; // 1.7.10 had no off hand
         ItemInteractionResult[] of = {null};
         boolean used = activate(s, level, pos, player, hit, () -> {
             of[0] = vanilla.get();
-            if (of[0] == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
-                plain(s.replacement, "onBlockActivated", () -> of[0] = state.useWithoutItem(level, player, hit).consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide()) : of[0]);
+            if (of[0] == ItemInteractionResult.TRY_WITH_EMPTY_HAND) {
+                plain(s.replacement, "onBlockActivated", () -> of[0] = state.useWithoutItem(level, player, hit).consumesAction() ? ItemInteractionResult.SUCCESS : of[0]);
             }
             return of[0].consumesAction();
         });
-        if (!used) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        return of[0] != null && of[0].consumesAction() ? of[0] : ItemInteractionResult.sidedSuccess(level.isClientSide());
+        if (!used) return ItemInteractionResult.PASS;
+        return of[0] != null && of[0].consumesAction() ? of[0] : ItemInteractionResult.SUCCESS;
     }
 
     /** A right click asked for without an item (code of other mods; the game's own click went through {@link #useItemOn}), or null as there. */

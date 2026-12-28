@@ -64,7 +64,7 @@ public final class ChunkSections1122 {
             settleAll();
             // a mod that asked a chunk object for its array after the chunk was gone would keep it for good
             if (e.getServer().getTickCount() % 200 == 0) LOADED.keySet().removeIf(c -> c.getLevel() instanceof ServerLevel l
-                    && l.getServer().isSameThread() && l.getChunkSource().getChunkNow(c.getPos().x, c.getPos().z) != c);
+                    && l.getServer().isSameThread() && l.getChunkSource().getChunkNow(c.getPos().x(), c.getPos().z()) != c);
         });
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Unload e) -> {
             if (!(e.getChunk() instanceof LevelChunk c) || !(c.getLevel() instanceof ServerLevel)) return;

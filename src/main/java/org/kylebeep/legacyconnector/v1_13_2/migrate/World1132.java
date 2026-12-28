@@ -30,8 +30,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguratio
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -206,11 +206,11 @@ public final class World1132 {
 
     /** {@code chunk.x} and {@code chunk.z}. */
     public static int chunkX(net.minecraft.world.level.chunk.LevelChunk chunk) {
-        return chunk.getPos().x;
+        return chunk.getPos().x();
     }
 
     public static int chunkZ(net.minecraft.world.level.chunk.LevelChunk chunk) {
-        return chunk.getPos().z;
+        return chunk.getPos().z();
     }
 
     /** 1.13's {@code MinableConfig.IS_ROCK} (stone, granite, diorite, andesite; 1.14 has a filler enum): today's base stone, the deep half of the world included. */
@@ -282,14 +282,14 @@ public final class World1132 {
         return builder.withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, entity);
     }
 
-    private static volatile LootContextParamSet anyParams;
+    private static volatile ContextKeySet anyParams;
 
     /** {@code lootContextBuilder.build()}: 1.13 checked no parameter set. */
     public static LootContext buildLoot(LegacyLootContextBuilder1192 builder) {
-        LootContextParamSet set = anyParams;
+        ContextKeySet set = anyParams;
         if (set == null) {
-            LootContextParamSet.Builder all = LootContextParamSet.builder();
-            for (LootContextParam<?> p : LootContextParamSets.ALL_PARAMS.getAllowed()) all.optional(p);
+            ContextKeySet.Builder all = ContextKeySet.builder();
+            for (ContextKey<?> p : LootContextParamSets.ALL_PARAMS.allowed()) all.optional(p);
             anyParams = set = all.build();
         }
         return builder.create(set);

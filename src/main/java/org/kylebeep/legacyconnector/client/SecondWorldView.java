@@ -434,7 +434,7 @@ public final class SecondWorldView {
             // a section at the edge of the loaded chunks would cancel its rebuild and be dirty again, every frame
             if (section.isDirty() && light.lightOnInSection(net.minecraft.core.SectionPos.of(o)) && section.hasAllNeighbors()) rebuild.add(section);
             var compiled = section.getCompiled();
-            if (compiled == net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection.UNCOMPILED) continue;
+            if (compiled == net.minecraft.client.renderer.chunk.CompiledSectionMesh.UNCOMPILED) continue;
             if (compiled.hasNoRenderableLayers() && compiled.getRenderableBlockEntities().isEmpty()) continue;
             out.add(section);
         }
@@ -466,11 +466,11 @@ public final class SecondWorldView {
      * The game's compiled section at the block origin {@code (x, y, z)}, or null: outside the grid, not compiled yet, or Sodium renders (the game's own
      * sections are then not compiled, and Sodium searches a second view's sections itself).
      */
-    public static net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection gameCompiledAt(int x, int y, int z) {
+    public static net.minecraft.client.renderer.chunk.CompiledSectionMesh gameCompiledAt(int x, int y, int z) {
         if (Minecraft.getInstance() == null || org.kylebeep.legacyconnector.compat.SodiumSecondView.renders()) return null;
         var section = gameSectionAt(x, y, z);
         var compiled = section == null ? null : section.getCompiled();
-        return compiled == net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection.UNCOMPILED ? null : compiled;
+        return compiled == net.minecraft.client.renderer.chunk.CompiledSectionMesh.UNCOMPILED ? null : compiled;
     }
 
     /** A delta tracker at one partial tick (the frame of the caller). */

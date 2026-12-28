@@ -166,7 +166,7 @@ public final class RawStorageWrites {
         boolean empty = section.hasOnlyAir();
         if (wasEmpty != empty) sl.getChunkSource().getLightEngine().updateSectionStatus(pos, empty);
         for (var e : chunk.getHeightmaps()) e.getValue().update(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
-        chunk.setUnsaved(true);
+        org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
         if (LightEngine.hasDifferentLightProperties(chunk, pos, old, state)) {
             // as LevelChunk.setBlockState: the sky light engine reads the chunk's lowest open-sky height per column, so a tree written without it cast no shadow
             int[] n = CHANGES.get(chunk);

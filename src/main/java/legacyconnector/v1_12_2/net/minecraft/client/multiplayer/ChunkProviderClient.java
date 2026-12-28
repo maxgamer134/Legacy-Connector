@@ -82,8 +82,8 @@ public class ChunkProviderClient implements legacyconnector.v1_12_2.net.minecraf
         if (mc == null || mc.player == null) return out;
         int radius = mc.options.getEffectiveRenderDistance() + 3;
         var center = mc.player.chunkPosition();
-        for (int x = center.x - radius; x <= center.x + radius; x++) {
-            for (int z = center.z - radius; z <= center.z + radius; z++) {
+        for (int x = center.x() - radius; x <= center.x() + radius; x++) {
+            for (int z = center.z() - radius; z <= center.z() + radius; z++) {
                 Chunk chunk = getLoadedChunk(x, z);
                 if (chunk != null) out.put(x & 0xFFFFFFFFL | (long) z << 32, chunk);
             }

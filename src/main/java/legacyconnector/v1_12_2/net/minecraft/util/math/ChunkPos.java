@@ -66,7 +66,7 @@ public class ChunkPos {
     }
 
     public static ChunkPos mcc$of(net.minecraft.world.level.ChunkPos pos) {
-        return new ChunkPos(pos.x, pos.z);
+        return new ChunkPos(pos.x(), pos.z());
     }
 
 

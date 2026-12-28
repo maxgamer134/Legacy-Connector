@@ -128,12 +128,12 @@ public final class ClientMembers1182 {
      * 1.18.2's {@code CompiledChunk.hasLayer} (the layers a buffer was started for): 1.21.1's compiled section keeps one set, {@code hasBlocks}, of the
      * layers it draws, and a layer a mod marks started is one it fills.
      */
-    public static java.util.Set<net.minecraft.client.renderer.rendertype.RenderType> startedLayers(net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection section) {
+    public static java.util.Set<net.minecraft.client.renderer.rendertype.RenderType> startedLayers(net.minecraft.client.renderer.chunk.CompiledSectionMesh section) {
         return section.hasBlocks;
     }
 
     /** 1.18.2's {@code CompiledChunk.isCompletelyEmpty} write: 1.21.1 derives that from {@code hasBlocks}, which the mod fills as well. */
-    public static void setCompletelyEmpty(net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection section, boolean empty) {
+    public static void setCompletelyEmpty(net.minecraft.client.renderer.chunk.CompiledSectionMesh section, boolean empty) {
     }
 
     /**

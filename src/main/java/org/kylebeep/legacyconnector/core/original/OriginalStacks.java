@@ -48,8 +48,8 @@ public final class OriginalStacks {
 
     /** The mod item a compound is a saved stack of, or null. */
     private static String modName(CompoundTag c, OriginalIds ids) {
-        if (!c.contains("id") || !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Damage", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return null;
-        String name = org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? ids.items().get(c.getIntOr("id", 0))
+        if (!c.contains("id") || !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Count", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Damage", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return null;
+        String name = org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? ids.items().get(c.getIntOr("id", 0))
                 : org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.TAG_STRING) ? c.getStringOr("id", "") : null;
         return OriginalIds.ofMod(name) && !name.equals(STAND_IN) ? name : null;
     }

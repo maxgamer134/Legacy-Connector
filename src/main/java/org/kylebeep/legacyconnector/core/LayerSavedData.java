@@ -7,7 +7,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,27 +41,27 @@ public final class LayerSavedData extends SavedData {
     }
 
     /** By storage and file: whether something may replace a file that could not be read (there is a copy of it). */
-    private static final Map<DimensionDataStorage, Map<String, Boolean>> UNREADABLE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final Map<SavedDataStorage, Map<String, Boolean>> UNREADABLE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
-    private static void unreadable(DimensionDataStorage storage, String file) {
+    private static void unreadable(SavedDataStorage storage, String file) {
         // asked once: mods ask for data that was never saved every tick
         UNREADABLE.computeIfAbsent(storage, s -> new java.util.concurrent.ConcurrentHashMap<>()).computeIfAbsent(file, f -> SavedDataFiles.keepCopy(storage, f));
     }
 
-    private static boolean refused(DimensionDataStorage storage, String file) {
+    private static boolean refused(SavedDataStorage storage, String file) {
         Map<String, Boolean> of = UNREADABLE.get(storage);
         return of != null && Boolean.FALSE.equals(of.get(file));
     }
 
     /** By storage: the files looked at for the original game's format. */
-    private static final Map<DimensionDataStorage, java.util.Set<String>> LOOKED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final Map<SavedDataStorage, java.util.Set<String>> LOOKED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /**
-     * The games up to 1.12.2 kept a mod's fields directly under {@code data}, where {@link DimensionDataStorage} hands this class what is under {@code data}:
+     * The games up to 1.12.2 kept a mod's fields directly under {@code data}, where {@link SavedDataStorage} hands this class what is under {@code data}:
      * read as this class's own format, a file of a world from the original game would look empty, and the mod's new data would replace it. Such a file is
      * told by having no {@code DataVersion}, and is put into the cache before the storage reads it.
      */
-    private static void original(DimensionDataStorage storage, String file) {
+    private static void original(SavedDataStorage storage, String file) {
         if (!LOOKED.computeIfAbsent(storage, s -> java.util.concurrent.ConcurrentHashMap.newKeySet()).add(file)) return;
         CompoundTag fields = SavedDataFiles.originalData(storage, file);
         if (fields == null) return;
@@ -81,7 +81,7 @@ public final class LayerSavedData extends SavedData {
         others = saved.getCompoundOrEmpty(OTHERS);
     }
 
-    private static LayerSavedData open(DimensionDataStorage storage, String file) {
+    private static LayerSavedData open(SavedDataStorage storage, String file) {
         original(storage, file);
         SavedData found = storage.get(new Factory<SavedData>(() -> new LayerSavedData(new CompoundTag()), (tag, registries) -> new LayerSavedData(tag), null), file);
         if (found == null || found instanceof LayerSavedData) return (LayerSavedData) found;
@@ -89,7 +89,7 @@ public final class LayerSavedData extends SavedData {
     }
 
     /** The part of {@code version} in {@code file}, read with {@code read} the first time; null when that layer saved none or it cannot be read. */
-    public static Part load(DimensionDataStorage storage, String file, String version, Function<CompoundTag, ? extends Part> read) {
+    public static Part load(SavedDataStorage storage, String file, String version, Function<CompoundTag, ? extends Part> read) {
         try {
             LayerSavedData all = open(storage, file);
             if (all == null) {
@@ -107,7 +107,7 @@ public final class LayerSavedData extends SavedData {
     }
 
     /** Makes {@code part} the data of {@code version} in {@code file}. */
-    public static void set(DimensionDataStorage storage, String file, String version, Part part) {
+    public static void set(SavedDataStorage storage, String file, String version, Part part) {
         if (refused(storage, file)) return;
         LayerSavedData all;
         try {
@@ -124,7 +124,7 @@ public final class LayerSavedData extends SavedData {
      * Writes {@code file} now with {@code written} as the data of {@code version}, whether anything is marked changed or not (what the legacy
      * {@code MapStorage.saveData} did). The live object of that layer, if there is one, stays as it is, its dirty mark too; no other file is written.
      */
-    public static void write(DimensionDataStorage storage, String file, String version, CompoundTag written) throws IllegalAccessException {
+    public static void write(SavedDataStorage storage, String file, String version, CompoundTag written) throws IllegalAccessException {
         if (refused(storage, file)) return;
         LayerSavedData all = open(storage, file);
         if (all == null) storage.set(file, all = new LayerSavedData(new CompoundTag()));

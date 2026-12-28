@@ -41,7 +41,7 @@ public final class SpawnerEntities1710 {
             if (name.isEmpty()) out.remove("CustomName");
             else out.putString("CustomName", Component.Serializer.toJson(Component.literal(name), RegistryAccess.EMPTY));
         }
-        if (org.kylebeep.legacyconnector.core.OldNbt.contains(out, "HealF", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(out, "HealF", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
             out.putFloat("Health", out.getFloatOr("HealF", 0.0F));
             out.remove("HealF");
         }
@@ -70,7 +70,7 @@ public final class SpawnerEntities1710 {
             out.put("fuse", out.get("Fuse"));
             out.remove("Fuse");
         }
-        if (type == EntityType.VILLAGER && org.kylebeep.legacyconnector.core.OldNbt.contains(out, "Profession", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
+        if (type == EntityType.VILLAGER && org.kylebeep.legacyconnector.core.OldNbt.contains(out, "Profession", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
             int job = out.getIntOr("Profession", 0);
             CompoundTag data = new CompoundTag();
             data.putString("profession", "minecraft:" + (job < 0 || job >= PROFESSIONS.length ? "none" : PROFESSIONS[job]));

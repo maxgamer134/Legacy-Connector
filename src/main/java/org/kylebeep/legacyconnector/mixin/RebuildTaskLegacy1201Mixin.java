@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.chunk.RenderChunkRegion;
+import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.chunk.VisGraph;
@@ -65,7 +65,7 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
     private static final boolean LC$LEGACY = Boolean.getBoolean(LegacyMixinPlugin.LEGACY_REBUILD_TASK);
 
     @Shadow
-    protected RenderChunkRegion region;
+    protected RenderSectionRegion region;
 
     @Shadow
     @Final
@@ -77,9 +77,9 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
     private List<AddSectionGeometryEvent.AdditionalSectionRenderer> lc$renderers;
 
     @WrapOperation(method = "doTask", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/chunk/SectionCompiler;compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;"),
+            target = "Lnet/minecraft/client/renderer/chunk/SectionCompiler;compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;"),
             require = 0)
-    private SectionCompiler.Results lc$legacyCompile(SectionCompiler compiler, SectionPos pos, RenderChunkRegion taken, VertexSorting sorting,
+    private SectionCompiler.Results lc$legacyCompile(SectionCompiler compiler, SectionPos pos, RenderSectionRegion taken, VertexSorting sorting,
             SectionBufferBuilderPack pack, List<AddSectionGeometryEvent.AdditionalSectionRenderer> renderers, Operation<SectionCompiler.Results> original) {
         if (!LC$LEGACY) return original.call(compiler, pos, taken, sorting, pack, renderers);
         // 1.20.1's compile took the region from the task itself (doTask now takes it first)
@@ -96,7 +96,7 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
         BlockPos blockpos = this$1.getOrigin().immutable();
         BlockPos blockpos1 = blockpos.offset(15, 15, 15);
         VisGraph visgraph = new VisGraph();
-        RenderChunkRegion renderchunkregion = this.region;
+        RenderSectionRegion renderchunkregion = this.region;
         this.region = null;
         PoseStack posestack = new PoseStack();
         if (renderchunkregion != null) {
@@ -179,7 +179,7 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
 
     /** {@code blockstate.getFluidState()} with the held fluid of SectionCompilerHeldFluidHook1122r9DMixin. */
     @Unique
-    private static FluidState lc$fluidState(BlockState state, RenderChunkRegion region, BlockPos pos) {
+    private static FluidState lc$fluidState(BlockState state, RenderSectionRegion region, BlockPos pos) {
         FluidState own = state.getFluidState();
         if (!own.isEmpty() || !HeldFluids1122.any()) return own;
         FluidState held = region.getFluidState(pos);
@@ -188,7 +188,7 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
 
     /** {@code renderLiquid} in the fluid's layer (RenderLayer1165SectionMixin). */
     @Unique
-    private static void lc$renderLiquid(BlockRenderDispatcher dispatcher, BlockPos pos, RenderChunkRegion region, BufferBuilder buffer, BlockState state,
+    private static void lc$renderLiquid(BlockRenderDispatcher dispatcher, BlockPos pos, RenderSectionRegion region, BufferBuilder buffer, BlockState state,
             FluidState fluid, RenderType layer) {
         RenderType before = Render1165.enterRenderLayer(layer);
         try {
@@ -200,7 +200,7 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
 
     /** {@code renderBatched} in the model's layer (RenderLayer1165SectionMixin). */
     @Unique
-    private static void lc$renderBatched(BlockRenderDispatcher dispatcher, BlockState state, BlockPos pos, RenderChunkRegion region, PoseStack pose,
+    private static void lc$renderBatched(BlockRenderDispatcher dispatcher, BlockState state, BlockPos pos, RenderSectionRegion region, PoseStack pose,
             BufferBuilder buffer, RandomSource random, ModelData data, RenderType layer) {
         RenderType before = Render1165.enterRenderLayer(layer);
         try {

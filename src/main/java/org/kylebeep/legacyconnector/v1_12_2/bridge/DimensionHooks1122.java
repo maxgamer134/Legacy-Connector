@@ -6,7 +6,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.WorldServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
@@ -69,7 +69,7 @@ public final class DimensionHooks1122 {
     private static void onRespawnPosition(PlayerRespawnPositionEvent e) {
         try {
             if (!(e.getEntity() instanceof ServerPlayer sp) || e.isFromEndFight()) return;
-            DimensionTransition original = e.getDimensionTransition();
+            TeleportTransition original = e.getDimensionTransition();
             if (sp.getRespawnPosition() != null && !original.missingRespawnBlock()) return;
             ServerLevel died = sp.level();
             if (died.dimension() == Level.OVERWORLD || !(WorldBridge1122.wrap(died) instanceof WorldServer ws)) return;
@@ -91,7 +91,7 @@ public final class DimensionHooks1122 {
                 target.getChunk(pos);
                 spot = target.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, pos);
             }
-            e.setDimensionTransition(new DimensionTransition(target, Vec3.atBottomCenterOf(spot), Vec3.ZERO, target.getRespawnData().yaw(), 0.0F,
+            e.setDimensionTransition(new TeleportTransition(target, Vec3.atBottomCenterOf(spot), Vec3.ZERO, target.getRespawnData().yaw(), 0.0F,
                     original.missingRespawnBlock(), original.postDimensionTransition()));
         } catch (Throwable t) {
             if (failures++ < 3) LOG.warn("A world provider's respawn rules failed; the player respawns at the world spawn", t);

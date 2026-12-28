@@ -30,7 +30,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.kylebeep.legacyconnector.util.Declared;
 
 /** Small signature changes of Minecraft 1.20.1 to 1.21.1 that need a line or two of code (see {@code mc-calls.tsv}). */
@@ -478,7 +478,7 @@ public final class MiscCompat {
 
     // ------------------------------------------------------------------ worldgen key helpers (1.20.1 parsed the name: "mymod:feature" kept its namespace)
 
-    public static <T extends SavedData> T computeIfAbsent(DimensionDataStorage storage, Function<CompoundTag, T> loader, Supplier<T> factory, String name) {
+    public static <T extends SavedData> T computeIfAbsent(SavedDataStorage storage, Function<CompoundTag, T> loader, Supplier<T> factory, String name) {
         return storage.computeIfAbsent(new SavedData.Factory<>(factory, (tag, provider) -> {
             MigrateContext.remember(provider);
             return loader.apply(tag);
@@ -1260,9 +1260,9 @@ public final class MiscCompat {
         return registerLate((net.minecraft.core.Registry) net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE, name, type);
     }
 
-    /** {@code new DimensionDataStorage(folder, fixer)}: 1.21.1's storage also wants the registries its saved data is read with. */
-    public static net.minecraft.world.level.storage.DimensionDataStorage dimensionDataStorage(java.io.File folder, com.mojang.datafixers.DataFixer fixer) {
-        return new net.minecraft.world.level.storage.DimensionDataStorage(folder, fixer, legacyconnector.v1_20_1.ForgeApi1201.registries());
+    /** {@code new SavedDataStorage(folder, fixer)}: 1.21.1's storage also wants the registries its saved data is read with. */
+    public static net.minecraft.world.level.storage.SavedDataStorage dimensionDataStorage(java.io.File folder, com.mojang.datafixers.DataFixer fixer) {
+        return new net.minecraft.world.level.storage.SavedDataStorage(folder, fixer, legacyconnector.v1_20_1.ForgeApi1201.registries());
     }
 
     /** {@code DataFixerBuilder.buildUnoptimized()} (Datafixer Upper 6): 8 builds a result holding the fixer; nothing is optimised here either. */

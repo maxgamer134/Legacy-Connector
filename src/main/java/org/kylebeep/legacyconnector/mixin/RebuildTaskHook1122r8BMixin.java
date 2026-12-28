@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import java.util.List;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
-import net.minecraft.client.renderer.chunk.RenderChunkRegion;
+import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.core.SectionPos;
@@ -31,9 +31,9 @@ public abstract class RebuildTaskHook1122r8BMixin {
     }
 
     @WrapOperation(method = "doTask", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/chunk/SectionCompiler;compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;"),
+            target = "Lnet/minecraft/client/renderer/chunk/SectionCompiler;compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;"),
             require = 0)
-    private SectionCompiler.Results legacyconnector$coremodR8Compile(SectionCompiler compiler, SectionPos pos, RenderChunkRegion region, VertexSorting sorting,
+    private SectionCompiler.Results legacyconnector$coremodR8Compile(SectionCompiler compiler, SectionPos pos, RenderSectionRegion region, VertexSorting sorting,
             SectionBufferBuilderPack buffers, List<?> renderers, Operation<SectionCompiler.Results> original) {
         if (!CoremodSitesR8B1122.COMPILE) return original.call(compiler, pos, region, sorting, buffers, renderers);
         boolean finished = false;

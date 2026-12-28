@@ -28,7 +28,7 @@ public class PlayerProfileCache {
         var s = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (s != null) {
             for (var p : s.getPlayerList().getPlayers()) {
-                out.put(p.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT), cache.new ProfileEntry(p.getGameProfile(), null));
+                out.put(p.getGameProfile().name().toLowerCase(java.util.Locale.ROOT), cache.new ProfileEntry(p.getGameProfile(), null));
             }
         }
         return out;
@@ -42,7 +42,7 @@ public class PlayerProfileCache {
     /** The cache entry of the profile with this UUID, or null. */
     public ProfileEntry getByUUID(UUID uuid) {
         for (ProfileEntry e : mcc$get$usernameToProfileEntryMap(this).values()) {
-            if (e.getGameProfile().getId().equals(uuid)) return e;
+            if (e.getGameProfile().id().equals(uuid)) return e;
         }
         var profile = getProfileByUUID(uuid);
         return profile == null ? null : new ProfileEntry(profile, null);

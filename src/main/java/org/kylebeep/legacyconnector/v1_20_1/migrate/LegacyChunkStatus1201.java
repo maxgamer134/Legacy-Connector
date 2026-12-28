@@ -146,7 +146,7 @@ public final class LegacyChunkStatus1201 {
                 java.util.Objects.checkIndex(index, size());
                 int dx = index % width - radius, dz = index / width - radius;
                 if (dx == 0 && dz == 0) return chunk;
-                return cache.get(pos.x + dx, pos.z + dz).getChunkIfPresentUnchecked(step.directDependencies().get(Math.max(Math.abs(dx), Math.abs(dz))));
+                return cache.get(pos.x() + dx, pos.z() + dz).getChunkIfPresentUnchecked(step.directDependencies().get(Math.max(Math.abs(dx), Math.abs(dz))));
             }
 
             @Override

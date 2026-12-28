@@ -92,7 +92,7 @@ public final class OriginalWorld {
         Map<String, Integer> out = new TreeMap<>();
         if (!org.kylebeep.legacyconnector.core.OldNbt.contains(root, "FML", Tag.TAG_COMPOUND)) return out;
         CompoundTag data = root.getCompoundOrEmpty("Data"); // 1.7.10 wrote no DataVersion
-        if (org.kylebeep.legacyconnector.core.OldNbt.contains(data, "DataVersion", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && data.getIntOr("DataVersion", 0) > LAST_WITH_TABLE) return out;
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(data, "DataVersion", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && data.getIntOr("DataVersion", 0) > LAST_WITH_TABLE) return out;
         CompoundTag fml = root.getCompoundOrEmpty("FML");
         // 1.7.x: ItemData, the name behind a character that says block or item
         ListTag items = org.kylebeep.legacyconnector.core.OldNbt.list(fml, "ItemData", Tag.TAG_COMPOUND);

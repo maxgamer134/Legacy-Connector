@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import legacyconnector.v1_7_10.net.minecraft.client.model.ModelBiped;
 import legacyconnector.v1_12_2.net.minecraft.item.EnumAction;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import org.junit.jupiter.api.Test;
 
 /** The flags 1.7.10's RenderPlayer gave its models: 0 empty hand, 1 item, 3 blocking; aimedBow for a drawn bow (#103). */
@@ -15,11 +15,11 @@ class HeldPose1710Test {
         var unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         unsafe.setAccessible(true);
         ModelBiped m = (ModelBiped) ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(ModelBiped.class);
-        check(m, false, UseAnim.NONE, 0, false);
-        check(m, true, UseAnim.NONE, 1, false);
-        check(m, true, UseAnim.BLOCK, 3, false);
-        check(m, true, UseAnim.BOW, 1, true);
-        check(m, true, UseAnim.EAT, 1, false); // and the bow is let go
+        check(m, false, ItemUseAnimation.NONE, 0, false);
+        check(m, true, ItemUseAnimation.NONE, 1, false);
+        check(m, true, ItemUseAnimation.BLOCK, 3, false);
+        check(m, true, ItemUseAnimation.BOW, 1, true);
+        check(m, true, ItemUseAnimation.EAT, 1, false); // and the bow is let go
     }
 
     @Test
@@ -36,7 +36,7 @@ class HeldPose1710Test {
         return legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer.mcc$armPose(holds, used).name();
     }
 
-    private static void check(ModelBiped m, boolean holds, UseAnim used, int held, boolean bow) {
+    private static void check(ModelBiped m, boolean holds, ItemUseAnimation used, int held, boolean bow) {
         HeldPose1710.apply(m, holds, used);
         assertEquals(held, m.heldItemRight);
         assertEquals(bow, m.aimedBow);

@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /** Stands in for {@code DeserializationContext} (1.20.1), the JSON reader handed to {@code createInstance}. */
@@ -28,7 +28,7 @@ public class LegacyDeserializationContext {
         return id;
     }
 
-    public LootItemCondition[] deserializeConditions(JsonArray array, String name, LootContextParamSet params) {
+    public LootItemCondition[] deserializeConditions(JsonArray array, String name, ContextKeySet params) {
         List<LootItemCondition> out = new ArrayList<>();
         for (JsonElement e : array) {
             LootItemCondition c = CritCompat.decode(LootItemCondition.DIRECT_CODEC, e);

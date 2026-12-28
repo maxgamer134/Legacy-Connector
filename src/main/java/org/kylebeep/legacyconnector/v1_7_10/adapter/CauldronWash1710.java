@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.adapter;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemArmor;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -24,9 +24,9 @@ public final class CauldronWash1710 {
         for (var item : BuiltInRegistries.ITEM) {
             if (item instanceof LegacyItemHolder hosted && hosted.legacyItem() instanceof ItemArmor armor && armor.getArmorMaterial() == ItemArmor.ArmorMaterial.CLOTH) {
                 water.putIfAbsent(item, (state, level, pos, player, hand, stack) -> {
-                    if (!wash(armor, stack, level.isClientSide())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    if (!wash(armor, stack, level.isClientSide())) return InteractionResult.TRY_WITH_EMPTY_HAND;
                     if (!level.isClientSide()) LayeredCauldronBlock.lowerFillLevel(state, level, pos);
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide());
+                    return InteractionResult.SUCCESS;
                 });
             }
         }

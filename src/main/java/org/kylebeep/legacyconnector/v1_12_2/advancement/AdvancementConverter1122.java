@@ -515,11 +515,11 @@ public final class AdvancementConverter1122 {
                         legacy.addProperty("item", held.getStringOr("id", ""));
                     }
                     case "Damage" -> {
-                        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(held, "Damage", net.minecraft.nbt.Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return null;
+                        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(held, "Damage", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return null;
                         legacy.addProperty("data", held.getIntOr("Damage", 0));
                     }
                     case "Count" -> {
-                        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(held, "Count", net.minecraft.nbt.Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return null;
+                        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(held, "Count", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return null;
                         legacy.addProperty("count", held.getIntOr("Count", 0));
                     }
                     default -> {

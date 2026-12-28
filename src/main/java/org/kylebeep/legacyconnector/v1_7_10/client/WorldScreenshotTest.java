@@ -388,7 +388,7 @@ public final class WorldScreenshotTest {
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
                 if (dx * dx + dz * dz > r * r) continue;
-                if (!chunks.hasChunk(c.x + dx, c.z + dz)) return false;
+                if (!chunks.hasChunk(c.x() + dx, c.z() + dz)) return false;
             }
         }
         return mc.levelRenderer.hasRenderedAllSections();

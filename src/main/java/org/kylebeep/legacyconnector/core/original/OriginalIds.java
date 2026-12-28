@@ -117,7 +117,7 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
         } else {
             if (!org.kylebeep.legacyconnector.core.OldNbt.contains(root, "FML", Tag.TAG_COMPOUND)) return null;
             CompoundTag data = root.getCompoundOrEmpty("Data"); // 1.7.10 wrote no DataVersion
-            if (org.kylebeep.legacyconnector.core.OldNbt.contains(data, "DataVersion", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && data.getIntOr("DataVersion", 0) > LAST_VERSION) return null;
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(data, "DataVersion", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && data.getIntOr("DataVersion", 0) > LAST_VERSION) return null;
             CompoundTag fml = root.getCompoundOrEmpty("FML");
             // 1.7.x: one list, the name behind a character that says block or item
             ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(fml, "ItemData", Tag.TAG_COMPOUND);

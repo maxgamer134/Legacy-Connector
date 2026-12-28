@@ -78,7 +78,7 @@ public final class ReplacedBlocks1122 {
                 || block instanceof net.minecraft.world.level.block.AbstractBannerBlock || block instanceof net.minecraft.world.level.block.SlabBlock
                 || block instanceof net.minecraft.world.level.block.SnowLayerBlock || block instanceof net.minecraft.world.level.block.CropBlock
                 || block instanceof net.minecraft.world.level.block.StemBlock || block instanceof net.minecraft.world.level.block.NetherWartBlock
-                || block instanceof net.minecraft.world.level.block.CocoaBlock || block instanceof net.minecraft.world.level.block.WaterlilyBlock;
+                || block instanceof net.minecraft.world.level.block.CocoaBlock || block instanceof net.minecraft.world.level.block.LilyPadBlock;
     }
 
     /** 1.12.2's {@code ItemBlock}/{@code ItemBlockSpecial} with the mod's block. */

@@ -68,13 +68,13 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
         this.chunkPos = chunkPos;
         this.references = references;
         this.random = new WorldgenRandom(new LegacyRandomSource(0L));
-        this.random.setLargeFeatureSeed(seed, chunkPos.x, chunkPos.z);
+        this.random.setLargeFeatureSeed(seed, chunkPos.x(), chunkPos.z());
     }
 
     /** 1.17's piece generation (a 1.17 start overrides it); a 1.16 start overrides the 1.16 form, which this calls. */
     public void generatePieces(RegistryAccess registries, ChunkGenerator generator, StructureTemplateManager templates, ChunkPos chunk, Biome biome,
             C config, LevelHeightAccessor level) {
-        generatePieces(registries, generator, templates, chunk.x, chunk.z, biome, config);
+        generatePieces(registries, generator, templates, chunk.x(), chunk.z(), biome, config);
     }
 
     /** 1.16's piece generation (no level; the chunk as two coordinates). */
@@ -114,11 +114,11 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
     }
 
     public int getChunkX() {
-        return chunkPos.x;
+        return chunkPos.x();
     }
 
     public int getChunkZ() {
-        return chunkPos.z;
+        return chunkPos.z();
     }
 
     public boolean canBeReferenced() {

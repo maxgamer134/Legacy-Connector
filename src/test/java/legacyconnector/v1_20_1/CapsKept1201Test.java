@@ -19,7 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -106,7 +106,7 @@ class CapsKept1201Test {
         var root = new CompoundTag();
         root.put("data", saved(5, 6));
         NbtIo.writeCompressed(root, dir.resolve("capabilities.dat"));
-        var storage = new DimensionDataStorage(dir.toFile(), null, RegistryAccess.EMPTY);
+        var storage = new SavedDataStorage(dir.toFile(), null, RegistryAccess.EMPTY);
         var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
         CapsSave1201.attachSaved((net.minecraft.server.level.ServerLevel) ((sun.misc.Unsafe) field.get(null)).allocateInstance(net.minecraft.server.level.ServerLevel.class), storage);

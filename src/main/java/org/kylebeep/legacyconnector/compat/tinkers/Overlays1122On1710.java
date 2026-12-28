@@ -79,7 +79,7 @@ public final class Overlays1122On1710 {
     /** The number of this blank layer among the blank ones. */
     static int layer(CompoundTag infi, int effect) {
         int before = 0;
-        for (int i = 1; i <= effect; i++) if (org.kylebeep.legacyconnector.core.OldNbt.contains(infi, "Effect" + i, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) before++;
+        for (int i = 1; i <= effect; i++) if (org.kylebeep.legacyconnector.core.OldNbt.contains(infi, "Effect" + i, org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) before++;
         return effect - before;
     }
 

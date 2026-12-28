@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyDamageSource1192;
@@ -93,7 +93,7 @@ public final class DamageRules1201 {
     }
 
     /**
-     * Whether an item held up blocks by its animation: up to 1.19.2 {@code LivingEntity.isBlocking} asked {@code getUseAnimation(stack) == UseAnim.BLOCK} (Forge
+     * Whether an item held up blocks by its animation: up to 1.19.2 {@code LivingEntity.isBlocking} asked {@code getUseAnimation(stack) == ItemUseAnimation.BLOCK} (Forge
      * 1.19.2 the shield ability as well), since 1.20 the ability alone, which a sword that parries does not name.
      */
     public static boolean blocksByAnimation(ItemStack stack) {
@@ -101,7 +101,7 @@ public final class DamageRules1201 {
     }
 
     static boolean blocksByAnimation(ItemStack stack, String version) {
-        return inPlace(version) && minor(version) < 20 && stack.getItem().getUseAnimation(stack) == UseAnim.BLOCK;
+        return inPlace(version) && minor(version) < 20 && stack.getItem().getUseAnimation(stack) == ItemUseAnimation.BLOCK;
     }
 
     /** Whether the version is one whose mods run on the game's own classes (1.13.2 to 1.20.1). */

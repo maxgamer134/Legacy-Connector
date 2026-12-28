@@ -133,7 +133,7 @@ public final class ItemTags1122 {
             var id = Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getStringOr("Potion", "")));
             Optional<Holder<net.minecraft.world.item.alchemy.Potion>> potion = !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Potion", Tag.TAG_STRING) || id == null ? Optional.empty()
                     : BuiltInRegistries.POTION.get(id).map(h -> h);
-            Optional<Integer> colour = org.kylebeep.legacyconnector.core.OldNbt.contains(c, "CustomPotionColor", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? Optional.of(c.getIntOr("CustomPotionColor", 0)) : Optional.empty();
+            Optional<Integer> colour = org.kylebeep.legacyconnector.core.OldNbt.contains(c, "CustomPotionColor", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? Optional.of(c.getIntOr("CustomPotionColor", 0)) : Optional.empty();
             List<MobEffectInstance> effects = new ArrayList<>();
             ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(c, "CustomPotionEffects", Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {

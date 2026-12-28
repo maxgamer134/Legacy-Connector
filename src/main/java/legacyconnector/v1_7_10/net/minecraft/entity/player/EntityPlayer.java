@@ -320,7 +320,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     @Override
     public String getCommandSenderName() {
         String override = mcc$username;
-        return override != null ? override : getGameProfile().getName();
+        return override != null ? override : getGameProfile().name();
     }
 
     /** A name a pre-1.7 mod assigned to {@code player.username} (custom and fake players name themselves that way); null leaves the profile's. */
@@ -339,7 +339,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     /** Whether a mod's player is named otherwise than its profile (its own getCommandSenderName): the modern player knows nothing of that name. */
     private boolean mcc$ownName() {
-        return !java.util.Objects.equals(getCommandSenderName(), getGameProfile().getName());
+        return !java.util.Objects.equals(getCommandSenderName(), getGameProfile().name());
     }
 
     /** Forge: asks the NameFormat handlers again. */
@@ -881,7 +881,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     public void setSpawnChunk(ChunkCoordinates coordinates, boolean forced, int dimension) {
         if (coordinates == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        var target = org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.level(sp.server, dimension);
+        var target = org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.level(sp.level().getServer(), dimension);
         var key = target == null ? sp.level().dimension() : target.dimension();
         if (key != null) sp.setRespawnPosition(key, new BlockPos(coordinates.posX, coordinates.posY, coordinates.posZ), 0.0F, forced, false);
     }
@@ -1016,8 +1016,8 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     /** The UUID of a profile: its own, or the offline-mode UUID derived from the name. */
     public static java.util.UUID getUUID(GameProfile profile) {
-        java.util.UUID id = profile.getId();
-        return id != null ? id : net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(profile.getName());
+        java.util.UUID id = profile.id();
+        return id != null ? id : net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(profile.name());
     }
 
     // ------------------------------------------------------------------ interaction
@@ -1109,7 +1109,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     /** The player's spawn point in that dimension; the modern player has one, so none in the others. */
     public legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates getBedLocation(int dimension) {
         if (mcc$entity instanceof net.minecraft.server.level.ServerPlayer sp && sp.getRespawnPosition() != null) {
-            var level = org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.loaded(sp.server, dimension);
+            var level = org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.loaded(sp.level().getServer(), dimension);
             if (level == null || level.dimension() != sp.getRespawnDimension()) return null;
             var pos = sp.getRespawnPosition();
             return new legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates(pos.getX(), pos.getY(), pos.getZ());
@@ -1433,7 +1433,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     private int mcc$spawnDimension() {
         if (!(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) || sp.getRespawnPosition() == null) return 0;
-        var home = sp.server.getLevel(sp.getRespawnDimension());
+        var home = sp.level().getServer().getLevel(sp.getRespawnDimension());
         return home == null ? 0 : legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.dimensionId(home.dimension());
     }
 

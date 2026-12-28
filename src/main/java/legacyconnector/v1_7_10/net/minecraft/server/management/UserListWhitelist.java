@@ -29,12 +29,12 @@ public class UserListWhitelist extends UserList<GameProfile, UserListWhitelistEn
         if (mcc$modern != null) return mcc$modern.getUserList();
         String[] names = new String[values.size()];
         int i = 0;
-        for (UserListWhitelistEntry e : values.values()) names[i++] = e.getValue().getName();
+        for (UserListWhitelistEntry e : values.values()) names[i++] = e.getValue().name();
         return names;
     }
 
     protected String func_152704_b(GameProfile profile) {
-        return profile.getId().toString();
+        return profile.id().toString();
     }
 
     @Override
@@ -45,7 +45,7 @@ public class UserListWhitelist extends UserList<GameProfile, UserListWhitelistEn
     /** The profile of a whitelisted name, or null. */
     public GameProfile func_152706_a(String name) {
         if (mcc$modern != null) return mcc$profileIn(mcc$modern, name);
-        for (UserListWhitelistEntry e : values.values()) if (name.equalsIgnoreCase(e.getValue().getName())) return e.getValue();
+        for (UserListWhitelistEntry e : values.values()) if (name.equalsIgnoreCase(e.getValue().name())) return e.getValue();
         return null;
     }
 

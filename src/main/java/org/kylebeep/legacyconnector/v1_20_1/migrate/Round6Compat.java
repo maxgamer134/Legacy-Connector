@@ -225,12 +225,12 @@ public final class Round6Compat {
 
     /** {@code GameProfile.isComplete()} (removed from authlib): an id and a name. */
     public static boolean profileIsComplete(com.mojang.authlib.GameProfile profile) {
-        return profile.getId() != null && profile.getName() != null && !profile.getName().isBlank();
+        return profile.id() != null && profile.name() != null && !profile.name().isBlank();
     }
 
     /** {@code UUIDUtil.getOrCreatePlayerUUID(profile)}: the profile's id, else the offline id of its name. */
     public static java.util.UUID playerUuid(com.mojang.authlib.GameProfile profile) {
-        return profile.getId() != null ? profile.getId() : net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(profile.getName());
+        return profile.id() != null ? profile.id() : net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(profile.name());
     }
 
     /** {@code builder.buildPatch(access, lookup)}: 1.21.1 also takes the cloner factory; the answer is the full lookup (patched registries on top of the given ones). */
@@ -672,7 +672,7 @@ public final class Round6Compat {
         java.util.List<net.minecraft.world.level.chunk.ChunkAccess> out = new java.util.ArrayList<>();
         for (int dz = -16; dz <= 16; dz++) {
             for (int dx = -16; dx <= 16; dx++) {
-                if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(r, c.x + dx, c.z + dz)) out.add(r.getChunk(c.x + dx, c.z + dz));
+                if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(r, c.x() + dx, c.z() + dz)) out.add(r.getChunk(c.x() + dx, c.z() + dz));
             }
         }
         return out;

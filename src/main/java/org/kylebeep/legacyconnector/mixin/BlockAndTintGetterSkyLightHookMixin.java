@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.renderer.chunk.RenderChunkRegion;
+import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
@@ -24,7 +24,7 @@ public interface BlockAndTintGetterSkyLightHookMixin {
     private void legacyconnector$coremodSkyLight(LightLayer layer, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
         if (layer != LightLayer.SKY || !CoremodSites.Client.SKY_LIGHT.listed()) return;
         Object self = this;
-        Level level = self instanceof Level l ? l : self instanceof RenderChunkRegion region ? ((RenderChunkRegionLevelAccess) region).legacyconnector$level() : null;
+        Level level = self instanceof Level l ? l : self instanceof RenderSectionRegion region ? ((RenderChunkRegionLevelAccess) region).legacyconnector$level() : null;
         if (level == null) return;
         int light = cir.getReturnValueI();
         int hooked = CoremodSites.Client.skyLight(level, pos, light);

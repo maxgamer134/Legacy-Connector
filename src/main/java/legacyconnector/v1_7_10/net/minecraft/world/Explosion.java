@@ -70,7 +70,7 @@ public class Explosion {
         var level = worldObj.mcc$liveLevel();
         if (!level.isClientSide()) {
             level.playSound(null, explosionX, explosionY, explosionZ, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.BLOCKS, 4.0F,
-                    (1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.2F) * 0.7F);
+                    (1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F) * 0.7F);
         }
         modern.finalizeExplosion(spawnParticles);
     }

@@ -151,7 +151,7 @@ public abstract class LegacyNoiseGenerator1152 extends LegacyChunkGenerator1152 
         int startX = chunk.getPos().getMinBlockX();
         int startZ = chunk.getPos().getMinBlockZ();
         WorldgenRandom columnRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        columnRandom.setSeed(chunk.getPos().x * 341873128712L + chunk.getPos().z * 132897987541L);   // 1.15's setBaseChunkSeed
+        columnRandom.setSeed(chunk.getPos().x() * 341873128712L + chunk.getPos().z() * 132897987541L);   // 1.15's setBaseChunkSeed
         java.util.Random random = org.kylebeep.legacyconnector.v1_18_2.migrate.Random1182.random(columnRandom);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int dx = 0; dx < 16; dx++) {
@@ -189,8 +189,8 @@ public abstract class LegacyNoiseGenerator1152 extends LegacyChunkGenerator1152 
     @Override
     public void fillFromNoise(LevelAccessor level, ChunkAccess chunk) {
         int sea = getSeaLevel();
-        int chunkX = chunk.getPos().x;
-        int chunkZ = chunk.getPos().z;
+        int chunkX = chunk.getPos().x();
+        int chunkZ = chunk.getPos().z();
         double[][][] columns = new double[chunkCountX + 1][chunkCountZ + 1][];
         for (int cx = 0; cx <= chunkCountX; cx++) {
             for (int cz = 0; cz <= chunkCountZ; cz++) columns[cx][cz] = makeAndFillNoiseColumn(chunkX * chunkCountX + cx, chunkZ * chunkCountZ + cz);

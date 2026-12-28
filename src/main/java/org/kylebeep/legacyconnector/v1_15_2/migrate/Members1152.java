@@ -120,7 +120,7 @@ public final class Members1152 {
     // ------------------------------------------------------------------ entities
 
     public static Component displayNameWithUuid(Player player) {
-        return Component.literal("").append(player.getName()).append(" (").append(player.getGameProfile().getId().toString()).append(")");
+        return Component.literal("").append(player.getName()).append(" (").append(player.getGameProfile().id().toString()).append(")");
     }
 
     /** {@code horse.getVariant()}: the coat colour, and the markings from bit 8. */

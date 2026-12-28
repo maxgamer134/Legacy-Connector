@@ -14,7 +14,7 @@ class LootCreateHooks1192Test {
     @Test
     void theGamesBuilderIsHooked() throws Exception {
         assertTrue(Files.readString(Path.of("src/main/resources/legacyconnector.mixins.json")).contains("\"LootParamsLegacyCreateHooks1192Mixin\""));
-        var create = LootParams.Builder.class.getMethod("create", net.minecraft.world.level.storage.loot.parameters.LootContextParamSet.class);
+        var create = LootParams.Builder.class.getMethod("create", net.minecraft.util.context.ContextKeySet.class);
         var hook = org.kylebeep.legacyconnector.mixin.LootParamsLegacyCreateHooks1192Mixin.class.getDeclaredMethods()[0];
         assertArrayEquals(create.getParameterTypes(), new Class<?>[] {hook.getParameterTypes()[0]});
     }

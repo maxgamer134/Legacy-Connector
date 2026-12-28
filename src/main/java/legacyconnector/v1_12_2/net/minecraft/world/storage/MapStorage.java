@@ -4,30 +4,30 @@ import java.util.HashMap;
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.kylebeep.legacyconnector.util.Declared;
 
 /**
- * 1.12.2 saved-data registry over a modern {@link DimensionDataStorage}: each {@link WorldSavedData} is stored as
+ * 1.12.2 saved-data registry over a modern {@link SavedDataStorage}: each {@link WorldSavedData} is stored as
  * {@code data/<name>.dat} of its dimension (see SavedDataFiles). Without a storage (client side) data lives in memory only.
  */
 public class MapStorage {
     private static final String VERSION = "1.12.2";
-    private final DimensionDataStorage storage;
+    private final SavedDataStorage storage;
     private final Map<String, WorldSavedData> loadedDataMap = new HashMap<>();
 
-    public MapStorage(DimensionDataStorage storage) {
+    public MapStorage(SavedDataStorage storage) {
         this.storage = storage;
         org.kylebeep.legacyconnector.core.SavedDataFiles.migrate(storage);
     }
 
     /** A storage a mod builds over a save handler: it keeps its data in memory (the world's own storages are the saved ones). */
     public MapStorage(ISaveHandler handler) {
-        this((DimensionDataStorage) null);
+        this((SavedDataStorage) null);
     }
 
-    private static final Map<DimensionDataStorage, MapStorage> STORAGES = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
-    private static final MapStorage CLIENT = new MapStorage((DimensionDataStorage) null);
+    private static final Map<SavedDataStorage, MapStorage> STORAGES = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final MapStorage CLIENT = new MapStorage((SavedDataStorage) null);
 
     /** The storage of a server level (the in-memory client one for null). */
     public static MapStorage mcc$of(net.minecraft.server.level.ServerLevel level) {

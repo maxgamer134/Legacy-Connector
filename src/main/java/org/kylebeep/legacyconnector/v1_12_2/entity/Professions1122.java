@@ -98,7 +98,7 @@ public final class Professions1122 {
      * that became it. Null when its profession has none.
      */
     public static VillagerRegistry.VillagerCareer career(Villager villager) {
-        VillagerProfession modern = villager.getVillagerData().getProfession();
+        VillagerProfession modern = villager.getVillagerData().profession();
         VillagerRegistry.VillagerProfession legacy = legacy(modern);
         if (legacy == null) {
             for (var profession : VillagerRegistry.mcc$professions()) {
@@ -126,7 +126,7 @@ public final class Professions1122 {
 
     /** The name of a villager with a career of a mod's profession, or null: the profession's name is right. */
     public static net.minecraft.network.chat.Component name(Villager villager) {
-        var legacy = legacy(villager.getVillagerData().getProfession());
+        var legacy = legacy(villager.getVillagerData().profession());
         if (legacy == null || legacy.mcc$careers().size() < 2) return null;
         var career = career(villager);
         return career == null ? null : net.minecraft.network.chat.Component.translatable(nameKey(legacy) + "." + career.getName());

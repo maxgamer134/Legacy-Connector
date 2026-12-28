@@ -1335,8 +1335,8 @@ public class Block {
         boolean randomly = !Boolean.TRUE.equals(mcc$SCHEDULED.get()) && state.isRandomlyTicking();
         // vanilla's own tick: from a mod's block that took the vanilla one's place this is the super call of its updateTick, which must not come back to it
         org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.plain(this, "updateTick", () -> {
-            if (randomly) state.randomTick(level, pos, level.random);
-            else state.tick(level, pos, level.random);
+            if (randomly) state.randomTick(level, pos, level.getRandom());
+            else state.tick(level, pos, level.getRandom());
         });
     }
 

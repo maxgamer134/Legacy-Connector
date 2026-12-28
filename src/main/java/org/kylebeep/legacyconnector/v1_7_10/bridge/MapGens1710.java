@@ -57,7 +57,7 @@ public final class MapGens1710 {
             modern.run();
             return;
         }
-        int height = region.getLevel().dimension() == Level.OVERWORLD ? 256 : 128, cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int height = region.getLevel().dimension() == Level.OVERWORLD ? 256 : 128, cx = chunk.getPos().x(), cz = chunk.getPos().z();
         // one chunk at a time from the event to the generators: a mod keeps the event's arrays for them
         try (var turn = TerrainEvents1710.turn(region, cx, cz)) {
             var meta = new byte[256 * height];

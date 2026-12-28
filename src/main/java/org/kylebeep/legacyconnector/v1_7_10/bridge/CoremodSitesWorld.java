@@ -260,7 +260,7 @@ public final class CoremodSitesWorld {
 
     /** {@link #PLAYER_PACKET} for a packet the server thread handles now; {@code legacyPacket} builds the legacy view (null: a packet of no shim kind). */
     public static void playerPacket(net.minecraft.server.level.ServerPlayer player, java.util.function.Supplier<Object> legacyPacket) {
-        if (!PLAYER_PACKET.active() || player == null || !player.server.isSameThread()) return;
+        if (!PLAYER_PACKET.active() || player == null || !player.level().getServer().isSameThread()) return;
         Object legacy = EntityBridge.wrap(player);
         if (!(legacy instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP mp)) return;
         Object packet = legacyPacket == null ? null : legacyPacket.get();
@@ -1201,7 +1201,7 @@ public final class CoremodSitesWorld {
         flag.set(scheduled);
         try {
             return site.stands(b, legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level), pos.getX(), pos.getY(), pos.getZ(),
-                    new java.util.Random(level.random.nextLong()));
+                    new java.util.Random(level.getRandom().nextLong()));
         } finally {
             flag.set(outer);
         }

@@ -311,7 +311,7 @@ public class Village implements legacyconnector.v1_12_2.net.minecraftforge.commo
     private java.util.UUID findUUID(String name) {
         var server = mcc$world == null ? null : mcc$world.getMinecraftServer();
         var profile = server == null ? null : server.getPlayerProfileCache().getGameProfileForUsername(name);
-        return profile == null ? legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.getOfflineUUID(name) : profile.getId();
+        return profile == null ? legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.getOfflineUUID(name) : profile.id();
     }
 
     public int getPlayerReputation(String name) {

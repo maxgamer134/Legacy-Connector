@@ -9,7 +9,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -40,11 +40,11 @@ class SavedTicketsTest {
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
     }
 
-    private DimensionDataStorage storage() {
-        return new DimensionDataStorage(dir.toFile(), null, RegistryAccess.EMPTY);
+    private SavedDataStorage storage() {
+        return new SavedDataStorage(dir.toFile(), null, RegistryAccess.EMPTY);
     }
 
-    private static void save(DimensionDataStorage storage) {
+    private static void save(SavedDataStorage storage) {
         storage.save();
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete(); // NeoForge writes the files on a thread of its own
     }

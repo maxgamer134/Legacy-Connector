@@ -368,7 +368,7 @@ final class PlacedData1122 {
         }
 
         private static void newEffect(CompoundTag made, String old, String now) {
-            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(made, old, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return;
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(made, old, org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return;
             Potion effect = Potion.getPotionById(made.getIntOr(old, 0));
             made.remove(old);
             if (effect != null) made.putString(now, String.valueOf(effect.getRegistryName()));

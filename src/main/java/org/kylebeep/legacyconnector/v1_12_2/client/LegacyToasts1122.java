@@ -4,7 +4,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.GuiToast;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.IToast;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /** 1.12.2 toasts as modern toasts: each frame runs the legacy draw (160x32 at the toast's origin) and keeps its visibility. */
@@ -15,7 +15,7 @@ public final class LegacyToasts1122 {
         var mc = net.minecraft.client.Minecraft.getInstance();
         Toast modern = modernOf(legacy);
         Toast shown = modern != null ? modern : new Adapter(gui, legacy);
-        mc.execute(() -> mc.getToasts().addToast(shown));
+        mc.execute(() -> mc.getToastManager().addToast(shown));
     }
 
     /**
@@ -41,7 +41,7 @@ public final class LegacyToasts1122 {
 
     @SuppressWarnings("unchecked")
     public static <T extends IToast> T find(Class<? extends T> cls, Object type) {
-        var toasts = net.minecraft.client.Minecraft.getInstance().getToasts();
+        var toasts = net.minecraft.client.Minecraft.getInstance().getToastManager();
         if (type instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.SystemToast.Type kind) {
             @SuppressWarnings("unchecked")
             var framed = (Class<? extends Toast>) legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.SystemToast.mcc$modernClass();
@@ -170,7 +170,7 @@ public final class LegacyToasts1122 {
             gui.pose().scale(fit[0], fit[0], 1.0F);
         }
         try {
-            return toast.render(gui, net.minecraft.client.Minecraft.getInstance().getToasts(), delta) == Toast.Visibility.HIDE
+            return toast.render(gui, net.minecraft.client.Minecraft.getInstance().getToastManager(), delta) == Toast.Visibility.HIDE
                     ? IToast.Visibility.HIDE : IToast.Visibility.SHOW;
         } finally {
             if (scaled) gui.pose().popPose();
@@ -244,7 +244,7 @@ public final class LegacyToasts1122 {
         }
 
         @Override
-        public Visibility render(GuiGraphicsExtractor graphics, ToastComponent toastComponent, long timeSinceLastVisible) {
+        public Visibility render(GuiGraphicsExtractor graphics, ToastManager toastComponent, long timeSinceLastVisible) {
             RenderContext.beginGui(graphics);
             try {
                 IToast.Visibility v = legacy.draw(gui, timeSinceLastVisible);

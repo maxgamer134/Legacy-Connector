@@ -29,7 +29,7 @@ public final class MiddleClientCompat {
         if (!level.isClientSide()) throw new IllegalArgumentException("Cannot request model data for server level");
         java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.model.data.ModelData> data = null;
         for (int y = level.getMinSectionY(), max = (level.getMaxSectionY() + 1); y < max; y++) {
-            var section = manager.getAt(net.minecraft.core.SectionPos.of(chunk.x, y, chunk.z));
+            var section = manager.getAt(net.minecraft.core.SectionPos.of(chunk.x(), y, chunk.z()));
             if (section.isEmpty()) continue;
             if (data == null) data = new java.util.HashMap<>(section.size());
             for (var entry : section.long2ObjectEntrySet()) data.put(net.minecraft.core.BlockPos.of(entry.getLongKey()), entry.getValue());

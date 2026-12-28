@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -88,7 +88,7 @@ class DimensionEntry1201Test {
 
     @Test
     void anUnchangedOrMissingLevelKeepsTheTransition() {
-        DimensionTransition t = new DimensionTransition(null, Vec3.ZERO, Vec3.ZERO, 0f, 0f, DimensionTransition.DO_NOTHING);
+        TeleportTransition t = new TeleportTransition(null, Vec3.ZERO, Vec3.ZERO, 0f, 0f, TeleportTransition.DO_NOTHING);
         assertSame(t, MixinTargetCompat.withDestinationLevel(new Object(), t, null), "no answer");
         assertSame(t, MixinTargetCompat.withDestinationLevel(new Object(), t, t.newLevel()), "the same level");
     }

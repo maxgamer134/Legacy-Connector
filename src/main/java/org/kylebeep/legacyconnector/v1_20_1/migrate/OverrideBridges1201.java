@@ -33,11 +33,11 @@ public final class OverrideBridges1201 {
 
     /** {@code ClientChunkCache.drop(ChunkPos)}: the 1.20.1 override took the chunk coordinates. */
     public static int chunkX(ChunkPos pos) {
-        return pos.x;
+        return pos.x();
     }
 
     public static int chunkZ(ChunkPos pos) {
-        return pos.z;
+        return pos.z();
     }
 
     /** {@code PlaceRecipe.addItemToSlot(item, ...)}: 1.20.1 handed the ingredient iterator, from which the override took the next one. */

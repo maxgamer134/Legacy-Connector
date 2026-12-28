@@ -236,7 +236,7 @@ public final class VillagerBridge {
     /** Whether handlers of mods have a say in this villager's trades. */
     public static boolean tradesOfMods(Villager villager) {
         if (HANDLERS.isEmpty()) return false;
-        VillagerProfession profession = villager.getVillagerData().getProfession();
+        VillagerProfession profession = villager.getVillagerData().profession();
         int id = idOf(profession);
         return profession != VillagerProfession.NONE && (id != 0 || profession == VillagerProfession.FARMER) && HANDLERS.containsKey(id);
     }
@@ -248,7 +248,7 @@ public final class VillagerBridge {
      */
     public static void offersMade(Villager villager) {
         if (HANDLERS.isEmpty() || villager.level().isClientSide() || !tradesOfMods(villager)) return;
-        VillagerProfession profession = villager.getVillagerData().getProfession();
+        VillagerProfession profession = villager.getVillagerData().profession();
         int id = idOf(profession);
         if (!(EntityBridge.wrap(villager) instanceof EntityVillager view)) return;
         int vanilla = vanillaTrades(profession, villager.getVillagerData().level());

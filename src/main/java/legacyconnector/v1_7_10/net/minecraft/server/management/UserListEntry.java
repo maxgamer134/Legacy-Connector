@@ -44,9 +44,9 @@ public class UserListEntry<T> {
 
     /** The profile's name, id and offline fallback in the 1.7.10 JSON layout ({@code uuid}, {@code name}). */
     static void mcc$writeProfile(JsonObject json, com.mojang.authlib.GameProfile profile) {
-        if (profile == null || profile.getId() == null) return;
-        json.addProperty("uuid", profile.getId().toString());
-        json.addProperty("name", profile.getName());
+        if (profile == null || profile.id() == null) return;
+        json.addProperty("uuid", profile.id().toString());
+        json.addProperty("name", profile.name());
     }
 
     static com.mojang.authlib.GameProfile mcc$readProfile(JsonObject json) {

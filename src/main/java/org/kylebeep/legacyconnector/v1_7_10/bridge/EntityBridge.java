@@ -398,8 +398,8 @@ public final class EntityBridge {
         if (entrance != null) {
             var at = entrance.getBottomCenter();
             var there = m instanceof ServerPlayer sp ? org.kylebeep.legacyconnector.core.LegacyTravel.move(sp, target, at.x, at.y, at.z)
-                    : m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, at, m.getDeltaMovement(), m.getYRot(),
-                            m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+                    : m.changeDimension(new net.minecraft.world.level.portal.TeleportTransition(target, at, m.getDeltaMovement(), m.getYRot(),
+                            m.getXRot(), net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
             if (there != null) org.kylebeep.legacyconnector.core.LegacyTravel.onEndPlatform(target, there, entrance);
             return;
         }
@@ -409,8 +409,8 @@ public final class EntityBridge {
             net.minecraft.core.BlockPos safe = safeSpot(target, net.minecraft.core.BlockPos.containing(at));
             org.kylebeep.legacyconnector.core.LegacyTravel.move(sp, target, safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D);
         } else {
-            m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, at, m.getDeltaMovement(), m.getYRot(),
-                    m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+            m.changeDimension(new net.minecraft.world.level.portal.TeleportTransition(target, at, m.getDeltaMovement(), m.getYRot(),
+                    m.getXRot(), net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
         }
     }
 

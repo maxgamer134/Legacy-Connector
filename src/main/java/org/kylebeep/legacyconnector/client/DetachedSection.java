@@ -50,7 +50,7 @@ public final class DetachedSection {
     private int x, y, z;
     private boolean dirty = true;
     /** What the last compile found (layers, which faces see each other), or null before the first one. */
-    private net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection compiled;
+    private net.minecraft.client.renderer.chunk.CompiledSectionMesh compiled;
     private boolean released;
 
     private DetachedSection(Object owner, int x, int y, int z) {
@@ -87,12 +87,12 @@ public final class DetachedSection {
     }
 
     /** The last compile's result, or null while the section has none at its place. */
-    public net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection compiled() {
+    public net.minecraft.client.renderer.chunk.CompiledSectionMesh compiled() {
         return compiled;
     }
 
     /** A compile's result as the game describes its own sections. */
-    static final class Compiled extends net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection {
+    static final class Compiled extends net.minecraft.client.renderer.chunk.CompiledSectionMesh {
         private final net.minecraft.client.renderer.chunk.VisibilitySet faces;
 
         Compiled(java.util.Collection<RenderType> layers, net.minecraft.client.renderer.chunk.VisibilitySet faces) {

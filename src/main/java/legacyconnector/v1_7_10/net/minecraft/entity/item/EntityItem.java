@@ -319,7 +319,7 @@ public class EntityItem extends Entity {
         if (target == null) return null;
         var server = mcc$server();
         var player = server == null ? null : server.getPlayerList().getPlayer(target);
-        return player != null ? player.getGameProfile().getName() : net.neoforged.neoforge.common.UsernameCache.getLastKnownUsername(target);
+        return player != null ? player.getGameProfile().name() : net.neoforged.neoforge.common.UsernameCache.getLastKnownUsername(target);
     }
 
     /**

@@ -79,7 +79,7 @@ public final class MinecraftForgeClient {
      * copied from the level ({@code RenderRegionCache.createRegion}) and reused for a second, like Forge's last rebuild; null off the render thread,
      * for another level than the client's or for an empty section.
      */
-    public static net.minecraft.client.renderer.chunk.RenderChunkRegion getRegionRenderCache(net.minecraft.world.level.Level level,
+    public static net.minecraft.client.renderer.chunk.RenderSectionRegion getRegionRenderCache(net.minecraft.world.level.Level level,
             net.minecraft.core.BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
         if (level == null || pos == null || level != mc.level || !mc.isSameThread()) return null;
@@ -91,9 +91,9 @@ public final class MinecraftForgeClient {
         long now = level.getGameTime();
         Object[] cached = REGIONS.get(section.asLong());
         if (cached != null && now - (Long) cached[0] < REGION_TICKS && now >= (Long) cached[0]) {
-            return (net.minecraft.client.renderer.chunk.RenderChunkRegion) cached[1];
+            return (net.minecraft.client.renderer.chunk.RenderSectionRegion) cached[1];
         }
-        net.minecraft.client.renderer.chunk.RenderChunkRegion region = new net.minecraft.client.renderer.chunk.RenderRegionCache().createRegion(level, section, false);
+        net.minecraft.client.renderer.chunk.RenderSectionRegion region = new net.minecraft.client.renderer.chunk.RenderRegionCache().createRegion(level, section, false);
         REGIONS.put(section.asLong(), new Object[] {now, region});
         return region;
     }

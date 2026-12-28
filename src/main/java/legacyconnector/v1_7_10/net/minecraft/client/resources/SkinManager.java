@@ -123,8 +123,8 @@ public class SkinManager {
         if (profile == null || sessionService == null) return out;
         try {
             MinecraftProfileTextures textures = sessionService.getTextures(profile);
-            if ((textures == null || textures.skin() == null && textures.cape() == null) && fetch && profile.getId() != null) {
-                var result = sessionService.fetchProfile(profile.getId(), requireSecure);
+            if ((textures == null || textures.skin() == null && textures.cape() == null) && fetch && profile.id() != null) {
+                var result = sessionService.fetchProfile(profile.id(), requireSecure);
                 if (result != null) textures = sessionService.getTextures(result.profile());
             }
             if (textures != null) {

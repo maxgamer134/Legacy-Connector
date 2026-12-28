@@ -204,7 +204,7 @@ public final class CoremodSitesBlockRender {
 
     /** The client level or a render region of it (vanilla's section region, Sodium's level slice); other getters (previews, schematics) keep their colour. */
     private static boolean ownWorld(net.minecraft.client.renderer.block.BlockAndTintGetter getter) {
-        return getter instanceof net.minecraft.client.multiplayer.ClientLevel || getter instanceof net.minecraft.client.renderer.chunk.RenderChunkRegion
+        return getter instanceof net.minecraft.client.multiplayer.ClientLevel || getter instanceof net.minecraft.client.renderer.chunk.RenderSectionRegion
                 || getter != null && getter.getClass().getName().endsWith(".LevelSlice");
     }
 

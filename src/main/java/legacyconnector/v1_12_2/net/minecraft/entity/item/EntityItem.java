@@ -312,7 +312,7 @@ public class EntityItem extends Entity {
         if (mcc$view() && i.getTarget() != null) {
             var level = i.level();
             var p = level.getPlayerByUUID(i.getTarget());
-            return p == null ? i.getTarget().toString() : p.getGameProfile().getName();
+            return p == null ? i.getTarget().toString() : p.getGameProfile().name();
         }
         return mcc$owner;
     }
@@ -328,7 +328,7 @@ public class EntityItem extends Entity {
         var i = mcc$item();
         if (mcc$view() && i.getOwner() != null) {
             var owner = i.getOwner();
-            return owner instanceof net.minecraft.world.entity.player.Player p ? p.getGameProfile().getName() : owner.getUUID().toString();
+            return owner instanceof net.minecraft.world.entity.player.Player p ? p.getGameProfile().name() : owner.getUUID().toString();
         }
         return mcc$thrower;
     }
@@ -343,7 +343,7 @@ public class EntityItem extends Entity {
 
     private static java.util.UUID mcc$uuidOf(ItemEntity i, String name) {
         if (i != null) {
-            for (var p : i.level().players()) if (p.getGameProfile().getName().equals(name)) return p.getUUID();
+            for (var p : i.level().players()) if (p.getGameProfile().name().equals(name)) return p.getUUID();
         }
         try {
             return java.util.UUID.fromString(name);

@@ -121,7 +121,7 @@ public final class EventBridge1122 {
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level) RELOAD.mark(level.getServer().getTickCount());
         });
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
-            if (e.getEntity().getServer() != null) RELOAD.mark(e.getEntity().getServer().getTickCount());
+            if (e.getEntity().level().getServer() != null) RELOAD.mark(e.getEntity().level().getServer().getTickCount());
             if (wants(PlayerEvent.PlayerLoggedInEvent.class) && player(e.getEntity()) != null) {
                 org.kylebeep.legacyconnector.core.worldgen.LegacySearches.action(org.kylebeep.legacyconnector.core.worldgen.LegacySearches.Action.RELOAD,
                         () -> post(new PlayerEvent.PlayerLoggedInEvent(player(e.getEntity()))));
@@ -135,7 +135,7 @@ public final class EventBridge1122 {
         });
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> {
             if (!wants(PlayerEvent.PlayerChangedDimensionEvent.class) || player(e.getEntity()) == null) return;
-            var server = e.getEntity().getServer();
+            var server = e.getEntity().level().getServer();
             int from = dimension(server, e.getFrom()), to = dimension(server, e.getTo());
             // a legacy transfer posts it once its teleporter placed the player, as FML did
             Travel1122.whenPlaced(() -> post(new PlayerEvent.PlayerChangedDimensionEvent(player(e.getEntity()), from, to)));
@@ -626,7 +626,7 @@ public final class EventBridge1122 {
         if (!changed) return null;
         java.util.List<net.minecraft.world.item.ItemStack> out = new java.util.ArrayList<>();
         for (var stack : drops) {
-            if (stack == null || stack.isEmpty() || level.random.nextFloat() > event.getDropChance()) continue;
+            if (stack == null || stack.isEmpty() || level.getRandom().nextFloat() > event.getDropChance()) continue;
             out.add(Stacks1122.dropped(stack));
         }
         return out;

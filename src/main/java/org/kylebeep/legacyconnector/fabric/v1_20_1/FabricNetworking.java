@@ -67,7 +67,7 @@ public final class FabricNetworking {
         try {
             var buf = read(payload, player.registryAccess());
             org.kylebeep.legacyconnector.core.network.ReceiverTasks.run(() ->
-                    handler.receive(player.server, player, listener, buf, ServerPlayNetworking.getSender(listener)));
+                    handler.receive(player.level().getServer(), player, listener, buf, ServerPlayNetworking.getSender(listener)));
         } catch (RuntimeException | Error e) {
             PacketFailures.failed(PacketFailures.Step.HANDLE, null, handler instanceof TypedReceiver<?> typed ? typed.handler().getClass() : handler.getClass(), payload.id().toString(), e);
             throw e;
@@ -192,7 +192,7 @@ public final class FabricNetworking {
     }
 
     public static MinecraftServer getServer(ServerGamePacketListenerImpl connection) {
-        return connection.player.server;
+        return connection.player.level().getServer();
     }
 
     // ---- PacketSender: the sender of a play connection, or of the login phase (whose messages are still an id and bytes)

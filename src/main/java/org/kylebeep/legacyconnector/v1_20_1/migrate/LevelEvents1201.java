@@ -138,7 +138,7 @@ public final class LevelEvents1201 {
     }
 
     private static void door(Level level, BlockPos pos, SoundEvent sound) {
-        level.playLocalSound(pos, sound, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F, false);
+        level.playLocalSound(pos, sound, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F, false);
     }
 
     /** 1.20.1's {@code BoneMealItem.addGrowthParticles(level, pos, data)} (the same in 1.18.2), for any block that is not air. */

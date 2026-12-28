@@ -98,7 +98,7 @@ public final class ChunkBiomes1122 {
             var holder = holders.get((z & 3) * 4 + (x & 3));
             return holder != null ? holder : chunk.getNoiseBiome(x, y, z);
         }, level.getChunkSource().randomState().sampler());
-        chunk.setUnsaved(true);
+        org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
         return true;
     }
 }

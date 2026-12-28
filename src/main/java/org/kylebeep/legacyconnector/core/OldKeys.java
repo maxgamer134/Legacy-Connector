@@ -79,7 +79,7 @@ public final class OldKeys {
             for (String key : new String[] {"Leashed", "Leash"}) if (tag.contains(key)) out.put(key, tag.get(key));
         }
         boolean attributes = attributes(out, tag, org.kylebeep.legacyconnector.core.OldNbt.list(written, "Attributes", Tag.TAG_COMPOUND), attribute);
-        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "HealF", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "HealF", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
             out.putFloat("Health", tag.getFloatOr("HealF", 0.0F));
             if (attributes) out.put("HealF", tag.get("HealF")); // once more when the greatest health is known
         }

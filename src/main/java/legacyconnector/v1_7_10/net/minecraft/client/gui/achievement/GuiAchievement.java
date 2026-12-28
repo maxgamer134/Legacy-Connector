@@ -48,9 +48,9 @@ public class GuiAchievement extends legacyconnector.v1_7_10.net.minecraft.client
     private static void show(Achievement achievement, String title) {
         if (achievement == null) return;
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc == null || mc.getToasts() == null) return;
+        if (mc == null || mc.getToastManager() == null) return;
         String name = achievement.getStatName() == null ? "" : achievement.getStatName().getUnformattedText();
-        mc.execute(() -> SystemToast.add(mc.getToasts(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal(title),
+        mc.execute(() -> SystemToast.add(mc.getToastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal(title),
                 Component.literal(name)));
     }
 }

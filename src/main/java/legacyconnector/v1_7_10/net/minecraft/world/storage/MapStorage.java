@@ -5,20 +5,20 @@ import java.util.Map;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.world.WorldSavedData;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
 /**
- * Legacy saved-data registry over a modern {@link DimensionDataStorage}: each legacy {@link WorldSavedData} is stored
+ * Legacy saved-data registry over a modern {@link SavedDataStorage}: each legacy {@link WorldSavedData} is stored
  * as {@code data/legacy_<name>.dat} in the world. Without a storage (client side) data lives in memory only.
  */
 public class MapStorage {
     private static final String VERSION = "1.7.10";
-    private final DimensionDataStorage storage;
+    private final SavedDataStorage storage;
     private final Map<String, WorldSavedData> loadedDataMap = new HashMap<>();
     /** The loaded data as a list (1.7.10 kept both; access transformers and reflection of mods read it). */
     public final java.util.List<WorldSavedData> loadedDataList = new java.util.ArrayList<>();
 
-    public MapStorage(DimensionDataStorage storage) {
+    public MapStorage(SavedDataStorage storage) {
         this.storage = storage;
         org.kylebeep.legacyconnector.core.SavedDataFiles.migrate(storage);
     }
@@ -31,7 +31,7 @@ public class MapStorage {
         this(serverStorage(handler));
     }
 
-    private static DimensionDataStorage serverStorage(ISaveHandler handler) {
+    private static SavedDataStorage serverStorage(ISaveHandler handler) {
         if (handler == null) return null;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         var overworld = server == null ? null : server.overworld();

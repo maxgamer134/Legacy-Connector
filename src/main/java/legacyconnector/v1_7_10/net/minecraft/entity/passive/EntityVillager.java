@@ -365,7 +365,7 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
 
     public int getProfession() {
         var v = villager();
-        return v == null ? mcc$own() ? dataWatcher.getWatchableObjectInt(16) : 0 : VillagerBridge.idOf(v.getVillagerData().getProfession());
+        return v == null ? mcc$own() ? dataWatcher.getWatchableObjectInt(16) : 0 : VillagerBridge.idOf(v.getVillagerData().profession());
     }
 
     public void setProfession(int id) {

@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.util.Mth;
 
 /**
- * Minecraft 1.18.2-1.19.2's {@code ToastComponent.ToastInstance}, which mods that replace the toast component (a toast-control mod, advancement
+ * Minecraft 1.18.2-1.19.2's {@code ToastManager.ToastInstance}, which mods that replace the toast component (a toast-control mod, advancement
  * plaques) subclass and draw themselves. 1.18.2's is one toast in one of five slots ({@code (component, toast)}, {@link #render(int, int, PoseStack)}
  * at a slot index); 1.19.2's is a toast's slot range ({@code (component, toast, firstSlotIndex, slotCount)}, {@link #render(int, PoseStack)}).
  * 1.21.1 keeps the slot range in a package-private class with private animation fields and a {@code GuiGraphicsExtractor} render, which a mod's subclass can
@@ -20,7 +20,7 @@ public class ToastInstance1192<T extends Toast> {
     private static final long ANIMATION_TIME = 600L;
 
     /** The component that holds this instance (the old inner class's outer instance). */
-    protected final ToastComponent component;
+    protected final ToastManager component;
     public final T toast;
     public long animationTime = -1L;
     public long visibleTime = -1L;
@@ -31,12 +31,12 @@ public class ToastInstance1192<T extends Toast> {
     public final int slotCount;
 
     /** 1.18.2's instance of one slot. */
-    public ToastInstance1192(ToastComponent component, T toast) {
+    public ToastInstance1192(ToastManager component, T toast) {
         this(component, toast, 0, 1);
     }
 
     /** 1.19.2's instance of a slot range. */
-    public ToastInstance1192(ToastComponent component, T toast, int firstSlotIndex, int slotCount) {
+    public ToastInstance1192(ToastManager component, T toast, int firstSlotIndex, int slotCount) {
         this.component = component;
         this.toast = toast;
         this.index = firstSlotIndex;

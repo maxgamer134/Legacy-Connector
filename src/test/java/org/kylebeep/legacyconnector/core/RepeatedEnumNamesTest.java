@@ -128,11 +128,11 @@ class RepeatedEnumNamesTest {
     @Test
     void anAddedConstantIsSoundWhereTheLayerSwitches() {
         // the switch maps are made now, before the constants
-        assertEquals(net.minecraft.world.item.UseAnim.BOW, legacyconnector.v1_7_10.net.minecraft.item.EnumAction.bow.mcc$modern());
-        assertEquals(net.minecraft.world.item.UseAnim.BOW, legacyconnector.v1_12_2.net.minecraft.item.EnumAction.BOW.mcc$modern());
+        assertEquals(net.minecraft.world.item.ItemUseAnimation.BOW, legacyconnector.v1_7_10.net.minecraft.item.EnumAction.bow.mcc$modern());
+        assertEquals(net.minecraft.world.item.ItemUseAnimation.BOW, legacyconnector.v1_12_2.net.minecraft.item.EnumAction.BOW.mcc$modern());
         assertEquals(net.minecraft.world.item.Rarity.EPIC, legacyconnector.v1_7_10.net.minecraft.item.EnumRarity.epic.mcc$modern());
-        assertEquals(net.minecraft.world.item.UseAnim.NONE, legacyconnector.v1_7_10.net.minecraftforge.common.util.EnumHelper.addAction("bow").mcc$modern());
-        assertEquals(net.minecraft.world.item.UseAnim.NONE, legacyconnector.v1_12_2.net.minecraftforge.common.util.EnumHelper.addAction("BOW").mcc$modern());
+        assertEquals(net.minecraft.world.item.ItemUseAnimation.NONE, legacyconnector.v1_7_10.net.minecraftforge.common.util.EnumHelper.addAction("bow").mcc$modern());
+        assertEquals(net.minecraft.world.item.ItemUseAnimation.NONE, legacyconnector.v1_12_2.net.minecraftforge.common.util.EnumHelper.addAction("BOW").mcc$modern());
         assertEquals(net.minecraft.world.item.Rarity.RARE, legacyconnector.v1_7_10.net.minecraftforge.common.util.EnumHelper.addRarity("epic",
                 legacyconnector.v1_7_10.net.minecraft.util.EnumChatFormatting.BLUE, "x").mcc$modern());
     }

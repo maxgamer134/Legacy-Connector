@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat;
@@ -32,16 +32,16 @@ public final class Saved1165 {
         if (name instanceof String s) NAMES.put(data, s);
     }
 
-    public static <T extends SavedData> T computeIfAbsent(DimensionDataStorage storage, Supplier<T> factory, String name) {
+    public static <T extends SavedData> T computeIfAbsent(SavedDataStorage storage, Supplier<T> factory, String name) {
         return MiscCompat.computeIfAbsent(storage, loader(factory), factory, name);
     }
 
-    public static <T extends SavedData> T get(DimensionDataStorage storage, Supplier<T> factory, String name) {
+    public static <T extends SavedData> T get(SavedDataStorage storage, Supplier<T> factory, String name) {
         return RoundCompat.getSavedData(storage, loader(factory), name);
     }
 
     /** {@code set(data)}: stored under the name it was built with. */
-    public static void set(DimensionDataStorage storage, SavedData data) {
+    public static void set(SavedDataStorage storage, SavedData data) {
         String name = NAMES.get(data);
         if (name == null) throw new IllegalStateException("Saved data without the name it was built with: " + data.getClass().getName());
         storage.set(name, data);
@@ -91,11 +91,11 @@ public final class Saved1165 {
     private static volatile java.lang.reflect.Field cacheField;
 
     @SuppressWarnings("unchecked")
-    private static Map<String, SavedData> cache(DimensionDataStorage storage) {
+    private static Map<String, SavedData> cache(SavedDataStorage storage) {
         try {
             java.lang.reflect.Field f = cacheField;
             if (f == null) {
-                for (java.lang.reflect.Field c : DimensionDataStorage.class.getDeclaredFields()) {
+                for (java.lang.reflect.Field c : SavedDataStorage.class.getDeclaredFields()) {
                     if (Map.class.isAssignableFrom(c.getType()) && !java.lang.reflect.Modifier.isStatic(c.getModifiers())) {
                         c.setAccessible(true);
                         f = cacheField = c;

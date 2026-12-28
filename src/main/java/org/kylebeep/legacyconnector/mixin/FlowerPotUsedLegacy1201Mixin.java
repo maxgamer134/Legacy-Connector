@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FlowerPotBlock;
@@ -24,7 +24,7 @@ public abstract class FlowerPotUsedLegacy1201Mixin {
     }
 
     @WrapOperation(method = "useItemOn", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/ItemInteractionResult;sidedSuccess(Z)Lnet/minecraft/world/ItemInteractionResult;"), require = 0)
+            target = "Lnet/minecraft/world/InteractionResult;sidedSuccess(Z)Lnet/minecraft/world/InteractionResult;"), require = 0)
     private ItemInteractionResult legacyconnector$filled(boolean client, Operation<ItemInteractionResult> original, @Local(argsOnly = true) BlockState state,
             @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) Player player,
             @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) BlockHitResult hit) {

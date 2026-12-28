@@ -570,7 +570,7 @@ public final class ItemCallbacks1122 {
         }
     }
 
-    net.minecraft.world.item.UseAnim useAction(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.UseAnim fallback) {
+    net.minecraft.world.item.ItemUseAnimation useAction(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ItemUseAnimation fallback) {
         try {
             var a = legacy.getItemUseAction(Stacks1122.view(stack));
             return a == null ? fallback : a.mcc$modern();

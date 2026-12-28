@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
@@ -139,42 +139,42 @@ public final class Loot1152 {
     }
 
     /** A value read for a 1.15 jar: ORIGIN stands for 1.15's BLOCK_POS, so its position is the block it is in. */
-    private static Object read(LootContextParam<?> param, Object value) {
+    private static Object read(ContextKey<?> param, Object value) {
         return param == LootContextParams.ORIGIN && value instanceof Vec3 v ? BlockPos.containing(v) : value;
     }
 
     /** A value written by a 1.15 jar: a block position for BLOCK_POS (ORIGIN) becomes the block's centre, as 1.16's own block drops give it. */
-    private static Object write(LootContextParam<?> param, Object value) {
+    private static Object write(ContextKey<?> param, Object value) {
         return param == LootContextParams.ORIGIN && value instanceof BlockPos pos ? Vec3.atCenterOf(pos) : value;
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Object getParam(LootContext context, LootContextParam param) {
+    public static Object getParam(LootContext context, ContextKey param) {
         return read(param, context.getParam(param));
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Object getParamOrNull(LootContext context, LootContextParam param) {
+    public static Object getParamOrNull(LootContext context, ContextKey param) {
         return read(param, context.getParamOrNull(param));
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static LegacyLootContextBuilder1192 withParameter(LegacyLootContextBuilder1192 builder, LootContextParam param, Object value) {
+    public static LegacyLootContextBuilder1192 withParameter(LegacyLootContextBuilder1192 builder, ContextKey param, Object value) {
         return builder.withParameter(param, write(param, value));
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static LegacyLootContextBuilder1192 withOptionalParameter(LegacyLootContextBuilder1192 builder, LootContextParam param, Object value) {
+    public static LegacyLootContextBuilder1192 withOptionalParameter(LegacyLootContextBuilder1192 builder, ContextKey param, Object value) {
         return builder.withOptionalParameter(param, write(param, value));
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Object getParameter(LegacyLootContextBuilder1192 builder, LootContextParam param) {
+    public static Object getParameter(LegacyLootContextBuilder1192 builder, ContextKey param) {
         return read(param, builder.getParameter(param));
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Object getOptionalParameter(LegacyLootContextBuilder1192 builder, LootContextParam param) {
+    public static Object getOptionalParameter(LegacyLootContextBuilder1192 builder, ContextKey param) {
         return read(param, builder.getOptionalParameter(param));
     }
 }

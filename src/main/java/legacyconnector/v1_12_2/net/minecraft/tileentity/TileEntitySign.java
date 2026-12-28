@@ -152,7 +152,7 @@ public class TileEntitySign extends TileEntity implements org.kylebeep.legacycon
     /** Runs the click commands of the lines as the player (the sign's position as the command origin). */
     public boolean executeCommand(EntityPlayer playerIn) {
         if (playerIn == null || !(playerIn.mcc$entity instanceof net.minecraft.server.level.ServerPlayer sp)) return true;
-        var server = sp.getServer();
+        var server = sp.level().getServer();
         if (server == null) return true;
         var source = sp.createCommandSourceStack().withPosition(net.minecraft.world.phys.Vec3.atCenterOf(new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ())))
                 .withPermission(2);

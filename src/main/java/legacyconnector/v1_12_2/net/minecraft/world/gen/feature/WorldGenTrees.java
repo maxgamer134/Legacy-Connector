@@ -48,7 +48,7 @@ public class WorldGenTrees extends WorldGenAbstractTree {
         }
         // the blocks of 1.12.2's material "vine"
         return b instanceof net.minecraft.world.level.block.VineBlock || b instanceof net.minecraft.world.level.block.TallGrassBlock
-                || b instanceof net.minecraft.world.level.block.DeadBushBlock || b instanceof net.minecraft.world.level.block.DoublePlantBlock;
+                || b instanceof net.minecraft.world.level.block.DryVegetationBlock || b instanceof net.minecraft.world.level.block.DoublePlantBlock;
     }
 
     @Override

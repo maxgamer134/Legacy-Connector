@@ -70,7 +70,7 @@ public final class OriginalPlayers {
     }
 
     private static boolean old(CompoundTag tag) {
-        return !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "DataVersion", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || tag.getIntOr("DataVersion", 0) <= OriginalIds.LAST_VERSION;
+        return !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "DataVersion", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || tag.getIntOr("DataVersion", 0) <= OriginalIds.LAST_VERSION;
     }
 
     /**

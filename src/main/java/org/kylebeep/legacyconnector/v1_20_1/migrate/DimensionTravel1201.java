@@ -5,10 +5,10 @@ import legacyconnector.v1_20_1.net.minecraftforge.common.util.ITeleporter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 
 /**
- * Forge's {@code entity.changeDimension(level, teleporter)} (1.14.4 to 1.20.1) on 1.21.1's {@code changeDimension(DimensionTransition)}.
+ * Forge's {@code entity.changeDimension(level, teleporter)} (1.14.4 to 1.20.1) on 1.21.1's {@code changeDimension(TeleportTransition)}.
  *
  * <p>Forge asked {@code teleporter.placeEntity(entity, from, to, yaw, reposition)} in the middle of the move: the respawn packet was sent and the player had
  * left the old level before the call, the old entity was removed after it. A teleporter that calls {@code reposition} gets the whole 1.21.1 move there. One
@@ -35,7 +35,7 @@ public final class DimensionTravel1201 {
     /** {@code entity.changeDimension(level)}: the journey through the game's own teleporter; null when it knows no place there for the entity. */
     public static Entity changeDimension(Entity entity, ServerLevel level) {
         if (!(entity.level() instanceof ServerLevel from)) return null;
-        DimensionTransition vanilla = MixinTargetCompat.entryPoint(entity, from, level, true);
+        TeleportTransition vanilla = MixinTargetCompat.entryPoint(entity, from, level, true);
         if (vanilla.newLevel() == level) return entity.changeDimension(vanilla);
         // the credits: the player has left the level already
         return entity instanceof ServerPlayer player && player.wonGame ? player : null;
@@ -43,7 +43,7 @@ public final class DimensionTravel1201 {
 
     /** The game's own entry point, which a teleporter's {@code getPortalInfo} is handed as a function; null when there is none. */
     private static LegacyPortalInfo entryPoint(Entity entity, ServerLevel from, ServerLevel to) {
-        DimensionTransition t = MixinTargetCompat.entryPoint(entity, from, to, false);
+        TeleportTransition t = MixinTargetCompat.entryPoint(entity, from, to, false);
         return t.newLevel() == to ? new LegacyPortalInfo(t.pos(), t.speed(), t.yRot(), t.xRot()) : null;
     }
 
@@ -52,14 +52,14 @@ public final class DimensionTravel1201 {
      *
      * @param arrival where {@code repositionEntity.apply(spawnPortal)} puts the traveller, null when it stays; asked once, and only when the teleporter calls it
      */
-    public static Entity travel(Entity entity, ServerLevel from, ServerLevel level, ITeleporter teleporter, Function<Boolean, DimensionTransition> arrival) {
+    public static Entity travel(Entity entity, ServerLevel from, ServerLevel level, ITeleporter teleporter, Function<Boolean, TeleportTransition> arrival) {
         java.util.List<Runnable> events;
         Entity placed;
         boolean[] portal = new boolean[1];
         EVENTS.begin(entity);
         try {
             placed = TRAVEL.travel(entity, level, () -> {
-                DimensionTransition transition = arrival.apply(portal[0]);
+                TeleportTransition transition = arrival.apply(portal[0]);
                 return transition == null ? null : entity.changeDimension(transition);
             }, reposition -> teleporter.placeEntity(entity, from, level, entity.getYRot(), spawnPortal -> {
                 portal[0] = Boolean.TRUE.equals(spawnPortal);
@@ -86,8 +86,8 @@ public final class DimensionTravel1201 {
         return new LegacyPortalInfo(entity.position(), entity.getDeltaMovement(), entity.getYRot(), entity.getXRot());
     }
 
-    private static DimensionTransition transition(ServerLevel level, LegacyPortalInfo info) {
-        return new DimensionTransition(level, info.pos, info.speed, info.yRot, info.xRot, DimensionTransition.DO_NOTHING);
+    private static TeleportTransition transition(ServerLevel level, LegacyPortalInfo info) {
+        return new TeleportTransition(level, info.pos, info.speed, info.yRot, info.xRot, TeleportTransition.DO_NOTHING);
     }
 
     private static final class Server implements TeleporterTravel1201.Game<Entity, ServerLevel> {

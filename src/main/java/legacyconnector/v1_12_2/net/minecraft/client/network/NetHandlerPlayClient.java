@@ -364,7 +364,7 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
     public static java.util.Map<UUID, NetworkPlayerInfo> mcc$get$playerInfoMap(NetHandlerPlayClient h) {
         java.util.Map<UUID, NetworkPlayerInfo> out = new java.util.LinkedHashMap<>();
         for (NetworkPlayerInfo info : h.getPlayerInfoMap()) {
-            if (info != null && info.getGameProfile() != null) out.put(info.getGameProfile().getId(), info);
+            if (info != null && info.getGameProfile() != null) out.put(info.getGameProfile().id(), info);
         }
         return out;
     }

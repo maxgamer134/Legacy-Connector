@@ -37,4 +37,10 @@ public final class OldSaving {
     public static TagValueOutput output(HolderLookup.Provider registries) {
         return TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
     }
+
+    /** {@code ChunkAccess.setUnsaved(boolean)}, as it was until 1.21.2. */
+    public static void unsaved(net.minecraft.world.level.chunk.ChunkAccess chunk, boolean unsaved) {
+        if (unsaved) chunk.markUnsaved();
+        else chunk.tryMarkSaved();
+    }
 }

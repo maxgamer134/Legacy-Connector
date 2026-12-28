@@ -294,7 +294,7 @@ public class Fluid {
         var p = new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ());
         var except = player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player pl ? pl : null;
         level.playSound(except, p, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, 0.5F,
-                2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F);
+                2.6F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.8F);
         for (int i = 0; i < 8; ++i) {
             level.addParticle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, p.getX() + Math.random(), p.getY() + Math.random(), p.getZ() + Math.random(), 0.0D, 0.0D, 0.0D);
         }

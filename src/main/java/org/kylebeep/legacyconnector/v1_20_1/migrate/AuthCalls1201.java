@@ -15,14 +15,14 @@ public final class AuthCalls1201 {
 
     /** {@code joinServer(profile, accessToken, serverId)}: the profile's id. */
     public static void joinServer(MinecraftSessionService service, GameProfile profile, String accessToken, String serverId) throws AuthenticationException {
-        service.joinServer(profile.getId(), accessToken, serverId);
+        service.joinServer(profile.id(), accessToken, serverId);
     }
 
     /** {@code hasJoinedServer(profile, serverId, address)}: the profile's name; the joined profile, or null. */
     @Nullable
     public static GameProfile hasJoinedServer(MinecraftSessionService service, GameProfile profile, String serverId, @Nullable InetAddress address)
             throws AuthenticationUnavailableException {
-        ProfileResult result = service.hasJoinedServer(profile.getName(), serverId, address);
+        ProfileResult result = service.hasJoinedServer(profile.name(), serverId, address);
         return result == null ? null : result.profile();
     }
 }

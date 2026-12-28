@@ -320,7 +320,7 @@ public final class TerrainEvents1122 {
                 && dimension != net.minecraft.world.level.Level.END
                 || !MinecraftForge.EVENT_BUS.mcc$hasListeners(ChunkGeneratorEvent.ReplaceBiomeBlocks.class)
                 && !MinecraftForge.EVENT_BUS.mcc$hasListeners(ChunkGeneratorEvent.class)) return false;
-        int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int cx = chunk.getPos().x(), cz = chunk.getPos().z();
         boolean[] denied = new boolean[1];
         try {
             World world = WorldBridge1122.wrap(region);
@@ -348,7 +348,7 @@ public final class TerrainEvents1122 {
         @Override
         public void shape(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
             World world = WorldBridge1122.wrap(level);
-            exclusive(() -> postSurface(world, chunk, chunk.getPos().x, chunk.getPos().z, GeneratorProviders1122.forWorld(world, null)));
+            exclusive(() -> postSurface(world, chunk, chunk.getPos().x(), chunk.getPos().z(), GeneratorProviders1122.forWorld(world, null)));
         }
     };
 

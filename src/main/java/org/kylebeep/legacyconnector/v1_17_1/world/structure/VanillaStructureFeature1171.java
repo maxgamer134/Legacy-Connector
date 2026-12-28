@@ -122,8 +122,8 @@ public class VanillaStructureFeature1171 extends StructureFeature1171<FeatureCon
             FeatureConfiguration config) {
         if (getClass() != VanillaStructureFeature1171.class || !isVanillaView() || registries == null)
             return super.generate(registries, generator, biomeSource, templates, seed, chunk, biome, references, random, grid, config);
-        net.minecraft.world.level.ChunkPos potential = getPotentialFeatureChunk(grid, seed, random, chunk.x, chunk.z);
-        if (chunk.x != potential.x || chunk.z != potential.z || !chance116(seed, chunk)) return StructureStart1171.INVALID_START;
+        net.minecraft.world.level.ChunkPos potential = getPotentialFeatureChunk(grid, seed, random, chunk.x(), chunk.z());
+        if (chunk.x() != potential.x() || chunk.z() != potential.z() || !chance116(seed, chunk)) return StructureStart1171.INVALID_START;
         RandomState state = randomState(generator);
         if (state == null) return StructureStart1171.INVALID_START;
         LevelHeightAccessor heights = heights(generator);
@@ -144,15 +144,15 @@ public class VanillaStructureFeature1171 extends StructureFeature1171<FeatureCon
         net.minecraft.world.level.levelgen.WorldgenRandom random = new net.minecraft.world.level.levelgen.WorldgenRandom(new net.minecraft.world.level.levelgen.LegacyRandomSource(0L));
         switch (name) {
             case "mineshaft" -> {
-                random.setLargeFeatureSeed(seed, chunk.x, chunk.z);
+                random.setLargeFeatureSeed(seed, chunk.x(), chunk.z());
                 return random.nextDouble() < 0.004;
             }
             case "buried_treasure" -> {
-                random.setLargeFeatureWithSalt(seed, chunk.x, chunk.z, 10387320);
+                random.setLargeFeatureWithSalt(seed, chunk.x(), chunk.z(), 10387320);
                 return random.nextFloat() < 0.01F;
             }
             case "pillager_outpost" -> {
-                int i = chunk.x >> 4, j = chunk.z >> 4;
+                int i = chunk.x() >> 4, j = chunk.z() >> 4;
                 random.setSeed((long) (i ^ j << 4) ^ seed);
                 random.nextInt();
                 return random.nextInt(5) == 0;

@@ -51,7 +51,7 @@ public final class OldEntityTags {
         ListTag out = new ListTag();
         for (Tag t : old) {
             if (!(t instanceof CompoundTag c)) return null;
-            if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.TAG_STRING) && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "base", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) { // AttributeMap.save() of now, under the old key
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.TAG_STRING) && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "base", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) { // AttributeMap.save() of now, under the old key
                 out.add(c);
                 continue;
             }
@@ -108,7 +108,7 @@ public final class OldEntityTags {
     }
 
     private static boolean numbered(CompoundTag effect) {
-        return !effect.contains("id") && org.kylebeep.legacyconnector.core.OldNbt.contains(effect, "Id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER);
+        return !effect.contains("id") && org.kylebeep.legacyconnector.core.OldNbt.contains(effect, "Id", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER);
     }
 
     private static ListTag items(CompoundTag tag, String key) {

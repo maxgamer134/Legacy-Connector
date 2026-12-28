@@ -62,7 +62,7 @@ public final class VillagerTrades1122 {
     record CareerTrade(VillagerCareer career, EntityVillager.ITradeList trade, int level) implements ItemListing {
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
-            if (trader instanceof Villager villager && Professions1122.legacy(villager.getVillagerData().getProfession()) != null) {
+            if (trader instanceof Villager villager && Professions1122.legacy(villager.getVillagerData().profession()) != null) {
                 if (Professions1122.career(villager) != career) return null;
                 pickedFor(villager).add(trade);
             }
@@ -87,14 +87,14 @@ public final class VillagerTrades1122 {
 
     /** Whether this villager's trades are those of a mod's career. */
     public static boolean tradesOfMods(Villager villager) {
-        return Professions1122.legacy(villager.getVillagerData().getProfession()) != null;
+        return Professions1122.legacy(villager.getVillagerData().profession()) != null;
     }
 
     /** A villager has made the offers of its level: one with a legacy career gets the rest of the level's trades. */
     public static void offersMade(Villager villager) {
         if (villager.level() != null && villager.level().isClientSide()) return;
         VillagerCareer career = Professions1122.career(villager);
-        if (career == null || Professions1122.legacy(villager.getVillagerData().getProfession()) == null) return;
+        if (career == null || Professions1122.legacy(villager.getVillagerData().profession()) == null) return;
         int level = villager.getVillagerData().level();
         Set<EntityVillager.ITradeList> picked = pickedFor(villager);
         PICKED.remove();

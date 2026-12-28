@@ -346,8 +346,8 @@ public final class EntityBridge1122 {
             }
             return entity;
         }
-        var moved = org.kylebeep.legacyconnector.core.LegacyTravel.arrived(m, target, m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, at,
-                m.getDeltaMovement(), m.getYRot(), m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING)));
+        var moved = org.kylebeep.legacyconnector.core.LegacyTravel.arrived(m, target, m.changeDimension(new net.minecraft.world.level.portal.TeleportTransition(target, at,
+                m.getDeltaMovement(), m.getYRot(), m.getXRot(), net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING)));
         if (moved != null && entrance != null) org.kylebeep.legacyconnector.core.LegacyTravel.onEndPlatform(target, moved, entrance);
         return moved == null ? null : wrap(moved);
     }

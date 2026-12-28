@@ -1597,7 +1597,7 @@ public abstract class EntityLivingBase extends Entity {
 
     public void renderBrokenItemStack(ItemStack stack) {
         var l = mcc$living();
-        if (l != null && stack != null && !stack.isEmpty()) l.playSound(net.minecraft.sounds.SoundEvents.ITEM_BREAK, 0.8F, 0.8F + l.level().random.nextFloat() * 0.4F);
+        if (l != null && stack != null && !stack.isEmpty()) l.playSound(net.minecraft.sounds.SoundEvents.ITEM_BREAK, 0.8F, 0.8F + l.level().getRandom().nextFloat() * 0.4F);
     }
 
     public void setJumping(boolean jumping) {

@@ -109,7 +109,7 @@ public class GuiToast extends Gui {
     public void clear() {
         if (mcc$passOn(GuiToast::clear)) return;
         if (mcc$modernStack()) {
-            net.minecraft.client.Minecraft.getInstance().getToasts().clear();
+            net.minecraft.client.Minecraft.getInstance().getToastManager().clear();
         } else {
             mcc$clearLocal();
         }
@@ -128,7 +128,7 @@ public class GuiToast extends Gui {
         if (mcc$passOn(stack -> stack.drawToast(resolution))) return;
         if (mcc$modernStack()) {
             var gui = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.gui();
-            if (gui != null) net.minecraft.client.Minecraft.getInstance().getToasts().render(gui);
+            if (gui != null) net.minecraft.client.Minecraft.getInstance().getToastManager().render(gui);
             return;
         }
         if (net.minecraft.client.Minecraft.getInstance().options.hideGui) return;

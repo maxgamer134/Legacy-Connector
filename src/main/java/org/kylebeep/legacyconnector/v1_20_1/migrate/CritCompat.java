@@ -99,7 +99,7 @@ public final class CritCompat {
         return p == null ? anyPlayer() : p;
     }
 
-    public static ContextAwarePredicate fromElement(String name, LegacyDeserializationContext context, JsonElement element, net.minecraft.world.level.storage.loot.parameters.LootContextParamSet params) {
+    public static ContextAwarePredicate fromElement(String name, LegacyDeserializationContext context, JsonElement element, net.minecraft.util.context.ContextKeySet params) {
         ContextAwarePredicate p = decode(ContextAwarePredicate.CODEC, element);
         return p == null ? anyPlayer() : p;
     }

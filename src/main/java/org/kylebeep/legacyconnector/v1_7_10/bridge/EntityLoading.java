@@ -27,7 +27,7 @@ public final class EntityLoading {
         boolean waited = false;
         long deadline = System.currentTimeMillis() + MAX_WAIT_MS;
         for (ServerPlayer player : level.players()) {
-            int cx = player.chunkPosition().x, cz = player.chunkPosition().z;
+            int cx = player.chunkPosition().x(), cz = player.chunkPosition().z();
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) waited |= await(level, cx + dx, cz + dz, deadline);
             }

@@ -558,7 +558,7 @@ final class ItemTagKeys {
     /** A UUID as an int array (1.16 on), as a string, or as the {@code Most}/{@code Least} pair of 1.15.2 and older. */
     static java.util.UUID uuid(CompoundTag c, String key) {
         if (org.kylebeep.legacyconnector.core.OldNbt.hasUuid(c, key)) return org.kylebeep.legacyconnector.core.OldNbt.uuid(c, key);
-        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, key + "Most", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && org.kylebeep.legacyconnector.core.OldNbt.contains(c, key + "Least", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER))
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, key + "Most", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && org.kylebeep.legacyconnector.core.OldNbt.contains(c, key + "Least", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER))
             return new java.util.UUID(c.getLongOr(key + "Most", 0L), c.getLongOr(key + "Least", 0L));
         if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, key, Tag.TAG_STRING)) {
             try {
@@ -1046,7 +1046,7 @@ final class ItemTagKeys {
             if (named != null) return named;
             return null;
         }
-        return org.kylebeep.legacyconnector.core.OldNbt.contains(c, idKey, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? BuiltInRegistries.MOB_EFFECT.get((c.getIntOr(idKey, 0) & (org.kylebeep.legacyconnector.core.OldNbt.contains(c, idKey, Tag.TAG_BYTE) ? 255 : -1)) - 1)
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(c, idKey, org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? BuiltInRegistries.MOB_EFFECT.get((c.getIntOr(idKey, 0) & (org.kylebeep.legacyconnector.core.OldNbt.contains(c, idKey, Tag.TAG_BYTE) ? 255 : -1)) - 1)
                 .orElse(null) : null;
     }
 
@@ -1056,9 +1056,9 @@ final class ItemTagKeys {
         if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.TAG_STRING)) return MobEffectInstance.CODEC.parse(ops(provider), c).result().orElse(null);
         Holder<MobEffect> type = effectType(c, "forge:id", "Id");
         if (type == null) return null;
-        boolean particles = !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "ShowParticles", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || c.getBooleanOr("ShowParticles", false);
+        boolean particles = !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "ShowParticles", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || c.getBooleanOr("ShowParticles", false);
         return new MobEffectInstance(type, c.getIntOr("Duration", 0), Math.max(0, c.getByteOr("Amplifier", (byte) 0)), c.getBooleanOr("Ambient", false), particles,
-                org.kylebeep.legacyconnector.core.OldNbt.contains(c, "ShowIcon", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? c.getBooleanOr("ShowIcon", false) : particles);
+                org.kylebeep.legacyconnector.core.OldNbt.contains(c, "ShowIcon", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? c.getBooleanOr("ShowIcon", false) : particles);
     }
 
     private static final WrittenBookContent BLANK = new WrittenBookContent(Filterable.passThrough(""), "", 0, List.of(), false);
@@ -1464,7 +1464,7 @@ final class ItemTagKeys {
                 Holder<MobEffect> type = t instanceof CompoundTag c ? effectType(c, "forge:effect_id", "EffectId") : null;
                 if (type == null) return null;
                 CompoundTag c = (CompoundTag) t;
-                out.add(new SuspiciousStewEffects.Entry(type, org.kylebeep.legacyconnector.core.OldNbt.contains(c, "EffectDuration", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? c.getIntOr("EffectDuration", 0)
+                out.add(new SuspiciousStewEffects.Entry(type, org.kylebeep.legacyconnector.core.OldNbt.contains(c, "EffectDuration", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? c.getIntOr("EffectDuration", 0)
                         : 160)); // 1.20.1's default as well
             }
             return new SuspiciousStewEffects(List.copyOf(out));
@@ -1526,7 +1526,7 @@ final class ItemTagKeys {
             if (now instanceof ListTag list) {
                 for (Tag t : list) {
                     CompoundTag c = compound(t);
-                    int number = c == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "type", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? -1 : c.getByteOr("type", (byte) 0);
+                    int number = c == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "type", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? -1 : c.getByteOr("type", (byte) 0);
                     var type = number < 0 || number >= DECORATIONS.size() ? null
                             : BuiltInRegistries.MAP_DECORATION_TYPE.get(Identifier.withDefaultNamespace(DECORATIONS.get(number))).orElse(null);
                     if (type == null) left.add(t.copy());

@@ -294,7 +294,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
     public boolean canUseCommand(int permLevel, String commandName) {
         var player = mcc$serverPlayer();
         if (player == null) return false;
-        var server = player.getServer();
+        var server = player.level().getServer();
         return mcc$everyonesCommand(commandName, server != null && server.isDedicatedServer()) || player.hasPermissions(permLevel);
     }
 

@@ -219,7 +219,7 @@ class Mineshaft1122Test {
             }
         };
         saved.writeInstance(start.writeStructureComponentsToNBT(3, 3), 3, 3);
-        var storage = new legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.DimensionDataStorage) null);
+        var storage = new legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.SavedDataStorage) null);
         storage.setData(temples.getStructureName(), saved);
         World.mcc$set$perWorldStorage(world, storage);
         assertTrue(temples.isPositionInStructure(world, inside));

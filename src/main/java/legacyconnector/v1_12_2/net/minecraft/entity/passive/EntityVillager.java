@@ -56,7 +56,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
         self.mcc$careerId = id;
         var v = self.mcc$villager();
         if (v == null) return;
-        var profession = org.kylebeep.legacyconnector.v1_12_2.entity.Professions1122.legacy(v.getVillagerData().getProfession());
+        var profession = org.kylebeep.legacyconnector.v1_12_2.entity.Professions1122.legacy(v.getVillagerData().profession());
         if (profession != null) org.kylebeep.legacyconnector.v1_12_2.entity.Professions1122.career(v, id <= 0 ? null : profession.getCareer(id - 1));
     }
 
@@ -176,7 +176,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 
     public int getProfession() {
         var v = mcc$villager();
-        if (v != null) return mcc$legacyProfession(v.getVillagerData().getProfession());
+        if (v != null) return mcc$legacyProfession(v.getVillagerData().profession());
         Integer p = dataManager.get(PROFESSION);
         return p == null ? 0 : Math.max(p, 0);
     }

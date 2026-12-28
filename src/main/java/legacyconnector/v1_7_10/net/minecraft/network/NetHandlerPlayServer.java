@@ -69,7 +69,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_7_10.net.minecra
         var listener = mcc$connection();
         if (listener == null) return;
         Runnable run = () -> org.kylebeep.legacyconnector.v1_6_4.bridge.HandlerOverrides164.asHost(() -> how.accept(listener));
-        var server = listener.player.server;
+        var server = listener.player.level().getServer();
         if (server.isSameThread()) run.run();
         else server.execute(run);
     }
@@ -296,8 +296,8 @@ public class NetHandlerPlayServer implements legacyconnector.v1_7_10.net.minecra
                 sp.resetLastActionTime();
                 sp.gameMode.handleBlockBreakAction(pos, action, face, (sp.level().getMaxY() + 1), 0);
             };
-            if (sp.server.isSameThread()) dig.run();
-            else sp.server.execute(dig);
+            if (sp.level().getServer().isSameThread()) dig.run();
+            else sp.level().getServer().execute(dig);
             return;
         }
         mcc$handle(l -> l.handlePlayerAction(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(action, pos, face)));

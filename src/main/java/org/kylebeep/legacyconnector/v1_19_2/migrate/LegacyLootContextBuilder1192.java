@@ -6,8 +6,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.util.context.ContextKeySet;
 
 /**
  * 1.19.2's {@code LootContext.Builder} (stage C renames the class to this one for 1.19.2 jars only): 1.20 split it into {@link LootParams.Builder}
@@ -44,10 +44,10 @@ public class LegacyLootContextBuilder1192 {
         this(new LootParams.Builder(context.getLevel()));
         withRandom(context.getRandom());
         withLuck(context.getLuck());
-        for (LootContextParam<?> p : VANILLA_PARAMS) copy(context, p);
+        for (ContextKey<?> p : VANILLA_PARAMS) copy(context, p);
     }
 
-    private static final java.util.List<LootContextParam<?>> VANILLA_PARAMS = java.util.List.of(
+    private static final java.util.List<ContextKey<?>> VANILLA_PARAMS = java.util.List.of(
             net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY,
             net.minecraft.world.level.storage.loot.parameters.LootContextParams.LAST_DAMAGE_PLAYER,
             net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE,
@@ -61,7 +61,7 @@ public class LegacyLootContextBuilder1192 {
             net.minecraft.world.level.storage.loot.parameters.LootContextParams.ENCHANTMENT_LEVEL,
             net.minecraft.world.level.storage.loot.parameters.LootContextParams.ENCHANTMENT_ACTIVE);
 
-    private <T> void copy(LootContext context, LootContextParam<T> param) {
+    private <T> void copy(LootContext context, ContextKey<T> param) {
         params.withOptionalParameter(param, context.getParamOrNull(param));
     }
 
@@ -102,12 +102,12 @@ public class LegacyLootContextBuilder1192 {
         return this;
     }
 
-    public <T> LegacyLootContextBuilder1192 withParameter(LootContextParam<T> param, T value) {
+    public <T> LegacyLootContextBuilder1192 withParameter(ContextKey<T> param, T value) {
         params.withParameter(param, value);
         return this;
     }
 
-    public <T> LegacyLootContextBuilder1192 withOptionalParameter(LootContextParam<T> param, @Nullable T value) {
+    public <T> LegacyLootContextBuilder1192 withOptionalParameter(ContextKey<T> param, @Nullable T value) {
         params.withOptionalParameter(param, value);
         return this;
     }
@@ -123,7 +123,7 @@ public class LegacyLootContextBuilder1192 {
         return params.getLevel();
     }
 
-    public <T> T getParameter(LootContextParam<T> param) {
+    public <T> T getParameter(ContextKey<T> param) {
         // 1.18.2 and 1.19.2 threw this type and text for a missing one, 1.21.1 throws NoSuchElementException
         T value = params.getOptionalParameter(param);
         if (value == null) throw new IllegalArgumentException("No parameter " + param);
@@ -131,7 +131,7 @@ public class LegacyLootContextBuilder1192 {
     }
 
     @Nullable
-    public <T> T getOptionalParameter(LootContextParam<T> param) {
+    public <T> T getOptionalParameter(ContextKey<T> param) {
         return params.getOptionalParameter(param);
     }
 
@@ -142,7 +142,7 @@ public class LegacyLootContextBuilder1192 {
     }
 
     /** {@code builder.create(paramSet)}: the parameters checked against the set, then a 1.21.1 context with this builder's random. */
-    public LootContext create(LootContextParamSet set) {
+    public LootContext create(ContextKeySet set) {
         passLuck();
         LootParams.Builder outer = CREATING.get();
         CREATING.set(params);
@@ -162,11 +162,11 @@ public class LegacyLootContextBuilder1192 {
      * mod's hooks there (a loot scripting mod adds a parameter to every context, and leaves loot without it alone) run on an old builder around the game's
      * one, so what they put in is part of the roll. Nothing to do when no mod has mixed into this class.
      */
-    public static void vanillaCreates(LootParams.Builder params, LootContextParamSet set) {
+    public static void vanillaCreates(LootParams.Builder params, ContextKeySet set) {
         if (org.kylebeep.legacyconnector.v1_20_1.migrate.MixedIn1201.any(LegacyLootContextBuilder1192.class)) runCreateHooks(params, set);
     }
 
-    static void runCreateHooks(LootParams.Builder params, LootContextParamSet set) {
+    static void runCreateHooks(LootParams.Builder params, ContextKeySet set) {
         if (CREATING.get() != params) new LegacyLootContextBuilder1192(params).create(set);
     }
 }

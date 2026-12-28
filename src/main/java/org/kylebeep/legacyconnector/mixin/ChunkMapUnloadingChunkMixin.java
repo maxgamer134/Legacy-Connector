@@ -27,7 +27,7 @@ public abstract class ChunkMapUnloadingChunkMixin {
 
             @Override
             public void unsaved(boolean unsaved) {
-                going.setUnsaved(unsaved);
+                org.kylebeep.legacyconnector.core.OldSaving.unsaved(going, unsaved);
             }
 
             @Override

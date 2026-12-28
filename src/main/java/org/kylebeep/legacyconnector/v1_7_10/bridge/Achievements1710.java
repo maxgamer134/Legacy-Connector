@@ -240,7 +240,7 @@ public final class Achievements1710 {
      */
     public static boolean advancementDone(Identifier id, ServerPlayer sp) {
         if (sp != null) {
-            var holder = sp.getServer().getAdvancements().get(id);
+            var holder = sp.level().getServer().getAdvancements().get(id);
             return holder == null || sp.getAdvancements().getOrStartProgress(holder).isDone();
         }
         return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && ClientAdvancementProgress.done(id);
@@ -326,7 +326,7 @@ public final class Achievements1710 {
     }
 
     private static boolean done(ServerPlayer sp, String modern) {
-        var advancement = sp.getServer().getAdvancements().get(Identifier.withDefaultNamespace(modern));
+        var advancement = sp.level().getServer().getAdvancements().get(Identifier.withDefaultNamespace(modern));
         // a pack that removed the vanilla advancement does not lock the mod's
         return advancement == null || sp.getAdvancements().getOrStartProgress(advancement).isDone();
     }
@@ -391,7 +391,7 @@ public final class Achievements1710 {
 
     public static boolean recordedOnly(ServerPlayer sp, String statId) {
         try {
-            var server = sp.getServer();
+            var server = sp.level().getServer();
             if (server == null) return false;
             var holder = server.getAdvancements().get(idOf(statId));
             return holder != null && !sp.getAdvancements().getOrStartProgress(holder).isDone();
@@ -410,7 +410,7 @@ public final class Achievements1710 {
 
     public static boolean award(ServerPlayer sp, String statId) {
         try {
-            var server = sp.getServer();
+            var server = sp.level().getServer();
             if (server == null) return false;
             var holder = server.getAdvancements().get(idOf(statId));
             if (holder == null) return false;

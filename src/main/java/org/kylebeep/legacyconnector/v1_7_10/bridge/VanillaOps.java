@@ -37,7 +37,7 @@ public final class VanillaOps {
 
     /** A legacy random as a modern random source (null: the level's). */
     public static RandomSource random(java.util.Random random, Level level) {
-        if (random == null) return level != null ? level.random : RandomSource.create();
+        if (random == null) return level != null ? level.getRandom() : RandomSource.create();
         return org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(random);
     }
 

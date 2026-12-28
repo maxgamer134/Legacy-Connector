@@ -21,20 +21,20 @@ public final class MigrateContext {
     private static final WorldLocal<net.minecraft.world.level.levelgen.RandomState> RANDOM_STATE = new WorldLocal<>();
     private static final ThreadLocal<EntityDataScope> ENTITY_DATA = new ThreadLocal<>();
     /** The transition a bridged {@code changeDimension(ServerLevel)} override was entered with (its super call travels with it). */
-    private static final WorldLocal<net.minecraft.world.level.portal.DimensionTransition> TRANSITION = new WorldLocal<>();
+    private static final WorldLocal<net.minecraft.world.level.portal.TeleportTransition> TRANSITION = new WorldLocal<>();
 
     /**
      * The transition for a legacy super call {@code super.changeDimension(level)}: the one the bridge was entered with (the portal's own destination,
      * position and rotation), taken once; a call that was not entered through the bridge, or names another level, moves the entity as
      * {@code Round5Compat.changeDimension} does (same position, motion and rotation).
      */
-    public static net.minecraft.world.level.portal.DimensionTransition transition(net.minecraft.world.entity.Entity entity,
+    public static net.minecraft.world.level.portal.TeleportTransition transition(net.minecraft.world.entity.Entity entity,
             net.minecraft.server.level.ServerLevel level) {
-        net.minecraft.world.level.portal.DimensionTransition remembered = TRANSITION.get();
+        net.minecraft.world.level.portal.TeleportTransition remembered = TRANSITION.get();
         TRANSITION.remove();
         if (remembered != null && remembered.newLevel() == level) return remembered;
-        return new net.minecraft.world.level.portal.DimensionTransition(level, entity.position(), entity.getDeltaMovement(), entity.getYRot(),
-                entity.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);
+        return new net.minecraft.world.level.portal.TeleportTransition(level, entity.position(), entity.getDeltaMovement(), entity.getYRot(),
+                entity.getXRot(), net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING);
     }
     private static final class EntityDataScope {
         final Entity entity;
@@ -99,7 +99,7 @@ public final class MigrateContext {
             PROVIDER.set(p);
             last = p;
             if (p instanceof RegistryAccess ra) lastAccess = ra;
-        } else if (o instanceof net.minecraft.world.level.portal.DimensionTransition transition) {
+        } else if (o instanceof net.minecraft.world.level.portal.TeleportTransition transition) {
             TRANSITION.set(transition);
         } else if (o instanceof net.minecraft.world.level.levelgen.RandomState state) {
             RANDOM_STATE.set(state);

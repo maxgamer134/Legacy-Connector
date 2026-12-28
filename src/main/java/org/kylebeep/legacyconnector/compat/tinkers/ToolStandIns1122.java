@@ -85,7 +85,7 @@ final class ToolStandIns1122 {
     static boolean carried(CompoundTag infi, Object tool1710) {
         for (String slot : new String[] {"Head", "Handle", "Accessory", "Extra"}) {
             if (statTypes(slot, tool1710).isEmpty()) continue; // a number of another list
-            if (org.kylebeep.legacyconnector.core.OldNbt.contains(infi, slot, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && MATERIALS.containsKey(infi.getIntOr(slot, 0))) return true;
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(infi, slot, org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && MATERIALS.containsKey(infi.getIntOr(slot, 0))) return true;
         }
         return false;
     }
@@ -215,7 +215,7 @@ final class ToolStandIns1122 {
         var names = new net.minecraft.nbt.ListTag();
         List<Object[]> traits = new ArrayList<>();
         for (String slot : new String[] {"Handle", "Head", "Accessory", "Extra"}) { // the order of 1.12.2's parts
-            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(infi, slot, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) continue;
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(infi, slot, org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) continue;
             List<String> types = statTypes(slot, tool1710);
             Object material = types.isEmpty() ? null : MATERIALS.get(infi.getIntOr(slot, 0));
             materials.add(material == null ? unknown : material);

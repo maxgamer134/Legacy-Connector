@@ -13,7 +13,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPortalInfo;
 
 /** Small parts of Fabric API 1.20.1 that are gone in 1.21.1, on what the game has instead. */
@@ -25,7 +25,7 @@ public final class FabricRemoved {
     /** {@code FabricDimensions.teleport}: a move to a place, inside a level too; no portal is made. */
     public static Entity teleport(Entity entity, ServerLevel level, LegacyPortalInfo target) {
         if (target == null) throw new NullPointerException("A target must be provided");
-        return entity.changeDimension(new DimensionTransition(level, target.pos, target.speed, target.yRot, target.xRot, DimensionTransition.DO_NOTHING));
+        return entity.changeDimension(new TeleportTransition(level, target.pos, target.speed, target.yRot, target.xRot, TeleportTransition.DO_NOTHING));
     }
 
     /** {@code MiningLevelManager.getRequiredMiningLevel}: -1 for a block any tool will do for. */

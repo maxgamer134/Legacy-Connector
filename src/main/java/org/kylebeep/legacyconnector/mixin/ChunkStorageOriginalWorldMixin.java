@@ -8,7 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.storage.ChunkStorage;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.kylebeep.legacyconnector.core.original.OriginalChunks;
 import org.kylebeep.legacyconnector.core.original.OriginalIds;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(ChunkStorage.class)
 public abstract class ChunkStorageOriginalWorldMixin {
     @WrapMethod(method = "upgradeChunkTag")
-    private CompoundTag legacyconnector$originalChunk(ResourceKey<Level> dimension, Supplier<DimensionDataStorage> storage, CompoundTag chunk,
+    private CompoundTag legacyconnector$originalChunk(ResourceKey<Level> dimension, Supplier<SavedDataStorage> storage, CompoundTag chunk,
             Optional<?> generator, Operation<CompoundTag> game) {
         if (OriginalIds.current() == null) return game.call(dimension, storage, chunk, generator);
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();

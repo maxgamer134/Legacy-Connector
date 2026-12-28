@@ -118,7 +118,7 @@ public final class RecipeTransfer1122 {
         try {
             request = decode(payload.data());
         } catch (IOException e) {
-            LOG.debug("Dropping a malformed 1.12.2 JEI recipe transfer from {}: {}", player.getGameProfile().getName(), e.toString());
+            LOG.debug("Dropping a malformed 1.12.2 JEI recipe transfer from {}: {}", player.getGameProfile().name(), e.toString());
             return;
         }
         context.enqueueWork(() -> {

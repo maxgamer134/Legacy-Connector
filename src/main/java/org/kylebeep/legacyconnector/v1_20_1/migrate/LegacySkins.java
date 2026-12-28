@@ -46,8 +46,8 @@ public final class LegacySkins {
         if (service == null || profile == null) return MinecraftProfileTextures.EMPTY;
         try {
             Property packed = service.getPackedTextures(profile);
-            if (packed == null && profile.getId() != null) {
-                ProfileResult result = service.fetchProfile(profile.getId(), requireSecure);
+            if (packed == null && profile.id() != null) {
+                ProfileResult result = service.fetchProfile(profile.id(), requireSecure);
                 if (result != null) packed = service.getPackedTextures(result.profile());
             }
             if (packed == null) return MinecraftProfileTextures.EMPTY;

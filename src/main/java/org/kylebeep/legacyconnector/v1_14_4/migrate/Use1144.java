@@ -20,8 +20,8 @@ public final class Use1144 {
     private Use1144() {}
 
     /** The 1.21.1 item-on-block result of a 1.14 answer: handled is a success, not handled lets the block's own interaction run. */
-    public static net.minecraft.world.ItemInteractionResult toItemResult(boolean handled) {
-        return handled ? net.minecraft.world.ItemInteractionResult.SUCCESS : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    public static net.minecraft.world.InteractionResult toItemResult(boolean handled) {
+        return handled ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     /** {@code state.use(level, player, hand, hit)} with 1.14's boolean answer: the whole 1.21.1 interaction (item on block, then the block alone). */

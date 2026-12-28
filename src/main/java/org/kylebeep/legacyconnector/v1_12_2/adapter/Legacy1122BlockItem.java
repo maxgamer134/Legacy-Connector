@@ -232,7 +232,7 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem impl
     }
 
     @Override
-    public net.minecraft.world.item.UseAnim getUseAnimation(ItemStack stack) {
+    public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
         var modern = super.getUseAnimation(stack);
         return cb().useAction ? cb().useAction(stack, modern) : modern;
     }

@@ -90,7 +90,7 @@ class AfterRestart1710Test {
     /** A hut is set on the ground when it is built; a restart does not put it back to where it was laid out. */
     @Test
     void theSaveKeepsTheGroundOfAHut() {
-        var storage = new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.DimensionDataStorage) null);
+        var storage = new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.SavedDataStorage) null);
         World world = swamp();
         Huts before = new Huts();
         before.worldObj = world;
@@ -111,7 +111,7 @@ class AfterRestart1710Test {
     /** Asked before any chunk was handled, the generator reads the save first. */
     @Test
     void aPlaceAskedForReadsTheSave() {
-        var storage = new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.DimensionDataStorage) null);
+        var storage = new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.SavedDataStorage) null);
         World world = swamp();
         class Saved extends MapGenScatteredFeature {
             @Override

@@ -223,7 +223,7 @@ public class EntityZombie extends EntityMob {
     /** 1.9: the profession's id. */
     public int getVillagerType() {
         if (mcc$entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager v && !mcc$hosted()) {
-            return legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$legacyProfession(v.getVillagerData().getProfession());
+            return legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$legacyProfession(v.getVillagerData().profession());
         }
         Integer type = dataManager.get(VILLAGER_TYPE);
         return type == null ? 0 : Math.max(type - 1, 0);

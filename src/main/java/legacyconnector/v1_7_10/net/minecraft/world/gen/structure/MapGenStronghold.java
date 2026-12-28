@@ -115,7 +115,7 @@ public class MapGenStronghold extends MapGenStructure {
             var positions = level.getChunkSource().getGeneratorState().getRingPositionsFor(rings);
             if (positions == null) return null;
             java.util.List<legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition> out = new java.util.ArrayList<>(positions.size());
-            for (var p : positions) out.add(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition((p.x << 4) + 8, 64, (p.z << 4) + 8));
+            for (var p : positions) out.add(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition((p.x() << 4) + 8, 64, (p.z() << 4) + 8));
             return out;
         } catch (RuntimeException e) {
             return null;

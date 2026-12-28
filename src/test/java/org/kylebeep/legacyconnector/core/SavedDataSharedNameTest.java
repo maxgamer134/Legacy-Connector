@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -83,7 +83,7 @@ class SavedDataSharedNameTest {
             byte[] first = Files.readAllBytes(world.resolve(data + "/legacy_" + NAME + ".dat")), second = Files.readAllBytes(world.resolve(data + "/" + NAME + "2.dat"));
             with(!goes);
             SavedDataFiles.adoptShared(world);
-            SavedDataFiles.migrate(new DimensionDataStorage(world.resolve(data).toFile(), null, RegistryAccess.EMPTY));
+            SavedDataFiles.migrate(new SavedDataStorage(world.resolve(data).toFile(), null, RegistryAccess.EMPTY));
             String prefix = goes ? "" : "legacy_";
             org.junit.jupiter.api.Assertions.assertArrayEquals(first, Files.readAllBytes(world.resolve(data + "/" + prefix + NAME + ".dat")));
             org.junit.jupiter.api.Assertions.assertArrayEquals(second, Files.readAllBytes(world.resolve(data + "/" + prefix + NAME + "2.dat")));
@@ -108,7 +108,7 @@ class SavedDataSharedNameTest {
     void aFileOfTheOriginalGameIsReadUnderTheNewName() throws Exception {
         save("data", NAME + ".dat", "{data:{networkData:[{lp:6}]}}");
         SavedDataFiles.adoptShared(world);
-        DimensionDataStorage storage = new DimensionDataStorage(world.resolve("data").toFile(), null, RegistryAccess.EMPTY);
+        SavedDataStorage storage = new SavedDataStorage(world.resolve("data").toFile(), null, RegistryAccess.EMPTY);
         SavedDataFiles.migrate(storage);
         SavedDataFiles.adoptOriginal(storage, NAME);
         CompoundTag[] read = {null};
@@ -135,7 +135,7 @@ class SavedDataSharedNameTest {
         Path data = world.resolve("data");
         save("data", "legacy_" + NAME + ".dat", "{DataVersion:3955,data:{data:{lp:5},legacyconnector_layer:\"1.12.2\"}}");
         save("data", NAME + ".dat", "{DataVersion:3955,data:{lp:7}}");
-        DimensionDataStorage storage = new DimensionDataStorage(data.toFile(), null, RegistryAccess.EMPTY);
+        SavedDataStorage storage = new SavedDataStorage(data.toFile(), null, RegistryAccess.EMPTY);
         SavedDataFiles.migrate(storage);
         assertEquals("legacy_" + NAME, SavedDataFiles.file(storage, NAME), "the plain file is the modern mod's");
         assertTrue(there("data/" + NAME + ".dat"));
@@ -145,7 +145,7 @@ class SavedDataSharedNameTest {
     void withoutAFileOfTheModernModThePlainNameIsUsedAgain() throws Exception {
         with(false);
         save("data", "legacy_" + NAME + ".dat", "{DataVersion:3955,data:{data:{lp:5},legacyconnector_layer:\"1.12.2\"}}");
-        DimensionDataStorage storage = new DimensionDataStorage(world.resolve("data").toFile(), null, RegistryAccess.EMPTY);
+        SavedDataStorage storage = new SavedDataStorage(world.resolve("data").toFile(), null, RegistryAccess.EMPTY);
         SavedDataFiles.migrate(storage);
         assertEquals(NAME, SavedDataFiles.file(storage, NAME));
         assertTrue(there("data/" + NAME + ".dat"));

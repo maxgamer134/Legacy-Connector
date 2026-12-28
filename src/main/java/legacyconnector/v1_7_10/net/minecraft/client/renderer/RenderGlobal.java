@@ -231,7 +231,7 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
         var fx = org.kylebeep.legacyconnector.v1_7_10.client.Particles1710.far(name, world, mc.effectRenderer, x, y, z, vx, vy, vz);
         if (fx == null) {
             int setting = modern.options.particles().get().getId();
-            if (setting == 1 && modern.level.random.nextInt(3) == 0) setting = 2;
+            if (setting == 1 && modern.level.getRandom().nextInt(3) == 0) setting = 2;
             if (viewer.distanceToSqr(x, y, z) > 256.0D || setting > 1) return null;
             fx = org.kylebeep.legacyconnector.v1_7_10.client.Particles1710.near(name, world, x, y, z, vx, vy, vz);
         }

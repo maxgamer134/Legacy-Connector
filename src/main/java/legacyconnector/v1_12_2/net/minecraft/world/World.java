@@ -1945,7 +1945,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
                 return org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(mcc$biomeIn(live, chunk, p.atY(top)));
             }
         }
-        boolean loaded = acc() instanceof net.minecraft.server.level.WorldGenRegion r ? r.getCenter().x == p.getX() >> 4 && r.getCenter().z == p.getZ() >> 4
+        boolean loaded = acc() instanceof net.minecraft.server.level.WorldGenRegion r ? r.getCenter().x() == p.getX() >> 4 && r.getCenter().z() == p.getZ() >> 4
                 : acc() instanceof ServerLevel sl ? sl.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null : acc().hasChunk(p.getX() >> 4, p.getZ() >> 4);
         if (!loaded || acc() instanceof ServerLevel sl2 && !sl2.getServer().isSameThread()) {
             Biome generated = mcc$generatorBiome(pos.getX(), pos.getY(), pos.getZ());
@@ -2204,7 +2204,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (!(live instanceof ServerLevel sl)) return;
         net.minecraft.core.BlockPos mp = modern(pos);
         var chunk = sl.getChunkSource().getChunkNow(mp.getX() >> 4, mp.getZ() >> 4);
-        if (chunk != null && chunk.getBlockEntity(mp) != null) chunk.setUnsaved(true);
+        if (chunk != null && chunk.getBlockEntity(mp) != null) org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
     }
 
     /**
@@ -3023,7 +3023,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public EntityPlayer getPlayerEntityByName(String name) {
         if (mcc$full() == null) return null;
         for (var p : mcc$full().players()) {
-            if (p.getGameProfile().getName().equals(name)) return legacyPlayer(p);
+            if (p.getGameProfile().name().equals(name)) return legacyPlayer(p);
         }
         return null;
     }

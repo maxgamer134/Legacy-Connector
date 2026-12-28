@@ -46,7 +46,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
 
     public EntityPlayerMP(ServerPlayer modern) {
         super(modern);
-        this.mcServer = MinecraftServer.mcc$wrap(modern.server);
+        this.mcServer = MinecraftServer.mcc$wrap(modern.level().getServer());
     }
 
     /**
@@ -82,7 +82,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
     protected Object[] mcc$legacyConstructorArgs(String desc) {
         Object[] args = mcc$legacyConstructorArgs();
         // 1.7.10's constructor takes a GameProfile there and no String at all
-        if (desc != null && desc.contains("Ljava/lang/String;")) args[2] = getGameProfile().getName();
+        if (desc != null && desc.contains("Ljava/lang/String;")) args[2] = getGameProfile().name();
         return args;
     }
 
@@ -108,7 +108,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
 
     @Override
     public boolean canCommandSenderUseCommand(int level, String command) {
-        var server = mcc$serverPlayer().getServer();
+        var server = mcc$serverPlayer().level().getServer();
         return mcc$everyonesCommand(command, server != null && server.isDedicatedServer()) || super.canCommandSenderUseCommand(level, command);
     }
 

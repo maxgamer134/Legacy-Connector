@@ -118,8 +118,8 @@ public final class RemovedCalls1201 {
 
     /** {@code ComponentUtils.getDisplayName(GameProfile)}: the name, else the id, else "Unknown" (the 1.20.1 order). */
     public static Component profileDisplayName(com.mojang.authlib.GameProfile profile) {
-        if (profile.getName() != null) return Component.literal(profile.getName());
-        if (profile.getId() != null) return Component.literal(profile.getId().toString());
+        if (profile.name() != null) return Component.literal(profile.name());
+        if (profile.id() != null) return Component.literal(profile.id().toString());
         return Component.literal("(unknown)");
     }
 

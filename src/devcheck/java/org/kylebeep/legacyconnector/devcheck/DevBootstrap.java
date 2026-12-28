@@ -7,7 +7,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Boots vanilla registries outside the game (no FML launch, no mods) so shim code that needs only vanilla content - the
@@ -27,7 +27,7 @@ final class DevBootstrap {
         // Our own data component (normally bound by the mod's DeferredRegister).
         var reg = (MappedRegistry<DataComponentType<?>>) BuiltInRegistries.DATA_COMPONENT_TYPE;
         reg.unfreeze();
-        Registry.register(reg, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_meta"),
+        Registry.register(reg, Identifier.fromNamespaceAndPath("legacyconnector", "legacy_meta"),
                 DataComponentType.<Integer>builder().persistent(Codec.INT).build());
         reg.freeze();
     }

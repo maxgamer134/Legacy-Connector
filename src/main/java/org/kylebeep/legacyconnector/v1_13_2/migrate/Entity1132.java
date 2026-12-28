@@ -229,7 +229,7 @@ public final class Entity1132 {
         }
         if (entity.level() instanceof net.minecraft.server.level.ServerLevel level) {
             stack.hurtAndBreak(amount, level, entity, item -> level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                    net.minecraft.sounds.SoundEvents.ITEM_BREAK, entity.getSoundSource(), 0.8F, 0.8F + level.random.nextFloat() * 0.4F));
+                    net.minecraft.sounds.SoundEvents.ITEM_BREAK, entity.getSoundSource(), 0.8F, 0.8F + level.getRandom().nextFloat() * 0.4F));
         }
     }
 

@@ -190,7 +190,7 @@ public final class EventBridge1710 {
         for (ItemStack s : legacy.drops) {
             if (s == null) continue;
             var modern = ItemStack.mcc$dropped(s);
-            if (modern.isEmpty() || legacy.dropChance < 1.0F && level.random.nextFloat() > legacy.dropChance) continue;
+            if (modern.isEmpty() || legacy.dropChance < 1.0F && level.getRandom().nextFloat() > legacy.dropChance) continue;
             out.add(modern);
         }
         return out;
@@ -262,7 +262,7 @@ public final class EventBridge1710 {
             // too, and mods load their own player files there (Thaumcraft's research and starting entries).
             if (!LOADED_FROM_FILE.remove(e.getEntity().getStringUUID()) && e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp
                     && wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.LoadFromFile.class)) {
-                java.io.File dir = sp.server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR).toFile();
+                java.io.File dir = sp.level().getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR).toFile();
                 forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.LoadFromFile(player(sp), dir, sp.getStringUUID()));
             }
             // FML 1.7.10 completed the connection's handshake (channel pipelines told) and fired the connection event just
@@ -277,7 +277,7 @@ public final class EventBridge1710 {
                     fml().post(new legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ServerConnectionFromClientEvent(handler, manager));
                 }
             }
-            legacyconnector.v1_7_10.net.minecraftforge.common.UsernameCache.setUsername(e.getEntity().getUUID(), e.getEntity().getGameProfile().getName());
+            legacyconnector.v1_7_10.net.minecraftforge.common.UsernameCache.setUsername(e.getEntity().getUUID(), e.getEntity().getGameProfile().name());
             if (wants(fml(), PlayerEvent.PlayerLoggedInEvent.class)) fml().post(new PlayerEvent.PlayerLoggedInEvent(player(e.getEntity())));
             notifyFailures(e.getEntity());
         });
@@ -913,13 +913,13 @@ public final class EventBridge1710 {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.Watch.class)) return;
             if (!(EntityBridge.wrap(e.getPlayer()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP player)) return;
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.Watch(
-                    new legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair(e.getPos().x, e.getPos().z), player));
+                    new legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair(e.getPos().x(), e.getPos().z()), player));
         });
         gameBus.addListener((net.neoforged.neoforge.event.level.ChunkWatchEvent.UnWatch e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.UnWatch.class)) return;
             if (!(EntityBridge.wrap(e.getPlayer()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP player)) return;
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.UnWatch(
-                    new legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair(e.getPos().x, e.getPos().z), player));
+                    new legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair(e.getPos().x(), e.getPos().z()), player));
         });
         gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone e) -> {
             if (EntityBridge.wrap(e.getOriginal()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP before
@@ -958,8 +958,8 @@ public final class EventBridge1710 {
                         var modern = s == null ? net.minecraft.world.item.ItemStack.EMPTY : s.mcc$modern();
                         if (modern.isEmpty()) continue;
                         var drop = new net.minecraft.world.entity.item.ItemEntity(e.getLevel(), target.getX(), target.getY() + 1.0D, target.getZ(), modern);
-                        drop.setDeltaMovement(drop.getDeltaMovement().add((e.getLevel().random.nextFloat() - e.getLevel().random.nextFloat()) * 0.1F, e.getLevel().random.nextFloat() * 0.05F,
-                                (e.getLevel().random.nextFloat() - e.getLevel().random.nextFloat()) * 0.1F));
+                        drop.setDeltaMovement(drop.getDeltaMovement().add((e.getLevel().getRandom().nextFloat() - e.getLevel().getRandom().nextFloat()) * 0.1F, e.getLevel().getRandom().nextFloat() * 0.05F,
+                                (e.getLevel().getRandom().nextFloat() - e.getLevel().getRandom().nextFloat()) * 0.1F));
                         drop.setDefaultPickUpDelay();
                         e.getLevel().addFreshEntity(drop);
                     }
@@ -1876,7 +1876,7 @@ public final class EventBridge1710 {
     private static void notifyFailures(net.minecraft.world.entity.player.Player player) {
         if (player.hasPermissions(2)) showNotice(player, "pending-risk-notice.txt");
         // the owner of a single-player world without cheats is no operator, but the one who can change the mods
-        if (player.hasPermissions(2) || player.getServer() != null && player.getServer().isSingleplayerOwner(player.getGameProfile()))
+        if (player.hasPermissions(2) || player.level().getServer() != null && player.level().getServer().isSingleplayerOwner(player.getGameProfile()))
             showNotice(player, "pending-library-notice.txt");
         var failures = org.kylebeep.legacyconnector.core.LegacyLifecycle.failures();
         if (failures.isEmpty() || !player.hasPermissions(2)) return;
@@ -1940,7 +1940,7 @@ public final class EventBridge1710 {
         var stack = player.getUseItem();
         return !stack.isEmpty() && (stack.getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemAdapter
                 || stack.getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockItemAdapter)
-                && stack.getUseAnimation() == net.minecraft.world.item.UseAnim.BLOCK;
+                && stack.getUseAnimation() == net.minecraft.world.item.ItemUseAnimation.BLOCK;
     }
 
     private static void legacyBlock(LivingIncomingDamageEvent e) {

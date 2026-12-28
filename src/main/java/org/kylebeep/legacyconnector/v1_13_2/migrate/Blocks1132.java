@@ -284,7 +284,7 @@ public final class Blocks1132 {
         Float radius = params.getOptionalParameter(LootContextParams.EXPLOSION_RADIUS);
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack stack : drops) {
-            if (!stack.isEmpty() && (radius == null || level.random.nextFloat() <= 1.0F / radius)) out.add(stack);
+            if (!stack.isEmpty() && (radius == null || level.getRandom().nextFloat() <= 1.0F / radius)) out.add(stack);
         }
         return out;
     }
@@ -299,7 +299,7 @@ public final class Blocks1132 {
 
     /** {@code super.getDrops(state, drops, world, pos, fortune)}: Forge's own, over the two methods above. */
     public static void plainDrops(Object block, BlockState state, NonNullList<ItemStack> drops, Level level, BlockPos pos, int fortune) {
-        plainDrops(block, state, drops, level, pos, fortune, Random1182.random(level.random));
+        plainDrops(block, state, drops, level, pos, fortune, Random1182.random(level.getRandom()));
     }
 
     static void plainDrops(Object block, BlockState state, NonNullList<ItemStack> drops, Level level, BlockPos pos, int fortune, Random random) {
@@ -401,7 +401,7 @@ public final class Blocks1132 {
         if (block instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.FOOT) return Items.AIR;
         if (block instanceof CropBlock crop) return crop.getAge(state) >= crop.getMaxAge() ? cropItem(crop) : seeds(crop);
         if (block instanceof net.minecraft.world.level.block.VineBlock || block instanceof net.minecraft.world.level.block.CakeBlock) return Items.AIR;
-        if (block instanceof net.minecraft.world.level.block.DeadBushBlock) return Items.STICK;
+        if (block instanceof net.minecraft.world.level.block.DryVegetationBlock) return Items.STICK;
         return (Block) block;
     }
 
@@ -410,7 +410,7 @@ public final class Blocks1132 {
         if (block instanceof SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE) return 2;
         if (block instanceof TransparentBlock) return 0;
         if (block instanceof LeavesBlock) return random.nextInt(20) == 0 ? 1 : 0;
-        if (block instanceof net.minecraft.world.level.block.DeadBushBlock) return random.nextInt(3);
+        if (block instanceof net.minecraft.world.level.block.DryVegetationBlock) return random.nextInt(3);
         return 1;
     }
 
@@ -453,7 +453,7 @@ public final class Blocks1132 {
         if (ownDrop(block) == null) callDrops(block, state, drops, level, pos, fortune);
         else if (block instanceof DropList list) list.getDrops(state, drops, level, pos, fortune);
         else plainDrops(block, state, drops, level, pos, fortune);
-        for (ItemStack stack : drops) if (!stack.isEmpty() && level.random.nextFloat() <= chance) Block.popResource(level, pos, stack);
+        for (ItemStack stack : drops) if (!stack.isEmpty() && level.getRandom().nextFloat() <= chance) Block.popResource(level, pos, stack);
     }
 
     private static int enchantment(ServerLevel level, ItemStack tool, ResourceKey<Enchantment> key) {

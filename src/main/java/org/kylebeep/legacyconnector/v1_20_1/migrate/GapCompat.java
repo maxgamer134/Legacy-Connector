@@ -76,11 +76,11 @@ public final class GapCompat {
 
     /** {@code ClientboundForgetLevelChunkPacket.getX()}: the packet is a record of the chunk position now. */
     public static int forgetX(net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket packet) {
-        return packet.pos().x;
+        return packet.pos().x();
     }
 
     public static int forgetZ(net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket packet) {
-        return packet.pos().z;
+        return packet.pos().z();
     }
 
     /**

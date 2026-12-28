@@ -28,7 +28,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -78,18 +78,18 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
      */
     private static void onRespawnPosition(PlayerRespawnPositionEvent e) {
         if (!LegacyDimensionType1152.anyOfMods() || e.isFromEndFight() || !(e.getEntity() instanceof ServerPlayer player)) return;
-        DimensionTransition original = e.getDimensionTransition();
+        TeleportTransition original = e.getDimensionTransition();
         if (player.getRespawnPosition() != null && !original.missingRespawnBlock()) return;
         run(player.level(), "getRespawnDimension", dimension -> {
             ServerLevel target = player.level();
             if (!dimension.mayRespawn()) {
                 LegacyDimensionType1152 type = dimension.getRespawnDimension(player);
-                target = type == null ? null : player.server.getLevel(type.key());
+                target = type == null ? null : player.level().getServer().getLevel(type.key());
             }
             if (target == null || target == original.newLevel()) return;
             // the constructor asks adjustSpawnLocation, which asks playerSpot
-            var spawn = new DimensionTransition(target, player, original.postDimensionTransition());
-            e.setDimensionTransition(new DimensionTransition(target, spawn.pos(), spawn.speed(), target.getRespawnData().yaw(), 0.0F, original.missingRespawnBlock(),
+            var spawn = new TeleportTransition(target, player, original.postDimensionTransition());
+            e.setDimensionTransition(new TeleportTransition(target, spawn.pos(), spawn.speed(), target.getRespawnData().yaw(), 0.0F, original.missingRespawnBlock(),
                     original.postDimensionTransition()));
         });
     }

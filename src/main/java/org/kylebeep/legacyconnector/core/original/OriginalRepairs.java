@@ -33,7 +33,7 @@ final class OriginalRepairs {
     }
 
     private static int plant(CompoundTag pot, OriginalIds ids) {
-        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(pot, "Item", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return 0;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(pot, "Item", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return 0;
         int number = pot.getIntOr("Item", 0);
         String name = ids.items().getOrDefault(number, ids.blocks().get(number));
         if (name == null || !name.startsWith("minecraft:")) return 0;

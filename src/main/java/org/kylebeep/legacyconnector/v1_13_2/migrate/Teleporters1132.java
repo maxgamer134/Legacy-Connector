@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.Dims1152;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimensionType1152;
@@ -39,8 +39,8 @@ public final class Teleporters1132 {
         // the End has an entrance, whatever the teleporter does then
         Vec3 at = org.kylebeep.legacyconnector.core.LegacyTravel.entersEnd(from, to) ? ServerLevel.END_SPAWN_POINT.getBottomCenter()
                 : new Vec3(entity.getX() * scale, entity.getY(), entity.getZ() * scale);
-        Entity moved = entity.changeDimension(new DimensionTransition(to, at,
-                entity.getDeltaMovement(), yaw, entity.getXRot(), DimensionTransition.DO_NOTHING));
+        Entity moved = entity.changeDimension(new TeleportTransition(to, at,
+                entity.getDeltaMovement(), yaw, entity.getXRot(), TeleportTransition.DO_NOTHING));
         if (moved == null) return null; // refused
         Vec3 before = moved.position();
         if (placer instanceof Placer p) p.placeEntity(to, moved, yaw);

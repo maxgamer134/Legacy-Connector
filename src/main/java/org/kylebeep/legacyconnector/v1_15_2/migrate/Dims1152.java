@@ -60,7 +60,7 @@ public final class Dims1152 {
 
     private static ServerLevel target(Entity entity, LegacyDimensionType1152 type) {
         if (type == null || entity.level().isClientSide()) return null;
-        MinecraftServer server = entity.getServer();
+        MinecraftServer server = entity.level().getServer();
         return server == null ? null : server.getLevel(type.key());
     }
 

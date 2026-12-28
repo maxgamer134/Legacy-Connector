@@ -6,7 +6,7 @@ import java.util.List;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.minecraft.util.context.ContextKeySet;
 
 /**
  * Fabric API's {@code FabricLootSupplierBuilder} of loot api v1 (deprecated since 1.19, gone in 1.21): vanilla's builder that also takes finished parts.
@@ -58,7 +58,7 @@ public class LegacyLootTableBuilder extends LootTable.Builder {
         return this;
     }
 
-    public LegacyLootTableBuilder type(LootContextParamSet type) {
+    public LegacyLootTableBuilder type(ContextKeySet type) {
         setParamSet(type);
         return this;
     }

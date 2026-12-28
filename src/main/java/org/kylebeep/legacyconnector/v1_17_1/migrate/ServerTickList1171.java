@@ -69,8 +69,8 @@ public class ServerTickList1171<T> implements TickList1171<T> {
      * ({@code x} from {@code chunkX * 16 - 2} up to, not including, {@code chunkX * 16 + 16}; the same for {@code z}; any height).
      */
     public List<TickNextTickData1171<T>> fetchTicksInChunk(ChunkPos pos, boolean remove, boolean skipCompleted) {
-        int x0 = (pos.x << 4) - 2;
-        int z0 = (pos.z << 4) - 2;
+        int x0 = (pos.x() << 4) - 2;
+        int z0 = (pos.z() << 4) - 2;
         return fetch(x0, z0, x0 + 18, z0 + 18, remove, skipCompleted);
     }
 

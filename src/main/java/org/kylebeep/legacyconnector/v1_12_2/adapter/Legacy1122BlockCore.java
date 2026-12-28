@@ -16,7 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -767,11 +767,11 @@ public final class Legacy1122BlockCore {
     }
 
     @HostOverride
-    protected ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+    protected InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
         if (!activated) return host.mcc$super$useItemOn(stack, state, level, pos, player, hand, hit);
         EntityPlayer p = player(player);
-        if (p == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (p == null) return InteractionResult.TRY_WITH_EMPTY_HAND;
         boolean done;
         try {
             done = click(legacy, state(state, level, pos), level, pos, player, p, hand, hit);
@@ -782,7 +782,7 @@ public final class Legacy1122BlockCore {
         } finally {
             Stacks1122.flushViews();
         }
-        return done ? ItemInteractionResult.sidedSuccess(level.isClientSide()) : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        return done ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     @HostOverride
@@ -1649,11 +1649,11 @@ public final class Legacy1122BlockCore {
             if (block instanceof net.minecraft.world.level.block.CropBlock || block instanceof net.minecraft.world.level.block.StemBlock) {
                 return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Crop);
             }
-            if (block instanceof net.minecraft.world.level.block.CactusBlock || block instanceof net.minecraft.world.level.block.DeadBushBlock) {
+            if (block instanceof net.minecraft.world.level.block.CactusBlock || block instanceof net.minecraft.world.level.block.DryVegetationBlock) {
                 return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Desert);
             }
             if (block instanceof net.minecraft.world.level.block.SugarCaneBlock) return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Beach);
-            if (block instanceof net.minecraft.world.level.block.WaterlilyBlock) return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Water);
+            if (block instanceof net.minecraft.world.level.block.LilyPadBlock) return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Water);
             if (block instanceof net.minecraft.world.level.block.MushroomBlock) return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Cave);
             if (block instanceof net.minecraft.world.level.block.BushBlock) return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Plains);
             return null;

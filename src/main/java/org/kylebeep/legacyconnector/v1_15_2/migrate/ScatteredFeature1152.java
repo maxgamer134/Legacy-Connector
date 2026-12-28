@@ -44,7 +44,7 @@ public abstract class ScatteredFeature1152<C extends FeatureConfiguration> exten
     @Override
     public boolean isFeatureChunk(ChunkGenerator generator, Random random, int chunkX, int chunkZ) {
         ChunkPos chosen = getPotentialFeatureChunkFromLocationWithOffset(generator, random, chunkX, chunkZ, 0, 0);
-        return chosen.x == chunkX && chosen.z == chunkZ
+        return chosen.x() == chunkX && chosen.z() == chunkZ
                 && Structures1152.isValidStart(generator, Biomes1165.getNoiseBiome(generator.getBiomeSource(), (chunkX << 2) + 2, 16, (chunkZ << 2) + 2), this);
     }
 }

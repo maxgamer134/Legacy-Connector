@@ -102,12 +102,12 @@ public final class Round11Compat {
     }
 
     /** 1.20.1's {@code LootContextParamSets.get(id)} (null when unknown); 1.21.1 keeps the registry as a public BiMap. */
-    public static net.minecraft.world.level.storage.loot.parameters.LootContextParamSet lootParamSet(net.minecraft.resources.Identifier id) {
+    public static net.minecraft.util.context.ContextKeySet lootParamSet(net.minecraft.resources.Identifier id) {
         return net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.REGISTRY.get(id);
     }
 
     /** 1.20.1's {@code LootContextParamSets.getKey(set)} (null when unregistered). */
-    public static net.minecraft.resources.Identifier lootParamSetKey(net.minecraft.world.level.storage.loot.parameters.LootContextParamSet set) {
+    public static net.minecraft.resources.Identifier lootParamSetKey(net.minecraft.util.context.ContextKeySet set) {
         return net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.REGISTRY.inverse().get(set);
     }
 
@@ -588,7 +588,7 @@ public final class Round11Compat {
     public static com.mojang.authlib.GameProfile fillProfileProperties(com.mojang.authlib.minecraft.MinecraftSessionService service, com.mojang.authlib.GameProfile profile,
             boolean requireSecure) {
         try {
-            com.mojang.authlib.yggdrasil.ProfileResult r = service.fetchProfile(profile.getId(), requireSecure);
+            com.mojang.authlib.yggdrasil.ProfileResult r = service.fetchProfile(profile.id(), requireSecure);
             return r == null ? profile : r.profile();
         } catch (RuntimeException e) {
             return profile;

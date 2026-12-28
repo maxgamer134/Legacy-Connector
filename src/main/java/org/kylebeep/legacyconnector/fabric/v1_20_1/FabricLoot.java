@@ -8,7 +8,7 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootData;
@@ -69,7 +69,7 @@ public final class FabricLoot {
         return table.functions;
     }
 
-    public static LootContextParamSet getType(LootTable table) {
+    public static ContextKeySet getType(LootTable table) {
         return table.getParamSet();
     }
 }

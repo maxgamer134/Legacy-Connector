@@ -640,8 +640,8 @@ public final class MiddleCompat {
             return legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.CROP;
         }
         if (block instanceof net.minecraft.world.level.block.NetherWartBlock) return legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.NETHER;
-        if (block instanceof net.minecraft.world.level.block.WaterlilyBlock) return legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.WATER;
-        if (block instanceof net.minecraft.world.level.block.CactusBlock || block instanceof net.minecraft.world.level.block.DeadBushBlock) {
+        if (block instanceof net.minecraft.world.level.block.LilyPadBlock) return legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.WATER;
+        if (block instanceof net.minecraft.world.level.block.CactusBlock || block instanceof net.minecraft.world.level.block.DryVegetationBlock) {
             return legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.DESERT;
         }
         return legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.PLAINS;

@@ -298,7 +298,7 @@ public final class EntityUpgrade {
     }
 
     private static boolean isStack(CompoundTag c) {
-        return c.getStringOr("id", "").indexOf(':') > 0 && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && !c.contains("components")
+        return c.getStringOr("id", "").indexOf(':') > 0 && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Count", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && !c.contains("components")
                 && STACK_KEYS.containsAll(c.keySet());
     }
 

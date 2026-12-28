@@ -225,9 +225,9 @@ public class ServerConfigurationManager {
 
     public void updateTimeAndWeatherForPlayer(EntityPlayerMP player, legacyconnector.v1_7_10.net.minecraft.world.WorldServer world) {
         var sp = player == null ? null : player.mcc$serverPlayer();
-        if (sp == null || sp.getServer() == null) return;
+        if (sp == null || sp.level().getServer() == null) return;
         var level = world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel l ? l : sp.level();
-        sp.getServer().getPlayerList().sendLevelInfo(sp, level);
+        sp.level().getServer().getPlayerList().sendLevelInfo(sp, level);
     }
 
     /**
@@ -240,7 +240,7 @@ public class ServerConfigurationManager {
         var level = sp.level();
         if (!level.getServer().isSameThread()) return;
         var chunk = sp.chunkPosition();
-        level.getChunk(chunk.x, chunk.z);
+        level.getChunk(chunk.x(), chunk.z());
         level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT, chunk, 1, sp.getId());
     }
 
@@ -310,8 +310,8 @@ public class ServerConfigurationManager {
         org.kylebeep.legacyconnector.core.LegacyTravel.<net.minecraft.world.entity.Entity, net.minecraft.world.level.Level>go(target,
                 net.minecraft.world.entity.Entity::level, () -> {
             if (m instanceof net.minecraft.server.level.ServerPlayer sp) return org.kylebeep.legacyconnector.core.LegacyTravel.move(sp, target, arrival.x, y, arrival.z);
-            return m.level() == target ? m : m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, arrival,
-                    m.getDeltaMovement(), yaw, m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+            return m.level() == target ? m : m.changeDimension(new net.minecraft.world.level.portal.TeleportTransition(target, arrival,
+                    m.getDeltaMovement(), yaw, m.getXRot(), net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
         }, mcc$staysPut(teleporter, m.level()) ? null : there -> {
             var moved = there == m ? entity : EntityBridge.wrap(there);
             if (moved == null) return;
@@ -432,7 +432,7 @@ public class ServerConfigurationManager {
      */
     public EntityPlayerMP createPlayerForUser(com.mojang.authlib.GameProfile profile) {
         var server = mcServer.mcc$modern();
-        var online = profile.getId() == null ? null : server.getPlayerList().getPlayer(profile.getId());
+        var online = profile.id() == null ? null : server.getPlayerList().getPlayer(profile.id());
         if (online != null) return (EntityPlayerMP) EntityBridge.wrap(online);
         var player = new net.minecraft.server.level.ServerPlayer(server, server.overworld(), profile,
                 net.minecraft.server.level.ClientInformation.createDefault());
@@ -462,7 +462,7 @@ public class ServerConfigurationManager {
         var level = world == null ? null : world.mcc$fullLevel();
         for (var p : players) {
             if (level != null && p.level() != level) continue;
-            if (name != null && nameNot == name.equalsIgnoreCase(p.getGameProfile().getName())) continue;
+            if (name != null && nameNot == name.equalsIgnoreCase(p.getGameProfile().name())) continue;
             if (team != null) {
                 var t = p.getTeam();
                 String teamName = t == null ? "" : t.getName();

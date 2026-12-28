@@ -5,7 +5,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
@@ -32,13 +32,13 @@ public final class BridgeHelpers {
     }
 
     public static ItemInteractionResult toItemResult(InteractionResult r) {
-        if (r == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (r == null) return ItemInteractionResult.TRY_WITH_EMPTY_HAND;
         return switch (r) {
             case SUCCESS -> ItemInteractionResult.SUCCESS;
             case CONSUME -> ItemInteractionResult.CONSUME;
-            case CONSUME -> ItemInteractionResult.CONSUME_PARTIAL;
+            case CONSUME -> ItemInteractionResult.CONSUME.withoutItem();
             case FAIL -> ItemInteractionResult.FAIL;
-            default -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            default -> ItemInteractionResult.TRY_WITH_EMPTY_HAND;
         };
     }
 
@@ -62,7 +62,7 @@ public final class BridgeHelpers {
     /** 1.20.1 {@code BlockState.use(Level, Player, InteractionHand, BlockHitResult)}: the held stack first, then the bare interaction. */
     public static InteractionResult use(net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase state, Level level, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemInteractionResult item = state.useItemOn(player.getItemInHand(hand), level, player, hand, hit);
-        if (item != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && item != ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION) {
+        if (item != ItemInteractionResult.TRY_WITH_EMPTY_HAND && item != ItemInteractionResult.PASS) {
             return switch (item) {
                 case SUCCESS -> InteractionResult.SUCCESS;
                 case CONSUME -> InteractionResult.CONSUME;
@@ -70,7 +70,7 @@ public final class BridgeHelpers {
                 default -> InteractionResult.FAIL;
             };
         }
-        if (item == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (item == ItemInteractionResult.PASS || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         return state.useWithoutItem(level, player, hit);
     }
 

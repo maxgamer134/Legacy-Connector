@@ -90,9 +90,9 @@ public final class DimensionBeds1122 {
 
     /** 1.12.2 kept a spawn point per dimension: sleeping where nobody respawns does not replace the one players have. */
     private static void onSetSpawn(PlayerSetSpawnEvent e) {
-        if (e.isForced() || e.getNewSpawn() == null || e.getEntity().getServer() == null) return;
+        if (e.isForced() || e.getNewSpawn() == null || e.getEntity().level().getServer() == null) return;
         try {
-            WorldProvider provider = provider(e.getEntity().getServer().getLevel(e.getSpawnLevel()));
+            WorldProvider provider = provider(e.getEntity().level().getServer().getLevel(e.getSpawnLevel()));
             if (provider != null && !provider.canRespawnHere()) e.setCanceled(true);
         } catch (RuntimeException | LinkageError failed) {
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.12.2 WorldProvider.canRespawnHere", null, failed);

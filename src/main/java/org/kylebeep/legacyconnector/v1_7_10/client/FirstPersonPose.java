@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix3f;
@@ -60,8 +60,8 @@ public final class FirstPersonPose {
         // raise it to the mouth and shake it
         var player = net.minecraft.client.Minecraft.getInstance().player;
         var use = player != null && player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND ? player.getUseItem() : null;
-        UseAnim anim = use == null || use.isEmpty() ? null : use.getUseAnimation();
-        if (anim == UseAnim.EAT || anim == UseAnim.DRINK) {
+        ItemUseAnimation anim = use == null || use.isEmpty() ? null : use.getUseAnimation();
+        if (anim == ItemUseAnimation.EAT || anim == ItemUseAnimation.DRINK) {
             float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
             float left = player.getUseItemRemainingTicks() - partial + 1.0F;
             int duration = Math.max(1, use.getUseDuration(player));
@@ -85,7 +85,7 @@ public final class FirstPersonPose {
         pose.mulPose(Axis.ZP.rotationDegrees(-f7 * 20.0F));
         pose.mulPose(Axis.XP.rotationDegrees(-f7 * 80.0F));
         pose.scale(0.4F, 0.4F, 0.4F);
-        if (anim == UseAnim.BLOCK) {
+        if (anim == ItemUseAnimation.BLOCK) {
             // a sword held up to block
             pose.translate(-0.5F, 0.2F, 0.0F);
             pose.mulPose(Axis.YP.rotationDegrees(30.0F));

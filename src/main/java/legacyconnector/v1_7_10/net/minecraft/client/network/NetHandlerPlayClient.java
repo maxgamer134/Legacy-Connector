@@ -74,7 +74,7 @@ public class NetHandlerPlayClient implements legacyconnector.v1_7_10.net.minecra
         var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
         if (connection == null) return out;
         for (var info : connection.getListedOnlinePlayers()) {
-            var entry = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiPlayerInfo(info.getProfile().getName());
+            var entry = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiPlayerInfo(info.getProfile().name());
             entry.responseTime = info.getLatency();
             out.add(entry);
         }

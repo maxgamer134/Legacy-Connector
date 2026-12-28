@@ -315,7 +315,7 @@ public class EntityBoat extends Entity {
         var look = mcc$entity.getViewVector(1.0F);
         double x = side == 1 ? -look.z : look.z, z = side == 1 ? look.x : -look.x;
         level.playLocalSound(mcc$entity.getX() + x, mcc$entity.getY(), mcc$entity.getZ() + z, sound.mcc$event(), mcc$entity.getSoundSource(), 1.0F,
-                0.8F + 0.4F * level.random.nextFloat(), false);
+                0.8F + 0.4F * level.getRandom().nextFloat(), false);
     }
 
     @Override

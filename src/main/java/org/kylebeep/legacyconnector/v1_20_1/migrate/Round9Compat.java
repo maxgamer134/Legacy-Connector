@@ -16,7 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -233,13 +233,13 @@ public final class Round9Compat {
 
     /** A mod's own {@code CauldronInteraction} (1.20.1 return type) as the 1.21.1 interface wants it: the inverse of {@link #cauldronInteract}. PASS lets the block's default interaction run. */
     public static ItemInteractionResult itemResult(InteractionResult result) {
-        if (result == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (result == null) return ItemInteractionResult.TRY_WITH_EMPTY_HAND;
         return switch (result) {
             case SUCCESS -> ItemInteractionResult.SUCCESS;
             case CONSUME -> ItemInteractionResult.CONSUME;
-            case CONSUME -> ItemInteractionResult.CONSUME_PARTIAL;
+            case CONSUME -> ItemInteractionResult.CONSUME.withoutItem();
             case FAIL -> ItemInteractionResult.FAIL;
-            default -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            default -> ItemInteractionResult.TRY_WITH_EMPTY_HAND;
         };
     }
 

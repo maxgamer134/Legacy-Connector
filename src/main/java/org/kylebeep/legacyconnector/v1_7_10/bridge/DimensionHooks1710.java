@@ -6,7 +6,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.WorldServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
@@ -84,7 +84,7 @@ public final class DimensionHooks1710 {
     private static void onRespawnPosition(PlayerRespawnPositionEvent e) {
         try {
             if (!(e.getEntity() instanceof ServerPlayer sp) || e.isFromEndFight()) return;
-            DimensionTransition original = e.getDimensionTransition();
+            TeleportTransition original = e.getDimensionTransition();
             if (diag++ < 12) {
                 LOG.info("respawn position event: died in {}, vanilla transition to {} (missing respawn block: {}, stored respawn {} in {}, forced {})",
                         sp.level().dimension().identifier(), original.newLevel().dimension().identifier(), original.missingRespawnBlock(), sp.getRespawnPosition(),
@@ -109,7 +109,7 @@ public final class DimensionHooks1710 {
             if (target == original.newLevel()) return;
             net.minecraft.core.BlockPos spot = LegacySpawn1710.playerSpot(target, sp);
             if (spot == null) spot = EntityBridge.safeSpot(target, target.getRespawnData().pos());
-            e.setDimensionTransition(new DimensionTransition(target, Vec3.atBottomCenterOf(spot), Vec3.ZERO, target.getRespawnData().yaw(), 0.0F,
+            e.setDimensionTransition(new TeleportTransition(target, Vec3.atBottomCenterOf(spot), Vec3.ZERO, target.getRespawnData().yaw(), 0.0F,
                     original.missingRespawnBlock(), original.postDimensionTransition()));
         } catch (Throwable t) {
             if (failures++ < 3) LOG.warn("A world provider's respawn rules failed; the player respawns at the world spawn", t);

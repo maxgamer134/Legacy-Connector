@@ -59,8 +59,8 @@ public final class GenerationTurns {
                 for (var player : list) {
                     if (player == null) continue;
                     var pos = player.chunkPosition();
-                    c[n++] = pos.x;
-                    c[n++] = pos.z;
+                    c[n++] = pos.x();
+                    c[n++] = pos.z();
                 }
                 chunks = java.util.Arrays.copyOf(c, n);
             } catch (RuntimeException e) {

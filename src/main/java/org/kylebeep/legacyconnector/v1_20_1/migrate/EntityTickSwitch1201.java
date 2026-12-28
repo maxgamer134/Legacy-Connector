@@ -89,7 +89,7 @@ public final class EntityTickSwitch1201 {
 
     /** Forge read it before the capabilities, whose own loading may switch the entity on again. */
     public static void load(Entity entity, CompoundTag tag) {
-        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, TAG, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) set(entity, tag.getBooleanOr(TAG, false));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, TAG, org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) set(entity, tag.getBooleanOr(TAG, false));
     }
 
     private static final class GapSneaky {

@@ -52,7 +52,7 @@ public class NetworkPlayerInfo {
     public net.minecraft.client.multiplayer.PlayerInfo mcc$modern() {
         if (modern == null) {
             var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
-            var listed = connection == null || gameProfile.getId() == null ? null : connection.getPlayerInfo(gameProfile.getId());
+            var listed = connection == null || gameProfile.id() == null ? null : connection.getPlayerInfo(gameProfile.id());
             modern = listed != null ? listed : new net.minecraft.client.multiplayer.PlayerInfo(gameProfile, false);
         }
         return modern;

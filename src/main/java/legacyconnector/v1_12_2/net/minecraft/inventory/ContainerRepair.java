@@ -100,7 +100,7 @@ public class ContainerRepair extends Container {
         if (level != null && !level.isClientSide()) {
             var mp = pos.mcc$modern();
             var state = level.getBlockState(mp);
-            if (!creative && state.is(net.minecraft.tags.BlockTags.ANVIL) && level.random.nextFloat() < breakChance) {
+            if (!creative && state.is(net.minecraft.tags.BlockTags.ANVIL) && level.getRandom().nextFloat() < breakChance) {
                 var damaged = net.minecraft.world.level.block.AnvilBlock.damage(state);
                 if (damaged == null) {
                     level.removeBlock(mp, false);

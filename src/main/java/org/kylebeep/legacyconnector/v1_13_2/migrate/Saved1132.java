@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.Dims1152;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimensionType1152;
@@ -32,18 +32,18 @@ public final class Saved1132 {
     }
 
     /** {@code world.getSavedDataStorage()}. */
-    public static DimensionDataStorage storage(LevelAccessor world) {
+    public static SavedDataStorage storage(LevelAccessor world) {
         ServerLevel level = world instanceof ServerLevelAccessor server ? server.getLevel() : null;
         return level == null ? null : level.getDataStorage();
     }
 
     /** {@code storage.getSavedData(dimension, loader, name)}. */
-    public static <T extends SavedData> T get(DimensionDataStorage storage, LegacyDimensionType1152 dimension, Function<String, T> loader, String name) {
+    public static <T extends SavedData> T get(SavedDataStorage storage, LegacyDimensionType1152 dimension, Function<String, T> loader, String name) {
         return Saved1165.get(of(storage, dimension), () -> loader.apply(name), name);
     }
 
     /** {@code storage.setSavedData(dimension, name, data)}. */
-    public static void set(DimensionDataStorage storage, LegacyDimensionType1152 dimension, String name, SavedData data) {
+    public static void set(SavedDataStorage storage, LegacyDimensionType1152 dimension, String name, SavedData data) {
         of(storage, dimension).set(name, data);
     }
 
@@ -54,7 +54,7 @@ public final class Saved1132 {
         return named == null ? own : named;
     }
 
-    private static DimensionDataStorage of(DimensionDataStorage given, LegacyDimensionType1152 dimension) {
+    private static SavedDataStorage of(SavedDataStorage given, LegacyDimensionType1152 dimension) {
         var server = ServerLifecycleHooks.getCurrentServer();
         ServerLevel level = server == null || dimension == null ? null : Dims1152.getLevel(server, dimension);
         return level == null ? given : level.getDataStorage();

@@ -336,8 +336,8 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public static UUID getUUID(GameProfile profile) {
-        UUID id = profile.getId();
-        return id != null ? id : getOfflineUUID(profile.getName());
+        UUID id = profile.id();
+        return id != null ? id : getOfflineUUID(profile.name());
     }
 
     public static UUID getOfflineUUID(String username) {
@@ -346,7 +346,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     @Override
     public String getName() {
-        return mcc$player().getGameProfile().getName();
+        return mcc$player().getGameProfile().name();
     }
 
     /** Whether the held item opens a locked container (an item renamed to the lock's code). */
@@ -369,7 +369,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     /** Whether a mod's player is named otherwise than its profile (its own getName): the modern player knows nothing of that name. */
     private boolean mcc$ownName() {
-        return !java.util.Objects.equals(getName(), mcc$player().getGameProfile().getName());
+        return !java.util.Objects.equals(getName(), mcc$player().getGameProfile().name());
     }
 
     public boolean isUser() {
@@ -699,7 +699,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** The player's spawn point in that dimension; the modern player has one, so none in the others. */
     public BlockPos getBedLocation(int dimension) {
         if (!(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) || sp.getRespawnPosition() == null) return null;
-        var home = sp.server.getLevel(sp.getRespawnDimension());
+        var home = sp.level().getServer().getLevel(sp.getRespawnDimension());
         return home != null && org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.dimensionId(home) == dimension ? getBedLocation() : null;
     }
 
@@ -719,7 +719,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     public void setSpawnChunk(BlockPos pos, boolean forced, int dimension) {
         if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-            var level = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.level(sp.server, dimension);
+            var level = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.level(sp.level().getServer(), dimension);
             sp.setRespawnPosition(level == null ? sp.level().dimension() : level.dimension(), pos == null ? null : pos.mcc$modern(), 0.0F, forced, false);
         }
     }
@@ -1064,7 +1064,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** The 1.12 dimension id of the player's respawn point. */
     public int getSpawnDimension() {
         if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-            var level = sp.server.getLevel(sp.getRespawnDimension());
+            var level = sp.level().getServer().getLevel(sp.getRespawnDimension());
             return level == null ? 0 : org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.dimensionId(level);
         }
         return 0;
@@ -1081,7 +1081,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
      */
     public void setSpawnDimension(Integer dimension) {
         if (!(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) || sp.getRespawnPosition() == null) return;
-        var target = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.level(sp.server, dimension == null ? 0 : dimension);
+        var target = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.level(sp.level().getServer(), dimension == null ? 0 : dimension);
         if (target == null) return;
         sp.setRespawnPosition(target.dimension(), sp.getRespawnPosition(), sp.getRespawnAngle(), sp.isRespawnForced(), false);
     }
@@ -1243,7 +1243,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** Takes recipes out of the recipe book again (the modern recipes of the same names). */
     public void resetRecipes(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> recipes) {
         if (recipes == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        var manager = sp.server.getRecipeManager();
+        var manager = sp.level().getServer().getRecipeManager();
         java.util.List<net.minecraft.world.item.crafting.RecipeHolder<?>> holders = new java.util.ArrayList<>();
         for (var r : recipes) {
             if (r == null || r.getRegistryName() == null) continue;
@@ -1506,7 +1506,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     private int mcc$spawnDimension() {
         if (!(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) || sp.getRespawnPosition() == null) return 0;
-        var home = sp.server.getLevel(sp.getRespawnDimension());
+        var home = sp.level().getServer().getLevel(sp.getRespawnDimension());
         return home == null ? 0 : org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.dimensionId(home);
     }
 

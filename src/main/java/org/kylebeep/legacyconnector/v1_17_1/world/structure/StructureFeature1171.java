@@ -119,7 +119,7 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
     /** 1.17's chunk check after the placement grid picked the chunk (a mod overrides it to refuse some chunks); asks the 1.16 form by default. */
     protected boolean isFeatureChunk(ChunkGenerator generator, BiomeSource biomeSource, long seed, WorldgenRandom random, ChunkPos chunk, Biome biome,
             ChunkPos potential, C config, LevelHeightAccessor level) {
-        return isFeatureChunk(generator, biomeSource, seed, random, chunk.x, chunk.z, biome, potential, config);
+        return isFeatureChunk(generator, biomeSource, seed, random, chunk.x(), chunk.z(), biome, potential, config);
     }
 
     /** 1.16's chunk check (the chunk as two coordinates, no level). */
@@ -212,7 +212,7 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
 
     /** The size of the structure's own cells in chunks, measured: the chunk of the cell 1024 cells away, whose random part is below one cell. */
     public final int cellSize1152(ChunkGenerator generator) {
-        int far = potential1152(generator, 0, 0, 1024).x - potential1152(generator, 0, 0, 0).x;
+        int far = potential1152(generator, 0, 0, 1024).x() - potential1152(generator, 0, 0, 0).x();
         return Math.max(1, Math.round(far / 1024f));
     }
 
@@ -261,10 +261,10 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
     public StructureStart1171<?> generate(net.minecraft.core.RegistryAccess registries, ChunkGenerator generator, BiomeSource biomeSource,
             net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager templates, long seed, ChunkPos chunk, Biome biome,
             int references, WorldgenRandom random, StructureFeatureConfiguration1171 grid, C config, LevelHeightAccessor heights) {
-        ChunkPos potential = getPotentialFeatureChunk(grid, seed, random, chunk.x, chunk.z);
-        if (chunk.x == potential.x && chunk.z == potential.z) {
+        ChunkPos potential = getPotentialFeatureChunk(grid, seed, random, chunk.x(), chunk.z());
+        if (chunk.x() == potential.x() && chunk.z() == potential.z()) {
             if (isFeatureChunk(generator, biomeSource, seed, random, chunk, biome, potential, config, heights)) {
-                StructureStart1171<C> start = getStartFactory().create(this, chunk.x, chunk.z, biome, net.minecraft.world.level.levelgen.structure.BoundingBox.infinite(), references, seed);
+                StructureStart1171<C> start = getStartFactory().create(this, chunk.x(), chunk.z(), biome, net.minecraft.world.level.levelgen.structure.BoundingBox.infinite(), references, seed);
                 start.generatePieces(registries, generator, templates, chunk, biome, config, heights);
                 if (start.isValid()) return start;
             }
@@ -384,10 +384,10 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
         RandomState state = context.generation() != null ? context.generation().randomState() : Generators1182.randomState(context.chunkGenerator());
         // the biome at sea level: 1.17's column had one biome, 1.21.1's has cave biomes far below it
         int height = QuartPos.fromBlock(context.chunkGenerator().getSeaLevel());
-        Holder<Biome> biome = context.biomeSource().getNoiseBiome(QuartPos.fromSection(chunk.x) + 2, height, QuartPos.fromSection(chunk.z) + 2, state.sampler());
+        Holder<Biome> biome = context.biomeSource().getNoiseBiome(QuartPos.fromSection(chunk.x()) + 2, height, QuartPos.fromSection(chunk.z()) + 2, state.sampler());
         if (!context.validBiome().test(biome)) return Optional.empty();
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
-        random.setLargeFeatureSeed(context.seed(), chunk.x, chunk.z);
+        random.setLargeFeatureSeed(context.seed(), chunk.x(), chunk.z());
         StructureStart1171<?> start;
         // the chunk check sees the context too (1.16's vanilla features ask which biomes are the structure's: VanillaStructureFeature1171.validStart)
         CURRENT.set(context);
@@ -401,7 +401,7 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
                         context.heightAccessor())) {
                     return Optional.empty();
                 }
-                StructureStart1171<C> made = getStartFactory().create(this, chunk.x, chunk.z, biome.value(),
+                StructureStart1171<C> made = getStartFactory().create(this, chunk.x(), chunk.z(), biome.value(),
                         net.minecraft.world.level.levelgen.structure.BoundingBox.infinite(), 0, context.seed());
                 made.generatePieces(context.registryAccess(), context.chunkGenerator(), context.structureManager(), chunk, biome.value(), context.config(),
                         context.heightAccessor());
@@ -440,7 +440,7 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
         StructureStartFactory1171<C> factory = getStartFactory();
         if (factory == null) return;
         ChunkPos origin = ChunkPos.containing(pieces.get(0).getLocatorPosition());
-        StructureStart1171<C> start = factory.create(this, origin.x, origin.z,
+        StructureStart1171<C> start = factory.create(this, origin.x(), origin.z(),
                 level.getBiome(origin.getMiddleBlockPosition(generator.getSeaLevel())).value(),
                 net.minecraft.world.level.levelgen.structure.BoundingBox.infinite(), 0, level.getSeed());
         if (startPlaces == null) startPlaces = StructureStart1171.overridesPlacement(start.getClass());

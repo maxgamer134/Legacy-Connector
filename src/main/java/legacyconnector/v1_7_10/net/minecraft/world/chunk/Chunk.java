@@ -323,7 +323,7 @@ public class Chunk {
     }
 
     public Chunk(World world, ChunkAccess modern) {
-        this(world, modern.getPos().x, modern.getPos().z, modern);
+        this(world, modern.getPos().x(), modern.getPos().z(), modern);
     }
 
     /** A chunk of column arrays without metadata (the nether generator's 128-high chunks). */
@@ -867,7 +867,7 @@ public class Chunk {
 
     public void setChunkModified() {
         mcc$modified = true;
-        if (modern != null) modern.setUnsaved(true);
+        if (modern != null) org.kylebeep.legacyconnector.core.OldSaving.unsaved(modern, true);
         mcc$flushBiomes();
     }
 

@@ -85,8 +85,8 @@ public class SkinManager {
         try {
             var service = mc().getMinecraftSessionService();
             MinecraftProfileTextures textures = service.getTextures(profile);
-            if ((textures == null || textures.skin() == null && textures.cape() == null) && fetch && profile.getId() != null) {
-                var result = service.fetchProfile(profile.getId(), requireSecure);
+            if ((textures == null || textures.skin() == null && textures.cape() == null) && fetch && profile.id() != null) {
+                var result = service.fetchProfile(profile.id(), requireSecure);
                 if (result != null) textures = service.getTextures(result.profile());
             }
             if (textures != null) {

@@ -60,7 +60,7 @@ public class LegacyEndChunkGenerator extends NoiseBasedChunkGenerator implements
 
     private static boolean central(ChunkAccess chunk) {
         ChunkPos pos = chunk.getPos();
-        return central(pos.x, pos.z);
+        return central(pos.x(), pos.z());
     }
 
     @Override

@@ -88,8 +88,8 @@ public final class UnchangedChunkSaves {
     private static void unloaded(LevelChunk chunk) {
         if (!Boolean.TRUE.equals(LEAVING.remove(chunk))) return;
         CompoundTag data = new CompoundTag();
-        data.putInt("xPos", chunk.getPos().x);
-        data.putInt("zPos", chunk.getPos().z);
+        data.putInt("xPos", chunk.getPos().x());
+        data.putInt("zPos", chunk.getPos().z());
         data.putString("Status", "minecraft:full");
         try {
             NeoForge.EVENT_BUS.post(new ChunkDataEvent.Save(chunk, chunk.getLevel(), data));
@@ -116,7 +116,7 @@ public final class UnchangedChunkSaves {
      */
     public static void unloading(LevelChunk chunk) {
         if (!(chunk.getLevel() instanceof ServerLevel) || !listening && !holdsTile(chunk)) return;
-        chunk.setUnsaved(true);
+        org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
         if (listening && chunk.loaded) LEAVING.put(chunk, false); // one that never became part of the world gets no unload event from C2ME
     }
 
@@ -139,7 +139,7 @@ public final class UnchangedChunkSaves {
         try {
             event.run();
         } finally {
-            if (!unsaved) chunk.setUnsaved(false);
+            if (!unsaved) org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, false);
         }
     }
 
@@ -157,8 +157,8 @@ public final class UnchangedChunkSaves {
         for (Entity entity : level.getAllEntities()) {
             if (entity == null) continue;
             var at = entity.chunkPosition();
-            LevelChunk chunk = level.getChunkSource().getChunkNow(at.x, at.z);
-            if (chunk != null) chunk.setUnsaved(true);
+            LevelChunk chunk = level.getChunkSource().getChunkNow(at.x(), at.z());
+            if (chunk != null) org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
         }
     }
 }

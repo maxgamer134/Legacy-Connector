@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.client.renderer.chunk.RenderChunkRegion;
+import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * liquid renderer's neighbour checks and {@code SectionCompilerHeldFluidHook1122r9DMixin} see it. Feature mixin of the held-fluid bridge: free
  * while nothing is held.
  */
-@Mixin(RenderChunkRegion.class)
+@Mixin(RenderSectionRegion.class)
 public abstract class RenderChunkRegionHeldFluidHook1122r9DMixin {
     @Shadow
     @Final

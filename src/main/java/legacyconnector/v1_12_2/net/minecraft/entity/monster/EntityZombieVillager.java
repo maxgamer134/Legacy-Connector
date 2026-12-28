@@ -113,7 +113,7 @@ public class EntityZombieVillager extends EntityZombie {
 
     public int getProfession() {
         var m = mcc$self();
-        if (m != null) return legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$legacyProfession(m.getVillagerData().getProfession());
+        if (m != null) return legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$legacyProfession(m.getVillagerData().profession());
         Integer p = dataManager.get(PROFESSION);
         return p == null ? 0 : Math.max(p, 0);
     }

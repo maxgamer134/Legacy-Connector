@@ -320,7 +320,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     public String getServerOwner() {
         var m = modern();
         if (m == null || !m.isSingleplayer() || m.getSingleplayerProfile() == null) return null;
-        return m.getSingleplayerProfile().getName();
+        return m.getSingleplayerProfile().name();
     }
 
     public String[] getOnlinePlayerNames() {

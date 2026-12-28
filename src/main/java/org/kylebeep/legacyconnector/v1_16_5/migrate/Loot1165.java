@@ -17,7 +17,7 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.entries.SequentialEntry;
 import net.minecraft.world.level.storage.loot.entries.TagEntry;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -74,7 +74,7 @@ public final class Loot1165 {
         };
     }
 
-    public static ValidationContext validationContext(LootContextParamSet params, Function<Identifier, LootItemCondition> conditions,
+    public static ValidationContext validationContext(ContextKeySet params, Function<Identifier, LootItemCondition> conditions,
             Function<Identifier, LootTable> tables) {
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         ProblemReporter.Collector problems = new ProblemReporter.Collector();

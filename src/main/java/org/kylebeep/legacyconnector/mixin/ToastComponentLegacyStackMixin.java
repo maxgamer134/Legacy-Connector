@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.toasts.GuiToast;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import org.kylebeep.legacyconnector.v1_12_2.client.LegacyToasts1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * replaced the game's in 1.12.2: toasts the game adds enter that stack, lookups search it, and it is drawn in place of the modern stack.
  * No-ops while no such stack is installed. The same place draws 1.8.9's achievement window while a mod shows one.
  */
-@Mixin(ToastComponent.class)
+@Mixin(ToastManager.class)
 public abstract class ToastComponentLegacyStackMixin {
     @Inject(method = "addToast", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$toLegacyStack(Toast toast, CallbackInfo ci) {

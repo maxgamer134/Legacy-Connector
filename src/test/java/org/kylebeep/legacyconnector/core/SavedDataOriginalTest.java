@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -25,7 +25,7 @@ class SavedDataOriginalTest {
     }
 
     private void adopt(String name) {
-        SavedDataFiles.adoptOriginal(new DimensionDataStorage(dir.toFile(), null, RegistryAccess.EMPTY), name);
+        SavedDataFiles.adoptOriginal(new SavedDataStorage(dir.toFile(), null, RegistryAccess.EMPTY), name);
     }
 
     private boolean has(String name) {

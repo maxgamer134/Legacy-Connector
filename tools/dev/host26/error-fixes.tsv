@@ -1,0 +1,29 @@
+# what javac misses	type it looked in	new name or pattern
+x	ChunkPos	x()
+z	ChunkPos	z()
+random	Level	getRandom()
+random	ServerLevel	getRandom()
+random	ClientLevel	getRandom()
+server	ServerPlayer	{r}.level().getServer()
+getServer	ServerPlayer	{r}.level().getServer()
+getServer	Player	{r}.level().getServer()
+getServer	Entity	{r}.level().getServer()
+getServer	LivingEntity	{r}.level().getServer()
+getId	GameProfile	id
+getName	GameProfile	name
+getProperties	GameProfile	properties
+getProfession	VillagerData	profession
+getType	VillagerData	type
+getLevel	VillagerData	level
+setUnsaved	LevelChunk	org.kylebeep.legacyconnector.core.OldSaving.unsaved({r}, {a})
+getToasts	Minecraft	getToastManager
+pos	TeleportTransition	position
+speed	TeleportTransition	deltaMovement
+postDimensionTransition	TeleportTransition	postTeleportTransition
+getRequired	ContextKeySet	required
+getAllowed	ContextKeySet	allowed
+isAllowed	ContextKeySet	{r}.allowed().contains({a})
+builder	ContextKeySet	new net.minecraft.util.context.ContextKeySet.Builder()
+getName	ContextKey	name
+setUnsaved	ChunkAccess	org.kylebeep.legacyconnector.core.OldSaving.unsaved({r}, {a})
+setUnsaved	ProtoChunk	org.kylebeep.legacyconnector.core.OldSaving.unsaved({r}, {a})

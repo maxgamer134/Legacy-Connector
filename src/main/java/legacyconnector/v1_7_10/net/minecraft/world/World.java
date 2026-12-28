@@ -80,7 +80,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private static final Map<Object, legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage> STORAGES =
             Collections.synchronizedMap(new WeakHashMap<>());
     private static final legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage CLIENT_STORAGE =
-            new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.DimensionDataStorage) null);
+            new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.SavedDataStorage) null);
 
     static {
         org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(CLIENT_STORAGE::mcc$forget);
@@ -287,7 +287,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             public boolean deepslateHost(BlockState state) {
                 return mcc$isDeepslateHost(state);
             }
-        }, org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites::version, center.x, center.z, region.getMinY(), top, deep, shift);
+        }, org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites::version, center.x(), center.z(), region.getMinY(), top, deep, shift);
         READS.set(reads);
         mcc$reads = reads;
         return reads;
@@ -327,7 +327,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     private static boolean mcc$regionOver(net.minecraft.server.level.WorldGenRegion region) {
         ServerLevel full = region.getLevel();
-        return full.getServer().isSameThread() && (REGION.get() != region || mcc$chunkReady(full, region.getCenter().x, region.getCenter().z));
+        return full.getServer().isSameThread() && (REGION.get() != region || mcc$chunkReady(full, region.getCenter().x(), region.getCenter().z()));
     }
 
     /** Phantom: redirected to {@link #mcc$get$villageCollectionObj}. */
@@ -975,7 +975,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         java.util.Set<ChunkCoordIntPair> out = new java.util.HashSet<>();
         if (!(w.mcc$fullLevel() instanceof ServerLevel s)) return out;
         for (var p : s.players()) {
-            int cx = p.chunkPosition().x, cz = p.chunkPosition().z;
+            int cx = p.chunkPosition().x(), cz = p.chunkPosition().z();
             for (int dx = -7; dx <= 7; dx++) {
                 for (int dz = -7; dz <= 7; dz++) {
                     if (mcc$chunkReady(s, cx + dx, cz + dz)) out.add(new ChunkCoordIntPair(cx + dx, cz + dz));
@@ -2915,7 +2915,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // and reading its height waits for it (Thaumcraft's entity-join handler asks for the biome of an entity of the chunk
         // being loaded, which hung the server)
         boolean present = lvl() instanceof net.minecraft.server.level.WorldGenRegion region
-                ? region.getCenter().x == x >> 4 && region.getCenter().z == z >> 4
+                ? region.getCenter().x() == x >> 4 && region.getCenter().z() == z >> 4
                 : lvl() instanceof net.minecraft.server.level.ServerLevel sl
                         ? sl.getChunkSource().getChunkNow(x >> 4, z >> 4) != null
                         : lvl().hasChunk(x >> 4, z >> 4);
@@ -2993,7 +2993,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         McChunkView last = mcc$lastView;
         if (last != null && last.access() == access) return last.view();
         var at = access.getPos();
-        var known = mcc$views.get(access, at.x, at.z);
+        var known = mcc$views.get(access, at.x(), at.z());
         if (known != null) {
             known.mcc$askedAgain();
             mcc$last(access, known);
@@ -3008,7 +3008,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
         var view = new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(this, access);
         if (anchor != null) anchor.mcc$anchorView(view);
-        mcc$views.put(access, at.x, at.z, view);
+        mcc$views.put(access, at.x(), at.z(), view);
         mcc$last(access, view);
         return view;
     }
@@ -3114,7 +3114,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     public EntityPlayer getPlayerEntityByName(String name) {
         for (var p : lvl().players()) {
-            if (p.getGameProfile().getName().equals(name)) return (EntityPlayer) EntityBridge.wrap(p);
+            if (p.getGameProfile().name().equals(name)) return (EntityPlayer) EntityBridge.wrap(p);
         }
         return null;
     }

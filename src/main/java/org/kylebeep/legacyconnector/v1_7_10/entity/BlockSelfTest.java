@@ -352,8 +352,8 @@ public final class BlockSelfTest {
         for (BlockPos pos : PLACED) gridChunks.add(net.minecraft.world.level.ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
         for (long c : gridChunks) {
             var cp = net.minecraft.world.level.ChunkPos.unpack(c);
-            if (level.getForcedChunks().contains(c) || !level.hasChunk(cp.x, cp.z)) continue;
-            if (level.setChunkForced(cp.x, cp.z, true)) FORCED.add(cp);
+            if (level.getForcedChunks().contains(c) || !level.hasChunk(cp.x(), cp.z())) continue;
+            if (level.setChunkForced(cp.x(), cp.z(), true)) FORCED.add(cp);
         }
         biomeArrayTest(level, spawn);
         ticks = 0;
@@ -438,7 +438,7 @@ public final class BlockSelfTest {
                     for (int dy = 5; dy >= 0; dy--) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
                         BlockPos p = new BlockPos(x + dx, y + dy, z + dz);
                         BlockState st = level.getBlockState(p);
-                        if (st.is(block)) st.tick(level, p, level.random);
+                        if (st.is(block)) st.tick(level, p, level.getRandom());
                     }
                     // a fluid that removes itself at random (Witchery's disease) is judged by the most it covered at any time
                     int now = 0;
@@ -583,7 +583,7 @@ public final class BlockSelfTest {
                 }
             }
         }
-        for (var cp : FORCED) level.setChunkForced(cp.x, cp.z, false);
+        for (var cp : FORCED) level.setChunkForced(cp.x(), cp.z(), false);
         LOG.info("Block self test: {} grid chunk(s) force-loaded so every placed block ticked", FORCED.size());
         FORCED.clear();
         LOG.info("PICK SELF TEST: {} placed mod block(s) pick a vanilla item instead of their own: {}", PICK_FOREIGN.size(), PICK_FOREIGN);

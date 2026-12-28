@@ -386,7 +386,7 @@ public final class MixinTargetCompat {
 
     /** A 1.21.1 {@code useItemOn} result as 1.20.1's {@code use} answered it ({@code ItemInteractionResult.result()}). */
     public static Object oldInteractionResult(Object result) {
-        return result instanceof net.minecraft.world.ItemInteractionResult r ? r.result() : result;
+        return result instanceof net.minecraft.world.InteractionResult r ? r.result() : result;
     }
 
     /**
@@ -394,14 +394,14 @@ public final class MixinTargetCompat {
      * the handler set means the block did nothing with the click: the default block interaction is skipped too, the item is used next, as 1.20.1 did after a PASS.
      */
     public static Object itemInteractionResult(Object result, Object original) {
-        if (original instanceof net.minecraft.world.ItemInteractionResult o && o.result() == result) return original;
+        if (original instanceof net.minecraft.world.InteractionResult o && o.result() == result) return original;
         if (!(result instanceof net.minecraft.world.InteractionResult r)) return original;
         return switch (r) {
-            case SUCCESS, SUCCESS -> net.minecraft.world.ItemInteractionResult.SUCCESS;
-            case CONSUME -> net.minecraft.world.ItemInteractionResult.CONSUME;
-            case CONSUME -> net.minecraft.world.ItemInteractionResult.CONSUME_PARTIAL;
-            case PASS -> net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-            case FAIL -> net.minecraft.world.ItemInteractionResult.FAIL;
+            case SUCCESS, SUCCESS -> net.minecraft.world.InteractionResult.SUCCESS;
+            case CONSUME -> net.minecraft.world.InteractionResult.CONSUME;
+            case CONSUME -> net.minecraft.world.InteractionResult.CONSUME.withoutItem();
+            case PASS -> net.minecraft.world.InteractionResult.PASS;
+            case FAIL -> net.minecraft.world.InteractionResult.FAIL;
         };
     }
 
@@ -864,7 +864,7 @@ public final class MixinTargetCompat {
     }
 
     /** {@code Entity.changeDimension(ServerLevel)} became {@code changeDimension(DimensionTransition)}: the destination level the old handler was handed. */
-    public static net.minecraft.server.level.ServerLevel destinationLevel(net.minecraft.world.level.portal.DimensionTransition transition) {
+    public static net.minecraft.server.level.ServerLevel destinationLevel(net.minecraft.world.level.portal.TeleportTransition transition) {
         return transition.newLevel();
     }
 
@@ -876,7 +876,7 @@ public final class MixinTargetCompat {
      * where only the Nether and the levels a Nether portal leads back to have one. Where Forge found no entry point the entity stayed: the transition then
      * keeps it in its own level where it is.
      */
-    public static net.minecraft.world.level.portal.DimensionTransition withDestinationLevel(Object self, net.minecraft.world.level.portal.DimensionTransition current,
+    public static net.minecraft.world.level.portal.TeleportTransition withDestinationLevel(Object self, net.minecraft.world.level.portal.TeleportTransition current,
             net.minecraft.server.level.ServerLevel level) {
         if (level == null || current == null || level == current.newLevel() || !(self instanceof net.minecraft.world.entity.Entity entity)
                 || !(entity.level() instanceof net.minecraft.server.level.ServerLevel from)) return current;
@@ -884,7 +884,7 @@ public final class MixinTargetCompat {
     }
 
     /** Forge 47's entry point of {@code entity} leaving {@code from} for {@code to}, as a 1.21.1 transition (see {@link #withDestinationLevel}). */
-    static net.minecraft.world.level.portal.DimensionTransition entryPoint(net.minecraft.world.entity.Entity entity, net.minecraft.server.level.ServerLevel from,
+    static net.minecraft.world.level.portal.TeleportTransition entryPoint(net.minecraft.world.entity.Entity entity, net.minecraft.server.level.ServerLevel from,
             net.minecraft.server.level.ServerLevel to) {
         return entryPoint(entity, from, to, true);
     }
@@ -893,9 +893,9 @@ public final class MixinTargetCompat {
      * The same for a journey through the game's own teleporter ({@code vanilla}) or a mod's: only the game's shows a player who leaves the End the credits,
      * a mod's brings the player to the world spawn. A transition whose level is {@code from} means that there is no entry point and the entity stays.
      */
-    static net.minecraft.world.level.portal.DimensionTransition entryPoint(net.minecraft.world.entity.Entity entity, net.minecraft.server.level.ServerLevel from,
+    static net.minecraft.world.level.portal.TeleportTransition entryPoint(net.minecraft.world.entity.Entity entity, net.minecraft.server.level.ServerLevel from,
             net.minecraft.server.level.ServerLevel to, boolean vanilla) {
-        var sound = net.minecraft.world.level.portal.DimensionTransition.PLAY_PORTAL_SOUND;
+        var sound = net.minecraft.world.level.portal.TeleportTransition.PLAY_PORTAL_SOUND;
         boolean player = entity instanceof net.minecraft.server.level.ServerPlayer;
         EntryKind kind = entryKind(from.dimension(), to.dimension(), player);
         switch (kind == EntryKind.CREDITS && !vanilla ? EntryKind.WORLD_SPAWN : kind) {
@@ -910,16 +910,16 @@ public final class MixinTargetCompat {
                 net.minecraft.world.phys.Vec3 at = endArrival(player, fromOverworld);
                 net.minecraft.world.level.levelgen.feature.EndPlatformFeature.createEndPlatform(to, endPlatformCenter(at, player), false);
                 // a player from the overworld arrives at rest, facing west
-                return player && fromOverworld ? new net.minecraft.world.level.portal.DimensionTransition(to, at, net.minecraft.world.phys.Vec3.ZERO, 90f, 0f, sound)
-                        : new net.minecraft.world.level.portal.DimensionTransition(to, at, entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(), sound);
+                return player && fromOverworld ? new net.minecraft.world.level.portal.TeleportTransition(to, at, net.minecraft.world.phys.Vec3.ZERO, 90f, 0f, sound)
+                        : new net.minecraft.world.level.portal.TeleportTransition(to, at, entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(), sound);
             }
             case WORLD_SPAWN -> {
                 net.minecraft.core.BlockPos top = to.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, to.getRespawnData().pos());
-                return new net.minecraft.world.level.portal.DimensionTransition(to, new net.minecraft.world.phys.Vec3(top.getX() + 0.5, top.getY(), top.getZ() + 0.5),
+                return new net.minecraft.world.level.portal.TeleportTransition(to, new net.minecraft.world.phys.Vec3(top.getX() + 0.5, top.getY(), top.getZ() + 0.5),
                         entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(), sound);
             }
             case PORTAL -> {
-                net.minecraft.world.level.portal.DimensionTransition portal = portalEntry(entity, from, to);
+                net.minecraft.world.level.portal.TeleportTransition portal = portalEntry(entity, from, to);
                 return portal != null ? portal : stay(entity, from);
             }
             default -> {
@@ -954,7 +954,7 @@ public final class MixinTargetCompat {
     }
 
     /** Forge's portal branch: only into or out of the Nether; the exit portal near the scaled position, a player gets a new one where none is found. */
-    private static net.minecraft.world.level.portal.DimensionTransition portalEntry(net.minecraft.world.entity.Entity entity, net.minecraft.server.level.ServerLevel from,
+    private static net.minecraft.world.level.portal.TeleportTransition portalEntry(net.minecraft.world.entity.Entity entity, net.minecraft.server.level.ServerLevel from,
             net.minecraft.server.level.ServerLevel to) {
         boolean toNether = to.dimension() == net.minecraft.world.level.Level.NETHER;
         if (from.dimension() != net.minecraft.world.level.Level.NETHER && !toNether) return null;
@@ -966,7 +966,7 @@ public final class MixinTargetCompat {
         net.minecraft.core.BlockPos entrance = written != null ? written : entity.blockPosition();
         net.minecraft.world.level.block.state.BlockState entranceState = from.getBlockState(entrance);
         net.minecraft.util.BlockUtil.FoundRectangle exit;
-        net.minecraft.world.level.portal.DimensionTransition.PostDimensionTransition post;
+        net.minecraft.world.level.portal.TeleportTransition.PostTeleportTransition post;
         java.util.Optional<net.minecraft.core.BlockPos> found = to.getPortalForcer().findClosestPortalPosition(target, toNether, border);
         if (found.isPresent()) {
             net.minecraft.core.BlockPos at = found.get();
@@ -974,7 +974,7 @@ public final class MixinTargetCompat {
             exit = net.minecraft.util.BlockUtil.getLargestRectangleAround(at, state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS),
                     21, net.minecraft.core.Direction.Axis.Y, 21, p -> to.getBlockState(p) == state);
             // Forge's portal search kept the found portal's chunks loaded for a while (a portal ticket)
-            post = net.minecraft.world.level.portal.DimensionTransition.PLAY_PORTAL_SOUND.then(e -> e.placePortalTicket(at));
+            post = net.minecraft.world.level.portal.TeleportTransition.PLAY_PORTAL_SOUND.then(e -> e.placePortalTicket(at));
         } else if (entity instanceof net.minecraft.server.level.ServerPlayer) {
             net.minecraft.core.Direction.Axis axis = entranceState.getOptionalValue(net.minecraft.world.level.block.NetherPortalBlock.AXIS).orElse(net.minecraft.core.Direction.Axis.X);
             java.util.Optional<net.minecraft.util.BlockUtil.FoundRectangle> made = to.getPortalForcer().createPortal(target, axis);
@@ -983,7 +983,7 @@ public final class MixinTargetCompat {
                 return null;
             }
             exit = made.get();
-            post = net.minecraft.world.level.portal.DimensionTransition.PLAY_PORTAL_SOUND;
+            post = net.minecraft.world.level.portal.TeleportTransition.PLAY_PORTAL_SOUND;
         } else {
             return null;
         }
@@ -1006,9 +1006,9 @@ public final class MixinTargetCompat {
      * The arrival in the exit portal (Forge's {@code PortalShape.createPortalInfo}, the same computation 1.21.1 keeps private in {@code NetherPortalBlock}):
      * the same relative place across and up the exit rectangle, turned by 90 degrees (rotation and motion) when the exit portal lies on the other axis.
      */
-    static net.minecraft.world.level.portal.DimensionTransition throughPortal(net.minecraft.server.level.ServerLevel to, net.minecraft.util.BlockUtil.FoundRectangle exit,
+    static net.minecraft.world.level.portal.TeleportTransition throughPortal(net.minecraft.server.level.ServerLevel to, net.minecraft.util.BlockUtil.FoundRectangle exit,
             net.minecraft.core.Direction.Axis entranceAxis, net.minecraft.world.phys.Vec3 relative, net.minecraft.world.entity.Entity entity,
-            net.minecraft.world.level.portal.DimensionTransition.PostDimensionTransition post) {
+            net.minecraft.world.level.portal.TeleportTransition.PostTeleportTransition post) {
         net.minecraft.core.BlockPos corner = exit.minCorner;
         net.minecraft.core.Direction.Axis exitAxis = to.getBlockState(corner)
                 .getOptionalValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS).orElse(net.minecraft.core.Direction.Axis.X);
@@ -1016,7 +1016,7 @@ public final class MixinTargetCompat {
         boolean same = entranceAxis == exitAxis;
         net.minecraft.world.phys.Vec3 at = portalArrival(exit, exitAxis, relative, size.width(), size.height());
         at = net.minecraft.world.level.portal.PortalShape.findCollisionFreePosition(at, to, entity, size);
-        return new net.minecraft.world.level.portal.DimensionTransition(to, at, portalMotion(entity.getDeltaMovement(), same), entity.getYRot() + (same ? 0 : 90),
+        return new net.minecraft.world.level.portal.TeleportTransition(to, at, portalMotion(entity.getDeltaMovement(), same), entity.getYRot() + (same ? 0 : 90),
                 entity.getXRot(), post);
     }
 
@@ -1037,18 +1037,18 @@ public final class MixinTargetCompat {
     }
 
     /** No entry point (Forge's changeDimension then returned without moving the entity): the entity stays where it is, in its own level. */
-    private static net.minecraft.world.level.portal.DimensionTransition stay(net.minecraft.world.entity.Entity entity, net.minecraft.server.level.ServerLevel level) {
-        return new net.minecraft.world.level.portal.DimensionTransition(level, entity.position(), entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(),
-                net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);
+    private static net.minecraft.world.level.portal.TeleportTransition stay(net.minecraft.world.entity.Entity entity, net.minecraft.server.level.ServerLevel level) {
+        return new net.minecraft.world.level.portal.TeleportTransition(level, entity.position(), entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(),
+                net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING);
     }
 
     /** {@code ClientChunkCache.drop(int, int)} became {@code drop(ChunkPos)}. */
     public static int chunkX(net.minecraft.world.level.ChunkPos pos) {
-        return pos.x;
+        return pos.x();
     }
 
     public static int chunkZ(net.minecraft.world.level.ChunkPos pos) {
-        return pos.z;
+        return pos.z();
     }
 
     /**
@@ -1617,10 +1617,10 @@ public final class MixinTargetCompat {
     /**
      * 1.20.1's {@code BlockStateBase.use(level, player, hand, hit)} answered an {@code InteractionResult}; 1.21.1 split it, and {@code useItemOn(stack, ..)}
      * is the call made at the same point of the same click (useWithoutItem follows only when it passes to the block's default). A hook's old result from
-     * the new one: {@link net.minecraft.world.ItemInteractionResult#result()} (both passes read as PASS).
+     * the new one: {@link net.minecraft.world.InteractionResult#result()} (both passes read as PASS).
      */
     public static Object itemResultToResult(Object result) {
-        return result instanceof net.minecraft.world.ItemInteractionResult r ? r.result() : null;
+        return result instanceof net.minecraft.world.InteractionResult r ? r.result() : null;
     }
 
     /**
@@ -1630,11 +1630,11 @@ public final class MixinTargetCompat {
     public static Object resultToItemResult(Object result, Object original) {
         if (!(result instanceof net.minecraft.world.InteractionResult r)) return null;
         return switch (r) {
-            case SUCCESS, SUCCESS -> net.minecraft.world.ItemInteractionResult.SUCCESS;
-            case CONSUME -> net.minecraft.world.ItemInteractionResult.CONSUME;
-            case CONSUME -> net.minecraft.world.ItemInteractionResult.CONSUME_PARTIAL;
-            case FAIL -> net.minecraft.world.ItemInteractionResult.FAIL;
-            case PASS -> net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            case SUCCESS, SUCCESS -> net.minecraft.world.InteractionResult.SUCCESS;
+            case CONSUME -> net.minecraft.world.InteractionResult.CONSUME;
+            case CONSUME -> net.minecraft.world.InteractionResult.CONSUME.withoutItem();
+            case FAIL -> net.minecraft.world.InteractionResult.FAIL;
+            case PASS -> net.minecraft.world.InteractionResult.PASS;
         };
     }
 

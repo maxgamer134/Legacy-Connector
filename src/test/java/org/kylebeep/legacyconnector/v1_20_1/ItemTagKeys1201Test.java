@@ -443,7 +443,7 @@ class ItemTagKeys1201Test {
         assertTrue(contents.is(net.minecraft.world.item.alchemy.Potions.HEALING));
         assertEquals("minecraft:healing", ItemStackNbt.getTag(potion).getStringOr("Potion", ""));
         assertEquals(77, ItemStackNbt.getTag(potion).getIntOr("CustomPotionColor", 0));
-        assertTrue(org.kylebeep.legacyconnector.core.OldNbt.contains(ItemStackNbt.getTag(potion), "CustomPotionColor", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER));
+        assertTrue(org.kylebeep.legacyconnector.core.OldNbt.contains(ItemStackNbt.getTag(potion), "CustomPotionColor", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER));
     }
 
     @Test

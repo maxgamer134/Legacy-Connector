@@ -115,7 +115,7 @@ public final class LegacyFluidTag {
         if (tag == null) return FluidStack.EMPTY;
         if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "FluidName", Tag.TAG_STRING)) {
             // the id of a block entity's own tag is no fluid
-            return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "amount", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && fluid(tag.getStringOr("id", "")) != Fluids.EMPTY ? FluidStack.parseOptional(registries, tag) : FluidStack.EMPTY;
+            return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "amount", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && fluid(tag.getStringOr("id", "")) != Fluids.EMPTY ? FluidStack.parseOptional(registries, tag) : FluidStack.EMPTY;
         }
         Fluid fluid = fluid(tag.getStringOr("FluidName", ""));
         int amount = tag.getIntOr("Amount", 0);

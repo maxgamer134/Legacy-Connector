@@ -73,7 +73,7 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
         mcc$skinsRequested = true;
         try {
             var profile = mcc$player().getGameProfile();
-            if (profile != null && profile.getName() != null && !profile.getName().isEmpty()) {
+            if (profile != null && profile.name() != null && !profile.name().isEmpty()) {
                 SkinManager.mcc$instance().func_152790_a(profile, this, true);
             }
         } catch (RuntimeException | LinkageError e) {

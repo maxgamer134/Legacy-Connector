@@ -85,7 +85,7 @@ public final class EnchantmentLists {
     private static boolean sameForAll(ListTag list) {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompoundOrEmpty(i);
-            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return false;
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return false;
             Identifier first = VERSIONS.get(0).names.modern(entry.getShortOr("id", (short) 0));
             for (Version version : VERSIONS) if (!Objects.equals(first, version.names.modern(entry.getShortOr("id", (short) 0)))) return false;
         }
@@ -130,7 +130,7 @@ public final class EnchantmentLists {
         }
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompoundOrEmpty(i);
-            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) continue;
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) continue;
             Identifier id = names.modern(entry.getShortOr("id", (short) 0));
             int level = names.level(entry.getShortOr("lvl", (short) 0));
             if (id == null || level <= 0) continue;
@@ -170,12 +170,12 @@ public final class EnchantmentLists {
             Map<Integer, Integer> lastLevels = new HashMap<>();
             for (int i = 0; i < existing.size(); i++) {
                 CompoundTag entry = existing.getCompoundOrEmpty(i);
-                if (org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) lastLevels.put((int) entry.getShortOr("id", (short) 0), given(entry, names));
+                if (org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) lastLevels.put((int) entry.getShortOr("id", (short) 0), given(entry, names));
             }
             for (int i = 0; i < existing.size(); i++) {
                 CompoundTag entry = existing.getCompoundOrEmpty(i);
                 int numeric = entry.getShortOr("id", (short) 0);
-                Identifier id = org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? names.modern(numeric) : null;
+                Identifier id = org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? names.modern(numeric) : null;
                 Integer level = id == null ? null : levels.get(numeric);
                 if (level != null) {
                     CompoundTag copy = entry.copy();
@@ -205,7 +205,7 @@ public final class EnchantmentLists {
 
     /** True for an entry the component expresses completely, once it is written there. */
     private static boolean expressed(CompoundTag entry, Registry<Enchantment> registry, Names names) {
-        if (entry.size() != 2 || !org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || !org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "lvl", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return false;
+        if (entry.size() != 2 || !org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || !org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "lvl", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return false;
         int level = entry.getShortOr("lvl", (short) 0);
         Identifier id = level < 1 || level > 255 ? null : names.modern(entry.getShortOr("id", (short) 0));
         return id != null && registered(registry, id);
@@ -249,7 +249,7 @@ public final class EnchantmentLists {
             ListTag rest = new ListTag();
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag entry = list.getCompoundOrEmpty(i);
-                Identifier id = org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? names.modern(entry.getShortOr("id", (short) 0)) : null;
+                Identifier id = org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? names.modern(entry.getShortOr("id", (short) 0)) : null;
                 int level = given(entry, names);
                 if (id != null && level > 0) levels.put(id, level);
                 if (id == null || level <= 0 || entry.size() != 2 || entry.getShortOr("lvl", (short) 0) > 255) rest.add(entry.copy());

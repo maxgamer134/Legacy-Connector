@@ -615,7 +615,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     public com.mojang.authlib.properties.PropertyMap getProfileProperties() {
         if (profileProperties.isEmpty() && client()) {
             var profile = getSession().getProfile();
-            var filled = profile == null || profile.getId() == null ? null : getSessionService().fetchProfile(profile.getId(), false);
+            var filled = profile == null || profile.id() == null ? null : getSessionService().fetchProfile(profile.id(), false);
             if (filled != null) profileProperties.putAll(filled.profile().getProperties());
         }
         return profileProperties;

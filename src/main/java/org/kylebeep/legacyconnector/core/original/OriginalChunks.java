@@ -135,7 +135,7 @@ public final class OriginalChunks {
 
     private static boolean old(CompoundTag chunk) {
         return org.kylebeep.legacyconnector.core.OldNbt.contains(chunk, "Level", Tag.TAG_COMPOUND)
-                && (!org.kylebeep.legacyconnector.core.OldNbt.contains(chunk, "DataVersion", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || chunk.getIntOr("DataVersion", 0) <= OriginalIds.LAST_VERSION);
+                && (!org.kylebeep.legacyconnector.core.OldNbt.contains(chunk, "DataVersion", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || chunk.getIntOr("DataVersion", 0) <= OriginalIds.LAST_VERSION);
     }
 
     private static String where(CompoundTag chunk) {
@@ -232,7 +232,7 @@ public final class OriginalChunks {
             try {
                 CompoundTag copy = entity.copy();
                 // up to 1.15 an entity's UUID was two longs
-                if (org.kylebeep.legacyconnector.core.OldNbt.contains(copy, "UUIDMost", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && org.kylebeep.legacyconnector.core.OldNbt.contains(copy, "UUIDLeast", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
+                if (org.kylebeep.legacyconnector.core.OldNbt.contains(copy, "UUIDMost", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && org.kylebeep.legacyconnector.core.OldNbt.contains(copy, "UUIDLeast", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
                     org.kylebeep.legacyconnector.core.OldNbt.putUuid(copy, "UUID", new java.util.UUID(copy.getLongOr("UUIDMost", 0L), copy.getLongOr("UUIDLeast", 0L)));
                 }
                 CompoundTag hosted = lane.entity(copy);

@@ -156,7 +156,7 @@ public abstract class LegacyChunkGenerator1152 extends ChunkGenerator {
         Step s = STEP.get();
         if (s != null && s.chunk != null) super.applyBiomeDecoration(region, s.chunk, s.structures);
         else {
-            super.applyBiomeDecoration(region, region.getChunk(region.getCenter().x, region.getCenter().z),
+            super.applyBiomeDecoration(region, region.getChunk(region.getCenter().x(), region.getCenter().z()),
                     region.getLevel().structureManager().forWorldGenRegion(region));
         }
     }

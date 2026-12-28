@@ -118,10 +118,10 @@ public final class VillageSelfTest {
             }
             net.minecraft.world.level.ChunkPos here = net.minecraft.world.level.ChunkPos.containing(at);
             if (!seen.add(here.pack())) continue;
-            for (int x = here.x - 4; x <= here.x + 4; x++) for (int z = here.z - 4; z <= here.z + 4; z++) level.getChunk(x, z);
+            for (int x = here.x() - 4; x <= here.x() + 4; x++) for (int z = here.z() - 4; z <= here.z() + 4; z++) level.getChunk(x, z);
             net.minecraft.world.level.levelgen.structure.StructureStart start = null;
-            for (int x = here.x - 8; x <= here.x + 8 && start == null; x++) {
-                for (int z = here.z - 8; z <= here.z + 8 && start == null; z++) {
+            for (int x = here.x() - 8; x <= here.x() + 8 && start == null; x++) {
+                for (int z = here.z() - 8; z <= here.z() + 8 && start == null; z++) {
                     for (var s : level.structureManager().startsForStructure(new net.minecraft.world.level.ChunkPos(x, z),
                             st -> structures.wrapAsHolder(st).is(StructureTags.VILLAGE))) {
                         if (s.isValid() && s.getBoundingBox().isInside(at.getX(), s.getBoundingBox().minY(), at.getZ())) {

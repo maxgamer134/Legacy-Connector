@@ -235,7 +235,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
             if (!LegacyDimensions.placeholderId(dimension)) diagnose("has no legacy chunk provider (generator creation failed or the world provider is missing): empty chunks");
             return chunk;
         }
-        int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int cx = chunk.getPos().x(), cz = chunk.getPos().z();
         if (!additive) {
             ModernTerrain1710 modern = modernTerrain().terrain();
             if (modern != null) {
@@ -283,7 +283,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
 
     /** Legacy block and metadata arrays (index {@code (x * 16 + z) * height + y}) into the modern chunk. */
     private void copyInto(ChunkAccess chunk, Block[] blocks, byte[] meta, int height, boolean additive) {
-        int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int cx = chunk.getPos().x(), cz = chunk.getPos().z();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
@@ -375,7 +375,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
             // populated with a neighbour already; what other chunks have put into it since goes in now
             LevelAccessor previous = World.mcc$enterRegion(level);
             try {
-                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
+                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x(), chunk.getPos().z());
             } finally {
                 World.mcc$leaveRegion(previous);
             }
@@ -610,29 +610,29 @@ public class LegacyChunkGenerator extends ChunkGenerator
         LevelAccessor previous = World.mcc$enterRegion(level);
         try {
             try {
-                org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.earlyLoad(level, chunk.getPos().x, chunk.getPos().z);
+                org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.earlyLoad(level, chunk.getPos().x(), chunk.getPos().z());
             } catch (RuntimeException | LinkageError e) {
                 org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "chunk load events of dimension " + dimension, null, "chunk " + chunk.getPos(), e);
             }
             boolean[] stopped = {false};
             // blocks that populators of neighbouring chunks wrote into this one earlier (a tree that grew across the border) go in first,
             // as 1.7.10 wrote them into the chunk the moment it was generated; waiting for the chunk's load placed them late or, after a restart, never
-            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
+            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x(), chunk.getPos().z());
             if (provider != null) {
                 var buildings = org.kylebeep.legacyconnector.core.worldgen.LegacyDimensionStructures.begin(level, null); // for /locate
                 try {
-                    org.kylebeep.legacyconnector.core.LegacyModLocks.population(provider, mcc$boundLevel(), chunk.getPos().x, chunk.getPos().z, () -> {
-                        try (org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.Turn turn267 = LegacyGeneration.turn(LegacyGeneration.monitor(provider), dimension, chunk.getPos().x, chunk.getPos().z)) { // nearest a player first
+                    org.kylebeep.legacyconnector.core.LegacyModLocks.population(provider, mcc$boundLevel(), chunk.getPos().x(), chunk.getPos().z(), () -> {
+                        try (org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.Turn turn267 = LegacyGeneration.turn(LegacyGeneration.monitor(provider), dimension, chunk.getPos().x(), chunk.getPos().z())) { // nearest a player first
                             synchronized (LegacyGeneration.monitor(provider)) {
                                 synchronized (provider) {
                                     synchronized (LegacyGeneration.monitor(biomeLock(provider))) { // the manager's module monitor, in the one order every path takes
                                         synchronized (biomeLock(provider)) {
                                             World shared = legacyWorld();
-                                            org.kylebeep.legacyconnector.core.worldgen.TerrainRandom.population(provider, chunkSeed(chunk.getPos().x, chunk.getPos().z), shared == null ? null : shared.rand);
-                                            provider.populate(provider, chunk.getPos().x, chunk.getPos().z);
+                                            org.kylebeep.legacyconnector.core.worldgen.TerrainRandom.population(provider, chunkSeed(chunk.getPos().x(), chunk.getPos().z()), shared == null ? null : shared.rand);
+                                            provider.populate(provider, chunk.getPos().x(), chunk.getPos().z());
                                             ModernTerrain1710 modern = decidedModern();
                                             if (modern != null) modern.populated.incrementAndGet();
-                                            stopped[0] = intercept(chunk.getPos().x, chunk.getPos().z, provider);
+                                            stopped[0] = intercept(chunk.getPos().x(), chunk.getPos().z(), provider);
                                         }
                                     }
                                 }
@@ -653,10 +653,10 @@ public class LegacyChunkGenerator extends ChunkGenerator
                 var wp = worldProvider();
                 World world = wp == null ? null : wp.worldObj;
                 IChunkProvider own = world == null ? null : world.getChunkProvider();
-                intercepted = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesGen.generatorsSkipped(chunk.getPos().x, chunk.getPos().z, world,
+                intercepted = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesGen.generatorsSkipped(chunk.getPos().x(), chunk.getPos().z(), world,
                         provider, own != null ? own : provider);
             }
-            if (!intercepted && worldGenerators) WorldGenBridge.decorateModDimension(level, chunk.getPos().x, chunk.getPos().z, provider);
+            if (!intercepted && worldGenerators) WorldGenBridge.decorateModDimension(level, chunk.getPos().x(), chunk.getPos().z(), provider);
         } finally {
             World.mcc$leaveRegion(previous);
         }

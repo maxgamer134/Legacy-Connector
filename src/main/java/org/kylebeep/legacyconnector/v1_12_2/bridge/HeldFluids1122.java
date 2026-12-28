@@ -162,7 +162,7 @@ public final class HeldFluids1122 {
         copy.put(key, fluid);
         any = true;
         holder.legacyconnector$heldFluids(copy);
-        chunk.setUnsaved(true);
+        org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
         return true;
     }
 
@@ -173,7 +173,7 @@ public final class HeldFluids1122 {
         Long2ObjectOpenHashMap<FluidState> copy = new Long2ObjectOpenHashMap<>(old);
         copy.remove(key);
         holder.legacyconnector$heldFluids(copy.isEmpty() ? null : copy);
-        chunk.setUnsaved(true);
+        org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
         return true;
     }
 
@@ -293,8 +293,8 @@ public final class HeldFluids1122 {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream(16 + entries.size() * 24);
             DataOutputStream out = new DataOutputStream(bytes);
             out.writeByte(kind);
-            out.writeInt(chunk.x);
-            out.writeInt(chunk.z);
+            out.writeInt(chunk.x());
+            out.writeInt(chunk.z());
             out.writeInt(entries.size());
             for (Entry e : entries) {
                 out.writeLong(e.pos());

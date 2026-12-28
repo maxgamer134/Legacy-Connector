@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Stacks of the copies in what a mod or the game keeps for the whole world (compat/backport), and a list of the loaded data that generation threads may
  * use too: old generators load and store their structures while they make a chunk, and the server thread may be saving the list then.
  */
-@Mixin(DimensionDataStorage.class)
+@Mixin(SavedDataStorage.class)
 public abstract class SavedDataBackportsMixin {
     @Shadow
     @Final

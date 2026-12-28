@@ -33,12 +33,12 @@ public class UserListBans extends UserList<GameProfile, UserListBansEntry> {
         if (mcc$modern != null) return mcc$modern.getUserList();
         String[] names = new String[values.size()];
         int i = 0;
-        for (UserListBansEntry e : values.values()) names[i++] = e.getValue().getName();
+        for (UserListBansEntry e : values.values()) names[i++] = e.getValue().name();
         return names;
     }
 
     protected String getProfileId(GameProfile profile) {
-        return profile.getId().toString();
+        return profile.id().toString();
     }
 
     @Override
@@ -49,7 +49,7 @@ public class UserListBans extends UserList<GameProfile, UserListBansEntry> {
     /** The profile of a banned name, or null. */
     public GameProfile isUsernameBanned(String name) {
         if (mcc$modern != null) return mcc$profileIn(mcc$modern, name);
-        for (UserListBansEntry e : values.values()) if (name.equalsIgnoreCase(e.getValue().getName())) return e.getValue();
+        for (UserListBansEntry e : values.values()) if (name.equalsIgnoreCase(e.getValue().name())) return e.getValue();
         return null;
     }
 
@@ -63,7 +63,7 @@ public class UserListBans extends UserList<GameProfile, UserListBansEntry> {
         mcc$modern.add(entry.mcc$toModern());
         var server = mcc$server();
         if (server != null && entry.getValue() != null) {
-            var player = server.getPlayerList().getPlayer(entry.getValue().getId());
+            var player = server.getPlayerList().getPlayer(entry.getValue().id());
             if (player != null) player.connection.disconnect(net.minecraft.network.chat.Component.translatable("multiplayer.disconnect.banned"));
         }
     }

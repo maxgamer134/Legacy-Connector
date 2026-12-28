@@ -29,13 +29,13 @@ public class UserListOps extends UserList<GameProfile, UserListOpsEntry> {
         if (mcc$modern != null) return mcc$modern.getUserList();
         String[] names = new String[values.size()];
         int i = 0;
-        for (UserListOpsEntry e : values.values()) names[i++] = e.getValue().getName();
+        for (UserListOpsEntry e : values.values()) names[i++] = e.getValue().name();
         return names;
     }
 
     @Override
     protected String getObjectKey(GameProfile profile) {
-        return profile.getId().toString();
+        return profile.id().toString();
     }
 
     protected boolean isEmpty() {
@@ -54,7 +54,7 @@ public class UserListOps extends UserList<GameProfile, UserListOpsEntry> {
 
     public GameProfile getGameProfileFromName(String name) {
         if (mcc$modern != null) return mcc$profileIn(mcc$modern, name);
-        for (UserListOpsEntry e : values.values()) if (name.equalsIgnoreCase(e.getValue().getName())) return e.getValue();
+        for (UserListOpsEntry e : values.values()) if (name.equalsIgnoreCase(e.getValue().name())) return e.getValue();
         return null;
     }
 
@@ -102,7 +102,7 @@ public class UserListOps extends UserList<GameProfile, UserListOpsEntry> {
     private static void mcc$refresh(GameProfile profile) {
         var server = mcc$server();
         if (server == null || profile == null) return;
-        var player = server.getPlayerList().getPlayer(profile.getId());
+        var player = server.getPlayerList().getPlayer(profile.id());
         if (player != null) server.getPlayerList().sendPlayerPermissionLevel(player);
     }
 }

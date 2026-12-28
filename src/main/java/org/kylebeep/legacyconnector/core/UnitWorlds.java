@@ -597,7 +597,7 @@ public final class UnitWorlds {
             What what = switch (key) {
                 case "entities", "Entities", "Passengers", "Entity", "entity", "entity_data", "minecraft:entity_data", "minecraft:bucket_entity_data" -> What.ENTITY;
                 case "block_entities", "block_entity_data", "minecraft:block_entity_data" -> What.BLOCK_ENTITY;
-                default -> org.kylebeep.legacyconnector.core.OldNbt.contains(c, "count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || org.kylebeep.legacyconnector.core.OldNbt.contains(c, "components", Tag.TAG_COMPOUND) ? What.ITEM
+                default -> org.kylebeep.legacyconnector.core.OldNbt.contains(c, "count", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || org.kylebeep.legacyconnector.core.OldNbt.contains(c, "components", Tag.TAG_COMPOUND) ? What.ITEM
                         : c.contains("amplifier") || c.contains("duration") ? What.EFFECT : null;
             };
             if (what != null) rename(c, "id", what, rule);

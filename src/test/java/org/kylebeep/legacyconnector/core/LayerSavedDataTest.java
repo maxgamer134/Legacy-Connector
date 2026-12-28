@@ -13,7 +13,7 @@ import java.util.Set;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -77,24 +77,24 @@ class LayerSavedDataTest {
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
     }
 
-    private DimensionDataStorage storage() {
-        return new DimensionDataStorage(dir.toFile(), null, RegistryAccess.EMPTY);
+    private SavedDataStorage storage() {
+        return new SavedDataStorage(dir.toFile(), null, RegistryAccess.EMPTY);
     }
 
-    private static void save(DimensionDataStorage storage) {
+    private static void save(SavedDataStorage storage) {
         storage.save();
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
     }
 
-    private static Old old(DimensionDataStorage s) {
+    private static Old old(SavedDataStorage s) {
         return (Old) new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage(s).loadData(Old.class, "seasons");
     }
 
-    private static New later(DimensionDataStorage s) {
+    private static New later(SavedDataStorage s) {
         return (New) new legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage(s).getOrLoadData(New.class, "seasons");
     }
 
-    private static void create(DimensionDataStorage s, int oldDay, int newDay) {
+    private static void create(SavedDataStorage s, int oldDay, int newDay) {
         if (newDay > 0) {
             New n = new New("seasons");
             n.day = newDay;
@@ -299,7 +299,7 @@ class LayerSavedDataTest {
         maps.saveData(clean); // neither changed nor registered
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
         assertEquals(3, ((New) new legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage(storage()).getOrLoadData(New.class, "unregistered")).day);
-        new legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage((DimensionDataStorage) null).saveData(n);
+        new legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage((SavedDataStorage) null).saveData(n);
     }
 
     public static class Unreadable extends Old {
@@ -366,6 +366,6 @@ class LayerSavedDataTest {
         new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage(s).saveData(o);
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
         assertEquals(4, old(storage()).day);
-        new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((DimensionDataStorage) null).saveData(o);
+        new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((SavedDataStorage) null).saveData(o);
     }
 }

@@ -128,7 +128,7 @@ public final class LegacySpawn1710 {
         if (server != null && server.getWorldData().worldGenOptions().generateBonusChest()) {
             level.registryAccess().lookup(Registries.CONFIGURED_FEATURE)
                     .flatMap(r -> r.get(MiscOverworldFeatures.BONUS_CHEST))
-                    .ifPresent(h -> h.value().place(level, level.getChunkSource().getGenerator(), level.random, spawn));
+                    .ifPresent(h -> h.value().place(level, level.getChunkSource().getGenerator(), level.getRandom(), spawn));
         }
     }
 

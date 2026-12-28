@@ -13,7 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.kylebeep.legacyconnector.core.SavedDataFiles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,13 +31,13 @@ public final class WorldCapabilities1122 {
     private WorldCapabilities1122() {}
 
     /** Where the capabilities of a level are saved; null for the client's levels and other mods' copies of a level, which 1.12 did not save either. */
-    public static DimensionDataStorage storage(Level level) {
+    public static SavedDataStorage storage(Level level) {
         return level instanceof ServerLevel server && !org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(level) && server.getChunkSource() != null
                 ? server.getDataStorage() : null;
     }
 
     /** What an earlier view of the same level gathered, or null: its state is newer than the file. */
-    public static CapabilityDispatcher live(DimensionDataStorage storage) {
+    public static CapabilityDispatcher live(SavedDataStorage storage) {
         return storage != null && read(storage) instanceof Record record ? record.live : null;
     }
 
@@ -60,7 +60,7 @@ public final class WorldCapabilities1122 {
     }
 
     /** Gives the capabilities their saved data, and has them saved from now on. */
-    public static void restore(DimensionDataStorage storage, CapabilityDispatcher capabilities) {
+    public static void restore(SavedDataStorage storage, CapabilityDispatcher capabilities) {
         if (storage == null || capabilities == null) return;
         SavedData found = read(storage);
         if (found != null && !(found instanceof Record)) {
@@ -76,7 +76,7 @@ public final class WorldCapabilities1122 {
         record.attach(capabilities);
     }
 
-    private static SavedData read(DimensionDataStorage storage) {
+    private static SavedData read(SavedDataStorage storage) {
         SavedDataFiles.adoptForgeCapabilities(storage, FILE);
         return storage.get(new SavedData.Factory<SavedData>(() -> new Record(new CompoundTag()), (tag, registries) -> new Record(tag), null), FILE);
     }

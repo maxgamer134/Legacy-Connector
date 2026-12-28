@@ -268,7 +268,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             if (e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk && !chunk.getLevel().isClientSide()) {
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     if (be instanceof LegacyBlockEntity host && host.legacy != null) {
-                        chunk.setUnsaved(true);
+                        org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
                         break;
                     }
                 }
@@ -279,7 +279,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     private static void markChunksUnsaved(net.minecraft.server.level.ServerLevel level) {
         for (LegacyBlockEntity be : HOSTS.hosts(level, h -> h.level == level && !h.isRemoved() && h.legacy != null)) {
             net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(be.worldPosition.getX() >> 4, be.worldPosition.getZ() >> 4);
-            if (chunk != null) chunk.setUnsaved(true);
+            if (chunk != null) org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
         }
     }
 

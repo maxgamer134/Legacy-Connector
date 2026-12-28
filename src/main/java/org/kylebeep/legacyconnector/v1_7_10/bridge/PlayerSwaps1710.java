@@ -108,7 +108,7 @@ public final class PlayerSwaps1710 extends AbstractPlayerSwaps {
             return type.isInstance(world) ? world : null;
         }
         if (type == legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer.class && player instanceof ServerPlayer sp) {
-            return legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer.mcc$wrap(sp.server);
+            return legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer.mcc$wrap(sp.level().getServer());
         }
         if (type == com.mojang.authlib.GameProfile.class && player instanceof Player p) return p.getGameProfile();
         if (type == legacyconnector.v1_7_10.net.minecraft.client.Minecraft.class) return legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();

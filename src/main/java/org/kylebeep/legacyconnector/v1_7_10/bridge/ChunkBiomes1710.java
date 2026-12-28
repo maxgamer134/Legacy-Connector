@@ -36,7 +36,7 @@ public final class ChunkBiomes1710 {
             var replaced = cells[(z - baseZ) << 2 | (x - baseX)];
             return replaced != null ? replaced : chunk.getNoiseBiome(x, y, z);
         }, level.getChunkSource().randomState().sampler());
-        chunk.setUnsaved(true);
+        org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
         synchronized (CHANGED) {
             if (!listening) {
                 listening = true;
@@ -53,7 +53,7 @@ public final class ChunkBiomes1710 {
         CHANGED.take().forEach((level, chunks) -> {
             List<ChunkAccess> loaded = new ArrayList<>();
             for (LevelChunk chunk : chunks) {
-                if (level.getChunkSource().getChunkNow(chunk.getPos().x, chunk.getPos().z) == chunk) loaded.add(chunk);
+                if (level.getChunkSource().getChunkNow(chunk.getPos().x(), chunk.getPos().z()) == chunk) loaded.add(chunk);
             }
             if (!loaded.isEmpty()) level.getChunkSource().chunkMap.resendBiomesForChunks(loaded);
         });

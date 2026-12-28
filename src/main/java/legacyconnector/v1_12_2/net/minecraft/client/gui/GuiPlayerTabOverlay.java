@@ -25,7 +25,7 @@ public class GuiPlayerTabOverlay extends Gui {
         return com.google.common.collect.ComparisonChain.start()
                 .compareTrueFirst(a.getGameType() != spectator, b.getGameType() != spectator)
                 .compare(teamA != null ? teamA.getName() : "", teamB != null ? teamB.getName() : "")
-                .compare(a.getGameProfile().getName(), b.getGameProfile().getName())
+                .compare(a.getGameProfile().name(), b.getGameProfile().name())
                 .result();
     }
 
@@ -105,7 +105,7 @@ public class GuiPlayerTabOverlay extends Gui {
     public String getPlayerName(legacyconnector.v1_12_2.net.minecraft.client.network.NetworkPlayerInfo info) {
         ITextComponent display = info.getDisplayName();
         if (display != null) return display.getFormattedText();
-        return legacyconnector.v1_12_2.net.minecraft.scoreboard.ScorePlayerTeam.formatPlayerName(info.getPlayerTeam(), info.getGameProfile().getName());
+        return legacyconnector.v1_12_2.net.minecraft.scoreboard.ScorePlayerTeam.formatPlayerName(info.getPlayerTeam(), info.getGameProfile().name());
     }
 
     /** The ping bars of a player at the right end of a row {@code width} wide (the modern tab list's own icons and thresholds). */
@@ -132,7 +132,7 @@ public class GuiPlayerTabOverlay extends Gui {
         int points = score == null ? 0 : score.value();
         try {
             if (modern.getRenderType() == net.minecraft.world.scores.criteria.ObjectiveCriteria.RenderType.HEARTS) {
-                if (info != null) access().legacyconnector$renderHearts(y, minX, maxX, info.getGameProfile().getId(), gui, points);
+                if (info != null) access().legacyconnector$renderHearts(y, minX, maxX, info.getGameProfile().id(), gui, points);
             } else {
                 ScoreText.draw(gui, points, y, maxX);
             }

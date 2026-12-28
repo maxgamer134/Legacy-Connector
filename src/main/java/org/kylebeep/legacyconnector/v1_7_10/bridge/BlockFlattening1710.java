@@ -265,7 +265,7 @@ public final class BlockFlattening1710 {
                 }
             }
             if (changed > 0) {
-                chunk.setUnsaved(true);
+                org.kylebeep.legacyconnector.core.OldSaving.unsaved(chunk, true);
                 LOG.debug("Chunk {}: {} legacy block state(s) moved to their subtype blocks", chunk.getPos(), changed);
             }
         } catch (RuntimeException | LinkageError e) {

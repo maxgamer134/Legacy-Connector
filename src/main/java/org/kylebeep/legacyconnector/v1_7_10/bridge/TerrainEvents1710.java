@@ -232,7 +232,7 @@ public final class TerrainEvents1710 {
         boolean overworld = dimension == net.minecraft.world.level.Level.OVERWORLD;
         if (!overworld && dimension != net.minecraft.world.level.Level.NETHER && dimension != net.minecraft.world.level.Level.END
                 || !MinecraftForge.EVENT_BUS.mcc$hasListeners(ReplaceBiomeBlocks.class) && !MinecraftForge.EVENT_BUS.mcc$hasListeners(ChunkProviderEvent.class)) return false;
-        int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int cx = chunk.getPos().x(), cz = chunk.getPos().z();
         boolean[] denied = new boolean[1];
         try (var turn = org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(LOCK, region.getLevel(), cx, cz)) {
             World world = World.mcc$wrap(region);
@@ -256,7 +256,7 @@ public final class TerrainEvents1710 {
 
         @Override
         public void shape(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
-            int cx = chunk.getPos().x, cz = chunk.getPos().z;
+            int cx = chunk.getPos().x(), cz = chunk.getPos().z();
             try (var turn = org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(LOCK, level, cx, cz)) {
                 World world = World.mcc$wrap(level);
                 exclusive(() -> world.mcc$reading(() -> postSurface(world, chunk, cx, cz, level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? 256 : 128)));
@@ -310,7 +310,7 @@ public final class TerrainEvents1710 {
     /** Writes back what changed in the arrays. */
     static void write(net.minecraft.world.level.chunk.ChunkAccess chunk, Block[] blocks, byte[] meta, Block[] oldBlocks, byte[] oldMeta, int height,
             java.util.function.Consumer<net.minecraft.world.level.block.state.BlockState> placed) {
-        int from = Math.max(0, chunk.getMinY()), to = Math.min(height, (chunk.getMaxY() + 1)), cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int from = Math.max(0, chunk.getMinY()), to = Math.min(height, (chunk.getMaxY() + 1)), cx = chunk.getPos().x(), cz = chunk.getPos().z();
         var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
         for (int i = 0; i < blocks.length; i++) {
             if (blocks[i] == oldBlocks[i] && meta[i] == oldMeta[i]) continue;

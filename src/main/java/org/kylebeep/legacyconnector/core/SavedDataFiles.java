@@ -4,7 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
 /**
  * File names of legacy saved data ({@code WorldSavedData}, 1.7.10 and 1.12.2). Mods find their data by listing the world's data
@@ -58,7 +58,7 @@ public final class SavedDataFiles {
     private static final java.util.Map<Path, Set<String>> KEPT = new ConcurrentHashMap<>();
 
     /** {@link #file(String)} in the data folder of {@code storage}, after {@link #migrate}. */
-    public static String file(DimensionDataStorage storage, String name) {
+    public static String file(SavedDataStorage storage, String name) {
         String file = file(name);
         if (KEPT.isEmpty() || storage == null) return file;
         try {
@@ -143,8 +143,8 @@ public final class SavedDataFiles {
     }
 
     /** The folder a storage keeps its files in, or null. */
-    static Path folder(DimensionDataStorage storage) throws IllegalAccessException {
-        for (var f : DimensionDataStorage.class.getDeclaredFields()) {
+    static Path folder(SavedDataStorage storage) throws IllegalAccessException {
+        for (var f : SavedDataStorage.class.getDeclaredFields()) {
             if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
             Path folder = null;
             if (f.getType() == java.io.File.class) {
@@ -168,7 +168,7 @@ public final class SavedDataFiles {
      * oldest are kept, since the data was whole before the first failure. True when there is no such file or a copy of it exists; after false the file must
      * not be written.
      */
-    public static boolean keepCopy(DimensionDataStorage storage, String name) {
+    public static boolean keepCopy(SavedDataStorage storage, String name) {
         try {
             Path folder = folder(storage);
             Path file = folder == null ? null : folder.resolve(name + ".dat");
@@ -193,7 +193,7 @@ public final class SavedDataFiles {
      * nothing else), the name 1.20.1's mods use here too. A file without the game's {@code DataVersion} is taken for Forge's and copied to {@code own}, once: before
      * anything is read there, and before 1.20.1's mods write over it.
      */
-    public static void adoptForgeCapabilities(DimensionDataStorage storage, String own) {
+    public static void adoptForgeCapabilities(SavedDataStorage storage, String own) {
         try {
             Path folder = folder(storage);
             if (folder == null) return;
@@ -211,7 +211,7 @@ public final class SavedDataFiles {
     }
 
     /** What {@code <name>.dat} holds under {@code data} when the original game wrote it (it has no {@code DataVersion}); else null. */
-    static net.minecraft.nbt.CompoundTag originalData(DimensionDataStorage storage, String name) {
+    static net.minecraft.nbt.CompoundTag originalData(SavedDataStorage storage, String name) {
         try {
             Path folder = folder(storage);
             Path file = folder == null ? null : folder.resolve(name + ".dat");
@@ -228,7 +228,7 @@ public final class SavedDataFiles {
      * The counters of the original game's {@code idcounts.dat} (not compressed, one number per key): mods number their data files with them, and counting
      * from 0 again would give a new backpack or map the file of an old one. Empty when there is no such file.
      */
-    public static java.util.Map<String, Integer> originalCounts(DimensionDataStorage storage) {
+    public static java.util.Map<String, Integer> originalCounts(SavedDataStorage storage) {
         java.util.Map<String, Integer> out = new java.util.HashMap<>();
         try {
             Path folder = storage == null ? null : folder(storage);
@@ -254,7 +254,7 @@ public final class SavedDataFiles {
      * character, a modern mod of the same name), the original's file is copied there once, so that a world from the original game keeps what the mod
      * saved. A file with the game's {@code DataVersion} is not the original's, and the game's own names are left alone.
      */
-    public static void adoptOriginal(DimensionDataStorage storage, String name) {
+    public static void adoptOriginal(SavedDataStorage storage, String name) {
         if (storage == null || name.isEmpty() || name.startsWith(".") || name.indexOf('/') >= 0 || name.indexOf('\\') >= 0) return;
         String own = file(name);
         if (own.equals(name) || reserved(name)) return;
@@ -282,7 +282,7 @@ public final class SavedDataFiles {
      * name {@link #file} would not prefix. A file that exists under the new name wins and the old one is left alone; a file that
      * cannot be renamed is skipped (logged once), and never fails the world load.
      */
-    public static void migrate(DimensionDataStorage storage) {
+    public static void migrate(SavedDataStorage storage) {
         if (storage == null) return;
         try {
             Path folder = folder(storage);

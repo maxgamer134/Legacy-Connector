@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -17,7 +17,7 @@ class SavedDataCopiesTest {
 
     private boolean keep(String content) throws Exception {
         Files.writeString(dir.resolve("data.dat"), content);
-        return SavedDataFiles.keepCopy(new DimensionDataStorage(dir.toFile(), null, RegistryAccess.EMPTY), "data");
+        return SavedDataFiles.keepCopy(new SavedDataStorage(dir.toFile(), null, RegistryAccess.EMPTY), "data");
     }
 
     private long copies() throws Exception {
@@ -45,7 +45,7 @@ class SavedDataCopiesTest {
 
     @Test
     void noFileNoCopy() throws Exception {
-        assertTrue(SavedDataFiles.keepCopy(new DimensionDataStorage(dir.toFile(), null, RegistryAccess.EMPTY), "data"));
+        assertTrue(SavedDataFiles.keepCopy(new SavedDataStorage(dir.toFile(), null, RegistryAccess.EMPTY), "data"));
         assertEquals(0, copies());
     }
 }

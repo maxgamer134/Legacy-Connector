@@ -82,10 +82,10 @@ public class PlayerList {
 
     private static void mcc$joined(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
         var wanted = mcc$joinType;
-        if (wanted == null || !(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) || wanted.getKey().get() != p.server) return;
+        if (wanted == null || !(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) || wanted.getKey().get() != p.level().getServer()) return;
         var mode = wanted.getValue().mcc$modern();
         // NOT_SET: the original then gave the world's own mode
-        p.setGameMode(mode != null && wanted.getValue().getID() >= 0 ? mode : p.server.getDefaultGameType());
+        p.setGameMode(mode != null && wanted.getValue().getID() >= 0 ? mode : p.level().getServer().getDefaultGameType());
     }
 
     /**
@@ -340,7 +340,7 @@ public class PlayerList {
     public void transferPlayerToDimension(EntityPlayerMP player, int dimensionIn, legacyconnector.v1_12_2.net.minecraftforge.common.util.ITeleporter teleporter) {
         var sp = player == null ? null : player.mcc$serverPlayer();
         if (sp == null) return;
-        var target = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.levelOf(sp.server, dimensionIn);
+        var target = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.levelOf(sp.level().getServer(), dimensionIn);
         if (target == null) return;
         org.kylebeep.legacyconnector.v1_12_2.bridge.Travel1122.run(() -> mcc$transfer(player, sp, target, teleporter));
     }
@@ -395,8 +395,8 @@ public class PlayerList {
         boolean staysPut = teleporter == null || mcc$staysPut(teleporter, m.level(), target);
         org.kylebeep.legacyconnector.v1_12_2.bridge.Travel1122.run(() -> LegacyTravel.<net.minecraft.world.entity.Entity, net.minecraft.world.level.Level>go(target,
                 net.minecraft.world.entity.Entity::level, () -> m.level() == target ? m
-                    : m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, entrance == null ? mcc$arrival(m.level(), target, m.position()) : entrance.getBottomCenter(), m.getDeltaMovement(), m.getYRot(),
-                            m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING)), staysPut ? null : arrived -> {
+                    : m.changeDimension(new net.minecraft.world.level.portal.TeleportTransition(target, entrance == null ? mcc$arrival(m.level(), target, m.position()) : entrance.getBottomCenter(), m.getDeltaMovement(), m.getYRot(),
+                            m.getXRot(), net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING)), staysPut ? null : arrived -> {
             legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$place(teleporter, toWorldIn, arrived == m ? entityIn : org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(arrived),
                     arrived.getYRot());
         }, org.kylebeep.legacyconnector.v1_12_2.bridge.Travel1122::syncPosition));
@@ -454,7 +454,7 @@ public class PlayerList {
         var m = modern();
         var sp = playerIn == null ? null : playerIn.mcc$serverPlayer();
         if (m == null || sp == null) return playerIn;
-        var fresh = org.kylebeep.legacyconnector.v1_12_2.bridge.DimensionHooks1122.respawn(sp.server, playerIn, dimension, conqueredEnd);
+        var fresh = org.kylebeep.legacyconnector.v1_12_2.bridge.DimensionHooks1122.respawn(sp.level().getServer(), playerIn, dimension, conqueredEnd);
         EntityPlayerMP v = view(fresh);
         return v != null ? v : playerIn;
     }
@@ -512,7 +512,7 @@ public class PlayerList {
     public void changePlayerDimension(EntityPlayerMP player, int dimensionIn) {
         var sp = player == null ? null : player.mcc$serverPlayer();
         if (sp == null) return;
-        var target = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.levelOf(sp.server, dimensionIn);
+        var target = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.levelOf(sp.level().getServer(), dimensionIn);
         if (target == null) return;
         transferPlayerToDimension(player, dimensionIn,
                 org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(target) instanceof legacyconnector.v1_12_2.net.minecraft.world.WorldServer world

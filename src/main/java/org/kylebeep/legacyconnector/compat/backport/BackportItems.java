@@ -73,9 +73,9 @@ public final class BackportItems {
             }
         }
         if (id.isEmpty()) return changed;
-        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return stack(c, id, registries) | changed;
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "count", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return stack(c, id, registries) | changed;
         String effect = RENAMED.get(id);
-        if (effect != null && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "duration", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
+        if (effect != null && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "duration", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
             c.putString("id", effect);
             return true;
         }
@@ -92,7 +92,7 @@ public final class BackportItems {
         BackportWorlds.Named n = BackportWorlds.savedItem(id);
         if (n == null) return false;
         CompoundTag components = c.getCompoundOrEmpty("components");
-        int damage = org.kylebeep.legacyconnector.core.OldNbt.contains(components, META, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? components.getIntOr(META, 0) : Math.max(0, n.meta());
+        int damage = org.kylebeep.legacyconnector.core.OldNbt.contains(components, META, org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? components.getIntOr(META, 0) : Math.max(0, n.meta());
         Identifier to = target(n.name(), damage, components.getCompoundOrEmpty(DATA));
         if (to == null) return false; // the pack keeps this copy, or it is the mod's own
         components.remove(META);

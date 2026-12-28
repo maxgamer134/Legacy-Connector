@@ -95,7 +95,7 @@ public final class MissingMembers1201 {
         if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel here)) return null;
         net.minecraft.core.BlockPos pos = Round6Compat.portalEntrancePos(entity);
         if (pos == null || !(here.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.Portal portal)) return null;
-        net.minecraft.world.level.portal.DimensionTransition t = portal.getPortalDestination(here, entity, pos);
+        net.minecraft.world.level.portal.TeleportTransition t = portal.getPortalDestination(here, entity, pos);
         if (t == null || t.newLevel() != destination) return null;
         return new LegacyPortalInfo(t.pos(), t.speed(), t.yRot(), t.xRot());
     }
@@ -169,7 +169,7 @@ public final class MissingMembers1201 {
             }
         }
         if (load && !wasLoaded) {
-            net.minecraft.world.level.chunk.LevelChunk chunk = player.level().getChunkSource().getChunkNow(pos.x, pos.z);
+            net.minecraft.world.level.chunk.LevelChunk chunk = player.level().getChunkSource().getChunkNow(pos.x(), pos.z());
             if (chunk != null) player.connection.chunkSender.markChunkPendingToSend(chunk);
         } else if (!load && wasLoaded) {
             player.connection.chunkSender.dropChunk(player, pos);

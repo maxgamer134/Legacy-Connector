@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.minecraft.util.context.ContextKeySet;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyLootContextBuilder1192;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LootParams.Builder.class)
 public abstract class LootParamsLegacyCreateHooks1192Mixin {
     @Inject(method = "create", at = @At("HEAD"))
-    private void legacyconnector$oldBuilderHooks(LootContextParamSet set, CallbackInfoReturnable<LootParams> cir) {
+    private void legacyconnector$oldBuilderHooks(ContextKeySet set, CallbackInfoReturnable<LootParams> cir) {
         LegacyLootContextBuilder1192.vanillaCreates((LootParams.Builder) (Object) this, set);
     }
 }

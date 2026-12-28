@@ -70,7 +70,7 @@ public final class StructureMarkers1122 {
             var next = queue.pollFirstEntry();
             var key = next.getKey();
             var scan = next.getValue();
-            var chunk = level.getChunkSource().getChunkNow(key.x, key.z);
+            var chunk = level.getChunkSource().getChunkNow(key.x(), key.z());
             if (chunk == null) {
                 if (++scan.retries <= 5) queue.put(key, scan);
                 continue;

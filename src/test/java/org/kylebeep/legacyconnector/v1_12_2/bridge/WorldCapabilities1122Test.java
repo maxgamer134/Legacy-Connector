@@ -24,7 +24,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -139,7 +139,7 @@ class WorldCapabilities1122Test {
     private ServerLevel level(String dimension) throws Exception {
         var level = BlocksLevel.of(Map.of());
         var chunks = Allocated.of(ServerChunkCache.class);
-        Allocated.set(chunks, ServerChunkCache.class, "dataStorage", new DimensionDataStorage(folder(dimension).toFile(), null, RegistryAccess.EMPTY));
+        Allocated.set(chunks, ServerChunkCache.class, "dataStorage", new SavedDataStorage(folder(dimension).toFile(), null, RegistryAccess.EMPTY));
         Allocated.set(level, ServerLevel.class, "chunkSource", chunks);
         return level;
     }

@@ -153,7 +153,7 @@ public final class LegacyPuzzlesNetwork {
                         return message;
                     },
                     toClient ? (player, message) -> handle((MessageV2) message, player, clientGame()) : null,
-                    toClient ? null : (player, message) -> handle((MessageV2) message, player, player.server));
+                    toClient ? null : (player, message) -> handle((MessageV2) message, player, player.level().getServer()));
         }
 
         @Override

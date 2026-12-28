@@ -30,7 +30,7 @@ public class RecipeBookServer extends RecipeBook {
         var out = new java.util.ArrayList<net.minecraft.world.item.crafting.RecipeHolder<?>>();
         var sp = player == null ? null : player.mcc$serverPlayer();
         if (recipes == null || sp == null) return out;
-        var manager = sp.server.getRecipeManager();
+        var manager = sp.level().getServer().getRecipeManager();
         for (IRecipe r : recipes) {
             if (r == null || r.getRegistryName() == null) continue;
             manager.byKey(r.getRegistryName().mcc$modern()).ifPresent(out::add);

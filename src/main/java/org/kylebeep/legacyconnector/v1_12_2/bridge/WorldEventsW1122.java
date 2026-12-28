@@ -71,7 +71,7 @@ public final class WorldEventsW1122 {
             var watched = WATCHED.get(e.getPlayer());
             var previous = watched == null ? null : watched.remove(new WatchedChunk(e.getLevel().dimension(), e.getPos().pack()));
             net.minecraft.world.level.chunk.LevelChunk chunk = previous == null ? null : previous.get();
-            if (chunk == null) chunk = e.getLevel().getChunkSource().getChunkNow(e.getPos().x, e.getPos().z);
+            if (chunk == null) chunk = e.getLevel().getChunkSource().getChunkNow(e.getPos().x(), e.getPos().z());
             if (chunk == null) {
                 chunk = new net.minecraft.world.level.chunk.EmptyLevelChunk(e.getLevel(), e.getPos(), e.getLevel().registryAccess()
                         .lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS));

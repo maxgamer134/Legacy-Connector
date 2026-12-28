@@ -68,7 +68,7 @@ public final class LegacySpawnerData {
                 }
                 old = true;
                 CompoundTag rest = entry.copy();
-                int weight = org.kylebeep.legacyconnector.core.OldNbt.contains(rest, "Weight", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? rest.getIntOr("Weight", 0) : 1;
+                int weight = org.kylebeep.legacyconnector.core.OldNbt.contains(rest, "Weight", org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? rest.getIntOr("Weight", 0) : 1;
                 CompoundTag entity = rest.getCompoundOrEmpty("Entity");
                 rest.remove("Weight");
                 rest.remove("Entity");

@@ -17,7 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -219,10 +219,10 @@ public final class ItemCallbacks {
         return view == null ? 0 : legacy.getMaxItemUseDuration(view);
     }
 
-    static UseAnim useAnimation(Item legacy, net.minecraft.world.item.ItemStack stack) {
+    static ItemUseAnimation useAnimation(Item legacy, net.minecraft.world.item.ItemStack stack) {
         ItemStack view = ItemStack.mcc$wrap(stack);
         var action = view == null ? null : legacy.getItemUseAction(view);
-        return action == null ? UseAnim.NONE : action.mcc$modern(); // 1.7.10 only compared the answer: null posed nothing
+        return action == null ? ItemUseAnimation.NONE : action.mcc$modern(); // 1.7.10 only compared the answer: null posed nothing
     }
 
     static void releaseUsing(Item legacy, net.minecraft.world.item.ItemStack stack, Level level, LivingEntity entity, int timeLeft) {

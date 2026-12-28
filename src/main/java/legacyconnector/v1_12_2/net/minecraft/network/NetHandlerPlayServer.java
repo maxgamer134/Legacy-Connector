@@ -69,8 +69,8 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
     private void mcc$handle(Packet<?> packet) {
         var m = modern();
         if (m == null) return;
-        if (!m.player.server.isSameThread()) {
-            m.player.server.execute(() -> mcc$handle(packet));
+        if (!m.player.level().getServer().isSameThread()) {
+            m.player.level().getServer().execute(() -> mcc$handle(packet));
             return;
         }
         var described = packet.mcc$modern();
@@ -81,8 +81,8 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
     public void processUseEntity(legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketUseEntity packet) {
         var m = modern();
         if (m == null) return;
-        if (!m.player.server.isSameThread()) {
-            m.player.server.execute(() -> processUseEntity(packet));
+        if (!m.player.level().getServer().isSameThread()) {
+            m.player.level().getServer().execute(() -> processUseEntity(packet));
             return;
         }
         var described = packet.mcc$modern(m.player.isShiftKeyDown()); // the modern packet sets the player's sneaking, 1.12.2's did not touch it
@@ -104,8 +104,8 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
         var m = modern();
         if (m == null) return;
         // keeps the player's settings 1.12.2's packet does not know (text filtering, being listed)
-        if (m.player.server.isSameThread()) player.handleClientSettings(packet);
-        else m.player.server.execute(() -> player.handleClientSettings(packet));
+        if (m.player.level().getServer().isSameThread()) player.handleClientSettings(packet);
+        else m.player.level().getServer().execute(() -> player.handleClientSettings(packet));
     }
 
     private static java.lang.reflect.Field aboveGroundField() throws ReflectiveOperationException {
@@ -242,7 +242,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
         var m = modern();
         if (m != null && packetIn instanceof legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketConfirmTransaction confirm && !confirm.wasAccepted()) {
             // the client of 1.12.2 answered a refused click at once and could click again; today's does not know the packet. In a later tick, as the answer came
-            m.player.server.schedule(new net.minecraft.server.TickTask(m.player.server.getTickCount(), () -> processConfirmTransaction(
+            m.player.level().getServer().schedule(new net.minecraft.server.TickTask(m.player.level().getServer().getTickCount(), () -> processConfirmTransaction(
                     new legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketConfirmTransaction(confirm.getWindowId(), confirm.getActionNumber(), true))));
             return;
         }

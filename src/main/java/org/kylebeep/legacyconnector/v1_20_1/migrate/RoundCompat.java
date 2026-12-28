@@ -189,13 +189,13 @@ public final class RoundCompat {
 
     /** {@code NbtUtils.writeGameProfile}: name, id and the properties (value and signature) in the 1.20.1 layout. */
     public static CompoundTag writeGameProfile(CompoundTag tag, com.mojang.authlib.GameProfile profile) {
-        if (profile.getName() != null && !profile.getName().isEmpty()) tag.putString("Name", profile.getName());
-        if (profile.getId() != null) org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "Id", profile.getId());
-        if (!profile.getProperties().isEmpty()) {
+        if (profile.name() != null && !profile.name().isEmpty()) tag.putString("Name", profile.name());
+        if (profile.id() != null) org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "Id", profile.id());
+        if (!profile.properties().isEmpty()) {
             CompoundTag props = new CompoundTag();
-            for (String key : profile.getProperties().keySet()) {
+            for (String key : profile.properties().keySet()) {
                 ListTag list = new ListTag();
-                for (com.mojang.authlib.properties.Property p : profile.getProperties().get(key)) {
+                for (com.mojang.authlib.properties.Property p : profile.properties().get(key)) {
                     CompoundTag e = new CompoundTag();
                     e.putString("Value", p.value());
                     if (p.hasSignature()) e.putString("Signature", p.signature());
@@ -219,7 +219,7 @@ public final class RoundCompat {
             for (String key : props.keySet()) {
                 for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(props, key, 10)) {
                     CompoundTag e = (CompoundTag) t;
-                    profile.getProperties().put(key, org.kylebeep.legacyconnector.core.OldNbt.contains(e, "Signature", 8)
+                    profile.properties().put(key, org.kylebeep.legacyconnector.core.OldNbt.contains(e, "Signature", 8)
                             ? new com.mojang.authlib.properties.Property(key, e.getStringOr("Value", ""), e.getStringOr("Signature", ""))
                             : new com.mojang.authlib.properties.Property(key, e.getStringOr("Value", "")));
                 }
@@ -675,11 +675,11 @@ public final class RoundCompat {
 
     /** {@code SkullBlockEntity.updateGameprofile(profile, callback)}: fetched through the profile cache by id, answering the given profile when none is found. */
     public static void updateGameprofile(com.mojang.authlib.GameProfile profile, java.util.function.Consumer<com.mojang.authlib.GameProfile> callback) {
-        if (profile == null || profile.getId() == null) {
+        if (profile == null || profile.id() == null) {
             callback.accept(profile);
             return;
         }
-        net.minecraft.world.level.block.entity.SkullBlockEntity.fetchGameProfile(profile.getId())
+        net.minecraft.world.level.block.entity.SkullBlockEntity.fetchGameProfile(profile.id())
                 .thenAccept(found -> callback.accept(found.orElse(profile)));
     }
 
@@ -759,7 +759,7 @@ public final class RoundCompat {
     // ---- text, saved data, brewing, small queries ----
 
     @SuppressWarnings("unchecked")
-    public static <T extends net.minecraft.world.level.saveddata.SavedData> T getSavedData(net.minecraft.world.level.storage.DimensionDataStorage storage,
+    public static <T extends net.minecraft.world.level.saveddata.SavedData> T getSavedData(net.minecraft.world.level.storage.SavedDataStorage storage,
             java.util.function.Function<CompoundTag, T> loader, String name) {
         return storage.get(new net.minecraft.world.level.saveddata.SavedData.Factory<>(() -> {
             throw new IllegalStateException("saved data " + name + " is only read here");

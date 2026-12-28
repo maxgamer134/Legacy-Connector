@@ -290,7 +290,7 @@ public abstract class CommandBase implements ICommand {
                     .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC);
             String senderName = sender.getCommandSenderName();
             for (var p : server.getPlayerList().getPlayers()) {
-                if (p.getGameProfile().getName().equals(senderName) || !server.getPlayerList().isOp(p.getGameProfile())) continue;
+                if (p.getGameProfile().name().equals(senderName) || !server.getPlayerList().isOp(p.getGameProfile())) continue;
                 p.sendSystemMessage(notice);
             }
         }

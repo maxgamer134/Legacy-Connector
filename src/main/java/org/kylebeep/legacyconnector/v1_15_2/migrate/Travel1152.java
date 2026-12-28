@@ -14,7 +14,7 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPlatformFeature;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.portal.PortalForcer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -41,7 +41,7 @@ public final class Travel1152 {
             player.showEndCredits(); // only the game's own teleporter did this
             return player;
         }
-        DimensionTransition arrival = arrival(entity, from, to, true);
+        TeleportTransition arrival = arrival(entity, from, to, true);
         return arrival == null ? null : entity.changeDimension(arrival);
     }
 
@@ -60,7 +60,7 @@ public final class Travel1152 {
     }
 
     /** {@code repositionEntity.apply(spawnPortal)}: null when the entity stays, because there is no portal for it. */
-    static DimensionTransition arrival(Entity entity, ServerLevel from, ServerLevel to, boolean spawnPortal) {
+    static TeleportTransition arrival(Entity entity, ServerLevel from, ServerLevel to, boolean spawnPortal) {
         boolean player = entity instanceof ServerPlayer;
         Vec3 speed = entity.getDeltaMovement();
         float yaw = entity.getYRot(), pitch = entity.getXRot();
@@ -75,12 +75,12 @@ public final class Travel1152 {
             }
         };
         if (to.dimension() == Level.END) {
-            if (!player) return new DimensionTransition(to, at, speed, yaw, pitch, DimensionTransition.DO_NOTHING);
+            if (!player) return new TeleportTransition(to, at, speed, yaw, pitch, TeleportTransition.DO_NOTHING);
             // a player stands on a platform made for it, one block lower
             BlockPos feet = BlockPos.containing(at).below();
             EndPlatformFeature.createEndPlatform(to, feet, false);
-            return new DimensionTransition(to, feet.getBottomCenter(), Vec3.ZERO, from.dimension() == Level.OVERWORLD ? 90.0F : yaw, 0.0F,
-                    DimensionTransition.PLAY_PORTAL_SOUND);
+            return new TeleportTransition(to, feet.getBottomCenter(), Vec3.ZERO, from.dimension() == Level.OVERWORLD ? 90.0F : yaw, 0.0F,
+                    TeleportTransition.PLAY_PORTAL_SOUND);
         }
         boolean toSpawn = place(from.dimension(), to.dimension(), player) == Place.WORLD_SPAWN;
         // the game failed with an exception for a traveller that had come through no portal; it arrives without one
@@ -91,7 +91,7 @@ public final class Travel1152 {
             speed = exit.speed;
             yaw += exit.angle;
         }
-        return new DimensionTransition(to, at, speed, yaw, pitch, DimensionTransition.PLAY_PORTAL_SOUND);
+        return new TeleportTransition(to, at, speed, yaw, pitch, TeleportTransition.PLAY_PORTAL_SOUND);
     }
 
     /** The place in the portal closest to {@code near}; a player gets a new portal where there is none. */
