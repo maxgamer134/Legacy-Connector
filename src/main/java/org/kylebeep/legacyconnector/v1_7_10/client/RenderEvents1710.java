@@ -10,7 +10,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderWorldLastEv
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;

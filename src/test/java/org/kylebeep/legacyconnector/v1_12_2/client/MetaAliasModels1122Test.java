@@ -95,7 +95,7 @@ class MetaAliasModels1122Test {
             var places = Models1122.modernLocations(name);
             assertEquals(new HashSet<>(places).size(), places.size());
             assertEquals(4, places.stream().map(l -> l.getVariant()).filter(v -> v.matches("meta=[0-3]")).count());
-            var models = new HashMap<net.minecraft.client.resources.model.ModelResourceLocation, net.minecraft.client.resources.model.BakedModel>();
+            var models = new HashMap<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel>();
             var registry = new BakedRegistry1122(models);
             registry.putObject(name, model());
             registry.putObject(name, model());
@@ -127,15 +127,15 @@ class MetaAliasModels1122Test {
     void aStateThatLooksLikeTheStoredOneKeepsItsLookInAMapThatBakesOnDemand() throws Exception {
         keepsItsLook("spawner_on_demand", new HashMap<>() {
             @Override
-            public net.minecraft.client.resources.model.BakedModel put(net.minecraft.client.resources.model.ModelResourceLocation key,
-                    net.minecraft.client.resources.model.BakedModel value) {
+            public legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel put(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation key,
+                    legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel value) {
                 super.put(key, value);
                 return null;
             }
         });
     }
 
-    private static void keepsItsLook(String path, Map<net.minecraft.client.resources.model.ModelResourceLocation, net.minecraft.client.resources.model.BakedModel> models)
+    private static void keepsItsLook(String path, Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel> models)
             throws Exception {
         String id = "aliasfixture:" + path;
         var part = PropertyInteger.create("part", 0, 3);
@@ -162,8 +162,8 @@ class MetaAliasModels1122Test {
         try {
             likeMeta.set(null, java.util.Set.of(id + "#part=1", id + "#part=2"));
             var cube = Models1122.modern(Models1122.unbaked());
-            var smart = new net.neoforged.neoforge.client.model.BakedModelWrapper<net.minecraft.client.resources.model.BakedModel>(cube) {};
-            var shape = new net.neoforged.neoforge.client.model.BakedModelWrapper<net.minecraft.client.resources.model.BakedModel>(cube) {};
+            var smart = new legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper<legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel>(cube) {};
+            var shape = new legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper<legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel>(cube) {};
             for (var place : Models1122.modernLocations(new ModelResourceLocation(id, "part=0"))) models.put(place, cube);
             var registry = new BakedRegistry1122(models);
             registry.putObject(new ModelResourceLocation(id, "part=0"), Models1122.legacy(smart));
@@ -209,7 +209,7 @@ class MetaAliasModels1122Test {
             var places = Models1122.modernLocations(north);
             var one = new ModelResourceLocation("aliasfixture:shared", places.get(3).getVariant());
             assertEquals(List.of(places.get(3)), Models1122.modernLocations(one));
-            var models = new HashMap<net.minecraft.client.resources.model.ModelResourceLocation, net.minecraft.client.resources.model.BakedModel>();
+            var models = new HashMap<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel>();
             var registry = new BakedRegistry1122(models);
             var first = model();
             var second = model();
@@ -227,7 +227,7 @@ class MetaAliasModels1122Test {
     @Test
     void theManagersRegistryIsTheEventsWhileModelsAreBaked() {
         var manager = legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance();
-        var models = new HashMap<net.minecraft.client.resources.model.ModelResourceLocation, net.minecraft.client.resources.model.BakedModel>();
+        var models = new HashMap<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel>();
         var events = new BakedRegistry1122(models);
         CustomModels1122.setBaking(models);
         try {

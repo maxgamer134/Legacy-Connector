@@ -6,13 +6,13 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelRe
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
@@ -32,13 +32,13 @@ final class HeldItemModels189 {
         return Hosts1122.overrides(item, "getModel", legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class, EntityPlayer.class, int.class);
     }
 
-    static void wrap(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models, Map<String, BakedModel> putByName) {
+    static void wrap(Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models, Map<String, BakedModel> putByName) {
         Map<String, BakedModel> named = new HashMap<>(putByName);
         for (var item : ItemBridge1122.modItems()) {
             if (!chooses(item.getClass())) continue;
             for (var modern : ItemBridge1122.variants(item).values()) {
                 if (modern == null) continue;
-                var key = net.minecraft.client.resources.model.ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(modern));
+                var key = legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(modern));
                 var base = models.get(key);
                 if (base != null && !(base instanceof View)) models.put(key, new View(base, item, named));
             }
@@ -83,7 +83,7 @@ final class HeldItemModels189 {
 
         private static BakedModel baked(ModelResourceLocation location) {
             var manager = Minecraft.getInstance().getModelManager();
-            var direct = manager.getModel(new net.minecraft.client.resources.model.ModelResourceLocation(location.mcc$modern(), location.getVariant()));
+            var direct = manager.getModel(new legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation(location.mcc$modern(), location.getVariant()));
             if (direct != null && direct != manager.getMissingModel()) return direct;
             for (var modern : Models1122.modernLocations(location)) {
                 var model = manager.getModel(modern);

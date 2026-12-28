@@ -1,10 +1,10 @@
 package org.kylebeep.legacyconnector.v1_18_2.client.model;
 
 import java.util.function.Function;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.resources.Identifier;
@@ -16,7 +16,7 @@ import net.neoforged.neoforge.client.model.IModelBuilder;
  */
 public interface ISimpleModelGeometry1182<T extends ISimpleModelGeometry1182<T>> extends IModelGeometry1182<T> {
     @Override
-    default BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter,
+    default BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<SpriteId, TextureAtlasSprite> spriteGetter,
             ModelState modelTransform, ItemOverrides overrides, Identifier modelLocation) {
         TextureAtlasSprite particle = spriteGetter.apply(owner.resolveTexture("particle"));
         IModelBuilder<?> builder = ModelLoaderRegistry1182.modelBuilderOf(owner, overrides, particle);
@@ -25,5 +25,5 @@ public interface ISimpleModelGeometry1182<T extends ISimpleModelGeometry1182<T>>
     }
 
     void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, ModelBakery bakery,
-            Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation);
+            Function<SpriteId, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation);
 }

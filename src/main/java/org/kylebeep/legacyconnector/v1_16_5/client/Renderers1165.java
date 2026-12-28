@@ -71,7 +71,7 @@ public final class Renderers1165 {
 
     /** {@code RenderType.getEndPortal(layer)}: 1.17 draws all end portal layers in one shader. */
     public static RenderType endPortal(int layer) {
-        return RenderType.endPortal();
+        return net.minecraft.client.renderer.rendertype.RenderTypes.endPortal();
     }
 
     // ------------------------------------------------------------------ EntityRenderDispatcher

@@ -11,13 +11,13 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.entity.TntMinecartRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -125,7 +125,7 @@ public final class BlockRender1165 {
 
     /** Forge 36 {@code RenderTypeLookup.setRenderLayer(fluid, predicate)}: the first chunk layer the predicate accepts (NeoForge keeps one per fluid), at any time. */
     public static void setRenderLayer(Fluid fluid, Predicate<RenderType> predicate) {
-        for (RenderType type : RenderType.chunkBufferLayers()) {
+        for (RenderType type : legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.chunkBufferLayers()) {
             if (predicate.test(type)) {
                 org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.setFluidRenderLayer(fluid, type);
                 return;
@@ -142,7 +142,7 @@ public final class BlockRender1165 {
     public static boolean isAmbientOcclusion(BakedModel model, BlockState state) {
         MethodHandle own = AMBIENT.get(model.getClass());
         if (own != null) return (boolean) invoke(own, model, state);
-        TriState answer = model.useAmbientOcclusion(state, ModelData.EMPTY, RenderType.solid());
+        TriState answer = model.useAmbientOcclusion(state, ModelData.EMPTY, legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid());
         return answer.isDefault() ? model.useAmbientOcclusion() : answer.isTrue();
     }
 
@@ -222,7 +222,7 @@ public final class BlockRender1165 {
     }
 
     /** One pair of Forge 36's {@code getLayerModels}: the model, drawn with the pair's render type. */
-    private static final class LayerPass extends net.neoforged.neoforge.client.model.BakedModelWrapper<BakedModel> {
+    private static final class LayerPass extends legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper<BakedModel> {
         private final List<RenderType> type;
 
         LayerPass(BakedModel model, RenderType type) {

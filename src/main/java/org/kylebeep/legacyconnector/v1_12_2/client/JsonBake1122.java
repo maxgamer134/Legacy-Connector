@@ -10,8 +10,8 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureAtla
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -149,9 +149,9 @@ public final class JsonBake1122 {
                 BlockModel parent = load(id, cache);
                 return parent == null ? null : (UnbakedModel) parent;
             });
-            var sprites = new Function<net.minecraft.client.resources.model.sprite.Material, net.minecraft.client.renderer.texture.TextureAtlasSprite>() {
+            var sprites = new Function<net.minecraft.client.resources.model.sprite.SpriteId, net.minecraft.client.renderer.texture.TextureAtlasSprite>() {
                 @Override
-                public net.minecraft.client.renderer.texture.TextureAtlasSprite apply(net.minecraft.client.resources.model.sprite.Material material) {
+                public net.minecraft.client.renderer.texture.TextureAtlasSprite apply(net.minecraft.client.resources.model.sprite.SpriteId material) {
                     TextureAtlasSprite legacy = getter.apply(legacyTexture(material.texture()));
                     var modern = legacy == null ? null : legacy.mcc$modern();
                     return modern != null ? modern : Minecraft.getInstance().getModelManager().getMissingModel().getParticleIcon();

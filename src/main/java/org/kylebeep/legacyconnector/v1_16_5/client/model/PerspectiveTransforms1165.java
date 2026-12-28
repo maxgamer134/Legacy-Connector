@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.neoforged.neoforge.client.model.SimpleModelState;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.neoforge.client.model.geometry.BlockGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 
 /**
  * Forge 36-40's {@code "transform"} key of a model file could hold one transformation per display context ({@code "thirdperson_righthand": {...},

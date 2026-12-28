@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_15_2.world;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimension1152;

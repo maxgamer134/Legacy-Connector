@@ -61,9 +61,9 @@ public final class CoremodClientSites {
      */
     private static void wrapBowPull() {
         var id = net.minecraft.resources.Identifier.withDefaultNamespace("pull");
-        var original = net.minecraft.client.renderer.item.ItemProperties.getProperty(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW), id);
+        var original = legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemProperties.getProperty(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW), id);
         if (original == null) return;
-        net.minecraft.client.renderer.item.ItemProperties.register(net.minecraft.world.item.Items.BOW, id, (stack, level, entity, seed) -> {
+        legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemProperties.register(net.minecraft.world.item.Items.BOW, id, (stack, level, entity, seed) -> {
             float pull = original.call(stack, level, entity, seed);
             if (!(entity instanceof net.minecraft.world.entity.player.Player player) || player.getUseItem() != stack) return pull;
             return CoremodSites.Client.bowPull(pull, stack.getUseDuration(player) - player.getUseItemRemainingTicks(), player);
@@ -199,7 +199,7 @@ public final class CoremodClientSites {
         var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
         var pose = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getModelViewMatrix());
         RenderEvents1710.toOrigin(pose, RenderEvents1710.legacyOrigin(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false)), e.getCamera().position());
-        RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        RenderContext.beginWorld(pose, buffers, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
             CoremodSites.Client.BEFORE_PARTICLES.fire(e.getPartialTick().getGameTimeDeltaPartialTick(false));
         } catch (RuntimeException | LinkageError ex) {
@@ -215,7 +215,7 @@ public final class CoremodClientSites {
         if (!CoremodSites.Client.SCREEN_OVERLAYS.active() || handFailures > 5) return;
         var mc = net.minecraft.client.Minecraft.getInstance();
         var buffers = mc.renderBuffers().bufferSource();
-        RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        RenderContext.beginWorld(pose, buffers, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
             CoremodSites.Client.SCREEN_OVERLAYS.fire(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         } catch (RuntimeException | LinkageError ex) {
@@ -229,7 +229,7 @@ public final class CoremodClientSites {
     /** {@link CoremodSites.Client#PLAYER_TRANSLATION}: the legacy drawing code moves and scales the pose of the player model before it is rotated. */
     public static void playerTranslation(net.minecraft.world.entity.player.Player player, com.mojang.blaze3d.vertex.PoseStack pose) {
         if (!CoremodSites.Client.PLAYER_TRANSLATION.active() || handFailures > 5) return;
-        RenderContext.beginWorld(pose, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+        RenderContext.beginWorld(pose, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         // 1.7.10 drew the local player relative to the camera and its hooks branch on "is this the local player" (and then ignore the position they are
         // given); the modern game draws every player at its feet like a remote one, so the hook is asked as for a remote player
@@ -247,7 +247,7 @@ public final class CoremodClientSites {
     /** {@link CoremodSites.Client#ROTATE_CORPSE}: the legacy drawing code rotates the pose of the player model. */
     public static void rotateCorpse(net.minecraft.world.entity.player.Player player, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
         if (!CoremodSites.Client.ROTATE_CORPSE.active() || handFailures > 5) return;
-        RenderContext.beginWorld(pose, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+        RenderContext.beginWorld(pose, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
             CoremodSites.Client.ROTATE_CORPSE.fire(EntityBridge.wrap(player), partialTick);

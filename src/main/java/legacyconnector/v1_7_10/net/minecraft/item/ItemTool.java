@@ -50,7 +50,7 @@ public class ItemTool extends Item {
     }
 
     /** The 1.7.10 material for a modern tier: the vanilla tiers by name (netherite counts as diamond), others by durability and speed. */
-    public static Item.ToolMaterial mcc$closestMaterial(net.minecraft.world.item.Tier tier) {
+    public static Item.ToolMaterial mcc$closestMaterial(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier) {
         if (tier instanceof net.minecraft.world.item.Tiers t) {
             return switch (t) {
                 case WOOD -> Item.ToolMaterial.WOOD;

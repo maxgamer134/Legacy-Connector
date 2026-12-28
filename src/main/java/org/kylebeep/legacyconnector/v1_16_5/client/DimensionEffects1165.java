@@ -10,7 +10,7 @@ import java.lang.invoke.VarHandle;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.DimensionSpecialEffectsManager;
 

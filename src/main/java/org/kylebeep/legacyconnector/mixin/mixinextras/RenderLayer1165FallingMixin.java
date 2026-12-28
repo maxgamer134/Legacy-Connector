@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.entity.FallingBlockRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(FallingBlockRenderer.class)
 public abstract class RenderLayer1165FallingMixin {
     @WrapOperation(method = "render(Lnet/minecraft/world/entity/item/FallingBlockEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;tesselateBlock("
-            + "Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;"
+            + "Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;"
             + "Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;"
             + "JILnet/neoforged/neoforge/client/model/data/ModelData;Lnet/minecraft/client/renderer/rendertype/RenderType;)V"), require = 0)
     private void legacyconnector$layerOfMovingBlock(ModelBlockRenderer renderer, BlockAndTintGetter level, BakedModel model, BlockState state, BlockPos pos,

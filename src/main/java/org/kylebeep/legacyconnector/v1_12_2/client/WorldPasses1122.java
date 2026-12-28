@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMap;
 import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
 import legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -73,7 +73,7 @@ class LegacyPerspectiveTest {
         }
 
         @Override
-        public net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() {
+        public legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() {
             return null;
         }
 

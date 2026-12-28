@@ -1,8 +1,8 @@
 package org.kylebeep.legacyconnector.v1_13_2.client;
 
 import com.google.common.collect.ImmutableMap;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.IModelState1144;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.PerspectiveMapWrapper1144;

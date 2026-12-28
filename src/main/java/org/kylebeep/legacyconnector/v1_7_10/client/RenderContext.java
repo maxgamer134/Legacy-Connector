@@ -9,7 +9,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.kylebeep.legacyconnector.compat.IrisState;
@@ -832,8 +832,8 @@ public final class RenderContext {
             net.minecraft.client.renderer.Sheets.bedSheet(), net.minecraft.client.renderer.Sheets.shulkerBoxSheet(),
             net.minecraft.client.renderer.Sheets.signSheet(), net.minecraft.client.renderer.Sheets.hangingSignSheet(),
             net.minecraft.client.renderer.Sheets.chestSheet(), net.minecraft.client.renderer.Sheets.translucentItemSheet(),
-            net.minecraft.client.renderer.Sheets.translucentCullBlockSheet(), RenderType.armorEntityGlint(), RenderType.glint(),
-            RenderType.glintTranslucent(), RenderType.entityGlint(), RenderType.entityGlintDirect()))::get;
+            net.minecraft.client.renderer.Sheets.translucentCullBlockSheet(), net.minecraft.client.renderer.rendertype.RenderTypes.armorEntityGlint(), net.minecraft.client.renderer.rendertype.RenderTypes.glint(),
+            net.minecraft.client.renderer.rendertype.RenderTypes.glintTranslucent(), net.minecraft.client.renderer.rendertype.RenderTypes.entityGlint(), RenderType.entityGlintDirect()))::get;
 
     /**
      * Draws what the world's shared buffer still holds before a real GL state change that render types do not set themselves. A modern
@@ -1507,7 +1507,7 @@ public final class RenderContext {
             org.kylebeep.legacyconnector.client.hud.HudLayout.mark(gui.pose().last().pose(), x, y, x + font.width(text), y + 9);
         }
         int end = font.drawInBatch(text, x, y, argb, shadow, gui.pose().last().pose(), gui.bufferSource(),
-                net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, 0, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+                net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, 0, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
         gui.flush();
         return end;
         } finally {
@@ -1523,7 +1523,7 @@ public final class RenderContext {
             org.kylebeep.legacyconnector.client.hud.HudLayout.mark(gui.pose().last().pose(), x, y, x + font.width(text), y + 9);
         }
         int end = font.drawInBatch(text, x, y, argb, shadow, gui.pose().last().pose(), gui.bufferSource(),
-                net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, 0, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+                net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, 0, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
         gui.flush();
         return end;
         } finally {
@@ -1538,7 +1538,7 @@ public final class RenderContext {
         try {
         if (!mcc$guiDepthOff()) return mcc$drawLevel(gui, shadow, () -> gui.drawString(font, text, x, y, argb, shadow));
         int end = font.drawInBatch(text, x, y, argb, shadow, gui.pose().last().pose(), gui.bufferSource(),
-                net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, 0, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+                net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, 0, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
         gui.flush();
         return end;
         } finally {
@@ -1552,7 +1552,7 @@ public final class RenderContext {
         try {
         if (!mcc$guiDepthOff()) return mcc$drawLevel(gui, shadow, () -> gui.drawString(font, text, x, y, argb, shadow));
         int end = font.drawInBatch(text, x, y, argb, shadow, gui.pose().last().pose(), gui.bufferSource(),
-                net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, 0, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+                net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, 0, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
         gui.flush();
         return end;
         } finally {
@@ -1999,7 +1999,7 @@ public final class RenderContext {
         s.whiteTextured = false;
         boolean gui = gui(s) != null;
         if (depthOnlyMask(s)) return buffers(s).getBuffer(texturedDepthMask(s)
-                ? stated(s, LegacyRenderTypes.guiDepthMask(s.texture), LegacyFixedFunction.Kind.LIT) : stated(s, RenderType.debugQuads()));
+                ? stated(s, LegacyRenderTypes.guiDepthMask(s.texture), LegacyFixedFunction.Kind.LIT) : stated(s, net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads()));
         Identifier texture = s.texture;
         MultiBufferSource buffers = orderedBuffers(s);
         if (SKY_DEBUG) {
@@ -2051,11 +2051,11 @@ public final class RenderContext {
                     LegacyFixedFunction.Kind.LIT));
         }
         if (!s.texture2d) {
-            if (additive) return buffers.getBuffer(stated(s, RenderType.lightning(), LegacyFixedFunction.Kind.LIGHTNING));
+            if (additive) return buffers.getBuffer(stated(s, net.minecraft.client.renderer.rendertype.RenderTypes.lightning(), LegacyFixedFunction.Kind.LIGHTNING));
             return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.untextured() : LegacyRenderTypes.untexturedSolid(), LegacyFixedFunction.Kind.COLOR));
         }
         if (additive) return buffers.getBuffer(stated(s, LegacyRenderTypes.additiveCutout(texture), LegacyFixedFunction.Kind.LIT));
-        return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.translucent(texture, false) : RenderType.entityCutoutNoCull(texture), LegacyFixedFunction.Kind.LIT));
+        return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.translucent(texture, false) : net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture), LegacyFixedFunction.Kind.LIT));
     }
 
     /**
@@ -2367,7 +2367,7 @@ public final class RenderContext {
         if (s.blend && s.additiveAlpha) base = LegacyRenderTypes.additiveAlpha(texture, s.depthTest);
         else if (s.blend && s.additive) base = LegacyRenderTypes.additiveCutout(texture);
         else if (s.blend) base = LegacyRenderTypes.translucent(texture, culled(s));
-        else base = culled(s) ? RenderType.entityCutout(texture) : RenderType.entityCutoutNoCull(texture);
+        else base = culled(s) ? net.minecraft.client.renderer.rendertype.RenderTypes.entityCutoutCull(texture) : net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture);
         return program.apply(statedState(s, base, true));
     }
 
@@ -2987,7 +2987,7 @@ public final class RenderContext {
     /** {@link #modelBuffer()} for the boxes of a part drawn at {@code pose}: they take the way of the layers that lie on them ({@link PartLayers}). */
     public static VertexConsumer modelBuffer(PartLayers part, PoseStack.Pose pose) {
         State s = st();
-        if (s.armorGlint != null) return CornerByCorner.of(s.armorGlint.getBuffer(RenderType.armorEntityGlint()));
+        if (s.armorGlint != null) return CornerByCorner.of(s.armorGlint.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.armorEntityGlint()));
         if (s.startCulled && !s.cull && s.blend && gui(s) == null) return flatModelBuffer(part, pose); // see startCulled
         VertexConsumer drawn = modelBuffer(s), buffer = drawn;
         if (buffer == DISCARD) return buffer;
@@ -3084,7 +3084,7 @@ public final class RenderContext {
         if (s.armorLayering && s.blend && s.a < 0.99F) {
             return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), cullable), LegacyFixedFunction.Kind.LIT));
         }
-        if (s.armorLayering) return buffers.getBuffer(fixed(s, RenderType.armorCutoutNoCull(texture), LegacyFixedFunction.Kind.ARMOR));
+        if (s.armorLayering) return buffers.getBuffer(fixed(s, net.minecraft.client.renderer.rendertype.RenderTypes.armorCutoutNoCull(texture), LegacyFixedFunction.Kind.ARMOR));
         // untextured and unlit under a shader pack: the program raw geometry of that state takes, or one white blade is lit in some places only
         if (!s.texture2d && !s.lighting && !(s.blend && s.additive) && s.depthTest && packItem(s)) {
             return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.untextured() : LegacyRenderTypes.untexturedSolid(), LegacyFixedFunction.Kind.COLOR));
@@ -3106,12 +3106,12 @@ public final class RenderContext {
                 // a lamp layer of a few texels drawn as plain alpha shows nothing in vanilla rendering (Doctor Octopus's claw lights:
                 // the eye cube sits inside the claw), but a shader pack's entity pass showed it as a solid red cube on every claw
                 if (TextureAlpha.sparse(texture)) return DISCARD;
-                RenderType cutout = RenderType.entityCutoutNoCull(texture);
+                RenderType cutout = net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture);
                 return buffers.getBuffer(programmed(s, cullable ? statedState(s, cutout, true) : cutout));
             }
             return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.translucent(texture, false), cullable), LegacyFixedFunction.Kind.LIT));
         }
-        RenderType solid = RenderType.entityCutoutNoCull(texture);
+        RenderType solid = net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture);
         return buffers.getBuffer(fixed(s, cullable ? statedState(s, solid, true) : solid, LegacyFixedFunction.Kind.LIT));
     }
 

@@ -10,7 +10,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient;
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderWorldEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -63,14 +63,14 @@ final class SectionEvents1710 {
         boolean translucent = section.maybeHas(SectionEvents1710::translucent);
         World world = World.mcc$wrap(level);
         event.addRenderer(context -> {
-            pass(world, origin, 0, RenderType.cutout(), context);
-            if (translucent) pass(world, origin, 1, RenderType.translucent(), context);
+            pass(world, origin, 0, legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout(), context);
+            if (translucent) pass(world, origin, 1, legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent(), context);
         });
     }
 
     private static boolean translucent(BlockState state) {
-        return ItemBlockRenderTypes.getRenderLayers(state).contains(RenderType.translucent())
-                || !state.getFluidState().isEmpty() && ItemBlockRenderTypes.getRenderLayer(state.getFluidState()) == RenderType.translucent();
+        return ItemBlockRenderTypes.getRenderLayers(state).contains(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent())
+                || !state.getFluidState().isEmpty() && ItemBlockRenderTypes.getRenderLayer(state.getFluidState()) == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
     }
 
     private static void pass(World world, BlockPos origin, int pass, RenderType layer, AddSectionGeometryEvent.SectionRenderingContext context) {

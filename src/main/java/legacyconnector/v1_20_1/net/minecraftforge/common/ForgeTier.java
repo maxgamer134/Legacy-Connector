@@ -3,7 +3,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.common;
 import java.util.function.Supplier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Tier;
+import legacyconnector.v1_21_1.net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 

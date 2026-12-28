@@ -2,8 +2,8 @@ package org.kylebeep.legacyconnector.mixin;
 
 import java.util.Map;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;

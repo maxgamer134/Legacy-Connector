@@ -19,10 +19,10 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec2;
@@ -180,14 +180,14 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
 
         @Override
         public void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, ModelBakery bakery,
-                Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation) {
+                Function<SpriteId, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation) {
             for (ModelMesh mesh : meshes) mesh.addQuads(owner, modelBuilder, spriteGetter, modelTransform);
         }
 
         @Override
-        public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
+        public Collection<SpriteId> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
                 Set<Pair<String, String>> missingTextureErrors) {
-            Set<Material> textures = new LinkedHashSet<>();
+            Set<SpriteId> textures = new LinkedHashSet<>();
             for (ModelMesh mesh : meshes) {
                 if (mesh.mat != null) textures.add(ModelLoaderRegistry1182.resolveTexture(mesh.mat.diffuseColorMap, owner));
             }
@@ -225,7 +225,7 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
 
         @Override
         public void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, ModelBakery bakery,
-                Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation) {
+                Function<SpriteId, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation) {
             super.addQuads(owner, modelBuilder, bakery, spriteGetter, modelTransform, modelLocation);
             for (ModelObject part : parts.values()) {
                 if (owner.getPartVisibility(part)) part.addQuads(owner, modelBuilder, bakery, spriteGetter, modelTransform, modelLocation);
@@ -233,9 +233,9 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
         }
 
         @Override
-        public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
+        public Collection<SpriteId> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
                 Set<Pair<String, String>> missingTextureErrors) {
-            Set<Material> combined = new LinkedHashSet<>(super.getTextures(owner, modelGetter, missingTextureErrors));
+            Set<SpriteId> combined = new LinkedHashSet<>(super.getTextures(owner, modelGetter, missingTextureErrors));
             for (ModelObject part : parts.values()) combined.addAll(part.getTextures(owner, modelGetter, missingTextureErrors));
             return combined;
         }
@@ -270,7 +270,7 @@ public class OBJModel1165 implements IMultipartModelGeometry1165<OBJModel1165> {
             this.smoothingGroup = currentSmoothingGroup;
         }
 
-        void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, Function<Material, TextureAtlasSprite> spriteGetter,
+        void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, Function<SpriteId, TextureAtlasSprite> spriteGetter,
                 ModelState modelTransform) {
             if (mat == null) return;
             TextureAtlasSprite texture = spriteGetter.apply(ModelLoaderRegistry1182.resolveTexture(mat.diffuseColorMap, owner));

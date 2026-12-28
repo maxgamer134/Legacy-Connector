@@ -243,7 +243,7 @@ public class RenderItem extends Render {
         var pose = RenderContext.pose();
         var buffers = RenderContext.buffers();
         if (pose == null || buffers == null) return;
-        var vc = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderType.glint());
+        var vc = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.glint());
         var last = pose.last();
         float x0 = x - 2, y0 = y - 2, x1 = x0 + 20, y1 = y0 + 20;
         vc.addVertex(last, x0, y1, zLevel).setUv(0.0F, 1.0F);

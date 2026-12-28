@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -275,7 +275,7 @@ public final class Render1165 {
      * sampler instead, which the core shaders that read the lightmap ({@code rendertype_translucent} and the rest) sample as black: the layer
      * drew dark. A white lightmap gives GL's result in every shader, a pack's too. {@code turnOnLightLayer} binds the game's lightmap back.
      */
-    public static void turnOffLightLayer(net.minecraft.client.renderer.LightTexture lights) {
+    public static void turnOffLightLayer(legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture lights) {
         RenderSystem.setShaderTexture(2, fullBright());
     }
 
@@ -510,7 +510,7 @@ public final class Render1165 {
      * {@code handlePerspective} calls it with {@code this} (Silent Gear's tools), and going through {@code handleCameraTransforms} came back into that
      * override forever (a StackOverflowError on the first tool drawn).
      */
-    public static net.minecraft.client.resources.model.BakedModel handlePerspective(net.minecraft.client.resources.model.BakedModel model,
+    public static legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel handlePerspective(legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model,
             ItemDisplayContext context, PoseStack pose) {
         model.getTransforms().getTransform(context).apply(false, pose);
         return model;

@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.resources.model.BlockStateModelLoader;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ModelBakeryCompat;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,7 +31,7 @@ public abstract class ModelBakeryBlockStateFiles1201Mixin implements ModelBakery
     private SoftReference<Map<Identifier, List<BlockStateModelLoader.LoadedJson>>> legacyconnector$readAgain;
 
     @WrapOperation(method = "<init>", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/resources/model/ModelBakery;registerModel(Lnet/minecraft/client/resources/model/ModelResourceLocation;Lnet/minecraft/client/resources/model/UnbakedModel;)V"))
+            target = "Lnet/minecraft/client/resources/model/ModelBakery;registerModel(Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/ModelResourceLocation;Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/UnbakedModel;)V"))
     private void legacyconnector$keepBlockStateFiles(ModelBakery bakery, ModelResourceLocation location, UnbakedModel model, Operation<Void> original,
             @Local(argsOnly = true, ordinal = 1) Map<Identifier, List<BlockStateModelLoader.LoadedJson>> files) {
         this.legacyconnector$blockStateFiles = files;

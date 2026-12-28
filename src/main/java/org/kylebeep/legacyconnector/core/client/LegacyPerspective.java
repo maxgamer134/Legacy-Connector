@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.core.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.lang.reflect.Method;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;

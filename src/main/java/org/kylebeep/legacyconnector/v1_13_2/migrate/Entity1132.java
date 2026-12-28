@@ -30,8 +30,8 @@ public final class Entity1132 {
     }
 
     /** Forge 25's {@code ActionResult.newResult(type, value)}. */
-    public static net.minecraft.world.InteractionResultHolder<?> newResult(net.minecraft.world.InteractionResult result, Object value) {
-        return new net.minecraft.world.InteractionResultHolder<>(result, value);
+    public static legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder<?> newResult(net.minecraft.world.InteractionResult result, Object value) {
+        return new legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder<>(result, value);
     }
 
     /** 1.13 {@code enchantment.getEntityEquipment(entity)}: what the entity has in the enchantment's slots, in their order, without the empty ones. */

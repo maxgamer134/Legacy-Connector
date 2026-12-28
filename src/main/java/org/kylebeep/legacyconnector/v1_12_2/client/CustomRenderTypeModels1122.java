@@ -16,15 +16,15 @@ import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.model.data.ModelProperty;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block;
@@ -129,10 +129,10 @@ final class CustomRenderTypeModels1122 {
                     for (var layer : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values()) {
                         if (!legacy.canRenderInLayer(legacyState, layer)) continue;
                         types.add(switch (layer) {
-                            case SOLID -> RenderType.solid();
-                            case CUTOUT_MIPPED -> RenderType.cutoutMipped();
-                            case CUTOUT -> RenderType.cutout();
-                            case TRANSLUCENT -> RenderType.translucent();
+                            case SOLID -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
+                            case CUTOUT_MIPPED -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped();
+                            case CUTOUT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
+                            case TRANSLUCENT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
                         });
                     }
                     if (!types.isEmpty()) return ChunkRenderTypeSet.of(types.toArray(new RenderType[0]));
@@ -140,7 +140,7 @@ final class CustomRenderTypeModels1122 {
             } catch (RuntimeException | LinkageError e) {
                 // a layer check that needs a world: solid
             }
-            return ChunkRenderTypeSet.of(RenderType.solid());
+            return ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid());
         }
 
         private List<net.minecraft.client.resources.model.geometry.BakedQuad> draw(BlockState state, Where where) {

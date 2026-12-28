@@ -22,8 +22,8 @@ import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.AtlasSet;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -85,8 +85,8 @@ public final class ClientGaps1192 {
         }
     }
 
-    /** {@code atlasSet.getSprite(material)}: the sprite of the material's atlas (what 1.19.2's set looked up; {@code Material.sprite()} does the same), the bake's own while models bake. */
-    public static TextureAtlasSprite getSprite(AtlasSet ignored, Material material) {
+    /** {@code atlasSet.getSprite(material)}: the sprite of the material's atlas (what 1.19.2's set looked up; {@code SpriteId.sprite()} does the same), the bake's own while models bake. */
+    public static TextureAtlasSprite getSprite(AtlasSet ignored, SpriteId material) {
         return org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.sprite(material);
     }
 
@@ -128,8 +128,8 @@ public final class ClientGaps1192 {
     /** A baker with nothing to bake: sprites from the stitched atlases; no models (an override asked of it bakes to none). */
     static final ModelBaker SPRITES_ONLY = (ModelBaker) java.lang.reflect.Proxy.newProxyInstance(ModelBaker.class.getClassLoader(),
             new Class<?>[] {ModelBaker.class}, (proxy, method, args) -> switch (method.getName()) {
-                case "getModelTextureGetter" -> (java.util.function.Function<net.minecraft.client.resources.model.sprite.Material,
-                        net.minecraft.client.renderer.texture.TextureAtlasSprite>) net.minecraft.client.resources.model.sprite.Material::sprite;
+                case "getModelTextureGetter" -> (java.util.function.Function<net.minecraft.client.resources.model.sprite.SpriteId,
+                        net.minecraft.client.renderer.texture.TextureAtlasSprite>) net.minecraft.client.resources.model.sprite.SpriteId::sprite;
                 case "hashCode" -> System.identityHashCode(proxy);
                 case "equals" -> proxy == args[0];
                 case "toString" -> "ModelBaker(sprites only)";

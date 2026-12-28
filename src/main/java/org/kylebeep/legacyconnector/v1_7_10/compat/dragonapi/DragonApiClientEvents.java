@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.compat.dragonapi;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.Event;
 import legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;

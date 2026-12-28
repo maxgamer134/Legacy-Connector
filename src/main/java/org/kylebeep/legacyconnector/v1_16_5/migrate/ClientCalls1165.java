@@ -305,7 +305,7 @@ public final class ClientCalls1165 {
             float f = (float) j / 23.0F;
             int block = (int) net.minecraft.util.Mth.lerp(f, (float) entityBlock, (float) holderBlock);
             int sky = (int) net.minecraft.util.Mth.lerp(f, (float) entitySky, (float) holderSky);
-            int light = net.minecraft.client.renderer.LightTexture.pack(block, sky);
+            int light = legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.pack(block, sky);
             leashVertexPair(consumer, matrix, light, x, y, z, width, height, 24, j, false, xOffset, zOffset);
             leashVertexPair(consumer, matrix, light, x, y, z, width, height, 24, j + 1, true, xOffset, zOffset);
         }
@@ -611,8 +611,8 @@ public final class ClientCalls1165 {
     }
 
     /** 1.16's {@code WeightedBakedModel.WeightedModel.model}: 1.17's weighted wrapper holds the model as its data. */
-    public static net.minecraft.client.resources.model.BakedModel weightedEntryModel(net.minecraft.util.random.WeightedEntry.Wrapper<?> entry) {
-        return entry.data() instanceof net.minecraft.client.resources.model.BakedModel model ? model : null;
+    public static legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel weightedEntryModel(net.minecraft.util.random.WeightedEntry.Wrapper<?> entry) {
+        return entry.data() instanceof legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model ? model : null;
     }
 
     /**
@@ -621,11 +621,11 @@ public final class ClientCalls1165 {
      * takes ({@code translucentNoCrumbling()}) is not drawn with the chunk, but still by itself: see {@link #drawnAlone}.
      */
     public static void setBlockRenderLayer(net.minecraft.world.level.block.Block block, java.util.function.Predicate<net.minecraft.client.renderer.rendertype.RenderType> predicate) {
-        net.minecraft.client.renderer.rendertype.RenderType[] types = net.minecraft.client.renderer.rendertype.RenderType.chunkBufferLayers().stream().filter(predicate)
+        net.minecraft.client.renderer.rendertype.RenderType[] types = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.chunkBufferLayers().stream().filter(predicate)
                 .toArray(net.minecraft.client.renderer.rendertype.RenderType[]::new);
-        net.neoforged.neoforge.client.ChunkRenderTypeSet set = net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types);
-        synchronized (net.minecraft.client.renderer.ItemBlockRenderTypes.class) {
-            net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.put(block, set);
+        legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet set = legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types);
+        synchronized (legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.class) {
+            legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.put(block, set);
             if (types.length == 0) NO_CHUNK_LAYER.add(block);
             else NO_CHUNK_LAYER.remove(block);
         }
@@ -652,9 +652,9 @@ public final class ClientCalls1165 {
      * so such a fluid is drawn as a translucent one here; no known mod has one.
      */
     public static void setFluidRenderLayer(net.minecraft.world.level.material.Fluid fluid, net.minecraft.client.renderer.rendertype.RenderType type) {
-        net.minecraft.client.renderer.rendertype.RenderType layer = type.getChunkLayerId() >= 0 ? type : net.minecraft.client.renderer.rendertype.RenderType.translucent();
-        synchronized (net.minecraft.client.renderer.ItemBlockRenderTypes.class) {
-            net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.put(fluid, layer);
+        net.minecraft.client.renderer.rendertype.RenderType layer = type.getChunkLayerId() >= 0 ? type : legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
+        synchronized (legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.class) {
+            legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.put(fluid, layer);
         }
     }
 
@@ -662,11 +662,11 @@ public final class ClientCalls1165 {
      * Forge 36's {@code IForgeBakedModel.getBakedModel()} (Forge 37 made it private): the model itself, Forge 36's default, unless the model's class
      * declares the method (a wrapper answering the model it wraps).
      */
-    public static net.minecraft.client.resources.model.BakedModel getBakedModel(net.minecraft.client.resources.model.BakedModel model) {
+    public static legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel getBakedModel(legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model) {
         java.lang.invoke.MethodHandle own = OWN_BAKED_MODEL.get(model.getClass());
         if (own == null) return model;
         try {
-            return (net.minecraft.client.resources.model.BakedModel) own.invoke(model);
+            return (legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel) own.invoke(model);
         } catch (RuntimeException | Error e) {
             throw e;
         } catch (Throwable t) {
@@ -675,7 +675,7 @@ public final class ClientCalls1165 {
     }
 
     /** {@code super.getBakedModel()} of a model class: Forge 36's default, the model itself. */
-    public static net.minecraft.client.resources.model.BakedModel baseGetBakedModel(net.minecraft.client.resources.model.BakedModel model) {
+    public static legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel baseGetBakedModel(legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model) {
         return model;
     }
 
@@ -686,7 +686,7 @@ public final class ClientCalls1165 {
                 try {
                     java.lang.reflect.Method m = k.getDeclaredMethod("getBakedModel");
                     if (java.lang.reflect.Modifier.isStatic(m.getModifiers())
-                            || !net.minecraft.client.resources.model.BakedModel.class.isAssignableFrom(m.getReturnType())) continue;
+                            || !legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel.class.isAssignableFrom(m.getReturnType())) continue;
                     m.setAccessible(true);
                     return java.lang.invoke.MethodHandles.lookup().unreflect(m);
                 } catch (NoSuchMethodException ignored) {

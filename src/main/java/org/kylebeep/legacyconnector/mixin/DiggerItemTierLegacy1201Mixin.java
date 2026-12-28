@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import legacyconnector.v1_21_1.net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MixinTargetCompat;

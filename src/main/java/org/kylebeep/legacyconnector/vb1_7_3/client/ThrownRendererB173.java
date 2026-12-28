@@ -22,7 +22,7 @@ public final class ThrownRendererB173 extends EntityRenderer<LegacyB173Arrow> {
             items.renderStatic(entity.sprite(),net.minecraft.world.item.ItemDisplayContext.GROUND,light,OverlayTexture.NO_OVERLAY,
                     poses,buffers,entity.level(),entity.getId());
         } else {
-            VertexConsumer vertices=buffers.getBuffer(RenderType.entityCutoutNoCull(entity.texture()));
+            VertexConsumer vertices=buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(entity.texture()));
             vertex(vertices,poses,-0.5F,-0.25F,0,0,light);
             vertex(vertices,poses,0.5F,-0.25F,0,1,light);
             vertex(vertices,poses,0.5F,0.75F,1,1,light);

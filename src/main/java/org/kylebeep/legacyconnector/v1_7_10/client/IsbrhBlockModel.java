@@ -6,14 +6,14 @@ import legacyconnector.v1_7_10.cpw.mods.fml.client.registry.RenderingRegistry;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.model.data.ModelProperty;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView;
@@ -64,8 +64,8 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
     private final boolean leavesBounds;
     /** A 1.6.4 or older mod's block: see {@link org.kylebeep.legacyconnector.core.client.FrontmostLayer}. */
     private final boolean frontmost;
-    private static final ChunkRenderTypeSet BOTH = ChunkRenderTypeSet.of(net.minecraft.client.renderer.rendertype.RenderType.cutout(),
-            net.minecraft.client.renderer.rendertype.RenderType.translucent());
+    private static final ChunkRenderTypeSet BOTH = ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout(),
+            legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent());
 
     public IsbrhBlockModel(BakedModel original, Block block, int renderId) {
         this(original, block, renderId, null);
@@ -97,8 +97,8 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             // not a cube as far as we can tell
         }
         this.opaqueCube = cube;
-        var cutout = net.minecraft.client.renderer.rendertype.RenderType.cutout();
-        var translucent = net.minecraft.client.renderer.rendertype.RenderType.translucent();
+        var cutout = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
+        var translucent = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
         this.renderTypes = p0 && p1 ? ChunkRenderTypeSet.of(cutout, translucent) : ChunkRenderTypeSet.of(p1 ? translucent : cutout);
     }
 
@@ -607,11 +607,11 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             all.addAll(translucent);
             return all;
         }
-        return renderType == net.minecraft.client.renderer.rendertype.RenderType.translucent() ? data.get(TRANSLUCENT_QUADS) : quads;
+        return renderType == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent() ? data.get(TRANSLUCENT_QUADS) : quads;
     }
 
     @Override
-    public net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
+    public legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
         if (!pass0) {
             // a block of the translucent pass alone may have faces that must be drawn before it (see IsbrhQuads.underlays)
             List<BakedQuad> quads = data.get(QUADS);

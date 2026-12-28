@@ -1,9 +1,9 @@
 package org.kylebeep.legacyconnector.mixin;
 
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import org.kylebeep.legacyconnector.v1_18_2.client.RenderLayers1182;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +21,7 @@ public abstract class ItemBlockRenderTypesLegacy1182Mixin {
         return RenderLayers1182.baseContains(state, type);
     }
 
-    @Inject(method = "getRenderLayers(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;", at = @At("RETURN"),
+    @Inject(method = "getRenderLayers(Lnet/minecraft/world/level/block/state/BlockState;)Llegacyconnector/v1_21_1/net/neoforged/neoforge/client/ChunkRenderTypeSet;", at = @At("RETURN"),
             cancellable = true)
     private static void legacyconnector$legacyLayers(BlockState state, CallbackInfoReturnable<ChunkRenderTypeSet> cir) {
         ChunkRenderTypeSet layers = RenderLayers1182.layers(state, cir.getReturnValue());

@@ -303,7 +303,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
             if (gui != null) {
                 matrix = gui.pose().last().pose();
                 buffers = gui.bufferSource();
-                light = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
+                light = legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
             } else {
                 var pose = RenderContext.pose();
                 if (pose == null || RenderContext.buffers() == null) return width;
@@ -311,7 +311,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
                 buffers = RenderContext.buffers();
                 light = RenderContext.vertexLight();
             }
-            var vc = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderType.text(r.locationFontTexture.mcc$modern()));
+            var vc = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.text(r.locationFontTexture.mcc$modern()));
             float u = index % 16 * 8, v = index / 16 * 8, k = italic ? 1.0F : 0.0F, f = width - 0.01F;
             int color = gui != null ? -1 : r.mcc$color(); // in a screen the GL colour multiplies what is drawn
             float x = r.posX, y = r.posY;

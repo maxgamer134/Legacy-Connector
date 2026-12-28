@@ -22,10 +22,10 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
  * through the modern map renderer) and the item's custom name ({@link #renderName}), which subclasses also call on their own.
  */
 public class RenderItemFrame extends Render<EntityItemFrame> {
-    private static final net.minecraft.client.resources.model.ModelResourceLocation FRAME_LOCATION =
-            net.minecraft.client.resources.model.ModelResourceLocation.vanilla("item_frame", "map=false");
-    private static final net.minecraft.client.resources.model.ModelResourceLocation MAP_FRAME_LOCATION =
-            net.minecraft.client.resources.model.ModelResourceLocation.vanilla("item_frame", "map=true");
+    private static final legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation FRAME_LOCATION =
+            legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.vanilla("item_frame", "map=false");
+    private static final legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation MAP_FRAME_LOCATION =
+            legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.vanilla("item_frame", "map=true");
     protected final legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem itemRenderer;
 
     public RenderItemFrame(RenderManager renderManager, legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem itemRenderer) {

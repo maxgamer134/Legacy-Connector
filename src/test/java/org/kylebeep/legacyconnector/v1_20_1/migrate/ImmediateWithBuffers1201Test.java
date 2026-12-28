@@ -35,7 +35,7 @@ class ImmediateWithBuffers1201Test {
     @Test
     void aBackgroundsConsumerStaysItsOwnWhileTextIsDrawnBetween() {
         RenderType background = RenderType.gui();
-        RenderType text = RenderType.solid();
+        RenderType text = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
         Map<RenderType, CompatBufferBuilder> layers = new LinkedHashMap<>();
         layers.put(background, new CompatBufferBuilder(256));
         MultiBufferSource.BufferSource source = ClientCompat.immediateWithBuffers(layers, new CompatBufferBuilder(256));
@@ -54,14 +54,14 @@ class ImmediateWithBuffers1201Test {
     void theMapsOrderAndTheBuildersMemoryAreKept() throws ReflectiveOperationException {
         Map<RenderType, CompatBufferBuilder> layers = new LinkedHashMap<>();
         CompatBufferBuilder first = new CompatBufferBuilder(256), second = new CompatBufferBuilder(256), fallback = new CompatBufferBuilder(256);
-        layers.put(RenderType.lines(), first);
+        layers.put(net.minecraft.client.renderer.rendertype.RenderTypes.lines(), first);
         layers.put(RenderType.gui(), second);
         MultiBufferSource.BufferSource source = ClientCompat.immediateWithBuffers(layers, fallback);
         var field = MultiBufferSource.BufferSource.class.getDeclaredField("fixedBuffers");
         field.setAccessible(true);
         Map<?, ?> fixed = (Map<?, ?>) field.get(source);
-        assertEquals(List.of(RenderType.lines(), RenderType.gui()), List.copyOf(fixed.keySet()));
-        assertSame(first.memory(), fixed.get(RenderType.lines()));
+        assertEquals(List.of(net.minecraft.client.renderer.rendertype.RenderTypes.lines(), RenderType.gui()), List.copyOf(fixed.keySet()));
+        assertSame(first.memory(), fixed.get(net.minecraft.client.renderer.rendertype.RenderTypes.lines()));
         assertSame(second.memory(), fixed.get(RenderType.gui()));
         assertSame(fallback.memory(), source.sharedBuffer);
     }

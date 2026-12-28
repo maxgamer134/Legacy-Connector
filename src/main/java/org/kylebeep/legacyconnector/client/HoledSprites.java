@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import org.kylebeep.legacyconnector.core.LegacyMods;
@@ -109,10 +109,10 @@ public final class HoledSprites {
     }
 
     /** The copies of the last stitch by the name of their sprite. Only names that were stitched are asked for: the getter reports the others as missing. */
-    static Map<Identifier, Pair> pairs(Function<Material, TextureAtlasSprite> atlas) {
+    static Map<Identifier, Pair> pairs(Function<SpriteId, TextureAtlasSprite> atlas) {
         Map<Identifier, Pair> out = new HashMap<>();
         for (Identifier name : copied) {
-            out.put(name, new Pair(atlas.apply(new Material(TextureAtlas.LOCATION_BLOCKS, name)), atlas.apply(new Material(TextureAtlas.LOCATION_BLOCKS, copyName(name)))));
+            out.put(name, new Pair(atlas.apply(new SpriteId(TextureAtlas.LOCATION_BLOCKS, name)), atlas.apply(new SpriteId(TextureAtlas.LOCATION_BLOCKS, copyName(name)))));
         }
         return out;
     }

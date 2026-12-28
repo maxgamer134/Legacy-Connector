@@ -73,10 +73,10 @@ public class CompiledChunk {
     public static RenderType mcc$type(BlockRenderLayer layer) {
         if (layer == null) return null;
         return switch (layer) {
-            case SOLID -> RenderType.solid();
-            case CUTOUT_MIPPED -> RenderType.cutoutMipped();
-            case CUTOUT -> RenderType.cutout();
-            case TRANSLUCENT -> RenderType.translucent();
+            case SOLID -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
+            case CUTOUT_MIPPED -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped();
+            case CUTOUT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
+            case TRANSLUCENT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
         };
     }
 
@@ -85,10 +85,10 @@ public class CompiledChunk {
      * would hand legacy code the same layer twice in one compile).
      */
     public static BlockRenderLayer mcc$layer(RenderType type) {
-        if (type == RenderType.solid()) return BlockRenderLayer.SOLID;
-        if (type == RenderType.cutoutMipped()) return BlockRenderLayer.CUTOUT_MIPPED;
-        if (type == RenderType.cutout()) return BlockRenderLayer.CUTOUT;
-        if (type == RenderType.translucent()) return BlockRenderLayer.TRANSLUCENT;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()) return BlockRenderLayer.SOLID;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped()) return BlockRenderLayer.CUTOUT_MIPPED;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()) return BlockRenderLayer.CUTOUT;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()) return BlockRenderLayer.TRANSLUCENT;
         return null;
     }
 

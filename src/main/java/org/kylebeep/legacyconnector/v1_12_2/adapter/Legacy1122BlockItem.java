@@ -188,7 +188,7 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem impl
     }
 
     @Override
-    public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player,
+    public legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player,
             net.minecraft.world.InteractionHand hand) {
         return cb().rightClick ? cb().rightClick(level, player, hand) : super.use(level, player, hand);
     }

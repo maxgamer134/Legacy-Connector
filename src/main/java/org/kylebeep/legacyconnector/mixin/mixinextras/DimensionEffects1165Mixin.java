@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin.mixinextras;
 
-import net.minecraft.client.renderer.DimensionSpecialEffects;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.DimensionSpecialEffectsManager;
 import org.kylebeep.legacyconnector.v1_16_5.client.DimensionEffects1165;

@@ -158,7 +158,7 @@ class LegacyTool1165Test {
         boolean[] built = {false};
         ShovelItem shovel = item(() -> new ShovelItem(Tiers.DIAMOND, props) {
             @Override
-            public net.minecraft.world.item.Tier getTier() {
+            public legacyconnector.v1_21_1.net.minecraft.world.item.Tier getTier() {
                 return built[0] ? super.getTier() : null;
             }
         });

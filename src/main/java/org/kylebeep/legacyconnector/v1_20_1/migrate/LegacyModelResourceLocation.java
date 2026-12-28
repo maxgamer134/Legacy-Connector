@@ -4,7 +4,7 @@ import java.util.Locale;
 import net.minecraft.resources.Identifier;
 
 /**
- * 1.20.1's {@code net.minecraft.client.resources.model.ModelResourceLocation} as translated code sees it (the loader maps the class name to this one): a
+ * 1.20.1's {@code legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation} as translated code sees it (the loader maps the class name to this one): a
  * {@link Identifier} that also carries a variant. In 1.21.1 the real class is an unrelated record ({@code id}, {@code variant}); the layer's access
  * transformer opens Identifier for this subclass. Legacy code therefore keeps passing model locations wherever a Identifier is expected and keeps
  * its keys in generic containers; conversion to the record happens only at the boundary with the modern game ({@link ModelLocationCompat}).

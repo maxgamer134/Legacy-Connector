@@ -21,24 +21,24 @@ public final class LayersClient1144 {
     private LayersClient1144() {}
 
     static RenderType type(BlockLayer1144 layer) {
-        if (layer == null) return RenderType.solid();
+        if (layer == null) return legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
         return switch (layer) {
-            case SOLID -> RenderType.solid();
-            case CUTOUT_MIPPED -> RenderType.cutoutMipped();
-            case CUTOUT -> RenderType.cutout();
-            case TRANSLUCENT -> RenderType.translucent();
+            case SOLID -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
+            case CUTOUT_MIPPED -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped();
+            case CUTOUT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
+            case TRANSLUCENT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
         };
     }
 
     static boolean isDrawnIn(net.minecraft.world.level.block.state.BlockState state, BlockLayer1144 layer) {
-        return net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderLayers(state).contains(type(layer));
+        return legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderLayers(state).contains(type(layer));
     }
 
     static BlockLayer1144 layer(RenderType type) {
-        if (type == RenderType.cutoutMipped()) return BlockLayer1144.CUTOUT_MIPPED;
-        if (type == RenderType.cutout()) return BlockLayer1144.CUTOUT;
-        if (type == RenderType.translucent()) return BlockLayer1144.TRANSLUCENT;
-        return type == RenderType.solid() ? BlockLayer1144.SOLID : null;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped()) return BlockLayer1144.CUTOUT_MIPPED;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()) return BlockLayer1144.CUTOUT;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()) return BlockLayer1144.TRANSLUCENT;
+        return type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid() ? BlockLayer1144.SOLID : null;
     }
 
     /** Sets the render types of the marked blocks and fluids; a mod method that throws costs only its own block. */
@@ -93,10 +93,10 @@ public final class LayersClient1144 {
         }
         Block model = vanillaByClass.get(vanilla);
         if (model == null) return false;
-        net.neoforged.neoforge.client.ChunkRenderTypeSet set = net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderLayers(model.defaultBlockState());
-        if (set.isEmpty() || set.asList().equals(java.util.List.of(RenderType.solid()))) return false;
-        synchronized (net.minecraft.client.renderer.ItemBlockRenderTypes.class) {
-            net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.putIfAbsent(block, set);
+        legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet set = legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderLayers(model.defaultBlockState());
+        if (set.isEmpty() || set.asList().equals(java.util.List.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()))) return false;
+        synchronized (legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.class) {
+            legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.putIfAbsent(block, set);
         }
         return true;
     }

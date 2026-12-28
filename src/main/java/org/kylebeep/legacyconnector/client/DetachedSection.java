@@ -224,7 +224,7 @@ public final class DetachedSection {
         for (DetachedSection s : sections) if (!s.released && s.buffers.containsKey(type) && frustum.isVisible(s.box())) drawn.add(s);
         if (drawn.isEmpty()) return;
         drawn.sort(Comparator.comparingDouble(s -> s.distanceSq(camera)));
-        if (type == RenderType.translucent()) java.util.Collections.reverse(drawn);
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()) java.util.Collections.reverse(drawn);
         type.setupRenderState();
         ShaderInstance shader = RenderSystem.getShader();
         if (shader != null) {

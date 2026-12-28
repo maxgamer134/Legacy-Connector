@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.lang.reflect.Proxy;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import org.junit.jupiter.api.Test;
 
 /** Forge 36's {@code getBakedModel()} and {@code getResourceType()} defaults, which 1.16 model and loader classes call or override. */
@@ -38,7 +38,7 @@ class BakedModelCalls1165Test {
             @Override public boolean usesBlockLight() { return false; }
             @Override public boolean isCustomRenderer() { return false; }
             @Override public net.minecraft.client.renderer.texture.TextureAtlasSprite getParticleIcon() { return null; }
-            @Override public net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() { return null; }
+            @Override public legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() { return null; }
             @Override public net.minecraft.client.resources.model.cuboid.ItemTransforms getTransforms() { return null; }
         };
         assertSame(inner, ClientCalls1165.getBakedModel(wrapper));

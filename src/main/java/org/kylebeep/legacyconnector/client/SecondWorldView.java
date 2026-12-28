@@ -36,10 +36,10 @@ public final class SecondWorldView {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.levelRenderer == null || camera.level() != mc.level) return 0;
         RenderType type = switch (layer) {
-            case SOLID -> RenderType.solid();
-            case CUTOUT_MIPPED -> RenderType.cutoutMipped();
-            case CUTOUT -> RenderType.cutout();
-            case TRANSLUCENT -> RenderType.translucent();
+            case SOLID -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
+            case CUTOUT_MIPPED -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped();
+            case CUTOUT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
+            case TRANSLUCENT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
             default -> null;
         };
         if (type == null) return 0;
@@ -259,11 +259,11 @@ public final class SecondWorldView {
                     + " entity " + camera.position() + " eye " + camera.getEyeHeight() + firstOnScreen(lr, position, rotation, projection, target) + " probe" + PROBE;
             if (!own.isEmpty()) {
                 var frustum = lr.cullingFrustum;
-                DetachedSection.drawLayer(own, RenderType.solid(), position, frustum, rotation, projection);
-                DetachedSection.drawLayer(own, RenderType.cutoutMipped(), position, frustum, rotation, projection);
-                DetachedSection.drawLayer(own, RenderType.cutout(), position, frustum, rotation, projection);
+                DetachedSection.drawLayer(own, legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid(), position, frustum, rotation, projection);
+                DetachedSection.drawLayer(own, legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped(), position, frustum, rotation, projection);
+                DetachedSection.drawLayer(own, legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout(), position, frustum, rotation, projection);
                 DetachedSection.drawBlockEntities(own, position, frustum, rotation, partialTick);
-                DetachedSection.drawLayer(own, RenderType.translucent(), position, frustum, rotation, projection);
+                DetachedSection.drawLayer(own, legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent(), position, frustum, rotation, projection);
             }
             return true;
         } catch (RuntimeException e) {

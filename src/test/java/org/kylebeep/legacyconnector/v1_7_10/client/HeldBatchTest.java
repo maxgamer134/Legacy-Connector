@@ -19,9 +19,9 @@ class HeldBatchTest {
         net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        glow = RenderType.lightning();
-        core = RenderType.translucent();
-        other = RenderType.solid();
+        glow = net.minecraft.client.renderer.rendertype.RenderTypes.lightning();
+        core = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
+        other = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
     }
 
     /** The shared buffer and the real depth mask; {@code glow} sets the mask itself, the other types are drawn under the one in force. */

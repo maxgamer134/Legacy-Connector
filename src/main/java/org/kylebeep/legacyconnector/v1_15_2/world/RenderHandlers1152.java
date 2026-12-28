@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_15_2.world;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimension1152;
 import org.kylebeep.legacyconnector.v1_16_5.client.ICloudRenderHandler1165;

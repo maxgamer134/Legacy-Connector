@@ -28,7 +28,7 @@ import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.BlockFaceUV;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.SkinManager;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.sounds.WeighedSoundEvents;
@@ -148,12 +148,12 @@ public final class Round15ClientCompat {
         return level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN).get(key).orElse(null);
     }
 
-    public static Material bannerMaterial(ResourceKey<BannerPattern> key) {
+    public static SpriteId bannerMaterial(ResourceKey<BannerPattern> key) {
         Holder<BannerPattern> holder = pattern(key);
         return holder == null ? Sheets.BANNER_BASE : Sheets.getBannerMaterial(holder);
     }
 
-    public static Material shieldMaterial(ResourceKey<BannerPattern> key) {
+    public static SpriteId shieldMaterial(ResourceKey<BannerPattern> key) {
         Holder<BannerPattern> holder = pattern(key);
         return holder == null ? Sheets.SHIELD_BASE : Sheets.getShieldMaterial(holder);
     }

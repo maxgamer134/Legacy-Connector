@@ -11,14 +11,14 @@ import java.util.function.Function;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -28,9 +28,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.model.data.ModelData;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import org.kylebeep.legacyconnector.v1_19_2.client.model.Bakery1192;
@@ -69,7 +69,7 @@ public final class DynamicBucketModel1182 implements IModelGeometry1182<DynamicB
     }
 
     @Override
-    public BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform,
+    public BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<SpriteId, TextureAtlasSprite> spriteGetter, ModelState modelTransform,
             ItemOverrides overrides, Identifier modelLocation) {
         IGeometryBakingContext context = owner instanceof Geometry1182.Configuration c ? c.context() : new Context(owner);
         BakedModel baked = ClientMisc1192.newDynamicFluidContainerModel(fluid, flipGas, coverIsMask, applyFluidLuminosity)
@@ -81,8 +81,8 @@ public final class DynamicBucketModel1182 implements IModelGeometry1182<DynamicB
      * The baker of the bake in progress, else one over the game's model bakery: a mod's bucket model bakes this geometry again for each fluid it shows,
      * while an item is drawn (Forge 36-40 let a geometry bake at any time), and the atlases are stitched by then.
      */
-    private static net.minecraft.client.resources.model.ModelBaker baker(ModelBakery bakery) {
-        net.minecraft.client.resources.model.ModelBaker current = Bakery1192.current();
+    private static legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker baker(ModelBakery bakery) {
+        legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker current = Bakery1192.current();
         if (current != null) return current;
         if (bakery == null) {
             var mc = net.minecraft.client.Minecraft.getInstance();
@@ -92,9 +92,9 @@ public final class DynamicBucketModel1182 implements IModelGeometry1182<DynamicB
     }
 
     @Override
-    public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
+    public Collection<SpriteId> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
             Set<Pair<String, String>> missingTextureErrors) {
-        Set<Material> textures = new HashSet<>();
+        Set<SpriteId> textures = new HashSet<>();
         for (String name : new String[] {"particle", "base", "fluid", "cover"}) {
             if (owner.isTexturePresent(name)) textures.add(owner.resolveTexture(name));
         }
@@ -114,7 +114,7 @@ public final class DynamicBucketModel1182 implements IModelGeometry1182<DynamicB
         }
 
         @Override
-        public Material getMaterial(String name) {
+        public SpriteId getMaterial(String name) {
             return owner.resolveTexture(name);
         }
 

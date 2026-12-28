@@ -307,7 +307,7 @@ public final class MiddleClientCompat {
         return Identifier.fromNamespaceAndPath(namespace, path);
     }
 
-    public static String modelPath(net.minecraft.client.resources.model.ModelResourceLocation location) {
+    public static String modelPath(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location) {
         return location.id().getPath();
     }
 
@@ -352,14 +352,14 @@ public final class MiddleClientCompat {
      */
     public static RenderType glintDirect() {
         RenderType t = glintDirect;
-        if (t == null) glintDirect = t = twin("legacy_glint_direct", RenderType.glint());
+        if (t == null) glintDirect = t = twin("legacy_glint_direct", net.minecraft.client.renderer.rendertype.RenderTypes.glint());
         return t;
     }
 
     /** {@code RenderType.armorGlint()} (gone in 1.21.1): draws as {@code armorEntityGlint()}, a type of its own for the same reason as {@link #glintDirect}. */
     public static RenderType armorGlint() {
         RenderType t = armorGlint;
-        if (t == null) armorGlint = t = twin("legacy_armor_glint", RenderType.armorEntityGlint());
+        if (t == null) armorGlint = t = twin("legacy_armor_glint", net.minecraft.client.renderer.rendertype.RenderTypes.armorEntityGlint());
         return t;
     }
 
@@ -392,7 +392,7 @@ public final class MiddleClientCompat {
      * name, the model being baked. Loaders read models relative to it and compare it, so it is never null (a context without a name gives a
      * placeholder location of the layer's).
      */
-    public static net.minecraft.resources.Identifier modelLocation(net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext context) {
+    public static net.minecraft.resources.Identifier modelLocation(legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext context) {
         String name = context == null ? null : context.getModelName();
         net.minecraft.resources.Identifier id = name == null ? null : net.minecraft.resources.Identifier.tryParse(name.replace('#', '_'));
         return id != null ? id : net.minecraft.resources.Identifier.fromNamespaceAndPath("legacyconnector", "unnamed_geometry");

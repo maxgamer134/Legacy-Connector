@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_17_1.migrate;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Tier;
+import legacyconnector.v1_21_1.net.minecraft.world.item.Tier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Round6Compat;

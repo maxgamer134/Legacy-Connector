@@ -62,9 +62,9 @@ public final class TintedGlint1122 extends RenderType {
 
     /** The copy of a vanilla glint type (item, translucent item, entity, direct entity), or null for any other type. */
     private static RenderType counterpart(RenderType type) {
-        if (type == RenderType.glint()) return GLINT;
-        if (type == RenderType.glintTranslucent()) return GLINT_TRANSLUCENT;
-        if (type == RenderType.entityGlint()) return ENTITY_GLINT;
+        if (type == net.minecraft.client.renderer.rendertype.RenderTypes.glint()) return GLINT;
+        if (type == net.minecraft.client.renderer.rendertype.RenderTypes.glintTranslucent()) return GLINT_TRANSLUCENT;
+        if (type == net.minecraft.client.renderer.rendertype.RenderTypes.entityGlint()) return ENTITY_GLINT;
         if (type == RenderType.entityGlintDirect()) return ENTITY_GLINT_DIRECT;
         return null;
     }

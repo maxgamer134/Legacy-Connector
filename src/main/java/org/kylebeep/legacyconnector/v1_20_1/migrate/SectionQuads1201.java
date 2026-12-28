@@ -43,7 +43,7 @@ public final class SectionQuads1201 {
         if (known != null) return known;
         SectionRenderDispatcher.RenderSection section = section(compiled);
         if (section == null) return null;
-        VertexBuffer buffer = section.getBuffer(RenderType.translucent());
+        VertexBuffer buffer = section.getBuffer(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent());
         VertexFormat format = buffer.getFormat();
         if (format == null) return null;
         ByteBuffer vertices = read(buffer.vertexBufferId, state.centroids().length * 4 * format.getVertexSize());

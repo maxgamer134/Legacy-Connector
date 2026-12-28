@@ -31,7 +31,7 @@ class LegacyBlendOrderTest {
 
     @Test
     void theyAreTheGamesTypesOtherwise() {
-        RenderType ours = LegacyRenderTypes.translucent(TEXTURE, false), games = RenderType.entityTranslucent(TEXTURE);
+        RenderType ours = LegacyRenderTypes.translucent(TEXTURE, false), games = net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(TEXTURE);
         assertTrue(games.sortOnUpload(), "the reason for a type of our own");
         assertSame(games.format(), ours.format());
         assertSame(games.mode(), ours.mode());

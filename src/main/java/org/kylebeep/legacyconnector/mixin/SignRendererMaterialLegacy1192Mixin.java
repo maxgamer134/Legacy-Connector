@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -26,7 +26,7 @@ public abstract class SignRendererMaterialLegacy1192Mixin {
     private static byte legacyconnector$signPath;
     /** The material of the sign being drawn; null outside {@code render} or without a hook. */
     @Unique
-    private Material legacyconnector$material;
+    private SpriteId legacyconnector$material;
 
     @WrapMethod(method = "render(Lnet/minecraft/world/level/block/entity/SignBlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V")
     private void legacyconnector$ask(SignBlockEntity sign, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay, Operation<Void> original) {
@@ -48,14 +48,14 @@ public abstract class SignRendererMaterialLegacy1192Mixin {
 
     private void lc$signMaterial(SignBlockEntity sign, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         WoodType wood = SignBlock.getWoodType(sign.getBlockState().getBlock());
-        Material material = Sheets.getSignMaterial(wood);
+        SpriteId material = Sheets.getSignMaterial(wood);
         this.legacyconnector$material = material;
     }
 
     @WrapOperation(method = "renderSign", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/blockentity/SignRenderer;getSignMaterial(Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/client/resources/model/sprite/Material;"))
-    private Material legacyconnector$material(SignRenderer self, WoodType wood, Operation<Material> original) {
-        Material asked = this.legacyconnector$material;
+            target = "Lnet/minecraft/client/renderer/blockentity/SignRenderer;getSignMaterial(Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/client/resources/model/sprite/SpriteId;"))
+    private SpriteId legacyconnector$material(SignRenderer self, WoodType wood, Operation<SpriteId> original) {
+        SpriteId asked = this.legacyconnector$material;
         // a subclass that chooses its own material keeps it unless a hook answered another one than the wood's
         return asked == null || asked == Sheets.getSignMaterial(wood) ? original.call(self, wood) : asked;
     }

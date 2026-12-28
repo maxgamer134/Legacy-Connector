@@ -112,24 +112,24 @@ class GameMembers1201Test {
     void aFluidOrBlockWithoutAChunkLayer() {
         var type = RemovedCoreShadersClient1201.translucentNoCrumbling1165();
         var fluid = net.minecraft.world.level.material.Fluids.EMPTY;
-        var before = net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.get(fluid);
+        var before = legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.get(fluid);
         try {
             org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.setFluidRenderLayer(fluid, type);
-            org.junit.jupiter.api.Assertions.assertSame(net.minecraft.client.renderer.rendertype.RenderType.translucent(), net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.get(fluid));
+            org.junit.jupiter.api.Assertions.assertSame(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent(), legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.get(fluid));
         } finally {
-            if (before == null) net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.remove(fluid);
-            else net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.put(fluid, before);
+            if (before == null) legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.remove(fluid);
+            else legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_FLUID.put(fluid, before);
         }
         var block = net.minecraft.world.level.block.Blocks.STRUCTURE_VOID;
-        var set = net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.get(block);
+        var set = legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.get(block);
         try {
             org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.setBlockRenderLayer(block, type);
             assertTrue(org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.drawnAlone(block.defaultBlockState()));
-            org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.setBlockRenderLayer(block, net.minecraft.client.renderer.rendertype.RenderType.cutout());
+            org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.setBlockRenderLayer(block, legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout());
             assertFalse(org.kylebeep.legacyconnector.v1_16_5.migrate.ClientCalls1165.drawnAlone(block.defaultBlockState()));
         } finally {
-            if (set == null) net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.remove(block);
-            else net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.put(block, set);
+            if (set == null) legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.remove(block);
+            else legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.BLOCK_RENDER_TYPES.put(block, set);
         }
     }
 }

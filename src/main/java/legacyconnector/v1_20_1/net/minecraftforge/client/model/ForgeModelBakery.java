@@ -4,16 +4,16 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 
 /**
  * Forge 1.18.2's model bakery statics (Forge 41 moved extra models to {@code ModelEvent.RegisterAdditional}). A special model is loaded as a
@@ -142,12 +142,12 @@ public final class ForgeModelBakery {
     }
 
     /** Forge 36 {@code getBakedModel(location, state, sprites)}. */
-    public BakedModel getBakedModel(Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public BakedModel getBakedModel(Identifier location, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
         return baker(location).bake(location, state, sprites);
     }
 
     /** Forge 37 to 40 {@code bake(location, state, sprites)}: baked with the caller's sprites. */
-    public BakedModel bake(Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public BakedModel bake(Identifier location, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
         return getBakedModel(location, state, sprites);
     }
 
@@ -227,8 +227,8 @@ public final class ForgeModelBakery {
      * {@code ModelBakeEvent} with this getter), it is the bake's own getter: Forge 36-40 posted that event after the atlases were installed, 1.21.1's
      * {@code ModifyBakingResult} comes before ({@code material.sprite()} would throw "atlas is not initialized"). Elsewhere it looks up the installed atlas.
      */
-    public static Function<Material, TextureAtlasSprite> defaultTextureGetter() {
-        Function<Material, TextureAtlasSprite> bake = org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.current();
+    public static Function<SpriteId, TextureAtlasSprite> defaultTextureGetter() {
+        Function<SpriteId, TextureAtlasSprite> bake = org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.current();
         return bake != null ? bake : org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures::sprite;
     }
 

@@ -232,7 +232,7 @@ class FieldAccessRows1201Test {
     @Test
     void aRetypedFieldIsAnsweredInTheOldType() throws Exception {
         int stage1165 = FieldAccessRows1201.stageOf("1.16.5"), stage1201 = FieldAccessRows1201.stageOf("1.20.1");
-        var overrides = net.minecraft.client.renderer.block.model.ItemOverrides.class.getDeclaredField("overrides");
+        var overrides = legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides.class.getDeclaredField("overrides");
         var cubes = net.minecraft.client.model.geom.ModelPart.class.getDeclaredField("cubes");
         var children = net.minecraft.client.model.geom.ModelPart.class.getDeclaredField("children");
         assertEquals("overrides", info(FieldAccessRows1201.retyped(overrides, stage1165).getter()).getName());

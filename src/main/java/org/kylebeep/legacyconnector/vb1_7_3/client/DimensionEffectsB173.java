@@ -6,7 +6,7 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import legacyconnector.vb1_7_3.net.minecraft.world.dimension.Dimension;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.kylebeep.legacyconnector.vb1_7_3.DimensionsB173;
@@ -59,7 +59,7 @@ public final class DimensionEffectsB173 extends DimensionSpecialEffects {
     }
 
     @Override public boolean renderSnowAndRain(net.minecraft.client.multiplayer.ClientLevel level, int ticks, float partialTick,
-            net.minecraft.client.renderer.LightTexture light, double x, double y, double z) {
+            legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture light, double x, double y, double z) {
         return rainless();
     }
 

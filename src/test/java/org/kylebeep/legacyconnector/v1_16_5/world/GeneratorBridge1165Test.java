@@ -86,11 +86,11 @@ class GeneratorBridge1165Test {
             ran.incrementAndGet();
             assertEquals(42L, seed);
         };
-        GeneratorBridge1165.applyCarvers(mod, null, 42L, null, null, null, null, net.minecraft.world.level.levelgen.GenerationStep.Carving.AIR);
+        GeneratorBridge1165.applyCarvers(mod, null, 42L, null, null, null, null, legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving.AIR);
         assertEquals(1, ran.get());
         // outside a carver step a super call has no region: nothing is carved, nothing thrown
         GeneratorBridge1165.applyCarvers((net.minecraft.world.level.chunk.ChunkGenerator) null, 0L, null, (ChunkAccess) null,
-                net.minecraft.world.level.levelgen.GenerationStep.Carving.AIR);
+                legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving.AIR);
     }
 
     @Test
@@ -115,7 +115,7 @@ class GeneratorBridge1165Test {
         @Override
         public void applyCarvers(net.minecraft.server.level.WorldGenRegion region, long seed, net.minecraft.world.level.levelgen.RandomState random,
                 net.minecraft.world.level.biome.BiomeManager biomes, StructureManager structures, ChunkAccess chunk,
-                net.minecraft.world.level.levelgen.GenerationStep.Carving step) {}
+                legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving step) {}
     }
 
     private abstract static class CarvesOverNoise extends net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator {
@@ -126,7 +126,7 @@ class GeneratorBridge1165Test {
         @Override
         public void applyCarvers(net.minecraft.server.level.WorldGenRegion region, long seed, net.minecraft.world.level.levelgen.RandomState random,
                 net.minecraft.world.level.biome.BiomeManager biomes, StructureManager structures, ChunkAccess chunk,
-                net.minecraft.world.level.levelgen.GenerationStep.Carving step) {}
+                legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving step) {}
     }
 
     /** super.applyCarvers of a generator directly over ChunkGenerator, whose method is abstract in 1.21.1, is 1.16's own carving; over the noise generator it is that one's. */

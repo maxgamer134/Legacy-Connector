@@ -215,8 +215,8 @@ public class ChunkRenderDispatcher {
         var section = chunk.mcc$section();
         SectionRenderDispatcher d = modern();
         if (section == null || d == null) return true;
-        if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return section.resortTransparency(RenderType.translucent(), d);
-        Minecraft.getInstance().execute(() -> section.resortTransparency(RenderType.translucent(), d));
+        if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return section.resortTransparency(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent(), d);
+        Minecraft.getInstance().execute(() -> section.resortTransparency(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent(), d));
         return true;
     }
 

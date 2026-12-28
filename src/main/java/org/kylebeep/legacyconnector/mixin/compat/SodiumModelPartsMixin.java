@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.mixin.compat;
 
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.compat.fusion.FusionModelParts;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
 public abstract class SodiumModelPartsMixin {
-    private static final String RENDER = "renderModel(Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;"
+    private static final String RENDER = "renderModel(Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;"
             + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)V";
 
     @Inject(method = RENDER, at = @At("HEAD"), cancellable = true, remap = false, require = 0)

@@ -108,14 +108,14 @@ public final class ClientB173 implements MenusB173.Client {
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
                 if (item instanceof org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Item||item instanceof org.kylebeep.legacyconnector.vb1_7_3.LegacyB173ArmorItem) {
-                    net.minecraft.client.renderer.item.ItemProperties.register(item, org.kylebeep.legacyconnector.vb1_7_3.LegacyB173BlockItem.META,
+                    legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemProperties.register(item, org.kylebeep.legacyconnector.vb1_7_3.LegacyB173BlockItem.META,
                             (stack,level,entity,seed) -> {
                                 var legacy=org.kylebeep.legacyconnector.vb1_7_3.StacksB173.toLegacy(stack);
                                 return legacy == null ? 0 : legacy.getDamage()/16.0F;
                             });
                 }
                 if (item instanceof org.kylebeep.legacyconnector.vb1_7_3.LegacyB173BlockItem bi && bi.hasSubtypes()) {
-                    net.minecraft.client.renderer.item.ItemProperties.register(bi, org.kylebeep.legacyconnector.vb1_7_3.LegacyB173BlockItem.META,
+                    legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemProperties.register(bi, org.kylebeep.legacyconnector.vb1_7_3.LegacyB173BlockItem.META,
                             (stack, level, entity, seed) -> org.kylebeep.legacyconnector.vb1_7_3.LegacyB173BlockItem.meta(stack) / 16.0F);
                 }
             }

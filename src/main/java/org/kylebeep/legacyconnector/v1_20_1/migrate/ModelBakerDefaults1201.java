@@ -2,12 +2,12 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -24,19 +24,19 @@ public final class ModelBakerDefaults1201 {
     }
 
     /** The model at {@code location} (the baker's own {@code getModel}) baked with the given sprites, as the game's baker does. */
-    public static BakedModel bake(Object baker, Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public static BakedModel bake(Object baker, Identifier location, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
         ModelBaker self = (ModelBaker) baker;
         UnbakedModel model = self.getModel(location);
         return model == null ? null : model.bake(self, sprites, state);
     }
 
     /** A model baked through this baker without caching (what the game's baker does for it). */
-    public static BakedModel bakeUncached(Object baker, UnbakedModel model, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public static BakedModel bakeUncached(Object baker, UnbakedModel model, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
         return model.bake((ModelBaker) baker, sprites, state);
     }
 
-    /** The block atlas lookup (what {@code Material.sprite()} reads). */
-    public static Function<Material, TextureAtlasSprite> getModelTextureGetter(Object baker) {
-        return Material::sprite;
+    /** The block atlas lookup (what {@code SpriteId.sprite()} reads). */
+    public static Function<SpriteId, TextureAtlasSprite> getModelTextureGetter(Object baker) {
+        return SpriteId::sprite;
     }
 }

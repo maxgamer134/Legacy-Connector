@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,16 +41,16 @@ public final class Fluids1122 {
     public static void setRenderLayers() {
         for (Object[] placed : FluidBridge1122.placedFluids()) {
             Fluid legacy = (Fluid) placed[0];
-            RenderType type = RenderType.translucent();
+            RenderType type = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
             try {
                 var block = legacy == null ? null : legacy.getBlock();
                 var layer = block == null ? null : block.getRenderLayer();
                 if (layer != null) {
                     type = switch (layer.name()) {
-                        case "SOLID" -> RenderType.solid();
-                        case "CUTOUT" -> RenderType.cutout();
-                        case "CUTOUT_MIPPED" -> RenderType.cutoutMipped();
-                        default -> RenderType.translucent();
+                        case "SOLID" -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
+                        case "CUTOUT" -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
+                        case "CUTOUT_MIPPED" -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped();
+                        default -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
                     };
                 }
             } catch (RuntimeException | LinkageError e) {

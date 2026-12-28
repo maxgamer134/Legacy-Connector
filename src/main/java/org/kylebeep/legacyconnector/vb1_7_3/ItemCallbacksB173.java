@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.vb1_7_3;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;

@@ -18,9 +18,9 @@ import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -29,9 +29,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.model.data.ModelData;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.kylebeep.legacyconnector.core.LegacyMods;
@@ -101,7 +101,7 @@ public final class FaintCutout {
         return LegacyMods.isEmpty() && Forge1201Runtime.modIds().stream().noneMatch(FaintCutout::inPlaceHalfAlpha);
     }
 
-    private static void wrap(Map<ModelResourceLocation, BakedModel> models, Function<Material, TextureAtlasSprite> atlas) {
+    private static void wrap(Map<ModelResourceLocation, BakedModel> models, Function<SpriteId, TextureAtlasSprite> atlas) {
         if (idle()) return;
         Map<TextureAtlasSprite, Boolean> sprites = new ConcurrentHashMap<>(); // the meshing threads ask it too
         Map<Identifier, HoledSprites.Pair> copies = HoledSprites.pairs(atlas);
@@ -146,7 +146,7 @@ public final class FaintCutout {
 
     /** Whether a block of these layers can have faces the old limit cut: the plain cutout layer, and with Sodium the mipped one. */
     static boolean cutOut(ChunkRenderTypeSet types, boolean mippedMoves) {
-        return types.contains(RenderType.cutout()) || mippedMoves && types.contains(RenderType.cutoutMipped());
+        return types.contains(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()) || mippedMoves && types.contains(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped());
     }
 
     /**
@@ -206,12 +206,12 @@ public final class FaintCutout {
 
     /** The layers of a model: with Sodium the plain cutout layer too for one that has only the mipped one. */
     static ChunkRenderTypeSet layers(ChunkRenderTypeSet types, boolean mippedMoves) {
-        return mippedMoves && moves(types) ? ChunkRenderTypeSet.union(types, ChunkRenderTypeSet.of(RenderType.cutout())) : types;
+        return mippedMoves && moves(types) ? ChunkRenderTypeSet.union(types, ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout())) : types;
     }
 
     /** A model that draws in both cutout layers keeps its faces where they are: asking it for both at once would use up its random numbers. */
     private static boolean moves(ChunkRenderTypeSet types) {
-        return types.contains(RenderType.cutoutMipped()) && !types.contains(RenderType.cutout());
+        return types.contains(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped()) && !types.contains(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout());
     }
 
     /**
@@ -219,10 +219,10 @@ public final class FaintCutout {
      */
     static List<BakedQuad> faces(RenderType type, Function<RenderType, List<BakedQuad>> ask, Supplier<ChunkRenderTypeSet> own, boolean mippedMoves,
             Holes holes) {
-        boolean plain = type == RenderType.cutout(), mipped = type == RenderType.cutoutMipped();
+        boolean plain = type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout(), mipped = type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped();
         if (mippedMoves && (plain || mipped) && moves(own.get())) {
             List<BakedQuad> out = new ArrayList<>();
-            for (BakedQuad quad : ask.apply(RenderType.cutoutMipped())) {
+            for (BakedQuad quad : ask.apply(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped())) {
                 BakedQuad copied = holes.copy.apply(quad);
                 if ((copied == quad && holes.faint.test(quad)) == plain) out.add(plain ? raised(quad) : copied);
             }
@@ -253,8 +253,8 @@ public final class FaintCutout {
 
     /** One layer's faces of a 1.13.2 to 1.18.2 model written in code. */
     public static List<BakedQuad> ofModel(Object model, List<BakedQuad> quads, RenderType type) {
-        boolean plain = type == RenderType.cutout();
-        if (!plain && (type != RenderType.cutoutMipped() || !mippedMoves()) || quads == null || quads.isEmpty() || !OLD_LIMIT.get(model.getClass())) return quads;
+        boolean plain = type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
+        if (!plain && (type != legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped() || !mippedMoves()) || quads == null || quads.isEmpty() || !OLD_LIMIT.get(model.getClass())) return quads;
         Holes holes = baked;
         return each(quads, plain ? holes::apply : holes.copy);
     }
@@ -263,7 +263,7 @@ public final class FaintCutout {
     public static List<BakedQuad> ofLegacyModel(RenderType type, Function<RenderType, List<BakedQuad>> ask, Supplier<ChunkRenderTypeSet> own) {
         boolean moved = MOVED.get();
         Holes holes = baked;
-        if (type == RenderType.cutoutMipped() && !moved && mippedMoves()) {
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped() && !moved && mippedMoves()) {
             List<BakedQuad> quads = ask.apply(type);
             for (BakedQuad quad : quads) {
                 if (holes.needsVertexAlpha(quad)) {

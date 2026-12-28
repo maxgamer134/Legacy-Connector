@@ -9,17 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.util.function.Function;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -75,7 +75,7 @@ class ContainedGeometry1201Test {
             boolean resolved;
             @Override public java.util.Collection<Identifier> getDependencies() { return java.util.List.of(); }
             @Override public void resolveParents(Function<Identifier, UnbakedModel> resolver) { resolved = true; }
-            @Override public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state) { return null; }
+            @Override public BakedModel bake(ModelBaker baker, Function<SpriteId, TextureAtlasSprite> sprites, ModelState state) { return null; }
         };
         deferred.resolveParents(name -> name.equals(base) ? real : null);
         assertSame(real, deferred.target());
@@ -95,7 +95,7 @@ class ContainedGeometry1201Test {
     void aGeometryThatThrowsWhileParentsAreResolvedDoesNotStopTheReload() {
         Geometry geometry = new Geometry() {
             @Override
-            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<Material, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
+            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<SpriteId, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
                 throw new AssertionError("not baked here");
             }
 
@@ -112,7 +112,7 @@ class ContainedGeometry1201Test {
     void aGeometryWhoseBakingCannotLinkFailsAsAnExceptionMinecraftCatches() {
         Geometry linkage = new Geometry() {
             @Override
-            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<Material, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
+            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<SpriteId, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
                 throw new NoSuchMethodError("a 1.20.1 member");
             }
         };
@@ -121,7 +121,7 @@ class ContainedGeometry1201Test {
 
         Geometry runtime = new Geometry() {
             @Override
-            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<Material, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
+            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<SpriteId, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
                 throw new ClassCastException("cast");
             }
         };
@@ -133,7 +133,7 @@ class ContainedGeometry1201Test {
     void aGeometryThatRecursesWithoutEndFailsOnlyItsModel() {
         Geometry recursing = new Geometry() {
             @Override
-            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<Material, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
+            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<SpriteId, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
                 return bake(c, b, s, m, o);
             }
 
@@ -152,7 +152,7 @@ class ContainedGeometry1201Test {
     void aModelThatReadsAndBakesIsUntouched() {
         Geometry fine = new Geometry() {
             @Override
-            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<Material, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
+            public BakedModel bake(IGeometryBakingContext c, ModelBaker b, Function<SpriteId, TextureAtlasSprite> s, ModelState m, ItemOverrides o) {
                 return null;
             }
         };

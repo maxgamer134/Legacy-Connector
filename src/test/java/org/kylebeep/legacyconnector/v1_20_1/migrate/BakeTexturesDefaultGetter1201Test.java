@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import org.junit.jupiter.api.Test;
 
@@ -20,9 +20,9 @@ import org.junit.jupiter.api.Test;
 class BakeTexturesDefaultGetter1201Test {
     @Test
     void defaultGetterInsideABakeHandlerIsTheBakesGetter() {
-        Function<Material, TextureAtlasSprite> bakeGetter = material -> null;
+        Function<SpriteId, TextureAtlasSprite> bakeGetter = material -> null;
         var event = new ModelEvent.ModifyBakingResult(new HashMap<>(), bakeGetter, null);
-        AtomicReference<Function<Material, TextureAtlasSprite>> seen = new AtomicReference<>();
+        AtomicReference<Function<SpriteId, TextureAtlasSprite>> seen = new AtomicReference<>();
         BakeTextures.during(event, () -> seen.set(ForgeModelBakery.defaultTextureGetter()));
         assertSame(bakeGetter, seen.get());
         assertNull(BakeTextures.current(), "the bake's getter is forgotten after the handler");
@@ -30,7 +30,7 @@ class BakeTexturesDefaultGetter1201Test {
 
     @Test
     void defaultGetterOutsideABakeLooksUpTheInstalledAtlas() {
-        Function<Material, TextureAtlasSprite> getter = ForgeModelBakery.defaultTextureGetter();
+        Function<SpriteId, TextureAtlasSprite> getter = ForgeModelBakery.defaultTextureGetter();
         assertNotSame(null, getter);
         assertNull(BakeTextures.current());
     }
@@ -39,7 +39,7 @@ class BakeTexturesDefaultGetter1201Test {
     void anAtlasSpriteInsideABakeHandlerComesFromTheBake() {
         var atlasId = net.minecraft.resources.Identifier.withDefaultNamespace("textures/atlas/blocks.png");
         var name = net.minecraft.resources.Identifier.fromNamespaceAndPath("immersiveengineering", "block/feedthrough");
-        AtomicReference<Material> asked = new AtomicReference<>();
+        AtomicReference<SpriteId> asked = new AtomicReference<>();
         var event = new ModelEvent.ModifyBakingResult(new HashMap<>(), material -> {
             asked.set(material);
             return null;
@@ -67,7 +67,7 @@ class BakeTexturesDefaultGetter1201Test {
             return null;
         });
         assertSame(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation(), installedAsked.get());
-        AtomicReference<Material> asked = new AtomicReference<>();
+        AtomicReference<SpriteId> asked = new AtomicReference<>();
         var event = new ModelEvent.ModifyBakingResult(new HashMap<>(), material -> {
             asked.set(material);
             return null;

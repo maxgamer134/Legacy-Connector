@@ -21,7 +21,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,8 +48,8 @@ public final class Models1122 {
         BLOCK_ONLY.clear();
     }
 
-    private record LocationIndex(Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> modern,
-            Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> states,
+    private record LocationIndex(Map<String, List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation>> modern,
+            Map<IBlockState, legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> states,
             Map<String, ModelResourceLocation> originals) {}
     private static volatile LocationIndex locations;
     private static long locationGeneration;
@@ -90,7 +90,7 @@ public final class Models1122 {
     }
 
     /** The views of {@link #legacyVariant}, by modern location, until the locations change. */
-    private static final Map<net.minecraft.client.resources.model.ModelResourceLocation, IBakedModel> VARIANTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, IBakedModel> VARIANTS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * The model at a legacy location. A Forge variant with submodels is one baked model in 1.12, with the same quads whatever state it is asked with;
@@ -98,7 +98,7 @@ public final class Models1122 {
      * the items of its wireless access point and molecular assembler were invisible), so the view asks with the state of its location. The model of
      * a real 1.12 multipart file has no quads without a state in 1.12 either and stays as it is.
      */
-    static IBakedModel legacyVariant(ModelResourceLocation name, net.minecraft.client.resources.model.ModelResourceLocation location, BakedModel model) {
+    static IBakedModel legacyVariant(ModelResourceLocation name, legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location, BakedModel model) {
         if (!(model instanceof net.minecraft.client.resources.model.MultiPartBakedModel)) return legacy(model);
         IBakedModel known = VARIANTS.get(location);
         if (known instanceof LegacyView view && view.modern == model) return known;
@@ -108,7 +108,7 @@ public final class Models1122 {
         return view;
     }
 
-    private static BlockState stateAt(net.minecraft.client.resources.model.ModelResourceLocation location) {
+    private static BlockState stateAt(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location) {
         for (BlockState state : BuiltInRegistries.BLOCK.getValue(location.id()).getStateDefinition().getPossibleStates()) {
             if (BlockModelShaper.stateToModelLocation(state).equals(location)) return state;
         }
@@ -250,7 +250,7 @@ public final class Models1122 {
      * ModelBakeEvent; the game's manager still has the one of the last bake then, so on a resource reload a mod that compares the new registry's
      * models with it found none missing (Extra Utilities 2: its blocks and items became the stand-ins after F3+T).
      */
-    static BakedModel missingOf(java.util.Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking, BakedModel managers) {
+    static BakedModel missingOf(java.util.Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking, BakedModel managers) {
         BakedModel fresh = baking == null ? null : baking.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT);
         return fresh != null ? fresh : managers;
     }
@@ -280,7 +280,7 @@ public final class Models1122 {
     }
 
     /** What a block's state mapper answered: the modern state locations by variant name. */
-    private record Mapped(Object mapper, Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> byName) {}
+    private record Mapped(Object mapper, Map<String, List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation>> byName) {}
 
     /** Kept until the next reload: a mod that puts a model per state asked its mapper for all states each time (23 s of one mod's every start). */
     private static final Map<Block, Mapped> MAPPED = new java.util.concurrent.ConcurrentHashMap<>();
@@ -289,7 +289,7 @@ public final class Models1122 {
      * The modern state locations of a block variant name given by a state mapper registered after the location map was built (Extra Utilities 2
      * registers its mappers inside ModelBakeEvent): the block's current mapper is run again, for that block only.
      */
-    private static List<net.minecraft.client.resources.model.ModelResourceLocation> viaCurrentMapper(ModelResourceLocation location) {
+    private static List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> viaCurrentMapper(ModelResourceLocation location) {
         String variant = location.getVariant();
         if (variant.equals("inventory")) return null;
         try {
@@ -304,7 +304,7 @@ public final class Models1122 {
                 if (found != null) return found;
             }
             // not known, or a name the mapper did not give then: it is asked (again), it may name more states later in the event
-            Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> byName = new HashMap<>();
+            Map<String, List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation>> byName = new HashMap<>();
             for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$ownStateModels(mapper, block).entrySet()) {
                 BlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(block.getMetaFromState(e.getKey()) & 15));
                 var target = BlockModelShaper.stateToModelLocation(state);
@@ -327,17 +327,17 @@ public final class Models1122 {
     }
 
     /** The modern locations a legacy model location stands for (several item subtypes may share an inventory model). */
-    public static List<net.minecraft.client.resources.model.ModelResourceLocation> modernLocations(ModelResourceLocation location) {
-        Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = locationIndex().modern();
-        List<net.minecraft.client.resources.model.ModelResourceLocation> found = map.get(location.toString());
+    public static List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> modernLocations(ModelResourceLocation location) {
+        Map<String, List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation>> map = locationIndex().modern();
+        List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> found = map.get(location.toString());
         String variant = location.getVariant();
         if (found != null) {
             // a block variant name known only as an item's model (the map was built while the block's state mapper answered nothing: Techguns'
             // mapper is empty until its ModelBakeEvent, then names the slab states, whose models it puts there): the block's states too
             if (!"inventory".equals(variant) && found.stream().allMatch(l -> "inventory".equals(l.getVariant()))) {
-                List<net.minecraft.client.resources.model.ModelResourceLocation> states = viaCurrentMapper(location);
+                List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> states = viaCurrentMapper(location);
                 if (states != null) {
-                    List<net.minecraft.client.resources.model.ModelResourceLocation> both = new ArrayList<>(found);
+                    List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> both = new ArrayList<>(found);
                     for (var s : states) if (!both.contains(s)) both.add(s);
                     return both;
                 }
@@ -358,9 +358,9 @@ public final class Models1122 {
                 // the plain location below
             }
         }
-        List<net.minecraft.client.resources.model.ModelResourceLocation> viaMapper = viaCurrentMapper(location);
+        List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> viaMapper = viaCurrentMapper(location);
         if (viaMapper != null) return viaMapper;
-        return List.of(new net.minecraft.client.resources.model.ModelResourceLocation(id, variant.equals("normal") ? "" : variant));
+        return List.of(new legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation(id, variant.equals("normal") ? "" : variant));
     }
 
     /** The metadata value each value of a block is drawn as, or null when all of them have states of their own (see Assets1122.metaAliases). */
@@ -371,8 +371,8 @@ public final class Models1122 {
     }
 
     private static LocationIndex buildLocations() {
-        Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = new HashMap<>();
-        Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> byState = new java.util.IdentityHashMap<>();
+        Map<String, List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation>> map = new HashMap<>();
+        Map<IBlockState, legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> byState = new java.util.IdentityHashMap<>();
         Map<String, ModelResourceLocation> originals = new HashMap<>();
         for (Block block : Registries1122.BLOCKS.getValues()) {
             if (!(block.mcc$modern instanceof Legacy1122Block modern)) continue;
@@ -387,7 +387,7 @@ public final class Models1122 {
                     var own = StatesBridge1122.metaHolds(e.getKey()) ? null : org.kylebeep.legacyconnector.v1_12_2.Assets1122.stateModel(name);
                     if (own != null) {
                         // a state beyond the metadata with a model of its own (see Assets1122.stateModel)
-                        var target = net.minecraft.client.resources.model.ModelResourceLocation.standalone(own);
+                        var target = legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(own);
                         map.put(name, new ArrayList<>(List.of(target)));
                         byState.put(e.getKey(), target);
                         continue;
@@ -430,20 +430,20 @@ public final class Models1122 {
                 String key = mrl != null ? mrl.toString() : item.getRegistryName() == null ? null : item.getRegistryName() + "#inventory";
                 if (key == null) continue;
                 if (mrl != null) originals.putIfAbsent(key, mrl);
-                var target = net.minecraft.client.resources.model.ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(modern));
-                List<net.minecraft.client.resources.model.ModelResourceLocation> list = map.computeIfAbsent(key, k -> new ArrayList<>());
+                var target = legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(modern));
+                List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> list = map.computeIfAbsent(key, k -> new ArrayList<>());
                 if (!list.contains(target)) list.add(target);
             }
         }
         // models an item registered beside its own: found under their inventory location, baked as standalone models
         for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$allItemVariantModels().entrySet()) {
-            map.putIfAbsent(e.getKey().contains("#") ? e.getKey() : e.getKey() + "#inventory", new ArrayList<>(List.of(net.minecraft.client.resources.model.ModelResourceLocation.standalone(e.getValue()))));
+            map.putIfAbsent(e.getKey().contains("#") ? e.getKey() : e.getKey() + "#inventory", new ArrayList<>(List.of(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(e.getValue()))));
         }
         return new LocationIndex(map, byState, originals);
     }
 
     /** The standalone model location of each block state beyond its metadata that has a model of its own. */
-    static Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> stateLocations() {
+    static Map<IBlockState, legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> stateLocations() {
         return locationIndex().states();
     }
 
@@ -473,8 +473,8 @@ public final class Models1122 {
     }
 
     /** Legacy names of the modern models of legacy mods (the keys ModelBakeEvent's registry shows). */
-    public static Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> allLocations() {
-        Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = locationIndex().modern();
+    public static Map<String, List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation>> allLocations() {
+        Map<String, List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation>> map = locationIndex().modern();
         return map;
     }
 
@@ -568,28 +568,28 @@ public final class Models1122 {
     /** The legacy render layer a modern render type is drawn in (MinecraftForgeClient.getRenderLayer while a model is asked). */
     public static legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer layer(net.minecraft.client.renderer.rendertype.RenderType type) {
         if (type == null) return null;
-        if (type == net.minecraft.client.renderer.rendertype.RenderType.translucent()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.TRANSLUCENT;
-        if (type == net.minecraft.client.renderer.rendertype.RenderType.cutout()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
-        if (type == net.minecraft.client.renderer.rendertype.RenderType.cutoutMipped()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.TRANSLUCENT;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped()) return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED;
         return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID;
     }
 
     /** The layers a block asks to be drawn in; null for none or only the solid one, the default: the layer the model's own json gave stays. */
-    private static net.neoforged.neoforge.client.ChunkRenderTypeSet askedLayers(IBlockState state) {
+    private static legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet askedLayers(IBlockState state) {
         if (state == null) return null;
         List<net.minecraft.client.renderer.rendertype.RenderType> types = new ArrayList<>(4);
         var block = state.getBlock();
         for (var layer : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values()) {
             if (!block.canRenderInLayer(state, layer)) continue;
             types.add(switch (layer) {
-                case SOLID -> net.minecraft.client.renderer.rendertype.RenderType.solid();
-                case CUTOUT_MIPPED -> net.minecraft.client.renderer.rendertype.RenderType.cutoutMipped();
-                case CUTOUT -> net.minecraft.client.renderer.rendertype.RenderType.cutout();
-                case TRANSLUCENT -> net.minecraft.client.renderer.rendertype.RenderType.translucent();
+                case SOLID -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
+                case CUTOUT_MIPPED -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped();
+                case CUTOUT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
+                case TRANSLUCENT -> legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
             });
         }
-        if (types.isEmpty() || types.size() == 1 && types.get(0) == net.minecraft.client.renderer.rendertype.RenderType.solid()) return null;
-        return net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.rendertype.RenderType[0]));
+        if (types.isEmpty() || types.size() == 1 && types.get(0) == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()) return null;
+        return legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.rendertype.RenderType[0]));
     }
 
     /**
@@ -600,13 +600,13 @@ public final class Models1122 {
         return model == null || model instanceof ModernView || model instanceof InLayersOfBlock ? model : new InLayersOfBlock(model);
     }
 
-    private static final class InLayersOfBlock extends net.neoforged.neoforge.client.model.BakedModelWrapper<BakedModel> {
+    private static final class InLayersOfBlock extends legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper<BakedModel> {
         InLayersOfBlock(BakedModel model) {
             super(model);
         }
 
         @Override
-        public net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand,
+        public legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand,
                 net.neoforged.neoforge.model.data.ModelData data) {
             try {
                 var asked = state != null && state.getBlock() instanceof Legacy1122Block ? askedLayers(StatesBridge1122.toLegacy(state)) : null;
@@ -696,12 +696,12 @@ public final class Models1122 {
          * bakery model bakes cutout quads only). The modern default takes the layer from the model's own json, which a model a mod made in code lacks.
          */
         @Override
-        public net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand,
+        public legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand,
                 net.neoforged.neoforge.model.data.ModelData data) {
             return org.kylebeep.legacyconnector.client.FaintCutout.layersOfLegacyModel(layers(state, rand, data));
         }
 
-        private net.neoforged.neoforge.client.ChunkRenderTypeSet layers(BlockState state, RandomSource rand, net.neoforged.neoforge.model.data.ModelData data) {
+        private legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet layers(BlockState state, RandomSource rand, net.neoforged.neoforge.model.data.ModelData data) {
             if (state != null && state.getBlock() instanceof Legacy1122Block) {
                 try {
                     IBlockState given = data == null ? null : data.get(LEGACY_STATE);
@@ -771,8 +771,8 @@ public final class Models1122 {
         }
 
         @Override
-        public net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() {
-            return new net.minecraft.client.renderer.block.model.ItemOverrides() {
+        public legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() {
+            return new legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides() {
                 @Override
                 public BakedModel resolve(BakedModel model, net.minecraft.world.item.ItemStack stack, net.minecraft.client.multiplayer.ClientLevel level,
                         net.minecraft.world.entity.LivingEntity entity, int seed) {

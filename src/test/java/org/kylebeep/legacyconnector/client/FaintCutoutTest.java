@@ -12,14 +12,14 @@ import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.LoadingModList;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.model.data.ModelData;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -76,14 +76,14 @@ class FaintCutoutTest {
 
     @Test
     void onlyTheGlassOfTheCutOutTypeChanges() {
-        var cutOut = quads(RenderType.cutout());
+        var cutOut = quads(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout());
         assertSame(FRAME, cutOut.get(0));
         BakedQuad glass = cutOut.get(1);
         for (int i = 0; i < 4; i++) assertEquals(0x33336699, glass.getVertices()[i * 8 + 3]);
         assertEquals(7, glass.materialInfo().tintIndex());
         assertEquals(Direction.WEST, glass.direction());
         assertEquals(0xFF336699, GLASS.getVertices()[3], "the model's own face is not written to");
-        assertEquals(List.of(FRAME, GLASS), quads(RenderType.solid()));
+        assertEquals(List.of(FRAME, GLASS), quads(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()));
         assertEquals(List.of(FRAME, GLASS), quads(null), "breaking particles and overlays");
     }
 
@@ -94,10 +94,10 @@ class FaintCutoutTest {
     /** Sodium cuts the mipped layer at a tenth: its faint faces are drawn in the plain layer, whose limit is a tenth everywhere. */
     @Test
     void withSodiumTheMippedLayersGlassMovesToThePlainOne() {
-        RenderType mipped = RenderType.cutoutMipped(), plain = RenderType.cutout();
+        RenderType mipped = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped(), plain = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
         assertEquals(List.of(mipped), FaintCutout.layers(ChunkRenderTypeSet.of(mipped), false).asList());
         assertEquals(Set.of(plain, mipped), Set.copyOf(FaintCutout.layers(ChunkRenderTypeSet.of(mipped), true).asList()));
-        assertEquals(List.of(RenderType.solid()), FaintCutout.layers(ChunkRenderTypeSet.of(RenderType.solid()), true).asList());
+        assertEquals(List.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()), FaintCutout.layers(ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()), true).asList());
         assertEquals(List.of(FRAME), faces(mipped, true, mipped), "never a lowered vertex alpha in this layer: without Sodium its limit is a half");
         List<BakedQuad> moved = faces(plain, true, mipped);
         assertEquals(1, moved.size());
@@ -109,7 +109,7 @@ class FaintCutoutTest {
     /** The copy has nothing between the two limits, so its face stays in its layer, keeps its vertex alpha and is drawn once. */
     @Test
     void aFaceWithACopyStaysInItsLayer() {
-        RenderType mipped = RenderType.cutoutMipped(), plain = RenderType.cutout();
+        RenderType mipped = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped(), plain = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
         BakedQuad copy = new BakedQuad(GLASS.getVertices().clone(), 7, Direction.WEST, null, true, true);
         FaintCutout.Holes holes = new FaintCutout.Holes(quad -> quad == GLASS ? copy : quad, quad -> quad == GLASS);
         for (boolean sodium : new boolean[] {false, true}) {
@@ -125,7 +125,7 @@ class FaintCutoutTest {
 
     @Test
     void aModelOfBothCutOutLayersKeepsItsFacesWhereTheyAre() {
-        RenderType mipped = RenderType.cutoutMipped(), plain = RenderType.cutout();
+        RenderType mipped = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped(), plain = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
         assertEquals(List.of(FRAME, GLASS), faces(mipped, true, mipped, plain));
         assertSame(FRAME, faces(plain, true, mipped, plain).get(0));
         assertEquals(0x33336699, faces(plain, true, mipped, plain).get(1).getVertices()[3]);
@@ -158,12 +158,12 @@ class FaintCutoutTest {
     /** A shim block's layers are known when its model is baked: only those of the cutout layers are looked at. */
     @Test
     void onlyCutOutBlocksAreLookedAt() {
-        assertTrue(FaintCutout.cutOut(ChunkRenderTypeSet.of(RenderType.cutout()), false));
-        assertTrue(FaintCutout.cutOut(ChunkRenderTypeSet.of(RenderType.solid(), RenderType.cutout()), true));
-        assertTrue(FaintCutout.cutOut(ChunkRenderTypeSet.of(RenderType.cutoutMipped()), true));
-        assertFalse(FaintCutout.cutOut(ChunkRenderTypeSet.of(RenderType.cutoutMipped()), false));
-        assertFalse(FaintCutout.cutOut(ChunkRenderTypeSet.of(RenderType.solid(), RenderType.translucent()), true));
-        for (RenderType type : List.of(RenderType.cutout(), RenderType.solid())) {
+        assertTrue(FaintCutout.cutOut(ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()), false));
+        assertTrue(FaintCutout.cutOut(ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid(), legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()), true));
+        assertTrue(FaintCutout.cutOut(ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped()), true));
+        assertFalse(FaintCutout.cutOut(ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutoutMipped()), false));
+        assertFalse(FaintCutout.cutOut(ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid(), legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()), true));
+        for (RenderType type : List.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout(), legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid())) {
             boolean[] asked = {false};
             BakedModel model = (BakedModel) Proxy.newProxyInstance(BakedModel.class.getClassLoader(), new Class<?>[] {BakedModel.class}, (self, method, args) -> {
                 if (method.getName().equals("getRenderTypes")) return ChunkRenderTypeSet.of(type);
@@ -172,7 +172,7 @@ class FaintCutoutTest {
                 return List.of();
             });
             FaintCutout.shows(model, null, true, NONE);
-            assertEquals(type == RenderType.cutout(), asked[0], type.toString());
+            assertEquals(type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout(), asked[0], type.toString());
         }
     }
 }

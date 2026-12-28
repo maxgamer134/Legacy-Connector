@@ -8,15 +8,15 @@ import java.util.Map;
 import java.util.Set;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 
 /** The modern baked model map as ModelBakeEvent's registry: keyed by legacy locations (see {@link Models1122#modernLocations}). */
 public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<ModelResourceLocation, IBakedModel> {
     // a RegistrySimple: mods cast ModelBakeEvent.getModelRegistry() to it (OpenComputers' ModelInitialization)
-    private final Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models;
+    private final Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models;
     int replaced;
 
-    public BakedRegistry1122(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
+    public BakedRegistry1122(Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
         this.models = models;
     }
 
@@ -66,7 +66,7 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
     }
 
     /** Whether this shows the given model map. */
-    public boolean shows(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> map) {
+    public boolean shows(Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> map) {
         return models == map;
     }
 
@@ -87,7 +87,7 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
                         || Models1122.looksMissing(model, missing))) model = missing;
                 if (model == missing && !known(name, modern)) continue;
                 if (model != missing && "inventory".equals(name.getVariant())
-                        && model.getOverrides() != net.minecraft.client.renderer.block.model.ItemOverrides.EMPTY) {
+                        && model.getOverrides() != legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides.EMPTY) {
                     return Models1122.legacyListing(model, jsonOverrides(name));
                 }
                 return Models1122.legacyVariant(name, modern, model);
@@ -101,7 +101,7 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
      * of its block, and only as long as nothing was put in its place: Extra Utilities 2 puts the models of its items where it finds the missing
      * model, and left its tools empty and its blocks grey cubes.
      */
-    static boolean standsIn(net.minecraft.client.resources.model.ModelResourceLocation location, BakedModel model, boolean marked) {
+    static boolean standsIn(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location, BakedModel model, boolean marked) {
         return marked && (!"inventory".equals(location.getVariant()) || model instanceof net.minecraft.client.resources.model.BuiltInModel
                 || model instanceof net.minecraft.client.resources.model.SimpleBakedModel);
     }
@@ -110,15 +110,15 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
      * Whether the registry has a name at all, though its model is the missing one. A map that bakes on demand answers the missing model for any name;
      * 1.12's registry had nothing there, and a mod that then bakes the model itself and puts it (the models its item overrides name) must see that.
      */
-    private boolean known(ModelResourceLocation name, net.minecraft.client.resources.model.ModelResourceLocation modern) {
+    private boolean known(ModelResourceLocation name, legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation modern) {
         // a map that bakes on demand has any location one asks for and lists none
         boolean onDemand = models.size() == 0 && !models.isEmpty();
         return !onDemand || registered(modern) || Models1122.allLocations().containsKey(name.toString());
     }
 
     /** Whether a full bake has a model at this location in any case: an item's, or a block state's. */
-    private static boolean registered(net.minecraft.client.resources.model.ModelResourceLocation modern) {
-        if (net.minecraft.client.resources.model.ModelResourceLocation.INVENTORY_VARIANT.equals(modern.variant())) {
+    private static boolean registered(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation modern) {
+        if (legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.INVENTORY_VARIANT.equals(modern.variant())) {
             return net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(modern.id());
         }
         var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(modern.id()).orElse(null);
@@ -159,7 +159,7 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         // a variant of block states the metadata does not hold (Techguns puts a model for every stairs shape, which getActualState works out):
         // kept per state for ActualStateModels1122, and not written over the metadata state's model (the last shape put won every stair)
         List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState> states = statesNamed(key);
-        List<net.minecraft.client.resources.model.ModelResourceLocation> places = Models1122.modernLocations(key);
+        List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> places = Models1122.modernLocations(key);
         if (standing(key, value, modern, states, places)) return;
         boolean beyondMeta = !states.isEmpty()
                 && beyond.computeIfAbsent(key.toString(), k -> states.stream().noneMatch(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122::metaHolds));
@@ -188,19 +188,19 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
 
     /** What a name was given last, and the states and places it stood for then. */
     private record Standing(IBakedModel model, List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState> states,
-            List<net.minecraft.client.resources.model.ModelResourceLocation> places) {}
+            List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> places) {}
 
     /** The names of more than one place whose model stands at all of them; a name leaves when another one writes over a place of its. */
     private final Map<String, Standing> standing = new java.util.HashMap<>();
     /** The name that wrote a place last, for names of more than one place. */
-    private final Map<net.minecraft.client.resources.model.ModelResourceLocation, String> writtenBy = new java.util.HashMap<>();
+    private final Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, String> writtenBy = new java.util.HashMap<>();
 
     /**
      * Whether this very model already stands at every place of the name. 1.12 kept one entry per name, so a mod that goes over a block's states and
      * puts the block's model under the name of each (thousands of states of two names) wrote one entry again; here a name may have hundreds of places.
      */
     private boolean standing(ModelResourceLocation key, IBakedModel value, BakedModel modern,
-            List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState> states, List<net.minecraft.client.resources.model.ModelResourceLocation> places) {
+            List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState> states, List<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> places) {
         Standing known = standing.get(key.toString());
         // the same lists, not equal ones: a state mapper that names other states later in the event gives new ones
         return known != null && known.model() == value && known.states() == states && known.places() == places && models.get(places.get(0)) == modern;
@@ -217,7 +217,7 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
     private final Map<legacyconnector.v1_12_2.net.minecraft.block.Block, Boolean> lookalikes = new java.util.IdentityHashMap<>();
 
     /** The models of metadata states a mod's own were put in place of, as baked. */
-    private final Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> before = new java.util.HashMap<>();
+    private final Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> before = new java.util.HashMap<>();
 
     /**
      * The baked model of the states beyond the metadata that look like their metadata's state, where a mod put its own model in that state's place

@@ -9,10 +9,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryDelegate1182;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -87,7 +87,7 @@ public final class RenderLayers1182 {
 
     private static Object2ObjectOpenHashMap<RegistryDelegate1182<?>, Predicate<RenderType>> predicates(int size) {
         Object2ObjectOpenHashMap<RegistryDelegate1182<?>, Predicate<RenderType>> map = new Object2ObjectOpenHashMap<>(size, 0.5F);
-        map.defaultReturnValue(type -> type == RenderType.solid());
+        map.defaultReturnValue(type -> type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid());
         return map;
     }
 
@@ -98,7 +98,7 @@ public final class RenderLayers1182 {
         try {
             List<RenderType> out = new ArrayList<>(5);
             boolean changed = false;
-            for (RenderType layer : RenderType.chunkBufferLayers()) {
+            for (RenderType layer : legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.chunkBufferLayers()) {
                 boolean now = (boolean) canRender.invokeExact(state, layer);
                 if (now) out.add(layer);
                 changed |= now != base.contains(layer);

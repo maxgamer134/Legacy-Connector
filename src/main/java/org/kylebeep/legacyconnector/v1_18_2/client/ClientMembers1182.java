@@ -48,13 +48,13 @@ public final class ClientMembers1182 {
      * on the banner or shield sheet, as 1.21.1's {@code Sheets.getBannerMaterial} builds it from the pattern's asset id (a mod that fills the material
      * maps itself, Twilight Forest for its patterns, gets the material 1.21.1 would look up).
      */
-    public static net.minecraft.client.resources.model.sprite.Material bannerMaterial(net.minecraft.world.level.block.entity.BannerPattern pattern) {
-        return new net.minecraft.client.resources.model.sprite.Material(net.minecraft.client.renderer.Sheets.BANNER_SHEET,
+    public static net.minecraft.client.resources.model.sprite.SpriteId bannerMaterial(net.minecraft.world.level.block.entity.BannerPattern pattern) {
+        return new net.minecraft.client.resources.model.sprite.SpriteId(net.minecraft.client.renderer.Sheets.BANNER_SHEET,
                 org.kylebeep.legacyconnector.v1_16_5.migrate.Banners1165.location(pattern, true));
     }
 
-    public static net.minecraft.client.resources.model.sprite.Material shieldMaterial(net.minecraft.world.level.block.entity.BannerPattern pattern) {
-        return new net.minecraft.client.resources.model.sprite.Material(net.minecraft.client.renderer.Sheets.SHIELD_SHEET,
+    public static net.minecraft.client.resources.model.sprite.SpriteId shieldMaterial(net.minecraft.world.level.block.entity.BannerPattern pattern) {
+        return new net.minecraft.client.resources.model.sprite.SpriteId(net.minecraft.client.renderer.Sheets.SHIELD_SHEET,
                 org.kylebeep.legacyconnector.v1_16_5.migrate.Banners1165.location(pattern, false));
     }
 

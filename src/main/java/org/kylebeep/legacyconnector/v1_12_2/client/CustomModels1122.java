@@ -8,7 +8,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.IModel;
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader;
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,12 +20,12 @@ import org.slf4j.LoggerFactory;
  */
 public final class CustomModels1122 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Models1122");
-    private static volatile Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking;
+    private static volatile Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking;
 
     private CustomModels1122() {}
 
     /** The models of the bake in progress (ModelBakeEvent), or null. */
-    public static Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking() {
+    public static Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking() {
         return baking;
     }
 
@@ -34,18 +34,18 @@ public final class CustomModels1122 {
      * (ModernFix's dynamic resources) answers the missing model for a name it does not know, where the game's own map answers null; taken as a
      * model, it kept a blockstate file no block owns from being baked from the mod's json (a loader model's parts drew the missing cube).
      */
-    public static BakedModel bakingModel(net.minecraft.client.resources.model.ModelResourceLocation location) {
+    public static BakedModel bakingModel(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location) {
         return present(baking, location);
     }
 
-    static BakedModel present(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models,
-            net.minecraft.client.resources.model.ModelResourceLocation location) {
+    static BakedModel present(Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models,
+            legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location) {
         if (models == null) return null;
         BakedModel found = models.get(location);
         return found == null || found == models.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT) ? null : found;
     }
 
-    static void setBaking(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
+    static void setBaking(Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
         baking = models;
     }
 
@@ -265,9 +265,9 @@ public final class CustomModels1122 {
     }
 
     /** The locations of the loader models baked for states beyond a block's metadata. */
-    private static final java.util.Set<net.minecraft.client.resources.model.ModelResourceLocation> STATE_MODELS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation> STATE_MODELS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    static boolean isStateModel(net.minecraft.client.resources.model.ModelResourceLocation location) {
+    static boolean isStateModel(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location) {
         return location != null && STATE_MODELS.contains(location);
     }
 
@@ -286,10 +286,10 @@ public final class CustomModels1122 {
     }
 
     /** The block states' loader models as baked from the blockstate files, by location. */
-    private static final Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> OF_BLOCKSTATE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> OF_BLOCKSTATE = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Whether the model at a location is still the loader model its blockstate file names (no mod put its own there). */
-    static boolean ofBlockstate(net.minecraft.client.resources.model.ModelResourceLocation location, BakedModel model) {
+    static boolean ofBlockstate(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location, BakedModel model) {
         return model != null && OF_BLOCKSTATE.get(location) == model;
     }
 
@@ -330,7 +330,7 @@ public final class CustomModels1122 {
     }
 
     /** Bakes the loader models of the block variants no json describes, as the models of their metadata states. */
-    private static void bakeVariants(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
+    private static void bakeVariants(Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
         var subs = org.kylebeep.legacyconnector.v1_12_2.Assets1122.loaderSubs();
         // the weighted alternatives of one state together: its position picks the one that is drawn
         record Of(net.minecraft.resources.Identifier block, int meta, Object state) {}
@@ -411,7 +411,7 @@ public final class CustomModels1122 {
     }
 
     /** Bakes the loader models and puts them in place of the game's models of the same locations. */
-    static void bakeInto(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
+    static void bakeInto(Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
         if (!anyLoader()) return;
         LoaderChildModel1122.clearOverrides();
         STATE_MODELS.clear();

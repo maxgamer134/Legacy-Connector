@@ -37,7 +37,7 @@ class BufferSourceState1201Test {
     void theOpenSharedBatchIsTakenOnceAndItsBuilderEndsWithItsVertices() {
         try (ByteBufferBuilder shared = new ByteBufferBuilder(1024)) {
             MultiBufferSource.BufferSource source = MultiBufferSource.immediate(shared);
-            RenderType solid = RenderType.solid();
+            RenderType solid = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
             VertexConsumer vc = source.getBuffer(solid);
             for (int i = 0; i < 4; i++) vc.addVertex(i, 0, 0, 0xFFFFFFFF, 0, 0, 0, 0xF000F0, 0, 1, 0);
 
@@ -65,8 +65,8 @@ class BufferSourceState1201Test {
     void writingLastStateSetsOrClearsTheOpenSharedType() {
         try (ByteBufferBuilder shared = new ByteBufferBuilder(256)) {
             MultiBufferSource.BufferSource source = MultiBufferSource.immediate(shared);
-            BufferSourceState1201.setLastState(source, Optional.of(RenderType.solid()));
-            assertEquals(Optional.of(RenderType.solid()), BufferSourceState1201.lastState(source));
+            BufferSourceState1201.setLastState(source, Optional.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()));
+            assertEquals(Optional.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()), BufferSourceState1201.lastState(source));
             BufferSourceState1201.setLastState(source, Optional.empty());
             assertEquals(Optional.empty(), BufferSourceState1201.lastState(source));
         }
@@ -77,15 +77,15 @@ class BufferSourceState1201Test {
     void theFixedBuffersAreReadAsBuildersOverTheGamesMemory() {
         try (ByteBufferBuilder shared = new ByteBufferBuilder(256); ByteBufferBuilder own = new ByteBufferBuilder(256)) {
             var fixed = new java.util.LinkedHashMap<RenderType, ByteBufferBuilder>();
-            fixed.put(RenderType.solid(), own);
+            fixed.put(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid(), own);
             MultiBufferSource.BufferSource source = MultiBufferSource.immediateWithBuffers(fixed, shared);
             var read = Round15ClientCompat.bufferSourceFixed(source);
             assertEquals(1, read.size());
-            assertEquals(java.util.List.of(RenderType.solid()), read.keySet().stream().toList());
-            var remapped = read.entrySet().stream().collect(java.util.stream.Collectors.toMap(e -> (RenderType) RenderType.cutout(), e -> (CompatBufferBuilder) e.getValue()));
-            assertSame(own, remapped.get(RenderType.cutout()).memory());
-            assertSame(own, ((CompatBufferBuilder) read.get(RenderType.solid())).memory());
-            assertEquals(null, read.get(RenderType.cutout()));
+            assertEquals(java.util.List.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()), read.keySet().stream().toList());
+            var remapped = read.entrySet().stream().collect(java.util.stream.Collectors.toMap(e -> (RenderType) legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout(), e -> (CompatBufferBuilder) e.getValue()));
+            assertSame(own, remapped.get(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()).memory());
+            assertSame(own, ((CompatBufferBuilder) read.get(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid())).memory());
+            assertEquals(null, read.get(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()));
         }
     }
 

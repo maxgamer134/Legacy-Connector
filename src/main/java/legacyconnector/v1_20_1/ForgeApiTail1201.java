@@ -474,19 +474,19 @@ public final class ForgeApiTail1201 {
      * replaces one empty one (the stack itself when it was the last), null = the bucket's own use goes on. Vanilla buckets ask it where Forge's did
      * ({@code BucketUse1201Mixin}); translated mods' own buckets call it themselves.
      */
-    public static net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> onBucketUse(net.minecraft.world.entity.player.Player player,
+    public static legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> onBucketUse(net.minecraft.world.entity.player.Player player,
             net.minecraft.world.level.Level level, net.minecraft.world.item.ItemStack stack, net.minecraft.world.phys.HitResult target) {
         var event = new legacyconnector.v1_20_1.net.minecraftforge.event.entity.player.FillBucketEvent(player, stack, level, target);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
-        if (event.isCanceled()) return new net.minecraft.world.InteractionResultHolder<>(net.minecraft.world.InteractionResult.FAIL, stack);
+        if (event.isCanceled()) return new legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder<>(net.minecraft.world.InteractionResult.FAIL, stack);
         if (ForgeApi1201.eventGetResult(event) != legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW) return null;
         net.minecraft.world.item.ItemStack filled = event.getFilledBucket();
         if (filled == null) filled = net.minecraft.world.item.ItemStack.EMPTY;
-        if (player.getAbilities().instabuild) return new net.minecraft.world.InteractionResultHolder<>(net.minecraft.world.InteractionResult.SUCCESS, stack);
+        if (player.getAbilities().instabuild) return new legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder<>(net.minecraft.world.InteractionResult.SUCCESS, stack);
         stack.shrink(1);
-        if (stack.isEmpty()) return new net.minecraft.world.InteractionResultHolder<>(net.minecraft.world.InteractionResult.SUCCESS, filled);
+        if (stack.isEmpty()) return new legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder<>(net.minecraft.world.InteractionResult.SUCCESS, filled);
         if (!player.getInventory().add(filled)) player.drop(filled, false);
-        return new net.minecraft.world.InteractionResultHolder<>(net.minecraft.world.InteractionResult.SUCCESS, stack);
+        return new legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder<>(net.minecraft.world.InteractionResult.SUCCESS, stack);
     }
 
     /** Brewing recipes are registered through RegisterBrewingRecipesEvent now; recipes added the old way are kept and replayed into the real brewing recipes (LegacyBrewing). */

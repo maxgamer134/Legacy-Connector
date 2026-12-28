@@ -2,11 +2,11 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -48,14 +48,14 @@ public final class ModelBakerCalls1201 {
         return v != null ? v.bake(baker, baker.getModelTextureGetter(), state) : baker.bake(modelFile(location), state);
     }
 
-    public static BakedModel bake(ModelBaker baker, Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public static BakedModel bake(ModelBaker baker, Identifier location, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
         UnbakedModel v = variant(baker, location);
         return v != null ? v.bake(baker, sprites, state) : baker.bake(modelFile(location), state, sprites);
     }
 
     /** The same, called through Forge's {@code IForgeModelBaker} (NeoForge's {@code IModelBakerExtension}, which every baker implements). */
     public static BakedModel bake(net.neoforged.neoforge.client.extensions.IModelBakerExtension baker, Identifier location, ModelState state,
-            Function<Material, TextureAtlasSprite> sprites) {
+            Function<SpriteId, TextureAtlasSprite> sprites) {
         if (baker instanceof ModelBaker b) return bake(b, location, state, sprites);
         return baker.bake(modelFile(location), state, sprites);
     }

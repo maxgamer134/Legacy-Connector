@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_12_2.compat.fluidlogged.client;
 
 import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.ModelEvent;

@@ -236,10 +236,10 @@ public final class Round10ClientCompat {
 
     /** {@code new ModelBakery.ModelBakerImpl(bakery, spriteGetter, location)}: the sprite getter takes the model location as 1.21.1's {@code TextureGetter} passes it. */
     public static net.minecraft.client.resources.model.ModelBakery.ModelBakerImpl newModelBaker(net.minecraft.client.resources.model.ModelBakery bakery,
-            java.util.function.BiFunction<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.sprite.Material,
+            java.util.function.BiFunction<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.sprite.SpriteId,
                     net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.resources.Identifier location) {
         net.minecraft.client.resources.model.ModelBakery.TextureGetter getter = (modelLocation, material) -> spriteGetter.apply(modelLocation.id(), material);
-        return bakery.new ModelBakerImpl(getter, net.minecraft.client.resources.model.ModelResourceLocation.standalone(location));
+        return bakery.new ModelBakerImpl(getter, legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(location));
     }
 
     /** {@code GhostRecipe.setRecipe(Recipe)}: 1.21.1 takes the recipe with its id (a stand-in id: the ghost recipe only reads the recipe). */
@@ -284,7 +284,7 @@ public final class Round10ClientCompat {
      * base colour as its first layer (as {@code Round9Compat.createPatterns} builds it); 1.21.1 takes the base colour and the pattern layers apart.
      */
     public static void bannerRenderPatterns(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay,
-            net.minecraft.client.model.geom.ModelPart flag, net.minecraft.client.resources.model.sprite.Material material, boolean banner,
+            net.minecraft.client.model.geom.ModelPart flag, net.minecraft.client.resources.model.sprite.SpriteId material, boolean banner,
             java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.core.Holder<net.minecraft.world.level.block.entity.BannerPattern>, net.minecraft.world.item.DyeColor>> patterns) {
         net.minecraft.world.item.DyeColor base = patterns == null || patterns.isEmpty() ? net.minecraft.world.item.DyeColor.WHITE : patterns.get(0).getSecond();
         java.util.List<net.minecraft.world.level.block.entity.BannerPatternLayers.Layer> layers = new java.util.ArrayList<>();

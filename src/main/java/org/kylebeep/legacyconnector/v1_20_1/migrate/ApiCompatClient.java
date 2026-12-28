@@ -1,12 +1,12 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 
 /** The client-only half of {@link ApiCompat} (a separate class so that a dedicated server never needs the client classes to verify the common helpers). */
 public final class ApiCompatClient {
@@ -38,7 +38,7 @@ public final class ApiCompatClient {
     }
 
     /** {@code ModelManager.getModel(Identifier)}: standalone models are looked up by {@code ModelResourceLocation.standalone}. */
-    public static net.minecraft.client.resources.model.BakedModel getModel(net.minecraft.client.resources.model.ModelManager manager, Identifier id) {
+    public static legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel getModel(net.minecraft.client.resources.model.ModelManager manager, Identifier id) {
         return manager.getModel(ModelResourceLocation.standalone(id));
     }
 

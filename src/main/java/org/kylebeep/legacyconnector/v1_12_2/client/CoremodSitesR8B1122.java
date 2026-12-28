@@ -13,7 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormat
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormatElement;
 import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;

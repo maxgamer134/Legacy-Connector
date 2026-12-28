@@ -82,7 +82,7 @@ class LoaderAlternatives1122Test {
         var bakes = new CustomModels1122.SharedBakes();
         IBakedModel a = model("a"), b = model("b");
         int[] made = {0};
-        java.util.function.Supplier<net.minecraft.client.resources.model.BakedModel> make = () -> {
+        java.util.function.Supplier<legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel> make = () -> {
             made[0]++;
             return new Models1122.ModernView(a);
         };

@@ -17,7 +17,7 @@ class PartsToldToModel1165Test {
         final List<ModelPart> parts = new ArrayList<>();
 
         Collecting() {
-            super(RenderType::entityCutout);
+            super(net.minecraft.client.renderer.rendertype.RenderTypes::entityCutoutCull);
         }
 
         public void accept(ModelPart part) {

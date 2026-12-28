@@ -21,13 +21,13 @@ public final class Client1152 {
 
     /** The 1.21.1 model property of a 1.15 getter ({@link Items1152#addProperty}). */
     static synchronized void addProperty(net.minecraft.world.item.Item item, net.minecraft.resources.Identifier id, LegacyItemProperty1152 getter) {
-        net.minecraft.client.renderer.item.ItemProperties.register(item, id,
-                (net.minecraft.client.renderer.item.ItemPropertyFunction) (stack, level, holder, seed) -> getter.call(stack, level, holder));
+        legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemProperties.register(item, id,
+                (legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemPropertyFunction) (stack, level, holder, seed) -> getter.call(stack, level, holder));
     }
 
     /** The game's model property of an item, as a 1.15 getter ({@link Items1152#getProperty}). */
     static LegacyItemProperty1152 getProperty(net.minecraft.world.item.Item item, net.minecraft.resources.Identifier id) {
-        var property = net.minecraft.client.renderer.item.ItemProperties.getProperty(new net.minecraft.world.item.ItemStack(item), id);
+        var property = legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemProperties.getProperty(new net.minecraft.world.item.ItemStack(item), id);
         if (property == null) return null;
         return (stack, level, holder) -> property.call(stack, level instanceof net.minecraft.client.multiplayer.ClientLevel client ? client : null, holder, 0);
     }

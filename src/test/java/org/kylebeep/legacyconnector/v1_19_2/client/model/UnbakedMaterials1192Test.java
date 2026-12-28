@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +21,6 @@ class UnbakedMaterials1192Test {
         Map<Identifier, UnbakedModel> models = Map.of(Identifier.parse("m:block/parent"), parent);
         var materials = UnbakedModels1192.callGetMaterials(child, models::get, new HashSet<>());
         assertEquals(List.of("m:block/frame", "m:block/side"),
-                materials.stream().map(Material::texture).map(Identifier::toString).sorted().distinct().collect(Collectors.toList()));
+                materials.stream().map(SpriteId::texture).map(Identifier::toString).sorted().distinct().collect(Collectors.toList()));
     }
 }

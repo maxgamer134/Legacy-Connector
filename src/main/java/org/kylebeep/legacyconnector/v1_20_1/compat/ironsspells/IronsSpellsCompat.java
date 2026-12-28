@@ -158,7 +158,7 @@ public final class IronsSpellsCompat {
     }
 
     /** The swords made with a tier only, a {@code Tier} that is also the mod's own interface. */
-    public static Item.Properties weapon(net.minecraft.world.item.Tier tier, Item.Properties properties) {
+    public static Item.Properties weapon(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier, Item.Properties properties) {
         return tier instanceof IronsWeaponTier irons ? properties.attributes(ExtendedSwordItem.createAttributes(irons)) : properties;
     }
 

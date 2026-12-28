@@ -5,12 +5,12 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.HostState1144;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.IModelState1144;
@@ -35,7 +35,7 @@ public final class Models1132 {
     private record State(IModelState1144 getState, boolean isUvLocked) implements HostState1144 {}
 
     /** The 1.21.1 {@code bake} of a mod's model: its Forge 25 {@code bake}, with this baker as the one its model lookups reach. */
-    public static BakedModel bake(Object self, ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state) {
+    public static BakedModel bake(Object self, ModelBaker baker, Function<SpriteId, TextureAtlasSprite> sprites, ModelState state) {
         return Bakery1192.with(baker, () -> ((OldBake) self).bake(baker::getModel, Models1144.byLocation(sprites), States1144.getState(state),
                 state != null && state.isUvLocked(), DefaultVertexFormat.BLOCK));
     }

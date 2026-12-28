@@ -27,7 +27,7 @@ public interface CuriosModelRender<L extends Model> extends ICurioRenderer {
     default void renderModel(ItemStack stack, SlotContext slotContext, PoseStack poseStack,
             RenderLayerParent<LivingEntity, EntityModel<LivingEntity>> renderLayerParent, MultiBufferSource buffers, int light) {
         CuriosClientCompat.renderModel(getModel(stack, slotContext), getModelTexture(stack, slotContext), poseStack, buffers, light,
-                stack.hasFoil() ? RenderType.entityGlint() : null);
+                stack.hasFoil() ? net.minecraft.client.renderer.rendertype.RenderTypes.entityGlint() : null);
     }
 
     default void prepareModel(ItemStack stack, SlotContext slotContext, PoseStack poseStack,

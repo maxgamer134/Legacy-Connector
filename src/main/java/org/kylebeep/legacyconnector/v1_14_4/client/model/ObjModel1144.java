@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -22,14 +22,14 @@ import net.minecraft.resources.Identifier;
 public final class ObjModel1144 extends BlockModel implements Models1144.Retexture, Models1144.Process {
     private final Identifier file;
     private final boolean flip;
-    private final Map<String, Either<Material, String>> textures;
+    private final Map<String, Either<SpriteId, String>> textures;
     private final Boolean smooth;
 
     public ObjModel1144(Identifier file) {
         this(file, false, Map.of(), null);
     }
 
-    private ObjModel1144(Identifier file, boolean flip, Map<String, Either<Material, String>> textures, Boolean smooth) {
+    private ObjModel1144(Identifier file, boolean flip, Map<String, Either<SpriteId, String>> textures, Boolean smooth) {
         super(null, new ArrayList<>(), new HashMap<>(textures), smooth, null, ItemTransforms.NO_TRANSFORMS, List.of());
         this.file = file;
         this.flip = flip;
@@ -55,13 +55,13 @@ public final class ObjModel1144 extends BlockModel implements Models1144.Retextu
     @Override
     public UnbakedModel retexture(ImmutableMap<String, String> replaced) {
         if (replaced.isEmpty()) return this;
-        Map<String, Either<Material, String>> all = new HashMap<>(textures);
+        Map<String, Either<SpriteId, String>> all = new HashMap<>(textures);
         all.putAll(textures(replaced));
         return new ObjModel1144(file, flip, all, smooth);
     }
 
-    static Map<String, Either<Material, String>> textures(Map<String, String> named) {
-        Map<String, Either<Material, String>> out = new HashMap<>();
+    static Map<String, Either<SpriteId, String>> textures(Map<String, String> named) {
+        Map<String, Either<SpriteId, String>> out = new HashMap<>();
         named.forEach((key, value) -> {
             String name = key.startsWith("#") ? key.substring(1) : key;
             if (value.startsWith("#")) out.put(name, Either.right(value.substring(1)));

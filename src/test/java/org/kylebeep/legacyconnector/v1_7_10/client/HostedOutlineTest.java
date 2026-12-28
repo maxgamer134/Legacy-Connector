@@ -42,7 +42,7 @@ class HostedOutlineTest {
     @Test
     void onlyTheOutlineOfATranslucentBlockKeepsTheDepth() throws ReflectiveOperationException {
         assertFalse(writesDepth(HostedOutline.type(true)));
-        assertSame(RenderType.lines(), HostedOutline.type(false));
-        assertTrue(writesDepth(RenderType.lines()));
+        assertSame(net.minecraft.client.renderer.rendertype.RenderTypes.lines(), HostedOutline.type(false));
+        assertTrue(writesDepth(net.minecraft.client.renderer.rendertype.RenderTypes.lines()));
     }
 }

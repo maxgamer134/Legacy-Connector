@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
@@ -48,22 +48,22 @@ class Bakery1192Test {
         }
 
         @Override
-        public BakedModel bake(Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+        public BakedModel bake(Identifier location, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
             return null;
         }
 
         @Override
-        public BakedModel bakeUncached(UnbakedModel model, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+        public BakedModel bakeUncached(UnbakedModel model, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
             return null;
         }
 
         @Override
-        public Function<Material, TextureAtlasSprite> getModelTextureGetter() {
+        public Function<SpriteId, TextureAtlasSprite> getModelTextureGetter() {
             return null;
         }
 
         @Override
-        public UnbakedModel getTopLevelModel(net.minecraft.client.resources.model.ModelResourceLocation location) {
+        public UnbakedModel getTopLevelModel(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location) {
             return null;
         }
     }

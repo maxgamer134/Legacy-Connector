@@ -6,8 +6,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122;
@@ -63,7 +63,7 @@ public abstract class LightTextureHook1122Mixin {
         return Double.valueOf(CoremodLightmap1122.gamma(d.floatValue()));
     }
 
-    @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/DimensionSpecialEffects;forceBrightLightmap()Z"),
+    @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Llegacyconnector/v1_21_1/net/minecraft/client/renderer/DimensionSpecialEffects;forceBrightLightmap()Z"),
             require = 0)
     private boolean legacyconnector$coremodLightmapEnd(DimensionSpecialEffects effects, Operation<Boolean> original) {
         boolean forced = original.call(effects);
@@ -71,7 +71,7 @@ public abstract class LightTextureHook1122Mixin {
     }
 
     @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LightTexture;getBrightness(Lnet/minecraft/world/level/dimension/DimensionType;I)F"), require = 0)
+            target = "Llegacyconnector/v1_21_1/net/minecraft/client/renderer/LightTexture;getBrightness(Lnet/minecraft/world/level/dimension/DimensionType;I)F"), require = 0)
     private float legacyconnector$coremodLightmapNether(DimensionType type, int level, Operation<Float> original) {
         float value = original.call(type, level);
         return CoremodLightmap1122.NO_NETHER_LIGHT.listed() ? CoremodLightmap1122.brightness(value, level) : value;

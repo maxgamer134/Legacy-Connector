@@ -216,14 +216,14 @@ public final class ForgeEvents1122 {
             var action = event.getAction();
             if (cancelled) {
                 // cancelled: no bow is drawn. 1.8 put the event's result into the hand, 1.12 left the bow there and answered a failed click
-                e.setAction(event.result != event.getBow() ? net.minecraft.world.InteractionResultHolder.success(Stacks1122.toModernLive(event.result))
-                        : net.minecraft.world.InteractionResultHolder.fail(e.getBow()));
+                e.setAction(event.result != event.getBow() ? legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder.success(Stacks1122.toModernLive(event.result))
+                        : legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder.fail(e.getBow()));
             } else if (action != null) {
                 var stack = Stacks1122.toModernLive(action.getResult());
                 e.setAction(switch (action.getType()) {
-                    case SUCCESS -> net.minecraft.world.InteractionResultHolder.success(stack);
-                    case FAIL -> net.minecraft.world.InteractionResultHolder.fail(stack);
-                    default -> net.minecraft.world.InteractionResultHolder.pass(stack);
+                    case SUCCESS -> legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder.success(stack);
+                    case FAIL -> legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder.fail(stack);
+                    default -> legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder.pass(stack);
                 });
             }
         });

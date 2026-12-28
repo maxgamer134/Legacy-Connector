@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_14_4.client.model;
 
 import java.util.function.Predicate;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.ResourceType1165;

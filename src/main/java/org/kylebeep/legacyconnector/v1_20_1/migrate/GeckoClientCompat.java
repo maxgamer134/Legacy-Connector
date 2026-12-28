@@ -32,12 +32,12 @@ public final class GeckoClientCompat {
     /** The 4.9 method of a layer that overrides one of the 4.8 hooks or both. The last parameter asks for the glint's own buffer. */
     public static VertexConsumer vanillaArmorBuffer(Object self, MultiBufferSource buffers, LivingEntity entity, ItemStack stack, EquipmentSlot slot, Object bone,
             ArmorMaterial.Layer layer, int light, int overlay, boolean glint) {
-        if (glint) return buffers.getBuffer(RenderType.armorEntityGlint());
+        if (glint) return buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.armorEntityGlint());
         Identifier texture = self instanceof GeckoArmorTexture t
                 ? t.getVanillaArmorResource(entity, stack, slot, isOverlay(layer) ? "overlay" : "")
                 : layer.texture(slot == EquipmentSlot.LEGS);
         if (self instanceof GeckoArmorBuffer b) return b.getArmorBuffer(buffers, null, texture, false);
-        return buffers.getBuffer(RenderType.armorCutoutNoCull(texture));
+        return buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.armorCutoutNoCull(texture));
     }
 
     private static boolean isOverlay(ArmorMaterial.Layer layer) {
@@ -58,6 +58,6 @@ public final class GeckoClientCompat {
 
     /** 4.8's own {@code getArmorBuffer}. */
     public static VertexConsumer armorBuffer(Object self, MultiBufferSource buffers, RenderType type, Identifier texture, boolean glint) {
-        return ItemRenderer.getArmorFoilBuffer(buffers, type == null ? RenderType.armorCutoutNoCull(texture) : type, glint);
+        return ItemRenderer.getArmorFoilBuffer(buffers, type == null ? net.minecraft.client.renderer.rendertype.RenderTypes.armorCutoutNoCull(texture) : type, glint);
     }
 }

@@ -3,9 +3,9 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.Map;
 import net.minecraft.client.renderer.ItemModelShaper;
 import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,9 +45,9 @@ public final class ModelLocationCompat {
     }
 
     /** The top-level model of the bakery a legacy model location names (a side-loaded one is kept under its standalone record), or null. */
-    public static net.minecraft.client.resources.model.UnbakedModel topLevelModel(net.minecraft.client.resources.model.ModelBakery bakery, LegacyModelResourceLocation location) {
+    public static legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel topLevelModel(net.minecraft.client.resources.model.ModelBakery bakery, LegacyModelResourceLocation location) {
         ModelResourceLocation m = modern(location);
-        net.minecraft.client.resources.model.UnbakedModel model = bakery.topLevelModels.get(m);
+        legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel model = bakery.topLevelModels.get(m);
         ModelResourceLocation side = model == null ? sideLoaded(m) : null;
         return side == null ? model : bakery.topLevelModels.get(side);
     }
@@ -187,12 +187,12 @@ public final class ModelLocationCompat {
      * {@code ModelBakery.unbakedCache} read by reflection (1.20.1 and older): the unbaked models by location, block state variants and item models
      * included (a model location was a location then). 1.21.1 keeps those in {@code topLevelModels}; a read-only view answers both.
      */
-    public static Map<Identifier, net.minecraft.client.resources.model.UnbakedModel> unbakedView(net.minecraft.client.resources.model.ModelBakery bakery) {
-        Map<Identifier, net.minecraft.client.resources.model.UnbakedModel> files = bakery.unbakedCache;
-        Map<ModelResourceLocation, net.minecraft.client.resources.model.UnbakedModel> top = bakery.topLevelModels;
+    public static Map<Identifier, legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel> unbakedView(net.minecraft.client.resources.model.ModelBakery bakery) {
+        Map<Identifier, legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel> files = bakery.unbakedCache;
+        Map<ModelResourceLocation, legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel> top = bakery.topLevelModels;
         return new java.util.AbstractMap<>() {
             @Override
-            public net.minecraft.client.resources.model.UnbakedModel get(Object key) {
+            public legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel get(Object key) {
                 if (key instanceof LegacyModelResourceLocation || key instanceof ModelResourceLocation) return top.get(modern(key));
                 return files.get(key);
             }
@@ -203,8 +203,8 @@ public final class ModelLocationCompat {
             }
 
             @Override
-            public java.util.Set<Entry<Identifier, net.minecraft.client.resources.model.UnbakedModel>> entrySet() {
-                java.util.Set<Entry<Identifier, net.minecraft.client.resources.model.UnbakedModel>> all = new java.util.LinkedHashSet<>(files.entrySet());
+            public java.util.Set<Entry<Identifier, legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel>> entrySet() {
+                java.util.Set<Entry<Identifier, legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel>> all = new java.util.LinkedHashSet<>(files.entrySet());
                 top.forEach((k, v) -> all.add(Map.entry(legacy(k), v)));
                 return java.util.Collections.unmodifiableSet(all);
             }

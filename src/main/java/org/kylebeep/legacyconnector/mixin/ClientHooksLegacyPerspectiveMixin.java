@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.kylebeep.legacyconnector.core.client.LegacyPerspective;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = ClientHooks.class, remap = false)
 public abstract class ClientHooksLegacyPerspectiveMixin {
     @WrapOperation(method = "handleCameraTransforms",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/BakedModel;applyTransform(Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Z)Lnet/minecraft/client/resources/model/BakedModel;"),
+            at = @At(value = "INVOKE", target = "Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/BakedModel;applyTransform(Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Z)Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/BakedModel;"),
             require = 0)
     private static BakedModel legacyconnector$legacyPerspective(BakedModel model, ItemDisplayContext context, PoseStack pose, boolean leftHand,
             Operation<BakedModel> original) {

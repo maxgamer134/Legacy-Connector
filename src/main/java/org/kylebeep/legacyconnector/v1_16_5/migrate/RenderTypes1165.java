@@ -300,7 +300,7 @@ public final class RenderTypes1165 {
     // (typed RenderType: 1.21.1's CompositeRenderType is package-private; the rows name this return type, so no cast is inserted)
 
     /**
-     * 1.16's {@code RenderType.lines()}: position and colour, GL lines. 1.17's has a normal (its line shader widens each segment along it), which a 1.16
+     * 1.16's {@code net.minecraft.client.renderer.rendertype.RenderTypes.lines()}: position and colour, GL lines. 1.17's has a normal (its line shader widens each segment along it), which a 1.16
      * mod never writes: the first vertex after one of its lines failed with "Missing elements in vertex: Normal" (CB Multipart's block highlight). The
      * same state as 1.21.1's lines, drawn as plain lines of the 1.16 format.
      */

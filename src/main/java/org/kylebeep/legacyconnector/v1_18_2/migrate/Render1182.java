@@ -143,7 +143,7 @@ public final class Render1182 {
      * for the current layer. Forge 40 answered whether a quad was drawn; this answers true.
      */
     public static boolean tesselateWithAO(net.minecraft.client.renderer.block.ModelBlockRenderer renderer, net.minecraft.client.renderer.block.BlockAndTintGetter level,
-            net.minecraft.client.resources.model.BakedModel model, net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
+            legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model, net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
             com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer consumer, boolean checkSides, java.util.Random random,
             long seed, int overlay, net.neoforged.neoforge.model.data.ModelData data) {
         renderer.tesselateWithAO(level, model, state, pos, pose, consumer, checkSides, Random1182.source(random), seed, overlay,
@@ -160,7 +160,7 @@ public final class Render1182 {
 
     /** After {@link #layered}: the redirect's answer as it is (kept for a chunk builder that asks, {@link HookedQuads1182}), no layer current any more. */
     public static java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> unlayer(
-            java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> quads, net.minecraft.client.resources.model.BakedModel model,
+            java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> quads, legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model,
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.Direction side, net.minecraft.util.RandomSource random,
             net.neoforged.neoforge.model.data.ModelData data, net.minecraft.client.renderer.rendertype.RenderType layer) {
         setLayer(null);
@@ -168,7 +168,7 @@ public final class Render1182 {
     }
 
     /** A call of the old {@code model.getQuads(state, side, rand, data)}: the layer is the current one, as in Forge 40. */
-    public static java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(net.minecraft.client.resources.model.BakedModel model,
+    public static java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model,
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.Direction side, java.util.Random random,
             net.neoforged.neoforge.model.data.ModelData data) {
         return model.getQuads(state, side, Random1182.source(random), data == null ? net.neoforged.neoforge.model.data.ModelData.EMPTY : data,

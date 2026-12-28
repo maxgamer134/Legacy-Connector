@@ -6,21 +6,21 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.RenderTypeGroup;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeGroup;
 import net.neoforged.neoforge.client.model.IModelBuilder;
 import net.neoforged.neoforge.client.model.SimpleModelState;
 import net.neoforged.neoforge.client.model.geometry.BlockGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,7 +49,7 @@ public final class Geometry1182 implements IUnbakedGeometry<Geometry1182> {
     }
 
     @Override
-    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState,
+    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<SpriteId, TextureAtlasSprite> spriteGetter, ModelState modelState,
             ItemOverrides overrides) {
         if (legacy == null) return fallbackModel(context, spriteGetter, overrides);
         try {
@@ -94,7 +94,7 @@ public final class Geometry1182 implements IUnbakedGeometry<Geometry1182> {
         }
     }
 
-    private static BakedModel fallbackModel(IGeometryBakingContext context, Function<Material, TextureAtlasSprite> spriteGetter,
+    private static BakedModel fallbackModel(IGeometryBakingContext context, Function<SpriteId, TextureAtlasSprite> spriteGetter,
             ItemOverrides overrides) {
         TextureAtlasSprite particle = spriteGetter.apply(context.getMaterial("particle"));
         return IModelBuilder.of(context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(),
@@ -135,7 +135,7 @@ public final class Geometry1182 implements IUnbakedGeometry<Geometry1182> {
         }
 
         @Override
-        public Material resolveTexture(String name) {
+        public SpriteId resolveTexture(String name) {
             return context.getMaterial(name);
         }
 

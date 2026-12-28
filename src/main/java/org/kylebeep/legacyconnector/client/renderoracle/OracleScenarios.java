@@ -1801,8 +1801,8 @@ final class OracleScenarios {
                 quad21(b, c.w * 0.55, c.h * 0.1, c.w * 0.9, c.h * 0.9, 0xB31A80E6);
                 com.mojang.blaze3d.vertex.MeshData mesh = b.build();
                 if (mesh != null) {
-                    if (net.minecraft.client.renderer.rendertype.RenderType.debugQuads().sortOnUpload()) mesh.sortQuads(mem, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
-                    net.minecraft.client.renderer.rendertype.RenderType.debugQuads().draw(mesh);
+                    if (net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads().sortOnUpload()) mesh.sortQuads(mem, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
+                    net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads().draw(mesh);
                 }
             }
         }, c -> {
@@ -1811,7 +1811,7 @@ final class OracleScenarios {
             p.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
             quad20(p, c.w * 0.1, c.h * 0.1, c.w * 0.45, c.h * 0.9, 230 / 255F, 77 / 255F, 26 / 255F, 179 / 255F);
             quad20(p, c.w * 0.55, c.h * 0.1, c.w * 0.9, c.h * 0.9, 26 / 255F, 128 / 255F, 230 / 255F, 179 / 255F);
-            CompatBufferBuilder.drawWithRenderType(net.minecraft.client.renderer.rendertype.RenderType.debugQuads(), p, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
+            CompatBufferBuilder.drawWithRenderType(net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads(), p, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
             p.memory().close();
         }));
         s.add(v20("v20.shared_buffer", c -> {
@@ -1824,7 +1824,7 @@ final class OracleScenarios {
         }, c -> {
             prologue20(c);
             var src = Minecraft.getInstance().renderBuffers().bufferSource();
-            var a = SharedBufferCompat.getBuffer(src, net.minecraft.client.renderer.rendertype.RenderType.debugQuads());
+            var a = SharedBufferCompat.getBuffer(src, net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads());
             var g = SharedBufferCompat.getBuffer(src, net.minecraft.client.renderer.rendertype.RenderType.gui()); // both fetched up front
             for (double[] p : corners(c.w * 0.1, c.h * 0.1, c.w * 0.5, c.h * 0.9)) VertexCompat.endVertex(VertexCompat.color(VertexCompat.vertex(a, p[0], p[1], 0), 0xFFE68033));
             for (double[] p : corners(c.w * 0.5, c.h * 0.1, c.w * 0.9, c.h * 0.9)) VertexCompat.endVertex(VertexCompat.color(VertexCompat.vertex(g, p[0], p[1], 0), 0xFF3380E6));

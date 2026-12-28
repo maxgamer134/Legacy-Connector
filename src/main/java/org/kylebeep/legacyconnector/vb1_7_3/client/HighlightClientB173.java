@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.vb1_7_3.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;

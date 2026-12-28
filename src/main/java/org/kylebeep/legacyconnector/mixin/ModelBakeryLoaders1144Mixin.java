@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_14_4.client.model.ModelLoaderRegistry1144;
 import org.spongepowered.asm.mixin.Mixin;

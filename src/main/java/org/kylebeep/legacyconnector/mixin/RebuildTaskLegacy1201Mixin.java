@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -101,8 +101,8 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
         PoseStack posestack = new PoseStack();
         if (renderchunkregion != null) {
             ModelBlockRenderer.enableCaching();
-            Set<RenderType> set = new ReferenceArraySet<>(RenderType.chunkBufferLayers().size());
-            Map<RenderType, BufferBuilder> map = new Reference2ObjectArrayMap<>(RenderType.chunkBufferLayers().size());
+            Set<RenderType> set = new ReferenceArraySet<>(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.chunkBufferLayers().size());
+            Map<RenderType, BufferBuilder> map = new Reference2ObjectArrayMap<>(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.chunkBufferLayers().size());
             RandomSource randomsource = RandomSource.create();
             BlockRenderDispatcher blockrenderdispatcher = Minecraft.getInstance().getBlockRenderer();
             SectionCompileScope1201 scope = SectionCompileScope1201.enter(pack, map);
@@ -173,7 +173,7 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
         if (CoremodSitesR8B1122.COMPILE) CoremodSitesR8B1122.layerBuilt(builder, sectionpos);
         MeshData meshdata = builder.build();
         if (meshdata == null) return;
-        if (type == RenderType.translucent()) results.transparencyState = meshdata.sortQuads(pack.buffer(RenderType.translucent()), lc$sorting);
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()) results.transparencyState = meshdata.sortQuads(pack.buffer(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()), lc$sorting);
         results.renderedLayers.put(type, meshdata);
     }
 

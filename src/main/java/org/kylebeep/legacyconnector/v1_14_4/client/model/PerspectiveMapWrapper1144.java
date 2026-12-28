@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import javax.vecmath.Matrix4f;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.apache.commons.lang3.tuple.Pair;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.PerspectiveMapWrapper1165;

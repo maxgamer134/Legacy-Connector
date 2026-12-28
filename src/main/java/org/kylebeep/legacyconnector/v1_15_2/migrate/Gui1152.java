@@ -244,12 +244,12 @@ public final class Gui1152 {
 
     /** 1.15's {@code RenderTypeLookup.getRenderType(stack)}: 1.16 added whether the item is drawn directly (true: in a GUI or hand, no fabulous sorting). */
     public static net.minecraft.client.renderer.rendertype.RenderType itemRenderType(ItemStack stack) {
-        return net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderType(stack, true);
+        return legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderType(stack, true);
     }
 
     /** 1.15's {@code RenderTypeLookup.getRenderType(state)}: the entity layer a block drawn as an entity uses (1.16: with the direct flag). */
     public static net.minecraft.client.renderer.rendertype.RenderType blockRenderType(net.minecraft.world.level.block.state.BlockState state) {
-        return net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderType(state, true);
+        return legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderType(state, true);
     }
 
     /** 1.15's {@code options.fancyGraphics} (1.16: the graphics mode). */

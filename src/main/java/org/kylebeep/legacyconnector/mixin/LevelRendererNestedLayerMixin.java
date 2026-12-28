@@ -23,7 +23,7 @@ public abstract class LevelRendererNestedLayerMixin {
             require = 0)
     private void legacyconnector$nestedLayer(LevelRenderer renderer, RenderType type, double x, double y, double z, Matrix4f view, Matrix4f projection,
             Operation<Void> original) {
-        if (type == RenderType.translucent()) LateItemGlow.beforeTranslucentTerrain();
+        if (type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()) LateItemGlow.beforeTranslucentTerrain();
         RenderType drawn = NestedLevelRender.layer(type);
         try {
             original.call(renderer, drawn, x, y, z, view, projection);

@@ -12,14 +12,14 @@ import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.Models1165;
 import org.kylebeep.legacyconnector.v1_19_2.client.model.UnbakedModels1192;
@@ -59,7 +59,7 @@ public final class ItemLayerModel1144 implements UnbakedModel, Models1144.OldBak
     public void resolveParents(Function<Identifier, UnbakedModel> resolver) {}
 
     @Override
-    public Collection<Material> getMaterials(Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
+    public Collection<SpriteId> getMaterials(Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
         return textures.stream().map(Models1144::blockMaterial).toList();
     }
 
@@ -74,7 +74,7 @@ public final class ItemLayerModel1144 implements UnbakedModel, Models1144.OldBak
     }
 
     @Override
-    public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state) {
+    public BakedModel bake(ModelBaker baker, Function<SpriteId, TextureAtlasSprite> sprites, ModelState state) {
         return bake(null, Models1144.byLocation(sprites), state, DefaultVertexFormat.BLOCK);
     }
 

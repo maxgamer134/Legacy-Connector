@@ -3,12 +3,12 @@ package org.kylebeep.legacyconnector.v1_19_2.client.model;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -121,7 +121,7 @@ public final class Bakery1192 {
     }
 
     /** {@code bakery.bake(location, state, sprites)}. */
-    public static BakedModel bake(ModelBakery bakery, Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public static BakedModel bake(ModelBakery bakery, Identifier location, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
         return baker(bakery).bake(location, state, sprites);
     }
 

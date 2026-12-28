@@ -47,7 +47,7 @@ public final class CoremodSitesWeather1122 {
         WorldFrame1122.tell(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getRenderManager(), origin);
         var pose = new com.mojang.blaze3d.vertex.PoseStack();
         WorldFrame1122.toOrigin(pose, origin, camera.position());
-        RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+        RenderContext.beginWorld(pose, buffers, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, RenderContext.KIND_WORLD);
         try {
             RAIN_DRAWN.fire(partialTick);

@@ -37,7 +37,7 @@ public class ItemModelMesher {
 
     public IBakedModel getItemModel(ItemStack stack) {
         var renderer = net.minecraft.client.Minecraft.getInstance().getItemRenderer();
-        net.minecraft.client.resources.model.BakedModel modern;
+        legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel modern;
         try {
             modern = renderer.getModel(Stacks1122.toModern(stack), null, null, 0);
         } catch (NullPointerException e) {

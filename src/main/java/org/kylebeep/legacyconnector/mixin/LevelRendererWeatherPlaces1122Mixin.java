@@ -2,9 +2,9 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.biome.Biome;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
@@ -33,7 +33,7 @@ public abstract class LevelRendererWeatherPlaces1122Mixin {
     }
 
     @WrapOperation(method = "renderSky", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/DimensionSpecialEffects;getSunriseColor(FF)[F"), require = 0)
+            target = "Llegacyconnector/v1_21_1/net/minecraft/client/renderer/DimensionSpecialEffects;getSunriseColor(FF)[F"), require = 0)
     private float[] legacyconnector$coremodSunrise(DimensionSpecialEffects effects, float angle, float partialTick, Operation<float[]> original) {
         float[] value = original.call(effects, angle, partialTick);
         return CoremodSitesWeather1122.SUNRISE.listed() ? CoremodSitesWeather1122.sunrise(value, angle, partialTick) : value;

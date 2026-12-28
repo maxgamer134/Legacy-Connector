@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
 /**
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
  * ({@code Models1165.sprite}) answers from the bake's own texture getter, the stitched atlases the baked models use.
  */
 public final class BakeTextures {
-    private static final ThreadLocal<Function<Material, TextureAtlasSprite>> CURRENT = new ThreadLocal<>();
+    private static final ThreadLocal<Function<SpriteId, TextureAtlasSprite>> CURRENT = new ThreadLocal<>();
 
     private static final ThreadLocal<net.minecraft.client.resources.model.ModelBakery> BAKERY = new ThreadLocal<>();
 
@@ -20,7 +20,7 @@ public final class BakeTextures {
 
     /** Runs a legacy handler of the bake event (LoadGuard1201 calls this with the event by class name, so common code never loads client classes). */
     public static void during(Object event, Runnable handler) {
-        Function<Material, TextureAtlasSprite> previous = CURRENT.get();
+        Function<SpriteId, TextureAtlasSprite> previous = CURRENT.get();
         net.minecraft.client.resources.model.ModelBakery outer = BAKERY.get();
         CURRENT.set(((ModelEvent.ModifyBakingResult) event).getTextureGetter());
         BAKERY.set(((ModelEvent.ModifyBakingResult) event).getModelBakery());
@@ -40,8 +40,8 @@ public final class BakeTextures {
     }
 
     /** Runs {@code body} with {@code sprites} as the bake's texture getter ({@link #sprite}). */
-    public static <T> T with(Function<Material, TextureAtlasSprite> sprites, java.util.function.Supplier<T> body) {
-        Function<Material, TextureAtlasSprite> previous = CURRENT.get();
+    public static <T> T with(Function<SpriteId, TextureAtlasSprite> sprites, java.util.function.Supplier<T> body) {
+        Function<SpriteId, TextureAtlasSprite> previous = CURRENT.get();
         CURRENT.set(sprites);
         try {
             return body.get();
@@ -53,20 +53,20 @@ public final class BakeTextures {
 
     /** The sprite of a reload's stitched atlases, the atlas's missing sprite when it has none of that name (1.21.1's own texture getter of the bake). */
     public static TextureAtlasSprite stitched(java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.AtlasSet.StitchResult> atlases,
-            Material material) {
+            SpriteId material) {
         var atlas = atlases.get(material.atlasLocation());
         TextureAtlasSprite sprite = atlas.getSprite(material.texture());
         return sprite != null ? sprite : atlas.missing();
     }
 
     /** The texture getter of the bake whose legacy handler runs on this thread, or null. */
-    public static Function<Material, TextureAtlasSprite> current() {
+    public static Function<SpriteId, TextureAtlasSprite> current() {
         return CURRENT.get();
     }
 
     /** {@code material.sprite()}: the bake's sprite during a bake handler, the installed atlas's otherwise. */
-    public static TextureAtlasSprite sprite(Material material) {
-        Function<Material, TextureAtlasSprite> getter = CURRENT.get();
+    public static TextureAtlasSprite sprite(SpriteId material) {
+        Function<SpriteId, TextureAtlasSprite> getter = CURRENT.get();
         return getter != null ? getter.apply(material) : material.sprite();
     }
 
@@ -83,14 +83,14 @@ public final class BakeTextures {
     static TextureAtlasSprite atlasSprite(net.minecraft.resources.Identifier atlas, net.minecraft.resources.Identifier name,
             Function<net.minecraft.resources.Identifier, TextureAtlasSprite> installed) {
         if (name == null) name = net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation();
-        Function<Material, TextureAtlasSprite> getter = CURRENT.get();
-        return getter != null ? getter.apply(new Material(atlas, name)) : installed.apply(name);
+        Function<SpriteId, TextureAtlasSprite> getter = CURRENT.get();
+        return getter != null ? getter.apply(new SpriteId(atlas, name)) : installed.apply(name);
     }
 
     /** {@code minecraft.getTextureAtlas(atlas)}: during a bake handler, the bake's sprites of that atlas. */
     public static Function<net.minecraft.resources.Identifier, TextureAtlasSprite> textureAtlas(net.minecraft.client.Minecraft minecraft,
             net.minecraft.resources.Identifier atlas) {
-        Function<Material, TextureAtlasSprite> getter = CURRENT.get();
-        return getter != null ? texture -> getter.apply(new Material(atlas, texture)) : minecraft.getTextureAtlas(atlas);
+        Function<SpriteId, TextureAtlasSprite> getter = CURRENT.get();
+        return getter != null ? texture -> getter.apply(new SpriteId(atlas, texture)) : minecraft.getTextureAtlas(atlas);
     }
 }

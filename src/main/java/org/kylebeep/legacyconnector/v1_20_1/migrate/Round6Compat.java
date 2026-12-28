@@ -254,7 +254,7 @@ public final class Round6Compat {
      * tag Forge gave it; any other tier has none (null, which the Forge contract allows).
      */
     @SuppressWarnings("unchecked")
-    public static net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tierTag(net.minecraft.world.item.Tier tier) {
+    public static net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tierTag(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier) {
         Object tag = declaredTierTag(tier);
         if (tag instanceof org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171<?> old) {
             return org.kylebeep.legacyconnector.v1_17_1.migrate.Tags1171.blockKey(
@@ -276,7 +276,7 @@ public final class Round6Compat {
     };
 
     /** A tier's tag as its class declares it: a {@code TagKey}, a 1.17.1 {@code Tag1171}, or null. */
-    public static Object declaredTierTag(net.minecraft.world.item.Tier tier) {
+    public static Object declaredTierTag(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier) {
         if (tier instanceof net.minecraft.world.item.Tiers vanilla) {
             return switch (vanilla) {
                 case WOOD -> net.neoforged.neoforge.common.Tags.Blocks.NEEDS_WOOD_TOOL;

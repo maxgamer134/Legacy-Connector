@@ -22,7 +22,7 @@ public final class ArmorGlint1144 {
         if (model instanceof Model1144.OldModel || model instanceof Model1144.OldLivingModel) return;
         Model1144.callSetupAnim(model, entity, limbSwing, amount, age, headYaw, headPitch, scale);
         Render1144.emit(0.0, 0.0, 0.0, (pose, buffers, light) ->
-                model.renderToBuffer(pose, buffers.getBuffer(RenderType.armorEntityGlint()), light, OverlayTexture.NO_OVERLAY, -1));
+                model.renderToBuffer(pose, buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.armorEntityGlint()), light, OverlayTexture.NO_OVERLAY, -1));
     }
 
     /** 1.13's {@code renderEnchantedGlint(renderer, entity, model, ...)}. */

@@ -3,7 +3,7 @@ package org.kylebeep.legacyconnector.v1_16_5.client;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects;
 
 /**
  * Forge 36 to 40's render handlers of a dimension's effects ({@code DimensionRenderInfo.setSkyRenderHandler} and the cloud, weather and weather

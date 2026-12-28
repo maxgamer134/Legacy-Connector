@@ -10,15 +10,15 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
@@ -99,12 +99,12 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
     public void resolveParents(Function<Identifier, UnbakedModel> resolver) {}
 
     @Override
-    public Collection<Material> getMaterials(Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
+    public Collection<SpriteId> getMaterials(Function<Identifier, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
         return textures.values().stream().map(Models1144::blockMaterial).toList();
     }
 
     @Override
-    public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state) {
+    public BakedModel bake(ModelBaker baker, Function<SpriteId, TextureAtlasSprite> sprites, ModelState state) {
         return bucket(null, sprites, state);
     }
 
@@ -113,7 +113,7 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
         return bucket(bakery, Models1144.byMaterial(sprites), state);
     }
 
-    private BakedModel bucket(ModelBakery bakery, Function<Material, TextureAtlasSprite> sprites, ModelState state) {
+    private BakedModel bucket(ModelBakery bakery, Function<SpriteId, TextureAtlasSprite> sprites, ModelState state) {
         IModelState1144 forge = States1144.getState(state);
         ModelState root = new net.neoforged.neoforge.client.model.SimpleModelState(States1144.toModern(States1144.apply(forge, Optional.empty()).orElse(null)));
         BakedModel baked = new DynamicBucketModel1182(fluid, flipGas, tint, coverIsMask).bake(new Textures(this), bakery, sprites, root, ItemOverrides.EMPTY,
@@ -140,7 +140,7 @@ public final class ModelDynBucket1144 implements UnbakedModel, Models1144.OldBak
         }
 
         @Override
-        public Material resolveTexture(String name) {
+        public SpriteId resolveTexture(String name) {
             return Models1144.blockMaterial(model.textures.getOrDefault(name, Identifier.withDefaultNamespace("missingno")));
         }
 

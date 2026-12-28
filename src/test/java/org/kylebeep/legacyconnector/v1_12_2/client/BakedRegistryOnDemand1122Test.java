@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBakery;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -28,15 +28,15 @@ class BakedRegistryOnDemand1122Test {
             case "equals" -> self == args[0];
             case "toString" -> name;
             case "getQuads" -> List.of();
-            case "getOverrides" -> net.minecraft.client.renderer.block.model.ItemOverrides.EMPTY;
+            case "getOverrides" -> legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides.EMPTY;
             case "isCustomRenderer", "isGui3d", "usesBlockLight", "useAmbientOcclusion" -> false;
             default -> null;
         });
     }
 
     /** Lists nothing and is not empty, as a map that bakes on demand. */
-    private static Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> lazy(BakedModel missing) {
-        Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> put = new HashMap<>();
+    private static Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> lazy(BakedModel missing) {
+        Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> put = new HashMap<>();
         return new java.util.AbstractMap<>() {
             @Override
             public BakedModel get(Object key) {
@@ -44,7 +44,7 @@ class BakedRegistryOnDemand1122Test {
             }
 
             @Override
-            public BakedModel put(net.minecraft.client.resources.model.ModelResourceLocation key, BakedModel value) {
+            public BakedModel put(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation key, BakedModel value) {
                 return put.put(key, value);
             }
 
@@ -54,7 +54,7 @@ class BakedRegistryOnDemand1122Test {
             }
 
             @Override
-            public Set<Entry<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel>> entrySet() {
+            public Set<Entry<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel>> entrySet() {
                 return Set.of();
             }
         };
@@ -84,10 +84,10 @@ class BakedRegistryOnDemand1122Test {
     @Test
     void aMapOfAllModelsAnswersAsBefore() {
         BakedModel missing = model("missing");
-        Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> all = new HashMap<>();
+        Map<legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> all = new HashMap<>();
         all.put(ModelBakery.MISSING_MODEL_VARIANT, missing);
         assertNull(new BakedRegistry1122(all).getObject(new ModelResourceLocation("lctest:item/crab_item", "inventory")));
-        all.put(net.minecraft.client.resources.model.ModelResourceLocation.inventory(net.minecraft.resources.Identifier.parse("lctest:broken")), missing);
+        all.put(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.inventory(net.minecraft.resources.Identifier.parse("lctest:broken")), missing);
         assertNotNull(new BakedRegistry1122(all).getObject(new ModelResourceLocation("lctest:broken", "inventory")));
     }
 }

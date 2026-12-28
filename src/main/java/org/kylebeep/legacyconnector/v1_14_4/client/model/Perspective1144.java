@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.v1_14_4.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import javax.vecmath.Matrix4f;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -43,7 +43,7 @@ public final class Perspective1144 {
 
     /** {@code super.handlePerspective(type)}: Forge's default, the model's display settings. */
     public static Pair<? extends BakedModel, Matrix4f> superHandlePerspective(Object self, ItemDisplayContext context) {
-        if (self instanceof net.neoforged.neoforge.client.model.BakedModelWrapper<?>) return superWrapper(self, context);
+        if (self instanceof legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper<?>) return superWrapper(self, context);
         return ofTransforms((BakedModel) self, context);
     }
 

@@ -198,7 +198,7 @@ public final class MiscCompat {
 
     // ------------------------------------------------------------------ tools: attack damage and speed moved into the item attribute modifiers
 
-    public static Item.Properties swordProps(net.minecraft.world.item.Tier tier, int damage, float speed, Item.Properties props) {
+    public static Item.Properties swordProps(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier, int damage, float speed, Item.Properties props) {
         return props.attributes(net.minecraft.world.item.SwordItem.createAttributes(tier, damage, speed));
     }
 
@@ -251,7 +251,7 @@ public final class MiscCompat {
     }
 
     /** 1.13 to 1.15 {@code HoeItem(tier, attackSpeed, props)}: a hoe added no attack damage then, so the tier's bonus is taken off again. */
-    public static Item.Properties oldHoeProps(net.minecraft.world.item.Tier tier, float speed, Item.Properties props) {
+    public static Item.Properties oldHoeProps(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier, float speed, Item.Properties props) {
         return props.attributes(net.minecraft.world.item.DiggerItem.createAttributes(tier, -tier.getAttackDamageBonus(), speed));
     }
 
@@ -265,11 +265,11 @@ public final class MiscCompat {
         return org.kylebeep.legacyconnector.v1_16_5.world.Processors1165.tagModifier(java.util.Optional.ofNullable(tag));
     }
 
-    public static Item.Properties diggerProps(net.minecraft.world.item.Tier tier, float damage, float speed, Item.Properties props) {
+    public static Item.Properties diggerProps(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier, float damage, float speed, Item.Properties props) {
         return props.attributes(net.minecraft.world.item.DiggerItem.createAttributes(tier, damage, speed));
     }
 
-    public static Item.Properties diggerProps(net.minecraft.world.item.Tier tier, int damage, float speed, Item.Properties props) {
+    public static Item.Properties diggerProps(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier, int damage, float speed, Item.Properties props) {
         return props.attributes(net.minecraft.world.item.DiggerItem.createAttributes(tier, damage, speed));
     }
 

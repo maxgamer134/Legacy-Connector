@@ -33,7 +33,7 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -54,7 +54,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.model.data.ModelData;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -102,7 +102,7 @@ public final class Renderers1144 {
     public static BlockLayer1144 getRenderLayer() {
         RenderType type = Render1182.currentLayer();
         if (type == null) return null;
-        return type == RenderType.tripwire() ? BlockLayer1144.TRANSLUCENT : LayersClient1144.layer(type);
+        return type == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.tripwire() ? BlockLayer1144.TRANSLUCENT : LayersClient1144.layer(type);
     }
 
     /** {@code ForgeHooksClient.setRenderLayer(layer)}, which mods that mesh blocks themselves set around their calls. */

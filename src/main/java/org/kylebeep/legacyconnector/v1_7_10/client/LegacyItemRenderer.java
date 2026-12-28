@@ -89,7 +89,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             int light, int overlay) {
         ItemStack view = ItemStack.mcc$wrap(stack);
         if (view == null || view.getItem() == null) return;
-        if (context == ItemDisplayContext.GUI) light = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT; // 1.7.10's slot pipeline was full-bright whatever the caller passed
+        if (context == ItemDisplayContext.GUI) light = legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT; // 1.7.10's slot pipeline was full-bright whatever the caller passed
         ItemRenderType type = switch (context) {
             case GUI -> ItemRenderType.INVENTORY;
             case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND -> ItemRenderType.EQUIPPED_FIRST_PERSON;

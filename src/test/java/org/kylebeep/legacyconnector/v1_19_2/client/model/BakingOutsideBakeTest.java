@@ -9,12 +9,12 @@ import java.lang.reflect.Proxy;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import org.junit.jupiter.api.Test;
@@ -124,7 +124,7 @@ class BakingOutsideBakeTest {
         public void resolveParents(java.util.function.Function<Identifier, UnbakedModel> resolver) {}
 
         @Override
-        public BakedModel bake(ModelBaker baker, java.util.function.Function<net.minecraft.client.resources.model.sprite.Material,
+        public BakedModel bake(ModelBaker baker, java.util.function.Function<net.minecraft.client.resources.model.sprite.SpriteId,
                 net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.client.renderer.block.dispatch.ModelState state) {
             seen = baker;
             return null;

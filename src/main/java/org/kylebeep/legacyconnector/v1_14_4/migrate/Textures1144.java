@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures;
@@ -71,9 +71,9 @@ public final class Textures1144 {
 
     /** The {@code textures} a 1.14 mod gives a {@code BlockModel}, as the materials and references the game keeps. */
     @SuppressWarnings("unchecked")
-    public static Map<String, Either<Material, String>> textures(Map<String, ?> names) {
-        Map<String, Either<Material, String>> out = new HashMap<>();
-        names.forEach((key, name) -> out.put(key, name instanceof String s ? TextureNames1144.value(s) : (Either<Material, String>) name));
+    public static Map<String, Either<SpriteId, String>> textures(Map<String, ?> names) {
+        Map<String, Either<SpriteId, String>> out = new HashMap<>();
+        names.forEach((key, name) -> out.put(key, name instanceof String s ? TextureNames1144.value(s) : (Either<SpriteId, String>) name));
         return out;
     }
 

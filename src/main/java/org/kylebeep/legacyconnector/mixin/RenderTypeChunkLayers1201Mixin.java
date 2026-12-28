@@ -29,7 +29,7 @@ public abstract class RenderTypeChunkLayers1201Mixin {
     @Inject(method = "getChunkLayerId", at = @At("HEAD"), require = 0, remap = false)
     private void legacyconnector$numberLateLayer(CallbackInfoReturnable<Integer> cir) {
         if (chunkLayerId >= 0) return;
-        List<RenderType> layers = RenderType.chunkBufferLayers();
+        List<RenderType> layers = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.chunkBufferLayers();
         for (int i = 0; i < layers.size(); i++) {
             if (layers.get(i) != (Object) this) continue;
             chunkLayerId = i;

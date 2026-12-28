@@ -62,7 +62,7 @@ public final class LegacyMapDecorationRenderers {
         pose.translate(-0.125F, 0.125F, 0.0F);
         Matrix4f m = pose.last().pose();
         TextureAtlasSprite s = textures.get(d);
-        VertexConsumer v = buffers.getBuffer(RenderType.text(s.atlasLocation()));
+        VertexConsumer v = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.text(s.atlasLocation()));
         v.addVertex(m, -1.0F, 1.0F, k * -0.001F).setColor(-1).setUv(s.getU0(), s.getV0()).setLight(light);
         v.addVertex(m, 1.0F, 1.0F, k * -0.001F).setColor(-1).setUv(s.getU1(), s.getV0()).setLight(light);
         v.addVertex(m, 1.0F, -1.0F, k * -0.001F).setColor(-1).setUv(s.getU1(), s.getV1()).setLight(light);

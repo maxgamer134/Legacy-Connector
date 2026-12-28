@@ -24,8 +24,8 @@ class RenderLayer1165Test {
 
     @Test
     void layerIsPerThreadAndPutBackAfterADraw() throws Exception {
-        RenderType solid = RenderType.solid();
-        RenderType cutout = RenderType.cutout();
+        RenderType solid = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
+        RenderType cutout = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
         assertNull(Render1165.getRenderLayer(), "null outside a per-layer draw");
         RenderType before = Render1165.enterRenderLayer(solid);
         assertNull(before);
@@ -50,7 +50,7 @@ class RenderLayer1165Test {
      */
     @Test
     void aBridgedGetQuadsSeesTheRenderTypeItIsAskedFor() {
-        RenderType cutout = RenderType.cutout();
+        RenderType cutout = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
         AtomicReference<RenderType> seen = new AtomicReference<>();
         org.kylebeep.legacyconnector.v1_18_2.migrate.LegacyQuads1182 model = (state, side, random, data) -> {
             seen.set(Render1165.getRenderLayer());
@@ -61,7 +61,7 @@ class RenderLayer1165Test {
         assertSame(cutout, seen.get());
         assertNull(Render1165.getRenderLayer(), "put back after the call");
         // the layer a per-layer draw set (an item's layer) is what an item draw's getQuads (render type null) sees
-        RenderType solid = RenderType.solid();
+        RenderType solid = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
         RenderType before = Render1165.enterRenderLayer(solid);
         org.kylebeep.legacyconnector.v1_18_2.migrate.Render1182.getQuads(model, null, null, net.minecraft.util.RandomSource.create(1), null, null);
         assertSame(solid, seen.get());

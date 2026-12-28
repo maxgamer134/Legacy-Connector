@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.frapi.render.AbstractBlockRenderContext", remap = false)
 public abstract class SodiumHookedQuadsMixin {
-    private static final String MODEL = "bufferDefaultModel(Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;)V";
+    private static final String MODEL = "bufferDefaultModel(Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;)V";
 
     @Inject(method = MODEL, at = @At("HEAD"), remap = false, require = 0)
     private void legacyconnector$beginHooked(BakedModel model, BlockState state, CallbackInfo ci) {
@@ -36,7 +36,7 @@ public abstract class SodiumHookedQuadsMixin {
 
     @WrapOperation(method = MODEL, at = @At(value = "INVOKE", remap = false,
             target = "Lnet/caffeinemc/mods/sodium/client/services/PlatformModelAccess;getQuads(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;"
-                    + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;"
+                    + "Lnet/minecraft/core/BlockPos;Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;"
                     + "Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;Lnet/minecraft/client/renderer/rendertype/RenderType;"
                     + "Lnet/caffeinemc/mods/sodium/client/services/SodiumModelData;)Ljava/util/List;"), remap = false, require = 0)
     private List<BakedQuad> legacyconnector$hookedQuads(@Coerce Object access, BlockAndTintGetter level, BlockPos pos, BakedModel model, BlockState state, Direction side,

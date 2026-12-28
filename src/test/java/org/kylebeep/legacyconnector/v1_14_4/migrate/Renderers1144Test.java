@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.mojang.datafixers.util.Either;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class Renderers1144Test {
 
     @Test
     void textureNamesWriteThroughToTheModel() {
-        Map<String, Either<Material, String>> model = new HashMap<>();
+        Map<String, Either<SpriteId, String>> model = new HashMap<>();
         Map<String, String> names = new TextureNames1144(model);
         names.put("all", "examplemod:block/stone");
         names.put("particle", "#all");

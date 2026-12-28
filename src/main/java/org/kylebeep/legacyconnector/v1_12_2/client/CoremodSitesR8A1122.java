@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
@@ -319,7 +319,7 @@ public final class CoremodSitesR8A1122 {
         if (!SCREEN_OVERLAYS.active() || overlayFailures > 5) return;
         var mc = net.minecraft.client.Minecraft.getInstance();
         var buffers = mc.renderBuffers().bufferSource();
-        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
             SCREEN_OVERLAYS.fire(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));

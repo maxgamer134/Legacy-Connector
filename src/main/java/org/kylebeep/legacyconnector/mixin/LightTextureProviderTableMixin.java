@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.kylebeep.legacyconnector.v1_12_2.client.LegacyDimensionEffects1122;
 import org.kylebeep.legacyconnector.v1_7_10.client.LegacyDimensionEffects;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LightTexture.class)
 public abstract class LightTextureProviderTableMixin {
     @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LightTexture;getBrightness(Lnet/minecraft/world/level/dimension/DimensionType;I)F"), require = 0)
+            target = "Llegacyconnector/v1_21_1/net/minecraft/client/renderer/LightTexture;getBrightness(Lnet/minecraft/world/level/dimension/DimensionType;I)F"), require = 0)
     private float legacyconnector$providerTable(DimensionType type, int light, Operation<Float> original) {
         return LegacyDimensionEffects1122.lightBrightness(light, LegacyDimensionEffects.lightBrightness(light, original.call(type, light)));
     }

@@ -15,16 +15,16 @@ import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.model.cuboid.ItemModelGenerator;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.Models1165;
@@ -35,7 +35,7 @@ import org.kylebeep.legacyconnector.v1_19_2.client.model.Bakery1192;
 import org.kylebeep.legacyconnector.v1_19_2.client.model.UnbakedModels1192;
 
 /**
- * Forge 28's unbaked models over Minecraft's: {@code bake} took the vertex format, sprites were asked for by texture name (1.15: by {@code Material}), and
+ * Forge 28's unbaked models over Minecraft's: {@code bake} took the vertex format, sprites were asked for by texture name (1.15: by {@code SpriteId}), and
  * {@code IModel} (which Forge patched onto {@code IUnbakedModel}, one type here) could answer a copy of a model with other textures.
  */
 public final class Models1144 {
@@ -59,31 +59,31 @@ public final class Models1144 {
     // ------------------------------------------------------------------ sprites by name or by material
 
     /**
-     * A sprite getter that takes a texture name or a {@code Material}: mods hand the getter they were given on to Minecraft's models and back, through types that
+     * A sprite getter that takes a texture name or a {@code SpriteId}: mods hand the getter they were given on to Minecraft's models and back, through types that
      * are erased, so one object serves both sides.
      */
-    private record Sprites(Function<Object, TextureAtlasSprite> byName, Function<Material, TextureAtlasSprite> byMaterial)
+    private record Sprites(Function<Object, TextureAtlasSprite> byName, Function<SpriteId, TextureAtlasSprite> byMaterial)
             implements Function<Object, TextureAtlasSprite> {
         @Override
         public TextureAtlasSprite apply(Object texture) {
-            if (texture instanceof Material material) return byMaterial != null ? byMaterial.apply(material) : byName.apply(material.texture());
+            if (texture instanceof SpriteId material) return byMaterial != null ? byMaterial.apply(material) : byName.apply(material.texture());
             return byMaterial != null ? byMaterial.apply(blockMaterial((Identifier) texture)) : byName.apply(texture);
         }
     }
 
-    public static Material blockMaterial(Identifier texture) {
-        return new Material(TextureAtlas.LOCATION_BLOCKS, texture);
+    public static SpriteId blockMaterial(Identifier texture) {
+        return new SpriteId(TextureAtlas.LOCATION_BLOCKS, texture);
     }
 
     /** Minecraft's getter as a 1.14.4 mod's. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Function<Identifier, TextureAtlasSprite> byLocation(Function<Material, TextureAtlasSprite> sprites) {
+    public static Function<Identifier, TextureAtlasSprite> byLocation(Function<SpriteId, TextureAtlasSprite> sprites) {
         return (Function) (((Object) sprites) instanceof Sprites both ? both : new Sprites(null, sprites));
     }
 
     /** A 1.14.4 mod's getter as Minecraft's. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Function<Material, TextureAtlasSprite> byMaterial(Function<Identifier, TextureAtlasSprite> sprites) {
+    public static Function<SpriteId, TextureAtlasSprite> byMaterial(Function<Identifier, TextureAtlasSprite> sprites) {
         return (Function) (((Object) sprites) instanceof Sprites both ? both : new Sprites((Function) sprites, null));
     }
 
@@ -100,7 +100,7 @@ public final class Models1144 {
     }
 
     /** The 1.21.1 {@code bake} of a mod's model: its Forge 28 {@code bake}, with this baker as the one its bakery calls reach. */
-    public static BakedModel bake(Object self, ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state) {
+    public static BakedModel bake(Object self, ModelBaker baker, Function<SpriteId, TextureAtlasSprite> sprites, ModelState state) {
         return Bakery1192.with(baker, () -> ((OldBake) self).bake(Bakery1192.bakeryOf(baker), byLocation(sprites), state, DefaultVertexFormat.BLOCK));
     }
 
@@ -129,7 +129,7 @@ public final class Models1144 {
     /** Minecraft's own bake of a model that is not a mod's: the state's transformation, not its display transformations. */
     public static BakedModel bakeModern(UnbakedModel model, ModelBakery bakery, Function<Identifier, TextureAtlasSprite> sprites, ModelState state) {
         ModelBaker baker = Bakery1192.baker(bakery);
-        Function<Material, TextureAtlasSprite> modern = byMaterial(sprites);
+        Function<SpriteId, TextureAtlasSprite> modern = byMaterial(sprites);
         // the bakery itself builds the elements of a flat item model; a model baked by its own method would come out empty
         if (model instanceof BlockModel block && block.getRootModel() == ModelBakery.GENERATION_MARKER) {
             return new ItemModelGenerator().generateBlockModel(modern, block).bake(baker, block, modern, state, false);
@@ -153,7 +153,7 @@ public final class Models1144 {
         // a mod's own model answers names here, through the erased type
         Collection<?> found = UnbakedModels1192.callGetMaterials(model, modelGetter, new java.util.HashSet<>());
         Set<Identifier> out = new LinkedHashSet<>();
-        for (Object o : found) out.add(o instanceof Material material ? material.texture() : (Identifier) o);
+        for (Object o : found) out.add(o instanceof SpriteId material ? material.texture() : (Identifier) o);
         return out;
     }
 
@@ -188,7 +188,7 @@ public final class Models1144 {
     static final class Child extends BlockModel {
         private final BlockModel base;
 
-        Child(BlockModel base, Map<String, Either<Material, String>> textures, Boolean ambientOcclusion) {
+        Child(BlockModel base, Map<String, Either<SpriteId, String>> textures, Boolean ambientOcclusion) {
             super(null, new ArrayList<>(), textures, ambientOcclusion, null, ItemTransforms.NO_TRANSFORMS, base.getOverrides());
             this.base = base;
             this.parent = base;
@@ -226,14 +226,14 @@ public final class Models1144 {
         Collection<Identifier> getTextureDependencies(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter, Set<String> errors);
     }
 
-    public static BakedModel bakeGeometry(Object self, Object owner, ModelBakery bakery, Function<Material, TextureAtlasSprite> sprites,
+    public static BakedModel bakeGeometry(Object self, Object owner, ModelBakery bakery, Function<SpriteId, TextureAtlasSprite> sprites,
             ModelState state, ItemOverrides overrides, Identifier location) {
         return ((OldGeometryBake) self).bake((IModelConfiguration1182) owner, bakery, byLocation(sprites), state, DefaultVertexFormat.BLOCK, overrides);
     }
 
-    public static Collection<Material> geometryTextures(Object self, Object owner, Function<Identifier, UnbakedModel> modelGetter,
+    public static Collection<SpriteId> geometryTextures(Object self, Object owner, Function<Identifier, UnbakedModel> modelGetter,
             Set<Pair<String, String>> errors) {
-        List<Material> out = new ArrayList<>();
+        List<SpriteId> out = new ArrayList<>();
         for (Identifier texture : ((OldGeometryTextures) self).getTextureDependencies((IModelConfiguration1182) owner, modelGetter, new java.util.HashSet<>())) {
             out.add(blockMaterial(texture));
         }
@@ -251,7 +251,7 @@ public final class Models1144 {
             Function<Identifier, UnbakedModel> modelGetter, Set<String> errors) {
         if (geometry instanceof OldGeometryTextures old) return old.getTextureDependencies(owner, modelGetter, errors);
         Set<Identifier> out = new LinkedHashSet<>();
-        for (Material material : geometry.getTextures(owner, modelGetter, new java.util.HashSet<>())) out.add(material.texture());
+        for (SpriteId material : geometry.getTextures(owner, modelGetter, new java.util.HashSet<>())) out.add(material.texture());
         return out;
     }
 

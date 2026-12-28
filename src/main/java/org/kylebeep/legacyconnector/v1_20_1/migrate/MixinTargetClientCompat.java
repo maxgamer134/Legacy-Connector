@@ -146,7 +146,7 @@ public final class MixinTargetClientCompat {
      * its entity, level and seed. The handler gets the model for the client player and level, which differs only for items whose model overrides read
      * the holder.
      */
-    public static net.minecraft.client.resources.model.BakedModel guiModelOf(net.minecraft.world.item.ItemStack stack) {
+    public static legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel guiModelOf(net.minecraft.world.item.ItemStack stack) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         return mc.getItemRenderer().getModel(stack, mc.level, mc.player, 0);
     }
@@ -171,7 +171,7 @@ public final class MixinTargetClientCompat {
      * 1.16-1.19.2 {@code BlockModel.bake} took the bakery; 1.21.1's takes a baker. The game's bakers are the bakery's own ({@code ModelBakerImpl}); for
      * another one the bakery of the last model load.
      */
-    public static net.minecraft.client.resources.model.ModelBakery bakeryOf(net.minecraft.client.resources.model.ModelBaker baker) {
+    public static net.minecraft.client.resources.model.ModelBakery bakeryOf(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker baker) {
         if (baker instanceof org.kylebeep.legacyconnector.mixin.ModelBakerImplAccessor a) return a.legacyconnector$getBakery();
         return legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery.instance().bakery();
     }

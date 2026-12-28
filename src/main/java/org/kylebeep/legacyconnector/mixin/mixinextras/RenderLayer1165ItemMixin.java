@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.v1_16_5.client.BlockRender1165;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.Render1165;
@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class RenderLayer1165ItemMixin {
     @WrapOperation(method = "render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/client/resources/model/BakedModel;)V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderModelLists(Lnet/minecraft/client/resources/model/BakedModel;"
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderModelLists(Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/BakedModel;"
                     + "Lnet/minecraft/world/item/ItemStack;IILcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V"), require = 0)
     private void legacyconnector$layerOfItemPass(ItemRenderer renderer, BakedModel pass, ItemStack stack, int light, int overlay, PoseStack pose,
             VertexConsumer buffer, Operation<Void> original, @Local(argsOnly = true) BakedModel model, @Local RenderType layer) {

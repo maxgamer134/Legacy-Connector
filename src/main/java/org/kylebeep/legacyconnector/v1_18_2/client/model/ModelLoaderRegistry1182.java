@@ -21,24 +21,24 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.util.GsonHelper;
-import net.neoforged.neoforge.client.RenderTypeGroup;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeGroup;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.model.IModelBuilder;
 import net.neoforged.neoforge.client.model.geometry.GeometryLoaderManager;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -74,17 +74,17 @@ public final class ModelLoaderRegistry1182 {
     }
 
     /** {@code ModelLoaderRegistry.blockMaterial(String)}. */
-    public static Material blockMaterial(String location) {
-        return new Material(TextureAtlas.LOCATION_BLOCKS, Identifier.parse(location));
+    public static SpriteId blockMaterial(String location) {
+        return new SpriteId(TextureAtlas.LOCATION_BLOCKS, Identifier.parse(location));
     }
 
     /** {@code ModelLoaderRegistry.blockMaterial(Identifier)}. */
-    public static Material blockMaterial(Identifier location) {
-        return new Material(TextureAtlas.LOCATION_BLOCKS, location);
+    public static SpriteId blockMaterial(Identifier location) {
+        return new SpriteId(TextureAtlas.LOCATION_BLOCKS, location);
     }
 
     /** {@code ModelLoaderRegistry.resolveTexture(String, IModelConfiguration)}: a {@code #name} is the model's texture, anything else a block texture. */
-    public static Material resolveTexture(String texture, IModelConfiguration1182 owner) {
+    public static SpriteId resolveTexture(String texture, IModelConfiguration1182 owner) {
         if (texture == null) return blockMaterial("minecraft:missingno");
         if (texture.startsWith("#")) return owner.resolveTexture(texture.substring(1));
         return blockMaterial(texture);
@@ -193,7 +193,7 @@ public final class ModelLoaderRegistry1182 {
 
         @Override
         public void addQuads(IModelConfiguration1182 owner, IModelBuilder<?> modelBuilder, ModelBakery bakery,
-                Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation) {
+                Function<SpriteId, TextureAtlasSprite> spriteGetter, ModelState modelTransform, Identifier modelLocation) {
             for (BlockElement blockPart : elements) {
                 for (Map.Entry<Direction, BlockElementFace> entry : blockPart.faces.entrySet()) {
                     Direction direction = entry.getKey();
@@ -210,12 +210,12 @@ public final class ModelLoaderRegistry1182 {
         }
 
         @Override
-        public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
+        public Collection<SpriteId> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
                 Set<Pair<String, String>> missingTextureErrors) {
-            Set<Material> textures = new HashSet<>();
+            Set<SpriteId> textures = new HashSet<>();
             for (BlockElement part : elements) {
                 for (BlockElementFace face : part.faces.values()) {
-                    Material texture = owner.resolveTexture(face.texture());
+                    SpriteId texture = owner.resolveTexture(face.texture());
                     if (Objects.equals(texture.texture(), MissingTextureAtlasSprite.getLocation())) {
                         missingTextureErrors.add(Pair.of(face.texture(), owner.getModelName()));
                     }

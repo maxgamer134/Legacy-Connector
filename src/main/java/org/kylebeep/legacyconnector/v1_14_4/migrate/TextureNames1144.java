@@ -7,7 +7,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -15,19 +15,19 @@ import net.minecraft.resources.Identifier;
  * model's own map seen with the old values, so what a mod puts into it is in the model.
  */
 final class TextureNames1144 extends AbstractMap<String, String> {
-    final Map<String, Either<Material, String>> map;
+    final Map<String, Either<SpriteId, String>> map;
 
-    TextureNames1144(Map<String, Either<Material, String>> map) {
+    TextureNames1144(Map<String, Either<SpriteId, String>> map) {
         this.map = map;
     }
 
-    static String name(Either<Material, String> value) {
+    static String name(Either<SpriteId, String> value) {
         return value == null ? null : value.map(material -> material.texture().toString(), reference -> "#" + reference);
     }
 
-    static Either<Material, String> value(String name) {
+    static Either<SpriteId, String> value(String name) {
         if (name == null) return null;
-        return name.startsWith("#") ? Either.right(name.substring(1)) : Either.left(new Material(TextureAtlas.LOCATION_BLOCKS, Identifier.parse(name)));
+        return name.startsWith("#") ? Either.right(name.substring(1)) : Either.left(new SpriteId(TextureAtlas.LOCATION_BLOCKS, Identifier.parse(name)));
     }
 
     @Override

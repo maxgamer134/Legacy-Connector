@@ -13,8 +13,8 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.core.BlockPos;
@@ -85,7 +85,7 @@ public final class Models1165 {
     }
 
     /** Forge 36 {@code ModelLoader.getModelOrMissing(location)}. */
-    public static net.minecraft.client.resources.model.UnbakedModel getModelOrMissing(ModelBakery bakery, Identifier location) {
+    public static legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel getModelOrMissing(ModelBakery bakery, Identifier location) {
         return ForgeModelBakery.of(bakery).getModelOrMissing(location);
     }
 
@@ -100,12 +100,12 @@ public final class Models1165 {
     }
 
     /** Forge 36 {@code ModelLoader.defaultTextureGetter()}. */
-    public static Function<Material, TextureAtlasSprite> defaultTextureGetter() {
+    public static Function<SpriteId, TextureAtlasSprite> defaultTextureGetter() {
         return ForgeModelBakery.defaultTextureGetter();
     }
 
     /** Forge 36 {@code ModelLoader.defaultModelGetter()}. */
-    public static Function<Identifier, net.minecraft.client.resources.model.UnbakedModel> defaultModelGetter() {
+    public static Function<Identifier, legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel> defaultModelGetter() {
         return ForgeModelBakery.defaultModelGetter();
     }
 
@@ -120,7 +120,7 @@ public final class Models1165 {
     }
 
     /** Forge 36's {@code ModelBakery.getBakedModel(location, state, sprites)}: the bake of the model through the bakery (or the bake in progress). */
-    public static BakedModel getBakedModel(ModelBakery bakery, Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public static BakedModel getBakedModel(ModelBakery bakery, Identifier location, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
         return ForgeModelBakery.of(bakery).getBakedModel(location, state, sprites);
     }
     // ---- model loader members of Forge 36 and 1.16 (round 4)
@@ -130,7 +130,7 @@ public final class Models1165 {
      * transforms (a block model's {@code customData} too: {@link BlockModelConfiguration1165}).
      */
     public static net.minecraft.client.resources.model.SimpleBakedModel.Builder simpleBakedModelBuilder(
-            org.kylebeep.legacyconnector.v1_18_2.client.model.IModelConfiguration1182 owner, net.minecraft.client.renderer.block.model.ItemOverrides overrides) {
+            org.kylebeep.legacyconnector.v1_18_2.client.model.IModelConfiguration1182 owner, legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides overrides) {
         return new net.minecraft.client.resources.model.SimpleBakedModel.Builder(owner.useSmoothLighting(), owner.isSideLit(), owner.isShadedInGui(),
                 owner.getCameraTransforms(), overrides);
     }

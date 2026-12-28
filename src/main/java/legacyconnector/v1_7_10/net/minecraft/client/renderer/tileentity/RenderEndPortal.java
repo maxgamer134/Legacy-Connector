@@ -21,7 +21,7 @@ public class RenderEndPortal extends TileEntitySpecialRenderer {
     FloatBuffer field_147528_b = java.nio.ByteBuffer.allocateDirect(64).order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer();
 
     public void renderTileEntityAt(TileEntityEndPortal portal, double x, double y, double z, float partialTicks) {
-        PortalFaces.draw(RenderContext.pose(), RenderContext.buffers(), RenderType.endPortal(), x, y, z, 0.75F, side -> side == Direction.UP);
+        PortalFaces.draw(RenderContext.pose(), RenderContext.buffers(), net.minecraft.client.renderer.rendertype.RenderTypes.endPortal(), x, y, z, 0.75F, side -> side == Direction.UP);
     }
 
     @Override

@@ -17,7 +17,7 @@ public class TileEntityEndPortalRenderer extends TileEntitySpecialRenderer<TileE
     }
 
     RenderType mcc$type() {
-        return RenderType.endPortal();
+        return net.minecraft.client.renderer.rendertype.RenderTypes.endPortal();
     }
 
     /** The passes 1.12.2 drew by the squared distance; the game's shader draws all of them. */

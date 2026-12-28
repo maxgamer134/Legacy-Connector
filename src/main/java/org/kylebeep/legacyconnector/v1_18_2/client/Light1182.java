@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.v1_18_2.client;
 
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.level.Level;
 
 /** 1.18.2's {@code LightTexture.getBrightness(level, light)}: an instance method; 1.19's is static and takes the

@@ -195,7 +195,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static final java.util.Set<String> FALLBACK_STATES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Whether a state location has only a stand-in model (see {@link #FALLBACK_STATES}). */
-    public static boolean isStandIn(net.minecraft.client.resources.model.ModelResourceLocation location) {
+    public static boolean isStandIn(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location) {
         return publishedFallbackStates.contains(location.id() + "#" + location.variant());
     }
 

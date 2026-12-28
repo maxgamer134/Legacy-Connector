@@ -5,7 +5,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 
@@ -1233,10 +1233,10 @@ public final class MixinTargetCompat {
      * keyed by a {@code ModelResourceLocation}: the old function over it (a mod's model location as a standalone model location; the vanilla getter uses it
      * only to name the model in its missing-texture warning). Balm resolves the models its mods asked it to bake at the end of {@code bakeModels}.
      */
-    public static java.util.function.BiFunction<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.sprite.Material,
+    public static java.util.function.BiFunction<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.sprite.SpriteId,
             net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteFunction(net.minecraft.client.resources.model.ModelBakery.TextureGetter getter) {
         return getter == null ? null : (location, material) -> getter.get(
-                net.minecraft.client.resources.model.ModelResourceLocation.standalone(location), material);
+                legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(location), material);
     }
 
     /** 1.20.1's {@code handleDisguisedChat} local: the packet's chat type resolved ({@code Optional}); 1.21.1's packet carries it resolved already. */
@@ -1589,7 +1589,7 @@ public final class MixinTargetCompat {
      * 1.20.1's {@code DiggerItem.isCorrectToolForDrops} with another tier than the item's own (a mod changed what {@code getTier()} answered there): the
      * blocks that tier cannot drop say no, otherwise the tool's rules that make blocks drop decide.
      */
-    public static boolean correctForTier(net.minecraft.world.item.Tier tier, net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state) {
+    public static boolean correctForTier(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier, net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state) {
         if (tier == null || state.is(tier.getIncorrectBlocksForDrops())) return false;
         net.minecraft.world.item.component.Tool tool = stack.get(net.minecraft.core.component.DataComponents.TOOL);
         if (tool == null) return false;

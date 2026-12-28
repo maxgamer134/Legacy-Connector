@@ -20,9 +20,9 @@ class DrawOrderTest {
         net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        solid = RenderType.solid();
-        picture = RenderType.cutout();
-        blended = RenderType.translucent();
+        solid = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid();
+        picture = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout();
+        blended = legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
     }
 
     private static List<String> flushes(Object... typeAndBlend) {
@@ -58,6 +58,6 @@ class DrawOrderTest {
 
     @Test
     void solidThenBlendedIsBatchedAsBefore() {
-        assertEquals(List.of(), flushes(solid, false, picture, false, blended, true, RenderType.lightning(), true));
+        assertEquals(List.of(), flushes(solid, false, picture, false, blended, true, net.minecraft.client.renderer.rendertype.RenderTypes.lightning(), true));
     }
 }

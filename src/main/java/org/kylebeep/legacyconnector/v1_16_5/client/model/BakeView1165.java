@@ -1,9 +1,9 @@
 package org.kylebeep.legacyconnector.v1_16_5.client.model;
 
 import java.util.Map;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat;
 
 /**

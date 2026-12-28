@@ -110,12 +110,12 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
     public boolean lightmapUpdateNeeded;
 
     public static boolean mcc$get$lightmapUpdateNeeded(EntityRenderer r) {
-        return org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.getBoolean(net.minecraft.client.renderer.LightTexture.class,
+        return org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.getBoolean(legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.class,
                 net.minecraft.client.Minecraft.getInstance().gameRenderer.lightTexture(), "updateLightTexture");
     }
 
     public static void mcc$set$lightmapUpdateNeeded(EntityRenderer r, boolean value) {
-        org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(net.minecraft.client.renderer.LightTexture.class,
+        org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.class,
                 net.minecraft.client.Minecraft.getInstance().gameRenderer.lightTexture(), "updateLightTexture", value);
     }
 

@@ -6,13 +6,13 @@ import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.tuple.Triple;
 import org.kylebeep.legacyconnector.v1_19_2.client.model.Bakery1192;
@@ -45,7 +45,7 @@ public abstract class ModelBakeryBakeLegacy1192Mixin implements LegacyBake1192 {
 
     @SuppressWarnings("unchecked")
     @Override
-    public BakedModel bake(Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
+    public BakedModel bake(Identifier location, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites) {
         Triple<?, ?, ?> key = Triple.of(location, state.getRotation(), state.isUvLocked());
         if (this.bakedCache.containsKey(key)) return (BakedModel) this.bakedCache.get(key);
         ModelBaker baker = Bakery1192.baker((ModelBakery) (Object) this);
@@ -67,7 +67,7 @@ public abstract class ModelBakeryBakeLegacy1192Mixin implements LegacyBake1192 {
 
     /** Up to 1.20.1 top-level models were baked by {@code bake(location, X0_Y0)} too. */
     @WrapOperation(method = "lambda$bakeModels$6", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/resources/model/ModelBakery$ModelBakerImpl;bakeUncached(Lnet/minecraft/client/resources/model/UnbakedModel;Lnet/minecraft/client/renderer/block/dispatch/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;"),
+            target = "Lnet/minecraft/client/resources/model/ModelBakery$ModelBakerImpl;bakeUncached(Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/UnbakedModel;Lnet/minecraft/client/renderer/block/dispatch/ModelState;)Llegacyconnector/v1_21_1/net/minecraft/client/resources/model/BakedModel;"),
             require = 0)
     private BakedModel lc$bakeTopLevel(ModelBakery.ModelBakerImpl baker, UnbakedModel model, ModelState state, Operation<BakedModel> original,
             ModelBakery.TextureGetter getter, ModelResourceLocation top, UnbakedModel same) {

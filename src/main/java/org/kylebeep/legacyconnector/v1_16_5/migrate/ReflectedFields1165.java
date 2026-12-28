@@ -204,7 +204,7 @@ public final class ReflectedFields1165 {
             if (!(entry instanceof net.minecraft.world.level.block.Block block)) return null;
             // the block's layers now, as Forge 36 handed out the predicate stored then: a mod keeps it as the block's "existing" check and sets a
             // new predicate that asks it, so a live view would answer the mod's own result back to it
-            net.neoforged.neoforge.client.ChunkRenderTypeSet layers = net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderLayers(block.defaultBlockState());
+            legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet layers = legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderLayers(block.defaultBlockState());
             return layers::contains;
         }
 
@@ -244,8 +244,8 @@ public final class ReflectedFields1165 {
             Object entry = key instanceof java.util.function.Supplier<?> supplier ? supplier.get() : key instanceof net.minecraft.core.Holder<?> holder ? holder.value() : key;
             if (!(entry instanceof net.minecraft.world.item.Item item)) return null;
             net.minecraft.client.renderer.ItemModelShaper shaper = net.minecraft.client.Minecraft.getInstance().getItemRenderer().getItemModelShaper();
-            net.minecraft.client.resources.model.ModelResourceLocation location = shaper.shapes.get(net.minecraft.world.item.Item.getId(item));
-            if (location == null) location = net.minecraft.client.resources.model.ModelResourceLocation.inventory(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item));
+            legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation location = shaper.shapes.get(net.minecraft.world.item.Item.getId(item));
+            if (location == null) location = legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.inventory(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item));
             return org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat.legacyLocation(location);
         }
 

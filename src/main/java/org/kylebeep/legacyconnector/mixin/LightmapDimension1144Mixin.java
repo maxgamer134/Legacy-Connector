@@ -3,8 +3,8 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import org.joml.Vector3f;
 import org.kylebeep.legacyconnector.v1_14_4.client.DimensionSky1144;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LightTexture.class)
 public abstract class LightmapDimension1144Mixin {
     @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/DimensionSpecialEffects;adjustLightmapColors(Lnet/minecraft/client/multiplayer/ClientLevel;FFFFIILorg/joml/Vector3f;)V"),
+            target = "Llegacyconnector/v1_21_1/net/minecraft/client/renderer/DimensionSpecialEffects;adjustLightmapColors(Lnet/minecraft/client/multiplayer/ClientLevel;FFFFIILorg/joml/Vector3f;)V"),
             require = 0)
     private void legacyconnector$oldLightmap(DimensionSpecialEffects effects, ClientLevel level, float partialTicks, float skyDarken, float blockLight,
             float skyLight, int pixelX, int pixelY, Vector3f colours, Operation<Void> original) {

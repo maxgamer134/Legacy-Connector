@@ -48,7 +48,7 @@ public final class ClientInvokers1192 {
      */
     public static void armorRenderModel(HumanoidArmorLayer<?, ?, ?> layer, PoseStack poseStack, MultiBufferSource buffers, int light, boolean glint, Model model,
             float red, float green, float blue, Identifier texture) {
-        VertexConsumer consumer = ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(texture), glint);
+        VertexConsumer consumer = ItemRenderer.getArmorFoilBuffer(buffers, net.minecraft.client.renderer.rendertype.RenderTypes.armorCutoutNoCull(texture), glint);
         model.renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, ARGB.ARGB32.colorFromFloat(1.0F, red, green, blue));
     }
 }

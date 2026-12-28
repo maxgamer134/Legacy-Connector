@@ -12,13 +12,13 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.neoforge.client.NeoForgeRenderTypes;
@@ -34,37 +34,37 @@ import org.kylebeep.legacyconnector.v1_18_2.client.model.IModelGeometry1182;
  */
 public final class ItemLayerModel1165 implements IModelGeometry1182<ItemLayerModel1165> {
     @Nullable
-    private ImmutableList<Material> textures;
+    private ImmutableList<SpriteId> textures;
     private final ImmutableSet<Integer> fullbrightLayers;
 
     public ItemLayerModel1165() {
         this(null, ImmutableSet.of());
     }
 
-    public ItemLayerModel1165(@Nullable ImmutableList<Material> textures) {
+    public ItemLayerModel1165(@Nullable ImmutableList<SpriteId> textures) {
         this(textures, ImmutableSet.of());
     }
 
-    public ItemLayerModel1165(@Nullable ImmutableList<Material> textures, ImmutableSet<Integer> fullbrightLayers) {
+    public ItemLayerModel1165(@Nullable ImmutableList<SpriteId> textures, ImmutableSet<Integer> fullbrightLayers) {
         this.textures = textures;
         this.fullbrightLayers = fullbrightLayers;
     }
 
-    private static ImmutableList<Material> getTextures(IModelConfiguration1182 model) {
-        ImmutableList.Builder<Material> builder = ImmutableList.builder();
+    private static ImmutableList<SpriteId> getTextures(IModelConfiguration1182 model) {
+        ImmutableList.Builder<SpriteId> builder = ImmutableList.builder();
         for (int i = 0; model.isTexturePresent("layer" + i); i++) builder.add(model.resolveTexture("layer" + i));
         return builder.build();
     }
 
     @Override
-    public Collection<Material> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
+    public Collection<SpriteId> getTextures(IModelConfiguration1182 owner, Function<Identifier, UnbakedModel> modelGetter,
             Set<Pair<String, String>> missingTextureErrors) {
         if (textures == null) textures = getTextures(owner);
         return textures;
     }
 
     @Override
-    public BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform,
+    public BakedModel bake(IModelConfiguration1182 owner, ModelBakery bakery, Function<SpriteId, TextureAtlasSprite> spriteGetter, ModelState modelTransform,
             ItemOverrides overrides, Identifier modelLocation) {
         if (textures == null) textures = getTextures(owner);
         ImmutableMap<ItemDisplayContext, Transformation> transformMap = PerspectiveMapWrapper1165.getTransforms(
@@ -87,8 +87,8 @@ public final class ItemLayerModel1165 implements IModelGeometry1182<ItemLayerMod
     }
 
     /** The quads of several layers, each with the tint index of its place in the list. */
-    public static ImmutableList<BakedQuad> getQuadsForSprites(List<Material> textures, Transformation transform,
-            Function<Material, TextureAtlasSprite> spriteGetter) {
+    public static ImmutableList<BakedQuad> getQuadsForSprites(List<SpriteId> textures, Transformation transform,
+            Function<SpriteId, TextureAtlasSprite> spriteGetter) {
         ImmutableList.Builder<BakedQuad> builder = ImmutableList.builder();
         for (int i = 0; i < textures.size(); i++) builder.addAll(getQuadsForSprite(i, spriteGetter.apply(textures.get(i)), transform));
         return builder.build();

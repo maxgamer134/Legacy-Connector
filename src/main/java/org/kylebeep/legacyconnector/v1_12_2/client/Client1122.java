@@ -167,24 +167,24 @@ public final class Client1122 {
         modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional e) -> {
             if (!present()) return;
             for (var model : org.kylebeep.legacyconnector.v1_12_2.Assets1122.collidingItemModels().values()) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
+                e.register(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
             }
             for (var location : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$requestedFiles(
                     net.minecraft.client.Minecraft.getInstance().getResourceManager())) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(location.mcc$modern()));
+                e.register(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(location.mcc$modern()));
             }
             // models an item registered beside its own (ModelBakery.registerItemVariants: Botania's gun and its clip)
             for (var model : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$itemVariantFiles(
                     net.minecraft.client.Minecraft.getInstance().getResourceManager())) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
+                e.register(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
             }
             // the models of block states beyond their metadata (their variants have no place in the modern blockstate file)
             for (var model : org.kylebeep.legacyconnector.v1_12_2.Assets1122.stateModelIds()) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
+                e.register(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
             }
             // OBJ variants of blockstate files no block or item owns, which mods load as parts of models they draw (Techguns' grenade launcher drum)
             for (var model : org.kylebeep.legacyconnector.v1_12_2.Assets1122.orphanModelIds()) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
+                e.register(legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
             }
         });
         // screens, particles, key bindings, resource reloads
@@ -229,7 +229,7 @@ public final class Client1122 {
         OrphanVariants1122.clear(); // their quads point into the atlas before this reload
         CustomModels1122.setBaking(event.getModels());
         var textureGetter = event.getTextureGetter();
-        Sprites1122.setBaking(id -> textureGetter.apply(new net.minecraft.client.resources.model.sprite.Material(TextureAtlas.LOCATION_BLOCKS, id)));
+        Sprites1122.setBaking(id -> textureGetter.apply(new net.minecraft.client.resources.model.sprite.SpriteId(TextureAtlas.LOCATION_BLOCKS, id)));
         STITCH_POST.beforeBake(() -> TextureMap.mcc$blocks().mcc$place(Sprites1122::sprite));
         try {
             CustomModels1122.bakeInto(event.getModels());
@@ -237,8 +237,8 @@ public final class Client1122 {
             RenderErrors1122.report("baking custom-loader models", e);
         }
         for (var binding : org.kylebeep.legacyconnector.v1_12_2.Assets1122.collidingItemModels().entrySet()) {
-            var source = net.minecraft.client.resources.model.ModelResourceLocation.standalone(binding.getValue());
-            var destination = new net.minecraft.client.resources.model.ModelResourceLocation(binding.getKey(), "inventory");
+            var source = legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation.standalone(binding.getValue());
+            var destination = new legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation(binding.getKey(), "inventory");
             var baked = event.getModels().get(source);
             if (baked != null) event.getModels().put(destination, baked);
         }
@@ -270,7 +270,7 @@ public final class Client1122 {
             RenderErrors1122.report("choosing models by actual state", e);
         }
         try {
-            ConnectedTextures1122.wrap(event.getModels(), id -> textureGetter.apply(new net.minecraft.client.resources.model.sprite.Material(TextureAtlas.LOCATION_BLOCKS, id)));
+            ConnectedTextures1122.wrap(event.getModels(), id -> textureGetter.apply(new net.minecraft.client.resources.model.sprite.SpriteId(TextureAtlas.LOCATION_BLOCKS, id)));
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("wrapping the models with connected textures", e);
         }

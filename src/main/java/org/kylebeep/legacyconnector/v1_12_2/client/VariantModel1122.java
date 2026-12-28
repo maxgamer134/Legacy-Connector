@@ -4,19 +4,19 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.util.function.Function;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.Variant;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 
 /**
  * A blockstate variant as a standalone model ({@code "loader": "legacyconnector:variant1122", "model", "x", "y", "uvlock"}): the
@@ -28,7 +28,7 @@ public record VariantModel1122(Identifier model, int x, int y, boolean uvlock) i
     public static final Identifier ID = Identifier.fromNamespaceAndPath("legacyconnector", "variant1122");
 
     @Override
-    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState,
+    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<SpriteId, TextureAtlasSprite> spriteGetter, ModelState modelState,
             ItemOverrides overrides) {
         BlockModelRotation rotation = BlockModelRotation.by(x, y);
         if (rotation == null) rotation = BlockModelRotation.X0_Y0;
@@ -50,18 +50,18 @@ public record VariantModel1122(Identifier model, int x, int y, boolean uvlock) i
         return baked;
     }
 
-    private static final class Layered extends net.neoforged.neoforge.client.model.BakedModelWrapper<BakedModel> {
-        private final net.neoforged.neoforge.client.ChunkRenderTypeSet types;
+    private static final class Layered extends legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper<BakedModel> {
+        private final legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet types;
         private final net.minecraft.client.renderer.rendertype.RenderType type;
 
         Layered(BakedModel base, net.minecraft.client.renderer.rendertype.RenderType type, net.minecraft.client.renderer.rendertype.RenderType entity) {
             super(base);
             this.type = entity;
-            this.types = net.neoforged.neoforge.client.ChunkRenderTypeSet.of(type);
+            this.types = legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet.of(type);
         }
 
         @Override
-        public net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(net.minecraft.world.level.block.state.BlockState state,
+        public legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(net.minecraft.world.level.block.state.BlockState state,
                 net.minecraft.util.RandomSource rand, net.neoforged.neoforge.model.data.ModelData data) {
             return types;
         }

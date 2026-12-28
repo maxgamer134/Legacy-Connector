@@ -9,7 +9,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.culling.Frustum;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -88,10 +88,10 @@ public final class NestedLevelRender {
         layerReplaced = false;
         if (current == null) return type;
         if (current.depth == 1 && probe != null) probe.layers++;
-        if (!type.sortOnUpload || net.minecraft.client.renderer.rendertype.RenderType.chunkBufferLayers().contains(type)) return type;
+        if (!type.sortOnUpload || legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.chunkBufferLayers().contains(type)) return type;
         layerReplaced = true;
         if (current.depth == 1 && probe != null) probe.replaced++;
-        return net.minecraft.client.renderer.rendertype.RenderType.translucent();
+        return legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent();
     }
 
     /** The game's layer stands in for a mod's in the layer being drawn ({@link #layer}). */

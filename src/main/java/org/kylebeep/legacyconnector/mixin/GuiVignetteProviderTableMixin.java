@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Gui.class)
 public abstract class GuiVignetteProviderTableMixin {
     @WrapOperation(method = "updateVignetteBrightness", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LightTexture;getBrightness(Lnet/minecraft/world/level/dimension/DimensionType;I)F"), require = 0)
+            target = "Llegacyconnector/v1_21_1/net/minecraft/client/renderer/LightTexture;getBrightness(Lnet/minecraft/world/level/dimension/DimensionType;I)F"), require = 0)
     private float legacyconnector$providerTable(DimensionType type, int light, Operation<Float> original) {
         return LegacyDimensionEffects1122.lightBrightness(light, LegacyDimensionEffects.lightBrightness(light, original.call(type, light)));
     }

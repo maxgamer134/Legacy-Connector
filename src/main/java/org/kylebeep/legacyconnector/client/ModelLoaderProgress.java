@@ -56,7 +56,7 @@ public final class ModelLoaderProgress {
     }
 
     private static String name(Object model) {
-        if (model instanceof net.minecraft.client.resources.model.ModelResourceLocation mrl) return mrl.id().toString();
+        if (model instanceof legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation mrl) return mrl.id().toString();
         if (model instanceof Identifier rl) return rl.toString();
         return String.valueOf(model);
     }

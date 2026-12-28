@@ -501,7 +501,7 @@ public final class CoremodSitesRender1122 {
         if (!(view instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living)) return;
         var renderer = livingRenderer(entity, view);
         RenderContext.beginWorld(pose, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(),
-                net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         try {
             site.fire(renderer, living, partialTick);
         } catch (RuntimeException | LinkageError e) {
@@ -653,7 +653,7 @@ public final class CoremodSitesRender1122 {
     /** Set while a legacy RenderItem.renderItemIntoGUI draws through the GUI (no effect hooks then, as in 1.12.2). */
     public static boolean plainGuiItem;
 
-    private static legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel legacyModel(net.minecraft.client.resources.model.BakedModel model) {
+    private static legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel legacyModel(legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model) {
         return model == null ? null : Models1122.legacy(model);
     }
 
@@ -662,7 +662,7 @@ public final class CoremodSitesRender1122 {
      * display transform; the model draw (no transform) did not; the display-model hook ran for the transform draws.
      */
     public static boolean itemDraw(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ItemDisplayContext context, boolean leftHand,
-            net.minecraft.client.resources.model.BakedModel model, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (context == net.minecraft.world.item.ItemDisplayContext.NONE || stack.isEmpty()) return false;
         boolean gui = context == net.minecraft.world.item.ItemDisplayContext.GUI;
         Object[] top = STATIC_DRAWS.peekLast();
@@ -693,7 +693,7 @@ public final class CoremodSitesRender1122 {
      * ItemRenderer.render, after the half block shift (1.12.2's renderItem(stack, model)): the model hooks, then whether a hook drew the quads instead
      * ({@code RenderItem.renderModel}).
      */
-    public static boolean itemModelDraw(net.minecraft.world.item.ItemStack stack, net.minecraft.client.resources.model.BakedModel model, PoseStack pose,
+    public static boolean itemModelDraw(net.minecraft.world.item.ItemStack stack, legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel model, PoseStack pose,
             MultiBufferSource buffers, int light, int overlay) {
         boolean drawn = ITEM_MODEL_DRAWN.listed() && ITEM_MODEL_DRAWN.active();
         boolean taken = ITEM_TAKEN_MODEL.listed() && ITEM_TAKEN_MODEL.active() && model != null && !model.isCustomRenderer();

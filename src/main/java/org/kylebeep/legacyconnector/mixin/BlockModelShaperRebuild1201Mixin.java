@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.mixin;
 
 import java.util.Map;
 import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.BakedStateModels1201;
 import org.spongepowered.asm.mixin.Mixin;

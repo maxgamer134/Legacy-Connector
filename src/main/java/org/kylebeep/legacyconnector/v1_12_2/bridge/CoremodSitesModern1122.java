@@ -383,7 +383,7 @@ public final class CoremodSitesModern1122 {
             var buffers = mc.renderBuffers().bufferSource();
             var pose = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.stagePose(modelView);
             org.kylebeep.legacyconnector.v1_12_2.client.WorldFrame1122.toOrigin(pose, origin, cam);
-            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                     net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
             try {
                 draw.run();

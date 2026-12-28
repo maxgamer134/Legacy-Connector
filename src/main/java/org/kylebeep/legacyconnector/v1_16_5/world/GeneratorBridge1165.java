@@ -78,7 +78,7 @@ public final class GeneratorBridge1165 {
     /** The 1.16 {@code applyCarvers}. */
     public interface Carvers {
         void applyCarvers(long seed, net.minecraft.world.level.biome.BiomeManager biomes, ChunkAccess chunk,
-                net.minecraft.world.level.levelgen.GenerationStep.Carving step);
+                legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving step);
     }
 
     /** The 1.16 {@code createBiomes}. */
@@ -181,7 +181,7 @@ public final class GeneratorBridge1165 {
 
     /** {@code applyCarvers(region, seed, randomState, biomes, structures, chunk, step)} of a 1.16 generator: its {@code applyCarvers(seed, biomes, chunk, step)}. */
     public static void applyCarvers(Object generator, WorldGenRegion region, long seed, RandomState random, net.minecraft.world.level.biome.BiomeManager biomes,
-            StructureManager structures, ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
+            StructureManager structures, ChunkAccess chunk, legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving step) {
         CarverStep was = CARVING.get();
         CARVING.set(new CarverStep(region, random, structures));
         try {
@@ -208,7 +208,7 @@ public final class GeneratorBridge1165 {
                 RandomState.class, StructureManager.class, ChunkAccess.class);
         static final java.lang.invoke.MethodType APPLY_CARVERS = java.lang.invoke.MethodType.methodType(void.class, WorldGenRegion.class, long.class,
                 RandomState.class, net.minecraft.world.level.biome.BiomeManager.class, StructureManager.class, ChunkAccess.class,
-                net.minecraft.world.level.levelgen.GenerationStep.Carving.class);
+                legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving.class);
         static final java.lang.invoke.MethodType APPLY_BIOME_DECORATION = java.lang.invoke.MethodType.methodType(void.class, WorldGenLevel.class,
                 ChunkAccess.class, StructureManager.class);
         static final java.lang.invoke.MethodType CREATE_BIOMES = java.lang.invoke.MethodType.methodType(CompletableFuture.class, RandomState.class,
@@ -293,7 +293,7 @@ public final class GeneratorBridge1165 {
 
     /** 1.16 {@code generator.applyCarvers(seed, biomes, chunk, step)}: with the region of the carver step that runs it (none outside a step: nothing). */
     public static void applyCarvers(net.minecraft.world.level.chunk.ChunkGenerator generator, long seed, net.minecraft.world.level.biome.BiomeManager biomes,
-            ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
+            ChunkAccess chunk, legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving step) {
         CarverStep c = CARVING.get();
         if (c == null) {
             if (FAILED.add("carvers-outside-step")) LOG.warn("A 1.16 mod carves a chunk outside the carver step; 1.21.1's carvers need the generation region, so nothing is carved");
@@ -304,7 +304,7 @@ public final class GeneratorBridge1165 {
 
     /** 1.16 {@code super.applyCarvers(seed, biomes, chunk, step)} ({@link #superStep}). */
     public static void superApplyCarvers(net.minecraft.world.level.chunk.ChunkGenerator generator, long seed, net.minecraft.world.level.biome.BiomeManager biomes,
-            ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
+            ChunkAccess chunk, legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving step) {
         CarverStep c = CARVING.get();
         if (c == null) {
             if (FAILED.add("carvers-outside-step")) LOG.warn("A 1.16 mod carves a chunk outside the carver step; 1.21.1's carvers need the generation region, so nothing is carved");
@@ -386,14 +386,14 @@ public final class GeneratorBridge1165 {
      * carver carves nothing, as in 1.16.
      */
     public static void defaultCarvers(Object generator, WorldGenRegion region, long seed, RandomState random, net.minecraft.world.level.biome.BiomeManager biomes,
-            StructureManager structures, ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
+            StructureManager structures, ChunkAccess chunk, legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving step) {
         if (generator instanceof org.kylebeep.legacyconnector.v1_15_2.world.LegacyChunkGenerator1152 g) g.carve(region, random, biomes, structures, chunk, step);
         else carvers(generator, region, seed, random, biomes, structures, chunk, step);
     }
 
     /** The carving itself (a 1.15 generator's own step comes first, then its super call here). */
     public static void carvers(Object generator, WorldGenRegion region, long seed, RandomState random, net.minecraft.world.level.biome.BiomeManager biomes,
-            StructureManager structures, ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
+            StructureManager structures, ChunkAccess chunk, legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving step) {
         carve(generator, region::getChunk, region.registryAccess(), seed, random, biomes, chunk, step);
     }
 
@@ -405,7 +405,7 @@ public final class GeneratorBridge1165 {
 
     /** {@link #defaultCarvers}, with the region's chunks and registries passed in. */
     static void carve(Object generator, Chunks chunks, net.minecraft.core.RegistryAccess registries, long seed, RandomState random,
-            net.minecraft.world.level.biome.BiomeManager biomes, ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
+            net.minecraft.world.level.biome.BiomeManager biomes, ChunkAccess chunk, legacyconnector.v1_21_1.net.minecraft.world.level.levelgen.Carving step) {
         if (!(generator instanceof net.minecraft.world.level.chunk.ChunkGenerator g) || !(chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto)) return;
         try {
             net.minecraft.world.level.biome.BiomeSource source = g.getBiomeSource();

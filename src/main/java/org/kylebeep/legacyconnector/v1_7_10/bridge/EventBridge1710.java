@@ -562,7 +562,7 @@ public final class EventBridge1710 {
             if (!forge().post(legacy)) return;
             var out = legacy.result == null ? net.minecraft.world.item.ItemStack.EMPTY : legacy.result.mcc$modern();
             if (out == null) out = net.minecraft.world.item.ItemStack.EMPTY;
-            e.setAction(p.isUsingItem() ? net.minecraft.world.InteractionResultHolder.consume(out) : net.minecraft.world.InteractionResultHolder.fail(out));
+            e.setAction(p.isUsingItem() ? legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder.consume(out) : legacyconnector.v1_21_1.net.minecraft.world.InteractionResultHolder.fail(out));
         });
         gameBus.addListener((net.neoforged.neoforge.event.entity.player.ArrowLooseEvent e) -> {
             Integer charge = LOOSE_CHARGE.get();

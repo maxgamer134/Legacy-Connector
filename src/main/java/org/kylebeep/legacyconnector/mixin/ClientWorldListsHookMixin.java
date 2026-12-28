@@ -64,7 +64,7 @@ public abstract class ClientWorldListsHookMixin {
         }
         int id = SectionLists.begin(buffer, () -> original.call(buffer), legacyconnector$frustum, legacyconnector$projection,
                 (float) (o.getX() - legacyconnector$camX), (float) (o.getY() - legacyconnector$camY), (float) (o.getZ() - legacyconnector$camZ),
-                legacyconnector$layer == RenderType.translucent());
+                legacyconnector$layer == legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent());
         try {
             if (!CoremodSitesShader.sectionDrawn(id)) original.call(buffer);
         } finally {

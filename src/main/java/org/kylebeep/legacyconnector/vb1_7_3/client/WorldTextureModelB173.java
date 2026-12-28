@@ -7,8 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -16,7 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.model.data.ModelProperty;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
@@ -58,14 +58,14 @@ final class WorldTextureModelB173 extends BakedModelWrapper<BakedModel> {
         }
         return result.build();
     }
-    @Override public net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state,RandomSource random,ModelData data){
-        if(BlockRenderB173.secondPass(block))return net.neoforged.neoforge.client.ChunkRenderTypeSet.of(RenderType.cutout(),RenderType.translucent());
+    @Override public legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state,RandomSource random,ModelData data){
+        if(BlockRenderB173.secondPass(block))return legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout(),legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent());
         return super.getRenderTypes(state,random,data);
     }
     @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random,ModelData data,RenderType renderType){
         if(renderType!=null&&BlockRenderB173.secondPass(block)){
-            if(renderType==RenderType.translucent()){var second=data.get(SECOND);return side==null&&second!=null?second:List.of();}
-            if(renderType!=RenderType.cutout())return List.of();
+            if(renderType==legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()){var second=data.get(SECOND);return side==null&&second!=null?second:List.of();}
+            if(renderType!=legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout())return List.of();
         }
         var custom=data.get(CUSTOM);if(custom!=null)return side==null?custom:List.of();
         var visible=data.get(VISIBLE);
@@ -108,7 +108,7 @@ final class WorldTextureModelB173 extends BakedModelWrapper<BakedModel> {
                 packed[o]=Float.floatToRawIntBits((float)(p.x()-pos.getX()));packed[o+1]=Float.floatToRawIntBits((float)(p.y()-pos.getY()));packed[o+2]=Float.floatToRawIntBits((float)(p.z()-pos.getZ()));
                 packed[o+3]=p.color();packed[o+4]=Float.floatToRawIntBits(sprite.getU(untextured?0.5F:(float)(p.u()*16-tileU)));packed[o+5]=Float.floatToRawIntBits(sprite.getV(untextured?0.5F:(float)(p.v()*16-tileV)));packed[o+7]=normalBits;
                 // a face drawn untextured is a glow (a lamp's halo, Beta drew it additively and unlit): baked full bright, the world light cannot darken it
-                if(untextured)packed[o+6]=net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
+                if(untextured)packed[o+6]=legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
             }
             // Beta lit the corners it drew; the modern pipeline hands the shades out by the corners' order
             var side=Direction.getApproximateNearest(normal.x,normal.y,normal.z);

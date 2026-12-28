@@ -8,9 +8,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,7 +25,7 @@ public final class RemovedFields1165 {
 
     // ------------------------------------------------------------------ TheEndPortalRenderer.RENDER_TYPES
 
-    /** 1.16 drew the end portal in 16 passes, one render type per pass; 1.17+ draws all layers in one shader pass of {@code RenderType.endPortal()}. */
+    /** 1.16 drew the end portal in 16 passes, one render type per pass; 1.17+ draws all layers in one shader pass of {@code net.minecraft.client.renderer.rendertype.RenderTypes.endPortal()}. */
     private static final int END_PORTAL_PASSES = 16;
     private static List<RenderType> endPortalLayers;
 
@@ -35,13 +35,13 @@ public final class RemovedFields1165 {
      */
     public static List<RenderType> endPortalLayers() {
         List<RenderType> layers = endPortalLayers;
-        if (layers == null) endPortalLayers = layers = Collections.nCopies(END_PORTAL_PASSES, RenderType.endPortal());
+        if (layers == null) endPortalLayers = layers = Collections.nCopies(END_PORTAL_PASSES, net.minecraft.client.renderer.rendertype.RenderTypes.endPortal());
         return layers;
     }
 
     // ------------------------------------------------------------------ ModelBakery.UNREFERENCED_TEXTURES
 
-    private static final Set<Material> UNREFERENCED_TEXTURES = ConcurrentHashMap.newKeySet();
+    private static final Set<SpriteId> UNREFERENCED_TEXTURES = ConcurrentHashMap.newKeySet();
     /** The atlas definitions of vanilla's atlases ({@code textures/atlas/<name>.png} reads {@code atlases/<name>.json}) a material can name. */
     private static final java.util.List<net.minecraft.resources.Identifier> ATLAS_DEFINITIONS = java.util.stream.Stream.of("blocks",
             "banner_patterns", "beds", "chests", "shield_patterns", "signs", "shulker_boxes", "particles", "paintings", "mob_effects")
@@ -53,7 +53,7 @@ public final class RemovedFields1165 {
      * before the atlases read their definitions: so the textures join their atlas definition when the atlas loads ({@link #installAtlasSprites}),
      * on the first resource load already.
      */
-    public static Set<Material> unreferencedTextures() {
+    public static Set<SpriteId> unreferencedTextures() {
         return UNREFERENCED_TEXTURES;
     }
 
@@ -61,7 +61,7 @@ public final class RemovedFields1165 {
     public static void installAtlasSprites() {
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addLateAtlasSprites(ATLAS_DEFINITIONS, definition -> {
             java.util.List<net.minecraft.resources.Identifier> out = new java.util.ArrayList<>();
-            for (Material m : UNREFERENCED_TEXTURES) {
+            for (SpriteId m : UNREFERENCED_TEXTURES) {
                 if (definition.equals(atlasDefinition(m.atlasLocation()))) out.add(m.texture());
             }
             return out;
@@ -108,9 +108,9 @@ public final class RemovedFields1165 {
      */
     private static final class Built {
         final ItemOverrides owner;
-        final List<net.minecraft.client.renderer.block.model.ItemOverride> overrides = new java.util.ArrayList<>();
+        final List<legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverride> overrides = new java.util.ArrayList<>();
         List<BakedModel> models;
-        final List<net.minecraft.client.renderer.block.model.ItemOverride> liveOverrides;
+        final List<legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverride> liveOverrides;
         final List<BakedModel> liveModels;
 
         Built(ItemOverrides owner) {
@@ -142,7 +142,7 @@ public final class RemovedFields1165 {
             Object baked = java.lang.reflect.Array.newInstance(ItemOverrides.BakedOverride.class, n);
             try {
                 for (int i = 0; i < n; i++) {
-                    List<net.minecraft.client.renderer.block.model.ItemOverride.Predicate> predicates = overrides.get(i).getPredicates().toList();
+                    List<legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverride.Predicate> predicates = overrides.get(i).getPredicates().toList();
                     Object matchers = java.lang.reflect.Array.newInstance(MATCHER, predicates.size());
                     for (int j = 0; j < predicates.size(); j++) {
                         var p = predicates.get(j);
@@ -181,10 +181,10 @@ public final class RemovedFields1165 {
     }
 
     /** The overrides 1.21.1 baked an instance from, in 1.16's order (last of the file first), parallel to its baked array. */
-    private static final Map<ItemOverrides, List<net.minecraft.client.renderer.block.model.ItemOverride>> BAKED_FROM = Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final Map<ItemOverrides, List<legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverride>> BAKED_FROM = Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** Called when 1.21.1 has baked an instance from a model file's overrides ({@code ItemOverridesSourceMixin}): it keeps the baked models only. */
-    public static void baked(ItemOverrides overrides, List<net.minecraft.client.renderer.block.model.ItemOverride> source) {
+    public static void baked(ItemOverrides overrides, List<legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverride> source) {
         if (source != null && !source.isEmpty()) BAKED_FROM.put(overrides, List.copyOf(source).reversed());
     }
 
@@ -193,7 +193,7 @@ public final class RemovedFields1165 {
             Built b = BUILT.get(overrides);
             if (b != null) return b;
             b = new Built(overrides);
-            List<net.minecraft.client.renderer.block.model.ItemOverride> source = BAKED_FROM.get(overrides);
+            List<legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverride> source = BAKED_FROM.get(overrides);
             List<BakedModel> models = source == null ? null : new java.util.ArrayList<>(overrideModels(overrides));
             if (source != null && models.size() == source.size()) {
                 b.overrides.addAll(source);
@@ -208,7 +208,7 @@ public final class RemovedFields1165 {
      * {@code ItemOverrides.overrides} read: a list whose changes rebuild the 1.21.1 arrays. A subclass that fills it itself starts with an empty one; an
      * instance the game baked from a model file has the file's overrides ({@link #baked}).
      */
-    public static List<net.minecraft.client.renderer.block.model.ItemOverride> overrides(ItemOverrides overrides) {
+    public static List<legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverride> overrides(ItemOverrides overrides) {
         return built(overrides).liveOverrides;
     }
 

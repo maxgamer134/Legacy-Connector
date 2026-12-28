@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.LoadingModList;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import legacyconnector.v1_21_1.net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryDelegate1182;
@@ -40,18 +40,18 @@ class RenderLayers1182Test {
     void aBlockWithoutAnEntryIsSolidAndTheMapIsACopy() {
         Map<RegistryDelegate1182<?>, Predicate<RenderType>> map = RenderLayers1182.getBlockLayerPredicatesView();
         Predicate<RenderType> glass = map.get(RegistryNames1182.delegate(Blocks.GLASS)), stone = map.get(RegistryNames1182.delegate(Blocks.STONE));
-        assertTrue(glass.test(RenderType.cutout()));
-        assertFalse(glass.test(RenderType.solid()));
-        assertTrue(stone.test(RenderType.solid()), "no entry: the solid layer");
-        assertFalse(stone.test(RenderType.cutout()));
+        assertTrue(glass.test(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()));
+        assertFalse(glass.test(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()));
+        assertTrue(stone.test(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()), "no entry: the solid layer");
+        assertFalse(stone.test(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()));
         assertThrows(UnsupportedOperationException.class, () -> map.remove(RegistryNames1182.delegate(Blocks.GLASS)));
 
         Map<Block, ChunkRenderTypeSet> live = ItemBlockRenderTypes.BLOCK_RENDER_TYPES;
         ChunkRenderTypeSet was = live.get(Blocks.GLASS);
         try {
-            live.put(Blocks.GLASS, ChunkRenderTypeSet.of(RenderType.translucent()));
-            assertTrue(map.get(RegistryNames1182.delegate(Blocks.GLASS)).test(RenderType.cutout()), "a map a mod holds does not follow later changes");
-            assertTrue(RenderLayers1182.getBlockLayerPredicatesView().get(RegistryNames1182.delegate(Blocks.GLASS)).test(RenderType.translucent()));
+            live.put(Blocks.GLASS, ChunkRenderTypeSet.of(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()));
+            assertTrue(map.get(RegistryNames1182.delegate(Blocks.GLASS)).test(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.cutout()), "a map a mod holds does not follow later changes");
+            assertTrue(RenderLayers1182.getBlockLayerPredicatesView().get(RegistryNames1182.delegate(Blocks.GLASS)).test(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()));
         } finally {
             live.put(Blocks.GLASS, was);
         }
@@ -61,8 +61,8 @@ class RenderLayers1182Test {
     @Test
     void waterIsTranslucentAndLavaSolid() {
         Map<RegistryDelegate1182<?>, Predicate<RenderType>> map = RenderLayers1182.getFluidLayerPredicatesView();
-        assertTrue(map.get(RegistryNames1182.delegate(Fluids.WATER)).test(RenderType.translucent()));
-        assertTrue(map.get(RegistryNames1182.delegate(Fluids.LAVA)).test(RenderType.solid()));
-        assertFalse(map.get(RegistryNames1182.delegate(Fluids.LAVA)).test(RenderType.translucent()));
+        assertTrue(map.get(RegistryNames1182.delegate(Fluids.WATER)).test(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()));
+        assertTrue(map.get(RegistryNames1182.delegate(Fluids.LAVA)).test(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.solid()));
+        assertFalse(map.get(RegistryNames1182.delegate(Fluids.LAVA)).test(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent()));
     }
 }

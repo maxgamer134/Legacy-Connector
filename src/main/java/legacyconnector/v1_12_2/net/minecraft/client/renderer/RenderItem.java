@@ -286,9 +286,9 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         // coremod hook site (no-op unless listed): the glint colour hooks (CoremodSitesR8A1122.GLINT_TINT)
         int color = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.glintColor();
         net.minecraft.client.renderer.rendertype.RenderType tinted = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.vanillaGlint(color) ? null
-                : org.kylebeep.legacyconnector.v1_12_2.client.TintedGlint1122.tinted(net.minecraft.client.renderer.rendertype.RenderType.glint(), RenderContext.buffers());
+                : org.kylebeep.legacyconnector.v1_12_2.client.TintedGlint1122.tinted(net.minecraft.client.renderer.rendertype.RenderTypes.glint(), RenderContext.buffers());
         if (tinted != null) mcc$quads(model, tinted, color | 0xFF000000);
-        else mcc$quads(model, net.minecraft.client.renderer.rendertype.RenderType.glint(), -1);
+        else mcc$quads(model, net.minecraft.client.renderer.rendertype.RenderTypes.glint(), -1);
     }
 
     private void mcc$quads(IBakedModel model, net.minecraft.client.renderer.rendertype.RenderType type, int color) {

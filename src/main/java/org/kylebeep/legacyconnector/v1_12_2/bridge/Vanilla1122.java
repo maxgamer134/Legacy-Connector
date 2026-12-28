@@ -1665,7 +1665,7 @@ public final class Vanilla1122 {
         }
     }
 
-    private static legacyconnector.v1_12_2.net.minecraft.item.Item.ToolMaterial toolMaterial(net.minecraft.world.item.Tier tier) {
+    private static legacyconnector.v1_12_2.net.minecraft.item.Item.ToolMaterial toolMaterial(legacyconnector.v1_21_1.net.minecraft.world.item.Tier tier) {
         if (tier == net.minecraft.world.item.Tiers.WOOD) return legacyconnector.v1_12_2.net.minecraft.item.Item.ToolMaterial.WOOD;
         if (tier == net.minecraft.world.item.Tiers.STONE) return legacyconnector.v1_12_2.net.minecraft.item.Item.ToolMaterial.STONE;
         if (tier == net.minecraft.world.item.Tiers.IRON) return legacyconnector.v1_12_2.net.minecraft.item.Item.ToolMaterial.IRON;

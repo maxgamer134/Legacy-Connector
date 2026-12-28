@@ -418,7 +418,7 @@ public final class Model1144 {
 
     /** {@code new Model()} / {@code super()} of 1.14's {@code Model}: 1.15 takes the render type of a texture; 1.14 entity models drew cutout. */
     public static java.util.function.Function<net.minecraft.resources.Identifier, net.minecraft.client.renderer.rendertype.RenderType> renderType() {
-        return net.minecraft.client.renderer.rendertype.RenderType::entityCutoutNoCull;
+        return net.minecraft.client.renderer.rendertype.net.minecraft.client.renderer.rendertype.RenderTypes::entityCutout;
     }
 
     /** {@code new HumanoidModel()} / {@code super()}: 1.14's no-argument humanoid model is the one grown by 0 (the 1.16.5 lane builds its parts). */

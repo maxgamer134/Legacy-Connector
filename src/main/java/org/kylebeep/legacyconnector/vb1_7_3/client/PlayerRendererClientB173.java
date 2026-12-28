@@ -108,9 +108,9 @@ public final class PlayerRendererClientB173 {
         model.attackTime=0;model.crouching=false;model.swimAmount=0;
         model.setupAnim(event.getPlayer(),0,0,0,0,0);model.rightArm.xRot=0;
         var texture=event.getPlayer().getSkin().body().texturePath();
-        model.rightArm.render(event.getPoseStack(),event.getMultiBufferSource().getBuffer(RenderType.entitySolid(texture)),event.getPackedLight(),OverlayTexture.NO_OVERLAY);
+        model.rightArm.render(event.getPoseStack(),event.getMultiBufferSource().getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.entitySolid(texture)),event.getPackedLight(),OverlayTexture.NO_OVERLAY);
         model.rightSleeve.xRot=0;
-        model.rightSleeve.render(event.getPoseStack(),event.getMultiBufferSource().getBuffer(RenderType.entityTranslucent(texture)),event.getPackedLight(),OverlayTexture.NO_OVERLAY);
+        model.rightSleeve.render(event.getPoseStack(),event.getMultiBufferSource().getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture)),event.getPackedLight(),OverlayTexture.NO_OVERLAY);
     }
     private static void report(RenderersB173.Info info,Throwable error){
         if(info!=null&&REPORTED.add(info.renderer().getClass()))org.slf4j.LoggerFactory.getLogger("LegacyConnector/B173Render").error("Original Beta player renderer failed; retaining native fallback for this draw",error);

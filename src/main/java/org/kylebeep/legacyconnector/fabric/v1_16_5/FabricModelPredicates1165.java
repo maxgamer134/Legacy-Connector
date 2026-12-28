@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.fabric.v1_16_5;
 
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.renderer.item.ItemPropertyFunction;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemProperties;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 

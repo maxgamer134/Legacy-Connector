@@ -2,8 +2,8 @@ package org.kylebeep.legacyconnector.v1_19_2.client.model;
 
 import java.util.function.Function;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.resources.Identifier;
 import org.kylebeep.legacyconnector.mixinplugin.LegacyHookTargets;
@@ -13,7 +13,7 @@ public interface LegacyBake1192 {
     String BAKERY = "net/minecraft/client/resources/model/ModelBakery";
     String DESC = "(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/resources/model/ModelState;Ljava/util/function/Function;)Lnet/minecraft/client/resources/model/BakedModel;";
 
-    BakedModel bake(Identifier location, ModelState state, Function<Material, TextureAtlasSprite> sprites);
+    BakedModel bake(Identifier location, ModelState state, Function<SpriteId, TextureAtlasSprite> sprites);
 
     /** A mixin hooks the put-back bake of the bakery (1.18.2, 1.19.2). */
     static boolean bakeryHooked() {

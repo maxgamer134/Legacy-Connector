@@ -74,13 +74,13 @@ public final class MissingMembersClient1201 {
     }
 
     /** {@link #effectsRenderSky} called on the class (an {@code invokevirtual} of {@code DimensionSpecialEffects}). */
-    public static boolean effectsRenderSky(net.minecraft.client.renderer.DimensionSpecialEffects effects, net.minecraft.client.multiplayer.ClientLevel level, int ticks,
+    public static boolean effectsRenderSky(legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects effects, net.minecraft.client.multiplayer.ClientLevel level, int ticks,
             float partialTick, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.Camera camera, org.joml.Matrix4f projection, boolean foggy, Runnable fogSetup) {
         return effectsRenderSky((net.neoforged.neoforge.client.extensions.IDimensionSpecialEffectsExtension) effects, level, ticks, partialTick, pose, camera, projection, foggy, fogSetup);
     }
 
     /** {@link #effectsRenderClouds} called on the class (an {@code invokevirtual} of {@code DimensionSpecialEffects}). */
-    public static boolean effectsRenderClouds(net.minecraft.client.renderer.DimensionSpecialEffects effects, net.minecraft.client.multiplayer.ClientLevel level, int ticks,
+    public static boolean effectsRenderClouds(legacyconnector.v1_21_1.net.minecraft.client.renderer.DimensionSpecialEffects effects, net.minecraft.client.multiplayer.ClientLevel level, int ticks,
             float partialTick, com.mojang.blaze3d.vertex.PoseStack pose, double camX, double camY, double camZ, org.joml.Matrix4f projection) {
         return effectsRenderClouds((net.neoforged.neoforge.client.extensions.IDimensionSpecialEffectsExtension) effects, level, ticks, partialTick, pose, camX, camY, camZ, projection);
     }

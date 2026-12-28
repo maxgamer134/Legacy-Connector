@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import java.util.Set;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 
@@ -13,11 +13,11 @@ import net.minecraft.resources.Identifier;
 public final class UnreferencedTextures1192 {
     private UnreferencedTextures1192() {}
 
-    private static final Set<Material> MATERIALS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final Set<SpriteId> MATERIALS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static volatile boolean hooked;
 
     /** The set mods add to (read of {@code ModelBakery.UNREFERENCED_TEXTURES}). */
-    public static Set<Material> unreferencedTextures() {
+    public static Set<SpriteId> unreferencedTextures() {
         if (!hooked) {
             synchronized (UnreferencedTextures1192.class) {
                 if (!hooked) {
@@ -31,18 +31,18 @@ public final class UnreferencedTextures1192 {
 
     static void stitch(TextureAtlas atlas, java.util.function.Consumer<Identifier> add) {
         Identifier location = atlas.location();
-        for (Material m : MATERIALS) if (location.equals(m.atlasLocation())) add.accept(m.texture());
+        for (SpriteId m : MATERIALS) if (location.equals(m.atlasLocation())) add.accept(m.texture());
     }
 
     /** Tests: the set without the stitch hook (which loads the client bootstrap). */
-    static Set<Material> materials() {
+    static Set<SpriteId> materials() {
         return MATERIALS;
     }
 
     /** Tests: the materials recorded for {@code atlas}. */
     static java.util.List<Identifier> texturesFor(Identifier atlas) {
         java.util.List<Identifier> out = new java.util.ArrayList<>();
-        for (Material m : MATERIALS) if (atlas.equals(m.atlasLocation())) out.add(m.texture());
+        for (SpriteId m : MATERIALS) if (atlas.equals(m.atlasLocation())) out.add(m.texture());
         return out;
     }
 }

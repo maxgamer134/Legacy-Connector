@@ -30,12 +30,12 @@ public final class HostedOutline {
     }
 
     static RenderType type(boolean translucent) {
-        return translucent ? LegacyRenderTypes.lines(true, 0.0F, false, false) : RenderType.lines();
+        return translucent ? LegacyRenderTypes.lines(true, 0.0F, false, false) : net.minecraft.client.renderer.rendertype.RenderTypes.lines();
     }
 
     private static boolean translucent(BlockState state) {
         return Minecraft.getInstance().getBlockRenderer().getBlockModel(state)
-                .getRenderTypes(state, RandomSource.create(42L), net.neoforged.neoforge.model.data.ModelData.EMPTY).contains(RenderType.translucent());
+                .getRenderTypes(state, RandomSource.create(42L), net.neoforged.neoforge.model.data.ModelData.EMPTY).contains(legacyconnector.v1_21_1.net.neoforged.neoforge.client.RenderTypeHelper.translucent());
     }
 
     private static void draw(RenderHighlightEvent.Block e, Predicate<Block> hosted) {

@@ -17,14 +17,14 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.LiquidBlockRenderer;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.block.model.ItemOverride;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverride;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.renderer.item.ItemPropertyFunction;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemProperties;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -103,7 +103,7 @@ public final class LevelRender1165 {
      * {@link org.kylebeep.legacyconnector.client.NestedLevelRender}.
      */
     public static void renderLevel(LevelRenderer renderer, PoseStack pose, float partialTicks, long finishTimeNano, boolean blockOutline, Camera camera,
-            GameRenderer game, net.minecraft.client.renderer.LightTexture light, org.joml.Matrix4f projection) {
+            GameRenderer game, legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture light, org.joml.Matrix4f projection) {
         org.kylebeep.legacyconnector.client.NestedLevelRender.render(renderer, pose.last().pose(), deltaTracker(partialTicks), blockOutline, camera, game,
                 light, projection);
     }
@@ -240,13 +240,13 @@ public final class LevelRender1165 {
     }
 
     /** 1.16 {@code Atlases.signTexture(type)}: the material of the wood type's sign on the sign sheet (the game's own when it has one). */
-    public static Material signTexture(WoodType type) {
-        Material known = Sheets.SIGN_MATERIALS.get(type);
-        return known != null ? known : new Material(Sheets.SIGN_SHEET, Identifier.parse(type.name()).withPrefix("entity/signs/"));
+    public static SpriteId signTexture(WoodType type) {
+        SpriteId known = Sheets.SIGN_MATERIALS.get(type);
+        return known != null ? known : new SpriteId(Sheets.SIGN_SHEET, Identifier.parse(type.name()).withPrefix("entity/signs/"));
     }
 
     /** 1.16 {@code SignTileEntityRenderer.getMaterial(block)}: the sign material of the block's wood type, oak for any other block. */
-    public static Material signMaterial(Block block) {
+    public static SpriteId signMaterial(Block block) {
         return signTexture(block instanceof SignBlock sign ? sign.type() : WoodType.OAK);
     }
 
@@ -254,7 +254,7 @@ public final class LevelRender1165 {
      * 1.16 {@code BannerTileEntityRenderer.renderPatterns(..., patterns, glint)}: the list's first entry is the base color, the others the layers. Its
      * patterns come from the layer's banner calls as holders; a pattern object a mod put in itself is used as it is.
      */
-    public static void renderBannerPatterns(PoseStack pose, MultiBufferSource buffers, int light, int overlay, ModelPart flag, Material material,
+    public static void renderBannerPatterns(PoseStack pose, MultiBufferSource buffers, int light, int overlay, ModelPart flag, SpriteId material,
             boolean banner, List<?> patterns, boolean glint) {
         DyeColor base = DyeColor.WHITE;
         List<BannerPatternLayers.Layer> layers = new ArrayList<>();

@@ -26,7 +26,7 @@ public final class PaintingDraw1122 {
         if (painting == null) return;
         TextureAtlasSprite front = mc.getPaintingTextures().get(painting);
         TextureAtlasSprite back = mc.getPaintingTextures().getBackSprite();
-        var out = new Quads(pose.last(), buffers.getBuffer(RenderType.entitySolid(back.atlasLocation())), RenderContext.vertexLight());
+        var out = new Quads(pose.last(), buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.entitySolid(back.atlasLocation())), RenderContext.vertexLight());
         float x = painting.width() / 2.0F;
         float y = painting.height() / 2.0F;
         out.normal(0, 0, -1).at(x, -y, -DEPTH, front, 0, 1).at(-x, -y, -DEPTH, front, 1, 1).at(-x, y, -DEPTH, front, 1, 0).at(x, y, -DEPTH, front, 0, 0);

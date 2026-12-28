@@ -35,6 +35,6 @@ public interface CuriosHumanoidRender extends CuriosModelRender<HumanoidModel<Li
     default void renderModel(ItemStack stack, SlotContext slotContext, PoseStack poseStack,
             RenderLayerParent<LivingEntity, EntityModel<LivingEntity>> renderLayerParent, MultiBufferSource buffers, int light) {
         CuriosClientCompat.renderModel(getModel(stack, slotContext), getModelTexture(stack, slotContext), poseStack, buffers, light,
-                stack.hasFoil() ? RenderType.armorEntityGlint() : null);
+                stack.hasFoil() ? net.minecraft.client.renderer.rendertype.RenderTypes.armorEntityGlint() : null);
     }
 }

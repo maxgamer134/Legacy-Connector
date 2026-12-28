@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import legacyconnector.v1_21_1.net.minecraft.client.renderer.LightTexture;
 import org.joml.Matrix4f;
 import org.kylebeep.legacyconnector.v1_12_2.client.LegacyDimensionEffects1122;
 import org.kylebeep.legacyconnector.v1_7_10.client.LegacyDimensionEffects;

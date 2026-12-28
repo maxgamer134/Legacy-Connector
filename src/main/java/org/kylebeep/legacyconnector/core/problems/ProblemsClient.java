@@ -6,9 +6,9 @@ import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import legacyconnector.v1_21_1.net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -119,7 +119,7 @@ final class ProblemsClient {
     /** Whether one of the model's override models (an item property choosing the geometry) has quads. */
     private static boolean hasOverrideGeometry(BakedModel model, RandomSource random) {
         try {
-            java.lang.reflect.Field f = net.minecraft.client.renderer.block.model.ItemOverrides.class.getDeclaredField("overrides");
+            java.lang.reflect.Field f = legacyconnector.v1_21_1.net.minecraft.client.renderer.block.model.ItemOverrides.class.getDeclaredField("overrides");
             f.setAccessible(true);
             Object[] entries = (Object[]) f.get(model.getOverrides());
             for (Object entry : entries) {

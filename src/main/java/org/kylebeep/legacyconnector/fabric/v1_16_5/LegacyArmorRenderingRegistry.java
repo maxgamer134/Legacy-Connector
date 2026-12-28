@@ -131,7 +131,7 @@ public final class LegacyArmorRenderingRegistry {
 
         private static void piece(PoseStack pose, MultiBufferSource buffers, ItemStack stack, int light, HumanoidModel<LivingEntity> model,
                 Identifier texture, int color) {
-            VertexConsumer out = ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(texture), stack.hasFoil());
+            VertexConsumer out = ItemRenderer.getArmorFoilBuffer(buffers, net.minecraft.client.renderer.rendertype.RenderTypes.armorCutoutNoCull(texture), stack.hasFoil());
             model.renderToBuffer(pose, out, light, OverlayTexture.NO_OVERLAY, color);
         }
     }

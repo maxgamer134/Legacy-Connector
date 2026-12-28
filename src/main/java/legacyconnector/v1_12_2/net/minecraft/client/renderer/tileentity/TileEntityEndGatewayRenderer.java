@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 public class TileEntityEndGatewayRenderer extends TileEntityEndPortalRenderer {
     @Override
     RenderType mcc$type() {
-        return RenderType.endGateway();
+        return net.minecraft.client.renderer.rendertype.RenderTypes.endGateway();
     }
 
     @Override
