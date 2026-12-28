@@ -1,0 +1,25 @@
+# perf-lightspeed-start without LightSpeed: the same pictures.
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+mods: 1.7.10 ironchest-1.7.10-6.0.62
+expect ^lightspeed false$ :: 'lightspeed '+(function(){var n=false;Java.type('net.neoforged.fml.ModList').get().getMods().forEach(function(m){if((''+m.getModId()).indexOf('lightspeed')==0)n=true;});return n;})()
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /fill -6 149 -6 6 149 8 minecraft:stone
+cmd /fill -6 150 -6 6 156 8 minecraft:air
+cmd /tp @s 0.5 150 -0.5 0 15
+cmd /setblock -2 150 3 actuallyadditions:block_giant_chest
+cmd /setblock 0 150 3 ironchest:blockironchest
+cmd /setblock 2 150 3 minecraft:chest
+cmd /give @s ironchest:blockironchest
+wait 60
+shot perf-none-start
+js (function(){mc.execute(function(){mc.reloadResourcePacks();});return 'reloading';})()
+wait 60
+expect within 120 ^RELOADED$ :: mc.getOverlay()==null?'RELOADED':'still'
+wait 60
+shot perf-none-reloaded
+expect ^BLOCKS actuallyadditions:block_giant_chest ironchest:\S+ minecraft:chest$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;return 'BLOCKS '+[-2,0,2].map(function(x){return ''+R.getKey(mc.level.getBlockState(new P(x,150,3)).getBlock());}).join(' ');})()
+logabsent Missing textures in model (actuallyadditions|ironchest):
+logabsent File (actuallyadditions|ironchest):sounds/
+logabsent Failed to load shader|Shaders could not be loaded
