@@ -237,13 +237,14 @@ public final class SelfCallCollisions {
         }
 
         // 2b. the jar's own overrides of a method another jar of the set renamed (a subclass of the base mod's packet): they follow it, as a subclass
-        // in that jar would
+        // in that jar would. So does an interface of this jar that such a subclass implements with the inherited method
         if (peers != null) {
             for (ClassNode n : nodes.values()) {
-                for (MethodNode m : n.methods) {
-                    if (m.name.startsWith("<") || renamed.contains(n.name + "." + m.name + m.desc)) continue;
-                    if (!peerRenames.inherits(n.name, m.name, m.desc)) continue;
-                    for (String member : index.family(n.name, m.name, m.desc)) renamed.add(member + "." + m.name + m.desc);
+                Set<String> inherited = peerRenames.inherited(n.name);
+                if (inherited.isEmpty()) continue;
+                for (String above : index.ownTypes(n.name)) for (MethodNode m : nodes.get(above).methods) {
+                    if (!inherited.contains(m.name + m.desc) || renamed.contains(above + "." + m.name + m.desc)) continue;
+                    for (String member : index.wholeFamily(Set.of(above), m.name, m.desc)) renamed.add(member + "." + m.name + m.desc);
                 }
             }
         }
@@ -321,20 +322,18 @@ public final class SelfCallCollisions {
      */
     private record Family(Set<String> members, boolean outside, Set<String> libraries) {
         static Family of(Index index, String owner, String name, String desc, Predicate<String> gameType, OldGameMethods game) {
-            Set<String> family = index.family(owner, name, desc);
+            Set<String> family = index.wholeFamily(Set.of(owner), name, desc);
             // an abstract declaration an interface leaves to the game class (a mod built with Mojang's names: the Mojang rename makes the game method its
             // implementation again) is not a second method of the mod's: kept, as every member of a family with one
             boolean outside = false;
-            Set<String> asked = family;
             if (family.stream().anyMatch(c -> index.isAbstract(c, name, desc))) {
                 Set<String> filled = index.filledFamily(family, name, desc);
                 outside = filled == null;
-                family = outside ? index.wholeFamily(family, name, desc) : filled;
-                // a class that only inherits the method may owe it to a type outside too
-                asked = index.under(family);
+                if (!outside) family = filled;
             }
             Set<String> libraries = new HashSet<>();
-            for (String member : asked) {
+            // a class that only inherits the method may owe it to a type outside too
+            for (String member : index.under(family)) {
                 for (String a : index.outsideAncestors(member)) {
                     if (a.equals("java/lang/Object") || gameType.test(a) && !(game != null && OldGameMethods.forgeDeclares(a, name, desc))) continue;
                     if (!gameType.test(a) && !a.startsWith("java/") && !a.startsWith("javax/")) {
@@ -447,7 +446,12 @@ public final class SelfCallCollisions {
         }
 
         boolean inherits(String owner, String name, String desc) {
-            return peers != null && renamedOf(owner, new HashSet<>()).contains(name + desc);
+            return inherited(owner).contains(name + desc);
+        }
+
+        /** The methods ({@code name+desc}) that {@code owner} has from other jars and that were renamed there. */
+        Set<String> inherited(String owner) {
+            return peers == null ? Set.of() : renamedOf(owner, new HashSet<>());
         }
 
         Set<String> names() {
@@ -728,37 +732,31 @@ public final class SelfCallCollisions {
         }
 
         /**
-         * The jar's declarations of the method that override or are overridden by {@code owner}'s: its jar ancestors that declare it, then every
-         * jar subclass of those that declares it (through classes that do not, an override two levels down). A sibling that only shares a
-         * super class which does not declare it is a method of its own and stays out.
+         * The jar's declarations of the method that are one method with those of {@code start}: whatever a class below one of them has the method from,
+         * above it or in it, and so on for each found. A class that inherits the method and implements a second interface with it joins that interface
+         * (a toolbar that answers {@code getX()} of its own interface with its button's). A sibling that only shares a super class which does not declare
+         * the method is a method of its own and stays out.
          */
-        Set<String> family(String owner, String name, String desc) {
-            Set<String> tops = new LinkedHashSet<>();
-            Deque<String> up = new ArrayDeque<>(List.of(owner));
+        Set<String> wholeFamily(Set<String> start, String name, String desc) {
+            Set<String> out = new LinkedHashSet<>();
+            Deque<String> todo = new ArrayDeque<>(under(start));
             Set<String> seen = new HashSet<>();
-            while (!up.isEmpty()) {
-                String c = up.pop();
-                if (!seen.add(c) || !nodes.containsKey(c)) continue;
-                if (declares(c, name, desc)) tops.add(c);
-                up.addAll(supers(nodes.get(c)));
-            }
-            Set<String> out = new LinkedHashSet<>(tops);
-            Deque<String> down = new ArrayDeque<>(tops);
-            seen.clear();
-            while (!down.isEmpty()) {
-                String c = down.pop();
+            while (!todo.isEmpty()) {
+                String c = todo.pop();
                 if (!seen.add(c)) continue;
-                if (declares(c, name, desc)) out.add(c);
-                down.addAll(subs.getOrDefault(c, List.of()));
+                for (String t : ownTypes(c)) if (declares(t, name, desc) && !isStatic(t, name, desc) && out.add(t)) todo.addAll(under(Set.of(t)));
             }
             return out;
         }
 
-        /** {@link #family} of every member in turn: with an implementation go the other interfaces it implements the method of, and their implementations. */
-        Set<String> wholeFamily(Set<String> family, String name, String desc) {
-            Set<String> out = new LinkedHashSet<>(family);
-            Deque<String> todo = new ArrayDeque<>(family);
-            while (!todo.isEmpty()) for (String c : family(todo.pop(), name, desc)) if (out.add(c)) todo.add(c);
+        /** {@code cls} and the jar's types above it. */
+        Set<String> ownTypes(String cls) {
+            Set<String> out = new LinkedHashSet<>();
+            Deque<String> todo = new ArrayDeque<>(List.of(cls));
+            while (!todo.isEmpty()) {
+                String c = todo.pop();
+                if (nodes.containsKey(c) && out.add(c)) todo.addAll(supers(nodes.get(c)));
+            }
             return out;
         }
 

@@ -532,6 +532,74 @@ class SelfCallCollisionsTest {
         }
     }
 
+    /** A class below that only inherits the method answers an interface of the mod with it (JourneyMap's toolbar, a button): the interface is asked under the new name. */
+    @Test
+    void anInterfaceASubclassFillsWithTheInheritedMethodFollows() {
+        Map<String, byte[]> classes = new HashMap<>();
+        for (ClassNode n : List.of(fieldOfAJar(), bar(), toolbar("mod/Bar"), barUser())) classes.put(n.name, bytes(n));
+
+        SelfCallCollisions.Result r = separate(classes);
+
+        assertEquals(java.util.Set.of("mod/Field.setCursorPosition(I)V", "mod/Bar.setCursorPosition(I)V"), r.renamed());
+        assertEquals("setCursorPosition$mod", node(classes.get("mod/Bar")).methods.get(0).name);
+        assertEquals("setCursorPosition$mod", calls(node(classes.get("mod/BarUser"))).get(0).name);
+    }
+
+    /** The same with an interface of a library: it keeps the method's name when it declares it, and is no reason to when it does not. */
+    @Test
+    void aLibrarysInterfaceASubclassFillsWithTheInheritedMethodKeepsIt() {
+        for (String has : List.of("tick", "setCursorPosition")) {
+            ClassNode library = bar();
+            library.name = "lib/Bar";
+            library.methods.get(0).name = has;
+            var set = Map.of(library.name, scanned(library));
+            Map<String, byte[]> classes = new HashMap<>();
+            for (ClassNode n : List.of(fieldOfAJar(), toolbar("lib/Bar"))) classes.put(n.name, bytes(n));
+            assertTrue(separate(new HashMap<>(classes)).renamed().isEmpty(), "the jar alone does not know the library");
+            SelfCallCollisions.Result r = SelfCallCollisions.apply(classes, BOX, Forge1201Transformer::srgSideType, set::get, boxGame());
+            assertEquals(has.equals("tick") ? java.util.Set.of("mod/Field.setCursorPosition(I)V") : java.util.Set.of(), r.renamed(), has);
+        }
+    }
+
+    /** The subclass and its interface in another jar than the renamed method. */
+    @Test
+    void anInterfaceOfAnotherJarFilledWithARenamedMethodFollows() {
+        ClassNode field = fieldOfAJar();
+        var set = Map.of(field.name, scanned(field));
+        Map<String, byte[]> addon = new HashMap<>();
+        for (ClassNode n : List.of(bar(), toolbar("mod/Bar"), barUser())) addon.put(n.name, bytes(n));
+        SelfCallCollisions.Result r = SelfCallCollisions.apply(addon, BOX, Forge1201Transformer::srgSideType, set::get, boxGame());
+        assertEquals(java.util.Set.of("mod/Bar.setCursorPosition(I)V"), r.renamed());
+        assertEquals("setCursorPosition$mod", calls(node(addon.get("mod/BarUser"))).get(0).name);
+    }
+
+    private static ClassNode fieldOfAJar() {
+        ClassNode field = field(EDIT_BOX);
+        field.methods.add(method("value", "()Ljava/lang/Object;", new VarInsnNode(Opcodes.ALOAD, 1), new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                "net/minecraft/util/LazyLoadedValue", "m_179281_", "()Ljava/lang/Object;", false), new InsnNode(Opcodes.ARETURN)));
+        return field;
+    }
+
+    private static ClassNode bar() {
+        ClassNode bar = cls("mod/Bar", "java/lang/Object");
+        bar.access = Opcodes.ACC_PUBLIC | Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT;
+        bar.methods.add(new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, "setCursorPosition", "(I)V", null, null));
+        return bar;
+    }
+
+    private static ClassNode toolbar(String bar) {
+        ClassNode toolbar = cls("mod/Toolbar", "mod/Field");
+        toolbar.interfaces.add(bar);
+        return toolbar;
+    }
+
+    private static ClassNode barUser() {
+        ClassNode user = cls("mod/BarUser", "java/lang/Object");
+        user.methods.add(method("move", "(Lmod/Bar;)V", new VarInsnNode(Opcodes.ALOAD, 1), new InsnNode(Opcodes.ICONST_0),
+                new MethodInsnNode(Opcodes.INVOKEINTERFACE, "mod/Bar", "setCursorPosition", "(I)V", true), new InsnNode(Opcodes.RETURN)));
+        return user;
+    }
+
     /** Without the library nobody can say whose method it is: it keeps its name, and the method and the missing class are named. */
     @Test
     void aMethodKeptForAnAbsentLibraryIsNamed() {
