@@ -37,7 +37,6 @@ DYNAMIC = (
 # tables read by a literal path the regex below also finds; listed so a rename of the pattern cannot silently drop them
 FORCED = ['legacyconnector/legacy/1.12.2/fields.txt', 'legacyconnector/legacy/1.7.10/hierarchy.txt',
           'legacyconnector/mappings/1.19.2/srg-mojang.tsv', 'legacyconnector/mappings/1.20.1/srg-mojang.tsv',
-          'legacyconnector/mappings/1.20.1/srg-methods.tsv',
           'legacyconnector/access-rows/1.16.5/mc-fields.tsv', 'legacyconnector/access-rows/1.16.5/mc-calls.tsv']
 
 

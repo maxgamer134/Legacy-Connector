@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.loader.mapping;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.List;
 import java.util.Map;
@@ -50,5 +51,23 @@ public class SrgMethodOwnersTest {
                 List.of("# comment", "net.minecraft.client.gui.components.EditBox -> dlp:", "    int cursorPos -> t", "    1:2:void setCursorPosition(int) -> a")),
                 Map.of("m_94196_", "setCursorPosition")::get, o -> o);
         assertEquals(Set.of("net/minecraft/client/gui/components/EditBox"), t.declaring("setCursorPosition", "(Lnet/minecraft/client/gui/components/EditBox;I)V"));
+    }
+
+    /** The built tables: a text field's setCursorPosition(int) had an id in every version, on the class as that version's jars name it. */
+    @Test
+    void everyInPlaceVersionHasItsTable() {
+        SrgMethodOwners.releaseCaches();
+        try {
+            for (String v : List.of("1.13.2", "1.14.4", "1.15.2", "1.16.1", "1.16.5", "1.17.1", "1.18.1", "1.18.2", "1.19.2", "1.19.3", "1.19.4", "1.20.1")) {
+                boolean mcp = v.compareTo("1.17") < 0;
+                SrgMethodOwners t = SrgMethodOwners.get(v, id -> id, o -> o);
+                assertNotNull(t, v);
+                assertEquals(Set.of(v.equals("1.13.2") ? "net/minecraft/client/gui/GuiTextField"
+                        : mcp ? "net/minecraft/client/gui/widget/TextFieldWidget" : "net/minecraft/client/gui/components/EditBox"),
+                        t.declaring(mcp ? "func_146190_e" : "m_94196_", "(I)V"), v);
+            }
+        } finally {
+            SrgMethodOwners.releaseCaches();
+        }
     }
 }

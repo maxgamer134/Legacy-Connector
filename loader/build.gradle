@@ -806,6 +806,8 @@ tasks.named('jar') {
     from(srgMethodsDir)
 }
 sourceSets.main.runtimeClasspath += files(srgMethodsDir).builtBy(genSrgMethods)
+// SrgMethodOwnersTest: without a table SelfCallCollisions finds nothing, and says nothing
+sourceSets.test.runtimeClasspath += files(srgMethodsDir).builtBy(genSrgMethods)
 
 // The order the game's classes declared their fields in, per in-place version (FieldOrderTable; mods take a private field by its position). Built from Mojang's
 // mappings, never committed. The runtime reads it (OldFieldOrder1201), so the root build packs it there.
