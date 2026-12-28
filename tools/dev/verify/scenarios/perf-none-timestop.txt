@@ -1,0 +1,23 @@
+# perf-lithium-timestop without Lithium: the same answers.
+#   SEARCH_EXTRA=<test jars>;<performance mods> NOPERF=1 tools/dev/verify-client.sh perf-none-timestop
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar
+world: minecraft:flat
+expect ^lithium false$ :: 'lithium '+Java.type('net.neoforged.fml.ModList').get().isLoaded('lithium')
+cmd /gamemode creative @s
+cmd /tp @s 8.5 -60 0.5 0 0
+wait 20
+js var P=server.getPlayerList().getPlayers().get(0),BP=Java.type('net.minecraft.core.BlockPos'),IN=new BP(8,-60,6),OUT=new BP(56,-60,6),cook=function(p){var r=-2;server.executeBlocking(function(){var b=P.serverLevel().getBlockEntity(p);r=b==null?-1:b.saveWithFullMetadata(P.serverLevel().registryAccess()).getInt('CookTime');});return r;}; 'ready'
+cmd /setblock 8 -60 6 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+cmd /setblock 56 -60 6 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+expect within 10 ^both cook true :: 'both cook '+(cook(IN)>5&&cook(OUT)>5)+' '+cook(IN)+' '+cook(OUT)
+# without a user: the mod ends a time stop at once when its user has no Stand (TimeStopInstance.tick)
+expect ^stopping$ :: (function(){var r='';server.executeBlocking(function(){try{var H=Java.type('com.github.standobyte.jojo.capability.world.TimeStopHandler'),I=Java.type('com.github.standobyte.jojo.capability.world.TimeStopInstance'),C=Java.type('net.minecraft.world.level.ChunkPos'),l=P.serverLevel();H.stopTime(l,new I(l,600,new C(P.blockPosition()),2,null,Java.type('com.github.standobyte.jojo.init.power.stand.ModStandsInit').THE_WORLD_TIME_STOP.get()));r='stopping';}catch(e){r='error '+e;}});return r;})()
+wait 5
+expect ^stopped here true there false$ :: (function(){var H=Java.type('com.github.standobyte.jojo.capability.world.TimeStopHandler');return 'stopped here '+H.isTimeStopped(P.serverLevel(),IN)+' there '+H.isTimeStopped(P.serverLevel(),OUT);})()
+js var a0=cook(IN),b0=cook(OUT); 'cook '+a0+' '+b0
+cmd /setblock 6 -50 6 minecraft:sand
+cmd /setblock 54 -50 6 minecraft:sand
+wait 47
+expect ^furnace here stands true, there goes on true$ :: 'furnace here stands '+(cook(IN)==a0)+', there goes on '+(cook(OUT)!=b0)
+expect ^sand here minecraft:sand, there minecraft:air$ :: (function(){var N=function(x){return Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(P.serverLevel().getBlockState(new BP(x,-50,6)).getBlock());};return 'sand here '+N(6)+', there '+N(54);})()
+logabsent Exception in server tick loop
