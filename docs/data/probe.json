@@ -403,6 +403,224 @@
    }
   },
   {
+   "mc": "1.0",
+   "date": "2026-12-28",
+   "version": "0.6.3-nightly.3.47c93f0",
+   "counts": {
+    "links": 25,
+    "soft": 0,
+    "stubs": 0,
+    "gap_shim": 0,
+    "gap_mod": 1,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "obsolete": 0,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.3-nightly.3.47c93f0",
+    "jars": 48,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "5b2464849be3"
+   },
+   "mods": [
+    [
+     "Block Helper",
+     "1.0.0",
+     "gap_mod",
+     "buildcraft.api.ILiquidContainer.getCapacity()I"
+    ],
+    [
+     "mod_Armour",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Chimney",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_ComputerCraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_CraftableMobSpawners",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_CustomRecipes",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_EE",
+     "0.0.0-legacy",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "mod_Gol",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_HeroesGuild",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_IC2",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_IC2AdvancedMachines",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_idchecker",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_LogisticsPipes",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_MagicLightDust",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_MagicWands",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_NotEnoughItems",
+     "0.0.0-legacy",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "mod_PlasticCraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_PortalGun",
+     "0.0.0-legacy",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "mod_Railcraft",
+     "0.0.0-legacy",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "mod_SmartMoving",
+     "0.0.0-legacy",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "mod_Somnia",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_ThaumCraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Timber",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_TooManyItems",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_tropicraft",
+     "0.0.0-legacy",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "mod_WolfHead",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ]
+   ],
+   "stubCounts": {
+    "Block Helper": 2,
+    "mod_SmartMoving": 2,
+    "mod_NotEnoughItems": 5,
+    "mod_Railcraft": 6,
+    "mod_TooManyItems": 1,
+    "mod_tropicraft": 4,
+    "mod_LogisticsPipes": 1,
+    "mod_EE": 4,
+    "mod_IC2": 1,
+    "mod_PortalGun": 2
+   },
+   "stubMembers": 28,
+   "stubDistinct": 25,
+   "assets": {
+    "checked": 26,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "mcarchive",
+   "vs": {
+    "date": "2026-12-23",
+    "version": "0.6.2-nightly.54.26e5533",
+    "regressed": [],
+    "fixed": [
+     [
+      "mod_NotEnoughItems",
+      "stubs",
+      "links"
+     ]
+    ],
+    "regressedCount": 0,
+    "fixedCount": 1
+   }
+  },
+  {
    "mc": "1.1",
    "date": "2026-12-22",
    "version": "0.6.2-nightly.654.8e72a72",

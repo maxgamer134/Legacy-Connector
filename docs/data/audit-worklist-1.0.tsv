@@ -1,0 +1,58 @@
+kind	member	mods	sites	example mods	example sites
+override-never-called	v1_7_10:net/minecraft/entity/item/EntityMinecart.isStorageCart()Z	1	3	mod_Railcraft	railcraft/common/carts/EntityCartChest.isStorageCart
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.attackEntityFrom(Llegacyconnector/v1_7_10/net/minecraft/util/DamageSource;I)Z	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/PlayerBaseAether.attackEntityFrom
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.canTriggerWalking()Z	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/playerapi/SmartMovingPlayerBase.canTriggerWalking
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.getCurrentPlayerStrVsBlock(Llegacyconnector/v1_7_10/net/minecraft/block/Block;)F	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/PlayerBaseAether.getCurrentPlayerStrVsBlock
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.getEntityBrightness(F)F	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/playerapi/SmartMovingPlayerBase.getEntityBrightness
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.getEntityBrightnessForRender(F)I	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/playerapi/SmartMovingPlayerBase.getEntityBrightnessForRender
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.isInsideOfMaterial(Llegacyconnector/v1_7_10/net/minecraft/block/material/Material;)Z	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/playerapi/SmartMovingPlayerBase.isInsideOfMaterial
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.isOnLadder()Z	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/playerapi/SmartMovingPlayerBase.isOnLadder
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.isSneaking()Z	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/playerapi/SmartMovingPlayerBase.isSneaking
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.moveEntityWithHeading(FF)V	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/playerapi/SmartMovingPlayerBase.moveEntityWithHeading
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.pushOutOfBlocks(DDD)Z	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/playerapi/SmartMovingPlayerBase.pushOutOfBlocks
+override-never-called	v1_6_4:net/minecraft/src/PlayerBase.updateEntityActionState()V	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/playerapi/SmartMovingPlayerBase.updateEntityActionState
+override-never-called	v1_7_10:net/minecraft/block/Block.getBlockBrightness(Lnet/minecraft/world/IBlockAccess;III)F	1	1	mod_IC2	ic2/common/BlockLuminatorOLD.getBlockBrightness
+override-never-called	v1_7_10:net/minecraft/client/LoadingScreenRenderer.displayProgressMessage(Ljava/lang/String;)V	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/LoadingScreenRendererTrivia.displayProgressMessage
+override-never-called	v1_7_10:net/minecraft/client/LoadingScreenRenderer.resetProgresAndWorkingMessage(Ljava/lang/String;)V	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/LoadingScreenRendererTrivia.resetProgresAndWorkingMessage
+override-never-called	v1_7_10:net/minecraft/client/gui/achievement/GuiAchievement.updateAchievementWindow()V	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/GuiAchievementAether.updateAchievementWindow
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.renderPlayer(Lnet/minecraft/entity/player/EntityPlayer;DDDFF)V	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/RenderPlayer.renderPlayer
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.renderPlayerSleep(Lnet/minecraft/entity/player/EntityPlayer;DDD)V	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/RenderPlayer.renderPlayerSleep
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.renderSpecials(Lnet/minecraft/entity/player/EntityPlayer;F)V	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/RenderPlayer.renderSpecials
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.rotatePlayer(Lnet/minecraft/entity/player/EntityPlayer;FFF)V	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/RenderPlayer.rotatePlayer
+override-never-called	v1_7_10:net/minecraft/entity/Entity.isOffsetPositionInLiquid(DDD)Z	1	1	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/EntityPlayerSP.isOffsetPositionInLiquid
+override-never-called	v1_7_10:net/minecraft/entity/Entity.performHurtAnimation()V	1	1	mod_PlasticCraft	legacyconnector_extra/mod_plasticcraft/root/EntityPlasticBoat.performHurtAnimation
+override-never-called	v1_7_10:net/minecraft/util/IProgressUpdate.displayProgressMessage(Ljava/lang/String;)V	1	1	mod_Somnia	legacyconnector_extra/mod_somnia/root/mod_Somnia_SleepingScreenRenderer.displayProgressMessage
+override-never-called	v1_7_10:net/minecraft/util/IProgressUpdate.resetProgresAndWorkingMessage(Ljava/lang/String;)V	1	1	mod_Somnia	legacyconnector_extra/mod_somnia/root/mod_Somnia_SleepingScreenRenderer.resetProgresAndWorkingMessage
+override-never-called	v1_7_10:net/minecraft/util/IProgressUpdate.setLoadingProgress(I)V	1	1	mod_Somnia	legacyconnector_extra/mod_somnia/root/mod_Somnia_SleepingScreenRenderer.setLoadingProgress
+field-read-never-updated	v1_6_4:net/minecraft/client/renderer/texturefx/TextureFX.anaglyphEnabled:Z	2	2	mod_PlasticCraft, mod_ThaumCraft	legacyconnector_extra/mod_plasticcraft/root/TextureFrameAnimFX.onTick, thaumcraft/ThaumCubeFx.onTick
+field-read-never-updated	v1_7_10:net/minecraft/entity/Entity.ySize:F	1	2	mod_Railcraft	railcraft/common/carts/EntityTunnelBore.setPosition
+field-read-never-updated	v1_7_10:net/minecraft/world/World.findingSpawnPoint:Z	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/mv.d
+field-write-never-read	v1_7_10:net/minecraft/client/gui/GuiScreen.allowUserInput:Z	2	4	mod_Aether, mod_EE	legacyconnector_extra/mod_aether/root/GuiInventoryMoreSlots.<init>, legacyconnector_extra/mod_ee/root/GuiAlchest.<init>
+field-write-never-read	v1_6_4:net/minecraft/client/audio/SoundPool.isGetRandomSound:Z	2	2	mod_Aether, mod_PortalGun	legacyconnector_extra/mod_aether/root/Aether_SoundManager.loadSoundSettings, legacyconnector_extra/mod_portalgun/root/Portal_SoundManager.loadSoundSettings
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.currentScreen:Lnet/minecraft/client/gui/GuiScreen;	1	4	mod_NotEnoughItems	codechicken/nei/ContainerRecipe.a
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.thePlayer:Lnet/minecraft/client/entity/EntityClientPlayerMP;	1	3	mod_Aether	legacyconnector_extra/mod_aether/root/GuiCreateWorldAether.actionPerformed
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.theWorld:Lnet/minecraft/client/multiplayer/WorldClient;	1	3	mod_Aether	legacyconnector_extra/mod_aether/root/GuiCreateWorldAether.actionPerformed
+field-write-never-read	v1_7_10:net/minecraft/entity/Entity.ySize:F	1	3	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/EntityClientPlayerMP.setYSize
+field-write-never-read	v1_7_10:net/minecraft/world/chunk/Chunk.hasEntities:Z	1	3	mod_Aether	legacyconnector_extra/mod_aether/root/gy.mcc125$saveChunkToNbt
+field-write-never-read	v1_7_10:net/minecraft/client/renderer/Tessellator.renderingWorldRenderer:Z	1	2	mod_Aether	forge/ForgeHooksClient.beforeRenderPass
+field-write-never-read	v1_7_10:net/minecraft/world/chunk/Chunk.lastSaveTime:J	1	2	mod_Aether	legacyconnector_extra/mod_aether/root/mv.mcc125$loadChunkFromStorage
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.loadingScreen:Lnet/minecraft/client/LoadingScreenRenderer;	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/mod_Trivia.load
+field-write-never-read	v1_7_10:net/minecraft/entity/Entity.riddenByEntity:Lnet/minecraft/entity/Entity;	1	1	mod_PlasticCraft	legacyconnector_extra/mod_plasticcraft/root/EntityPlasticBoat.onUpdate
+field-write-never-read	v1_7_10:net/minecraft/entity/EntityLivingBase.newPosY:D	1	1	mod_PlasticCraft	legacyconnector_extra/mod_plasticcraft/root/mod_PlasticCraft$Stun.tick
+field-write-never-read	v1_7_10:net/minecraft/entity/player/EntityPlayer.inventoryContainer:Lnet/minecraft/inventory/Container;	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/PlayerBaseAether.<init>
+field-write-never-read	v1_7_10:net/minecraft/inventory/ContainerPlayer.isLocalWorld:Z	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/ContainerAether.<init>
+field-write-never-read	v1_7_10:net/minecraft/world/World.chunkProvider:Lnet/minecraft/world/chunk/IChunkProvider;	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/DimensionBase.changeWorld
+call-to-stub	v1_7_10:paulscode/sound/SoundSystem.setListenerOrientation(FFFFFF)V  [empty body]	2	2	mod_Aether, mod_PortalGun	legacyconnector_extra/mod_aether/root/Aether_SoundManager.setListener, legacyconnector_extra/mod_portalgun/root/Portal_SoundManager.setListener
+call-to-stub	v1_7_10:paulscode/sound/SoundSystem.setListenerPosition(FFF)V  [empty body]	2	2	mod_Aether, mod_PortalGun	legacyconnector_extra/mod_aether/root/Aether_SoundManager.setListener, legacyconnector_extra/mod_portalgun/root/Portal_SoundManager.setListener
+call-to-stub	v1_6_4:net/minecraft/client/texturepacks/TexturePackList.updateAvaliableTexturePacks()V  [empty body]	1	2	mod_idchecker	legacyconnector_extra/mod_idchecker/root/GuiIDChecker.drawScreen
+call-to-stub	v1_7_10:net/minecraft/util/AxisAlignedBB.mcc125$resetPool()V  [empty body]	1	1	mod_Somnia	legacyconnector_extra/mod_somnia/root/mod_Somnia_GuiBed.tickWorld
+call-to-stub	v1_7_10:net/minecraft/util/Vec3.mcc125$resetPool()V  [empty body]	1	1	mod_Somnia	legacyconnector_extra/mod_somnia/root/mod_Somnia_GuiBed.tickWorld
+call-to-stub	v1_7_10:net/minecraft/world/storage/ISaveHandler.saveWorldInfo(Lnet/minecraft/world/storage/WorldInfo;)V  [empty body]	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/adg.a
+call-to-stub	v1_7_10:paulscode/sound/SoundSystem.flush(Ljava/lang/String;)V  [empty body]	1	1	mod_IC2	ic2/platform/AudioSource.flush
+call-to-constant-stub	v1_6_4:forward/Forward152.no()Z  [returns constant 0]	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/ContainerLore.<init>
+call-to-constant-stub	v1_7_10:org/lwjgl/input/Mouse.isInsideWindow()Z  [returns constant 1]	1	1	mod_Somnia	legacyconnector_extra/mod_somnia/root/mod_Somnia_SleepingScreenRenderer.setLoadingProgress
+override-shim-only	v1_7_10:net/minecraft/block/BlockPortal.tryToCreatePortal(Lnet/minecraft/world/World;III)Z	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/BlockAetherPortal.tryToCreatePortal
+override-shim-only	v1_7_10:net/minecraft/client/LoadingScreenRenderer.func_73722_d(Ljava/lang/String;)V	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/LoadingScreenRendererTrivia.func_73722_d
+override-shim-only	v1_7_10:net/minecraft/client/LoadingScreenRenderer.setLoadingProgress(I)V	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/LoadingScreenRendererTrivia.setLoadingProgress
+override-shim-only	v1_7_10:net/minecraft/world/chunk/IChunkProvider.chunkExists(II)Z	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/ChunkProviderAether.chunkExists
+field-write-self-read	v1_7_10:net/minecraft/entity/EntityLivingBase.landMovementFactor:F	1	8	mod_SmartMoving	legacyconnector_extra/mod_smartmoving/net/minecraft/move/SmartMoving.beforeOnUpdate
