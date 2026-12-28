@@ -35,7 +35,8 @@ import org.objectweb.asm.tree.MethodNode;
  * <p>
  * The class need not call the game's method itself: a text field with its own {@code setCursorPosition(int)} that calls the game's {@code moveCursorTo} came
  * back to itself through the game, and a mob's own {@code getScale()} sized the mob for the game. {@link OldGameMethods} tells such a method from an override:
- * the game's method had an SRG id, which the reobfuscation would have given an override. A jar that names the game's methods as Mojang does (more such methods
+ * the game's method had an SRG id, which the reobfuscation would have given an override, or came with a later version (a settings list of 1.20.1 with a
+ * {@code setHeight(int)} of its own, which 1.21.1's list calls). A jar that names the game's methods as Mojang does (more such methods
  * than SRG ids) is left alone, and so is a name that Forge itself declares.
  * <p>
  * Only concrete methods are separated: one that still has the Mojang name in a production jar was not an override of the game method when the mod was
@@ -55,6 +56,11 @@ public final class SelfCallCollisions {
     public static final String SUFFIX = "$mod";
 
     private SelfCallCollisions() {}
+
+    /** Once every jar is translated. */
+    public static void releaseCaches() {
+        OldGameMethods.releaseCaches();
+    }
 
     /**
      * What the pass did: methods renamed ({@code owner.name+desc}, their original names; with those that follow a peer jar's rename), those kept because
@@ -231,7 +237,10 @@ public final class SelfCallCollisions {
         return new Result(Set.copyOf(renamed), Set.copyOf(kept), Set.copyOf(reflected));
     }
 
-    /** The jar's instance methods ({@code owner.name+desc}) under the readable name of a method with an SRG id of a game class above theirs. */
+    /**
+     * The jar's instance methods ({@code owner.name+desc}) that a game class above theirs has today and that were the mod's own in the old game: the class had
+     * the method under an SRG id, or did not have it yet.
+     */
     private static Set<String> unintendedOverrides(Map<String, ClassNode> nodes, Index index, Function<String, String> srgName, Predicate<String> gameType,
             OldGameMethods game) {
         Set<String> out = new LinkedHashSet<>();
@@ -243,14 +252,32 @@ public final class SelfCallCollisions {
                 if (m.name.startsWith("<") || (m.access & (org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_PRIVATE)) != 0
                         || srgName.apply(m.name) != null) continue;
                 if (above == null) above = index.outsideAncestors(n.name).stream().filter(gameType).toList();
-                for (String a : above) {
-                    if (!game.hadId(a, m.name, m.desc)) continue;
-                    out.add(n.name + "." + m.name + m.desc);
-                    break;
-                }
+                boolean own = false;
+                for (String a : above) own |= game.hadId(a, m.name, m.desc);
+                if (own || game.isNew(above, m.name, m.desc) && !narrowed(n, m, nodes, srgName)) out.add(n.name + "." + m.name + m.desc);
             }
         }
         return out;
+    }
+
+    /**
+     * True when the method overrides a game method with a narrower result ({@code LivingEntity getControllingPassenger()} of 1.19.2, whose game method answered
+     * an {@code Entity}): the compiler left a bridge under the SRG id beside it, in the class or in the one of the jar above that has the method first.
+     */
+    private static boolean narrowed(ClassNode n, MethodNode m, Map<String, ClassNode> nodes, Function<String, String> srgName) {
+        String arguments = m.desc.substring(0, m.desc.indexOf(')') + 1);
+        Set<String> seen = new HashSet<>();
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(List.of(n.name));
+        while (!todo.isEmpty()) {
+            ClassNode c = nodes.get(todo.pop());
+            if (c == null || !seen.add(c.name)) continue;
+            for (MethodNode b : c.methods) {
+                if ((b.access & org.objectweb.asm.Opcodes.ACC_BRIDGE) != 0 && b.desc.startsWith(arguments) && m.name.equals(srgName.apply(b.name))) return true;
+            }
+            if (c.superName != null) todo.add(c.superName);
+            todo.addAll(c.interfaces);
+        }
+        return false;
     }
 
     private static boolean isMixin(ClassNode n) {

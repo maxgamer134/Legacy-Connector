@@ -1914,6 +1914,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             org.kylebeep.legacyconnector.loader.mapping.McpMappings.releaseCaches();
             org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.releaseCaches();
             org.kylebeep.legacyconnector.loader.mapping.SrgMethodOwners.releaseCaches();
+            org.kylebeep.legacyconnector.loader.transform.SelfCallCollisions.releaseCaches();
             org.kylebeep.legacyconnector.loader.mapping.PreSeventeenMethods.releaseCaches();
             org.kylebeep.legacyconnector.loader.mapping.NotchNames.releaseCaches();
             org.kylebeep.legacyconnector.loader.mapping.BetaMappings.releaseCaches();

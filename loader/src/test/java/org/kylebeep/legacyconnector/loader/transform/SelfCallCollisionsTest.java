@@ -177,6 +177,70 @@ class SelfCallCollisionsTest {
         assertEquals(java.util.Set.of("mod/Field.setCursorPosition(I)V"), separate(classes).renamed());
     }
 
+    /** YACL's settings list (1.20.1): its own setHeight(int) moves the lower edge, for which 1.21.1's list is asked its own setHeight(int), new since 1.20.3. */
+    @Test
+    void aMethodTheGameGotLaterIsSeparated() {
+        String list = "net/minecraft/client/gui/components/ContainerObjectSelectionList", button = "net/minecraft/client/gui/components/AbstractButton";
+        OldGameMethods game = new OldGameMethods(org.kylebeep.legacyconnector.loader.mapping.SrgMethodOwnersTest.of(n -> null, "tsrg2 left right"), n -> n,
+                OldGameMethods.newSince("1.20.1"));
+        assertTrue(game.isNew(List.of(list), "setHeight", "(I)V"));
+        assertTrue(game.isNew(List.of(list, "net/minecraft/client/gui/layouts/LayoutElement"), "setHeight", "(I)V"));
+        // Forge gave widgets that method already, and a widget's setWidth(int) had an id
+        assertFalse(game.isNew(List.of(button), "setHeight", "(I)V"));
+        assertFalse(game.isNew(List.of(button), "setWidth", "(I)V"));
+        assertFalse(game.isNew(List.of(list, button), "setHeight", "(I)V"), "one of the types above had it");
+        assertFalse(game.isNew(List.of(list), "setHeight", "(D)V"));
+        // a hook of Forge's that NeoForge kept
+        assertFalse(game.isNew(List.of("net/minecraft/world/item/Item"), "onItemUseFirst",
+                "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;"));
+
+        Map<String, byte[]> classes = new HashMap<>();
+        ClassNode own = cls("mod/SettingsList", list);
+        own.methods.add(method("setHeight", "(I)V", new InsnNode(Opcodes.RETURN)));
+        own.methods.add(method("a", "(Lmod/SettingsList;)V", new VarInsnNode(Opcodes.ALOAD, 1), new InsnNode(Opcodes.ICONST_1),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "mod/SettingsList", "setHeight", "(I)V", false), new VarInsnNode(Opcodes.ALOAD, 1),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "mod/SettingsList", "m_94192_", "()V", false), new VarInsnNode(Opcodes.ALOAD, 1),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "mod/SettingsList", "m_94196_", "()V", false), new InsnNode(Opcodes.RETURN)));
+        classes.put(own.name, bytes(own));
+        SelfCallCollisions.Result r = SelfCallCollisions.apply(classes, BOX, Forge1201Transformer::srgSideType, null, game);
+        assertEquals(java.util.Set.of("mod/SettingsList.setHeight(I)V"), r.renamed());
+        assertEquals("setHeight$mod", calls(node(classes.get("mod/SettingsList"))).get(0).name);
+    }
+
+    /** A 1.19.2 mount: the game's getControllingPassenger() answered an Entity, the mod's a LivingEntity, as 1.21.1's does. */
+    @Test
+    void anOverrideWithANarrowerResultKeepsItsName() {
+        Function<String, String> srg = Map.of("m_6688_", "getControllingPassenger", "m_1_", "a", "m_2_", "b", "m_3_", "c")::get;
+        OldGameMethods game = new OldGameMethods(org.kylebeep.legacyconnector.loader.mapping.SrgMethodOwnersTest.of(srg, "tsrg2 left right"), n -> n,
+                OldGameMethods.newSince("1.19.2"));
+        Map<String, byte[]> classes = new HashMap<>();
+        for (String name : List.of("mod/Mount", "mod/Statue")) {
+            ClassNode n = cls(name, "net/minecraft/world/entity/animal/Pig");
+            n.methods.add(method("getControllingPassenger", "()Lnet/minecraft/world/entity/LivingEntity;", new InsnNode(Opcodes.ACONST_NULL), new InsnNode(Opcodes.ARETURN)));
+            if (name.equals("mod/Mount")) {
+                n.methods.add(method("m_6688_", "()Lnet/minecraft/world/entity/Entity;", new VarInsnNode(Opcodes.ALOAD, 0),
+                        new MethodInsnNode(Opcodes.INVOKEVIRTUAL, name, "getControllingPassenger", "()Lnet/minecraft/world/entity/LivingEntity;", false),
+                        new InsnNode(Opcodes.ARETURN)));
+                n.methods.get(1).access |= Opcodes.ACC_BRIDGE | Opcodes.ACC_SYNTHETIC;
+            }
+            for (String id : List.of("m_1_", "m_2_", "m_3_")) n.methods.add(method(id, "()V", new InsnNode(Opcodes.RETURN)));
+            classes.put(name, bytes(n));
+        }
+        // one below the mount has no bridge of its own
+        ClassNode below = cls("mod/BigMount", "mod/Mount");
+        below.methods.add(method("getControllingPassenger", "()Lnet/minecraft/world/entity/LivingEntity;", new InsnNode(Opcodes.ACONST_NULL), new InsnNode(Opcodes.ARETURN)));
+        classes.put(below.name, bytes(below));
+        assertEquals(java.util.Set.of("mod/Statue.getControllingPassenger()Lnet/minecraft/world/entity/LivingEntity;"),
+                SelfCallCollisions.apply(classes, srg, Forge1201Transformer::srgSideType, null, game).renamed());
+    }
+
+    @Test
+    void aVersionBetweenTwoComparedOnesTakesTheLaterOnesRows() {
+        assertEquals(OldGameMethods.newSince("1.20.1"), OldGameMethods.newSince("1.19.4"));
+        assertEquals(OldGameMethods.newSince("1.16.5"), OldGameMethods.newSince("1.16.1"));
+        assertTrue(OldGameMethods.newSince("1.21.1").isEmpty());
+    }
+
     @Test
     void aJarWithMojangsNamesIsLeftAlone() {
         Map<String, byte[]> classes = new HashMap<>();

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Which readable method names Forge's own types share with the game's SRG-named methods.
+"""Which readable method names Forge's own types share with the game's SRG-named methods, and with those it got later.
 
 A mod's method that has the readable name of a game method with an SRG id was the mod's own on Forge, and the layer keeps the two apart
 (loader transform/SelfCallCollisions). Forge's additions have no id: a mod implements NonNullSupplier.get() by name on purpose, although a game class has a
@@ -11,6 +11,7 @@ below it is known to be below them.
 Writes loader/src/main/resources/legacyconnector/forward/forge-own-names.tsv: type TAB name+descriptor, or type TAB ^ TAB game class,...
 """
 import collections
+import gzip
 import re
 import struct
 import sys
@@ -19,6 +20,7 @@ from pathlib import Path
 
 ID = re.compile(r"(m_\d+_|func_\d+_\w+)$")
 OUT = Path(__file__).resolve().parents[2] / "loader/src/main/resources/legacyconnector/forward/forge-own-names.tsv"
+NEW = OUT.with_name("new-game-methods.tsv.gz")
 
 
 def read_class(b):
@@ -71,6 +73,13 @@ def game_methods(generated, version):
         ident, desc, _ = row.split("\t")
         if ident in names:
             out.add(names[ident] + re.sub(r"L(\d+);", lambda m: "L" + classes[int(m[1])] + ";", desc))
+    # and the methods that came later (gen_new_game_methods.py), whose rows name the classes as Mojang does
+    renames = folder / table / "mc-classes.tsv"
+    jars = dict(reversed(l.split("\t")[:2]) for l in renames.read_text("utf-8").splitlines() if "\t" in l) if renames.exists() else {}
+    for row in gzip.decompress(NEW.read_bytes()).decode("utf-8").splitlines():
+        _, versions, methods = row.split("\t")
+        if version in versions.split(","):
+            out.update(re.sub(r"L([^;]+);", lambda m: "L" + jars.get(m[1], m[1]) + ";", m) for m in methods.split(" ") if m[0] != "-")
     return out
 
 

@@ -1,5 +1,6 @@
 # made by tools/dev/gen_forge_own_names.py; do not edit
 net/minecraftforge/client/ChunkRenderTypeSet	isEmpty()Z
+net/minecraftforge/client/ChunkRenderTypeSet	iterator()Ljava/util/Iterator;
 net/minecraftforge/client/ClientCommandSourceStack	^	net/minecraft/commands/CommandSourceStack
 net/minecraftforge/client/ClientCommandSourceStack	getAdvancement(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/advancements/Advancement;
 net/minecraftforge/client/ClientCommandSourceStack	getRecipeManager()Lnet/minecraft/world/item/crafting/RecipeManager;
@@ -283,7 +284,11 @@ net/minecraftforge/client/gui/NotificationModUpdateScreen	^	net/minecraft/client
 net/minecraftforge/client/gui/NotificationModUpdateScreen	init()V
 net/minecraftforge/client/gui/OverlayRegistry$OverlayEntry	isEnabled()Z
 net/minecraftforge/client/gui/ScrollPanel	^	net/minecraft/client/gui/FocusableGui,net/minecraft/client/gui/IRenderable,net/minecraft/client/gui/components/Widget,net/minecraft/client/gui/components/events/AbstractContainerEventHandler,net/minecraft/client/gui/narration/NarratableEntry
+net/minecraftforge/client/gui/ScrollPanel	children()Ljava/util/List;
+net/minecraftforge/client/gui/ScrollPanel	isMouseOver(DD)Z
 net/minecraftforge/client/gui/ScrollPanel	mouseClicked(DDI)Z
+net/minecraftforge/client/gui/ScrollPanel	mouseDragged(DDIDD)Z
+net/minecraftforge/client/gui/ScrollPanel	mouseReleased(DDI)Z
 net/minecraftforge/client/gui/TitleScreenModUpdateIndicator	^	net/minecraft/client/gui/screens/Screen
 net/minecraftforge/client/gui/overlay/ForgeGui	^	net/minecraft/client/gui/Gui
 net/minecraftforge/client/gui/overlay/ForgeGui	getMinecraft()Lnet/minecraft/client/Minecraft;
@@ -356,10 +361,12 @@ net/minecraftforge/client/model/SimpleModelFontRenderer	setSprite(Lnet/minecraft
 net/minecraftforge/client/model/StandaloneModelConfiguration	getModelName()Ljava/lang/String;
 net/minecraftforge/client/model/animation/AnimationBlockEntityRenderer	^	net/minecraft/client/renderer/blockentity/BlockEntityRenderer
 net/minecraftforge/client/model/animation/AnimationModelBase	^	net/minecraft/client/renderer/entity/model/ModelBase
+net/minecraftforge/client/model/animation/ModelBlockAnimation$MBClip$1	iterator()Ljava/util/Iterator;
 net/minecraftforge/client/model/animation/ModelBlockAnimation$MBJoint	getName()Ljava/lang/String;
 net/minecraftforge/client/model/animation/ModelBlockAnimation$MBJointWeight	getName()Ljava/lang/String;
 net/minecraftforge/client/model/animation/TileEntityRendererAnimation	^	net/minecraft/client/renderer/tileentity/TileEntityRenderer
 net/minecraftforge/client/model/animation/TileEntityRendererFast	^	net/minecraft/client/renderer/tileentity/TileEntityRenderer
+net/minecraftforge/client/model/b3d/B3DLoader$BakedWrapper$2	apply(Ljava/lang/Object;)Ljava/lang/Object;
 net/minecraftforge/client/model/b3d/B3DModel	getTextures()Ljava/util/List;
 net/minecraftforge/client/model/b3d/B3DModel$Brush	getName()Ljava/lang/String;
 net/minecraftforge/client/model/b3d/B3DModel$Brush	getTextures()Ljava/util/List;
@@ -562,6 +569,7 @@ net/minecraftforge/common/ForgeMod$4	isAir()Z
 net/minecraftforge/common/ForgeSpawnEggItem	^	net/minecraft/item/SpawnEggItem,net/minecraft/world/item/SpawnEggItem
 net/minecraftforge/common/IExtensibleEnum	init()V
 net/minecraftforge/common/LenientUnboundedMapCodec	^	com/mojang/serialization/Codec,com/mojang/serialization/codecs/BaseMapCodec
+net/minecraftforge/common/LenientUnboundedMapCodec	decode(Lcom/mojang/serialization/DynamicOps;Lcom/mojang/serialization/MapLike;)Lcom/mojang/serialization/DataResult;
 net/minecraftforge/common/Tags$IOptionalNamedTag	^	net/minecraft/tags/ITag$INamedTag,net/minecraft/tags/Tag$Named
 net/minecraftforge/common/TierSortingRegistry$1	^	net/minecraft/server/packs/resources/SimplePreparableReloadListener
 net/minecraftforge/common/ToolAction	name()Ljava/lang/String;
@@ -594,6 +602,7 @@ net/minecraftforge/common/crafting/IntersectionIngredient	invalidate()V
 net/minecraftforge/common/crafting/MultiItemValue	^	net/minecraft/world/item/crafting/Ingredient$Value
 net/minecraftforge/common/crafting/NBTIngredient	^	net/minecraft/item/crafting/Ingredient,net/minecraft/world/item/crafting/Ingredient
 net/minecraftforge/common/crafting/PartialNBTIngredient	^	net/minecraft/world/item/crafting/Ingredient
+net/minecraftforge/common/crafting/RecipeType	getBaseClass()Ljava/lang/Class;
 net/minecraftforge/common/crafting/RecipeType	getId()Lnet/minecraft/util/ResourceLocation;
 net/minecraftforge/common/crafting/StackList	^	net/minecraft/item/crafting/Ingredient$IItemList,net/minecraft/world/item/crafting/Ingredient$Value
 net/minecraftforge/common/crafting/StrictNBTIngredient	^	net/minecraft/world/item/crafting/Ingredient
@@ -654,6 +663,8 @@ net/minecraftforge/common/extensions/IForgeItem	getItem()Lnet/minecraft/item/Ite
 net/minecraftforge/common/extensions/IForgeItem	getMaxStackSize(Lnet/minecraft/world/item/ItemStack;)I
 net/minecraftforge/common/extensions/IForgeItem	getTags()Ljava/util/Set;
 net/minecraftforge/common/extensions/IForgeItemStack	getEnchantmentValue()I
+net/minecraftforge/common/extensions/IForgeItemStack	getEquipmentSlot()Lnet/minecraft/inventory/EntityEquipmentSlot;
+net/minecraftforge/common/extensions/IForgeItemStack	getEquipmentSlot()Lnet/minecraft/inventory/EquipmentSlotType;
 net/minecraftforge/common/extensions/IForgeItemStack	getEquipmentSlot()Lnet/minecraft/world/entity/EquipmentSlot;
 net/minecraftforge/common/extensions/IForgeItemStack	hasCraftingRemainingItem()Z
 net/minecraftforge/common/extensions/IForgePackResources	isHidden()Z
@@ -698,6 +709,7 @@ net/minecraftforge/common/util/ConcatenatedListView	clear()V
 net/minecraftforge/common/util/ConcatenatedListView	contains(Ljava/lang/Object;)Z
 net/minecraftforge/common/util/ConcatenatedListView	get(I)Ljava/lang/Object;
 net/minecraftforge/common/util/ConcatenatedListView	isEmpty()Z
+net/minecraftforge/common/util/ConcatenatedListView	iterator()Ljava/util/Iterator;
 net/minecraftforge/common/util/ConcatenatedListView	remove(I)Ljava/lang/Object;
 net/minecraftforge/common/util/ConcatenatedListView	size()I
 net/minecraftforge/common/util/DummySavedData	^	net/minecraft/world/level/saveddata/SavedData
@@ -710,6 +722,7 @@ net/minecraftforge/common/util/LevelCapabilityData	^	net/minecraft/world/level/s
 net/minecraftforge/common/util/MutableHashedLinkedMap	contains(Ljava/lang/Object;)Z
 net/minecraftforge/common/util/MutableHashedLinkedMap	get(Ljava/lang/Object;)Ljava/lang/Object;
 net/minecraftforge/common/util/MutableHashedLinkedMap	isEmpty()Z
+net/minecraftforge/common/util/MutableHashedLinkedMap	iterator()Ljava/util/Iterator;
 net/minecraftforge/common/util/MutableHashedLinkedMap$1	next()Ljava/lang/Object;
 net/minecraftforge/common/util/MutableHashedLinkedMap$1	remove()V
 net/minecraftforge/common/util/MutableHashedLinkedMap$Entry	getValue()Ljava/lang/Object;
@@ -779,6 +792,8 @@ net/minecraftforge/event/ItemStackedOnOtherEvent	getCarriedItem()Lnet/minecraft/
 net/minecraftforge/event/ItemStackedOnOtherEvent	getPlayer()Lnet/minecraft/world/entity/player/Player;
 net/minecraftforge/event/LootTableLoadEvent	getName()Lnet/minecraft/resources/ResourceLocation;
 net/minecraftforge/event/LootTableLoadEvent	getName()Lnet/minecraft/util/ResourceLocation;
+net/minecraftforge/event/ModMismatchEvent	getLevelDirectory()Lnet/minecraft/world/level/storage/LevelStorageSource$LevelDirectory;
+net/minecraftforge/event/OnDatapackSyncEvent	getPlayer()Lnet/minecraft/entity/player/ServerPlayerEntity;
 net/minecraftforge/event/OnDatapackSyncEvent	getPlayer()Lnet/minecraft/server/level/ServerPlayer;
 net/minecraftforge/event/OnDatapackSyncEvent	getPlayerList()Lnet/minecraft/server/management/PlayerList;
 net/minecraftforge/event/OnDatapackSyncEvent	getPlayerList()Lnet/minecraft/server/players/PlayerList;
@@ -808,6 +823,8 @@ net/minecraftforge/event/ServerChatEvent	getComponent()Lnet/minecraft/network/ch
 net/minecraftforge/event/ServerChatEvent	getComponent()Lnet/minecraft/util/text/ITextComponent;
 net/minecraftforge/event/ServerChatEvent	getMessage()Ljava/lang/String;
 net/minecraftforge/event/ServerChatEvent	getMessage()Lnet/minecraft/network/chat/Component;
+net/minecraftforge/event/ServerChatEvent	getPlayer()Lnet/minecraft/entity/player/EntityPlayerMP;
+net/minecraftforge/event/ServerChatEvent	getPlayer()Lnet/minecraft/entity/player/ServerPlayerEntity;
 net/minecraftforge/event/ServerChatEvent	getPlayer()Lnet/minecraft/server/level/ServerPlayer;
 net/minecraftforge/event/ServerChatEvent	setMessage(Lnet/minecraft/network/chat/Component;)V
 net/minecraftforge/event/ServerChatEvent$Preview	getMessage()Lnet/minecraft/network/chat/Component;
@@ -927,6 +944,7 @@ net/minecraftforge/event/entity/living/EntityTeleportEvent$ChorusFruit	getEntity
 net/minecraftforge/event/entity/living/EntityTeleportEvent$EnderEntity	getEntity()Lnet/minecraft/entity/Entity;
 net/minecraftforge/event/entity/living/EntityTeleportEvent$EnderPearl	getAttackDamage()F
 net/minecraftforge/event/entity/living/EntityTeleportEvent$EnderPearl	getEntity()Lnet/minecraft/entity/Entity;
+net/minecraftforge/event/entity/living/EntityTeleportEvent$EnderPearl	getPlayer()Lnet/minecraft/entity/player/ServerPlayerEntity;
 net/minecraftforge/event/entity/living/EntityTeleportEvent$SpreadPlayersCommand	getEntity()Lnet/minecraft/entity/Entity;
 net/minecraftforge/event/entity/living/EntityTeleportEvent$TeleportCommand	getEntity()Lnet/minecraft/entity/Entity;
 net/minecraftforge/event/entity/living/LivingAttackEvent	getEntity()Lnet/minecraft/entity/Entity;
@@ -1617,12 +1635,18 @@ net/minecraftforge/event/world/ChunkDataEvent$Load	getData()Lnet/minecraft/nbt/N
 net/minecraftforge/event/world/ChunkDataEvent$Save	getData()Lnet/minecraft/nbt/CompoundNBT;
 net/minecraftforge/event/world/ChunkDataEvent$Save	getData()Lnet/minecraft/nbt/CompoundTag;
 net/minecraftforge/event/world/ChunkDataEvent$Save	getData()Lnet/minecraft/nbt/NBTTagCompound;
+net/minecraftforge/event/world/ChunkWatchEvent	getPlayer()Lnet/minecraft/entity/player/EntityPlayerMP;
+net/minecraftforge/event/world/ChunkWatchEvent	getPlayer()Lnet/minecraft/entity/player/ServerPlayerEntity;
 net/minecraftforge/event/world/ChunkWatchEvent	getPlayer()Lnet/minecraft/server/level/ServerPlayer;
 net/minecraftforge/event/world/ChunkWatchEvent	getPos()Lnet/minecraft/util/math/ChunkPos;
 net/minecraftforge/event/world/ChunkWatchEvent	getPos()Lnet/minecraft/world/level/ChunkPos;
+net/minecraftforge/event/world/ChunkWatchEvent$UnWatch	getPlayer()Lnet/minecraft/entity/player/EntityPlayerMP;
+net/minecraftforge/event/world/ChunkWatchEvent$UnWatch	getPlayer()Lnet/minecraft/entity/player/ServerPlayerEntity;
 net/minecraftforge/event/world/ChunkWatchEvent$UnWatch	getPlayer()Lnet/minecraft/server/level/ServerPlayer;
 net/minecraftforge/event/world/ChunkWatchEvent$UnWatch	getPos()Lnet/minecraft/util/math/ChunkPos;
 net/minecraftforge/event/world/ChunkWatchEvent$UnWatch	getPos()Lnet/minecraft/world/level/ChunkPos;
+net/minecraftforge/event/world/ChunkWatchEvent$Watch	getPlayer()Lnet/minecraft/entity/player/EntityPlayerMP;
+net/minecraftforge/event/world/ChunkWatchEvent$Watch	getPlayer()Lnet/minecraft/entity/player/ServerPlayerEntity;
 net/minecraftforge/event/world/ChunkWatchEvent$Watch	getPlayer()Lnet/minecraft/server/level/ServerPlayer;
 net/minecraftforge/event/world/ChunkWatchEvent$Watch	getPos()Lnet/minecraft/util/math/ChunkPos;
 net/minecraftforge/event/world/ChunkWatchEvent$Watch	getPos()Lnet/minecraft/world/level/ChunkPos;
@@ -1662,6 +1686,7 @@ net/minecraftforge/event/world/PistonEvent$Pre	getState()Lnet/minecraft/block/Bl
 net/minecraftforge/event/world/PistonEvent$Pre	getState()Lnet/minecraft/world/level/block/state/BlockState;
 net/minecraftforge/event/world/SaplingGrowTreeEvent	getPos()Lnet/minecraft/core/BlockPos;
 net/minecraftforge/event/world/SaplingGrowTreeEvent	getPos()Lnet/minecraft/util/math/BlockPos;
+net/minecraftforge/event/world/WorldEvent$CreateSpawnPosition	getSettings()Lnet/minecraft/world/WorldSettings;
 net/minecraftforge/event/world/WorldEvent$PotentialSpawns	getPos()Lnet/minecraft/core/BlockPos;
 net/minecraftforge/event/world/WorldEvent$PotentialSpawns	getPos()Lnet/minecraft/util/math/BlockPos;
 net/minecraftforge/fluids/DispenseFluidContainer	^	net/minecraft/core/dispenser/DefaultDispenseItemBehavior,net/minecraft/dispenser/BehaviorDefaultDispenseItem,net/minecraft/dispenser/DefaultDispenseItemBehavior
@@ -1745,6 +1770,8 @@ net/minecraftforge/fml/client/config/GuiCheckBox	^	net/minecraft/client/gui/GuiB
 net/minecraftforge/fml/client/config/GuiMessageDialog	^	net/minecraft/client/gui/GuiDisconnected,net/minecraft/client/gui/screen/DisconnectedScreen
 net/minecraftforge/fml/client/config/GuiSlider	^	net/minecraft/client/gui/GuiButton,net/minecraft/client/gui/widget/button/Button
 net/minecraftforge/fml/client/config/GuiSlider	getValue()D
+net/minecraftforge/fml/client/config/GuiSlider	onClick(DD)V
+net/minecraftforge/fml/client/config/GuiSlider	onRelease(DD)V
 net/minecraftforge/fml/client/config/GuiUnicodeGlyphButton	^	net/minecraft/client/gui/GuiButton,net/minecraft/client/gui/widget/button/Button
 net/minecraftforge/fml/client/config/IArrayEntry	getValue()Ljava/lang/Object;
 net/minecraftforge/fml/client/config/IConfigElement	get()Ljava/lang/Object;
@@ -1764,42 +1791,66 @@ net/minecraftforge/fml/client/gui/GuiConfirmation	^	net/minecraft/client/gui/Gui
 net/minecraftforge/fml/client/gui/GuiConfirmation	init()V
 net/minecraftforge/fml/client/gui/GuiModList	^	net/minecraft/client/gui/GuiScreen,net/minecraft/client/gui/screen/Screen
 net/minecraftforge/fml/client/gui/GuiModList	init()V
+net/minecraftforge/fml/client/gui/GuiModList	resize(Lnet/minecraft/client/Minecraft;II)V
 net/minecraftforge/fml/client/gui/GuiModList	tick()V
 net/minecraftforge/fml/client/gui/GuiModList$InfoPanel	^	net/minecraft/client/gui/FocusableGui,net/minecraft/client/gui/GuiListExtended,net/minecraft/client/gui/IRenderable
+net/minecraftforge/fml/client/gui/GuiModList$InfoPanel	children()Ljava/util/List;
 net/minecraftforge/fml/client/gui/GuiModList$InfoPanel	clear()V
+net/minecraftforge/fml/client/gui/GuiModList$InfoPanel	isMouseOver(DD)Z
+net/minecraftforge/fml/client/gui/GuiModList$InfoPanel	mouseClicked(DDI)Z
+net/minecraftforge/fml/client/gui/GuiModList$InfoPanel	mouseDragged(DDIDD)Z
+net/minecraftforge/fml/client/gui/GuiModList$InfoPanel	mouseReleased(DDI)Z
 net/minecraftforge/fml/client/gui/GuiModList$InfoPanel$Info	^	net/minecraft/client/gui/GuiListExtended$IGuiListEntry
+net/minecraftforge/fml/client/gui/GuiModList$InfoPanel$Info	mouseClicked(DDI)Z
 net/minecraftforge/fml/client/gui/GuiModList$SortButton	^	net/minecraft/client/gui/GuiButton
 net/minecraftforge/fml/client/gui/GuiNotification	^	net/minecraft/client/gui/GuiScreen,net/minecraft/client/gui/screen/Screen
 net/minecraftforge/fml/client/gui/GuiNotification	init()V
 net/minecraftforge/fml/client/gui/GuiNotification$1	^	net/minecraft/client/gui/GuiButton
 net/minecraftforge/fml/client/gui/GuiSlotModList	^	net/minecraft/client/gui/GuiListExtended,net/minecraft/client/gui/widget/list/ExtendedList
+net/minecraftforge/fml/client/gui/GuiSlotModList	getRowWidth()I
 net/minecraftforge/fml/client/gui/GuiSlotModList$ModEntry	^	net/minecraft/client/gui/GuiListExtended$IGuiListEntry,net/minecraft/client/gui/widget/list/ExtendedList$AbstractListEntry
+net/minecraftforge/fml/client/gui/GuiSlotModList$ModEntry	mouseClicked(DDI)Z
 net/minecraftforge/fml/client/gui/LoadingErrorScreen	^	net/minecraft/client/gui/GuiErrorScreen,net/minecraft/client/gui/screen/ErrorScreen
 net/minecraftforge/fml/client/gui/LoadingErrorScreen	init()V
 net/minecraftforge/fml/client/gui/LoadingErrorScreen$LoadingEntryList	^	net/minecraft/client/gui/GuiListExtended,net/minecraft/client/gui/widget/list/ExtendedList
+net/minecraftforge/fml/client/gui/LoadingErrorScreen$LoadingEntryList	getRowWidth()I
 net/minecraftforge/fml/client/gui/LoadingErrorScreen$LoadingEntryList$LoadingMessageEntry	^	net/minecraft/client/gui/GuiListExtended$IGuiListEntry,net/minecraft/client/gui/widget/list/ExtendedList$AbstractListEntry
 net/minecraftforge/fml/client/gui/screen/ConfirmationScreen	^	net/minecraft/client/gui/screen/Screen
 net/minecraftforge/fml/client/gui/screen/ConfirmationScreen	init()V
 net/minecraftforge/fml/client/gui/screen/LoadingErrorScreen	^	net/minecraft/client/gui/screen/ErrorScreen
 net/minecraftforge/fml/client/gui/screen/LoadingErrorScreen	init()V
 net/minecraftforge/fml/client/gui/screen/LoadingErrorScreen$LoadingEntryList	^	net/minecraft/client/gui/widget/list/ExtendedList
+net/minecraftforge/fml/client/gui/screen/LoadingErrorScreen$LoadingEntryList	getRowWidth()I
 net/minecraftforge/fml/client/gui/screen/LoadingErrorScreen$LoadingEntryList$LoadingMessageEntry	^	net/minecraft/client/gui/widget/list/ExtendedList$AbstractListEntry
 net/minecraftforge/fml/client/gui/screen/ModListScreen	^	net/minecraft/client/gui/screen/Screen
 net/minecraftforge/fml/client/gui/screen/ModListScreen	init()V
+net/minecraftforge/fml/client/gui/screen/ModListScreen	onClose()V
+net/minecraftforge/fml/client/gui/screen/ModListScreen	resize(Lnet/minecraft/client/Minecraft;II)V
 net/minecraftforge/fml/client/gui/screen/ModListScreen	tick()V
 net/minecraftforge/fml/client/gui/screen/ModListScreen$1	^	net/minecraft/client/renderer/texture/DynamicTexture
 net/minecraftforge/fml/client/gui/screen/ModListScreen$InfoPanel	^	net/minecraft/client/gui/FocusableGui,net/minecraft/client/gui/IRenderable
+net/minecraftforge/fml/client/gui/screen/ModListScreen$InfoPanel	children()Ljava/util/List;
+net/minecraftforge/fml/client/gui/screen/ModListScreen$InfoPanel	isMouseOver(DD)Z
 net/minecraftforge/fml/client/gui/screen/ModListScreen$InfoPanel	mouseClicked(DDI)Z
+net/minecraftforge/fml/client/gui/screen/ModListScreen$InfoPanel	mouseDragged(DDIDD)Z
+net/minecraftforge/fml/client/gui/screen/ModListScreen$InfoPanel	mouseReleased(DDI)Z
 net/minecraftforge/fml/client/gui/screen/NotificationScreen	^	net/minecraft/client/gui/screen/Screen
 net/minecraftforge/fml/client/gui/screen/NotificationScreen	init()V
 net/minecraftforge/fml/client/gui/screen/NotificationScreen$TextPanel	^	net/minecraft/client/gui/FocusableGui,net/minecraft/client/gui/IRenderable
+net/minecraftforge/fml/client/gui/screen/NotificationScreen$TextPanel	children()Ljava/util/List;
+net/minecraftforge/fml/client/gui/screen/NotificationScreen$TextPanel	isMouseOver(DD)Z
 net/minecraftforge/fml/client/gui/screen/NotificationScreen$TextPanel	mouseClicked(DDI)Z
+net/minecraftforge/fml/client/gui/screen/NotificationScreen$TextPanel	mouseDragged(DDIDD)Z
+net/minecraftforge/fml/client/gui/screen/NotificationScreen$TextPanel	mouseReleased(DDI)Z
 net/minecraftforge/fml/client/gui/widget/ExtendedButton	^	net/minecraft/client/gui/widget/button/Button
 net/minecraftforge/fml/client/gui/widget/ModListWidget	^	net/minecraft/client/gui/widget/list/ExtendedList
+net/minecraftforge/fml/client/gui/widget/ModListWidget	getRowWidth()I
 net/minecraftforge/fml/client/gui/widget/ModListWidget$ModEntry	^	net/minecraft/client/gui/widget/list/ExtendedList$AbstractListEntry
 net/minecraftforge/fml/client/gui/widget/ModListWidget$ModEntry	mouseClicked(DDI)Z
 net/minecraftforge/fml/client/gui/widget/Slider	^	net/minecraft/client/gui/widget/button/Button
 net/minecraftforge/fml/client/gui/widget/Slider	getValue()D
+net/minecraftforge/fml/client/gui/widget/Slider	onClick(DD)V
+net/minecraftforge/fml/client/gui/widget/Slider	onRelease(DD)V
 net/minecraftforge/fml/client/gui/widget/Slider	setValue(D)V
 net/minecraftforge/fml/client/gui/widget/UnicodeGlyphButton	^	net/minecraft/client/gui/widget/button/Button
 net/minecraftforge/fml/common/EnhancedRuntimeException	getMessage()Ljava/lang/String;
@@ -1818,6 +1869,7 @@ net/minecraftforge/fml/common/registry/VillagerRegistry$VillagerCareer	getName()
 net/minecraftforge/fml/config/ConfigFileTypeHandler$ConfigWatcher	run()V
 net/minecraftforge/fml/config/ModConfig	save()V
 net/minecraftforge/fml/event/lifecycle/GatherDataEvent$DataGeneratorConfig	isFlat()Z
+net/minecraftforge/fml/event/lifecycle/GatherDataEvent$DataGeneratorConfig	runAll()V
 net/minecraftforge/fml/event/server/FMLServerAboutToStartEvent	getServer()Lnet/minecraft/server/MinecraftServer;
 net/minecraftforge/fml/event/server/FMLServerStartedEvent	getServer()Lnet/minecraft/server/MinecraftServer;
 net/minecraftforge/fml/event/server/FMLServerStartingEvent	getServer()Lnet/minecraft/server/MinecraftServer;
@@ -1883,6 +1935,7 @@ net/minecraftforge/fmlclient/gui/widget/Slider	^	net/minecraft/client/gui/compon
 net/minecraftforge/fmlclient/gui/widget/Slider	getValue()D
 net/minecraftforge/fmlclient/gui/widget/Slider	setValue(D)V
 net/minecraftforge/fmlclient/gui/widget/UnicodeGlyphButton	^	net/minecraft/client/gui/components/Button
+net/minecraftforge/fmllegacy/common/network/PacketLoggingHandler$2	write(Lio/netty/channel/ChannelHandlerContext;Ljava/lang/Object;Lio/netty/channel/ChannelPromise;)V
 net/minecraftforge/fmllegacy/common/network/PacketLoggingHandler$3	^	net/minecraft/network/Varint21FrameDecoder
 net/minecraftforge/fmllegacy/common/network/PacketLoggingHandler$4	^	net/minecraft/network/Varint21LengthFieldPrepender
 net/minecraftforge/fmllegacy/network/FMLHandshakeMessages$C2SAcknowledge	getAsInt()I
@@ -1956,12 +2009,14 @@ net/minecraftforge/registries/ForgeRegistry	freeze()V
 net/minecraftforge/registries/ForgeRegistry	getDefaultKey()Lnet/minecraft/resources/ResourceLocation;
 net/minecraftforge/registries/ForgeRegistry	getDefaultKey()Lnet/minecraft/util/ResourceLocation;
 net/minecraftforge/registries/ForgeRegistry	getHolder(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;
+net/minecraftforge/registries/ForgeRegistry	getHolder(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
 net/minecraftforge/registries/ForgeRegistry	getKey(Ljava/lang/Object;)Lnet/minecraft/resources/ResourceLocation;
 net/minecraftforge/registries/ForgeRegistry	getKeys()Ljava/util/Set;
 net/minecraftforge/registries/ForgeRegistry	getResourceKey(Ljava/lang/Object;)Ljava/util/Optional;
 net/minecraftforge/registries/ForgeRegistry	getValues()Ljava/util/Collection;
 net/minecraftforge/registries/ForgeRegistry	isEmpty()Z
 net/minecraftforge/registries/ForgeRegistry	isLocked()Z
+net/minecraftforge/registries/ForgeRegistry	iterator()Ljava/util/Iterator;
 net/minecraftforge/registries/ForgeRegistry	size()I
 net/minecraftforge/registries/ForgeRegistry$1	next()Ljava/lang/Object;
 net/minecraftforge/registries/ForgeRegistry$RegistryCodec	^	com/mojang/serialization/Codec
@@ -1973,10 +2028,12 @@ net/minecraftforge/registries/ForgeRegistryTag	getRandomElement(Ljava/util/Rando
 net/minecraftforge/registries/ForgeRegistryTag	getRandomElement(Lnet/minecraft/util/RandomSource;)Ljava/util/Optional;
 net/minecraftforge/registries/ForgeRegistryTag	isBound()Z
 net/minecraftforge/registries/ForgeRegistryTag	isEmpty()Z
+net/minecraftforge/registries/ForgeRegistryTag	iterator()Ljava/util/Iterator;
 net/minecraftforge/registries/ForgeRegistryTag	size()I
 net/minecraftforge/registries/ForgeRegistryTag	stream()Ljava/util/stream/Stream;
 net/minecraftforge/registries/ForgeRegistryTagManager	getTagNames()Ljava/util/stream/Stream;
 net/minecraftforge/registries/ForgeRegistryTagManager	isKnownTagName(Lnet/minecraft/tags/TagKey;)Z
+net/minecraftforge/registries/ForgeRegistryTagManager	iterator()Ljava/util/Iterator;
 net/minecraftforge/registries/ForgeRegistryTagManager	stream()Ljava/util/stream/Stream;
 net/minecraftforge/registries/GameData$BlockCallbacks$1	^	net/minecraft/core/IdMapper,net/minecraft/util/ObjectIntIdentityMap
 net/minecraftforge/registries/GameData$BlockCallbacks$1	clear()V
@@ -1992,6 +2049,7 @@ net/minecraftforge/registries/IForgeRegistry	containsKey(Lnet/minecraft/util/Res
 net/minecraftforge/registries/IForgeRegistry	getDefaultKey()Lnet/minecraft/resources/ResourceLocation;
 net/minecraftforge/registries/IForgeRegistry	getDefaultKey()Lnet/minecraft/util/ResourceLocation;
 net/minecraftforge/registries/IForgeRegistry	getHolder(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;
+net/minecraftforge/registries/IForgeRegistry	getHolder(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
 net/minecraftforge/registries/IForgeRegistry	getKey(Ljava/lang/Object;)Lnet/minecraft/resources/ResourceLocation;
 net/minecraftforge/registries/IForgeRegistry	getKeys()Ljava/util/Set;
 net/minecraftforge/registries/IForgeRegistry	getResourceKey(Ljava/lang/Object;)Ljava/util/Optional;
@@ -2002,6 +2060,7 @@ net/minecraftforge/registries/IForgeRegistryInternal	containsKey(Lnet/minecraft/
 net/minecraftforge/registries/IForgeRegistryInternal	getDefaultKey()Lnet/minecraft/resources/ResourceLocation;
 net/minecraftforge/registries/IForgeRegistryInternal	getDefaultKey()Lnet/minecraft/util/ResourceLocation;
 net/minecraftforge/registries/IForgeRegistryInternal	getHolder(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;
+net/minecraftforge/registries/IForgeRegistryInternal	getHolder(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
 net/minecraftforge/registries/IForgeRegistryInternal	getKey(Ljava/lang/Object;)Lnet/minecraft/resources/ResourceLocation;
 net/minecraftforge/registries/IForgeRegistryInternal	getKeys()Ljava/util/Set;
 net/minecraftforge/registries/IForgeRegistryInternal	getResourceKey(Ljava/lang/Object;)Ljava/util/Optional;
@@ -2013,6 +2072,7 @@ net/minecraftforge/registries/IForgeRegistryModifiable	containsKey(Lnet/minecraf
 net/minecraftforge/registries/IForgeRegistryModifiable	getDefaultKey()Lnet/minecraft/resources/ResourceLocation;
 net/minecraftforge/registries/IForgeRegistryModifiable	getDefaultKey()Lnet/minecraft/util/ResourceLocation;
 net/minecraftforge/registries/IForgeRegistryModifiable	getHolder(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;
+net/minecraftforge/registries/IForgeRegistryModifiable	getHolder(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
 net/minecraftforge/registries/IForgeRegistryModifiable	getKey(Ljava/lang/Object;)Lnet/minecraft/resources/ResourceLocation;
 net/minecraftforge/registries/IForgeRegistryModifiable	getKeys()Ljava/util/Set;
 net/minecraftforge/registries/IForgeRegistryModifiable	getResourceKey(Ljava/lang/Object;)Ljava/util/Optional;
@@ -2024,11 +2084,14 @@ net/minecraftforge/registries/IRegistryDelegate	name()Lnet/minecraft/resources/R
 net/minecraftforge/registries/IRegistryDelegate	name()Lnet/minecraft/util/ResourceLocation;
 net/minecraftforge/registries/MissingMappingsEvent$Mapping	getId()I
 net/minecraftforge/registries/NamespacedDefaultedWrapper	^	net/minecraft/core/DefaultedRegistry,net/minecraft/core/MappedRegistry,net/minecraft/util/registry/DefaultedRegistry,net/minecraft/util/registry/RegistryNamespacedDefaultedByKey
+net/minecraftforge/registries/NamespacedDefaultedWrapper	getHolder(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
+net/minecraftforge/registries/NamespacedDefaultedWrapper	iterator()Ljava/util/Iterator;
 net/minecraftforge/registries/NamespacedHolderHelper	bindTags(Ljava/util/Map;)V
 net/minecraftforge/registries/NamespacedHolderHelper	createIntrusiveHolder(Ljava/lang/Object;)Lnet/minecraft/core/Holder$Reference;
 net/minecraftforge/registries/NamespacedHolderHelper	freeze()Lnet/minecraft/core/Registry;
 net/minecraftforge/registries/NamespacedHolderHelper	getHolder(I)Ljava/util/Optional;
 net/minecraftforge/registries/NamespacedHolderHelper	getHolder(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;
+net/minecraftforge/registries/NamespacedHolderHelper	getHolder(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
 net/minecraftforge/registries/NamespacedHolderHelper	getOrCreateHolder(Lnet/minecraft/resources/ResourceKey;)Lcom/mojang/serialization/DataResult;
 net/minecraftforge/registries/NamespacedHolderHelper	getOrCreateHolder(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Holder;
 net/minecraftforge/registries/NamespacedHolderHelper	getOrCreateHolderOrThrow(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Holder;
@@ -2042,6 +2105,8 @@ net/minecraftforge/registries/NamespacedHolderHelper	holders()Ljava/util/stream/
 net/minecraftforge/registries/NamespacedHolderHelper	isKnownTagName(Lnet/minecraft/tags/TagKey;)Z
 net/minecraftforge/registries/NamespacedHolderHelper	resetTags()V
 net/minecraftforge/registries/NamespacedWrapper	^	net/minecraft/core/MappedRegistry,net/minecraft/util/registry/RegistryNamespaced,net/minecraft/util/registry/SimpleRegistry
+net/minecraftforge/registries/NamespacedWrapper	getHolder(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
+net/minecraftforge/registries/NamespacedWrapper	iterator()Ljava/util/Iterator;
 net/minecraftforge/registries/NamespacedWrapper$1	^	net/minecraft/core/HolderGetter
 net/minecraftforge/registries/NewRegistryEvent	fill()V
 net/minecraftforge/registries/NewRegistryEvent$RegistryHolder	get()Ljava/lang/Object;
@@ -2050,10 +2115,14 @@ net/minecraftforge/registries/ObjectHolderRef	isValid()Z
 net/minecraftforge/registries/RegistryManager	clean()V
 net/minecraftforge/registries/RegistryManager	getName()Ljava/lang/String;
 net/minecraftforge/registries/holdersets/AndHolderSet	^	net/minecraft/core/HolderSet
+net/minecraftforge/registries/holdersets/AndHolderSet	iterator()Ljava/util/Iterator;
 net/minecraftforge/registries/holdersets/CompositeHolderSet	^	net/minecraft/core/HolderSet
+net/minecraftforge/registries/holdersets/CompositeHolderSet	iterator()Ljava/util/Iterator;
 net/minecraftforge/registries/holdersets/ICustomHolderSet	^	net/minecraft/core/HolderSet
 net/minecraftforge/registries/holdersets/NotHolderSet	^	net/minecraft/core/HolderSet
+net/minecraftforge/registries/holdersets/NotHolderSet	iterator()Ljava/util/Iterator;
 net/minecraftforge/registries/holdersets/OrHolderSet	^	net/minecraft/core/HolderSet
+net/minecraftforge/registries/holdersets/OrHolderSet	iterator()Ljava/util/Iterator;
 net/minecraftforge/registries/tags/ITag	contains(Ljava/lang/Object;)Z
 net/minecraftforge/registries/tags/ITag	getRandomElement(Ljava/util/Random;)Ljava/util/Optional;
 net/minecraftforge/registries/tags/ITag	getRandomElement(Lnet/minecraft/util/RandomSource;)Ljava/util/Optional;
