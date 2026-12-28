@@ -1,0 +1,152 @@
+kind	member	mods	sites	example mods	example sites
+override-never-called	v1_7_10:net/minecraft/block/Block.getEnableStats()Z	2	2	Immibis Core, Immibis's Microblocks (Checks for incorrect installation, ignore this)	mods/immibis/core/api/multipart/util/BlockMultipartBase.getEnableStats, mods/immibis/core/api/multipart/util/BlockMultipartBase.getEnableStats
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.renderPlayer(Lnet/minecraft/entity/player/EntityPlayer;DDDFF)V	2	2	BackportCraft, Classic Utilities	net/newonold/RenderPlayerCustom.renderPlayer, classic_utilities/forge/rendering/RenderPlayerModern.renderPlayer
+override-never-called	v1_7_10:net/minecraft/inventory/Container.getSlotFromInventory(Lnet/minecraft/inventory/IInventory;I)Lnet/minecraft/inventory/Slot;	2	2	Applied Energistics, Mystcraft	appeng/gui/AppEngContainer.getSlotFromInventory, com/xcompwiz/mystcraft/inventory/ContainerBook.getSlotFromInventory
+override-never-called	v1_7_10:forestry/api/core/IIconProvider.getIcon(S)Lnet/minecraft/util/IIcon;	1	4	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeSpecies.getIcon
+override-never-called	v1_7_10:forestry/api/genetics/IAlleleSpecies.getIconProvider()Lforestry/api/core/IIconProvider;	1	3	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeSpecies.getIconProvider
+override-never-called	v1_7_10:forestry/api/genetics/IAlleleSpecies.getResearchSuitability(Lnet/minecraft/item/ItemStack;)F	1	3	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeSpecies.getResearchSuitability
+override-never-called	v1_7_10:net/minecraft/entity/Entity.getTexture()Ljava/lang/String;	1	3	BC Builders	buildcraft/core/EntityPowerLaser.getTexture
+override-never-called	v1_6_4:net/minecraftforge/liquids/ILiquid.isMetaSensitive()Z	1	2	BC Builders	buildcraft/energy/BlockOilStill.isMetaSensitive
+override-never-called	v1_6_4:net/minecraftforge/liquids/ILiquid.stillLiquidId()I	1	2	BC Builders	buildcraft/energy/BlockOilStill.stillLiquidId
+override-never-called	v1_6_4:net/minecraftforge/liquids/ILiquid.stillLiquidMeta()I	1	2	BC Builders	buildcraft/energy/BlockOilStill.stillLiquidMeta
+override-never-called	v1_7_10:forestry/api/genetics/IMutation.getSpecialConditions()Ljava/util/Collection;	1	2	Binnie Core	binnie/extrabees/genetics/ExtraBeeMutation.getSpecialConditions
+override-never-called	v1_7_10:forestry/api/genetics/IMutation.isSecret()Z	1	2	Binnie Core	binnie/extrabees/genetics/ExtraBeeMutation.isSecret
+override-never-called	v1_7_10:net/minecraft/inventory/Container.setPlayerIsPresent(Lnet/minecraft/entity/player/EntityPlayer;Z)V	1	2	Applied Energistics	appeng/me/container/ContainerCraftingMonitor.setPlayerIsPresent
+override-never-called	v1_7_10:codechicken/nei/recipe/TemplateRecipeHandler.hasOverlay(Lnet/minecraft/client/gui/inventory/GuiContainer;Lnet/minecraft/inventory/Container;I)Z	1	1	Applied Energistics	appeng/proxy/helpers/NEIQuartzShapedRecipeHandler.hasOverlay
+override-never-called	v1_7_10:cpw/mods/fml/common/ModContainer.getDependants()Ljava/util/List;	1	1	CodeChicken Core	codechicken/core/asm/CodeChickenCoreModContainer.getDependants
+override-never-called	v1_7_10:forestry/api/apiculture/IAlleleBeeSpecies.getEntityTexture()Ljava/lang/String;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeSpecies.getEntityTexture
+override-never-called	v1_7_10:forestry/api/apiculture/IAlleleBeeSpecies.getIcon(Lforestry/api/apiculture/EnumBeeType;I)Lnet/minecraft/util/IIcon;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeSpecies.getIcon
+override-never-called	v1_7_10:forestry/api/apiculture/IHiveDrop.getChance(Lnet/minecraft/world/World;III)I	1	1	Binnie Core	binnie/extrabees/worldgen/HiveDrop.getChance
+override-never-called	v1_7_10:forestry/api/apiculture/IHiveDrop.getPrincess(Lnet/minecraft/world/World;IIII)Lnet/minecraft/item/ItemStack;	1	1	Binnie Core	binnie/extrabees/worldgen/HiveDrop.getPrincess
+override-never-called	v1_7_10:forestry/api/arboriculture/IAlleleFruit.getProvider()Lforestry/api/arboriculture/IFruitProvider;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.getProvider
+override-never-called	v1_7_10:forestry/api/arboriculture/IAlleleGrowth.getProvider()Lforestry/api/arboriculture/IGrowthProvider;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeGrowthProvider.getProvider
+override-never-called	v1_7_10:forestry/api/arboriculture/IAlleleTreeSpecies.getGermlingColour(Lforestry/api/arboriculture/EnumGermlingType;I)I	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeSpecies.getGermlingColour
+override-never-called	v1_7_10:forestry/api/arboriculture/IAlleleTreeSpecies.getGermlingIcon(Lforestry/api/arboriculture/EnumGermlingType;I)Lnet/minecraft/util/IIcon;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeSpecies.getGermlingIcon
+override-never-called	v1_7_10:forestry/api/arboriculture/IAlleleTreeSpecies.getPlantType()Lnet/minecraftforge/common/EnumPlantType;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeSpecies.getPlantType
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.getColour(Lforestry/api/arboriculture/ITreeGenome;Lnet/minecraft/world/IBlockAccess;IIII)I	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.getColour
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.getDescription()Ljava/lang/String;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.getDescription
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.getFamily()Lforestry/api/genetics/IFruitFamily;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.getFamily
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.getFruits(Lforestry/api/arboriculture/ITreeGenome;Lnet/minecraft/world/World;IIII)[Lnet/minecraft/item/ItemStack;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.getFruits
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.getIconIndex(Lforestry/api/arboriculture/ITreeGenome;Lnet/minecraft/world/IBlockAccess;IIIIZ)S	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.getIconIndex
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.getProducts()[Lnet/minecraft/item/ItemStack;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.getProducts
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.getRipeningPeriod()I	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.getRipeningPeriod
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.getSpecialty()[Lnet/minecraft/item/ItemStack;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.getSpecialty
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.markAsFruitLeaf(Lforestry/api/arboriculture/ITreeGenome;Lnet/minecraft/world/World;III)Z	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.markAsFruitLeaf
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.requiresFruitBlocks()Z	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.requiresFruitBlocks
+override-never-called	v1_7_10:forestry/api/arboriculture/IFruitProvider.trySpawnFruitBlock(Lforestry/api/arboriculture/ITreeGenome;Lnet/minecraft/world/World;III)Z	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeFruitGene.trySpawnFruitBlock
+override-never-called	v1_7_10:forestry/api/arboriculture/IGrowthProvider.canGrow(Lforestry/api/arboriculture/ITreeGenome;Lnet/minecraft/world/World;IIIII)Z	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeGrowthProvider.canGrow
+override-never-called	v1_7_10:forestry/api/arboriculture/IGrowthProvider.getDescription()Ljava/lang/String;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeGrowthProvider.getDescription
+override-never-called	v1_7_10:forestry/api/arboriculture/IGrowthProvider.getGrowthConditions(Lforestry/api/arboriculture/ITreeGenome;Lnet/minecraft/world/World;III)Lforestry/api/arboriculture/EnumGrowthConditions;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeGrowthProvider.getGrowthConditions
+override-never-called	v1_7_10:forestry/api/arboriculture/IGrowthProvider.getInfo()[Ljava/lang/String;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeGrowthProvider.getInfo
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.addTooltip(Ljava/util/List;)V	1	1	Binnie Core	binnie/core/circuits/BinnieCircuit.addTooltip
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.getLimit()I	1	1	Binnie Core	binnie/core/circuits/BinnieCircuit.getLimit
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.getName()Ljava/lang/String;	1	1	Binnie Core	binnie/core/circuits/BinnieCircuit.getName
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.getUID()Ljava/lang/String;	1	1	Binnie Core	binnie/core/circuits/BinnieCircuit.getUID
+override-never-called	v1_7_10:forestry/api/circuits/ICircuit.requiresDiscovery()Z	1	1	Binnie Core	binnie/core/circuits/BinnieCircuit.requiresDiscovery
+override-never-called	v1_7_10:forestry/api/circuits/ICircuitLayout.getName()Ljava/lang/String;	1	1	Binnie Core	binnie/core/circuits/BinnieCircuitLayout.getName
+override-never-called	v1_7_10:forestry/api/circuits/ICircuitLayout.getUID()Ljava/lang/String;	1	1	Binnie Core	binnie/core/circuits/BinnieCircuitLayout.getUID
+override-never-called	v1_7_10:forestry/api/circuits/ICircuitLayout.getUsage()Ljava/lang/String;	1	1	Binnie Core	binnie/core/circuits/BinnieCircuitLayout.getUsage
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getDescription()Ljava/lang/String;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getDescription
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getLevel()Lforestry/api/genetics/IClassification$EnumClassLevel;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getLevel
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getMemberGroups()[Lforestry/api/genetics/IClassification;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getMemberGroups
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getMemberSpecies()[Lforestry/api/genetics/IAlleleSpecies;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getMemberSpecies
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getName()Ljava/lang/String;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getName
+override-never-called	v1_7_10:forestry/api/genetics/IClassification.getParent()Lforestry/api/genetics/IClassification;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeBranch.getParent
+override-never-called	v1_7_10:forestry/api/genetics/IFlowerProvider.isAcceptedPollinatable(Lnet/minecraft/world/World;Lforestry/api/genetics/IPollinatable;)Z	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeFlowers.isAcceptedPollinatable
+override-never-called	v1_7_10:forestry/api/lepidopterology/IAlleleButterflySpecies.getButterflyLoot()Ljava/util/Map;	1	1	Binnie Core	binnie/extratrees/genetics/ButterflySpecies.getButterflyLoot
+override-never-called	v1_7_10:forestry/api/lepidopterology/IAlleleButterflySpecies.getCaterpillarLoot()Ljava/util/Map;	1	1	Binnie Core	binnie/extratrees/genetics/ButterflySpecies.getCaterpillarLoot
+override-never-called	v1_7_10:forestry/api/lepidopterology/IAlleleButterflySpecies.getEntityTexture()Ljava/lang/String;	1	1	Binnie Core	binnie/extratrees/genetics/ButterflySpecies.getEntityTexture
+override-never-called	v1_7_10:forestry/api/lepidopterology/IAlleleButterflySpecies.getFlightDistance()F	1	1	Binnie Core	binnie/extratrees/genetics/ButterflySpecies.getFlightDistance
+override-never-called	v1_7_10:forestry/api/lepidopterology/IAlleleButterflySpecies.getRarity()F	1	1	Binnie Core	binnie/extratrees/genetics/ButterflySpecies.getRarity
+override-never-called	v1_7_10:forestry/api/lepidopterology/IAlleleButterflySpecies.getSpawnBiomes()Ljava/util/EnumSet;	1	1	Binnie Core	binnie/extratrees/genetics/ButterflySpecies.getSpawnBiomes
+override-never-called	v1_7_10:forestry/api/lepidopterology/IAlleleButterflySpecies.isNocturnal()Z	1	1	Binnie Core	binnie/extratrees/genetics/ButterflySpecies.isNocturnal
+override-never-called	v1_7_10:forestry/api/lepidopterology/IAlleleButterflySpecies.strictSpawnMatch()Z	1	1	Binnie Core	binnie/extratrees/genetics/ButterflySpecies.strictSpawnMatch
+override-never-called	v1_7_10:forestry/api/lepidopterology/IButterflyNursery.canNurse(Lforestry/api/lepidopterology/IButterfly;)Z	1	1	Binnie Core	binnie/extratrees/machines/TileEntityNursery.canNurse
+override-never-called	v1_7_10:forestry/api/lepidopterology/IButterflyNursery.getCaterpillar()Lforestry/api/lepidopterology/IButterfly;	1	1	Binnie Core	binnie/extratrees/machines/TileEntityNursery.getCaterpillar
+override-never-called	v1_7_10:forestry/api/lepidopterology/IButterflyNursery.getNanny()Lforestry/api/genetics/IIndividual;	1	1	Binnie Core	binnie/extratrees/machines/TileEntityNursery.getNanny
+override-never-called	v1_7_10:forestry/api/lepidopterology/IButterflyNursery.setCaterpillar(Lforestry/api/lepidopterology/IButterfly;)V	1	1	Binnie Core	binnie/extratrees/machines/TileEntityNursery.setCaterpillar
+override-never-called	v1_7_10:net/minecraft/block/Block.getBlockBrightness(Lnet/minecraft/world/IBlockAccess;III)F	1	1	BC Builders	buildcraft/factory/BlockMachineRoot.getBlockBrightness
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderItem.getMiniBlockCount(Lnet/minecraft/item/ItemStack;)B	1	1	Applied Energistics	appeng/render/RenderStorageMonitor$2.getMiniBlockCount
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderItem.renderItemOverlayIntoGUI(Lnet/minecraft/client/gui/FontRenderer;Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/item/ItemStack;IILjava/lang/String;)V	1	1	Applied Energistics	appeng/common/AppEngRenderItem.renderItemOverlayIntoGUI
+override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.rotatePlayer(Lnet/minecraft/entity/player/EntityPlayer;FFF)V	1	1	BackportCraft	net/newonold/RenderPlayerCustom.rotatePlayer
+override-never-called	v1_7_10:net/minecraft/entity/EntityLivingBase.getSpeedModifier()F	1	1	Grimoire of Gaia 2	mods/gaia/EntityGaiaWitch.getSpeedModifier
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.attackTargetEntityWithCurrentItem(Lnet/minecraft/entity/Entity;)V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.attackTargetEntityWithCurrentItem
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.closeScreen()V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.closeScreen
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.getExperiencePoints(Lnet/minecraft/entity/player/EntityPlayer;)I	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.getExperiencePoints
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.getItemIcon(Lnet/minecraft/item/ItemStack;I)Lnet/minecraft/util/IIcon;	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.getItemIcon
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.getItemInUseDuration()I	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.getItemInUseDuration
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.isBlocking()Z	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.isBlocking
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.isPlayer()Z	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.isPlayer
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.isPlayerFullyAsleep()Z	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.isPlayerFullyAsleep
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.joinEntityItemWithWorld(Lnet/minecraft/entity/item/EntityItem;)V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.joinEntityItemWithWorld
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.onCriticalHit(Lnet/minecraft/entity/Entity;)V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.onCriticalHit
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.onEnchantmentCritical(Lnet/minecraft/entity/Entity;)V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.onEnchantmentCritical
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.onItemUseFinish()V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.onItemUseFinish
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.preparePlayerToSpawn()V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.preparePlayerToSpawn
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.resetHeight()V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.resetHeight
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.shouldHeal()Z	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.shouldHeal
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.updateItemUse(Lnet/minecraft/item/ItemStack;I)V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.updateItemUse
+override-never-called	v1_7_10:net/minecraft/entity/player/EntityPlayer.xpBarCap()I	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.xpBarCap
+override-never-called	v1_7_10:net/minecraft/util/MouseHelper.grabMouseCursor()V	1	1	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.grabMouseCursor
+override-never-called	v1_7_10:net/minecraft/util/MouseHelper.ungrabMouseCursor()V	1	1	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.ungrabMouseCursor
+override-never-called	v1_7_10:net/minecraft/util/MovementInput.updatePlayerMoveState()V	1	1	Toggle Sneak&Sprint	host/leak/togglesneak/MovementInputModded.updatePlayerMoveState
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getDepartMessage()Ljava/lang/String;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getDepartMessage
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getWelcomeMessage()Ljava/lang/String;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getWelcomeMessage
+field-read-never-updated	v1_7_10:forestry/api/circuits/ChipsetManager.circuitRegistry:Lforestry/api/circuits/ICircuitRegistry;	1	4	Binnie Core	binnie/core/circuits/BinnieCircuit.<init>
+field-read-never-updated	v1_7_10:forestry/api/circuits/ChipsetManager.solderManager:Lforestry/api/circuits/ISolderManager;	1	1	Binnie Core	binnie/core/circuits/BinnieCircuit.<init>
+field-read-never-updated	v1_7_10:forestry/api/core/ForestryAPI.textureManager:Lforestry/api/core/ITextureManager;	1	1	Binnie Core	binnie/extratrees/proxy/ProxyClient.doInit
+field-read-never-updated	v1_7_10:net/minecraft/block/BlockFalling.fallInstantly:Z	1	1	Tubestuff	mods/immibis/tubestuff/BlockStorage.tryToFall
+field-read-never-updated	v1_7_10:net/minecraft/entity/EntityLivingBase.landMovementFactor:F	1	1	Dragon Mounts Forge (WIP)	info/ata4/minecraft/dragon/server/entity/EntityTameableDragon.<init>
+field-read-never-updated	v1_7_10:net/minecraft/entity/EntityLivingBase.skinUrl:Ljava/lang/String;	1	1	Dragon Mounts Forge (WIP)	info/ata4/minecraft/dragon/client/render/DragonRenderer.renderModel
+field-write-never-read	v1_7_10:net/minecraft/network/Packet.isChunkDataPacket:Z	10	28	Advanced Repulsion Systems, Applied Energistics, BC Builders	codechicken/core/packet/PacketCustom$Packet131Carrier.write, mods/immibis/ars/beams/TileBeamEmitter.getDescriptionPacket
+field-write-never-read	v1_7_10:net/minecraft/entity/Entity.riddenByEntity:Lnet/minecraft/entity/Entity;	1	2	ComputerCraft Turtles	dan200/turtle/shared/TileEntityTurtle.tryPlaceOnEntity
+field-write-never-read	v1_7_10:net/minecraft/entity/player/EntityPlayerMP.isChangingQuantityOnly:Z	1	2	Tubestuff	mods/immibis/tubestuff/ContainerBlackHoleChest.slotClick
+field-write-never-read	v1_7_10:net/minecraft/world/World.findingSpawnPoint:Z	1	2	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.verifySpawn
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.currentScreen:Lnet/minecraft/client/gui/GuiScreen;	1	1	ChickenChunks	codechicken/chunkloader/GuiChunkLoader.updateScreen
+field-write-never-read	v1_7_10:net/minecraft/client/gui/GuiScreen.allowUserInput:Z	1	1	EnderStorage	codechicken/enderstorage/storage/item/GuiEnderItemStorage.<init>
+call-to-stub	v1_7_10:net/minecraft/client/renderer/texture/TextureManager.resetBoundTexture()V  [empty body]	4	6	CodeChicken Core, ComputerCraft Turtles, Customizable Player Models	codechicken/core/render/TextureUtils.prepareTexture, dan200/computer/client/FixedWidthFontRenderer.drawString
+call-to-stub	v1_7_10:net/minecraftforge/client/MinecraftForgeClient.preloadTexture(Ljava/lang/String;)V  [empty body]	3	6	ComputerCraft Turtles, Immibis Core, Resource Engineering	dan200/turtle/client/CCTurtleProxyClient.load, resourceengineering/client/core/ClientProxy.registerRenderInformation
+call-to-stub	v1_6_4:cpw/mods/fml/relauncher/RelaunchClassLoader.registerTransformer(Ljava/lang/String;)V  [empty body]	3	4	CodeChicken Core, Immibis Core, MiscPeripherals	codechicken/core/asm/MCPDeobfuscationTransformer.load, mods/immibis/core/ImmibisCore.<clinit>
+call-to-stub	v1_7_10:net/minecraft/world/gen/ChunkProviderServer.unloadChunksIfNotNearSpawn(II)V  [empty body]	3	3	ChickenChunks, Dimensional Anchors, Mystcraft	codechicken/chunkloader/ChunkLoaderManager.cleanChunks, mods/immibis/chunkloader/porting/ChunkLoadInterface132.removeChunk
+call-to-stub	v1_7_10:org/lwjgl/input/Mouse.setGrabbed(Z)V  [empty body]	1	2	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.grabMouseCursor
+call-to-stub	v1_7_10:codechicken/nei/api/API.addSetRange(Ljava/lang/String;Lcodechicken/nei/MultiItemRange;)V  [empty body]	1	1	Immibis's Microblocks (Checks for incorrect installation, ignore this)	mods/immibis/microblocks/crossmod/NEIMicroblocksConfig.loadConfig
+call-to-stub	v1_7_10:codechicken/nei/api/API.setMaxDamageException(II)V  [empty body]	1	1	Immibis's Microblocks (Checks for incorrect installation, ignore this)	mods/immibis/microblocks/crossmod/NEIMicroblocksConfig.loadConfig
+call-to-stub	v1_7_10:cpw/mods/fml/common/registry/LanguageRegistry.reloadLanguageTable()V  [empty body]	1	1	Sprintable	neko/shulker/sprintable/SprintableMod.preInit
+call-to-stub	v1_7_10:net/minecraft/server/management/PlayerManager.removePlayer(Lnet/minecraft/entity/player/EntityPlayerMP;)V  [empty body]	1	1	Mystcraft	com/xcompwiz/mystcraft/linking/LinkController.teleportEntity
+call-to-stub	v1_7_10:net/minecraft/world/chunk/storage/ExtendedBlockStorage.setExtBlocklightValue(IIII)V  [empty body]	1	1	Applied Energistics	appeng/world/CachedPlane$Column.setBlockIDWithMetadata
+reflection-unresolved	v1_7_10:net/minecraft/client/gui/GuiControls.scrollPane [field]	1	1	BackportCraft	net/newonold/GuiControlsCustom.initGui
+reflection-unresolved	v1_7_10:net/minecraft/client/gui/GuiCreateWorld.parentScreen|parentScreen|a|b [field]	1	1	BackportCraft	net/newonold/MenuTickHandler.tickStart
+reflection-unresolved	v1_7_10:net/minecraft/client/gui/GuiLanguage.languageList|languageList|c [field]	1	1	BackportCraft	net/newonold/GuiLanguageCustom.initGui
+reflection-unresolved	v1_7_10:net/minecraft/client/gui/GuiLanguage.parentGui|parentGui|a|b [field]	1	1	BackportCraft	net/newonold/MenuTickHandler.tickStart
+reflection-unresolved	v1_7_10:net/minecraft/client/gui/GuiMultiplayer.serverSlotContainer|serverSlotContainer|d [field]	1	1	BackportCraft	net/newonold/GuiMultiplayerCustom.initGui
+reflection-unresolved	v1_7_10:net/minecraft/client/gui/GuiOptions.parentScreen|parentScreen|a|b [field]	1	1	BackportCraft	net/newonold/MenuTickHandler.tickStart
+reflection-unresolved	v1_7_10:net/minecraft/client/gui/GuiSelectWorld.parentScreen|parentScreen|a|b [field]	1	1	BackportCraft	net/newonold/MenuTickHandler.tickStart
+reflection-unresolved	v1_7_10:net/minecraft/client/gui/GuiSelectWorld.worldSlotContainer|worldSlotContainer|m [field]	1	1	BackportCraft	net/newonold/GuiSelectWorldCustom.initGui
+reflection-unresolved	v1_7_10:net/minecraft/entity/EntityLivingBase.bodyHelper|bM [field]	1	1	Dragon Mounts Forge (WIP)	info/ata4/minecraft/dragon/server/entity/EntityTameableDragon.<init>
+reflection-unresolved	v1_7_10:net/minecraft/entity/EntityLivingBase.moveHelper|bK [field]	1	1	Dragon Mounts Forge (WIP)	info/ata4/minecraft/dragon/server/entity/EntityTameableDragon.<init>
+reflection-phantom-field	v1_7_10:net/minecraft/entity/EntityLivingBase.recentlyHit|recentlyHit [field]	1	2	Liquid XP	mods/immibis/lxp/CatalyzerTile.updateEntity
+call-to-constant-stub	v1_7_10:net/minecraft/client/ClientBrandRetriever.getClientModName()Ljava/lang/String;  [returns constant fml,forge]	2	4	Customizable Player Models, UniLib	com/tom/cpm/client/GuiImpl.drawScreen, com/gitlab/cdagaming/unilib/ModUtils.<clinit>
+call-to-constant-stub	v1_6_4:forward/Forward152.empty()Ljava/lang/String;  [returns constant ]	1	2	Dimensional Anchors	mods/immibis/chunkloader/DimensionalAnchors.setQuotaOverride
+call-to-constant-stub	v1_6_4:facade/net/minecraft/client/renderer/texture/TextureAtlasSprite.mcc$super$loadTexture(Llegacyconnector/v1_7_10/net/minecraft/client/renderer/texture/TextureAtlasSprite;Llegacyconnector/v1_7_10/net/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/client/texturepacks/ITexturePack;Ljava/lang/String;Ljava/lang/String;Ljava/awt/image/BufferedImage;Ljava/util/ArrayList;)Z  [returns constant 0]	1	1	CodeChicken Core	codechicken/core/render/TextureSpecial.loadTexture
+call-to-constant-stub	v1_6_4:facade/net/minecraft/network/NetHandlerPlayServer.packetSize(Llegacyconnector/v1_7_10/net/minecraft/network/NetHandlerPlayServer;)I  [returns constant 0]	1	1	Mystcraft	com/xcompwiz/mystcraft/tileentity/TileEntityLectern.updateEntity
+call-to-constant-stub	v1_7_10:cpw/mods/fml/common/FMLCommonHandler.getModName()Ljava/lang/String;  [returns constant fml,forge,legacyconnector]	1	1	Customizable Player Models	com/tom/cpm/CustomPlayerModels.getMCBrand
+call-to-constant-stub	v1_7_10:org/lwjgl/input/Keyboard.isCreated()Z  [returns constant 1]	1	1	UniLib	com/gitlab/cdagaming/unilib/utils/KeyUtils.onTick
+override-shim-only	v1_7_10:net/minecraft/inventory/Slot.isSlotInInventory(Lnet/minecraft/inventory/IInventory;I)Z	2	4	Applied Energistics, Mystcraft	appeng/slot/NullSlot.isSlotInInventory, com/xcompwiz/mystcraft/inventory/SlotFiltered.isSlotInInventory
+override-shim-only	v1_7_10:net/minecraft/world/chunk/IChunkProvider.chunkExists(II)Z	1	2	Mystcraft	com/xcompwiz/mystcraft/generation/ChunkProviderSubGen.chunkExists
+override-shim-only	v1_7_10:forestry/api/apiculture/IAlleleBeeSpecies.getRoot()Lforestry/api/apiculture/IBeeRoot;	1	1	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeSpecies.getRoot
+override-shim-only	v1_7_10:forestry/api/apiculture/IBeeMutation.getRoot()Lforestry/api/apiculture/IBeeRoot;	1	1	Binnie Core	binnie/extrabees/genetics/ExtraBeeMutation.getRoot
+override-shim-only	v1_7_10:forestry/api/arboriculture/IAlleleTreeSpecies.getRoot()Lforestry/api/arboriculture/ITreeRoot;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeSpecies.getRoot
+override-shim-only	v1_7_10:forestry/api/arboriculture/ITreeMutation.getRoot()Lforestry/api/arboriculture/ITreeRoot;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeMutation.getRoot
+override-shim-only	v1_7_10:forestry/api/lepidopterology/IAlleleButterflySpecies.getRoot()Lforestry/api/lepidopterology/IButterflyRoot;	1	1	Binnie Core	binnie/extratrees/genetics/ButterflySpecies.getRoot
+override-shim-only	v1_7_10:net/minecraft/entity/Entity.getFlag(I)Z	1	1	MiscPeripherals	miscperipherals/util/FakePlayer.getFlag
+override-shim-only	v1_7_10:net/minecraft/entity/Entity.setFlag(IZ)V	1	1	MiscPeripherals	miscperipherals/util/FakePlayer.setFlag
+override-shim-only	v1_7_10:net/minecraft/entity/player/EntityPlayer.addToPlayerScore(Lnet/minecraft/entity/Entity;I)V	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.addToPlayerScore
+override-shim-only	v1_7_10:net/minecraft/entity/player/EntityPlayer.getItemInUse()Lnet/minecraft/item/ItemStack;	1	1	Tubestuff	mods/immibis/tubestuff/EntityPlayerFakeTS.getItemInUse
+override-shim-only	v1_7_10:net/minecraft/item/Item.setUnlocalizedName(Ljava/lang/String;)Lnet/minecraft/item/Item;	1	1	BC Builders	buildcraft/core/ItemBuildCraft.setUnlocalizedName
+override-shim-only	v1_7_10:net/minecraft/util/IIcon.getSheetHeight()I	1	1	Applied Energistics	appeng/render/FullIcon.getSheetHeight
+override-shim-only	v1_7_10:net/minecraft/util/IIcon.getSheetWidth()I	1	1	Applied Energistics	appeng/render/FullIcon.getSheetWidth
+override-shim-only	v1_7_10:net/minecraft/world/gen/structure/StructureVillagePieces$Village.getVillagerType(I)I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/gen/structure/ComponentVillageArchivistHouse.getVillagerType
+field-write-self-read	v1_7_10:net/minecraft/entity/Entity.ySize:F	1	6	BackportCraft	net/newonold/ElytraHandler.stopFlying
+field-write-self-read	v1_7_10:net/minecraft/entity/EntityLivingBase.skinUrl:Ljava/lang/String;	1	3	Classic Utilities	classic_utilities/forge/feature/SkinFixController.apply
+field-write-self-read	v1_7_10:net/minecraft/world/gen/ChunkProviderServer.currentChunkLoader:Lnet/minecraft/world/chunk/storage/IChunkLoader;	1	2	Mystcraft	com/xcompwiz/mystcraft/command/CommandRegenerateChunk.processCommand
+field-write-self-read	v1_7_10:net/minecraftforge/event/entity/EntityEvent$CanUpdate.canUpdate:Z	1	1	Dimensional Anchors	mods/immibis/chunkloader/porting/ChunkLoadInterface132.checkEntityUpdate
