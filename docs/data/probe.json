@@ -73251,6 +73251,3032 @@
    "source": "modrinth"
   },
   {
+   "mc": "1.14.4",
+   "date": "2026-12-28",
+   "version": "0.6.3-nightly.3.47c93f0",
+   "counts": {
+    "links": 310,
+    "soft": 14,
+    "stubs": 0,
+    "gap_shim": 8,
+    "gap_mod": 8,
+    "gap_lib": 2,
+    "gap_version": 0,
+    "obsolete": 59,
+    "native": 11,
+    "engine": 2
+   },
+   "env": {
+    "layer": "0.6.3-nightly.3.47c93f0",
+    "jars": 417,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "5b2464849be3"
+   },
+   "mods": [
+    [
+     "6 Stairs",
+     "1-mcmeta-4-26_1.13-1.20.4+mod",
+     "links",
+     ""
+    ],
+    [
+     "Absent By Design Mod",
+     "1.14.4-1.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Additional Lanterns",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Admin Utilities",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Adrenaline Rush : Second Chance",
+     "1.6",
+     "obsolete",
+     ""
+    ],
+    [
+     "Ageing Spawners",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "AIOT Botania",
+     "1.14.4-1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Allomancy",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Ambulance",
+     "2.45",
+     "obsolete",
+     ""
+    ],
+    [
+     "Amethyst Equipment",
+     "3.0.0",
+     "gap_mod",
+     "org.kylebeep.legacyconnector.v1_17_1.world.DecoratedFeature1171$Config.<init>"
+    ],
+    [
+     "Animal Crops",
+     "1.14.4-0.3.2",
+     "links",
+     ""
+    ],
+    [
+     "AppleSkin",
+     "1.0.14",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Armor Stand´s Custom Poses",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Asgard Shield Reloaded",
+     "0.3",
+     "links",
+     ""
+    ],
+    [
+     "AttributeFix",
+     "3.0.3",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "auto lucky block",
+     "3.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "AutoRegLib",
+     "1.4-35",
+     "links",
+     ""
+    ],
+    [
+     "AxomRed's Falling Trees",
+     "0.0.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Backport Recipes",
+     "0.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Bacterium Forge mod",
+     "1.0",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Bad Sleep",
+     "1.0.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "BadMobs",
+     "3.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Balanced Horse Armor Recipes",
+     "3.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Balkon's WeaponMod: Legacy",
+     "1.26.0",
+     "links",
+     ""
+    ],
+    [
+     "Bamboo Everything",
+     "1.14-1.1.2",
+     "links",
+     ""
+    ],
+    [
+     "Benched",
+     "1.2.2",
+     "links",
+     ""
+    ],
+    [
+     "Better Crafting Recipes ( whwdzg's Recipe)",
+     "1.9.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Better Gamemode",
+     "1.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Better melon",
+     "2.10.1144",
+     "links",
+     ""
+    ],
+    [
+     "Better Mob Drop",
+     "1.2.6.0",
+     "links",
+     ""
+    ],
+    [
+     "Better Mob Drop(No Advancements Version)",
+     "1.2.6.0",
+     "links",
+     ""
+    ],
+    [
+     "Better Ore Smelting",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "Better Sprinting",
+     "3.0.1a",
+     "links",
+     ""
+    ],
+    [
+     "Better turtle scute",
+     "1.2.1144",
+     "links",
+     ""
+    ],
+    [
+     "Better With Minecolonies",
+     "1.14.4-1.12.13",
+     "links",
+     ""
+    ],
+    [
+     "BetterBurning",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "BetterThanMending",
+     "1.3.2",
+     "links",
+     ""
+    ],
+    [
+     "Biomes O' Plenty",
+     "1.14.4-9.0.0.259",
+     "links",
+     ""
+    ],
+    [
+     "Blaze Rod Recipe",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Block Blocker",
+     "1.14.4-1.3.1",
+     "links",
+     ""
+    ],
+    [
+     "BlueMap",
+     "3.9",
+     "links",
+     ""
+    ],
+    [
+     "Bone Equipment",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Bookshelf",
+     "4.4.74",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Border Expands Per Day",
+     "1.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Botania",
+     "r1.11-379",
+     "links",
+     ""
+    ],
+    [
+     "BotanyPots",
+     "1.0.12",
+     "links",
+     ""
+    ],
+    [
+     "Bottle o' Enchanting Recipe",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Brain Over Brawn",
+     "0",
+     "links",
+     ""
+    ],
+    [
+     "Brick Furnace",
+     "1.5.1-1.14.4_1.15.X",
+     "links",
+     ""
+    ],
+    [
+     "Builder's Palette",
+     "0.1.6",
+     "links",
+     ""
+    ],
+    [
+     "Burnable Cobwebs",
+     "0.1.8",
+     "links",
+     ""
+    ],
+    [
+     "Caelus API",
+     "FORGE-1.14.4-1.0.1.2",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Cake Chomps",
+     "FORGE-1.14.4-2.0",
+     "links",
+     ""
+    ],
+    [
+     "CalcMod",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Campfire Creations",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "castles",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Ceiling Torch",
+     "v1.8",
+     "links",
+     ""
+    ],
+    [
+     "Ceramic Bucket",
+     "2.5.5-1.14.4",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Ceramic Shears",
+     "1.3.2-1.14.4",
+     "links",
+     ""
+    ],
+    [
+     "Champions",
+     "FORGE-1.14.4-2.0-beta2",
+     "links",
+     ""
+    ],
+    [
+     "Cheaper Golden Apple Recipe",
+     "1-Cheaper_Golden_Apple_Recipe",
+     "obsolete",
+     ""
+    ],
+    [
+     "Chunk Loaders",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Cloth Config Forge v2 API",
+     "1.4.1",
+     "links",
+     ""
+    ],
+    [
+     "clover",
+     "2024.0128.1",
+     "links",
+     ""
+    ],
+    [
+     "Clumps",
+     "4.0.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Coal Explosion",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "Cobble For Days",
+     "1.0.10",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Cobweb Recipe",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "CodeChicken Lib",
+     "3.2.8.374",
+     "gap_shim",
+     "net.minecraft.server.players.PlayerList.broadcastAll"
+    ],
+    [
+     "CoffeeG's Wall Climbing",
+     "2.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Coins",
+     "0.9.2",
+     "links",
+     ""
+    ],
+    [
+     "Colytra",
+     "FORGE-1.14.4-2.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Comforts",
+     "FORGE-1.14.4-2.0-beta6",
+     "links",
+     ""
+    ],
+    [
+     "Comics Bubbles Chat",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "Connected Glass",
+     "1.1.15",
+     "links",
+     ""
+    ],
+    [
+     "Consecration",
+     "FORGE-1.14.4-2.0-beta2",
+     "links",
+     ""
+    ],
+    [
+     "Construction Wand",
+     "1.14.4-2.4",
+     "links",
+     ""
+    ],
+    [
+     "Cooperative Advancements",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Coords",
+     "1.2.2",
+     "obsolete",
+     ""
+    ],
+    [
+     "Corpse Complex",
+     "FORGE-1.14.4-2.0-beta6",
+     "links",
+     ""
+    ],
+    [
+     "Cosmetic Beds",
+     "FORGE-1.14.4-2.0.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Craft Saddles and Horse Armor",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Craftable Enchants",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Craftable Gunpowder",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "Craftable Horse Armor",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "craftable horse items",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Craftable Name Tag",
+     "2.0",
+     "links",
+     ""
+    ],
+    [
+     "Craftable Saddles",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "Craftable Totem of Undying",
+     "2.0",
+     "links",
+     ""
+    ],
+    [
+     "Crafting+",
+     "26.2",
+     "obsolete",
+     ""
+    ],
+    [
+     "CraftTweaker",
+     "5.0.1.202",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Create: Fast Schematic Cannon",
+     "2.6.5-0.2.3",
+     "links",
+     ""
+    ],
+    [
+     "Creatures Love Beacons",
+     "FORGE-1.14.4-2.0",
+     "links",
+     ""
+    ],
+    [
+     "Creeper Confetti",
+     "3.0",
+     "links",
+     ""
+    ],
+    [
+     "Creeper Drop TNT",
+     "1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Crossroads",
+     "1.14.4-2.0.1",
+     "links",
+     ""
+    ],
+    [
+     "CTD Core",
+     "2.0.5b",
+     "links",
+     ""
+    ],
+    [
+     "ctLib",
+     "0.1.13",
+     "links",
+     ""
+    ],
+    [
+     "Cucumber Library",
+     "2.0.6",
+     "links",
+     ""
+    ],
+    [
+     "Culinary Construct",
+     "FORGE-1.14.4-2.0-beta3",
+     "links",
+     ""
+    ],
+    [
+     "Curio of Undying",
+     "FORGE-1.14.4-2.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Curios API",
+     "FORGE-1.14.4-1.0.6.1",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Curious Elytra",
+     "FORGE-1.14.4-1.0",
+     "links",
+     ""
+    ],
+    [
+     "Curious Shulker Boxes",
+     "FORGE-1.14.4-1.0.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Customizable Player Models",
+     "0.6.28a",
+     "gap_shim",
+     "com.mojang.blaze3d.platform.GlStateManager$Color"
+    ],
+    [
+     "Customized Dungeon Loot",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Cyclic",
+     "1.14.4-0.1.5",
+     "links",
+     ""
+    ],
+    [
+     "Dangerous Stone Cutter",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Dark Utilities",
+     "2.0.14",
+     "links",
+     ""
+    ],
+    [
+     "Dawn Of Time : Builder Edition",
+     "1.14.4-1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Death Chest",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "Default Configurations",
+     "1.0.3",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Dirt Tools and Armor",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "Discord Integration",
+     "2.3.0",
+     "gap_mod",
+     "net.neoforged.neoforge.common.ModConfigSpec.configFormat"
+    ],
+    [
+     "DONTUSECOMMAND",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Double Jump",
+     "2.9.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Double Slabs",
+     "1.12.0",
+     "links",
+     ""
+    ],
+    [
+     "Drop Head",
+     "2.2",
+     "obsolete",
+     ""
+    ],
+    [
+     "Dungeon Crawl",
+     "1.6.0",
+     "links",
+     ""
+    ],
+    [
+     "Dye Tweaks",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Dynmap",
+     "3.7-beta-4-935",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Döner kebab mod",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "e4mc Retro",
+     "1.0.2",
+     "gap_mod",
+     "dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.AsyncSSLPrivateKeyMethod"
+    ],
+    [
+     "Early Game Shulker",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Easyflint",
+     "1.0.04",
+     "links",
+     ""
+    ],
+    [
+     "Electronic Device Mod",
+     "0.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Elytra Crafting Recipe",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "EmbellishCraft",
+     "1.14.4-1.5.0",
+     "links",
+     ""
+    ],
+    [
+     "Emerald Equipment",
+     "2.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Enchantd Golden Apple Recipe",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Enchanted Golden Apple Addition",
+     "2.0",
+     "links",
+     ""
+    ],
+    [
+     "EnchantmentDescriptions",
+     "1.3.14",
+     "links",
+     ""
+    ],
+    [
+     "Ender Pearl Recipe",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "EnderStorage",
+     "2.4.8.144",
+     "links",
+     ""
+    ],
+    [
+     "Enigmatic Legacy",
+     "1.6.4",
+     "links",
+     ""
+    ],
+    [
+     "Entangled",
+     "1.4.1",
+     "gap_mod",
+     "net.neoforged.neoforge.client.ClientHooks.renderLitItem"
+    ],
+    [
+     "Environmental Creepers",
+     "1.6.0",
+     "links",
+     ""
+    ],
+    [
+     "Environmental Materials",
+     "2.1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Environmental Tech",
+     "2.1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Essentials",
+     "1.14.4-2.6.10",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Eugene's Wealthy Plains Village",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Exline's Wool to String",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Extra Disks",
+     "1.14.4-1.1",
+     "links",
+     ""
+    ],
+    [
+     "Extra Recipe",
+     "4.0.1-4",
+     "links",
+     ""
+    ],
+    [
+     "ExtraGems",
+     "2.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Fantasy Weapons",
+     "1.0-1.14.4",
+     "links",
+     ""
+    ],
+    [
+     "Farmhouse Decorations",
+     "26.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Farts Mod",
+     "1.14.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Fast Entity Transfer",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "feathertostring",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Find Me",
+     "",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Fishing Real",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "Flower Tweaks",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "FokusAPI",
+     "2.8",
+     "obsolete",
+     ""
+    ],
+    [
+     "Food Expansion: Reimagined",
+     "1.4.5",
+     "links",
+     ""
+    ],
+    [
+     "forever",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "FriendlyFire",
+     "3.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Fusion",
+     "1.3.5",
+     "gap_shim",
+     "net.minecraft.client.gui.screens.resourcepacks.ResourcePackSelectScreen"
+    ],
+    [
+     "Futurepack",
+     "28.0.164",
+     "gap_shim",
+     "net.minecraft.world.level.LevelReader.noCollision"
+    ],
+    [
+     "Genesis",
+     "2.5.0",
+     "gap_mod",
+     "net.neoforged.fml.loading.FMLLoader.getCurrent"
+    ],
+    [
+     "Geolosys",
+     "4.0",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Glasscutter",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Glassential",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Global XP",
+     "v1.4.10",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Glowing Players",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Gold Nugget Recycling",
+     "1.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Golden Berry Mod",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Golden Dandelion Backport",
+     "1.0.5.1",
+     "links",
+     ""
+    ],
+    [
+     "ground elements world",
+     "GE-1.002",
+     "links",
+     ""
+    ],
+    [
+     "Growable Ores",
+     "1.4.0-1.14.4-Forge",
+     "links",
+     ""
+    ],
+    [
+     "Gunpowder Crafting",
+     "1.21.7.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Heralds II",
+     "2.3",
+     "links",
+     ""
+    ],
+    [
+     "Hero Proof",
+     "5.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Horse Armor Craft",
+     "1.121.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Hunger Strike",
+     "1.14.4-2.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Illagers+",
+     "2.1(BETA)",
+     "links",
+     ""
+    ],
+    [
+     "Immersive Railroading",
+     "1.11.0",
+     "links",
+     ""
+    ],
+    [
+     "Improved Trident",
+     "2.1",
+     "links",
+     ""
+    ],
+    [
+     "Improved Vanilla",
+     "1.14.4-1.7.1",
+     "links",
+     ""
+    ],
+    [
+     "Industrial Foregoing",
+     "2.1.2",
+     "links",
+     ""
+    ],
+    [
+     "Infinite Items",
+     "1.4.2",
+     "obsolete",
+     ""
+    ],
+    [
+     "Infinity mending",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Initial Inventory",
+     "4.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Inspirations",
+     "1.14.4-1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Invis item frame",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Iron Jetpacks",
+     "2.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Iron Nugget Recycling",
+     "1.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Ironfish",
+     "1-mcmeta-4-41_1.13-1.20.5",
+     "links",
+     ""
+    ],
+    [
+     "Item Collectors",
+     "1.1.13",
+     "links",
+     ""
+    ],
+    [
+     "Japan Props",
+     "0.0.3-test",
+     "links",
+     ""
+    ],
+    [
+     "JEI Tweaker",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Joy of Painting",
+     "1.14.4-1.2",
+     "links",
+     ""
+    ],
+    [
+     "Just Another Ruby Mod",
+     "1.14.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Just Enough Crowns",
+     "1.3.4",
+     "links",
+     ""
+    ],
+    [
+     "Just Enough Items",
+     "6.0.1.30",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Just Potion Rings",
+     "2.0",
+     "links",
+     ""
+    ],
+    [
+     "Keep Inventory Always",
+     "1.0.4",
+     "obsolete",
+     ""
+    ],
+    [
+     "Kelka Backpack's",
+     "1.8",
+     "links",
+     ""
+    ],
+    [
+     "Kyoyu",
+     "1.2.0",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Landmines",
+     "1.0.8",
+     "links",
+     ""
+    ],
+    [
+     "LandOfSignals",
+     "1.5.1",
+     "links",
+     ""
+    ],
+    [
+     "Lava Monster",
+     "1.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Legendary Item",
+     "24.10.09",
+     "links",
+     ""
+    ],
+    [
+     "LenientCreepers",
+     "v1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Let Your Friend Eating!",
+     "1.1.3-alpha",
+     "links",
+     ""
+    ],
+    [
+     "LevelHearts",
+     "2.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Literally Nothing",
+     "1.0.6",
+     "obsolete",
+     ""
+    ],
+    [
+     "Loot Bag Mod",
+     "1.14.4-1.5.1",
+     "links",
+     ""
+    ],
+    [
+     "LostCities",
+     "1.14-2.0.28-alpha",
+     "links",
+     ""
+    ],
+    [
+     "Loyal Items",
+     "1.0.3",
+     "obsolete",
+     ""
+    ],
+    [
+     "Lucky Block Island",
+     "1-v2.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "LuckyTNTMod",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Lycanites Mobs",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Mace",
+     "3.1.3.0",
+     "engine",
+     "Minecraft 1.21.1 has its features (the mace)"
+    ],
+    [
+     "Magic Doorknob",
+     "1.14.4-0.5.0.2542",
+     "links",
+     ""
+    ],
+    [
+     "Magic Mirror",
+     "1.14.4-0.5.1.2667",
+     "links",
+     ""
+    ],
+    [
+     "Mandatory Optifine",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Masonry",
+     "",
+     "links",
+     ""
+    ],
+    [
+     "Matmos",
+     "7.0",
+     "links",
+     ""
+    ],
+    [
+     "MC-Sync",
+     "2.2.33+1.14.4-forge",
+     "links",
+     ""
+    ],
+    [
+     "McJtyLib",
+     "1.14-3.5.17-alpha",
+     "links",
+     ""
+    ],
+    [
+     "Mclogs",
+     "1.4.0-1.15",
+     "gap_lib",
+     "com.google.gson.FieldNamingPolicy.$values"
+    ],
+    [
+     "Merge Enchantments",
+     "4.2",
+     "links",
+     ""
+    ],
+    [
+     "Minecraft But It's Impossible to Die",
+     "1.3",
+     "links",
+     ""
+    ],
+    [
+     "MineMenu",
+     "1.14.4-1.8.2",
+     "links",
+     ""
+    ],
+    [
+     "MineTraps",
+     "2.0.0pre2",
+     "links",
+     ""
+    ],
+    [
+     "Missiles",
+     "0.1",
+     "links",
+     ""
+    ],
+    [
+     "Mo' Glowstone",
+     "2.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Mob Sunscreen",
+     "1.14.4-2.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Modern Decor Outdoor",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "ModernDecorMod",
+     "2.1.45",
+     "links",
+     ""
+    ],
+    [
+     "More Berry Uses",
+     "2.0.1",
+     "links",
+     ""
+    ],
+    [
+     "More Blocks",
+     "1.21.5.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "More Mobs",
+     "1.5.5+mod",
+     "obsolete",
+     ""
+    ],
+    [
+     "More Sweet Treats!",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "more underground structures",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "more_ships",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "MoreVanillaArmor",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "MoreVanillaTools",
+     "1.3.3",
+     "links",
+     ""
+    ],
+    [
+     "Moving Elevators",
+     "1.4.14",
+     "gap_mod",
+     "com.supermartijn642.core.generator.ModelGenerator$ElementBuilder.shape"
+    ],
+    [
+     "Mystical Adaptations",
+     "",
+     "links",
+     ""
+    ],
+    [
+     "Mystical Agradditions",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Mystical Agriculture",
+     "2.0.6",
+     "links",
+     ""
+    ],
+    [
+     "Mystical Garden Cloches",
+     "1.2.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Name Tag Crafting Backport",
+     "1.0.2",
+     "obsolete",
+     ""
+    ],
+    [
+     "Natural Progression",
+     "1.3.0b",
+     "links",
+     ""
+    ],
+    [
+     "Need More Structures",
+     "5.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "No Creeper",
+     "1.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "No Crop Trample",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "No Enchantment Cap Level",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "No Ender Pearl Damage",
+     "2",
+     "links",
+     ""
+    ],
+    [
+     "no f3",
+     "4",
+     "obsolete",
+     ""
+    ],
+    [
+     "No F3/Debug Screen",
+     "1.0.5",
+     "obsolete",
+     ""
+    ],
+    [
+     "No Invisible Particles",
+     "5",
+     "obsolete",
+     ""
+    ],
+    [
+     "No LAN Cheating",
+     "v1.0",
+     "links",
+     ""
+    ],
+    [
+     "No Player Nametags",
+     "4",
+     "obsolete",
+     ""
+    ],
+    [
+     "No Skeleton",
+     "1.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "No Spider",
+     "1.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "No Warden",
+     "1.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "NoAiSpawnEggs",
+     "3.01",
+     "links",
+     ""
+    ],
+    [
+     "NoDim",
+     "1.3.3-legacy",
+     "obsolete",
+     ""
+    ],
+    [
+     "NoRaidTotems",
+     "2.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Normal Damage",
+     "1.0.0-forge-java8",
+     "links",
+     ""
+    ],
+    [
+     "Nostalgic Fishing",
+     "1.21.7.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Nyctophobia Dread",
+     "2",
+     "links",
+     ""
+    ],
+    [
+     "Omnisearch",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Once Upon A Stroll",
+     "1.14.4-1.3.4",
+     "links",
+     ""
+    ],
+    [
+     "Op Dirt",
+     "2.0",
+     "links",
+     ""
+    ],
+    [
+     "Ownership Improved",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Packed Up",
+     "1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Passthrough Signs",
+     "1.14.4-2.3.3",
+     "links",
+     ""
+    ],
+    [
+     "Patchouli",
+     "1.14.4-1.1-27",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Phantom Membrane",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Pickle Tweaks",
+     "3.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Ping",
+     "1.14.4-1.6.3",
+     "links",
+     ""
+    ],
+    [
+     "Player Plates",
+     "1.14.4-forge-1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "PlayTimeStatistics",
+     "1.14.x-zh-CN",
+     "links",
+     ""
+    ],
+    [
+     "Plonk",
+     "10.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Portality",
+     "2.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Progressive Ender Eyes",
+     "1.5",
+     "obsolete",
+     ""
+    ],
+    [
+     "Project Expansion",
+     "1.14.4-1.0.10",
+     "links",
+     ""
+    ],
+    [
+     "ProxyCompatibleForge",
+     "1.3.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "PTS-Deco",
+     "4.0.5",
+     "links",
+     ""
+    ],
+    [
+     "PymTech",
+     "",
+     "links",
+     ""
+    ],
+    [
+     "Quark",
+     "r2.0-212",
+     "links",
+     ""
+    ],
+    [
+     "Random Teleport Mod",
+     "3.3.0+1.15",
+     "links",
+     ""
+    ],
+    [
+     "Ranged Pumps",
+     "0.6.1",
+     "links",
+     ""
+    ],
+    [
+     "Rare Ice",
+     "0.1.0",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Raw Ores Processing",
+     "1.6",
+     "links",
+     ""
+    ],
+    [
+     "Realistic Explosion Physics",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Realistic Horse Genetics",
+     "1.14.4-1.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Rebirth:Paintings",
+     "12.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Rechiseled",
+     "1.1.6",
+     "links",
+     ""
+    ],
+    [
+     "Recycle Leather",
+     "1.121.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Red Pandas",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Refined Storage",
+     "1.7.3",
+     "links",
+     ""
+    ],
+    [
+     "Refined Storage Addons",
+     "0.5",
+     "links",
+     ""
+    ],
+    [
+     "Restrictions",
+     "1.14-1.3.10",
+     "links",
+     ""
+    ],
+    [
+     "RFToolsBase",
+     "1.14-0.0.12-alpha",
+     "links",
+     ""
+    ],
+    [
+     "RFToolsBuilder",
+     "1.14-1.2.12-alpha",
+     "links",
+     ""
+    ],
+    [
+     "RFToolsPower",
+     "1.14-1.2.12-alpha",
+     "links",
+     ""
+    ],
+    [
+     "RFToolsStorage",
+     "1.14-0.0.7-alpha",
+     "links",
+     ""
+    ],
+    [
+     "RFToolsUtility",
+     "1.14-1.2.14-alpha",
+     "links",
+     ""
+    ],
+    [
+     "Rich Husk",
+     "1-mcmeta-4-41_1.13-1.20.5",
+     "links",
+     ""
+    ],
+    [
+     "Road Stuff 2",
+     "1.14.4-2.1.1",
+     "links",
+     ""
+    ],
+    [
+     "RS Polymorph",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Saddle Crafting Backport",
+     "1.0.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Sapling Tweaks",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Scaling Health",
+     "2.5.6+54",
+     "links",
+     ""
+    ],
+    [
+     "Scarecrows",
+     "v1.0.8",
+     "links",
+     ""
+    ],
+    [
+     "Scarecrows' Territory",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Seamless Trading",
+     "1.14.4-1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "SecurityCraft",
+     "v1.8.22.2",
+     "links",
+     ""
+    ],
+    [
+     "Seeded Grass",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Serene Seasons",
+     "1.14.4-2.0.0.70",
+     "links",
+     ""
+    ],
+    [
+     "Sherds+",
+     "1.21.7.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Shulkers Drop Boxes",
+     "1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Silent Gear",
+     "1.4.6+72",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Silent Lib",
+     "4.4.0+44",
+     "links",
+     ""
+    ],
+    [
+     "Silent Mobs/Minecarts",
+     "3.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Silver's Better Wood Cutting Stone Cutter",
+     "1.7",
+     "obsolete",
+     ""
+    ],
+    [
+     "Simple Day Display",
+     "4",
+     "obsolete",
+     ""
+    ],
+    [
+     "Simple Generators",
+     "2.1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Simple Glowing",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Simple Magnets",
+     "1.1.13",
+     "links",
+     ""
+    ],
+    [
+     "SimpleWhitelist",
+     "2.1.0",
+     "gap_lib",
+     "com.google.gson.FieldNamingPolicy$3.separateCamelCase"
+    ],
+    [
+     "Simply Tea",
+     "2.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Sit",
+     "v1.3",
+     "links",
+     ""
+    ],
+    [
+     "Skinned Carts",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Skippy Pearls",
+     "1.3",
+     "links",
+     ""
+    ],
+    [
+     "Smelted Leather",
+     "1-Smelted_Leather",
+     "obsolete",
+     ""
+    ],
+    [
+     "Snow Under Trees",
+     "v1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Snowmancy",
+     "v1.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Solar Flux Reborn",
+     "14.1.5",
+     "links",
+     ""
+    ],
+    [
+     "Spawner Control",
+     "1.3",
+     "links",
+     ""
+    ],
+    [
+     "speedyHopper",
+     "1.1+mc1.14.4-1.16.5",
+     "obsolete",
+     ""
+    ],
+    [
+     "Sponge Recipe",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Stamina Meter",
+     "2",
+     "links",
+     ""
+    ],
+    [
+     "Stats Keeper",
+     "",
+     "links",
+     ""
+    ],
+    [
+     "Stonecobbling",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Stonecutter Damage",
+     "1-mcmeta-4",
+     "links",
+     ""
+    ],
+    [
+     "Storage Drawers",
+     "1.14.4-6.0.6",
+     "links",
+     ""
+    ],
+    [
+     "StuffASockInIt",
+     "3.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Submerged Explosions",
+     "1.0.0",
+     "gap_shim",
+     "net.minecraft.world.level.material.FluidState.getExplosionResistance"
+    ],
+    [
+     "Supereme Back",
+     "2.4",
+     "obsolete",
+     ""
+    ],
+    [
+     "SuperMartijn642's Config Library",
+     "1.1.8.1",
+     "links",
+     ""
+    ],
+    [
+     "SuperMartijn642's Core Lib",
+     "1.1.30",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Survival Weather Control",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Sushi Mod",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Sword Blocking Combat",
+     "1.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Tablist Health Indicator",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "TC-Redstone",
+     "3.2.5.2",
+     "links",
+     ""
+    ],
+    [
+     "tctcore",
+     "2.0",
+     "links",
+     ""
+    ],
+    [
+     "TellMe",
+     "0.8.1",
+     "links",
+     ""
+    ],
+    [
+     "Tesseract",
+     "1.0.41.1",
+     "gap_shim",
+     "net.minecraft.client.renderer.blockentity.TheEndPortalRenderer.<init>"
+    ],
+    [
+     "TexelsPaintings",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "The Endergetic Expansion",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "The Midnight",
+     "0.4.7",
+     "links",
+     ""
+    ],
+    [
+     "The Rings of Power",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "This Tsunami",
+     "15.2",
+     "links",
+     ""
+    ],
+    [
+     "ThreeCore",
+     "",
+     "gap_shim",
+     "net.minecraft.client.renderer.entity.ThrownItemRenderer.<init>"
+    ],
+    [
+     "Throwable Explosives",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Time Adjustment",
+     "2.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Tinkers' Mechworks",
+     "2.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Titanium",
+     "2.2.10",
+     "gap_mod",
+     "com.hrznstudio.titanium.recipe.generator.titanium.ResourceRegistryProvider$1.<init>"
+    ],
+    [
+     "TNTimer",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Tool Kit",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "ToolUpgrades",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Totem Anywhere",
+     "1.1.7+1.19",
+     "obsolete",
+     ""
+    ],
+    [
+     "TpSetHome",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "TrackAPI",
+     "1.3",
+     "links",
+     ""
+    ],
+    [
+     "Trash Cans",
+     "1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Trash Slot",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Tree trimmer",
+     "12",
+     "obsolete",
+     ""
+    ],
+    [
+     "Trident Craft",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Trident Recipe",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Tropicraft",
+     "8.0.0-alpha+39",
+     "gap_mod",
+     "net.tropicraft.core.client.entity.model.TropiSkellyModel.setupAnim"
+    ],
+    [
+     "TuffBlocks",
+     "1.2-1.14.4",
+     "engine",
+     "Minecraft 1.21.1 has its features (the tuff blocks)"
+    ],
+    [
+     "Uncrafted",
+     "4.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Underground Biomes",
+     "1.0-53",
+     "links",
+     ""
+    ],
+    [
+     "Universal Mod Core",
+     "1.3.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Unlimited Trading",
+     "3.3",
+     "obsolete",
+     ""
+    ],
+    [
+     "Useful Hats",
+     "1.9.2-1.14.4",
+     "links",
+     ""
+    ],
+    [
+     "Useful Snowball",
+     "2.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "V-Tweaks",
+     "3.1.7",
+     "links",
+     ""
+    ],
+    [
+     "ValkyrieLib",
+     "3.1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Vampires Need Umbrellas",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Vampirism",
+     "1.7.1",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Vanilla Hammers",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Vexxed",
+     "2.0.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "Villager Leads",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Villagers Drop Emeralds on Death",
+     "1.6.0",
+     "links",
+     ""
+    ],
+    [
+     "Waddles",
+     "1.14.4-0.8.3",
+     "links",
+     ""
+    ],
+    [
+     "War Hammers",
+     "1.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Waterfall Particle",
+     "1.0",
+     "obsolete",
+     ""
+    ],
+    [
+     "WAWLA",
+     "2.9.1",
+     "links",
+     ""
+    ],
+    [
+     "Wireless Chargers",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Woodcutter",
+     "2.0",
+     "links",
+     ""
+    ],
+    [
+     "Wooden Armors (+ Stone Armor)",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Wooden to Flint Tools",
+     "1.14-1.21.1-0.1",
+     "obsolete",
+     ""
+    ],
+    [
+     "Wool Recipes",
+     "1.6",
+     "links",
+     ""
+    ],
+    [
+     "World Stripper",
+     "1.7.2-1.14.4",
+     "links",
+     ""
+    ],
+    [
+     "worldedit-hang-fix",
+     "1.0.5",
+     "obsolete",
+     ""
+    ],
+    [
+     "Wormhole (Portals)",
+     "1.2.1",
+     "gap_shim",
+     "net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection.compiled"
+    ],
+    [
+     "Wyrmroost",
+     "1.1.0-b3",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Xaero's Minimap",
+     "23.3.14",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Xaero's World Map",
+     "1.29.17",
+     "links",
+     ""
+    ],
+    [
+     "Xerca Mod",
+     "1.14.4-2.4",
+     "links",
+     ""
+    ],
+    [
+     "Xerca's Music Maker Mod",
+     "1.14.4-1.4",
+     "links",
+     ""
+    ],
+    [
+     "XNet",
+     "1.14-1.8.7-alpha",
+     "links",
+     ""
+    ],
+    [
+     "XP From Harvest",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "XP Tome",
+     "v2.0",
+     "links",
+     ""
+    ],
+    [
+     "YDM's Weapon Master",
+     "4.2.3",
+     "links",
+     ""
+    ],
+    [
+     "Yeth's TPA",
+     "1.2.0",
+     "links",
+     ""
+    ]
+   ],
+   "source": "modrinth",
+   "vs": {
+    "date": "2026-12-22",
+    "version": "0.6.2-nightly.654.8e72a72",
+    "regressed": [
+     [
+      "Submerged Explosions",
+      "links",
+      "gap_shim"
+     ]
+    ],
+    "fixed": [
+     [
+      "AIOT Botania",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Allomancy",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Animal Crops",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Asgard Shield Reloaded",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Bacterium Forge mod",
+      "gap_shim",
+      "soft"
+     ],
+     [
+      "Balkon's WeaponMod: Legacy",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Better Sprinting",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Biomes O' Plenty",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Block Blocker",
+      "soft",
+      "links"
+     ],
+     [
+      "Botania",
+      "gap_lib",
+      "links"
+     ],
+     [
+      "BotanyPots",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Brick Furnace",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Builder's Palette",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "Ceiling Torch",
+      "soft",
+      "links"
+     ],
+     [
+      "Champions",
+      "soft",
+      "links"
+     ],
+     [
+      "Chunk Loaders",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Comforts",
+      "soft",
+      "links"
+     ],
+     [
+      "Comics Bubbles Chat",
+      "soft",
+      "links"
+     ],
+     [
+      "Connected Glass",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "Construction Wand",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "Corpse Complex",
+      "soft",
+      "links"
+     ],
+     [
+      "Craftable Enchants",
+      "soft",
+      "links"
+     ],
+     [
+      "Creeper Confetti",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Crossroads",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Cucumber Library",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Culinary Construct",
+      "soft",
+      "links"
+     ],
+     [
+      "Cyclic",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Dark Utilities",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Dawn Of Time : Builder Edition",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Double Slabs",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Dungeon Crawl",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Döner kebab mod",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Electronic Device Mod",
+      "soft",
+      "links"
+     ],
+     [
+      "EnchantmentDescriptions",
+      "soft",
+      "links"
+     ],
+     [
+      "Enigmatic Legacy",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Entangled",
+      "gap_shim",
+      "gap_mod"
+     ],
+     [
+      "Environmental Creepers",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Environmental Tech",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "Essentials",
+      "gap_shim",
+      "soft"
+     ],
+     [
+      "Fantasy Weapons",
+      "soft",
+      "links"
+     ],
+     [
+      "Fast Entity Transfer",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Glassential",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Global XP",
+      "gap_shim",
+      "soft"
+     ],
+     [
+      "Golden Dandelion Backport",
+      "soft",
+      "links"
+     ],
+     [
+      "Hunger Strike",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "Illagers+",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Improved Vanilla",
+      "soft",
+      "links"
+     ],
+     [
+      "Industrial Foregoing",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Inspirations",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Iron Jetpacks",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Kyoyu",
+      "gap_shim",
+      "soft"
+     ],
+     [
+      "Landmines",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Legendary Item",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "LostCities",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "LuckyTNTMod",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Lycanites Mobs",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Magic Doorknob",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Magic Mirror",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "McJtyLib",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "MineMenu",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Modern Decor Outdoor",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "Moving Elevators",
+      "gap_shim",
+      "gap_mod"
+     ],
+     [
+      "Mystical Agriculture",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "No LAN Cheating",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Packed Up",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Pickle Tweaks",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "Ping",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Plonk",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Portality",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Project Expansion",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "PTS-Deco",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "PymTech",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Quark",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Realistic Horse Genetics",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Rechiseled",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Refined Storage",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "RFToolsBase",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "RFToolsBuilder",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "RFToolsPower",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "RFToolsStorage",
+      "soft",
+      "links"
+     ],
+     [
+      "RFToolsUtility",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Scaling Health",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Scarecrows",
+      "soft",
+      "links"
+     ],
+     [
+      "Scarecrows' Territory",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "SecurityCraft",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Serene Seasons",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Silent Gear",
+      "gap_shim",
+      "soft"
+     ],
+     [
+      "Silent Lib",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Simply Tea",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Skinned Carts",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "Snowmancy",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Solar Flux Reborn",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "Stats Keeper",
+      "gap_mod",
+      "links"
+     ],
+     [
+      "Storage Drawers",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "SuperMartijn642's Core Lib",
+      "gap_shim",
+      "soft"
+     ],
+     [
+      "Sword Blocking Combat",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "TC-Redstone",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "TellMe",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "The Endergetic Expansion",
+      "gap_shim",
+      "links"
+     ],
+     [
+      "The Midnight",
+      "gap_shim",
+      "links"
+     ]
+    ],
+    "regressedCount": 1,
+    "fixedCount": 116
+   }
+  },
+  {
    "mc": "1.15.2",
    "date": "2026-12-22",
    "version": "0.6.2-nightly.654.8e72a72",
