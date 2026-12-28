@@ -40,6 +40,7 @@ public final class SrgMethodOwners {
     private final Map<String, Integer> classes = new HashMap<>();
     /** {@code name + descriptor} (classes as numbers) to the names of the classes that declared it, as {@code ownerName} gave them. */
     private final Map<String, Set<String>> owners = new HashMap<>();
+    private Set<String> names;
 
     /**
      * @param lines     the file
@@ -92,6 +93,15 @@ public final class SrgMethodOwners {
     public Set<String> declaring(String name, String desc) {
         String numbered = numbered(desc, classes);
         return numbered == null ? Set.of() : owners.getOrDefault(name + numbered, Set.of());
+    }
+
+    /** True when some class declared a method with an SRG id of this readable name. */
+    public synchronized boolean named(String name) {
+        if (names == null) {
+            names = new HashSet<>();
+            for (String k : owners.keySet()) names.add(k.substring(0, k.indexOf('(')));
+        }
+        return names.contains(name);
     }
 
     /** The descriptor with the listed classes as numbers; classes that are not listed (the JDK's, libraries') stay. */

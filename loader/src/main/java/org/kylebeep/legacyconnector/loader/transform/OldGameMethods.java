@@ -43,6 +43,9 @@ final class OldGameMethods {
     private final Map<String, Set<String>> lineage = new HashMap<>();
     private final Map<String, Set<String>> added;
     private final Set<String> addedNames = new HashSet<>();
+    private final Set<String> addedPlain = new HashSet<>();
+    /** The jar's version, or empty in a table made by hand. */
+    private String version = "";
 
     /** @param mojang the Mojang name of a class the jar names (the identity from 1.17 on), as {@code owners} names its owners */
     OldGameMethods(SrgMethodOwners owners, UnaryOperator<String> mojang) {
@@ -55,12 +58,30 @@ final class OldGameMethods {
         this.mojang = mojang;
         this.added = added;
         added.values().forEach(addedNames::addAll);
+        for (String k : addedNames) addedPlain.add(k.substring(k.startsWith("-") ? 1 : 0, k.indexOf('(')));
     }
 
     /** For jars of {@code version}; null when the build has no table for it. */
     static OldGameMethods of(String version, Function<String, String> srgName, UnaryOperator<String> mojang) {
         SrgMethodOwners owners = SrgMethodOwners.get(version, srgName, mojang);
-        return owners == null ? null : new OldGameMethods(owners, mojang, newSince(version));
+        if (owners == null) return null;
+        OldGameMethods out = new OldGameMethods(owners, mojang, newSince(version));
+        out.version = version;
+        return out;
+    }
+
+    String version() {
+        return version;
+    }
+
+    /** True when some game class had or got a method of this name: the names {@link #hadId} and {@link #isNew} can say yes to. */
+    boolean knows(String name) {
+        return addedPlain.contains(name) || owners.named(name);
+    }
+
+    /** True when some game class had or got this method. */
+    boolean knows(String name, String desc) {
+        return !owners.declaring(name, desc).isEmpty() || addedNames.contains(name + mojang(desc));
     }
 
     /** What 1.21.1 has that {@code version} (1.x or 1.x.y) had not, by class. */

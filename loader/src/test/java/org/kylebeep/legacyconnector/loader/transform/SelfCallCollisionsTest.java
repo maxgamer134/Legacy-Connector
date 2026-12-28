@@ -471,7 +471,7 @@ class SelfCallCollisionsTest {
             ClassNode library = cls("lib/Animated", "java/lang/Object");
             library.access |= Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT;
             library.methods.add(new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, has, "(I)V", null, null));
-            if (!has.isEmpty()) set.put(library.name, org.kylebeep.legacyconnector.loader.shim.ClassInfo.of(library));
+            if (!has.isEmpty()) set.put(library.name, scanned(library));
             boolean separated = has.equals("getAnimation");
 
             Map<String, byte[]> classes = new HashMap<>(Map.of(own.name, bytes(own)));
@@ -479,9 +479,7 @@ class SelfCallCollisionsTest {
             assertEquals(separated ? java.util.Set.of(own.name + ".setCursorPosition(I)V") : java.util.Set.of(), r.renamed(), has);
 
             // the scan of the jar does not know the set; an add-on that calls the method decides the same way
-            Map<String, byte[]> scanned = new HashMap<>(Map.of(own.name, bytes(own)));
-            var info = org.kylebeep.legacyconnector.loader.shim.ClassInfo.of(own);
-            info.selfCallUndecided.putAll(separate(scanned).undecidedIn(own.name));
+            var info = scanned(own);
             assertEquals(Map.of("setCursorPosition(I)V", java.util.Set.of("lib/Animated")), info.selfCallUndecided);
             set.put(own.name, info);
             ClassNode caller = cls("addon/Caller", "java/lang/Object");
@@ -502,10 +500,55 @@ class SelfCallCollisionsTest {
                     "net/minecraft/util/LazyLoadedValue", "m_179281_", "()Ljava/lang/Object;", false), new InsnNode(Opcodes.ARETURN)));
             ClassNode library = cls("lib/BaseField", "net/minecraft/client/gui/components/EditBox");
             library.methods.add(method(has, "(I)V", new InsnNode(Opcodes.RETURN)));
-            var set = Map.of(library.name, org.kylebeep.legacyconnector.loader.shim.ClassInfo.of(library));
+            var set = Map.of(library.name, scanned(library));
             SelfCallCollisions.Result r = SelfCallCollisions.apply(new HashMap<>(Map.of(own.name, bytes(own))), BOX, Forge1201Transformer::srgSideType, set::get, boxGame());
             assertEquals(has.equals("tick") ? java.util.Set.of(own.name + ".setCursorPosition(I)V") : java.util.Set.of(), r.renamed(), has);
         }
+    }
+
+    /** An add-on's call of a field whose text box is above a third jar's class: renamed when the field's own jar renames the method. */
+    @Test
+    void aThirdJarFollowsWhatOnlyTheSetDecides() {
+        for (String has : List.of("tick", "setCursorPosition", "absent")) {
+            ClassNode own = field("lib/BaseField");
+            own.methods.add(method("value", "()Ljava/lang/Object;", new VarInsnNode(Opcodes.ALOAD, 1), new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                    "net/minecraft/util/LazyLoadedValue", "m_179281_", "()Ljava/lang/Object;", false), new InsnNode(Opcodes.ARETURN)));
+            ClassNode library = cls("lib/BaseField", "net/minecraft/client/gui/components/EditBox");
+            library.methods.add(method(has, "(I)V", new InsnNode(Opcodes.RETURN)));
+            Map<String, org.kylebeep.legacyconnector.loader.shim.ClassInfo> set = new HashMap<>(Map.of(own.name, scanned(own)));
+            if (!has.equals("absent")) set.put(library.name, scanned(library));
+            assertEquals(java.util.Set.of(), set.get(own.name).selfCallRenamed);
+            boolean separated = has.equals("tick");
+
+            SelfCallCollisions.Result r = SelfCallCollisions.apply(new HashMap<>(Map.of(own.name, bytes(own))), BOX, Forge1201Transformer::srgSideType, set::get, boxGame());
+            assertEquals(separated ? java.util.Set.of(own.name + ".setCursorPosition(I)V") : java.util.Set.of(), r.renamed(), has);
+
+            ClassNode caller = cls("addon/Caller", "java/lang/Object");
+            caller.methods.add(method("call", "(L" + own.name + ";)V", new VarInsnNode(Opcodes.ALOAD, 1), new InsnNode(Opcodes.ICONST_0),
+                    new MethodInsnNode(Opcodes.INVOKEVIRTUAL, own.name, "setCursorPosition", "(I)V", false), new InsnNode(Opcodes.RETURN)));
+            Map<String, byte[]> addon = new HashMap<>(Map.of(caller.name, bytes(caller)));
+            SelfCallCollisions.apply(addon, BOX, Forge1201Transformer::srgSideType, set::get, boxGame());
+            assertEquals(separated ? "setCursorPosition$mod" : "setCursorPosition", calls(node(addon.get(caller.name))).get(0).name, has);
+        }
+    }
+
+    /** Without the library nobody can say whose method it is: it keeps its name, and the method and the missing class are named. */
+    @Test
+    void aMethodKeptForAnAbsentLibraryIsNamed() {
+        ClassNode own = field("net/minecraft/client/gui/components/EditBox");
+        own.interfaces.add("lib/Animated");
+        own.methods.add(method("value", "()Ljava/lang/Object;", new VarInsnNode(Opcodes.ALOAD, 1), new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                "net/minecraft/util/LazyLoadedValue", "m_179281_", "()Ljava/lang/Object;", false), new InsnNode(Opcodes.ARETURN)));
+        SelfCallCollisions.Result r = SelfCallCollisions.apply(new HashMap<>(Map.of(own.name, bytes(own))), BOX, Forge1201Transformer::srgSideType, n -> null, boxGame());
+        assertEquals(java.util.Set.of(own.name + ".setCursorPosition(I)V"), r.kept());
+        assertEquals(java.util.Set.of(own.name + ".setCursorPosition(I)V (lib/Animated)"), r.absent());
+    }
+
+    /** The class as the scan of its jar hands it to the others: its {@code methods} name only what the migration tables ask about. */
+    private static org.kylebeep.legacyconnector.loader.shim.ClassInfo scanned(ClassNode n) {
+        var info = new org.kylebeep.legacyconnector.loader.shim.ClassInfo(n.name, n.superName, List.copyOf(n.interfaces), n.access);
+        SelfCallCollisions.publish(info, bytes(n), separate(new HashMap<>(Map.of(n.name, bytes(n)))), BOX, boxGame());
+        return info;
     }
 
     private static Object text(ClassNode n, int method, String key) {

@@ -44,7 +44,7 @@ import org.objectweb.asm.tree.MethodNode;
  * gets it from a method of the jar (a routing node's interface {@code getBlockPos()} whose tiles all answer {@code getPos()}). It keeps its name when one
  * does not (a mod interface that a game class implements by name, as in a mod built with Mojang's names: the Mojang rename makes the game method its
  * implementation again). A lambda that implements the interface follows the rename. So does a method that also implements a type outside the jar and the game (a JDK or library interface that declares the same name and descriptor): renaming it there would
- * break that contract. A library in the mod set is asked whether it declares one, an absent one is taken to. Kept ones are reported.
+ * break that contract. A library in the mod set is asked whether it declares one, an absent one is taken to. Kept ones are reported ({@link #publish}: what a scan tells the others).
  * <p>
  * Across the mod set: each jar's peer scan runs the pass too and publishes what it renamed on the class's {@link ClassInfo#selfCallRenamed}. Another
  * jar's references to such a method (an add-on calling its base mod's packet's {@code write}) and its own overrides of it follow the rename; the peer
@@ -68,7 +68,8 @@ public final class SelfCallCollisions {
      * What the pass did: methods renamed ({@code owner.name+desc}, their original names; with those that follow a peer jar's rename), those kept because
      * a type outside the jar may declare them (of those, {@code undecided}: only types of other jars may, by the method's key; the set knows them), and string constants naming a renamed method ({@code class: name}: reflection by name finds the game's).
      */
-    public record Result(Set<String> renamed, Set<String> kept, Set<String> reflected, Map<String, Set<String>> undecided) {
+    public record Result(Set<String> renamed, Set<String> kept, Set<String> reflected, Map<String, Set<String>> undecided, Map<String, Set<String>> below,
+            Set<String> absent) {
         public boolean isEmpty() {
             return renamed.isEmpty() && kept.isEmpty();
         }
@@ -83,8 +84,12 @@ public final class SelfCallCollisions {
 
         /** The undecided methods of {@code owner}, for its {@link ClassInfo#selfCallUndecided}. */
         public Map<String, Set<String>> undecidedIn(String owner) {
+            return in(undecided, owner);
+        }
+
+        private static Map<String, Set<String>> in(Map<String, Set<String>> all, String owner) {
             Map<String, Set<String>> out = new HashMap<>();
-            for (var e : undecided.entrySet()) {
+            for (var e : all.entrySet()) {
                 int dot = e.getKey().indexOf('.');
                 // in a fixed order: the text of the map is part of the cache key
                 if (e.getKey().substring(0, dot).equals(owner)) out.put(e.getKey().substring(dot + 1), new java.util.TreeSet<>(e.getValue()));
@@ -93,7 +98,31 @@ public final class SelfCallCollisions {
         }
     }
 
-    private static final Result NONE = new Result(Set.of(), Set.of(), Set.of(), Map.of());
+    private static final Result NONE = new Result(Set.of(), Set.of(), Set.of(), Map.of(), Map.of(), Set.of());
+
+    /**
+     * What the scan of a jar tells the other jars of the set about one of its classes.
+     *
+     * @param data   the class as the jar has it
+     * @param result the pass over the jar without a set
+     */
+    static void publish(ClassInfo info, byte[] data, Result result, Function<String, String> srgName, OldGameMethods game) {
+        ClassReader reader = new ClassReader(data);
+        String owner = reader.getClassName();
+        info.selfCallRenamed.addAll(result.renamedIn(owner));
+        info.selfCallUndecided.putAll(result.undecidedIn(owner));
+        info.selfCallBelow.putAll(Result.in(result.below(), owner));
+        if (game == null) return;
+        info.selfCallGame = game.version();
+        reader.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+            @Override
+            public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                boolean instance = (access & (org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_PRIVATE)) == 0 && !name.startsWith("<");
+                if (instance && game.knows(name)) info.selfCallDeclares.add(name);
+                return null;
+            }
+        }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+    }
 
     /** {@link #apply(Map, Function, Predicate, Function)} without a mod set (the jar alone). */
     public static Result apply(Map<String, byte[]> classes, Function<String, String> srgName, Predicate<String> gameType) {
@@ -132,7 +161,7 @@ public final class SelfCallCollisions {
             nodes.put(e.getKey(), n);
         }
         Index index = new Index(nodes);
-        PeerRenames peerRenames = new PeerRenames(peers, nodes, gameType);
+        PeerRenames peerRenames = new PeerRenames(peers, nodes, gameType, game);
 
         // 1. a call through an SRG id whose Mojang name the receiver's jar class (or a jar ancestor) declares itself, with the same descriptor
         Set<String> found = new LinkedHashSet<>();
@@ -149,16 +178,25 @@ public final class SelfCallCollisions {
             }
         }
 
+        // those whose game class, if any, is above another jar's class: the types to ask the set about
+        Map<String, String> below = new java.util.LinkedHashMap<>();
         // 1b. a method of the mod's own that would override a game method once that one's id is renamed, whoever calls it
         if (game != null) {
-            Set<String> unintended = unintendedOverrides(nodes, index, srgName, gameType, game, peerRenames);
-            if (!unintended.isEmpty() && srgIds(classes.values(), srgName, unintended.size())) found.addAll(unintended);
+            Set<String> unintended = unintendedOverrides(nodes, index, srgName, gameType, game, below);
+            // counted alike with and without the set, so that a jar and those that call it come to the same answer
+            if (unintended.size() + below.size() > 0 && srgIds(classes.values(), srgName, unintended.size() + below.size())) found.addAll(unintended);
+            else below.clear();
+            if (peers != null) below.forEach((key, types) -> {
+                int paren = key.indexOf('(');
+                if (peerRenames.collides(types, key.substring(key.indexOf('.') + 1, paren), key.substring(paren))) found.add(key);
+            });
         }
 
         // 2. each one with the jar's other declarations of the same method (ancestors and subclasses); kept whole when a type outside may declare it
         Set<String> renamed = new LinkedHashSet<>();
         Set<String> kept = new LinkedHashSet<>();
         Map<String, Set<String>> undecided = new HashMap<>();
+        Set<String> absent = new LinkedHashSet<>();
         for (String key : found) {
             if (renamed.contains(key)) continue;
             int dot = key.indexOf('.');
@@ -171,35 +209,30 @@ public final class SelfCallCollisions {
                 renamed.add(key);
                 continue;
             }
-            Set<String> family = index.family(owner, name, desc);
-            // an abstract declaration an interface leaves to the game class (a mod built with Mojang's names: the Mojang rename makes the game method its
-            // implementation again) is not a second method of the mod's: kept, as every member of a family with one
-            boolean outside = false;
-            Set<String> asked = family;
-            if (family.stream().anyMatch(c -> index.isAbstract(c, name, desc))) {
-                Set<String> filled = index.filledFamily(family, name, desc);
-                outside = filled == null;
-                family = outside ? index.wholeFamily(family, name, desc) : filled;
-                // a class that only inherits the method may owe it to a type outside too
-                asked = index.under(family);
-            }
-            Set<String> libraries = new HashSet<>();
-            for (String member : asked) {
-                for (String a : index.outsideAncestors(member)) {
-                    if (a.equals("java/lang/Object") || gameType.test(a) && !(game != null && OldGameMethods.forgeDeclares(a, name, desc))) continue;
-                    if (!gameType.test(a) && !a.startsWith("java/") && !a.startsWith("javax/")) {
-                        libraries.add(a);
-                        continue;
-                    }
-                    if (!gameType.test(a) && !jdkDeclares(a, name, desc, true)) continue;
-                    outside = true;
-                }
-            }
+            Family f = Family.of(index, owner, name, desc, gameType, game);
             // a type of another jar: asked of the set, or left to who knows the set
-            boolean keep = outside || !peerRenames.noneDeclares(libraries, name, desc);
-            for (String member : family) {
+            boolean keep = f.outside || !peerRenames.noneDeclares(f.libraries, name, desc);
+            if (keep && !f.outside && peers != null) for (String l : peerRenames.unknown(f.libraries)) absent.add(owner + "." + name + desc + " (" + l + ")");
+            for (String member : f.members) {
                 (keep ? kept : renamed).add(member + "." + name + desc);
-                if (keep && !outside) undecided.put(member + "." + name + desc, libraries);
+                if (keep && !f.outside) undecided.put(member + "." + name + desc, f.libraries);
+            }
+        }
+        // without a set: what a jar that knows it decides, unless it is decided already
+        Map<String, Set<String>> publishedBelow = new HashMap<>();
+        if (peers == null) for (var e : below.entrySet()) {
+            String key = e.getKey();
+            int dot = key.indexOf('.');
+            int paren = key.indexOf('(');
+            String name = key.substring(dot + 1, paren);
+            String desc = key.substring(paren);
+            Family f = Family.of(index, key.substring(0, dot), name, desc, gameType, game);
+            if (f.outside) continue;
+            for (String c : f.members) {
+                String member = c + "." + name + desc;
+                if (renamed.contains(member) || kept.contains(member)) continue;
+                undecided.put(member, f.libraries);
+                publishedBelow.computeIfAbsent(member, k -> new java.util.TreeSet<>()).add(e.getValue());
             }
         }
 
@@ -243,7 +276,7 @@ public final class SelfCallCollisions {
         for (String key : renamed) touched.add(key.substring(0, key.indexOf('.')));
         touched.addAll(mixins.classes());
         if (peers != null) for (ClassNode n : nodes.values()) if (peerRenames.referencedBy(n)) touched.add(n.name);
-        if (touched.isEmpty() && kept.isEmpty()) return NONE;
+        if (touched.isEmpty() && kept.isEmpty() && undecided.isEmpty()) return NONE;
         Set<String> names = new HashSet<>();
         for (String key : renamed) names.add(key.substring(key.indexOf('.') + 1, key.indexOf('(')));
         names.addAll(peerRenames.names());
@@ -277,27 +310,72 @@ public final class SelfCallCollisions {
                 }
             }
         }
-        return new Result(Set.copyOf(renamed), Set.copyOf(kept), Set.copyOf(reflected), Map.copyOf(undecided));
+        return new Result(Set.copyOf(renamed), Set.copyOf(kept), Set.copyOf(reflected), Map.copyOf(undecided), Map.copyOf(publishedBelow), Set.copyOf(absent));
+    }
+
+    /**
+     * The jar's declarations of one method.
+     *
+     * @param outside   a type of the JDK or Forge may declare it too, or a game class fills it: it keeps its name
+     * @param libraries the types of other jars above it
+     */
+    private record Family(Set<String> members, boolean outside, Set<String> libraries) {
+        static Family of(Index index, String owner, String name, String desc, Predicate<String> gameType, OldGameMethods game) {
+            Set<String> family = index.family(owner, name, desc);
+            // an abstract declaration an interface leaves to the game class (a mod built with Mojang's names: the Mojang rename makes the game method its
+            // implementation again) is not a second method of the mod's: kept, as every member of a family with one
+            boolean outside = false;
+            Set<String> asked = family;
+            if (family.stream().anyMatch(c -> index.isAbstract(c, name, desc))) {
+                Set<String> filled = index.filledFamily(family, name, desc);
+                outside = filled == null;
+                family = outside ? index.wholeFamily(family, name, desc) : filled;
+                // a class that only inherits the method may owe it to a type outside too
+                asked = index.under(family);
+            }
+            Set<String> libraries = new HashSet<>();
+            for (String member : asked) {
+                for (String a : index.outsideAncestors(member)) {
+                    if (a.equals("java/lang/Object") || gameType.test(a) && !(game != null && OldGameMethods.forgeDeclares(a, name, desc))) continue;
+                    if (!gameType.test(a) && !a.startsWith("java/") && !a.startsWith("javax/")) {
+                        libraries.add(a);
+                        continue;
+                    }
+                    if (!gameType.test(a) && !jdkDeclares(a, name, desc, true)) continue;
+                    outside = true;
+                }
+            }
+            return new Family(family, outside, libraries);
+        }
     }
 
     /**
      * The jar's instance methods ({@code owner.name+desc}) that a game class above theirs has today and that were the mod's own in the old game: the class had
      * the method under an SRG id, or did not have it yet.
+     *
+     * @param below gets those that only the set can answer, as {@link ClassInfo#selfCallBelow} has them
      */
     private static Set<String> unintendedOverrides(Map<String, ClassNode> nodes, Index index, Function<String, String> srgName, Predicate<String> gameType,
-            OldGameMethods game, PeerRenames set) {
+            OldGameMethods game, Map<String, String> below) {
         Set<String> out = new LinkedHashSet<>();
         for (ClassNode n : nodes.values()) {
             // a mixin's methods are added to its target under the names it gives them
             if (isMixin(n)) continue;
-            List<String> above = null;
+            List<String> above = null, outside = null;
             for (MethodNode m : n.methods) {
                 if (m.name.startsWith("<") || (m.access & (org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_PRIVATE)) != 0
                         || srgName.apply(m.name) != null) continue;
-                if (above == null) above = set.gameTypes(index.outsideAncestors(n.name));
+                if (!game.knows(m.name, m.desc)) continue;
+                if (above == null) {
+                    outside = index.outsideAncestors(n.name).stream().filter(a -> !a.startsWith("java/") && !a.startsWith("javax/")).sorted().toList();
+                    above = outside.stream().filter(gameType).toList();
+                }
+                String key = n.name + "." + m.name + m.desc;
                 boolean own = false;
                 for (String a : above) own |= game.hadId(a, m.name, m.desc);
-                if (own || game.isNew(above, m.name, m.desc) && !narrowed(n, m, nodes, srgName)) out.add(n.name + "." + m.name + m.desc);
+                if (own) out.add(key);
+                else if (above.size() < outside.size()) below.put(key, (narrowed(n, m, nodes, srgName) ? "!" : "") + String.join(",", outside));
+                else if (game.isNew(above, m.name, m.desc) && !narrowed(n, m, nodes, srgName)) out.add(key);
             }
         }
         return out;
@@ -359,7 +437,10 @@ public final class SelfCallCollisions {
         private final Map<String, Set<String>> memo = new HashMap<>();
         private final Set<String> names = new HashSet<>();
 
-        PeerRenames(Function<String, ClassInfo> peers, Map<String, ClassNode> nodes, Predicate<String> gameType) {
+        private final OldGameMethods game;
+
+        PeerRenames(Function<String, ClassInfo> peers, Map<String, ClassNode> nodes, Predicate<String> gameType, OldGameMethods game) {
+            this.game = game;
             this.peers = peers;
             this.nodes = nodes;
             this.gameType = gameType;
@@ -387,7 +468,47 @@ public final class SelfCallCollisions {
             Set<String> out = new HashSet<>(info.selfCallRenamed);
             for (var e : info.selfCallUndecided.entrySet()) {
                 int paren = e.getKey().indexOf('(');
+                Set<String> below = info.selfCallBelow.get(e.getKey());
+                // the game's tables at hand are those of this jar's version
+                if (below != null && (game == null || !game.version().equals(info.selfCallGame)
+                        || below.stream().noneMatch(b -> collides(b, e.getKey().substring(0, paren), e.getKey().substring(paren))))) continue;
                 if (noneDeclares(e.getValue(), e.getKey().substring(0, paren), e.getKey().substring(paren))) out.add(e.getKey());
+            }
+            return out;
+        }
+
+        /** True when a game class above these types ({@link ClassInfo#selfCallBelow}) had the method under an SRG id or got it later. */
+        boolean collides(String types, String name, String desc) {
+            boolean narrowed = types.startsWith("!");
+            List<String> above = gameTypes(Set.of(types.substring(narrowed ? 1 : 0).split(",")));
+            for (String a : above) if (game.hadId(a, name, desc)) return true;
+            return !narrowed && game.isNew(above, name, desc);
+        }
+
+        /** The types above {@code type}, a class of another jar or of an installed native one; null when there is no such class. */
+        private List<String> above(String type) {
+            ClassInfo info = peer(type);
+            if (info != null) {
+                List<String> out = new ArrayList<>(info.interfaces);
+                if (info.superName != null) out.add(info.superName);
+                return out;
+            }
+            if (peers == null || nodes.containsKey(type) || gameType.test(type) || type.startsWith("java/") || type.startsWith("javax/")) return null;
+            var installed = NativeClasses1201.declared(type);
+            return installed == null ? null : installed.supers();
+        }
+
+        /** Those of the types, and of the types above them, that no jar of the set has. */
+        Set<String> unknown(Set<String> types) {
+            Set<String> out = new java.util.TreeSet<>();
+            Deque<String> todo = new ArrayDeque<>(types);
+            Set<String> seen = new HashSet<>();
+            while (!todo.isEmpty()) {
+                String t = todo.pop();
+                if (!seen.add(t) || gameType.test(t) || t.startsWith("java/") || t.startsWith("javax/") || nodes.containsKey(t)) continue;
+                List<String> above = above(t);
+                if (above == null) out.add(t);
+                else todo.addAll(above);
             }
             return out;
         }
@@ -401,10 +522,8 @@ public final class SelfCallCollisions {
                 String t = todo.pop();
                 if (!seen.add(t)) continue;
                 if (gameType.test(t)) out.add(t);
-                ClassInfo info = peer(t);
-                if (info == null) continue;
-                if (info.superName != null) todo.add(info.superName);
-                todo.addAll(info.interfaces);
+                List<String> above = above(t);
+                if (above != null) todo.addAll(above);
             }
             return List.copyOf(out);
         }
@@ -426,11 +545,15 @@ public final class SelfCallCollisions {
                     continue;
                 }
                 ClassInfo info = peers == null ? null : peers.apply(t);
-                if (info == null) return false;
                 // by name alone: its descriptors may name the classes of another version
-                for (var m : info.methods.entrySet()) {
-                    if (m.getKey().startsWith(name + "(") && (m.getValue() & (org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_PRIVATE)) == 0) return false;
+                if (info == null) {
+                    var installed = peers == null ? null : NativeClasses1201.declared(t);
+                    if (installed == null) return false;
+                    for (String m : installed.methods()) if (m.startsWith(name + "(") && !installed.statics().contains(m)) return false;
+                    todo.addAll(installed.supers());
+                    continue;
                 }
+                if (game == null || !game.version().equals(info.selfCallGame) || !game.knows(name) || info.selfCallDeclares.contains(name)) return false;
                 if (info.superName != null) todo.add(info.superName);
                 todo.addAll(info.interfaces);
             }
