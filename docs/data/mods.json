@@ -9008,9 +9008,9 @@
    "version": "1.0.0",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-22",
+   "date": "2026-12-28",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.654.8e72a72: needs code from another mod or API that is not available or does not match: buildcraft.api.ILiquidContainer.getCapacity()I. It also uses 2 empty placeholder feature(s) of the 1.1 layer."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: needs code from another mod or API that is not available or does not match: buildcraft.api.ILiquidContainer.getCapacity()I. It also uses 2 empty placeholder feature(s) of the 1.1 layer."
   },
   {
    "name": "Block Helper",
@@ -49106,9 +49106,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_Armour",
@@ -49133,9 +49133,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (5 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (5 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_Backpack",
@@ -49286,18 +49286,18 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (465 classes). But 14 features it uses are empty placeholders, so large parts probably do nothing. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (479 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_CCTurtle",
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (347 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (347 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_ChestTrap",
@@ -49331,9 +49331,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_Chimney",
@@ -49349,9 +49349,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (4 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (4 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_Chimney",
@@ -49367,9 +49367,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (347 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (347 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_ComputerCraft",
@@ -49394,9 +49394,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_CraftableMobSpawners",
@@ -49421,9 +49421,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (4 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (4 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_CustomRecipes",
@@ -49439,9 +49439,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (2 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (2 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_CustomRecipes",
@@ -49475,9 +49475,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (171 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (171 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_EE",
@@ -49556,9 +49556,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_FCBetterThanWolves",
@@ -49574,9 +49574,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (465 classes). But 14 features it uses are empty placeholders, so large parts probably do nothing. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (479 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_genesesbosses",
@@ -49646,9 +49646,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (75 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (75 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_HeroesGuild",
@@ -49664,9 +49664,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (260 classes). But 11 features it uses are empty placeholders, so large parts probably do nothing. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (308 classes). 2 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_IC2",
@@ -49745,9 +49745,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (34 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (34 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_JumpPad",
@@ -49781,9 +49781,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_LAPI",
@@ -49817,9 +49817,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (82 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (82 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_LogisticsPipes",
@@ -49853,9 +49853,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (9 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (8 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_MagicWands",
@@ -49970,9 +49970,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (8 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (8 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_NotEnoughItems",
@@ -50042,18 +50042,18 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (15 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_PlasticCraft",
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (56 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (56 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_PlasticCraft",
@@ -50105,54 +50105,54 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_RailcraftBuildcraft",
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_RailcraftExtras",
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_RailcraftFactory",
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_RailcraftInfrastructure",
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_RailcraftRails",
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (3 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_ReiMinimap",
@@ -50195,9 +50195,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (33 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (33 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_SAPI",
@@ -50213,9 +50213,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (33 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (33 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_SdkFlasher",
@@ -50240,9 +50240,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (99 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (99 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_SdkGrapplingHook",
@@ -50258,9 +50258,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (99 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (99 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_SdkGuns",
@@ -50276,9 +50276,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (99 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (99 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_SdkUtility",
@@ -50294,9 +50294,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (99 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (99 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_SmartMoving",
@@ -50348,9 +50348,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (35 classes). 2 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (35 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_SmartMoving",
@@ -50384,9 +50384,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (35 classes). 2 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (35 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_SmartRender",
@@ -50429,9 +50429,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (8 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (8 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_Somnia",
@@ -50510,9 +50510,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (2 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (2 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_Timber",
@@ -50582,9 +50582,9 @@
    "version": "0.0.0-legacy",
    "mc": "1.1",
    "source": "probe",
-   "date": "2026-12-23",
+   "date": "2026-12-28",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (19 classes). 1 minor feature(s) it uses are empty placeholders. For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.3.47c93f0: translates offline and everything it uses exists (19 classes). For 1.1 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "mod_TooManyItems",

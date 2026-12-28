@@ -828,6 +828,234 @@
    }
   },
   {
+   "mc": "1.1",
+   "date": "2026-12-28",
+   "version": "0.6.3-nightly.3.47c93f0",
+   "counts": {
+    "links": 26,
+    "soft": 0,
+    "stubs": 0,
+    "gap_shim": 0,
+    "gap_mod": 1,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "obsolete": 0,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.3-nightly.3.47c93f0",
+    "jars": 44,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "5b2464849be3"
+   },
+   "mods": [
+    [
+     "Block Helper",
+     "1.0.0",
+     "gap_mod",
+     "buildcraft.api.ILiquidContainer.getCapacity()I"
+    ],
+    [
+     "mod_Allocator",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_BuildCraftZFP",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_CCTurtle",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Chimney",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_CraftableMobSpawners",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Crossbows",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_CustomRecipes",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_HeroesGuild",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_IC2",
+     "0.0.0-legacy",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "mod_InvTweaks",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_LogisticsPipes",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_MagicWands",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_NotEnoughItems",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_PlasticCraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftAutomation",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftBuildcraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftExtras",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftFactory",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftInfrastructure",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftRails",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_SAPI",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_SdkFps",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_SmartMoving",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_SneakyPipes",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_Timber",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_TooManyItems",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ]
+   ],
+   "stubCounts": {
+    "Block Helper": 2,
+    "mod_Crossbows": 1,
+    "mod_LogisticsPipes": 1,
+    "mod_SmartMoving": 1,
+    "mod_NotEnoughItems": 1,
+    "mod_SAPI": 1,
+    "mod_SneakyPipes": 1,
+    "mod_BuildCraftZFP": 1,
+    "mod_IC2": 2
+   },
+   "stubMembers": 11,
+   "stubDistinct": 9,
+   "assets": {
+    "checked": 27,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "mcarchive",
+   "vs": {
+    "date": "2026-12-23",
+    "version": "0.6.2-nightly.54.26e5533",
+    "regressed": [],
+    "fixed": [
+     [
+      "mod_BuildCraftZFP",
+      "stubs",
+      "links"
+     ],
+     [
+      "mod_IC2",
+      "stubs",
+      "links"
+     ]
+    ],
+    "regressedCount": 0,
+    "fixedCount": 2
+   }
+  },
+  {
    "mc": "1.10.2",
    "date": "2026-12-21",
    "version": "0.6.0-nightly.48.76ba1d8",
