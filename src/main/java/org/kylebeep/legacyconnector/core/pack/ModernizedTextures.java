@@ -167,7 +167,7 @@ public final class ModernizedTextures {
         // jars translated in place (1.16.5 to 1.20.1, hosted by the 1.20.1 pipeline) keep their own @Mod and have no LegacyMods record:
         // their manifest names the version they were translated as
         try {
-            var manifest = file.getFile().getSecureJar().moduleDataProvider().getManifest();
+            var manifest = file.getFile().getContents().getManifest();
             String translatedAs = manifest == null ? null : manifest.getMainAttributes().getValue("LegacyConnector-Legacy-Version");
             if (modernArt(translatedAs)) return true;
         } catch (RuntimeException | LinkageError e) {

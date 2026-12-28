@@ -33,7 +33,7 @@ public final class LightColors {
     private LightColors() {}
 
     public static void register() {
-        if (!FMLEnvironment.dist.isClient() || !NativeMods.isLoaded(MOD)) return;
+        if (!FMLEnvironment.getDist().isClient() || !NativeMods.isLoaded(MOD)) return;
         Path game = FMLPaths.GAMEDIR.get();
         Path mods = FMLPaths.MODSDIR.get();
         // searching the jars takes a moment the first time: done while the game loads

@@ -10,7 +10,7 @@ public final class MixinSelfCheckHook {
     private MixinSelfCheckHook() {}
 
     public static void register(IEventBus game) {
-        boolean client = FMLEnvironment.dist.isClient();
+        boolean client = FMLEnvironment.getDist().isClient();
         game.addListener((ServerStartedEvent e) -> MixinSelfCheck.report(client, "server started"));
         if (client) Client.register(game);
     }

@@ -49,7 +49,7 @@ public final class LibraryCompat {
             modBus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, e -> {
                 if (ForestryBridge.active()) ApiaristArmor.registerCapabilities(e);
             });
-            if (FMLEnvironment.dist.isClient()) Client.init(modBus);
+            if (FMLEnvironment.getDist().isClient()) Client.init(modBus);
         }
     }
 

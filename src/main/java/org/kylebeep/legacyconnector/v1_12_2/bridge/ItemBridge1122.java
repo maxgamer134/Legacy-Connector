@@ -61,7 +61,7 @@ public final class ItemBridge1122 {
     }
 
     private static synchronized void rememberNameSamples(Item item, List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> stacks) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         Map<Integer, NameSample> previous = NAME_SAMPLES.get(item);
         int previousBytes = 0;
         if (previous != null) for (NameSample sample : previous.values()) previousBytes += sample.bytes();

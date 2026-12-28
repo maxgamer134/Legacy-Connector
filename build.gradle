@@ -116,8 +116,8 @@ if (lcTmp) {
 file('tools/dev/host26/left-out.txt').readLines().findAll { it && !it.startsWith('#') }.each {
     if (it.startsWith('test:')) sourceSets.test.java.exclude(it.substring(5)) else sourceSets.main.java.exclude(it)
 }
-// -PallErrors: javac lists every error instead of the first hundred (counting what is left of a port)
-if (project.hasProperty('allErrors')) tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '100000'] }
+// -PallErrors: javac lists every error instead of the first hundred, also behind missing imports (counting what is left of a port)
+if (project.hasProperty('allErrors')) tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW', '-Xdiags:verbose'] }
 
 def shimIndexFile = layout.buildDirectory.file('generated/shimIndex/legacyconnector/shim-index.txt')
 
@@ -346,7 +346,7 @@ tasks.register('extractSableCompanion', Copy) {
 
 dependencies {
     // The loader must sit on the boot/service layer in development, exactly like in production.
-    additionalRuntimeClasspath project(':loader')
+    runtimeOnly project(':loader')
 
     // Optional integrations: only used when the mod is installed (legacy library bridges).
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
@@ -421,7 +421,7 @@ dependencies {
             compileOnly lib
         } else {
             implementation lib
-            additionalRuntimeClasspath lib
+            runtimeOnly lib
         }
     }
     // Scala 2.10 for Forge 1.6.4 / 1.5.2 mods (bdew's Gendustry, BD Lib): only in the bundle, never on the class path (2.11 is the class path's Scala).

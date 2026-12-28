@@ -868,7 +868,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
         else if (p instanceof EntityPlayerMP mp && m instanceof net.minecraft.server.level.ServerPlayer sp) {
             // a container the mod made and opens by hand (its own packet showed the GUI on the client): the server hosts it in a menu under the window id the mod counted
             org.kylebeep.legacyconnector.v1_12_2.bridge.GuiBridge1122.openManual(sp, mp.mcc$windowCounter, v);
-        } else if (m.level() != null && m.level().isClientSide && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        } else if (m.level() != null && m.level().isClientSide && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             // the client half of a container opened by hand: the mod's messages name the window id of the open container
             org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.assignContainer(m, v);
         }

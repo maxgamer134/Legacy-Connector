@@ -6,6 +6,6 @@ public final class FMLLaunchHandler {
     private FMLLaunchHandler() {}
 
     public static Side side() {
-        return FMLEnvironment.dist.isClient() ? Side.CLIENT : Side.SERVER;
+        return FMLEnvironment.getDist().isClient() ? Side.CLIENT : Side.SERVER;
     }
 }

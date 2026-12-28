@@ -17,7 +17,7 @@ public final class Compat1122 {
         // Fluidlogged API bridge: the held-fluid store for blocks without a waterlogged state (doors), both sides; only when the library is bridged
         org.kylebeep.legacyconnector.v1_12_2.compat.fluidlogged.FluidloggedBridge1122.install();
         // Fluidlogged API bridge: waterlogged states of hosted fluidloggable blocks draw their dry models (client only)
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_12_2.compat.fluidlogged.client.FluidloggableModels1122.register();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_12_2.compat.fluidlogged.client.FluidloggableModels1122.register();
     }
 
     /** Before the mod's class loads: static initializers read config files. */

@@ -10,7 +10,7 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 final class AudioSelfTestB173 {
     static void run(){
         // Never replace a running client's sound sink during an integrated-server test.
-        if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient())return;
+        if(net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())return;
         var block=ContentB173.blocks().stream().filter(b->b.getClass().getSimpleName().equals("Portal_BlockAFP")).findFirst();
         if(block.isEmpty())return;
         List<AudioB173.Request> heard=new ArrayList<>();

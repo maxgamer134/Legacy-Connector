@@ -93,7 +93,7 @@ public final class ModGuiSheets {
         if (mods == null) return null;
         Path last = null;
         for (var info : mods.getModFiles()) {
-            Path root = info.getFile().getSecureJar().getRootPath();
+            Path root = org.kylebeep.legacyconnector.core.ModFileRoots.of(info.getFile());
             // written into every translated jar by the loader
             if (!Files.isRegularFile(root.resolve("META-INF/legacyconnector/provenance.json"))) continue;
             Path file = root.resolve(path);

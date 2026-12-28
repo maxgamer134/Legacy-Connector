@@ -2264,7 +2264,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         Level level = mcc$fullLevel();
         net.minecraft.server.MinecraftServer server = level instanceof ServerLevel s ? s.getServer() : null;
         // a client world in single player (1.2.5-1.6.4 mods read Minecraft.theWorld.saveHandler to find the save folder): the integrated server's
-        if (server == null && level != null && level.isClientSide() && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) server = ClientServers.integrated();
+        if (server == null && level != null && level.isClientSide() && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) server = ClientServers.integrated();
         java.io.File dir = server != null ? server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toFile() : new java.io.File(".");
         return new legacyconnector.v1_7_10.net.minecraft.world.storage.SaveHandler(dir, dir.getName());
     }

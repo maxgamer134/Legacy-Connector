@@ -37,7 +37,7 @@ public class RecipeBook {
         var id = recipe.getRegistryName().mcc$modern();
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.getRecipeManager().byKey(id).orElse(null);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return ClientAccess.holder(id);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return ClientAccess.holder(id);
         return null;
     }
 

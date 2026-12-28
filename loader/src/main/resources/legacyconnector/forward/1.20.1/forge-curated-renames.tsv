@@ -182,3 +182,5 @@ cpw/mods/modlauncher/api/LamdbaExceptionUtils$Runnable_WithExceptions	legacyconn
 # Minecraft's own mod container was a nested class (a mod asks instanceof to list Minecraft's settings)
 net/minecraftforge/fml/mclanguageprovider/MinecraftModLanguageProvider$MinecraftModContainer	net/neoforged/fml/mclanguageprovider/MinecraftModContainer
 net/minecraftforge/client/loading/ForgeLoadingOverlay	net/neoforged/neoforge/client/loading/NeoForgeLoadingOverlay
+# FancyModLoader 11 has no launch targets
+net/minecraftforge/fml/loading/targets/CommonLaunchHandler	legacyconnector/v1_20_1/net/minecraftforge/fml/loading/targets/CommonLaunchHandler

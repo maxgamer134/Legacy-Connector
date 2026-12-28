@@ -26,7 +26,7 @@ public abstract class ItemStackBookTooltipHookModern1122bMixin {
             + "Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/function/Consumer;Lnet/minecraft/world/item/TooltipFlag;)V"), require = 0)
     private void legacyconnector$coremodModernBookTooltip(ItemStack instance, DataComponentType<?> type, Item.TooltipContext context, Consumer<Component> out,
             TooltipFlag flag, Operation<Void> original) {
-        if (type == DataComponents.STORED_ENCHANTMENTS && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()
+        if (type == DataComponents.STORED_ENCHANTMENTS && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()
                 && CoremodSitesModern1122b.Client.BOOK_TOOLTIP.listed() && CoremodSitesModern1122b.Client.bookTooltip(instance, out)) {
             return;
         }

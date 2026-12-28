@@ -28,7 +28,7 @@ public final class ReloadListeners1201 {
 
     private static boolean client() {
         try {
-            return net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT;
+            return net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT;
         } catch (Throwable t) {
             return false;
         }

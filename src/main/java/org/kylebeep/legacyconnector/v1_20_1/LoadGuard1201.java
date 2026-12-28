@@ -171,7 +171,7 @@ public final class LoadGuard1201 {
 
     private static boolean clientDist() {
         try {
-            return net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT;
+            return net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT;
         } catch (RuntimeException | LinkageError e) {
             return false;
         }

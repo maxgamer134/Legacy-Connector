@@ -31,7 +31,7 @@ public final class CoremodSitesSprite {
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods");
 
-    private static final boolean CLIENT = net.neoforged.fml.loading.FMLEnvironment.dist != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+    private static final boolean CLIENT = net.neoforged.fml.loading.FMLEnvironment.getDist() != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
 
     /** TextureAtlasSprite.loadSprite(images, animation, anisotropic), last thing. Values: the sprite. */
     public static final Site SPRITE_LOADED = CoremodSites.site("sprite loaded", new Class<?>[] {TextureAtlasSprite.class},

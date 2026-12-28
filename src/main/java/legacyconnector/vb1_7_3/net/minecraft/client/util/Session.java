@@ -11,7 +11,7 @@ public class Session {
         String name="Player";
         // a dedicated server must not touch the client class at all: each attempt is refused and logged (a player's per-tick view made one)
         // no dist yet (nothing launched) counts as "not a client" too
-        var dist=net.neoforged.fml.loading.FMLEnvironment.dist;
+        var dist=net.neoforged.fml.loading.FMLEnvironment.getDist();
         if(dist==null||!dist.isClient())return new Session(name,"-");
         try{var user=net.minecraft.client.Minecraft.getInstance();if(user!=null&&user.getUser()!=null)name=user.getUser().getName();}
         catch(Throwable unavailable){/* no client */}

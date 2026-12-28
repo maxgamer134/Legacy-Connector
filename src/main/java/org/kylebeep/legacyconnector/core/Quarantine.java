@@ -106,7 +106,7 @@ public final class Quarantine {
      * way, and its players ran it on clients only. Null when {@code t} is not that, or this is not a dedicated server.
      */
     public static String clientOnlyReason(Throwable t) {
-        if (t == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer()) return null;
+        if (t == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isDedicatedServer()) return null;
         for (int i = 0; t != null && i < 16; i++, t = t.getCause() == t ? null : t.getCause()) {
             String m = t.getMessage();
             if (m == null) continue;

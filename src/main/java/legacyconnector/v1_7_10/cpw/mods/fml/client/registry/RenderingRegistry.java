@@ -34,7 +34,7 @@ public class RenderingRegistry {
     }
 
     public static void registerEntityRenderingHandler(Class<?> entityClass, Render renderer) {
-        if (entityClass == null || renderer == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return; // a dedicated server has no renderers (mods register them unguarded)
+        if (entityClass == null || renderer == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return; // a dedicated server has no renderers (mods register them unguarded)
         renderer.setRenderManager(RenderManager.instance);
         RenderManager.instance.entityRenderMap.put(entityClass, renderer);
         INSTANCE.entityRenderers.add(new EntityRendererInfo(entityClass, renderer));
@@ -135,7 +135,7 @@ public class RenderingRegistry {
             index = ARMOUR.size();
             ARMOUR.add(prefix);
             // FML appended the name to that public array, and mods look their own up in it; the class exists on a client only
-            if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderBiped.bipedArmorFilenamePrefix = ARMOUR.toArray(String[]::new);
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderBiped.bipedArmorFilenamePrefix = ARMOUR.toArray(String[]::new);
         }
         return index;
     }

@@ -27,13 +27,13 @@ public class ModelPart {
         }
         var draw=new ModelGeometryB173.Draw(mcc$cuboids(),matrix,scale);
         if(ModelGeometryB173.emit(draw))return;
-        if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient())org.kylebeep.legacyconnector.vb1_7_3.client.ModelPartsB173.draw(draw);
+        if(net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())org.kylebeep.legacyconnector.vb1_7_3.client.ModelPartsB173.draw(draw);
     }
     public void transform(float scale){
         if(hidden||!visible)return;
         if(org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173.active()){
             org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173.transform(ModelGeometryB173.transform(pivotX,pivotY,pivotZ,pitch,yaw,roll,scale,false));return;
         }
-        if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient())org.kylebeep.legacyconnector.vb1_7_3.client.ModelPartsB173.transform(ModelGeometryB173.transform(pivotX,pivotY,pivotZ,pitch,yaw,roll,scale,false));
+        if(net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())org.kylebeep.legacyconnector.vb1_7_3.client.ModelPartsB173.transform(ModelGeometryB173.transform(pivotX,pivotY,pivotZ,pitch,yaw,roll,scale,false));
     }
 }

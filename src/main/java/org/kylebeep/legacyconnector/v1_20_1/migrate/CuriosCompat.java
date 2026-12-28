@@ -302,7 +302,7 @@ public final class CuriosCompat {
     private static synchronized void animate() {
         if (animating) return;
         animating = true;
-        if (FMLEnvironment.dist.isClient()) NeoForge.EVENT_BUS.addListener(CuriosCompat::onEntityTick);
+        if (FMLEnvironment.getDist().isClient()) NeoForge.EVENT_BUS.addListener(CuriosCompat::onEntityTick);
     }
 
     private static void onEntityTick(EntityTickEvent.Post event) {

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class LivingEntitySprintHookModern1122bMixin {
     @ModifyVariable(method = "setSprinting", at = @At("HEAD"), argsOnly = true, require = 0)
     private boolean legacyconnector$coremodModernSprintSet(boolean sprinting) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || !CoremodSitesModern1122b.Client.SPRINT.listed()) return sprinting;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || !CoremodSitesModern1122b.Client.SPRINT.listed()) return sprinting;
         return CoremodSitesModern1122b.Client.sprinting((LivingEntity) (Object) this, sprinting);
     }
 }

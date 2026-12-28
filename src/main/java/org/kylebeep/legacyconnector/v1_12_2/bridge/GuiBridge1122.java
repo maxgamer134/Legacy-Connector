@@ -95,7 +95,7 @@ public final class GuiBridge1122 {
         }
         if (world.isRemote) {
             // FML: a client-side openGui shows a client-only GUI immediately; container GUIs come from the server.
-            if (FMLEnvironment.dist.isClient()) Client.showClientOnly(handler, player, id, world, x, y, z);
+            if (FMLEnvironment.getDist().isClient()) Client.showClientOnly(handler, player, id, world, x, y, z);
             return;
         }
         if (!(player.mcc$entity instanceof ServerPlayer sp)) return;
@@ -192,7 +192,7 @@ public final class GuiBridge1122 {
             }
             return;
         }
-        if (!FMLEnvironment.dist.isClient() || !context.flow().isClientbound()) return;
+        if (!FMLEnvironment.getDist().isClient() || !context.flow().isClientbound()) return;
         ByteBuf buf = org.kylebeep.legacyconnector.core.network.LegacyBuffers.wrap(payload.data());
         context.enqueueWork(() -> {
             if ("manual".equals(payload.channel())) {

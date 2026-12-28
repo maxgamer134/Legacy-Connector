@@ -41,7 +41,7 @@ class InheritedTileRenderers1122Test {
         var loaderDist = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");
         loaderDist.setAccessible(true);
         if (loaderDist.get(null) == null) loaderDist.set(null, net.neoforged.api.distmarker.Dist.CLIENT);
-        before = net.neoforged.fml.loading.FMLEnvironment.dist;
+        before = net.neoforged.fml.loading.FMLEnvironment.getDist();
         side(net.neoforged.api.distmarker.Dist.DEDICATED_SERVER);
     }
 

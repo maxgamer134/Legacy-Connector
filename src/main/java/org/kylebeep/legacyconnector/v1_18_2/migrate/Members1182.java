@@ -147,7 +147,7 @@ public final class Members1182 {
             AdvancementNode node = server.getAdvancements().tree().get(holder);
             if (node != null) return node;
         }
-        if (FMLEnvironment.dist.isClient()) return org.kylebeep.legacyconnector.v1_18_2.client.ClientAdvancements1182.node(holder);
+        if (FMLEnvironment.getDist().isClient()) return org.kylebeep.legacyconnector.v1_18_2.client.ClientAdvancements1182.node(holder);
         return null;
     }
 

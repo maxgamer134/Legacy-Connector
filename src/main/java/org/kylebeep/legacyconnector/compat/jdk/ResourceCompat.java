@@ -150,7 +150,7 @@ public final class ResourceCompat {
      */
     private static byte[] gameBytes(String path) {
         String game = gamePath(path);
-        if (game == null || net.neoforged.fml.loading.FMLEnvironment.dist != net.neoforged.api.distmarker.Dist.CLIENT) return null;
+        if (game == null || net.neoforged.fml.loading.FMLEnvironment.getDist() != net.neoforged.api.distmarker.Dist.CLIENT) return null;
         try {
             return ClientFiles.read(game);
         } catch (RuntimeException | LinkageError e) {
@@ -228,7 +228,7 @@ public final class ResourceCompat {
      * measures glyphs by colour finds every one full width. {@link #gameBytes} does the same for the files the class path lacks.
      */
     private static java.io.InputStream oldFont(String path, java.io.InputStream found) {
-        if (!isGameFont(path) || net.neoforged.fml.loading.FMLEnvironment.dist != net.neoforged.api.distmarker.Dist.CLIENT) return found;
+        if (!isGameFont(path) || net.neoforged.fml.loading.FMLEnvironment.getDist() != net.neoforged.api.distmarker.Dist.CLIENT) return found;
         byte[] png;
         try (found) {
             png = found.readAllBytes();
@@ -244,7 +244,7 @@ public final class ResourceCompat {
     }
 
     private static URL oldFont(String path, URL found) {
-        if (!isGameFont(path) || net.neoforged.fml.loading.FMLEnvironment.dist != net.neoforged.api.distmarker.Dist.CLIENT) return found;
+        if (!isGameFont(path) || net.neoforged.fml.loading.FMLEnvironment.getDist() != net.neoforged.api.distmarker.Dist.CLIENT) return found;
         try (java.io.InputStream in = found.openStream()) {
             byte[] png = in.readAllBytes(), old = ClientFiles.fontPixels(gamePath(path), png);
             return java.util.Arrays.equals(png, old) ? found : bytesUrl(path, old);

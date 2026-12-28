@@ -37,7 +37,7 @@ public final class OldModPacks extends PathPackResources.PathResourcesSupplier {
     /** The supplier of a mod file's pack: without data for a jar older than 1.13, NeoForge's for every other file. */
     public static Pack.ResourcesSupplier forMod(IModFileInfo file, Pack.ResourcesSupplier neoforge) {
         if (file == null || file.getFile() == null || !(neoforge instanceof PathPackResources.PathResourcesSupplier)) return neoforge;
-        Path root = file.getFile().getSecureJar().getRootPath();
+        Path root = org.kylebeep.legacyconnector.core.ModFileRoots.of(file.getFile());
         return beforeDataPacks(root) ? new OldModPacks(root) : neoforge;
     }
 

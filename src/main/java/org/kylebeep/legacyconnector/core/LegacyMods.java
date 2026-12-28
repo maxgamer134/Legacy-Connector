@@ -90,7 +90,7 @@ public final class LegacyMods {
     }
 
     static synchronized void add(LegacyModRecord mod) {
-        if (mod.flag("clientSideOnly") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer()) {
+        if (mod.flag("clientSideOnly") && net.neoforged.fml.loading.FMLEnvironment.getDist().isDedicatedServer()) {
             org.apache.logging.log4j.LogManager.getLogger("LegacyConnector").info("Skipping the client-only legacy mod {} on a dedicated server", mod.legacyId);
             return;
         }

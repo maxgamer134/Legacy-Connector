@@ -66,7 +66,7 @@ public final class ShareTags1201 {
      * ({@code Server thread}, {@code Netty Server IO}).
      */
     public static boolean serverSide() {
-        return FMLEnvironment.dist == Dist.DEDICATED_SERVER || Thread.currentThread().getName().contains("Server");
+        return FMLEnvironment.getDist() == Dist.DEDICATED_SERVER || Thread.currentThread().getName().contains("Server");
     }
 
     /** The component patch to send to a client for a stack: {@code original} unless its item writes its own share tag. */

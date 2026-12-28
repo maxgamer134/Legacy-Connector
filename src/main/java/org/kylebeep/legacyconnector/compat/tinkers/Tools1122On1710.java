@@ -111,7 +111,7 @@ public final class Tools1122On1710 {
             if (part != null && parts1710.getField(e.getValue()).get(null) instanceof Item item) PART_ITEMS.put(item, part);
         }
         OwnParts1122On1710.install(loader);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ToolButtons1122.add(loader, TOOLS, PART_ITEMS);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) ToolButtons1122.add(loader, TOOLS, PART_ITEMS);
         installed = true;
         for (Tool tool : TOOLS) {
             LOG.info("The 1.12.2 tool {} can be made at the {} of Tinkers 1.7.10{}", name(tool.item()), tool.forgeOnly() ? "Tool Forge" : "Tool Station and Tool Forge",

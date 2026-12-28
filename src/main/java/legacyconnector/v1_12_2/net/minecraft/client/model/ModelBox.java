@@ -36,7 +36,7 @@ public class ModelBox {
         posZ2 = z + dz;
         mcc$grow = delta;
         mcc$flat = delta == 0.0F && (dx == 0 || dy == 0 || dz == 0);
-        mcc$cube = net.neoforged.fml.loading.FMLLoader.getDist() == net.neoforged.api.distmarker.Dist.CLIENT
+        mcc$cube = net.neoforged.fml.loading.FMLLoader.getCurrent().getDist() == net.neoforged.api.distmarker.Dist.CLIENT
                 ? org.kylebeep.legacyconnector.client.FlatBoxes.cube(texU, texV, x, y, z, dx, dy, dz, delta, mirror, renderer.textureWidth, renderer.textureHeight)
                 : null;
         vertexPositions = new PositionTextureVertex[8];

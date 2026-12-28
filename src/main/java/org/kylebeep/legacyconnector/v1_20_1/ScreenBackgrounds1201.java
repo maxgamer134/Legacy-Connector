@@ -44,14 +44,14 @@ public final class ScreenBackgrounds1201 {
 
     /** An old mod's listener of the screen opening event, which was told of closing screens too. */
     private static boolean closes(Class<?> type, Class<?> mod) {
-        var dist = net.neoforged.fml.loading.FMLEnvironment.dist;
+        var dist = net.neoforged.fml.loading.FMLEnvironment.getDist();
         return type.getName().equals(OPENING) && (dist == null || dist.isClient())
                 && ScreenCloses1201.told(org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(mod));
     }
 
     /** {@code target} was unregistered ({@link Subscriptions1201#detach}): it hears of closing screens no longer. */
     static void closesNoMore(Object target) {
-        var dist = net.neoforged.fml.loading.FMLEnvironment.dist;
+        var dist = net.neoforged.fml.loading.FMLEnvironment.getDist();
         if (dist != null && dist.isClient()) ScreenCloses1201.remove(target);
     }
 
@@ -97,7 +97,7 @@ public final class ScreenBackgrounds1201 {
 
     private static void also(EventPriority priority, Class<?> type, Consumer<?> listener, IEventBus named, Object target) {
         if (!type.getName().equals(EVENT)) return;
-        var dist = net.neoforged.fml.loading.FMLEnvironment.dist;
+        var dist = net.neoforged.fml.loading.FMLEnvironment.getDist();
         if (dist != null && !dist.isClient()) return;
         Subscriptions1201.added(named, target, net.neoforged.neoforge.common.NeoForge.EVENT_BUS, Client.listen(priority, listener));
     }

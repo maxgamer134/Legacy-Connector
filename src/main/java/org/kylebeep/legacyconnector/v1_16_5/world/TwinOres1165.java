@@ -628,7 +628,7 @@ public final class TwinOres1165 {
     private static Path modRoot(String namespace) {
         if (ModList.get() == null) return null;
         var file = ModList.get().getModFileById(namespace);
-        return file == null ? null : file.getFile().getSecureJar().getRootPath();
+        return file == null ? null : org.kylebeep.legacyconnector.core.ModFileRoots.of(file.getFile());
     }
 
     private static byte[] readModResource(String namespace, String path) {

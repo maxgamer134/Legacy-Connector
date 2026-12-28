@@ -28,7 +28,7 @@ public final class CoremodSitesBlockRender {
     private static final Class<?> ICON = legacyconnector.v1_7_10.net.minecraft.util.IIcon.class;
     private static final Class<?> RENDER_BLOCKS = legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.class;
 
-    private static final boolean CLIENT = net.neoforged.fml.loading.FMLEnvironment.dist != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+    private static final boolean CLIENT = net.neoforged.fml.loading.FMLEnvironment.getDist() != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
 
     /** BlockCauldron.getRenderType, its constant 24: the hook answers the render type. No values. */
     public static final Site CAULDRON_RENDER_TYPE = CoremodSites.site("cauldron render type", new Class<?>[0],

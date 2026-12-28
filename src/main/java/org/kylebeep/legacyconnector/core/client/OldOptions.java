@@ -41,7 +41,7 @@ public final class OldOptions {
     private OldOptions() {}
 
     private static Options options() {
-        var dist = net.neoforged.fml.loading.FMLEnvironment.dist;
+        var dist = net.neoforged.fml.loading.FMLEnvironment.getDist();
         if (dist == null || !dist.isClient()) return null;
         Minecraft mc = Minecraft.getInstance();
         return mc == null ? null : mc.options;

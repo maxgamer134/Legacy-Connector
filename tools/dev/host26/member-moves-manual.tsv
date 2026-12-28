@@ -1,0 +1,30 @@
+# kind, class, old name, new name ("-" = the generated pair is wrong or means something else now: repair by hand)
+f	net/minecraft/world/item/crafting/Recipe	CONDITIONAL_CODEC	-
+f	net/minecraft/server/packs/metadata/pack/PackMetadataSection	CODEC	-
+f	net/minecraft/world/entity/NeutralMob	TAG_ANGER_TIME	-
+f	net/minecraft/world/entity/animal/bee/Bee	DATA_REMAINING_ANGER_TIME	-
+f	net/minecraft/world/entity/npc/villager/Villager	lastRestockCheckDayTime	-
+f	net/minecraft/world/entity/decoration/HangingEntity	direction	-
+f	net/minecraft/util/profiling/jfr/JfrProfiler	currentAverageTickTime	-
+f	net/minecraft/client/player/LocalPlayer	yLast1	yLast
+f	net/minecraft/client/Minecraft	timer	deltaTracker
+f	com/mojang/blaze3d/platform/Window	window	handle
+f	net/minecraft/world/entity/Mob	restrictCenter	homePosition
+f	net/minecraft/world/entity/Mob	restrictRadius	homeRadius
+f	net/minecraft/world/level/Level	threadSafeRandom	-
+f	net/minecraft/world/level/levelgen/NoiseRouter	initialDensityWithoutJaggedness	-
+m	net/minecraft/world/entity/Entity	revive	-
+m	net/minecraft/world/entity/Entity	onRemovedFromLevel	-
+m	net/minecraft/world/entity/Entity	isInWaterRainOrBubble	-
+m	net/minecraft/world/level/LevelHeightAccessor	getMinSection	getMinSectionY
+m	net/minecraft/world/level/LevelAccessor	dayTime	-
+m	net/minecraft/server/MinecraftServer	isCommandBlockEnabled	-
+m	net/minecraft/client/renderer/chunk/SectionRenderDispatcher	getToUpload	-
+m	net/minecraft/core/MappedRegistry	resetTags	-
+m	net/minecraft/client/multiplayer/ClientLevel$ClientLevelData	getClearColorScale	-
+m	net/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess	getSummary	-
+m	net/minecraft/client/renderer/LevelRenderer	onChunkLoaded	-
+m	net/minecraft/world/level/LevelHeightAccessor	getMaxBuildHeight	({r}.getMaxY() + 1)
+m	net/minecraft/world/level/LevelHeightAccessor	getMaxSection	({r}.getMaxSectionY() + 1)
+m	net/minecraft/world/entity/Entity	isInWaterRainOrBubble	{r}.isInWaterOrRain()
+f	net/minecraft/world/level/Level	isClientSide	{r}.isClientSide()

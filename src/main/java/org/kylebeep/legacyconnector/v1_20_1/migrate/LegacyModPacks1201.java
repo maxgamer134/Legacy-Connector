@@ -23,7 +23,7 @@ public final class LegacyModPacks1201 extends PathPackResources.PathResourcesSup
     private final IModFileInfo file;
 
     public LegacyModPacks1201(IModFileInfo file) {
-        super(file.getFile().getSecureJar().getRootPath());
+        super(org.kylebeep.legacyconnector.core.ModFileRoots.of(file.getFile()));
         this.file = file;
     }
 

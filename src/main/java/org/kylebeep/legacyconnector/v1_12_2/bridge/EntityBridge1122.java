@@ -399,7 +399,7 @@ public final class EntityBridge1122 {
 
     /** Client: the local player's view, or null (also on a dedicated server). */
     public static legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer clientPlayer() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return null;
         return ClientAccess.player();
     }
 

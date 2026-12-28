@@ -356,7 +356,7 @@ public final class LinkGaps1192 {
         net.minecraft.advancements.AdvancementTree tree = null;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) tree = server.getAdvancements().tree();
-        else if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) tree = ClientTree.get();
+        else if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) tree = ClientTree.get();
         net.minecraft.advancements.AdvancementNode node = tree == null ? null : tree.get(holder);
         if (node == null) return List.of();
         List<net.minecraft.advancements.AdvancementHolder> children = new java.util.ArrayList<>();
@@ -813,7 +813,7 @@ public final class LinkGaps1192 {
     private static net.minecraft.world.item.crafting.RecipeManager recipeManager() {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.getRecipeManager();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return ClientRecipes.manager();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return ClientRecipes.manager();
         return null;
     }
 

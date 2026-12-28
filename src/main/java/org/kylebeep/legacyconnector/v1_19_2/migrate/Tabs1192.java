@@ -354,7 +354,7 @@ public final class Tabs1192 {
             if (tab.modern != null) continue;
             Identifier id = tab.ownId != null && taken.add(tab.ownId) ? tab.ownId : tabId(tab.owner, tab.langId, taken);
             event.register(Registries.CREATIVE_MODE_TAB, id, () -> {
-                tab.modern = build(tab, id, FMLEnvironment.dist.isClient());
+                tab.modern = build(tab, id, FMLEnvironment.getDist().isClient());
                 return tab.modern;
             });
         }

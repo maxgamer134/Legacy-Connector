@@ -525,7 +525,7 @@ public final class BlockItem1165 {
     public static com.mojang.authlib.minecraft.MinecraftSessionService skullSessionService() {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.getSessionService();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return BlockItemClient1165.sessionService();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return BlockItemClient1165.sessionService();
         return null;
     }
 

@@ -58,12 +58,12 @@ public final class MobTexturesB173 implements GeneratedPack.Contributor {
     @Override public void contribute(PackType type,Map<String,Supplier<byte[]>> out){
         if(type!=PackType.CLIENT_RESOURCES)return;
         // the vanilla sheets come from the client's resource manager; a dedicated server (the self test) must not load client classes
-        if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient()){
+        if(net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()){
             sheets("gui/",org.kylebeep.legacyconnector.vb1_7_3.client.ClientGuiB173.guiSheets(),out);
             sheets("",org.kylebeep.legacyconnector.vb1_7_3.client.ClientGuiB173.mobSheets(),out);
         }
         for(var mod:LegacyMods.all())if(PlatformB173.VERSION.equals(mod.version)){
-            var root=mod.container.getModInfo().getOwningFile().getFile().getSecureJar().getRootPath();
+            var root=org.kylebeep.legacyconnector.core.ModFileRoots.of(mod.container.getModInfo().getOwningFile().getFile());
             try(var files=Files.walk(root)){
                 for(var file:files.filter(Files::isRegularFile).filter(p->p.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png")).toList()){
                     String p=root.relativize(file).toString().replace('\\','/');var location=id(mod,p);

@@ -194,7 +194,7 @@ public final class LegacyBrewing {
     public static PotionBrewing current() {
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.potionBrewing();
-        return FMLEnvironment.dist.isClient() ? ClientBrewing.current() : null;
+        return FMLEnvironment.getDist().isClient() ? ClientBrewing.current() : null;
     }
 
     /** Client-only lookup, kept out of the common class so a dedicated server never loads the client classes. */

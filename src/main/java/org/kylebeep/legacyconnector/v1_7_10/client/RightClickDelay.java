@@ -22,7 +22,7 @@ public final class RightClickDelay {
     }
 
     public static int get() {
-        if (!FMLEnvironment.dist.isClient() || Client.DELAY == null) return 0;
+        if (!FMLEnvironment.getDist().isClient() || Client.DELAY == null) return 0;
         try {
             return Client.DELAY.getInt(net.minecraft.client.Minecraft.getInstance());
         } catch (IllegalAccessException e) {
@@ -31,7 +31,7 @@ public final class RightClickDelay {
     }
 
     public static void set(int ticks) {
-        if (!FMLEnvironment.dist.isClient() || Client.DELAY == null) return;
+        if (!FMLEnvironment.getDist().isClient() || Client.DELAY == null) return;
         try {
             Client.DELAY.setInt(net.minecraft.client.Minecraft.getInstance(), ticks);
         } catch (IllegalAccessException e) {

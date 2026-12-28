@@ -132,7 +132,7 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Client").warn("A resource reload listener ({}) failed", listener.getClass().getName(), e);
             }
         };
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) run.run();
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) run.run();
         else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(run::run);
     }
 
@@ -183,7 +183,7 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         String ns = org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(location.getNamespace()); // the folder in the translated jars
         String raw = location.getPath();
         String lower = org.kylebeep.legacyconnector.core.Ids.normalizePath(raw);
-        boolean client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        boolean client = net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
         // a resource pack the player chose lies above the mods' jars
         if (client && first && Client.chosen(location, ns, lower, out, true)) return out;
         for (var file : archivesForNamespace(ns)) {

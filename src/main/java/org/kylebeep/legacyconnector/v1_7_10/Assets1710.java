@@ -59,12 +59,12 @@ public final class Assets1710 implements GeneratedPack.Contributor {
     public void contribute(PackType type, Map<String, Supplier<byte[]>> out) {
         if (type != PackType.CLIENT_RESOURCES) return;
         org.kylebeep.legacyconnector.v1_7_10.entity.LegacySpawnEggs.contributeModels(out);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.LegacyFontPages.contribute(out);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.LegacyFontPages.contribute(out);
         var blocks = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(0, "textures/blocks");
         var items = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(1, "textures/items");
         blockAtlas = blocks;
         itemAtlas = items;
-        boolean client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        boolean client = net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
         // as 1.7.10's resource reload: the listeners registered in preInit, the stitch, then the later listeners
         if (client) org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.ModResources.mcc$reload(true);
         registerAll(blocks, items, client);
@@ -97,7 +97,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
      * build stitches again into new maps, as the resource reload did.
      */
     public static void firstStitch() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || blockAtlas != null) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || blockAtlas != null) return;
         org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.ModResources.mcc$firstStitch();
         var blocks = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(0, "textures/blocks");
         var items = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(1, "textures/items");
@@ -189,7 +189,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap items, Map<String, Supplier<byte[]>> out) {
         bakeSprites(blocks, true, out);
         bakeSprites(items, false, out);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             contributeModAtlasFolders(out);
             try {
                 org.kylebeep.legacyconnector.v1_7_10.client.ModernLeaves.contribute(out);
@@ -329,7 +329,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             // Vanilla names may carry their folder ("blocks/stone") or not.
             String bare = name.startsWith("blocks/") || name.startsWith("items/") ? name.substring(name.indexOf('/') + 1) : name;
             String folder = name.startsWith("items/") ? "items/" : name.startsWith("blocks/") ? "blocks/" : block ? "blocks/" : "items/";
-            if (net.neoforged.fml.loading.FMLEnvironment.dist != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist() != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
                 String own = folder.equals("blocks/") ? org.kylebeep.legacyconnector.v1_7_10.client.LegacyWater.sprite(bare)
                         : org.kylebeep.legacyconnector.v1_7_10.client.LegacyMapIcon.sprite(bare);
                 if (own != null) return own;
@@ -504,7 +504,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             for (int side = 0; side < 6; side++) {
                 faces[side] = iconName(b, side, meta);
                 if (deepslate) faces[side] = org.kylebeep.legacyconnector.v1_7_10.client.OreBackgrounds.deepslateTexture(faces[side], out);
-                else if (oreBlock && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+                else if (oreBlock && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
                     org.kylebeep.legacyconnector.v1_7_10.client.OreBackgrounds.noteOreSprite(faces[side]);
                 }
             }
@@ -1222,7 +1222,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 model.add("textures", tex);
             }
             put(out, "assets/" + id.getNamespace() + "/models/item/" + id.getPath() + ".json", model);
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, model.toString());
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, model.toString());
         }
     }
 
@@ -1348,7 +1348,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
      */
     record Icon(String getIconName) implements IIcon {
         private float[] uv() {
-            return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? org.kylebeep.legacyconnector.v1_7_10.client.AtlasUV.of(getIconName) : null;
+            return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? org.kylebeep.legacyconnector.v1_7_10.client.AtlasUV.of(getIconName) : null;
         }
 
         @Override

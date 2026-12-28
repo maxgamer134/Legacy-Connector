@@ -7,7 +7,7 @@ public class Mouse {
      * load of the client's Minecraft class there fails, and the loader logs each attempt, so the shim must not try.
      */
     private static boolean window() {
-        var dist = net.neoforged.fml.loading.FMLEnvironment.dist;
+        var dist = net.neoforged.fml.loading.FMLEnvironment.getDist();
         return dist != null && dist.isClient();
     }
 

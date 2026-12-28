@@ -62,7 +62,7 @@ public class SoundManager {
     public java.util.Map<ISound, String> invPlayingSounds;
 
     public static java.util.Map<ISound, String> mcc$get$invPlayingSounds(SoundManager m) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return new java.util.HashMap<>();
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return new java.util.HashMap<>();
         return new org.kylebeep.legacyconnector.core.client.LiveMap<>(org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::playing,
                 org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::source);
     }
@@ -126,7 +126,7 @@ public class SoundManager {
     private java.util.Map<ISound, Integer> delayedSounds;
 
     public static java.util.Map<ISound, Integer> mcc$get$delayedSounds(SoundManager m) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return new java.util.HashMap<>();
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return new java.util.HashMap<>();
         return org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.delayed();
     }
 
@@ -138,7 +138,7 @@ public class SoundManager {
     private java.util.Map<String, Integer> playingSoundsStopTime;
 
     public static java.util.Map<String, Integer> mcc$get$playingSoundsStopTime(SoundManager m) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return new java.util.HashMap<>();
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return new java.util.HashMap<>();
         return org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.stopTimes();
     }
 
@@ -150,7 +150,7 @@ public class SoundManager {
     private java.util.List<String> pausedChannels;
 
     public static java.util.List<String> mcc$get$pausedChannels(SoundManager m) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return new java.util.ArrayList<>();
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return new java.util.ArrayList<>();
         var mc = net.minecraft.client.Minecraft.getInstance();
         return org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.paused || mc != null && mc.isPaused() ? new java.util.ArrayList<>(mcc$get$playingSounds(m).keySet()) : new java.util.ArrayList<>();
     }
@@ -227,7 +227,7 @@ public class SoundManager {
         /** Also takes the names of {@link SoundManager#playingSounds}: those sounds play in the game's engine, not in the emulated sound system. */
         @Override
         public void setPitch(String sourcename, float value) {
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()
                     && org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.setPitch(sourcename, value)) return;
             super.setPitch(sourcename, value);
         }

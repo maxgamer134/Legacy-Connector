@@ -17,12 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ReiFabricPluginsMixin {
     @Inject(method = "detectServerPlugins", at = @At("TAIL"), remap = false, require = 0)
     private void legacyconnector$fabricServerPlugins(CallbackInfo ci) {
-        RecipeViewerPlugins.rei("Server", FMLEnvironment.dist.isClient());
+        RecipeViewerPlugins.rei("Server", FMLEnvironment.getDist().isClient());
     }
 
     @Inject(method = "detectCommonPlugins", at = @At("TAIL"), remap = false, require = 0)
     private void legacyconnector$fabricCommonPlugins(CallbackInfo ci) {
-        RecipeViewerPlugins.rei("", FMLEnvironment.dist.isClient());
+        RecipeViewerPlugins.rei("", FMLEnvironment.getDist().isClient());
     }
 
     @ModifyReturnValue(method = "detectClientPlugins", at = @At("RETURN"), remap = false, require = 0)

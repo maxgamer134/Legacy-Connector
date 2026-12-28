@@ -221,7 +221,7 @@ public final class LegacySoundFiles {
             index = new HashMap<>();
             try {
                 for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
-                    Path root = info.getFile().getSecureJar().getRootPath();
+                    Path root = org.kylebeep.legacyconnector.core.ModFileRoots.of(info.getFile());
                     try (Stream<Path> files = Files.walk(root)) {
                         for (Path p : (Iterable<Path>) files::iterator) {
                             String name = root.relativize(p).toString().replace('\\', '/');

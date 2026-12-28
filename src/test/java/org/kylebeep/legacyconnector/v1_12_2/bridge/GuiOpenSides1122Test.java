@@ -30,7 +30,7 @@ class GuiOpenSides1122Test {
 
     @Test
     void onlyTheServersMessagesOpenAGui() {
-        int client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? 1 : 0;
+        int client = net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? 1 : 0;
         assertEquals(client, queued(GuiBridge1122::receive, PacketFlow.CLIENTBOUND));
         assertEquals(0, queued(GuiBridge1122::receive, PacketFlow.SERVERBOUND));
     }

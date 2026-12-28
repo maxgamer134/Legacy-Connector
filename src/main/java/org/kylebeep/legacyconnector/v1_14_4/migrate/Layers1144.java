@@ -52,7 +52,7 @@ public final class Layers1144 {
     /** Forge 28's {@code state.canRenderInLayer(layer)}: a 1.14 block's own answer; on a client another block's render types, solid elsewhere. */
     public static boolean canRenderInLayer(BlockState state, BlockLayer1144 layer) {
         Block block = state.getBlock();
-        if (!(block instanceof BlockLayerTest) && !(block instanceof BlockSource) && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (!(block instanceof BlockLayerTest) && !(block instanceof BlockSource) && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             return LayersClient1144.isDrawnIn(state, layer);
         }
         return canRenderInLayer(block, state, layer);

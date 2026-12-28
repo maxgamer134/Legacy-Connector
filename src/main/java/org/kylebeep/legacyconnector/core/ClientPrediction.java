@@ -12,7 +12,7 @@ public final class ClientPrediction {
 
     /** The sequence of the client's latest block prediction; 0 before any, or off the client. */
     public static int sequence() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? Client.sequence() : 0;
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? Client.sequence() : 0;
     }
 
     /**
@@ -20,7 +20,7 @@ public final class ClientPrediction {
      * code left them and the server's word on them counts at once, as in 1.7.10, which had no predictions.
      */
     public static void forgetLatest() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.forgetLatest();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.forgetLatest();
     }
 
     static void forget(net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler predictions, int sequence) {

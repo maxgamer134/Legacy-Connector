@@ -80,7 +80,7 @@ class ChosenPacksTest {
 
     @Test
     void oldMods1122ReadTheChosenPackFirst() throws Exception {
-        org.junit.jupiter.api.Assumptions.assumeTrue(net.neoforged.fml.loading.FMLEnvironment.dist.isClient(), "a client reads resource packs");
+        org.junit.jupiter.api.Assumptions.assumeTrue(net.neoforged.fml.loading.FMLEnvironment.getDist().isClient(), "a client reads resource packs");
         ChosenPacks.replace(List.of(pack("red", "testmod/textures/connected/border.png", "red", "minecraft/textures/block/gravel.png", "today")));
         var manager = new legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager();
         try (var in = manager.getResource(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("testmod:textures/connected/border.png")).getInputStream()) {

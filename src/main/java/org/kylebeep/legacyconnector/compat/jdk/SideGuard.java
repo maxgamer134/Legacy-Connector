@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.compat.jdk;
 
 /** Side checks the loader puts into legacy code (see the loader's ClientOnlyMethodGuard). */
 public final class SideGuard {
-    private static final boolean DEDICATED = net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER;
+    private static final boolean DEDICATED = net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER;
 
     private SideGuard() {}
 

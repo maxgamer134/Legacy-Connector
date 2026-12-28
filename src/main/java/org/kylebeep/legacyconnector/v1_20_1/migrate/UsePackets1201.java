@@ -32,7 +32,7 @@ public final class UsePackets1201 {
      * has it, as in {@code MultiPlayerGameMode.useItem}. Without a client's player (a mod that builds the packet on a server) it is 0.
      */
     public static ServerboundUseItemPacket useItem(InteractionHand hand, int sequence) {
-        Player player = FMLEnvironment.dist.isClient() ? OnClient.player() : null;
+        Player player = FMLEnvironment.getDist().isClient() ? OnClient.player() : null;
         return player == null ? new ServerboundUseItemPacket(hand, sequence, 0, 0) : new ServerboundUseItemPacket(hand, sequence, player.getYRot(), player.getXRot());
     }
 

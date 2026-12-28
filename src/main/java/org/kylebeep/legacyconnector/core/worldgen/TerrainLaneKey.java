@@ -141,7 +141,7 @@ public final class TerrainLaneKey {
             var file = info.getFile();
             Path path = file.getFilePath();
             // a development build is several folders behind one root
-            if (Files.isDirectory(path)) path = file.getSecureJar().getRootPath();
+            if (Files.isDirectory(path)) path = org.kylebeep.legacyconnector.core.ModFileRoots.of(file);
             files.add(new TerrainLaneKey().addCode("mod", path).hex());
         }
         java.util.Collections.sort(files); // the order files were found in does not matter

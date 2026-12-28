@@ -20,7 +20,7 @@ public class FMLCommonHandler {
     }
 
     public Side getSide() {
-        return FMLEnvironment.dist.isClient() ? Side.CLIENT : Side.SERVER;
+        return FMLEnvironment.getDist().isClient() ? Side.CLIENT : Side.SERVER;
     }
 
     public Side getEffectiveSide() {
@@ -86,7 +86,7 @@ public class FMLCommonHandler {
 
     /** The client's connection to its server; null on a dedicated server and while not connected. */
     public legacyconnector.v1_12_2.net.minecraft.network.NetworkManager getClientToServerNetworkManager() {
-        return FMLEnvironment.dist.isClient() ? ClientConnection.get() : null;
+        return FMLEnvironment.getDist().isClient() ? ClientConnection.get() : null;
     }
 
     /** Only loaded on the client. */
@@ -103,7 +103,7 @@ public class FMLCommonHandler {
 
     /** Null on a client that plays on another machine's server, as in 1.12: mods tell the two apart by this. */
     public legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer getMinecraftServerInstance() {
-        if (FMLEnvironment.dist != null && FMLEnvironment.dist.isClient() && ClientConnection.remoteWorld()) return null;
+        if (FMLEnvironment.getDist() != null && FMLEnvironment.getDist().isClient() && ClientConnection.remoteWorld()) return null;
         return legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.mcc$instance();
     }
 
@@ -120,7 +120,7 @@ public class FMLCommonHandler {
 
         @Override
         public void processWindowMessages() {
-            if (FMLEnvironment.dist.isClient()) ClientThread.pumpWindow();
+            if (FMLEnvironment.getDist().isClient()) ClientThread.pumpWindow();
         }
     };
 
@@ -132,7 +132,7 @@ public class FMLCommonHandler {
 
     /** The thread a message handler hands its work to: the server's for a player's connection, else the client's. */
     public legacyconnector.v1_12_2.net.minecraft.util.IThreadListener getWorldThread(legacyconnector.v1_12_2.net.minecraft.network.INetHandler net) {
-        if (net instanceof legacyconnector.v1_12_2.net.minecraft.network.play.INetHandlerPlayServer || !FMLEnvironment.dist.isClient()) {
+        if (net instanceof legacyconnector.v1_12_2.net.minecraft.network.play.INetHandlerPlayServer || !FMLEnvironment.getDist().isClient()) {
             return getMinecraftServerInstance();
         }
         return ClientThread.get();
@@ -294,13 +294,13 @@ public class FMLCommonHandler {
 
     /** The client's language code (en_us on a server). */
     public String getCurrentLanguage() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return "en_us";
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return "en_us";
         return ClientLanguage.get();
     }
 
     /** Opens a legacy screen on the client (FML's own screens and mods' ones). */
     public void showGuiScreen(Object clientGuiScreen) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ClientLanguage.show(clientGuiScreen);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) ClientLanguage.show(clientGuiScreen);
     }
 
     /** The modern level saves its own data; FML's save hooks have nothing to add. */

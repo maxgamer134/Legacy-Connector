@@ -457,7 +457,7 @@ public final class Stacks1122 {
     public static net.minecraft.core.HolderLookup.Provider registries() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.registryAccess();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             var client = StacksClient1122.registries();
             if (client != null) return client;
         }

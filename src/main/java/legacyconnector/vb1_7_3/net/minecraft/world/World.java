@@ -1135,7 +1135,7 @@ public class World implements BlockView {
                 else if(mcc$level instanceof net.minecraft.server.level.ServerLevel server)
                     server.getAllEntities().forEach(result::add);
                 // the client class is resolved only on a client: a dedicated server refuses (and logs) every attempt
-                else if(mcc$level.isClientSide&&net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                else if(mcc$level.isClientSide&&net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
                     ClientEntities.add(mcc$level,result);
                 result.removeIf(entity->!legacyVisible(entity));
                 return java.util.Collections.unmodifiableList(result);

@@ -111,7 +111,7 @@ public final class LegacyWorldPresetPack {
         var legacy = org.kylebeep.legacyconnector.core.LegacyMods.find(modId);
         var file = legacy != null ? legacy.container.getModInfo().getOwningFile() : ModList.get().getModFileById(modId);
         if (file == null) return null;
-        Path assets = file.getFile().getSecureJar().getPath("assets");
+        Path assets = org.kylebeep.legacyconnector.core.ModFileRoots.of(file.getFile()).resolve("assets");
         if (!Files.isDirectory(assets)) return null;
         try (Stream<Path> langs = Files.find(assets, 3, (p, a) -> p.getFileName() != null && p.getFileName().toString().equals("en_us.json"))) {
             for (Path lang : (Iterable<Path>) langs::iterator) {

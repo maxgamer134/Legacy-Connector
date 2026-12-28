@@ -22,7 +22,7 @@ public final class OpenAlCompat {
 
     /** Called before every OpenAL call of a legacy mod. Without any sound device it throws, as LWJGL 2 did without a context. */
     public static void ready() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return; // a server has no OpenAL: the call itself says so
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return; // a server has no OpenAL: the call itself says so
         if (present()) return;
         open();
         if (!present()) throw new IllegalStateException("No OpenAL context: there is no sound device, or the sound engine is off");

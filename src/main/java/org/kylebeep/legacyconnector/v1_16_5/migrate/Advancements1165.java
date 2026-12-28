@@ -49,7 +49,7 @@ public final class Advancements1165 {
     static AdvancementNode node(AdvancementHolder holder) {
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         AdvancementNode node = server == null ? null : of(server.getAdvancements().tree(), holder);
-        if (node == null && net.neoforged.fml.loading.FMLEnvironment.dist != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) node = AdvancementsClient1165.node(holder);
+        if (node == null && net.neoforged.fml.loading.FMLEnvironment.getDist() != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) node = AdvancementsClient1165.node(holder);
         return node;
     }
 

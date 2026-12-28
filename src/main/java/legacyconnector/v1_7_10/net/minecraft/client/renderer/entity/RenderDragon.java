@@ -43,7 +43,7 @@ public class RenderDragon extends RenderLiving {
 
     /** The dragon of the client world (the game draws its bar from the server's boss event and clears nothing), null when there is none. */
     public static legacyconnector.v1_7_10.net.minecraft.entity.boss.EntityDragon mcc$get$mcc125$dragon() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER) return null;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER) return null;
         return Client.dragon();
     }
 

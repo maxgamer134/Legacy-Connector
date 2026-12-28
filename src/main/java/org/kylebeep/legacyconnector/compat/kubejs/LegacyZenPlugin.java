@@ -132,7 +132,7 @@ public final class LegacyZenPlugin implements KubeJSPlugin {
                 ZenChanges quiet = zen.runQuiet(manager.contextFactory.enter());
                 applyLegacyProperties(quiet);
                 // a client's own run of the scripts: its functions draw the script tooltips and test script ingredients on this side
-                if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
                     ScriptFunctions.client(quiet.functions.isEmpty() ? null : new ZenFunctions(zen, quiet.functions, manager.contextFactory::enter));
                 return quiet;
             });

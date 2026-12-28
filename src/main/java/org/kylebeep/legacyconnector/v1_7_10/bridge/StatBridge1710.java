@@ -93,7 +93,7 @@ public final class StatBridge1710 {
     /** On a client of another server: the local player's value as that server last sent it, or -1. */
     public static int clientValue(java.util.UUID player, StatBase stat) {
         Stat<Identifier> modern = modern(stat);
-        return modern == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? -1 : Client.value(player, modern);
+        return modern == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? -1 : Client.value(player, modern);
     }
 
     /** Loaded on a client only. */

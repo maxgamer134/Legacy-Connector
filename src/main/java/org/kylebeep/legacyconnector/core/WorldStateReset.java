@@ -48,7 +48,7 @@ public final class WorldStateReset {
     /** Hooks the stop and logout events. */
     public static void register(IEventBus game) {
         game.addListener(EventPriority.LOWEST, net.neoforged.neoforge.event.server.ServerStoppedEvent.class, e -> runAll(ON_SERVER_STOPPED));
-        if (FMLEnvironment.dist.isClient()) ClientHook.register(game);
+        if (FMLEnvironment.getDist().isClient()) ClientHook.register(game);
     }
 
     /** Runs the server-stop actions (the event handler's body; public for tests). */

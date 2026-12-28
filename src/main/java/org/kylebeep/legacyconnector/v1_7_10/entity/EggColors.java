@@ -16,7 +16,7 @@ final class EggColors {
 
     /** The colours of the mod's own egg named after the mob ("Spawn Gondor Soldier"), or null. Client only: the item tints itself while drawing. */
     static synchronized int[] of(String mob) {
-        if (own == null) own = net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? collect() : Map.of();
+        if (own == null) own = net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? collect() : Map.of();
         int[] found = own.get(mob);
         if (found != null) return found;
         for (var e : own.entrySet()) if (e.getKey().endsWith(" " + mob)) return e.getValue();

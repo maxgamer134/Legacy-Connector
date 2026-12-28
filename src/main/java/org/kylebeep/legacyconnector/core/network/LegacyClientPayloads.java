@@ -15,7 +15,7 @@ public final class LegacyClientPayloads {
     private LegacyClientPayloads() {}
 
     public static void send(CustomPacketPayload payload) {
-        if (onClient(FMLEnvironment.dist.isClient()) && !org.kylebeep.legacyconnector.core.AfterClick.later(() -> Client.send(payload))) Client.send(payload);
+        if (onClient(FMLEnvironment.getDist().isClient()) && !org.kylebeep.legacyconnector.core.AfterClick.later(() -> Client.send(payload))) Client.send(payload);
     }
 
     /** Whether a serverbound send can go anywhere in this distribution. */

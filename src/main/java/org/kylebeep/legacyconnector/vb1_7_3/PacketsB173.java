@@ -44,7 +44,7 @@ public final class PacketsB173 {
             if (REPORTED.add(-1)) LOG.warn("b1.7.3 packet {} has no registered id; it is not sent", packet.getClass().getName());
             return;
         }
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         byte[] data;
         try {
             var bytes = new ByteArrayOutputStream();

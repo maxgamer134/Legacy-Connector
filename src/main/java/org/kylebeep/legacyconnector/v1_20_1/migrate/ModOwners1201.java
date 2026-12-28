@@ -115,7 +115,7 @@ public final class ModOwners1201 {
         try {
             for (String modId : org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.contentModIds()) {
                 var container = net.neoforged.fml.ModList.get().getModContainerById(modId);
-                if (container.isPresent() && container.get().getModInfo().getOwningFile().getFile().getSecureJar().name().equals(module)) {
+                if (container.isPresent() && container.get().getModInfo().getOwningFile().getFile().getId().equals(module)) {
                     id = modId;
                     break;
                 }

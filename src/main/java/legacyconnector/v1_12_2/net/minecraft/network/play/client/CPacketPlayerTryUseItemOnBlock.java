@@ -33,7 +33,7 @@ public class CPacketPlayerTryUseItemOnBlock implements Packet<INetHandlerPlaySer
 
     /** What the client's player holds; the 1.8 constructors sent that stack along, the server never used it for more than a comparison. */
     private static legacyconnector.v1_12_2.net.minecraft.item.ItemStack mcc$held(EnumHand hand) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY;
         return ClientLook.held(hand);
     }
 
@@ -119,7 +119,7 @@ public class CPacketPlayerTryUseItemOnBlock implements Packet<INetHandlerPlaySer
 
     /** The client player's yaw and pitch (the modern use packets carry them), or zero on a server. */
     static float[] mcc$look() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return new float[2];
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return new float[2];
         return ClientLook.look();
     }
 

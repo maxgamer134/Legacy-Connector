@@ -39,7 +39,7 @@ class EntityHeadYawSyncTest {
 
     @org.junit.jupiter.api.BeforeAll
     static void clientSide() throws Exception {
-        before = net.neoforged.fml.loading.FMLEnvironment.dist;
+        before = net.neoforged.fml.loading.FMLEnvironment.getDist();
         setEnvironmentDist(net.neoforged.api.distmarker.Dist.CLIENT);
     }
 

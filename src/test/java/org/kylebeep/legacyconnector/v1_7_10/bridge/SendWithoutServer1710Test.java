@@ -44,7 +44,7 @@ class SendWithoutServer1710Test {
     @BeforeAll
     static void boot() throws ReflectiveOperationException {
         GameForTests.boot();
-        before = net.neoforged.fml.loading.FMLEnvironment.dist;
+        before = net.neoforged.fml.loading.FMLEnvironment.getDist();
         side(net.neoforged.api.distmarker.Dist.CLIENT);
     }
 

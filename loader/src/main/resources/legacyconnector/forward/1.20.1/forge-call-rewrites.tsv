@@ -239,7 +239,7 @@ net/neoforged/neoforgespi/language/IModInfo.getVersion()Lorg/apache/maven/artifa
 # a legacy mod's annotation scan never sees the layer's own classes (plugins written for the native builds of the same libraries)
 net/neoforged/fml/ModList.getAllScanData()Ljava/util/List;	Early.allScanData
 net/neoforged/fml/ModList.getModContainerByObject(Ljava/lang/Object;)Ljava/util/Optional;	Early.modContainerByObject
-net/neoforged/fml/loading/FMLLoader.getLaunchHandler()Lnet/neoforged/fml/loading/targets/CommonLaunchHandler;	Early.launchHandler
+net/neoforged/fml/loading/FMLLoader.getLaunchHandler()Llegacyconnector/v1_20_1/net/minecraftforge/fml/loading/targets/CommonLaunchHandler;	Early.launchHandler
 # a translated jar is a released build: FMLLoader.isProduction() is true for it, also in a development run of the layer
 net/neoforged/fml/loading/FMLLoader.isProduction()Z	Early.isProduction
 # the method behind FMLEnvironment.naming (1.20.1/mc-fields.tsv): "srg"

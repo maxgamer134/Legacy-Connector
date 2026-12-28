@@ -17,7 +17,7 @@ public final class Banners1165 {
         try {
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) return server.registryAccess().registryOrThrow(Registries.BANNER_PATTERN).stream().toArray(BannerPattern[]::new);
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
                 RegistryAccess access = BannersClient1165.levelRegistries();   // client-only holder: never loaded on a dedicated server
                 if (access != null) return access.registryOrThrow(Registries.BANNER_PATTERN).stream().toArray(BannerPattern[]::new);
             }

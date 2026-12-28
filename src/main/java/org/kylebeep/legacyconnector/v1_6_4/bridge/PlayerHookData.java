@@ -37,7 +37,7 @@ final class PlayerHookData {
             if (entity instanceof Player player) save(player);
         }, entity -> {});
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> {
-            if (FMLEnvironment.dist.isClient()) Client.forget();
+            if (FMLEnvironment.getDist().isClient()) Client.forget();
         });
         // back from the End: another player object that goes on with the data
         bus.addListener((PlayerEvent.Clone e) -> {
@@ -54,7 +54,7 @@ final class PlayerHookData {
     private static List<Object> asked(Player player) {
         if (!(EntityBridge.existing(player) instanceof EntityPlayer view)) return List.of();
         List<Object> all = new ArrayList<>(PlayerHooks.made(view).values());
-        if (player instanceof ServerPlayer sp && FMLEnvironment.dist.isClient()) all.addAll(Client.of(sp));
+        if (player instanceof ServerPlayer sp && FMLEnvironment.getDist().isClient()) all.addAll(Client.of(sp));
         return all;
     }
 

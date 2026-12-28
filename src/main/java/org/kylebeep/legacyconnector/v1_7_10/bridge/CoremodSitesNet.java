@@ -18,7 +18,7 @@ public final class CoremodSitesNet {
 
     /** Registers the places (the start report). */
     public static void touch() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.touch();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.touch();
     }
 
     /** ServerConfigurationManager.updateTimeAndWeatherForPlayer (the server sends a player the world info), first thing. Values: the player, the world. */

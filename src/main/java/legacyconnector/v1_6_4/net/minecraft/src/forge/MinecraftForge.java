@@ -421,7 +421,7 @@ public class MinecraftForge {
         Object element = handler.getGuiContainer(id, player, world, x, y, z);
         if (element == null) element = handler.getGuiElement(id, player, world, x, y, z);
         // a client build of 1.2.3 or 1.2.4 has only the screen, whose container is the server's in the single world of those versions
-        if (element == null && net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) element = handler.getGuiScreen(id, player, world, x, y, z);
+        if (element == null && net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) element = handler.getGuiScreen(id, player, world, x, y, z);
         return element;
     }
 

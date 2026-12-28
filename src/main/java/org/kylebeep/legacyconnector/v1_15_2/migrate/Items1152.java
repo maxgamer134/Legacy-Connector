@@ -17,13 +17,13 @@ public final class Items1152 {
 
     /** 1.15's {@code item.getPropertyGetter(id)}: null without one, and on a dedicated server. */
     public static LegacyItemProperty1152 getProperty(Item item, Identifier id) {
-        return FMLEnvironment.dist.isClient() ? Client1152.getProperty(item, id) : null;
+        return FMLEnvironment.getDist().isClient() ? Client1152.getProperty(item, id) : null;
     }
 
     /** 1.15's {@code item.addPropertyOverride(id, getter)} (1.16: {@code ItemProperties.register} on the client only); a dedicated server has no models. */
     public static void addProperty(Item item, Identifier id, LegacyItemProperty1152 getter) {
         ADDED.computeIfAbsent(item, i -> new java.util.concurrent.ConcurrentHashMap<>()).put(id, getter);
-        if (FMLEnvironment.dist.isClient()) Client1152.addProperty(item, id, getter);
+        if (FMLEnvironment.getDist().isClient()) Client1152.addProperty(item, id, getter);
     }
 
     /** Forge 31's {@code isShearable(stack, reader, pos)}. */

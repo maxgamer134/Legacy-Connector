@@ -50,7 +50,7 @@ public final class CoremodSitesR8C1122 {
             legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityMobSpawner.registerFixesMobSpawner(
                     legacyconnector.v1_12_2.net.minecraft.util.datafix.DataFixesManager.getDataFixer());
         }
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8C1122.touch();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8C1122.touch();
     }
 
     // ---- item entity physics (1.21's ItemEntity.tick)

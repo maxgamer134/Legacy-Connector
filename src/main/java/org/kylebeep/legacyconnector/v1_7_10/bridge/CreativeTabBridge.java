@@ -78,7 +78,7 @@ public final class CreativeTabBridge {
         }
         if (BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) return;
         // title, search bar and panel are client matters: a mod's methods for them are not called on a dedicated server
-        boolean client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        boolean client = net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
         Component name = Component.literal(label(tab));
         CreativeModeTab.Builder builder = CreativeModeTab.builder()
                 .title(client ? new org.kylebeep.legacyconnector.core.LiveTitle(name, () -> tabTitle(tab)) : name)

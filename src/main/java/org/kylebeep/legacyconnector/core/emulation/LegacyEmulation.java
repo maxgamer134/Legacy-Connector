@@ -81,7 +81,7 @@ public final class LegacyEmulation {
 
     public static void init() {
         // the ore texture pass also serves Programmer Art without the mode
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) OreTextureSweep.register();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) OreTextureSweep.register();
         if (!ENABLED) return;
         LOG.info("Legacy emulation: raw ores {}, deepslate {}, tuff {}, vanilla copper {}", NO_RAW_ORES ? "off" : "on",
                 NO_DEEPSLATE ? "off" : "on", NO_TUFF ? "off" : "on", NO_COPPER ? "off" : "on");

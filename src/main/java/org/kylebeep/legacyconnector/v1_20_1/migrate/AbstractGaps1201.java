@@ -73,7 +73,7 @@ public final class AbstractGaps1201 {
     public static PotionBrewing potionBrewing(Object level) {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.potionBrewing();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             PotionBrewing client = AbstractGaps1201Client.potionBrewing(level);
             if (client != null) return client;
         }

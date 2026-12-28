@@ -178,7 +178,7 @@ public final class DragonApiEvents {
             var chunk = World.mcc$wrap(level).getChunkFromChunkCoords(p.getX() >> 4, p.getZ() >> 4);
             if (chunk != null) SET_BLOCK_POST.post(chunk, p.getX() & 15, p.getY(), p.getZ() & 15);
         });
-        if (FMLEnvironment.dist.isClient()) DragonApiClientEvents.register(bus);
+        if (FMLEnvironment.getDist().isClient()) DragonApiClientEvents.register(bus);
     }
 
     /** PlayerPlaceBlockEvent(world, x, y, z, side, block, meta, held stack, player); cancelling it undoes the placement. */

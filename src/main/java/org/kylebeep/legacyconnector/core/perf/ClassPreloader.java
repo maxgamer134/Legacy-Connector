@@ -148,7 +148,7 @@ public final class ClassPreloader {
 
     private static boolean dedicatedServer() {
         try {
-            return net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer();
+            return net.neoforged.fml.loading.FMLEnvironment.getDist().isDedicatedServer();
         } catch (RuntimeException | LinkageError e) {
             return false;
         }

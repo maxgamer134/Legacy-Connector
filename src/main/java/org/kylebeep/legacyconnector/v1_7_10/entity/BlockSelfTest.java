@@ -691,7 +691,7 @@ public final class BlockSelfTest {
             modern.getName(stack);
             stage = "tooltip";
             // tooltips are client-only: on a dedicated server a legacy addInformation legitimately touches client classes
-            if (!net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer())
+            if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isDedicatedServer())
                 stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(level), player, net.minecraft.world.item.TooltipFlag.ADVANCED);
             stage = "use";
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack.copy());

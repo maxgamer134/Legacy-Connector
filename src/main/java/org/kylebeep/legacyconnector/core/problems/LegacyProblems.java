@@ -117,7 +117,7 @@ public final class LegacyProblems {
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
             registryCensus();
             org.kylebeep.legacyconnector.core.degraded.Degraded.finish("server started");
-            if (FMLEnvironment.dist.isDedicatedServer()) finish("server started");
+            if (FMLEnvironment.getDist().isDedicatedServer()) finish("server started");
         });
         ProblemsCommand.register();
         org.kylebeep.legacyconnector.core.report.ProbeCommand.register();
@@ -131,7 +131,7 @@ public final class LegacyProblems {
                 }, "LegacyConnector-problems"));
             }
         }
-        if (FMLEnvironment.dist.isClient()) ProblemsClient.register(modBus);
+        if (FMLEnvironment.getDist().isClient()) ProblemsClient.register(modBus);
     }
 
     /** Marks a namespace as legacy content (for mods the layer's registry does not list, e.g. translated 1.20.1 jars). */

@@ -89,7 +89,7 @@ public final class Traits1122On1710 {
      * dedicated server sends them. As an API library nobody does either.
      */
     private static void particles(ClassLoader loader) throws ReflectiveOperationException {
-        boolean client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        boolean client = net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
         for (var e : Map.of("tools.TinkerTools", "tools.ToolClientProxy", "tools.ranged.TinkerRangedWeapons", "tools.ranged.RangedClientProxy").entrySet()) {
             var proxy = Class.forName(API + e.getKey(), true, loader).getField("proxy");
             if (proxy.get(null) == null)

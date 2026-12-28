@@ -939,7 +939,7 @@ public abstract class Entity implements ICommandSender {
         var m = e.mcc$entity;
         if (m != null) {
             m.setYRot(v);
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ClientYaw.syncHead(m, v);
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) ClientYaw.syncHead(m, v);
         } else {
             e.mcc$local_rotationYaw = v;
         }
@@ -968,7 +968,7 @@ public abstract class Entity implements ICommandSender {
         var m = e.mcc$entity;
         if (m != null) {
             m.yRotO = v;
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ClientYaw.syncPrevHead(m, v);
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) ClientYaw.syncPrevHead(m, v);
         } else {
             e.mcc$local_prevRotationYaw = v;
         }

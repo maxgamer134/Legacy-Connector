@@ -61,7 +61,7 @@ public class PlayerUsageSnooper {
         addClientStat("version", "1.8.9");
         addClientStat("run_time", (System.currentTimeMillis() - minecraftStartTimeMilis) / 60L * 1000L); // 1.8.9's own arithmetic
         addClientStat("endianness", java.nio.ByteOrder.nativeOrder() == java.nio.ByteOrder.LITTLE_ENDIAN ? "little" : "big");
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.addTo(this);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.addTo(this);
         Map<String, String> out = new LinkedHashMap<>();
         synchronized (this) {
             snooperStats.forEach((name, value) -> out.put(name, String.valueOf(value)));

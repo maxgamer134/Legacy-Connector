@@ -159,7 +159,7 @@ public final class CrossVersion1710 {
                 o -> legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wrapAny((net.minecraft.world.effect.MobEffectInstance) o));
         CrossVersion.register(F, "hit", legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.class, net.minecraft.world.phys.HitResult.class,
                 CrossVersion1710::hit, o -> hit((net.minecraft.world.phys.HitResult) o));
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.install();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.install();
     }
 
     private static legacyconnector.v1_7_10.net.minecraft.util.Vec3 vec(net.minecraft.world.phys.Vec3 v) {

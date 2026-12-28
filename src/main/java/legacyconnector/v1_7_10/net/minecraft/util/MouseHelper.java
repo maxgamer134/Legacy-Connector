@@ -10,7 +10,7 @@ public class MouseHelper {
 
     /** Captures the mouse again for playing (no screen open). */
     public void grabMouseCursor() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.grabMouseCursor();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.grabMouseCursor();
         mcc$resetCursor();
     }
 
@@ -19,12 +19,12 @@ public class MouseHelper {
      * radial, held on the focus key).
      */
     public void ungrabMouseCursor() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.ungrabMouseCursor();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.ungrabMouseCursor();
         mcc$resetCursor();
     }
 
     public void mouseXYChange() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             if (Client.updateFromMouse(this)) {
                 mcc$polled();

@@ -23,7 +23,7 @@ public final class KeyText1192 extends KeybindContents {
 
     /** The key's old name, or null where no such key is known (a server, or before the keys are). */
     public Component old() {
-        return FMLEnvironment.dist != null && FMLEnvironment.dist.isClient() ? KeyNames1192.named(getName()) : null;
+        return FMLEnvironment.getDist() != null && FMLEnvironment.getDist().isClient() ? KeyNames1192.named(getName()) : null;
     }
 
     @Override

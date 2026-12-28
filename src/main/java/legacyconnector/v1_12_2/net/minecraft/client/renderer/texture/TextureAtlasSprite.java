@@ -111,7 +111,7 @@ public class TextureAtlasSprite {
 
     private void ensure() {
         // a dedicated server has no atlas: the sprite keeps whatever the mod set on it
-        if (!mcc$pinned && mcc$modern == null && maxU == 0.0F && maxV == 0.0F && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (!mcc$pinned && mcc$modern == null && maxU == 0.0F && maxV == 0.0F && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             Client.lookUp(this);
         }
     }

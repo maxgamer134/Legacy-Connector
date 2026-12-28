@@ -108,7 +108,7 @@ public final class FluidloggedBridge1122 {
 
     /** The client's legacy world (null on a dedicated server or without a world). */
     public static World clientWorld() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return null;
         return ClientWorld.get();
     }
 

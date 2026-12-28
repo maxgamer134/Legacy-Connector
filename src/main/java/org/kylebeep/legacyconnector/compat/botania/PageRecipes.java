@@ -24,7 +24,7 @@ final class PageRecipes extends AbstractList<IRecipe> {
     }
 
     private List<IRecipe> recipes() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.load(this);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.load(this);
         return recipes;
     }
 

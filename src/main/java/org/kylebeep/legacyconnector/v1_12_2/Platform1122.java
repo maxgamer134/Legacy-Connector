@@ -209,7 +209,7 @@ public final class Platform1122 implements LegacyPlatform {
             LegacyModContainer1122.setActive(null);
         }
         dispatch(mod, new FMLConstructionEvent());
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_12_2.client.ConfigScreens1122.register(mod);
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_12_2.client.ConfigScreens1122.register(mod);
     }
 
     /** Forge's construction payload indexes required dependencies by dependency id. */
@@ -257,7 +257,7 @@ public final class Platform1122 implements LegacyPlatform {
         if (scan != null) {
             for (var a : scan.getAnnotations()) if (a.annotationType().getDescriptor().equals(SIDED_PROXY)) found.add(a);
         }
-        boolean client = FMLEnvironment.dist.isClient();
+        boolean client = FMLEnvironment.getDist().isClient();
         List<String[]> targets = new ArrayList<>();
         for (var a : found) targets.add(new String[] {a.clazz().getClassName(), a.memberName()});
         // the mod class can live outside the mod's own jar (a package several jars carry is merged into one shared jar), where its scan
@@ -389,7 +389,7 @@ public final class Platform1122 implements LegacyPlatform {
         var scan = mod.container.getModInfo().getOwningFile().getFile().getScanResult();
         if (scan == null) return;
         String desc = Type.getDescriptor(Mod.EventBusSubscriber.class);
-        boolean client = FMLEnvironment.dist.isClient();
+        boolean client = FMLEnvironment.getDist().isClient();
         for (var a : scan.getAnnotations()) {
             if (!a.annotationType().getDescriptor().equals(desc)) continue;
             try {
@@ -418,7 +418,7 @@ public final class Platform1122 implements LegacyPlatform {
                 org.kylebeep.legacyconnector.core.SafeLog.repairAfter(mod.legacyId + " (container bus " + event.getClass().getSimpleName() + ")");
                 LOG.warn("{}: a lifecycle listener on the container bus failed for {}: {}", mod.legacyId, event.getClass().getSimpleName(), e.toString());
             }
-            for (Method m : LifecycleHandlers1122.of(mod.mainClass, FMLEnvironment.dist.isClient())) {
+            for (Method m : LifecycleHandlers1122.of(mod.mainClass, FMLEnvironment.getDist().isClient())) {
                 if (m.getParameterTypes()[0].isInstance(event)) {
                     m.setAccessible(true);
                     org.kylebeep.legacyconnector.core.SafeLog.repairAfter("the code before " + mod.legacyId + "'s " + event.getClass().getSimpleName());
@@ -485,7 +485,7 @@ public final class Platform1122 implements LegacyPlatform {
             if (org.kylebeep.legacyconnector.compat.patchouli.PatchouliBooks1122.active()) org.kylebeep.legacyconnector.compat.patchouli.PatchouliBooks1122.registerBridge();
         });
         step("the mods' resource packs", () -> {
-            if (FMLEnvironment.dist.isClient()) legacyconnector.v1_12_2.net.minecraftforge.fml.client.FMLClientHandler.mcc$addModPacks();
+            if (FMLEnvironment.getDist().isClient()) legacyconnector.v1_12_2.net.minecraftforge.fml.client.FMLClientHandler.mcc$addModPacks();
         });
         step("the configuration classes", () -> syncConfigs());
         // mods create their own registries here, before any preInit (EnderIO needs its mod object registry then)
@@ -657,7 +657,7 @@ public final class Platform1122 implements LegacyPlatform {
         // registries typed by classes only the synthesizer has; the events go out once the type is known
         step("the potion types and villagers", () -> org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122R.postSynthesized(Platform1122::post));
         for (var custom : late) step("a mod's own registry", () -> postCustom(custom));
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelRegistryEvent());
             step("the first atlas stitch", () -> org.kylebeep.legacyconnector.v1_12_2.client.Client1122.earlyStitchPre());
         }

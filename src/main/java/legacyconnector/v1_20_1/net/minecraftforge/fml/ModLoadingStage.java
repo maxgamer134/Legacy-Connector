@@ -84,7 +84,7 @@ public enum ModLoadingStage {
                     return result;
                 }
             }
-            if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) ClientHolder.execute(task);
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) ClientHolder.execute(task);
             else task.run();
             return result;
         }

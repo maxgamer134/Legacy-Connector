@@ -258,7 +258,7 @@ public final class CraftingStations {
         try {
             for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
                 if (!java.nio.file.Files.isRegularFile(info.getFile().findResource(tile.replace('.', '/') + ".class"))) continue;
-                java.nio.file.Path root = info.getFile().getSecureJar().getRootPath();
+                java.nio.file.Path root = org.kylebeep.legacyconnector.core.ModFileRoots.of(info.getFile());
                 List<String> known = CONTAINERS.get(root);
                 if (known != null) return known;
                 List<String> out = new ArrayList<>();

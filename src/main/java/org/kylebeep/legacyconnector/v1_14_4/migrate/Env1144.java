@@ -91,7 +91,7 @@ public final class Env1144 {
     }
 
     private static LevelReader clientLevel() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return Client.level();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return Client.level();
         return null;
     }
 

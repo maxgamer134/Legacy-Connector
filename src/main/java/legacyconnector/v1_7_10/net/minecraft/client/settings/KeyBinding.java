@@ -70,7 +70,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
     /** A write holds the modern mapping down or lets it go (radial-menu mods press another binding so), as 1.7.10's field did until the next key event. */
     public static void mcc$set$pressed(KeyBinding key, boolean pressed) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         key.mcc$modern().setDown(pressed);
     }
 
@@ -88,7 +88,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     public static void mcc$set$pressTime(KeyBinding key, int value) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             org.kylebeep.legacyconnector.core.input.KeyRepeats.set(key.mcc$modern(), value);
         } catch (RuntimeException | LinkageError e) {
@@ -235,19 +235,19 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
     /** One press of every binding on {@code keyCode} (1.7.10 called it from the input loop; mods call it to replay a key). */
     public static void onTick(int keyCode) {
-        if (keyCode == 0 || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (keyCode == 0 || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         KeyMapping.click(mcc$inputKey(keyCode));
     }
 
     /** Holds or releases every binding on {@code keyCode}. */
     public static void setKeyBindState(int keyCode, boolean pressed) {
-        if (keyCode == 0 || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (keyCode == 0 || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         KeyMapping.set(mcc$inputKey(keyCode), pressed);
     }
 
     /** Releases every binding and drops their pending presses (1.7.10 did so when a screen opened). */
     public static void unPressAllKeys() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         KeyMapping.releaseAll();
     }
 

@@ -12,7 +12,7 @@ public final class FoundryClientApi1122 {
     private FoundryClientApi1122() {}
 
     public static void initialize() {
-        if (!FMLEnvironment.dist.isClient()) return;
+        if (!FMLEnvironment.getDist().isClient()) return;
         String nativeId = NativeTinkers.id();
         // Tinkers' Construct 1.7.10 standing in for 1.12.2 (Tinkers1122On1710): the same API-only client setup
         if (nativeId == null && net.neoforged.fml.ModList.get().isLoaded("tconstruct")) nativeId = "tconstruct";
@@ -22,7 +22,7 @@ public final class FoundryClientApi1122 {
 
     /** Tinkers' Construct 1.7.10 standing in: add-ons' tools and parts are drawn by the original's model loaders, which nobody else registers. */
     static void modelLoaders(ClassLoader loader) {
-        if (!FMLEnvironment.dist.isClient()) return;
+        if (!FMLEnvironment.getDist().isClient()) return;
         try {
             Tinkers1122On1710.asOriginal(() -> Class.forName(CLIENT_PROXY, true, loader).getMethod("initClient").invoke(null)); // it registers materials
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {

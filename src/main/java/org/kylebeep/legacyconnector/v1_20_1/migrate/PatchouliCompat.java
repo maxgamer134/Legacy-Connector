@@ -23,7 +23,7 @@ public final class PatchouliCompat {
     public static HolderLookup.Provider registries() {
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.registryAccess();
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             HolderLookup.Provider p = ClientRegistries.get();
             if (p != null) return p;
         }

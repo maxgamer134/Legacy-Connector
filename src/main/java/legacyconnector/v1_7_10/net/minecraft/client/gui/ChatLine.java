@@ -21,7 +21,7 @@ public class ChatLine {
 
     /** The HUD's tick counter, 0 where there is no game (a server, a test). */
     private static int mcc$now() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER) return 0;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER) return 0;
         return Client.ticks();
     }
 

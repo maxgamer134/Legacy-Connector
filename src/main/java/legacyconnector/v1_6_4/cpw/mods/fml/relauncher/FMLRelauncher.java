@@ -15,7 +15,7 @@ public final class FMLRelauncher {
 
     public static boolean isClient() {
         // No game side yet in the offline coremod probe: the side the coremod phase was started for
-        var dist = net.neoforged.fml.loading.FMLEnvironment.dist;
+        var dist = net.neoforged.fml.loading.FMLEnvironment.getDist();
         return dist != null ? dist.isClient() : !"SERVER".equals(Flags.SIDE.get());
     }
 }

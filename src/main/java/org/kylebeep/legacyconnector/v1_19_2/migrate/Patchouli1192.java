@@ -46,7 +46,7 @@ public final class Patchouli1192 {
 
     /** {@code reloadBookContents()}: gone from the API in 1.17, the books' own registry still does it (client only, as the old method). */
     public static void reloadBookContents(PatchouliAPI.IPatchouliAPI api) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             Class<?> books = Class.forName("vazkii.patchouli.client.book.ClientBookRegistry", true, api.getClass().getClassLoader());
             books.getMethod("reload").invoke(books.getField("INSTANCE").get(null));

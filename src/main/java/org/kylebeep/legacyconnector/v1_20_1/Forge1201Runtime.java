@@ -85,7 +85,7 @@ public final class Forge1201Runtime {
         // packets of 1.20.1 Architectury mods to clients whose ids the server never declared
         org.kylebeep.legacyconnector.v1_20_1.migrate.ArchitecturyNetCompat.install();
         modBus.addListener(Forge1201Runtime::onLoadComplete);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_12_2.client.BlendedBlockItems1122.registerInPlace(modBus);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_12_2.client.BlendedBlockItems1122.registerInPlace(modBus);
         // 1.19.2 mods that open Items.ifPart2 list the bundle in the tools tab (Bundle1192)
         modBus.addListener(org.kylebeep.legacyconnector.v1_19_2.migrate.Bundle1192::onTabContents);
         // Forge 1.19.3/1.19.4 mods make their tabs in an event of their own
@@ -249,7 +249,7 @@ public final class Forge1201Runtime {
         org.kylebeep.legacyconnector.v1_20_1.migrate.AttributeSlots1201.enable(NeoForge.EVENT_BUS);
         legacyconnector.v1_20_1.CapsSave1201.enable(NeoForge.EVENT_BUS);
         Forge1201Events.init();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Forge1201Client.init(modBus);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Forge1201Client.init(modBus);
     }
 
     /** The "1.20.1 content registered" line of the server self test (mirrors the 1.12.2 one). */

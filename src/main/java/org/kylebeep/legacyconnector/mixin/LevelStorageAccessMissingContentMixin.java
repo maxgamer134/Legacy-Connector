@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LevelStorageAccessMissingContentMixin {
     @Inject(method = "readAdditionalLevelSaveData", at = @At("TAIL"))
     private void legacyconnector$askServer(boolean fallback, CallbackInfo ci) {
-        if (!FMLEnvironment.dist.isDedicatedServer()) return;
+        if (!FMLEnvironment.getDist().isDedicatedServer()) return;
         var world = (LevelStorageSource.LevelStorageAccess) (Object) this;
         if (WorldQuestion.askServer(world)) return;
         world.safeClose();

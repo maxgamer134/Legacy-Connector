@@ -260,12 +260,12 @@ public final class LegacyConnector {
                 org.kylebeep.legacyconnector.v1_19_2.migrate.LegacySmithingSerializer1192.register(modBus);
                 // 1.16/1.17 ParticleTypes.BARRIER (1.18 draws barriers as a block marker): a synced particle type, so keyed by the switch too
                 org.kylebeep.legacyconnector.v1_17_1.world.BarrierParticle1171.register(modBus);
-                if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_17_1.client.BarrierParticle1171Client.register(modBus);
+                if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_17_1.client.BarrierParticle1171Client.register(modBus);
                 // forge:step_height_addition of 1.18.2 to 1.20.1, a synced attribute
                 org.kylebeep.legacyconnector.v1_20_1.migrate.StepHeightAddition1201.register(modBus);
                 // ParticleTypes.ENTITY_EFFECT of 1.20.1 and older: the speeds are the colour (1.21.1's takes a colour option)
                 org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.register(modBus);
-                if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_20_1.client.EffectParticles1201Client.register(modBus);
+                if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_20_1.client.EffectParticles1201Client.register(modBus);
             }
         }
         org.kylebeep.legacyconnector.core.SilentFailureChecks.register();
@@ -310,8 +310,8 @@ public final class LegacyConnector {
         NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.core.scripts.ScriptTooltips::onDatapackSync);
         // every legacy version: one recipe the network codec cannot write disconnected every joining player (was registered by the 1.7.10 platform only)
         org.kylebeep.legacyconnector.core.RecipeSyncGuard.register();
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.ScriptTooltipsClient.register();
-        if (FMLEnvironment.dist.isClient()) { // GeckoLib 3 armour of Fabric 1.16.5 mods
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.core.client.ScriptTooltipsClient.register();
+        if (FMLEnvironment.getDist().isClient()) { // GeckoLib 3 armour of Fabric 1.16.5 mods
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
                     event.enqueueWork(() -> org.kylebeep.legacyconnector.compat.fabric.GeckoArmor.register()));
         }
@@ -372,22 +372,22 @@ public final class LegacyConnector {
         // Optional: the chunks of Sable / Create Aeronautics ships join the legacy lists of loaded chunks and tile entities.
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("sable", () -> org.kylebeep.legacyconnector.compat.sable.SableCompat.init());
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("biolith", () -> org.kylebeep.legacyconnector.compat.biolith.BiolithEnd.init());
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.StitchedAtlases.register(modBus);
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.FrameStallLog.register();
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.core.client.StitchedAtlases.register(modBus);
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.core.client.FrameStallLog.register();
         else org.kylebeep.legacyconnector.core.problems.StuckThreads.watchServerStart();
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.DrawStats.install();
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.LateProjectileRemoval.register();
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.Client1710.register(modBus);
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_12_2.client.Client1122.register(modBus);
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.vb1_7_3.client.ClientB173.register(modBus);
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.DrawStats.install();
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.core.client.LateProjectileRemoval.register();
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.Client1710.register(modBus);
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_12_2.client.Client1122.register(modBus);
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.vb1_7_3.client.ClientB173.register(modBus);
+        if (FMLEnvironment.getDist().isClient()) {
             org.kylebeep.legacyconnector.client.FaintCutout.register(modBus);
             org.kylebeep.legacyconnector.client.FaintParticles.register(modBus);
         }
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.client.LegacyConnectorClient.register(container);
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.pack.ModernizedTextures.register();
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.client.LegacyConnectorClient.register(container);
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.core.pack.ModernizedTextures.register();
         // the old GUI icon sheet (textures/gui/icons.png, split into sprites in 1.20.2) that legacy mods still bind
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             org.kylebeep.legacyconnector.core.client.ModGuiSheets.register();
             org.kylebeep.legacyconnector.core.client.LegacyGuiIcons.register();
             org.kylebeep.legacyconnector.core.client.LegacySplitSheets.register();
@@ -568,7 +568,7 @@ public final class LegacyConnector {
                 org.kylebeep.legacyconnector.core.RuntimeLevels.storage(server).saveDataTag(server.registryAccess(), server.getWorldData(), server.getPlayerList().getSingleplayerData());
         });
         game.addListener((net.neoforged.neoforge.registries.IdMappingEvent e) -> org.kylebeep.legacyconnector.core.numbers.SavedNumbers.onPlacesChanged());
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.client.NumbersClient.register(game);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.client.NumbersClient.register(game);
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> {
             if (!e.getServer().isDedicatedServer()) return;
             // Legacy mods start non-daemon thread pools (IC2 and others) they never stop, which keep a stopped dedicated server's JVM alive.
@@ -638,7 +638,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.v1_7_10.bridge.ChestLootBridge1710.register(game);
         org.kylebeep.legacyconnector.v1_8_9.bridge.ChestLoot189.register(game);
         game.addListener(FuelBridge::onBurnTime);
-        if (FMLEnvironment.dist.isClient()) EventBridge1710.registerClient(game);
+        if (FMLEnvironment.getDist().isClient()) EventBridge1710.registerClient(game);
     }
 
     /** Hoppers, comparators-by-capability and modern item pipes can use legacy tile entity inventories. */

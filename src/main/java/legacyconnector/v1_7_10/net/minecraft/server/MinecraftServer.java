@@ -168,7 +168,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
 
     public boolean isDedicatedServer() {
         // a mod asking before the server exists (preInit) gets the answer of the distribution it runs on
-        return mcc$server == null ? net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer() : mcc$server.isDedicatedServer();
+        return mcc$server == null ? net.neoforged.fml.loading.FMLEnvironment.getDist().isDedicatedServer() : mcc$server.isDedicatedServer();
     }
 
     public int getCurrentPlayerCount() {

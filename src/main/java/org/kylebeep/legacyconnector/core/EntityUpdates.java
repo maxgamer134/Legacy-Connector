@@ -53,7 +53,7 @@ public final class EntityUpdates {
     /** Whether this is the thread that ticks the level: the server's, or the render thread for a client level. */
     public static boolean onOwnThread(Level level) {
         if (level instanceof ServerLevel server) return server.getServer().isSameThread();
-        return level.isClientSide() && net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && Client.onRenderThread();
+        return level.isClientSide() && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && Client.onRenderThread();
     }
 
     /** Client-only calls in their own class: a dedicated server never loads the client classes. */

@@ -11,7 +11,7 @@ public final class MCPVersion {
         } catch (IllegalStateException notYet) {
             // asked during early loading (a mixin plugin or a static initializer run by the mixin audit), before Minecraft detected its version
             try {
-                return net.neoforged.fml.loading.FMLLoader.versionInfo().mcVersion();
+                return net.neoforged.fml.loading.FMLLoader.getCurrent().getVersionInfo().mcVersion();
             } catch (Throwable t) {
                 return "1.21.1";
             }

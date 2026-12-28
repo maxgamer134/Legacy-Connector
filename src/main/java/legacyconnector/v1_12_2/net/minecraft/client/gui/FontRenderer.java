@@ -100,7 +100,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
      */
     @Override
     public void onResourceManagerReload(legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager manager) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         mcc$sheetRead = false;
         mcc$readSheet();
         try (var in = net.minecraft.client.Minecraft.getInstance().getResourceManager()

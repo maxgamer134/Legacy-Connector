@@ -135,7 +135,7 @@ public class AvaritiaRecipeManager {
     static Level currentLevel() {
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.overworld();
-        return FMLEnvironment.dist == Dist.CLIENT ? Client.level() : null;
+        return FMLEnvironment.getDist() == Dist.CLIENT ? Client.level() : null;
     }
 
     @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)

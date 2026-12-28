@@ -524,7 +524,7 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
         if (level.isClientSide) {
             if (legacy instanceof legacyconnector.vb1_7_3.net.minecraft.block.PortalBlock portal
                     && !entity.isPassenger() && !entity.isVehicle()
-                    && net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                    && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
                 call("portalPresentation", () -> org.kylebeep.legacyconnector.vb1_7_3.client.DimensionClientB173.portalContact(entity,portal.getDimNumber()));
             if (!ownPlayer(entity) || legacy instanceof legacyconnector.vb1_7_3.net.minecraft.block.PortalBlock) return;
         }

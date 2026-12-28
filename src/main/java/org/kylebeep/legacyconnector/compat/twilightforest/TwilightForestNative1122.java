@@ -20,7 +20,7 @@ public final class TwilightForestNative1122 {
     /** {@code TFCommonProxy.spawnParticle}: the native particle of the type's name, on the client. */
     public static void particle(Object type, double x, double y, double z, double vx, double vy, double vz) {
         if (!(type instanceof Enum<?> e)) return;
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             Client.spawn(e.name().toLowerCase(Locale.ROOT), x, y, z, vx, vy, vz);
         } catch (RuntimeException | LinkageError ignored) {

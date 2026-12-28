@@ -11,7 +11,7 @@ import legacyconnector.v1_12_2.net.minecraft.command.ICommandManager;
 public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.command.ICommandSender,
         legacyconnector.v1_12_2.net.minecraft.util.IThreadListener {
     /** The view: a {@code DedicatedServer} on a dedicated server, an {@code IntegratedServer} on a client (mods cast to them). */
-    private static final MinecraftServer INSTANCE = net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER
+    private static final MinecraftServer INSTANCE = net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER
             ? new legacyconnector.v1_12_2.net.minecraft.server.dedicated.DedicatedServer()
             : new legacyconnector.v1_12_2.net.minecraft.server.integrated.IntegratedServer();
     public final ICommandManager commandManager = new ServerCommandManager();
@@ -200,11 +200,11 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     // state
 
     public boolean isDedicatedServer() {
-        return !net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        return !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
     }
 
     public boolean isSinglePlayer() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
     }
 
     public String getMinecraftVersion() {

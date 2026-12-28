@@ -35,7 +35,7 @@ class ItemIster1165Test {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         // only a client has renderers, and FMLEnvironment keeps the side FMLLoader had when some test first used it: the server, after a test of one
-        before = net.neoforged.fml.loading.FMLEnvironment.dist;
+        before = net.neoforged.fml.loading.FMLEnvironment.getDist();
         setEnvironmentDist(net.neoforged.api.distmarker.Dist.CLIENT);
     }
 

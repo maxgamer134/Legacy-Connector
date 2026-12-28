@@ -243,7 +243,7 @@ public final class Achievements1710 {
             var holder = sp.getServer().getAdvancements().get(id);
             return holder == null || sp.getAdvancements().getOrStartProgress(holder).isDone();
         }
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && ClientAdvancementProgress.done(id);
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && ClientAdvancementProgress.done(id);
     }
 
     /** The client's copy of the player's advancement progress. */

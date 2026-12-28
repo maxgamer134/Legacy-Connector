@@ -127,7 +127,7 @@ public final class GuardedReloadListeners {
     private static String translatedMod(String moduleName) {
         try {
             for (var file : ModList.get().getModFiles()) {
-                if (!moduleName.equals(file.getFile().getSecureJar().name())) continue;
+                if (!moduleName.equals(file.getFile().getId())) continue;
                 if (!ModernizedTextures.isTranslated(file.getFile().getFilePath())) return "";
                 return file.getMods().isEmpty() ? moduleName : file.getMods().get(0).getModId();
             }

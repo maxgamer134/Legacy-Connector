@@ -2124,7 +2124,7 @@ public final class CoremodSites {
     private static void report() {
         if (!ready()) return;
         CoremodSitesMobs.damageCurves();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             Client.RENDER_PRE.listed();
             CoremodSitesClient.touch();
             CoremodSitesRender.touch();

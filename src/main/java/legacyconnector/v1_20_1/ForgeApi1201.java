@@ -688,7 +688,7 @@ public final class ForgeApi1201 {
      * @param dists comma separated {@code CLIENT}/{@code DEDICATED_SERVER}, empty for both
      */
     public static void subscribeStatics(Class<?> owner, String bus, String dists, String className) {
-        net.neoforged.api.distmarker.Dist dist = net.neoforged.fml.loading.FMLEnvironment.dist;
+        net.neoforged.api.distmarker.Dist dist = net.neoforged.fml.loading.FMLEnvironment.getDist();
         if (!dists.isEmpty() && !java.util.Arrays.asList(dists.split(",")).contains(dist.name())) return;
         try {
             Class<?> type = Class.forName(className, true, owner.getClassLoader());
@@ -795,8 +795,7 @@ public final class ForgeApi1201 {
     /** The id of the loaded mod whose jar is the named module, or null. */
     private static String fileIdOfModule(String module) {
         for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
-            var jar = info.getFile().getSecureJar();
-            if (jar != null && module.equals(jar.name()) && !info.getMods().isEmpty()) return info.getMods().get(0).getModId();
+            if (module.equals(info.getFile().getId()) && !info.getMods().isEmpty()) return info.getMods().get(0).getModId();
         }
         return null;
     }
@@ -810,7 +809,7 @@ public final class ForgeApi1201 {
                     : base.getModule() != null && base.getModule().isNamed() ? fileIdOfModule(base.getModule().getName()) : null;
             var file = owner == null ? null : net.neoforged.fml.ModList.get().getModFileById(owner);
             if (file != null) {
-                java.nio.file.Path root = file.getFile().getSecureJar().getRootPath();
+                java.nio.file.Path root = org.kylebeep.legacyconnector.core.ModFileRoots.of(file.getFile());
                 try (var walk = java.nio.file.Files.walk(root)) {
                     walk.forEach(p -> {
                         String n = root.relativize(p).toString().replace(java.io.File.separatorChar, '/');
@@ -860,7 +859,7 @@ public final class ForgeApi1201 {
     public static java.util.List<Class<? extends net.neoforged.bus.api.Event>> concreteEvents(Class<? extends net.neoforged.bus.api.Event> abstractType) {
         return CONCRETE.computeIfAbsent(abstractType, base -> {
             java.util.List<Class<?>> found = new java.util.ArrayList<>();
-            net.neoforged.api.distmarker.Dist dist = net.neoforged.fml.loading.FMLEnvironment.dist;
+            net.neoforged.api.distmarker.Dist dist = net.neoforged.fml.loading.FMLEnvironment.getDist();
             boolean server = dist != null && !dist.isClient();
             try {
                 java.util.Collection<String> below = org.kylebeep.legacyconnector.v1_20_1.ParentEvents1201.below(base);
@@ -2013,7 +2012,7 @@ public final class ForgeApi1201 {
     public static net.minecraft.core.HolderLookup.Provider registries() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.registryAccess();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             net.minecraft.core.HolderLookup.Provider client = ForgeApiClient1201.registries();
             if (client != null) return client;
         }
@@ -2156,7 +2155,7 @@ public final class ForgeApi1201 {
      * ("found 2 bytes extra" in the recipe packet, a disconnect): the copy is refreshed after each added type.
      */
     private static void refreshClientRecipeBookTypes() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             Class<?> hooks = Class.forName("net.neoforged.neoforge.client.ClientHooks");
             java.lang.reflect.Field types = hooks.getDeclaredField("RECIPE_BOOK_TYPES");
@@ -2217,8 +2216,7 @@ public final class ForgeApi1201 {
         var modFile = java.util.Objects.requireNonNull(modFileInfo.getFile(), "modFileInfo.file");
         var mods = java.util.Objects.requireNonNull(modFileInfo.getMods(), "modFileInfo.mods");
         String packId = mods.isEmpty() ? modFile.getFileName() : mods.get(0).getModId();
-        java.nio.file.Path root = java.util.Objects.requireNonNull(
-                modFile.getSecureJar(), "modFile.secureJar").getRootPath();
+        java.nio.file.Path root = org.kylebeep.legacyconnector.core.ModFileRoots.of(modFile);
 
         // NeoForge opening a hosted mod's own pack through this method (LegacyModPacks1201): the pack keeps the location the game asked for
         net.minecraft.server.packs.PackLocationInfo opening = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyModPacks1201.opening();
@@ -2228,15 +2226,9 @@ public final class ForgeApi1201 {
 
 
 
-    /** {@code FMLLoader.getLaunchHandler()}: FML 4 keeps the handler in a private field ({@code isData()}, {@code isProduction()} and {@code getDist()} are public on it). */
-    public static net.neoforged.fml.loading.targets.CommonLaunchHandler launchHandler() {
-        try {
-            java.lang.reflect.Field f = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("commonLaunchHandler");
-            f.setAccessible(true);
-            return (net.neoforged.fml.loading.targets.CommonLaunchHandler) f.get(null);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return null;
-        }
+    /** {@code FMLLoader.getLaunchHandler()}: FancyModLoader 11 has no launch targets. */
+    public static legacyconnector.v1_20_1.net.minecraftforge.fml.loading.targets.CommonLaunchHandler launchHandler() {
+        return legacyconnector.v1_20_1.net.minecraftforge.fml.loading.targets.CommonLaunchHandler.INSTANCE;
     }
 
     /** {@code DungeonHooks.getRandomDungeonMob(random)}: a monster room's spawner mob, drawn by weight from the {@code neoforge:monster_room_mobs} data map; never throws (see {@code DungeonMobs1201.randomMob}). */

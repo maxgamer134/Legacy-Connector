@@ -37,7 +37,7 @@ public class SoundSystem {
 
     /** The client plays sources on the game's engine; a server has no engine and stays silent. */
     private static void installBackend() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             Class.forName("org.kylebeep.legacyconnector.v1_12_2.client.LegacySoundSystem1122", true, SoundSystem.class.getClassLoader());
         } catch (ClassNotFoundException | LinkageError e) {

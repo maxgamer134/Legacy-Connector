@@ -70,7 +70,7 @@ public final class BannerData1165 {
             net.minecraft.core.RegistryAccess access = null;
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) access = server.registryAccess();
-            else if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) access = BannersClient1165.levelRegistries();
+            else if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) access = BannersClient1165.levelRegistries();
             if (access != null) {
                 net.minecraft.core.Registry<BannerPattern> registry = access.registryOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
                 var key = registry.getResourceKey(pattern);
@@ -140,7 +140,7 @@ public final class BannerData1165 {
             RegistryAccess access = null;
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) access = server.registryAccess();
-            else if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) access = BannersClient1165.levelRegistries();
+            else if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) access = BannersClient1165.levelRegistries();
             return access == null ? null : access.registryOrThrow(Registries.BANNER_PATTERN).get(id);
         } catch (RuntimeException | LinkageError e) {
             return null;

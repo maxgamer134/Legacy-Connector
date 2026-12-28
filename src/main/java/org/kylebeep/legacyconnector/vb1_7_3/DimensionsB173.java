@@ -74,7 +74,7 @@ public final class DimensionsB173 {
     public static void portalContact(World world,Entity entity,int target){
         if(world==null||target==0)return;
         if(world.isRemote){
-            if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+            if(net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
                 org.kylebeep.legacyconnector.vb1_7_3.client.DimensionClientB173.portalContact(entity.mcc$modern,target);
             return;
         }
@@ -97,14 +97,14 @@ public final class DimensionsB173 {
             try(var scope=Minecraft.mcc$context(player.world,player)){usePortal(serverPlayer,target);}return;
         }
         if(player.mcc$modern instanceof net.minecraft.world.entity.player.Player nativePlayer&&nativePlayer.level().isClientSide
-                &&net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                &&net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
             org.kylebeep.legacyconnector.vb1_7_3.client.DimensionClientB173.usePortal(target);
     }
     public static void respawn(boolean force,int target){
         var player=actor();if(player==null){fail("Respawn requested without a player context",null);return;}
         if(player.mcc$modern instanceof ServerPlayer serverPlayer){respawn(serverPlayer,force,target);return;}
         if(player.mcc$modern instanceof net.minecraft.world.entity.player.Player nativePlayer&&nativePlayer.level().isClientSide
-                &&net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                &&net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
             org.kylebeep.legacyconnector.vb1_7_3.client.DimensionClientB173.respawn(force,target);
     }
     private static PlayerViewB173 view(ServerPlayer player){

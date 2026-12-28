@@ -153,12 +153,12 @@ public final class MigrateContext {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         // The client's own registries on a client thread: holders of the integrated server's (another instance with the same keys)
         // made client stacks no packet could encode ("Can't find id for ... minecraft:sharpness" when a creative slot was sent)
-        if ((FMLEnvironment.dist != null && FMLEnvironment.dist.isClient()) && Client.onRenderThread()) {
+        if ((FMLEnvironment.getDist() != null && FMLEnvironment.getDist().isClient()) && Client.onRenderThread()) {
             RegistryAccess ra = Client.registries();
             if (ra != null) return ra;
         }
         if (server != null) return server.registryAccess();
-        if ((FMLEnvironment.dist != null && FMLEnvironment.dist.isClient())) {
+        if ((FMLEnvironment.getDist() != null && FMLEnvironment.getDist().isClient())) {
             RegistryAccess ra = Client.registries();
             if (ra != null) return ra;
         }
@@ -170,7 +170,7 @@ public final class MigrateContext {
 
     /** The data-driven registry of the world this client has joined, or null: no client, no world, or the server does not send it. */
     public static <T> net.minecraft.core.Registry<T> joinedRegistry(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> key) {
-        if (FMLEnvironment.dist == null || !FMLEnvironment.dist.isClient()) return null;
+        if (FMLEnvironment.getDist() == null || !FMLEnvironment.getDist().isClient()) return null;
         RegistryAccess ra = Client.registries();
         return ra == null ? null : ra.registry(key).orElse(null);
     }
@@ -185,7 +185,7 @@ public final class MigrateContext {
         sides.add(registries());
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) sides.add(server.registryAccess());
-        if (FMLEnvironment.dist != null && FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist() != null && FMLEnvironment.getDist().isClient()) {
             RegistryAccess client = Client.registries();
             if (client != null) sides.add(client);
         }

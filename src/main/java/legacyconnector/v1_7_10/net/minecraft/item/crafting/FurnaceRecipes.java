@@ -75,7 +75,7 @@ public class FurnaceRecipes {
     private static net.minecraft.world.level.Level mcc$recipeLevel() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.overworld();
-        return net.neoforged.fml.loading.FMLEnvironment.dist != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? ClientRecipes.level() : null;
+        return net.neoforged.fml.loading.FMLEnvironment.getDist() != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? ClientRecipes.level() : null;
     }
 
     /** Only loaded on the client. */

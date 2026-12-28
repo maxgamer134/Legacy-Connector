@@ -102,7 +102,7 @@ public final class EarlyArchitectury {
     }
 
     private static Path root(IModInfo info) {
-        return info.getOwningFile().getFile().getSecureJar().getRootPath();
+        return org.kylebeep.legacyconnector.core.ModFileRoots.of(info.getOwningFile().getFile());
     }
 
     private static List<String> text(Optional<Object> value) {

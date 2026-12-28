@@ -247,11 +247,11 @@ public final class LegacyDeserialization {
             net.neoforged.fml.ModList list = net.neoforged.fml.ModList.get();
             if (list == null) return Set.of();
             for (var file : list.getModFiles()) {
-                if (!module.getName().equals(file.getFile().getSecureJar().name())) continue;
+                if (!module.getName().equals(file.getFile().getId())) continue;
                 for (var mod : file.getMods()) {
                     for (var dep : mod.getDependencies()) {
                         var depFile = list.getModFileById(dep.getModId());
-                        if (depFile != null) out.add("module:" + depFile.getFile().getSecureJar().name());
+                        if (depFile != null) out.add("module:" + depFile.getFile().getId());
                     }
                 }
             }

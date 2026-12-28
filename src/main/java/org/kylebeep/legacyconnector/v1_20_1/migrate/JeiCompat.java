@@ -118,7 +118,7 @@ public final class JeiCompat {
     private static net.minecraft.world.item.crafting.RecipeManager manager() {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.getRecipeManager();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return ClientRecipes.manager();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return ClientRecipes.manager();
         return null;
     }
 

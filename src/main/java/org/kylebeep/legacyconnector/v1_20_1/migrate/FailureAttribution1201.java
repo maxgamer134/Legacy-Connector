@@ -114,7 +114,7 @@ public final class FailureAttribution1201 extends AbstractFilter {
                 LOG.error(cannotRunMessage(version, mod, detail, phase, shorten(context), org.kylebeep.legacyconnector.core.LegacyConfig.quarantineEnabled()));
                 org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.LOAD_FAILURE,
                         mod, detail, "during " + phase + "; remove this mod, or install the library it needs; see latest.log");
-                if (net.neoforged.fml.loading.FMLEnvironment.dist != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) WorldFailureClientScreen1201.show(mod, version, detail);
+                if (net.neoforged.fml.loading.FMLEnvironment.getDist() != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) WorldFailureClientScreen1201.show(mod, version, detail);
                 boolean marks = fatal || !phase.equals("running") && startFailed(context);
                 if (marks) org.kylebeep.legacyconnector.core.Quarantine.mark(mod, detail);
             } else if (isLinkFailure(t) && nativeOwner(mod, root) != null) {

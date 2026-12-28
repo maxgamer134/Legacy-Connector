@@ -84,7 +84,7 @@ public final class CallGaps1201 {
     private static AdvancementTree tree() {
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.getAdvancements().tree();
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? Client.tree() : null;
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? Client.tree() : null;
     }
 
     /**

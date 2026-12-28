@@ -545,7 +545,7 @@ public final class BuiltinRegistries1192 {
     public static RegistryAccess worldAccess() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.registryAccess();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return null;
         return ClientAccess.get();
     }
 
@@ -833,7 +833,7 @@ public final class BuiltinRegistries1192 {
             Method instance = null;
             Method connection = null;
             Method registryAccess = null;
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
                 try {
                     Class<?> minecraft = Class.forName("net.minecraft.client.Minecraft");
                     instance = Declared.publicMethod(minecraft, "getInstance");

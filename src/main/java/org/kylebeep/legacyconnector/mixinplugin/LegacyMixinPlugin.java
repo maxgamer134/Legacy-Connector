@@ -234,7 +234,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
 
     private static boolean nativeModLoaded(String id) {
         try {
-            var list = net.neoforged.fml.loading.FMLLoader.getLoadingModList();
+            var list = net.neoforged.fml.loading.LoadingModList.get();
             return list != null && list.getModFileById(id) != null;
         } catch (Throwable t) {
             return false;

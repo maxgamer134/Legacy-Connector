@@ -52,7 +52,7 @@ public class Minecraft {
     /** True on the client's render thread; tests substitute it ({@link #mcc$clientThreadCheck}). */
     private static volatile java.util.function.BooleanSupplier CLIENT_THREAD=Minecraft::mcc$renderThread;
     private static boolean mcc$renderThread(){
-        var dist=net.neoforged.fml.loading.FMLEnvironment.dist;if(dist==null||!dist.isClient())return false;
+        var dist=net.neoforged.fml.loading.FMLEnvironment.getDist();if(dist==null||!dist.isClient())return false;
         try{var game=net.minecraft.client.Minecraft.getInstance();return game!=null&&game.isSameThread();}
         catch(RuntimeException|LinkageError error){return false;}
     }

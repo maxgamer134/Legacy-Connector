@@ -161,7 +161,7 @@ public final class LegacyBiomeColors {
         private static synchronized Identifier read(Biome biome) {
             var running = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             Registry<Biome> server = running == null ? null : running.registryAccess().registry(Registries.BIOME).orElse(null);
-            Registry<Biome> client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? ClientSide.biomes() : null;
+            Registry<Biome> client = net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? ClientSide.biomes() : null;
             return read(biome, server, client);
         }
 

@@ -42,7 +42,7 @@ public final class CoremodSitesModern1122b {
     /** Registers the places (their class initialises on first use; the hook report counts the places that exist when the server starts). */
     public static void touch() {
         PEACEFUL_HEAL.listed();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.touch();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.touch();
     }
 
     // ---- peaceful regeneration (Player.aiStep): the hooks answer an event object of their own; the game reads its cancel state and its amount

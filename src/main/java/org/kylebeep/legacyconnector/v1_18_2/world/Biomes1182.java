@@ -227,7 +227,7 @@ public final class Biomes1182 {
     }
 
     private static RegistryAccess clientAccess() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return null;
         return ClientAccess.get();
     }
 

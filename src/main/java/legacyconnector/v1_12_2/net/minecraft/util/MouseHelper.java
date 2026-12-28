@@ -54,7 +54,7 @@ public class MouseHelper {
     }
 
     private static boolean client() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
     }
 
     /** The game's mouse handler, kept apart so this class verifies on a dedicated server. */

@@ -746,7 +746,7 @@ public class Item {
      * vanilla items' icons: {@code Items.dye.getIconFromDamage(4)} is lapis lazuli).
      */
     protected final IIcon mcc$vanillaItemIcon(int damage, int pass) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return null;
         var modern = new ItemStack(this, 1, damage).mcc$modern();
         String name = org.kylebeep.legacyconnector.v1_7_10.client.VanillaModelIcons.itemName(modern.getItem(), pass);
         if (name != null) return VANILLA_ICONS.registerIcon("minecraft:" + name);

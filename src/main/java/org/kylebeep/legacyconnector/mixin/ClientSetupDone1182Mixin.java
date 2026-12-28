@@ -16,6 +16,6 @@ public abstract class ClientSetupDone1182Mixin {
     @Inject(method = "load", at = @At(value = "INVOKE", target = "Lnet/neoforged/fml/ModLoader;runInitTask(Ljava/lang/String;Ljava/util/concurrent/Executor;Ljava/lang/Runnable;Ljava/lang/Runnable;)V"),
             require = 0)
     private static void legacyconnector$sidedSetupDone(java.util.concurrent.Executor syncExecutor, java.util.concurrent.Executor parallelExecutor, CallbackInfo ci) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_18_2.client.Client1182.sidedSetupDone();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_18_2.client.Client1182.sidedSetupDone();
     }
 }

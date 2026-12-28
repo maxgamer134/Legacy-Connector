@@ -31,7 +31,7 @@ public final class LegacyThreads {
     static boolean homeThread() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null && server.getRunningThread() == Thread.currentThread()) return true;
-        var dist = net.neoforged.fml.loading.FMLEnvironment.dist;
+        var dist = net.neoforged.fml.loading.FMLEnvironment.getDist();
         return dist != null && dist.isClient() && Client.isMainThread();
     }
 

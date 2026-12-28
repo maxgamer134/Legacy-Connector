@@ -138,7 +138,7 @@ public final class ReflectionCompat {
     private static Object invokeOpening(java.lang.reflect.Method method, Object target, Object[] args)
             throws IllegalAccessException, java.lang.reflect.InvocationTargetException {
         try {
-            return restoreModuleReaderList(method, target, args, method.invoke(target, args));
+            return method.invoke(target, args);
         } catch (IllegalAccessException inaccessible) {
             // Java 8 had no module boundary. A legacy Method.invoke call can target a public method on a
             // non-public helper class in a named dependency module (ClassGraph's AntClassLoaderHandler is
@@ -146,14 +146,8 @@ public final class ReflectionCompat {
             // module, so retry after opening only the declaring package to this compatibility helper.
             if (!openDeclaringPackage(method.getDeclaringClass())) throw inaccessible;
             if (!method.trySetAccessible()) throw inaccessible;
-            return restoreModuleReaderList(method, target, args, method.invoke(target, args));
+            return method.invoke(target, args);
         }
-    }
-
-    /** A SecureJar module reader's null {@code list()} answered with the jar's entries (see {@link ModuleReaders}). */
-    private static Object restoreModuleReaderList(java.lang.reflect.Method method, Object target, Object[] args, Object result)
-            throws java.lang.reflect.InvocationTargetException {
-        return ModuleReaders.restoreList(method, target, args, result);
     }
 
     /** A reflected legacy call may still pass an id where the modern method now accepts its registry key. */

@@ -73,7 +73,7 @@ public class MinecraftForgeClient {
 
     /** Gives the main render target a stencil buffer (on the render thread; from another thread, at its next frame). */
     private static void mcc$ensureStencil() {
-        if (mcc$stencilRequested || net.neoforged.fml.loading.FMLEnvironment.dist == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (mcc$stencilRequested || net.neoforged.fml.loading.FMLEnvironment.getDist() == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         mcc$stencilRequested = true;
         if (!mcc$Stencil.request()) mcc$stencilRequested = false;
     }

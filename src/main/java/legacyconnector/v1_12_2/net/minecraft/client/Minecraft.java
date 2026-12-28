@@ -25,7 +25,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
      * Whether this is a client. Client-only mods call {@link #getMinecraft()} on dedicated servers too (CTM's preInit); there the
      * client singletons below stay null, since loading them would load modern client classes.
      */
-    private static final boolean CLIENT = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+    private static final boolean CLIENT = net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
     private static final Minecraft INSTANCE = new Minecraft();
 
     public static final boolean IS_RUNNING_ON_MAC = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac");
@@ -173,12 +173,12 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
 
     public boolean isCallingFromMinecraftThread() {
         // legacy mod loading (preInit..postInit) runs on a mod loading worker; 1.12 ran it on the Minecraft thread, and mods (Xaero's) check that
-        return !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || mc().isSameThread() || org.kylebeep.legacyconnector.core.LegacyLifecycle.isRegistrationOpen();
+        return !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || mc().isSameThread() || org.kylebeep.legacyconnector.core.LegacyLifecycle.isRegistrationOpen();
     }
 
     public com.google.common.util.concurrent.ListenableFuture<Object> addScheduledTask(Runnable task) {
         // as 1.12: at once when already on the client thread (a queued task would run behind packets that arrived later), else queued
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return ClientTasks.add(task);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return ClientTasks.add(task);
         task.run();
         return com.google.common.util.concurrent.Futures.immediateFuture(null);
     }
@@ -201,18 +201,18 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
                 future.setException(e);
             }
         };
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && !mc().isSameThread()) mc().execute(run);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && !mc().isSameThread()) mc().execute(run);
         else run.run();
         return future;
     }
 
     /** True unless connected to a remote server. */
     public boolean isSingleplayer() {
-        return !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || mc().hasSingleplayerServer();
+        return !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || mc().hasSingleplayerServer();
     }
 
     public boolean isIntegratedServerRunning() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && mc().hasSingleplayerServer();
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && mc().hasSingleplayerServer();
     }
 
     public static long getSystemTime() {
@@ -435,7 +435,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     // ------------------------------------------------------------------ the rest of the client (area R2b)
 
     private static boolean client() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
     }
 
     /** The client's singletons below are null on a dedicated server (client-only mods call {@code getMinecraft()} there too). */

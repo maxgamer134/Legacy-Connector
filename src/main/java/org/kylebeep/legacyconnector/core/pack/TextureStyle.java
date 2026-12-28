@@ -16,7 +16,7 @@ public final class TextureStyle {
         String v = LegacyConfig.textureStyle().toLowerCase(Locale.ROOT);
         if (v.equals("legacy") || v.equals("old")) return true;
         if (v.equals("modern") || v.equals("new")) return false;
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return false;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return false;
         try {
             return Client.programmerArtOn();
         } catch (RuntimeException | LinkageError e) {

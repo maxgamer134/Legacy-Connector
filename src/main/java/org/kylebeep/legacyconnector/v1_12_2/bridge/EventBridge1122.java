@@ -261,7 +261,7 @@ public final class EventBridge1122 {
         registerAreaF(bus);
         EntityEvents1122.register(bus);
         CustomItemEntities1122.register(bus);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.register(bus);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.register(bus);
     }
 
     // ------------------------------------------------------------------ Forge living, player and block events

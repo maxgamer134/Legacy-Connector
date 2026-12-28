@@ -194,7 +194,7 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
         SHEET_TEXTURES.put(TERRAIN,Map.copyOf(terrain));
         for(var mod:mods){
             java.nio.file.Path root;
-            try{root=mod.container.getModInfo().getOwningFile().getFile().getSecureJar().getRootPath();}
+            try{root=org.kylebeep.legacyconnector.core.ModFileRoots.of(mod.container.getModInfo().getOwningFile().getFile());}
             catch(RuntimeException e){continue;}
             try(var files=Files.walk(root)){
                 for(var file:(Iterable<Path>)files.filter(f->f.toString().toLowerCase(Locale.ROOT).endsWith(".png"))::iterator){

@@ -144,7 +144,7 @@ public final class PlayerHooks implements SwapAdapter {
         if (id == null) throw new NullPointerException("Argument 'id' can not be null");
         if (type == null) throw new NullPointerException("Argument 'baseClass' can not be null");
         // a dedicated server has no client player, and an add-on's signatures may name client classes it cannot load
-        if (side == Side.CLIENT && !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (side == Side.CLIENT && !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         Class<?> base = side == Side.CLIENT ? PlayerBase.class : ServerPlayerBase.class;
         if (!base.isAssignableFrom(type)) throw new IllegalArgumentException(type.getName() + " is no " + base.getSimpleName());
         Registry r = REGISTRIES.get(side);

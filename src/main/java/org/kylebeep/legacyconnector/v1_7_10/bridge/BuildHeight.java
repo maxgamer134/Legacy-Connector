@@ -94,7 +94,7 @@ public final class BuildHeight {
      * client's level; the threshold itself without one, or where the level keeps 1.7.10's range).
      */
     public static double shiftBottomView(double threshold) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return threshold;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return threshold;
         return threshold + ClientBottom.get();
     }
 

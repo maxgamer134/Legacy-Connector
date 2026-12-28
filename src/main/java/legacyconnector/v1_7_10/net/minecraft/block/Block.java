@@ -1161,7 +1161,7 @@ public class Block {
 
     /** The icon of a vanilla block's face under its 1.7.10 name (see {@code VanillaIcons}). */
     protected final IIcon mcc$vanillaBlockIcon(int side, int meta) {
-        if (mcc$vanilla != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (mcc$vanilla != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             // a modern mod's block: no 1.7.10 name stands for its texture, the sprite of its own model does
             String sprite = org.kylebeep.legacyconnector.v1_7_10.client.VanillaModelIcons.modBlockSprite(
                     org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(this, meta), side);

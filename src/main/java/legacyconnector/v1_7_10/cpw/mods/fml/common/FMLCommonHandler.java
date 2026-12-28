@@ -56,8 +56,8 @@ public class FMLCommonHandler {
 
     public Side getSide() {
         // No game side yet in the offline coremod probe: the side the coremod phase was started for
-        if (FMLEnvironment.dist == null) return "SERVER".equals(Flags.SIDE.get()) ? Side.SERVER : Side.CLIENT;
-        return FMLEnvironment.dist.isClient() ? Side.CLIENT : Side.SERVER;
+        if (FMLEnvironment.getDist() == null) return "SERVER".equals(Flags.SIDE.get()) ? Side.SERVER : Side.CLIENT;
+        return FMLEnvironment.getDist().isClient() ? Side.CLIENT : Side.SERVER;
     }
 
     /** Logical side of the calling thread: the integrated server thread counts as SERVER. */
@@ -67,7 +67,7 @@ public class FMLCommonHandler {
         Thread t = Thread.currentThread();
         String name = t.getName();
         if (name.equals("Server thread") || name.startsWith("Netty Server IO") || name.startsWith("Netty Epoll Server IO")
-                || name.startsWith("Worker-Main") && !FMLEnvironment.dist.isClient()) {
+                || name.startsWith("Worker-Main") && !FMLEnvironment.getDist().isClient()) {
             return Side.SERVER;
         }
         var server = ServerLifecycleHooks.getCurrentServer();
@@ -85,7 +85,7 @@ public class FMLCommonHandler {
 
     /** The client's connection to its server; null on a dedicated server and while not connected. */
     public legacyconnector.v1_7_10.net.minecraft.network.NetworkManager getClientToServerNetworkManager() {
-        return FMLEnvironment.dist.isClient() ? ClientConnection.get() : null;
+        return FMLEnvironment.getDist().isClient() ? ClientConnection.get() : null;
     }
 
     /** Only loaded on the client. */
@@ -106,7 +106,7 @@ public class FMLCommonHandler {
      * (MCHeli registers its commands through it).
      */
     public IFMLSidedHandler getSidedDelegate() {
-        return FMLEnvironment.dist.isClient() ? ClientSide.handler() : legacyconnector.v1_7_10.cpw.mods.fml.server.FMLServerHandler.instance();
+        return FMLEnvironment.getDist().isClient() ? ClientSide.handler() : legacyconnector.v1_7_10.cpw.mods.fml.server.FMLServerHandler.instance();
     }
 
     /** Apart, so a dedicated server never links the client handler. */
@@ -135,7 +135,7 @@ public class FMLCommonHandler {
     }
 
     public void addModToResourcePack(ModContainer container) {
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.LegacyModPacks.mcc$addContainer(container);
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.LegacyModPacks.mcc$addContainer(container);
     }
 
     /** FML 2.x {@code getMinecraftRootDirectory()}: the game directory the mods keep their config and data in (the layer's run directory). */
@@ -190,7 +190,7 @@ public class FMLCommonHandler {
 
     /** The language the player chose, in 1.7.10's spelling ({@code de_DE}); a server has none and answers {@code en_US}. */
     public String getCurrentLanguage() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return "en_US";
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return "en_US";
         return new legacyconnector.v1_7_10.net.minecraft.client.resources.LanguageManager().getCurrentLanguage().getLanguageCode();
     }
 

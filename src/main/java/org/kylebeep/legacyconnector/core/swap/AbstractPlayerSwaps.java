@@ -179,7 +179,7 @@ public abstract class AbstractPlayerSwaps implements SwapAdapter {
         Set<String> seen = new LinkedHashSet<>();
         for (ClassSwaps.Swap swap : ClassSwaps.all()) {
             if (!ClassSwaps.host(swap.mc()).equals(mc()) || !swap.kind().equals("new") || !seen.add(swap.vanilla() + ">" + swap.mod())) continue;
-            if (swap.vanilla().contains("/client/") && !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) continue; // a client class is not loaded on a server
+            if (swap.vanilla().contains("/client/") && !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) continue; // a client class is not loaded on a server
             Class<?> cls = modClass(swap.mod());
             if (cls == null) {
                 LOG.info("Legacy coremod class swap: {} is not loaded in this pack ({} stays the game's own class)", swap.mod(), swap.vanilla());
@@ -204,7 +204,7 @@ public abstract class AbstractPlayerSwaps implements SwapAdapter {
         Set<String> slotNames = new LinkedHashSet<>();
         for (SwapSlot slot : SwapSlot.values()) if (methodName(slot) != null) slotNames.add(methodName(slot) + "/" + arity(slot));
         for (String vanilla : ClassSwaps.inPlaceClasses(mc())) {
-            if (vanilla.contains("/client/") && !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) continue;
+            if (vanilla.contains("/client/") && !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) continue;
             List<String> reached = new ArrayList<>();
             List<String> noSlot = new ArrayList<>();
             for (String m : ClassSwaps.inPlace(mc(), vanilla)) (slotNames.contains(m) ? reached : noSlot).add(m.substring(0, m.indexOf('/')));

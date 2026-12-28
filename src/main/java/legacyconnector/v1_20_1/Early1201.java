@@ -506,15 +506,9 @@ public final class Early1201 {
         }
     }
 
-    /** {@code FMLLoader.getLaunchHandler()}: the field is private in FML 4. */
-    public static net.neoforged.fml.loading.targets.CommonLaunchHandler launchHandler() {
-        try {
-            java.lang.reflect.Field f = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("commonLaunchHandler");
-            f.setAccessible(true);
-            return (net.neoforged.fml.loading.targets.CommonLaunchHandler) f.get(null);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return null;
-        }
+    /** {@code FMLLoader.getLaunchHandler()}: FancyModLoader 11 has no launch targets. */
+    public static legacyconnector.v1_20_1.net.minecraftforge.fml.loading.targets.CommonLaunchHandler launchHandler() {
+        return legacyconnector.v1_20_1.net.minecraftforge.fml.loading.targets.CommonLaunchHandler.INSTANCE;
     }
 
     /**
@@ -644,7 +638,7 @@ public final class Early1201 {
         if (list != null) {
             return list.isLoaded(modId) || (!fmlId(modId).equals(modId) && list.isLoaded(fmlId(modId))) || (reservedHostId(modId) != null && list.isLoaded(reservedHostId(modId)));
         }
-        var loading = net.neoforged.fml.loading.FMLLoader.getLoadingModList();
+        var loading = net.neoforged.fml.loading.LoadingModList.get();
         return loading != null && (loading.getModFileById(modId) != null || loading.getModFileById(fmlId(modId)) != null
                 || (reservedHostId(modId) != null && loading.getModFileById(reservedHostId(modId)) != null));
     }
@@ -770,7 +764,7 @@ public final class Early1201 {
             var f = list.getModFileById(modId);
             return f != null || fmlId(modId).equals(modId) ? f : list.getModFileById(fmlId(modId));
         }
-        var loading = net.neoforged.fml.loading.FMLLoader.getLoadingModList();
+        var loading = net.neoforged.fml.loading.LoadingModList.get();
         if (loading == null) return null;
         var f = loading.getModFileById(modId);
         return f != null || fmlId(modId).equals(modId) ? f : loading.getModFileById(fmlId(modId));

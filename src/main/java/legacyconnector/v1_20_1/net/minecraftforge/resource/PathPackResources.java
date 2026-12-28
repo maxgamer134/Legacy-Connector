@@ -54,7 +54,7 @@ public class PathPackResources extends net.minecraft.server.packs.PathPackResour
      * after the file as the old pack was, reading the file's jar root.
      */
     public PathPackResources(net.neoforged.fml.loading.moddiscovery.ModFile modFile) {
-        this(modFile.getFileName(), true, modFile.getSecureJar().getRootPath());
+        this(modFile.getFileName(), true, org.kylebeep.legacyconnector.core.ModFileRoots.of(modFile));
         this.modFile = modFile;
     }
 

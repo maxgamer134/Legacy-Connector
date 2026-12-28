@@ -18,7 +18,7 @@ public final class FluidClient1182 {
     private FluidClient1182() {}
 
     private static boolean client() {
-        return FMLEnvironment.dist.isClient();
+        return FMLEnvironment.getDist().isClient();
     }
 
     static int tint(FluidType type, FluidStack stack) {

@@ -43,7 +43,7 @@ public final class ChatListeners164 {
         if (!first) return;
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ChatListeners164::onChat);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ChatListeners164::onCommand);
-        if (FMLEnvironment.dist != null && FMLEnvironment.dist.isClient()) ChatListenersClient164.listen();
+        if (FMLEnvironment.getDist() != null && FMLEnvironment.getDist().isClient()) ChatListenersClient164.listen();
     }
 
     /** The words of a chat event as the game goes on with them: a listener's or another mod's, else what the player typed. */

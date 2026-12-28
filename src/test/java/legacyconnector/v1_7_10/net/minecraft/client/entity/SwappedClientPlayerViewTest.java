@@ -43,7 +43,7 @@ class SwappedClientPlayerViewTest {
         net.neoforged.fml.loading.LoadingModList.of(java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        before = net.neoforged.fml.loading.FMLEnvironment.dist;
+        before = net.neoforged.fml.loading.FMLEnvironment.getDist();
         setEnvironmentDist(net.neoforged.api.distmarker.Dist.CLIENT);
     }
 

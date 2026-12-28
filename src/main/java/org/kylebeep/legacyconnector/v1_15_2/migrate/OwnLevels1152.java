@@ -88,7 +88,7 @@ public final class OwnLevels1152 {
             LegacyDimension1152 dimension = type.make(null);
             return dimension == null ? null : dimension.getWorld();
         }
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             Level level = ClientLevels1152.level();
             if (level != null && level.dimension() == type.key()) return level;
         }

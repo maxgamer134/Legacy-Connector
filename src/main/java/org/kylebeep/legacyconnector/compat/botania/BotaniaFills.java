@@ -337,7 +337,7 @@ public final class BotaniaFills {
 
     /** Runs on the client's thread; nothing on a dedicated server. */
     public static void onClient(Runnable action) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.run(action);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.run(action);
     }
 
     // ---- the proxy: 1.12.2 dropped the world from its effects, they are always the client's ----
@@ -347,7 +347,7 @@ public final class BotaniaFills {
     }
 
     private static Object clientWorld() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? Client.world() : null;
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? Client.world() : null;
     }
 
     public static void wisp(double x, double y, double z, float r, float g, float b, float size, float mx, float my, float mz, float maxAge) {
@@ -394,7 +394,7 @@ public final class BotaniaFills {
     }
 
     public static EntityPlayer getClientPlayer(Object proxy) {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? Client.player() : null;
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? Client.player() : null;
     }
 
     public static void addBoss(Object proxy, Object boss) {

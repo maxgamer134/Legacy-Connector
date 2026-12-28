@@ -14,12 +14,12 @@ public final class HeldKeys1201 {
 
     /** {@code Minecraft.getInstance().getWindow().getWindow()}; 0 on a dedicated server. */
     public static long window() {
-        return FMLEnvironment.dist.isClient() ? Client.window() : 0L;
+        return FMLEnvironment.getDist().isClient() ? Client.window() : 0L;
     }
 
     /** {@code InputConstants.isKeyDown(window, key)}; false on a dedicated server. */
     public static boolean isKeyDown(long window, int key) {
-        return FMLEnvironment.dist.isClient() && Client.isKeyDown(window, key);
+        return FMLEnvironment.getDist().isClient() && Client.isKeyDown(window, key);
     }
 
     /** Loaded on a client only. */

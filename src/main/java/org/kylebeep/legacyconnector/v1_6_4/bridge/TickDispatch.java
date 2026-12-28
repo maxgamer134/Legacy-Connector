@@ -124,7 +124,7 @@ public final class TickDispatch {
 
     /** The legacy {@code Minecraft}, or null where there is none (a dedicated server). */
     private static Object game() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT ? Game.get() : null;
+        return net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT ? Game.get() : null;
     }
 
     /** Apart, so that a dedicated server never loads the client's class. */

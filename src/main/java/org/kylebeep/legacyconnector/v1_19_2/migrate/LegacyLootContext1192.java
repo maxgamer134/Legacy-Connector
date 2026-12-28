@@ -30,7 +30,7 @@ public class LegacyLootContext1192 extends LootContext {
             var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) access = server.registryAccess();
         }
-        if (access == null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) access = ClientRegistries.access();
+        if (access == null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) access = ClientRegistries.access();
         return access != null ? access.asGetterLookup() : new HolderGetter.Provider() {
             @Override
             public <T> Optional<HolderGetter<T>> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends T>> key) {

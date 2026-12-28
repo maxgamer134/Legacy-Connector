@@ -31,7 +31,7 @@ public final class FarChunks {
         if (installed) return;
         installed = true;
         LegacyNetwork.registerReceiver(FAMILY, (payload, context) -> {
-            if (!context.flow().isClientbound() || payload.data().length != Long.BYTES || !FMLEnvironment.dist.isClient()) return;
+            if (!context.flow().isClientbound() || payload.data().length != Long.BYTES || !FMLEnvironment.getDist().isClient()) return;
             ChunkPos pos = new ChunkPos(ByteBuffer.wrap(payload.data()).getLong());
             boolean keep = payload.discriminator() == 1;
             context.enqueueWork(() -> {

@@ -50,7 +50,7 @@ public final class BlockAccessView implements IBlockAccess {
 
     public static int tint(BlockGetter getter, int x, int y, int z, int kind) {
         if (!(getter instanceof net.minecraft.client.renderer.block.BlockAndTintGetter tinted)) return 0xFFFFFF;
-        var resolver = resolver(kind, net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT);
+        var resolver = resolver(kind, net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT);
         return tinted.getBlockTint(new BlockPos(x, y, z), resolver) & 0xFFFFFF;
     }
 
@@ -84,7 +84,7 @@ public final class BlockAccessView implements IBlockAccess {
         }
 
         static net.minecraft.world.level.LevelReader level() {
-            return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && net.minecraft.client.Minecraft.getInstance() != null
+            return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && net.minecraft.client.Minecraft.getInstance() != null
                     ? net.minecraft.client.Minecraft.getInstance().level : null;
         }
     }

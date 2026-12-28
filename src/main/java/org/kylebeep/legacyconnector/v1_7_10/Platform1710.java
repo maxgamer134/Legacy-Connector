@@ -83,7 +83,7 @@ public final class Platform1710 implements LegacyPlatform {
             }
             injectInstanceAndMetadata(mod, container);
             injectProxies(mod, loader, adapter);
-            if (adapter != null) adapter.setInternalProxies(container, FMLEnvironment.dist.isClient()
+            if (adapter != null) adapter.setInternalProxies(container, FMLEnvironment.getDist().isClient()
                     ? legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.CLIENT : legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.SERVER, loader);
             // 1.6.4's @NetworkMod: the channels and handlers it declares are registered as FML did when the mod loaded
             if ("1.6.4".equals(mod.version) || "1.5.2".equals(mod.version) || "1.4.7".equals(mod.version)) org.kylebeep.legacyconnector.v1_6_4.bridge.NetworkModHook.apply(mod);
@@ -92,7 +92,7 @@ public final class Platform1710 implements LegacyPlatform {
         }
         dispatch(mod, new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLConstructionEvent());
         // the mod list's Config button opens the mod's @Mod(guiFactory) screen
-        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.LegacyConfigScreens.register(mod);
+        if (FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.LegacyConfigScreens.register(mod);
     }
 
     /** FML's discovery had made every mod's container before it constructed the first one: a coremod's container asks there which mod an annotated class is of. */
@@ -235,7 +235,7 @@ public final class Platform1710 implements LegacyPlatform {
         if (scan != null) {
             for (var a : scan.getAnnotations()) if (a.annotationType().getDescriptor().equals(SIDED_PROXY)) found.add(a);
         }
-        boolean client = FMLEnvironment.dist.isClient();
+        boolean client = FMLEnvironment.getDist().isClient();
         // The translator's own list: classes moved to shared jars are not in this mod file's scan.
         List<String[]> targets = new ArrayList<>();
         for (var a : found) targets.add(new String[] {a.clazz().getClassName(), a.memberName()});
@@ -389,7 +389,7 @@ public final class Platform1710 implements LegacyPlatform {
 
     @Override
     public void beforePreInit() {
-        if (FMLEnvironment.dist.isClient()) step("the mods' resource packs", legacyconnector.v1_7_10.cpw.mods.fml.client.FMLClientHandler::mcc$addModPacks);
+        if (FMLEnvironment.getDist().isClient()) step("the mods' resource packs", legacyconnector.v1_7_10.cpw.mods.fml.client.FMLClientHandler::mcc$addModPacks);
         // content holders of libraries a native successor replaces, read by add-ons in their preInit
         step("the replaced libraries", org.kylebeep.legacyconnector.compat.Compat1710::beforePreInit);
         step("the vanilla structures", org.kylebeep.legacyconnector.v1_7_10.bridge.MapGenStructures1710::provide);

@@ -48,7 +48,7 @@ public final class Isters1165 {
      * when the item has none, and on a dedicated server (Forge 36 built the renderer on the client only).
      */
     static Supplier<Object> fieldValue(Item item) {
-        if (of(item) == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+        if (of(item) == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return null;
         return () -> Client1165.ownRenderer(item);
     }
 
@@ -65,6 +65,6 @@ public final class Isters1165 {
         } else {
             throw new IllegalArgumentException("Legacy Connector: Item.ister takes a Supplier, not " + value.getClass().getName());
         }
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client1165.rendererChanged(item);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client1165.rendererChanged(item);
     }
 }

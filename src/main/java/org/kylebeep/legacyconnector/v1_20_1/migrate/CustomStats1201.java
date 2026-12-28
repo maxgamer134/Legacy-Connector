@@ -63,7 +63,7 @@ public final class CustomStats1201 {
      */
     private static void refreshFrozenSnapshot() {
         if (net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null) return;
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && ClientState.connected()) return;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && ClientState.connected()) return;
         takeFrozenSnapshot();
     }
 

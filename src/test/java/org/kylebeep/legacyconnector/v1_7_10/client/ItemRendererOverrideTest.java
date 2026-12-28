@@ -12,7 +12,7 @@ import sun.misc.Unsafe;
 
 /** Verifies {@link ItemRenderer#mcc$isItemToRenderOverridden()} detects reflective overrides of {@code itemToRender}. */
 class ItemRendererOverrideTest {
-    // the renderer reads the client only on a client dist, so this test runs on the server side. FMLEnvironment.dist is copied from FMLLoader
+    // the renderer reads the client only on a client dist, so this test runs on the server side. FMLEnvironment.getDist() is copied from FMLLoader
     // once, when FMLEnvironment first loads: set FMLLoader's CLIENT first, as the other tests do, so this test never fixes it at null for later ones.
     private static net.neoforged.api.distmarker.Dist before;
 
@@ -21,7 +21,7 @@ class ItemRendererOverrideTest {
         var loaderDist = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");
         loaderDist.setAccessible(true);
         if (loaderDist.get(null) == null) loaderDist.set(null, net.neoforged.api.distmarker.Dist.CLIENT);
-        before = net.neoforged.fml.loading.FMLEnvironment.dist;
+        before = net.neoforged.fml.loading.FMLEnvironment.getDist();
         setEnvironmentDist(net.neoforged.api.distmarker.Dist.DEDICATED_SERVER);
     }
 

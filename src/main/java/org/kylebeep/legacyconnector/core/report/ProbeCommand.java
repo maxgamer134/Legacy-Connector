@@ -167,7 +167,7 @@ public final class ProbeCommand {
                 b.append("Tile entity NBT: failed: ").append(e).append('\n');
             }
         }
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             try {
                 ProbeClient.block(b, pos, state);
             } catch (RuntimeException | LinkageError e) {
@@ -215,7 +215,7 @@ public final class ProbeCommand {
         } catch (RuntimeException | LinkageError ex) {
             b.append("Synched data: failed: ").append(ex).append('\n');
         }
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             try {
                 ProbeClient.entity(b, e);
             } catch (RuntimeException | LinkageError ex) {

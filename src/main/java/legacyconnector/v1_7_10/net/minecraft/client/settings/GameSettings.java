@@ -25,7 +25,7 @@ public class GameSettings {
     private static final org.kylebeep.legacyconnector.v1_7_10.client.WrittenOption<Boolean> mcc$fancy = new org.kylebeep.legacyconnector.v1_7_10.client.WrittenOption<>();
 
     private static boolean mcc$modernFancy() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return true;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return true;
         try {
             return modern().graphicsMode().get() != net.minecraft.client.GraphicsStatus.FAST;
         } catch (RuntimeException | LinkageError e) {
@@ -70,7 +70,7 @@ public class GameSettings {
 
     /** The difficulty is the world's now, not an option: the one of the world the player is in, normal outside a world. */
     public static legacyconnector.v1_7_10.net.minecraft.world.EnumDifficulty mcc$get$difficulty(GameSettings s) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return legacyconnector.v1_7_10.net.minecraft.world.EnumDifficulty.NORMAL;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return legacyconnector.v1_7_10.net.minecraft.world.EnumDifficulty.NORMAL;
         var mc = net.minecraft.client.Minecraft.getInstance();
         return mc == null || mc.level == null ? legacyconnector.v1_7_10.net.minecraft.world.EnumDifficulty.NORMAL
                 : legacyconnector.v1_7_10.net.minecraft.world.EnumDifficulty.mcc$of(mc.level.getDifficulty());
@@ -78,7 +78,7 @@ public class GameSettings {
 
     /** Changes the world's difficulty in single player; on a server the server decides. */
     public static void mcc$set$difficulty(GameSettings s, legacyconnector.v1_7_10.net.minecraft.world.EnumDifficulty d) {
-        if (d == null || net.neoforged.fml.loading.FMLEnvironment.dist == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (d == null || net.neoforged.fml.loading.FMLEnvironment.getDist() == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         var mc = net.minecraft.client.Minecraft.getInstance();
         var server = mc == null ? null : mc.getSingleplayerServer();
         if (server != null) server.execute(() -> server.setDifficulty(net.minecraft.world.Difficulty.byId(d.getDifficultyId()), false));
@@ -88,7 +88,7 @@ public class GameSettings {
     static final int LEGACY_MAX_RENDER_DISTANCE = 16;
 
     public static int mcc$get$renderDistanceChunks(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return 8;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return 8;
         try {
             return mcc$legacyDistance(modern().renderDistance().get(), modern().getEffectiveRenderDistance());
         } catch (RuntimeException | LinkageError e) {
@@ -97,7 +97,7 @@ public class GameSettings {
     }
 
     public static void mcc$set$renderDistanceChunks(GameSettings s, int chunks) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             setRenderDistance(modern().renderDistance(), chunks);
         } catch (RuntimeException | LinkageError ignored) {
@@ -162,7 +162,7 @@ public class GameSettings {
     public int thirdPersonView;
 
     public static int mcc$get$thirdPersonView(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return 0;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return 0;
         try {
             return Client.thirdPersonView();
         } catch (RuntimeException | LinkageError e) {
@@ -171,7 +171,7 @@ public class GameSettings {
     }
 
     public static void mcc$set$thirdPersonView(GameSettings s, int v) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             Client.setThirdPersonView(v);
         } catch (RuntimeException | LinkageError ignored) {
@@ -204,7 +204,7 @@ public class GameSettings {
     public float mouseSensitivity;
 
     public static float mcc$get$mouseSensitivity(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return 0.5F;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return 0.5F;
         try {
             return modern().sensitivity().get().floatValue();
         } catch (RuntimeException | LinkageError e) {
@@ -213,7 +213,7 @@ public class GameSettings {
     }
 
     public static void mcc$set$mouseSensitivity(GameSettings s, float v) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             modern().sensitivity().set((double) v);
         } catch (RuntimeException | LinkageError ignored) {
@@ -225,7 +225,7 @@ public class GameSettings {
     public boolean invertMouse;
 
     public static boolean mcc$get$invertMouse(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return false;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return false;
         try {
             return modern().invertYMouse().get();
         } catch (RuntimeException | LinkageError e) {
@@ -234,7 +234,7 @@ public class GameSettings {
     }
 
     public static void mcc$set$invertMouse(GameSettings s, boolean v) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             modern().invertYMouse().set(v);
         } catch (RuntimeException | LinkageError ignored) {
@@ -245,11 +245,11 @@ public class GameSettings {
     public boolean hideGUI;
 
     public static boolean mcc$get$hideGUI(GameSettings s) {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && modern() != null && modern().hideGui;
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && modern() != null && modern().hideGui;
     }
 
     public static void mcc$set$hideGUI(GameSettings s, boolean v) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && modern() != null) modern().hideGui = v;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && modern() != null) modern().hideGui = v;
     }
 
     /** Phantom: the cinematic camera switch (F8; scopes and vehicles turn it on). */
@@ -257,11 +257,11 @@ public class GameSettings {
     public boolean smoothCamera;
 
     public static boolean mcc$get$smoothCamera(GameSettings s) {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && modern() != null && modern().smoothCamera;
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && modern() != null && modern().smoothCamera;
     }
 
     public static void mcc$set$smoothCamera(GameSettings s, boolean v) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && modern() != null) modern().smoothCamera = v;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && modern() != null) modern().smoothCamera = v;
     }
 
     /** Phantom: whether the F3 overlay is on. */
@@ -269,12 +269,12 @@ public class GameSettings {
     public boolean showDebugInfo;
 
     public static boolean mcc$get$showDebugInfo(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return false;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return false;
         return org.kylebeep.legacyconnector.core.client.DebugScreen.shown();
     }
 
     public static void mcc$set$showDebugInfo(GameSettings s, boolean v) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         org.kylebeep.legacyconnector.core.client.DebugScreen.show(v);
     }
 
@@ -283,11 +283,11 @@ public class GameSettings {
     public float fovSetting;
 
     public static float mcc$get$fovSetting(GameSettings e) {
-        return !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || modern() == null ? 70.0F : modern().fov().get();
+        return !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || modern() == null ? 70.0F : modern().fov().get();
     }
 
     public static void mcc$set$fovSetting(GameSettings e, float v) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && modern() != null) modern().fov().set(net.minecraft.util.Mth.clamp(Math.round(v), 30, 110));
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && modern() != null) modern().fov().set(net.minecraft.util.Mth.clamp(Math.round(v), 30, 110));
     }
 
     /** Phantom: view bobbing. */
@@ -295,11 +295,11 @@ public class GameSettings {
     public boolean viewBobbing;
 
     public static boolean mcc$get$viewBobbing(GameSettings s) {
-        return !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || modern() == null || modern().bobView().get();
+        return !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || modern() == null || modern().bobView().get();
     }
 
     public static void mcc$set$viewBobbing(GameSettings s, boolean v) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && modern() != null) modern().bobView().set(v);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() && modern() != null) modern().bobView().set(v);
     }
 
     /** Phantom: 1.7.10's cloud switch (with renderDistanceChunks >= 4 it decided shouldRenderClouds). */
@@ -348,7 +348,7 @@ public class GameSettings {
 
     /** The modern option: also above 1.7.10's largest, 3 (the scale loops mods copied from ScaledResolution take any number). */
     public static int mcc$modernGuiScale() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return 0;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return 0;
         try {
             return modern().guiScale().get();
         } catch (RuntimeException | LinkageError e) {
@@ -362,7 +362,7 @@ public class GameSettings {
      * task of the render thread, as with 1.12.2's field.
      */
     public static void mcc$set$guiScale(GameSettings s, int v) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == null || !net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
             org.kylebeep.legacyconnector.v1_12_2.client.LegacyGuiScale.writeDeferred(v, GameSettings::mcc$modernGuiScale, scale -> modern().guiScale().set(scale));
         } catch (RuntimeException | LinkageError ignored) {
@@ -808,12 +808,12 @@ public class GameSettings {
     public legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility chatVisibility;
 
     public static legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility mcc$get$chatVisibility(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility.FULL;
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility.FULL;
         return legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility.mcc$of(modern().chatVisibility().get());
     }
 
     public static void mcc$set$chatVisibility(GameSettings s, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility v) {
-        if (v != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) modern().chatVisibility().set(v.mcc$modern());
+        if (v != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) modern().chatVisibility().set(v.mcc$modern());
     }
 
     /**

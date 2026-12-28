@@ -463,7 +463,7 @@ public final class EntityBridge {
     }
 
     public static EntityPlayer clientPlayer() {
-        if (!FMLEnvironment.dist.isClient()) return null;
+        if (!FMLEnvironment.getDist().isClient()) return null;
         return ClientAccess.player();
     }
 

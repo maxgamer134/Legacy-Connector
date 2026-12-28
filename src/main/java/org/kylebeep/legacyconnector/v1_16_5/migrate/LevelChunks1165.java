@@ -364,7 +364,7 @@ public final class LevelChunks1165 {
         static {
             java.lang.reflect.Method instance = null;
             java.lang.reflect.Field level = null;
-            if (net.neoforged.fml.loading.FMLEnvironment.dist != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist() != null && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
                 try {
                     Class<?> minecraft = Class.forName("net.minecraft.client.Minecraft");
                     instance = Declared.publicMethod(minecraft, "getInstance");

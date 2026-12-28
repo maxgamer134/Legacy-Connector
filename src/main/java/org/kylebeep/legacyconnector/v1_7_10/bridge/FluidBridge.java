@@ -245,7 +245,7 @@ public final class FluidBridge {
         }
 
         private legacyconnector.v1_7_10.net.minecraft.util.IIcon icon(boolean still) {
-            if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+            if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return null;
             try {
                 var ext = net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(modern);
                 Identifier tex = still ? ext.getStillTexture() : ext.getFlowingTexture();
@@ -257,7 +257,7 @@ public final class FluidBridge {
 
         @Override
         public int getColor() {
-            if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return 0xFFFFFF;
+            if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return 0xFFFFFF;
             try {
                 return net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(modern).getTintColor() & 0xFFFFFF;
             } catch (RuntimeException | LinkageError e) {

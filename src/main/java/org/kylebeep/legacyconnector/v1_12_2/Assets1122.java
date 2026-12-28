@@ -1068,7 +1068,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     byte[] bytes = in.readAllBytes();
                     out.put(file, () -> bytes);
                     MOD_MODEL_COPIES.add(file);
-                    if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+                    if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
                         org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + SHADOW),
                                 new String(bytes, StandardCharsets.UTF_8));
                     }
@@ -1192,7 +1192,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     String json = GSON.toJson(model);
                     byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
                     out.put("assets/" + id.getNamespace() + "/models/item/" + id.getPath() + ".json", () -> bytes);
-                    if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, json);
+                    if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, json);
                     continue;
                 }
                 // a model location with no file (a mesh definition naming a model a baked-model replacement stands behind: Botania's 3D lexicon):
@@ -1217,7 +1217,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 String json = GSON.toJson(model);
                 byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
                 out.put("assets/" + id.getNamespace() + "/models/item/" + id.getPath() + ".json", () -> bytes);
-                if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, json);
+                if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, json);
             }
             // the other blockstate variants the item registered (ModelBakery.registerItemVariants), which no mesh definition of it names: a mod's
             // baked model asks for them by name
@@ -3518,7 +3518,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         model.add("overrides", overrides);
         byte[] bytes = GSON.toJson(model).getBytes(StandardCharsets.UTF_8);
         out.put("assets/" + id.getNamespace() + "/models/item/" + id.getPath() + ".json", () -> bytes);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, GSON.toJson(model));
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, GSON.toJson(model));
         return true;
     }
 
@@ -4316,7 +4316,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             String json = "{\"parent\":\"minecraft:item/template_spawn_egg\"}";
             byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
             out.put(file, () -> bytes);
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(eggId, json);
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(eggId, json);
         }
         for (legacyconnector.v1_12_2.net.minecraft.item.Item item : org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.modItems()) {
             if (item.getRegistryName() == null) continue;
@@ -4361,7 +4361,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
                 out.put(file, () -> bytes);
                 if (!model.has("textures") && model.get("parent").getAsString().equals("minecraft:builtin/entity")) continue;
-                if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, json);
+                if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(id, json);
                 made++;
             }
         }
@@ -4428,7 +4428,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             String json = GSON.toJson(model);
             byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
             out.put("assets/" + itemId.getNamespace() + "/models/item/" + itemId.getPath() + ".json", () -> bytes);
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(itemId, json);
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) org.kylebeep.legacyconnector.v1_7_10.client.SharedItemModels.note(itemId, json);
         }
     }
 

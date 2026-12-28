@@ -34,22 +34,22 @@ public final class PacketCodec1122 {
 
     /** Whether the client's player sneaks; false on a server. */
     public static boolean sneaking() {
-        return FMLEnvironment.dist.isClient() && Client.sneaking();
+        return FMLEnvironment.getDist().isClient() && Client.sneaking();
     }
 
     /** The state number of the client's container, when it is the given one: the server resends everything for a wrong number. */
     public static int containerState(int windowId) {
-        return FMLEnvironment.dist.isClient() ? Client.containerState(windowId) : 0;
+        return FMLEnvironment.getDist().isClient() ? Client.containerState(windowId) : 0;
     }
 
     /** The stack on the client's cursor while the given container is open. */
     public static ItemStack cursor(int windowId) {
-        return FMLEnvironment.dist.isClient() ? Client.cursor(windowId) : ItemStack.EMPTY;
+        return FMLEnvironment.getDist().isClient() ? Client.cursor(windowId) : ItemStack.EMPTY;
     }
 
     /** The client's own settings, the game's defaults on a server. */
     public static ClientInformation clientSettings() {
-        return FMLEnvironment.dist.isClient() ? Client.settings() : ClientInformation.createDefault();
+        return FMLEnvironment.getDist().isClient() ? Client.settings() : ClientInformation.createDefault();
     }
 
     /** Client classes, loaded on a client only. */

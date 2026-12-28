@@ -17,7 +17,7 @@ public final class NativeMods {
             if (list == null || !list.isLoaded(modId)) return false;
             var file = list.getModFileById(modId);
             if (file == null) return true;
-            var manifest = file.getFile().getSecureJar().moduleDataProvider().getManifest();
+            var manifest = file.getFile().getContents().getManifest();
             return manifest == null || manifest.getMainAttributes().getValue("LegacyConnector-Legacy-Version") == null;
         } catch (RuntimeException | LinkageError e) {
             return false;

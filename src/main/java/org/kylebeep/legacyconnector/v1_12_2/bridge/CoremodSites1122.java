@@ -226,7 +226,7 @@ public final class CoremodSites1122 {
      */
     public static boolean renderLayer(boolean own, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state,
             legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer layer) {
-        if (!RENDER_LAYER.listed() || net.neoforged.fml.loading.FMLEnvironment.dist != net.neoforged.api.distmarker.Dist.CLIENT
+        if (!RENDER_LAYER.listed() || net.neoforged.fml.loading.FMLEnvironment.getDist() != net.neoforged.api.distmarker.Dist.CLIENT
                 || !org.kylebeep.legacyconnector.v1_12_2.client.Models1122.baked() || !RENDER_LAYER.active()) return own;
         return RENDER_LAYER.replace(null, state, layer) instanceof Boolean b ? b : own;
     }

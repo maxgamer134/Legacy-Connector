@@ -180,7 +180,7 @@ public final class HeldFluids1122 {
     /** After a held fluid came or went: the fluid's tick and the neighbours' update (server), the copies of the players, the client's mesh. */
     private static void changed(Level level, LevelChunk chunk, BlockPos pos, FluidState now) {
         if (level.isClientSide) {
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.dirty(pos);
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.dirty(pos);
             return;
         }
         if (now != null) level.scheduleTick(pos, now.getType(), now.getType().getTickDelay(level));
@@ -334,7 +334,7 @@ public final class HeldFluids1122 {
             }
             if (!map.isEmpty()) any = true;
             holder.legacyconnector$heldFluids(map.isEmpty() ? null : map);
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) for (BlockPos pos : touched) Client.dirty(pos);
+            if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) for (BlockPos pos : touched) Client.dirty(pos);
         } catch (IOException | RuntimeException e) {
             LoggerFactory.getLogger("LegacyConnector/HeldFluids").debug("Dropped a held-fluid update: {}", e.toString());
         }

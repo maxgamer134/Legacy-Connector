@@ -126,7 +126,7 @@ public final class CrossVersion1122 {
         CrossVersion.register(F, "hit", legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.class, net.minecraft.world.phys.HitResult.class,
                 o -> ((legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult) o).mcc$modern(),
                 o -> legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of((net.minecraft.world.phys.HitResult) o));
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.install();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.install();
     }
 
     /** Sprites exist only where there is an atlas. */

@@ -65,7 +65,7 @@ class ScreenBackgrounds1201Test {
     @BeforeAll
     static void rememberSide() {
         GameForTests.boot();
-        before = FMLEnvironment.dist;
+        before = FMLEnvironment.getDist();
     }
 
     @AfterAll

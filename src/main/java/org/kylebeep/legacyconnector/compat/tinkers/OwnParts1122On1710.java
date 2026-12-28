@@ -91,7 +91,7 @@ public final class OwnParts1122On1710 {
             OWN.add(own);
             ITEMS.put(made[0], own);
             ITEMS.put(made[1], own);
-            if (FMLEnvironment.dist.isClient()) textures(own, e.getKey());
+            if (FMLEnvironment.getDist().isClient()) textures(own, e.getKey());
         }
     }
 
@@ -117,7 +117,7 @@ public final class OwnParts1122On1710 {
                 int stencil = 0;
                 for (Object id : stencilIds.keySet()) stencil = Math.max(stencil, (Integer) id + 1);
                 stencils.getMethod("registerStencil", int.class, ItemStack.class).invoke(null, stencil, new ItemStack(own.pattern(), 1, 0));
-                if (FMLEnvironment.dist.isClient()) button(loader, stencil, own.id());
+                if (FMLEnvironment.getDist().isClient()) button(loader, stencil, own.id());
             }
             if (!own.cast()) continue;
             var item = Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack((legacyconnector.v1_12_2.net.minecraft.item.Item) own.part()));

@@ -269,7 +269,7 @@ public final class RecipeCompat {
                 IN_OWN_ID.set(false);
             }
         }
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) { net.minecraft.resources.Identifier id = ClientIds.find(recipe); return id != null ? id : UNKNOWN_ID; }
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) { net.minecraft.resources.Identifier id = ClientIds.find(recipe); return id != null ? id : UNKNOWN_ID; }
         return null;
     }
 

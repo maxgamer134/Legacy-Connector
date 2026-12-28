@@ -27,7 +27,7 @@ public final class LegacyTradeOffers {
 
     /** A marker entity in some level, or null before any level exists (then the listing sees null, as on 1.20.1). */
     static Entity standIn() {
-        Level level = FMLLoader.getDist() != null && FMLLoader.getDist().isClient() ? Client.level() : null;
+        Level level = FMLLoader.getCurrent().getDist() != null && FMLLoader.getCurrent().getDist().isClient() ? Client.level() : null;
         if (level == null) {
             var server = ServerLifecycleHooks.getCurrentServer();
             if (server != null) level = server.overworld();

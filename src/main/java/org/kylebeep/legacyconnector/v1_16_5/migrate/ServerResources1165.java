@@ -97,7 +97,7 @@ public final class ServerResources1165 {
     // --- 1.16 loadResources, for mixins into DataPackRegistries
 
     private static net.minecraft.commands.Commands.CommandSelection selection() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer() ? net.minecraft.commands.Commands.CommandSelection.DEDICATED
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isDedicatedServer() ? net.minecraft.commands.Commands.CommandSelection.DEDICATED
                 : net.minecraft.commands.Commands.CommandSelection.INTEGRATED;
     }
 

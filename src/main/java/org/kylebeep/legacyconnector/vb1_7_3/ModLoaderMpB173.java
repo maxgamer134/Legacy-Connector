@@ -92,7 +92,7 @@ public final class ModLoaderMpB173 {
 
     /** From a client to the server it joined; in single player there is none. */
     public static void toServer(Packet230ModLoader packet) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null
+        if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null
                 || MenusB173.localPlayer() == null) return;
         byte[] data = bytes(packet);
         if (data != null) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new LegacyPayload(FAMILY, "packet", 0, data));
